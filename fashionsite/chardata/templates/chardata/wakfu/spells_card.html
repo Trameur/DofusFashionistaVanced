@@ -1,0 +1,80 @@
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+<article class="wakfu-spell brown-box{% if spell.locked %} wakfu-spell-locked{% endif %}"
+         id="spell-{{ spell.id|unlocalize }}">
+    <div class="wakfu-spell-head">
+        {% include "chardata/wakfu/spells_icon.html" %}
+        <div>
+            <h3 class="wakfu-spell-name">
+                {% include "chardata/wakfu/game_text.html" with text=spell.name %}</h3>
+            <div class="wakfu-chips">
+                {% for cost in spell.costs %}
+                <span class="wakfu-chip wakfu-cost-{{ cost.key }}">{{ cost.value|unlocalize }}
+                    {% include "chardata/wakfu/game_text.html" with text=cost.label %}</span>
+                {% endfor %}
+                {% if spell.high %}
+                <span class="wakfu-chip">{% trans "Range" context "wakfu" %} {% if spell.low != spell.high %}{{ spell.low|unlocalize }}-{% endif %}{{ spell.high|unlocalize }}</span>
+                {% endif %}
+                {% if spell.unlock is not None %}
+                <span class="wakfu-chip">{% if spell.locked %}{% blocktrans with level=spell.unlock|unlocalize %}Unlocks at level {{ level }}{% endblocktrans %}{% else %}{% blocktrans with level=spell.unlock|unlocalize %}Level {{ level }}{% endblocktrans %}{% endif %}</span>
+                {% endif %}
+                {% for limit in spell.limits %}
+                <span class="wakfu-chip">{{ limit }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% if spell.rows %}
+    <table class="wakfu-spell-figures">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Effect" %}</th>
+                <th scope="col">{% trans "Normal" %}</th>
+                <th scope="col">{% trans "Critical" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in spell.rows %}
+            <tr class="{% if row.conditional %}wakfu-row-conditional{% endif %}">
+                <th scope="row">
+                    <span class="wakfu-el wakfu-el-{{ row.element }}">{{ row.name }}</span>
+                    {% if row.hits %}
+                    <span class="wakfu-mark">x{{ row.hits|unlocalize }}</span>
+                    {% endif %}
+                    {% if row.area %}<span class="wakfu-mark">{% trans "area" %}</span>{% endif %}
+                    {% for mark in row.marks %}
+                    <span class="wakfu-mark wakfu-mark-condition">{{ mark }}</span>
+                    {% endfor %}
+                </th>
+                <td>{{ row.normal|figure }}{% if row.percent %}%{% endif %}</td>
+                <td>{{ row.critical|figure }}{% if row.percent %}%{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% for note in spell.notes %}<p class="wakfu-spell-note">{{ note }}</p>{% endfor %}
+    {% if spell.description %}
+    <p class="wakfu-description">
+        {% include "chardata/wakfu/game_text.html" with text=spell.description %}</p>
+    {% endif %}
+    {% if spell.lines %}
+    <ul class="encyclopedia-list wakfu-effects">
+        {% for parts in spell.line_parts %}
+        <li>{% include "chardata/wakfu/encyclopedia_line.html" %}</li>
+        {% empty %}{% for line in spell.lines %}
+        <li>{% include "chardata/wakfu/game_text.html" with text=line %}</li>
+        {% endfor %}{% endfor %}
+    </ul>
+    {% endif %}
+    {% if spell.critical_lines %}
+    <p class="wakfu-spell-critical"><b>{% trans "Critical hit" %}</b></p>
+    <ul class="encyclopedia-list wakfu-effects">
+        {% for parts in spell.critical_parts %}
+        <li>{% include "chardata/wakfu/encyclopedia_line.html" %}</li>
+        {% empty %}{% for line in spell.critical_lines %}
+        <li>{% include "chardata/wakfu/game_text.html" with text=line %}</li>
+        {% endfor %}{% endfor %}
+    </ul>
+    {% endif %}
+</article>

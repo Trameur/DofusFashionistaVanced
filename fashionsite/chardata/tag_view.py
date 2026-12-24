@@ -17,6 +17,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from chardata.models import BuildTag, Char
+from chardata.served_versions import is_served
 
 
 MAX_TAG_LENGTH = 40
@@ -55,6 +56,8 @@ def add_tag(request, char_id):
         return JsonResponse({'error': _('Build not found')}, status=404)
     if char.owner_id != request.user.id:
         return JsonResponse({'error': _('Not allowed')}, status=403)
+    if not is_served(char.game_version):
+        return JsonResponse({'error': _('Build not found')}, status=404)
 
     if BuildTag.objects.filter(char=char).count() >= MAX_TAGS_PER_BUILD:
         return JsonResponse({'error': _('Too many tags on this build')}, status=400)

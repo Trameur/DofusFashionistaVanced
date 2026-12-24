@@ -82,7 +82,7 @@
             return state === 'part';
         }
         if (filter === 'notstarted') {
-            return state === 'none' || state === 'norecipe';
+            return state === 'none';
         }
         return true;
     }
@@ -95,7 +95,7 @@
                 counts.ready++;
             } else if (state === 'part') {
                 counts.progress++;
-            } else {
+            } else if (state === 'none') {
                 counts.notstarted++;
             }
         });
@@ -1033,8 +1033,10 @@
                 card.hidden = true;
                 return;
             }
-            totalCards++;
             var state = cardStateForFilter(itemId);
+            if (state !== 'norecipe') {
+                totalCards++;
+            }
             filterStates.push(state);
             if (state === 'done') {
                 readyCards++;
@@ -1862,7 +1864,8 @@
                 }
                 var label = document.createElement('span');
                 label.textContent = item.level
-                    ? item.name + ' (' + item.level + ')' : item.name;
+                    ? item.name + ' (' + (item.rarity_name ? item.rarity_name + ', ' : '')
+                        + item.level + ')' : item.name;
                 row.appendChild(label);
                 row.addEventListener('click', function () {
                     addSearchResult(item);

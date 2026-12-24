@@ -222,6 +222,12 @@ select, .pretty-input {
     max-width: 100%;
     overflow-wrap: break-word;
 }
+.build-search-running {
+    display: block;
+    font-size: 0.85em;
+    overflow-wrap: normal;
+    word-break: normal;
+}
 .load-project-cell button[data-compare-add] {
     white-space: normal !important;
 }

@@ -1,0 +1,14 @@
+{% load i18n %}
+<div class="encyclopedia-section">
+    <b>{% trans "Effects" %}</b>
+    {% if has_levels %}
+    {% include "chardata/wakfu/encyclopedia_steps.html" %}
+    {% else %}
+    <ul class="encyclopedia-list wakfu-effects">
+        {% for step in steps %}{% for parts in step.lines %}
+        <li>{% include "chardata/wakfu/encyclopedia_line.html" %}</li>
+        {% endfor %}{% endfor %}
+    </ul>
+    {% endif %}
+    {% for note in counted_notes %}<p class="wakfu-description">{{ note }}</p>{% endfor %}
+</div>

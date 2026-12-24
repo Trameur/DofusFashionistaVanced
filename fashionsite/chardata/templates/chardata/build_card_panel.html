@@ -1,0 +1,30 @@
+{% load i18n %}{% load build_display_name %}{% load localized_class %}
+<section id="build_card_panel" class="build-card-panel" hidden aria-label="{% trans 'Share as a card' %}"
+         data-link="{{ initial_link }}"
+         data-alt="{% if card_alt %}{{ card_alt }}{% else %}{% if char.char_name %}{{ char.char_name }}{% else %}{{ char|build_display_name }}{% endif %} · {{ char.char_class|localized_class }} {% trans 'lvl' %} {{ char.level }}{% endif %}"
+         data-copied="{% trans 'Copied!' %}"
+         data-downloaded="{% trans 'Your browser cannot copy images, so the card was downloaded instead.' %}"
+         data-busy="{% trans 'The card is not ready yet, try again in a moment.' %}">
+    <div class="build-card-sizes" role="group" aria-label="{% trans 'Card size' %}">
+        {% for card in card_sizes %}
+        <button type="button" class="button-generic build-card-size" data-size="{{ card.key }}"
+                data-path="{{ card.path }}" data-url="{{ card.url }}"
+                data-width="{{ card.width }}" data-height="{{ card.height }}"
+                aria-pressed="{% if card.key == 'medium' %}true{% else %}false{% endif %}">{% if card.key == 'mini' %}{% trans "Mini" context "card size" %}{% elif card.key == 'medium' %}{% trans "Medium" context "card size" %}{% else %}{% trans "Large" context "card size" %}{% endif %} <span class="build-card-dims">{{ card.width }}x{{ card.height }}</span></button>
+        {% endfor %}
+    </div>
+    <div class="build-card-preview"><img id="build_card_img" alt="" width="600" height="315"></div>
+    <div class="build-card-actions">
+        <button type="button" class="button-generic" data-card-copy="image">{% trans "Copy the image" %}</button>
+        <button type="button" class="button-generic" data-card-copy="link">{% trans "Copy link" %}</button>
+    </div>
+    <div class="build-card-actions">
+        <span class="build-card-label">{% trans "Code to paste" %}</span>
+        <button type="button" class="button-generic" data-card-copy="markdown">Markdown</button>
+        <button type="button" class="button-generic" data-card-copy="bbcode">BBCode</button>
+        <button type="button" class="button-generic" data-card-copy="html">HTML</button>
+    </div>
+    <input type="text" id="build_card_code" class="pretty-input build-card-code" readonly hidden aria-label="{% trans 'Code to paste' %}">
+    <p class="small-explain build-card-hint">{% trans "On Discord or X, paste the link: the large card shows up by itself. Most forums read BBCode, GitHub reads Markdown, a web page reads HTML." %}</p>
+    <p id="build_card_feedback" class="build-card-feedback" role="status" aria-live="polite"></p>
+</section>

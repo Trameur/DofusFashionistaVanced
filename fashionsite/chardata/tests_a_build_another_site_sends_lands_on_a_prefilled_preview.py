@@ -355,7 +355,7 @@ class ABadPayloadGetsATranslatedMessageTests(_SentBuild):
             'not_an_object': _data([1, 2]),
             'wrong_format': _data(dict(good, format='dofusbook')),
             'unsupported_version': _data(dict(good, version=2)),
-            'unknown_game': _data(dict(good, game='wakfu')),
+            'unknown_game': _data(dict(good, game='nosgame')),
         }
 
     def test_each_bad_link_says_why_in_english_and_in_french(self):

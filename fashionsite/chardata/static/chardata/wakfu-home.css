@@ -1,0 +1,118 @@
+html.fm-dark:not(.fm-modern, .fm-enhanced) .wakfu-home,
+html.fm-dark:not(.fm-modern, .fm-enhanced) .wakfu-notice {
+    color: #dddddd;
+}
+.wakfu-home-start {
+    text-align: center;
+}
+html.fm-modern .wakfu-home-start {
+    display: none;
+}
+html.fm-modern .home-title::first-letter {
+    font-size: inherit;
+}
+.home-head > .home-title,
+.home-head > .home-intro,
+.wakfu-home .home-links,
+.wakfu-home .home-browse {
+    text-align: center;
+}
+html.fm-modern .home-head > .home-title,
+html.fm-modern .home-head > .home-intro {
+    text-align: left;
+}
+html.fm-modern .home-head > p.home-intro {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: 820px;
+    margin: 14px 0 0;
+    color: var(--fm-muted);
+    font-size: 17px;
+    line-height: 1.4;
+}
+@media (min-width: 760px) {
+    html.fm-modern .wakfu-home .fm-runway {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+        row-gap: 10px;
+        overflow: visible;
+    }
+}
+html.fm-modern .wakfu-home .fm-fig {
+    height: 104px;
+}
+html.fm-modern .wakfu-home .fm-fig img {
+    bottom: 8px;
+    width: 80px;
+    height: 80px;
+    margin-left: -40px;
+    border-radius: 12px;
+}
+.wakfu-home .featured-builds-wrap,
+.wakfu-home .fm-home-about {
+    max-width: 980px;
+    margin: 28px auto 8px;
+    padding: 0 12px;
+}
+.wakfu-home .featured-builds-title,
+.wakfu-home .fm-home-about h2 {
+    margin: 0 0 14px;
+    font-size: 1.15em;
+    text-align: center;
+}
+.wakfu-home .featured-builds-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+.wakfu-home .featured-build-card:nth-child(n + 7) {
+    display: none;
+}
+.wakfu-home .featured-build-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-radius: 4px;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+.wakfu-home .featured-build-avatar {
+    flex: none;
+    border-radius: 8px;
+    object-fit: contain;
+}
+.wakfu-home .featured-build-info {
+    flex: 1;
+    min-width: 0;
+}
+.wakfu-home .featured-build-name {
+    overflow: hidden;
+    font-weight: bold;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.wakfu-home .featured-build-meta,
+.wakfu-home .featured-build-author {
+    font-size: 0.85em;
+}
+.wakfu-home-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.wakfu-home-links a {
+    display: inline-block;
+    padding: 8px 0;
+}
+@media (max-width: 900px) {
+    .wakfu-home .featured-builds-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -10,6 +10,7 @@ from django.utils import timezone, translation
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
 
+from chardata.served_versions import version_by_prefix
 from chardata.util import version_reverse
 from fashionistapulp.game_versions import GAME_VERSIONS, prefixed_reader_versions
 from fashionistapulp.structure import set_current_game_version
@@ -52,8 +53,11 @@ class GameVersionMiddleware:
         parts = request.path_info.lstrip('/').split('/')
         if parts and parts[0] in _language_prefixes():
             parts = parts[1:]
+        flagged = version_by_prefix()
         if parts and parts[0] in GAME_VERSION_PREFIXES:
             version = parts[0]
+        elif parts and parts[0] in flagged:
+            version = flagged[parts[0]]
         else:
             version = 'dofus3'
         request.game_version = version

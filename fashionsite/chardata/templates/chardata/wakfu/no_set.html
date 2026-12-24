@@ -1,0 +1,112 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+{% load version_url %}
+
+{% block title %}{% if name %}{{ name }}{% else %}{% trans "Wakfu build" %}{% endif %} · Dofus Fashionista{% endblock %}
+{% block css %}{% include "chardata/wakfu/solution_css.html" %}
+{% include "chardata/wakfu/tools_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-solution text">
+    <h1>{% if name %}{{ name }}{% else %}{% trans "Wakfu build" %}{% endif %}</h1>
+    {% if note %}<p class="wakfu-banner" role="status">{{ note }}</p>{% endif %}
+    <section class="brown-box wakfu-panel">
+        {% if cause == 'infeasible' and minimums %}
+        <h2>{% trans "No set keeps all your choices" %}</h2>
+        <p>{% trans "The minimums, locks and limits you asked for do not fit together. You asked for:" %}</p>
+        <ul class="wakfu-lines">
+            {% for one in minimums %}<li>
+                {% if one.is_game %}
+                {% include "chardata/wakfu/game_text.html" with text=one.name %}{% else %}
+                {{ one.name }}{% endif %}{% blocktrans with label="" %}{{ label }}:{% endblocktrans %} {{ one.asked|figure }}</li>{% endfor %}
+            {% if min_item_level %}<li>{% trans "Lowest item level" %}{% blocktrans with label="" %}{{ label }}:{% endblocktrans %} {{ min_item_level|unlocalize }}</li>{% endif %}
+        </ul>
+        {% if min_item_level > char.level %}{% elif proposed and closest %}
+        <p class="wakfu-banner">{% blocktrans %}Out of reach with your other choices, and written by the creation page from your level: {{ proposed }}. Lower it or empty it, then search again.{% endblocktrans %}</p>
+        {% elif proposed %}
+        <p class="wakfu-banner">{% blocktrans %}Written by the creation page from your level: {{ proposed }}. Lower it or empty it first, then search again.{% endblocktrans %}</p>
+        {% endif %}
+        {% if inventory_folder %}{% include "chardata/wakfu/folder_only.html" %}{% endif %}
+        {% elif cause == 'infeasible' and inventory_folder %}
+        <h2>{% trans "No set keeps all your choices" %}</h2>
+        {% include "chardata/wakfu/folder_only.html" %}
+        {% elif cause == 'infeasible' %}
+        <h2>{% trans "No set keeps all your choices" %}</h2>
+        <p>{% trans "You asked for no minimum, so the pieces you locked, the ones you left out or their conditions do not fit together. Unlock a piece or allow more of them." %}</p>
+        {% elif cause == 'time' %}
+        <h2>{% trans "Time ran out before a set was found" %}</h2>
+        <p>{% trans "This does not mean that no set exists. Search again, or ask for less." %}</p>
+        {% elif cause == 'choices' and no_spell %}
+        <h2>{% trans "These choices cannot be searched" %}</h2>
+        <p>{% trans "At this level, your class has no spell for the elements, the range and the role you picked. Pick another element or another range." %}</p>
+        {% elif cause == 'choices' %}
+        <h2>{% trans "These choices cannot be searched" %}</h2>
+        <p>{% trans "One of your choices is missing, no longer exists in the game or conflicts with another one. Go through them again." %}</p>
+        {% elif cause == 'crash' %}
+        <h2>{% trans "The search failed" %}</h2>
+        <p>{% trans "Something went wrong on our side. Your choices are safe: search again." %}</p>
+        {% else %}
+        <h2>{% trans "No set yet" %}</h2>
+        <p>{% trans "Start the search to dress this character." %}</p>
+        {% endif %}
+        {% if cause == 'infeasible' and min_item_level > char.level %}
+        <p class="wakfu-banner">{% blocktrans with least=min_item_level|unlocalize level=char.level|unlocalize %}The lowest item level you asked for is {{ least }}, above your level {{ level }}: apart from a pet, a mount and the pieces you lock, nothing fits. Lower it, then search again.{% endblocktrans %}</p>
+        {% endif %}
+        {% if closest_failed and not closest %}
+        <p class="wakfu-banner" role="status">{{ closest_failed }}</p>{% endif %}
+        {% if enchanted %}<p>{% trans "This set was changed by hand: a new search keeps those changes only where they fit the set it finds." %}</p>{% endif %}
+        {% if running_url %}<p role="status">{% trans "A search is running for this build." %}</p>
+        {% elif again_effort and cause != 'choices' %}<p>{% blocktrans with level=again_effort %}A new search will use the effort you last chose: {{ level }}.{% endblocktrans %}</p>{% endif %}
+        <div class="wakfu-actions">
+            {% if running_url %}
+            <a class="button-generic fm-btn-pri wakfu-main-action"
+               href="{{ running_url }}">{% trans "See the search" %}</a>
+            {% elif cause != 'choices' %}
+            <form method="post" action="{% game_url 'search_again' char_id %}"
+                  onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
+                {% csrf_token %}
+                <button type="submit"
+                        class="button-generic{% if cause != 'infeasible' %} fm-btn-pri wakfu-main-action{% endif %}">{% if cause %}{% trans "Search again" %}{% else %}{% trans "Search" %}{% endif %}</button>
+            </form>
+            {% endif %}
+            {% if cause == 'infeasible' and minimums and not closest %}
+            <form method="post" action="{% game_url 'find_closest_set' char_id %}"
+                  onsubmit="loadingAndRunUnchecked({{ budget|unlocalize }});">{% csrf_token %}
+                <button type="submit"
+                        class="button-generic fm-btn-pri wakfu-main-action">{% trans "Find the closest set" %}</button>
+            </form>
+            {% endif %}
+            {% if setup_url %}<a href="{{ setup_url }}"
+                class="button-generic{% if cause == 'choices' or cause == 'infeasible' and not minimums %} fm-btn-pri wakfu-main-action{% endif %}">{% trans "Change my choices" %}</a>{% endif %}
+            {% if has_set %}<a class="button-generic" href="{% game_url 'solution' char_id %}">{% trans "Back to the current set" %}</a>{% endif %}
+        </div>
+        {% include "chardata/wakfu/piece_source.html" %}
+    </section>
+
+    {% if closest %}
+    <section class="brown-box wakfu-panel">
+        <h2>{% trans "The closest set found" %}</h2>
+        {% if closest.shortfalls %}<p>{% trans "It misses these minimums:" %}</p>
+        {% include "chardata/wakfu/shortfalls.html" with shortfalls=closest.shortfalls %}
+        {% endif %}
+        <div class="wakfu-actions">
+            <form method="post" action="{% game_url 'keep_closest_set' char_id %}">{% csrf_token %}
+                <button type="submit"
+                        class="button-generic fm-btn-pri wakfu-main-action">{% trans "Keep this set" %}</button>
+            </form>
+        </div>
+    </section>
+    {% include "chardata/wakfu/limit_note.html" with past_limit=closest.past_limit %}
+    {% include "chardata/wakfu/slots.html" with slot_columns=closest.slot_columns is_owner=False %}
+    {% endif %}
+</div>
+{% if start_now %}
+<script>
+$(function() {
+    loadingAndRunUnchecked({{ budget|unlocalize }});
+    window.location.replace('{% game_url 'fashion' char_id %}');
+});
+</script>
+{% endif %}
+{% endblock %}

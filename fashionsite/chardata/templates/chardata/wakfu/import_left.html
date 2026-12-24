@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if left %}
+<section class="fm-setup-card wakfu-import-left">
+    <h2 class="fm-h2">{% trans "What was not read" %}</h2>
+    <dl>
+        {% for what, why in left %}<div><dt>{{ what }}</dt><dd>{{ why }}</dd></div>
+        {% endfor %}
+    </dl>
+</section>
+{% endif %}

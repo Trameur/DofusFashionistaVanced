@@ -50,7 +50,7 @@ class TheSeptemberEntriesAreFewAndShortTests(SimpleTestCase):
     def test_four_entries_of_at_most_four_bullets(self):
         entrees = _entrees()
         self.assertEqual(DECEMBRE, entrees[0][0])
-        self.assertEqual(['Dofus 3.8 update and the Bellaphone'],
+        self.assertEqual(['Wakfu joins the site', 'Dofus 3.8 update and the Bellaphone'],
                          [e[1] for e in entrees if e[0] == DECEMBRE])
         self.assertEqual(['A new look for the whole site',
                           'Transcendence runes in the optimizer',
@@ -63,7 +63,7 @@ class TheSeptemberEntriesAreFewAndShortTests(SimpleTestCase):
         de_ce_mois = [e for e in entrees if e[0] == MOIS]
         self.assertEqual(4, len(de_ce_mois), [e[1] for e in de_ce_mois])
         self.assertEqual('A workshop that knows your stock', de_ce_mois[0][1])
-        for _date, titre, puces in [e for e in entrees if e[0] in MOIS_GARDES]:
+        for _date, titre, puces in [e for e in _entrees() if e[0] in MOIS_GARDES]:
             self.assertLessEqual(len(puces), MAX_PUCES, titre)
             self.assertGreaterEqual(len(puces), 1, titre)
 

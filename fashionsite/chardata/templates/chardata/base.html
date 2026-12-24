@@ -30,7 +30,7 @@
     {% capture as page_title %}{% block title %}Dofus{% if current_game_version_seo %} {{ current_game_version_seo }}{% endif %} Fashionista{% endblock %}{% endcapture %}{% capture as page_description %}{% block meta_description %}{% if current_game_version_seo %}{% blocktrans with version=current_game_version_seo %}Get Dofus {{ version }} sets created automatically, based on your specific needs.{% endblocktrans %}{% else %}{% blocktrans %}Get Dofus sets created automatically, based on your specific needs.{% endblocktrans %}{% endif %}{% endblock %}{% endcapture %}
     <meta name="description" content="{{ page_description }}">
     <meta name="author" content="Dofus Fashionista">
-    <meta name="keywords" content="Dofus, sets, equipment, optimizer, build, character, RPG, MMORPG, Ankama">
+    {% block meta_keywords %}<meta name="keywords" content="Dofus, sets, equipment, optimizer, build, character, RPG, MMORPG, Ankama">{% endblock %}
     <meta name="robots" content="{% block meta_robots %}{% if noindex %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}">
     {# canonical_path: the page's own address, also read by the hreflang guard #}
     {% block canonical %}<link rel="canonical" href="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">{% endblock %}
@@ -51,7 +51,7 @@
     <meta name="twitter:image" content="https://dofusfashionista.gg{% static 'chardata/og-card.jpg' %}">
     {% endblock %}
     {% block structured_data %}{% endblock %}
-    {% block preload %}{% endblock %}
+    {% block preload %}{% endblock %}{% block game_css %}{% endblock %}
     <title>{{ page_title }}</title>
 
     {% load i18n %}
@@ -244,9 +244,9 @@
           {% endif %}
         </div>
         <script>(function(){if(document.documentElement.classList.contains('fm-modern'))return;var i=document.querySelector('.banner img[data-fm-src]');if(i)i.src=matchMedia('(max-width:640px)').matches?'{{ legacy_banner_s }}':i.getAttribute('data-fm-src');})();</script>
-        <div class="char-overlay" style="position:relative; left:0px; top:-230px; z-index:2; height: 0px" bgcolor="#E4E6BC">
+        {% block char_overlay %}<div class="char-overlay" style="position:relative; left:0px; top:-230px; z-index:2; height: 0px" bgcolor="#E4E6BC">
           <a href="{% game_url 'home' %}" aria-label="{% trans 'Home' %}"><img class='char' loading="lazy" src="{% static pic %}" alt=""></a>
-        </div>
+        </div>{% endblock %}
         
         
         <nav class="fm-topnav" aria-label="{% trans 'Main navigation' %}">
@@ -254,7 +254,7 @@
             <a class="fm-topnav-brand" href="{% game_url 'home' %}"><span class="fm-topnav-brand-full">Dofus Fashionista</span><span class="fm-topnav-brand-mark" aria-hidden="true">DF</span></a>
             <button type="button" class="fm-topnav-burger" aria-expanded="false" aria-controls="fm-topnav-links fm-topnav-end" aria-label="{% trans 'Menu' %}"><span class="fm-topnav-burger-txt">{% trans "Menu" %}</span><span class="fm-topnav-burger-ico" aria-hidden="true"></span></button>
             <div class="fm-topnav-links" id="fm-topnav-links">
-              <a href="{% game_url 'setup' %}">{% trans "Create a build" %}</a>
+              {% block topnav_links %}<a href="{% game_url 'setup' %}">{% trans "Create a build" %}</a>
               <a href="{% game_url 'load_projects' %}">{% trans "My builds" %}</a>
               <a href="{% game_url 'shared_builds' %}">{% trans "Gallery" %}</a>
               <a href="{% game_url 'choose_compare_sets' %}">{% trans "Compare" %}</a>
@@ -275,7 +275,7 @@
                   <a href="{% game_url 'about' %}">{% trans "Help & About" %}</a>
                   {% if is_super_user or user.is_superuser %}<a class="fm-topnav-admin" href="{% url 'admin_tools' %}">Admin tools</a>{% endif %}
                 </div>
-              </details>
+              </details>{% endblock %}
             </div>
             <div class="fm-topnav-vers" role="group" aria-label="{% trans 'Game version' %}"></div>
             <div class="fm-topnav-end" id="fm-topnav-end"></div>
@@ -327,7 +327,7 @@
           <div class="mini-menu">
               <div><a class="menu_link menu_link_top" href="{% game_url 'home' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>{% trans "Home" %}</a></div>
               <div><a class="menu_link menu_link_middle"  href="{% game_url 'about' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span>{% trans "Help & About" %}</a></div>
-              <div><a class="menu_link menu_link_middle"  href="{% url 'guides' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg></span>{% trans "Guides & tips" %}</a></div>
+              <div><a class="menu_link menu_link_middle"  href="{% if current_game_version == 'wakfu' %}{% game_url 'guides' %}{% else %}{% url 'guides' %}{% endif %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg></span>{% trans "Guides & tips" %}</a></div>
               <div><a class="menu_link menu_link_bottom"  href="{% game_url 'faq' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 0 1 5.4 1c0 1.8-2.6 2.4-2.6 4"/><path d="M12 17h.01"/></svg></span>{% trans "FAQ" %}</a></div>
           </div>
           {% if is_super_user or user.is_superuser %}
@@ -336,7 +336,7 @@
               <div><a class="menu_link menu_link_top menu_link_bottom" href="{% url 'admin_tools' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.2-3 7.4-7 8.5-4-1.1-7-4.3-7-8.5V6z"/></svg></span>Admin tools</a></div>
           </div>
           {% endif %}
-              <div class="space"></div>
+              {% block game_menu %}<div class="space"></div>
           <div class="mini-menu">    
               <div>
                 <a class="menu_link menu_link_top" href="{% game_url 'setup' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 9v6"/><path d="M9 12h6"/></svg></span>{% trans "Create a build" %}</a>
@@ -447,10 +447,10 @@
               </div>
 
     {% endif %}
-           </div>
+           </div>{% endblock %}
            
           <div class="space"></div>
-          {% if stat_users_n %}{% include "chardata/sidebar-stats.html" %}{% endif %}
+          {% block sidebar_stats %}{% if stat_users_n %}{% include "chardata/sidebar-stats.html" %}{% endif %}{% endblock %}
         </div>
 
         <script>
@@ -583,7 +583,7 @@
                 {% include "chardata/main-header.html" with char=char %}
         {% endif %}
 
-                {% block main %}{% endblock %}
+                {% block main %}{% endblock %}{% block after_main %}{% endblock %}
         {% if not home %}
             </div>
         {% endif %}
@@ -595,13 +595,13 @@
                 {# 2012 is the lineage of the original tool; the About page tells the story #}
                 <a class="footer-heritage" href="{% game_url 'about' %}#how-its-made">{% trans "Dofus Fashionista, set optimization since 2012" %}</a>
                 <br>
-                <span class="footer-items">{% blocktrans with game=current_game_version_label version=SITE_VERSION %}Items up to {{ game }} update {{ version }}{% endblocktrans %}</span>
+                {% if SITE_VERSION %}<span class="footer-items">{% blocktrans with game=current_game_version_label version=SITE_VERSION %}Items up to {{ game }} update {{ version }}{% endblocktrans %}</span>{% endif %}
                 <br>
                 <!-- General Site Links -->
                 {# changelog.js hides the mark once the reader opened this key #}
                 <a href="javascript:void(0)" onclick="openChangelog()" id="changelog-link" data-changelog-latest="{{ changelog_latest }}">{% trans "Changelog" %}<span class="changelog-new" id="changelog-new" hidden>&nbsp;({% trans "new entries" %})</span></a> &middot;
                 <a href="{% game_url 'about' %}">{% trans "Help & About" %}</a> &middot;
-                <a href="{% url 'guides' %}">{% trans "Guides & tips" %}</a> &middot;
+                <a href="{% if current_game_version == 'wakfu' %}{% game_url 'guides' %}{% else %}{% url 'guides' %}{% endif %}">{% trans "Guides & tips" %}</a> &middot;
                 <a href="{% game_url 'contact' %}">{% trans "Contact us" %}</a> &middot;
                 <a href="{% game_url 'support' %}">{% trans "Support the project" %}</a> &middot;
                 <a href="{% game_url 'license_page' %}">{% trans "Copyright and License information" %}</a> &middot;

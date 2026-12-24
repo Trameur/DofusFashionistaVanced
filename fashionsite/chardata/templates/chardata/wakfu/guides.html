@@ -1,0 +1,84 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "Wakfu guides" %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block meta_description %}{% trans "Wakfu guides with numbers from the game data: how the build optimizer works, enchantment and sublimations, and where to put your characteristic points." %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block og_url %}<meta property="og:url" content="{{ canonical_url }}">{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "{% trans 'Wakfu guides' %}",
+  "itemListElement": [
+    {% for guide in guides %}
+    {
+      "@type": "ListItem", "position": {{ forloop.counter }},
+      "name": "{{ guide.title|escapejs }}", "url": "{{ guide.url }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+    {% include "chardata/wakfu/forms_css.html" %}
+{% endblock %}
+
+{% block wakfu_main %}
+<div class="fm-guides-wrap">
+    <h1 class="fm-guides-h1">{% trans "Wakfu guides" %}</h1>
+    <p class="fm-guides-intro">{% trans "Short guides to gearing a Wakfu character. Every number and every table comes from the game data or from the site's own calculations." %}</p>
+
+    <div class="fm-guides-grid">
+        {% for guide in guides %}
+        <a class="fm-guide-card" href="{% game_url 'guide' guide.slug %}">
+            <span class="fm-guide-card-title">{{ guide.title }}</span>
+            <span class="fm-guide-card-desc">{{ guide.desc }}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    <p class="fm-guides-cta">
+        <a href="{% game_url 'encyclopedia' %}">{% trans "Wakfu Encyclopedia" %}</a>
+        · <a href="{% game_url 'credits' %}">{% trans "Wakfu credits" %}</a>
+    </p>
+</div>
+
+<style>
+.fm-guides-wrap { max-width: 880px; margin: 0 auto; padding: 8px 14px 24px; }
+.fm-guides-h1 { text-align: center; margin: 6px 0 10px; }
+.fm-guides-intro {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 22px;
+  opacity: 0.85;
+  line-height: 1.55;
+}
+.fm-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.fm-guide-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border: 1px solid rgba(128,128,128,0.3);
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+.fm-guide-card:hover { background: rgba(128,128,128,0.10); border-color: rgba(128,128,128,0.55); }
+.fm-guide-card-title { font-weight: bold; font-size: 1.05em; margin-bottom: 4px; }
+.fm-guide-card-desc { font-size: 0.9em; opacity: 0.9; line-height: 1.45; }
+.fm-guides-cta { text-align: center; margin-top: 24px; opacity: 0.9; }
+</style>
+{% endblock %}

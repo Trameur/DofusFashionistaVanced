@@ -1,0 +1,25 @@
+{% extends "chardata/wakfu/setup_base.html" %}
+{% load i18n %}
+{% load version_url %}
+
+{% block title %}{% trans "Create a Wakfu Build for Your Level" %} - Dofus Fashionista{% endblock %}
+{% block meta_description %}{% trans "Set your role, budget, rarities and minimum AP or MP, lock the items you want to keep, and let the optimizer look for the rest of your Wakfu build." %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="setup-atelier setup-new wakfu-setup">
+    <h1>{% trans "Create a Build" %}</h1>
+    {% if held_url %}
+    {% game_url 'login_page' as login_link %}
+    <p class="wk-notice">{% blocktrans %}You already have a Wakfu build, and you can find it <a href="{{ held_url }}">here</a>. <a href="{{ login_link }}">Log in</a> to keep several builds per game.{% endblocktrans %}</p>
+    {% elif too_many_builds %}
+    <p class="wk-notice">{% trans "You have reached the maximum number of builds. Please delete some old builds and try again." %}</p>
+    {% else %}
+    <p class="big-text fm-lede">{% trans "Choose a class, a level, a role and your elements. Everything else is optional: budget, minimum AP and MP, items to lock or forbid." %}</p>
+    {% if too_many_creations %}
+    <p class="wk-refusals" role="alert">{% trans "You have created too many builds for now. Please try again later or log in." context "wakfu" %}</p>
+    {% endif %}
+    {% game_url 'create_project' as form_action %}
+    {% include "chardata/wakfu/setup_fields.html" with submit_label=_("Create my build") %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "chardata/wakfu/encyclopedia_detail.html" %}
+{% load i18n %}
+{% load l10n %}
+{% load version_url %}
+
+{% block meta_description %}{% blocktrans with name=name %}{{ name }}, Wakfu sublimation: its effect at each level, its sockets and its scrolls.{% endblocktrans %}{% endblock %}
+
+{% block chips %}
+<span class="wakfu-chip wakfu-chip-rarity">{{ kind_name }}</span>
+{% if colours %}{% include "chardata/wakfu/encyclopedia_colours.html" %}{% endif %}
+{% if has_levels %}<span class="wakfu-chip">{% blocktrans with level=sublimation.max_level|unlocalize %}Up to level {{ level }}{% endblocktrans %}</span>{% endif %}
+{% endblock %}
+
+{% block sections %}
+{% include "chardata/wakfu/encyclopedia_effects.html" %}
+<div class="encyclopedia-section">
+    <b>{% trans "Where it goes" %}</b>
+    {% if colours %}
+    <p class="wakfu-description">{% trans "On any item with three sockets of these colours, in this order. A white socket counts as any colour." %}</p>
+    {% elif sublimation.kind == 'epic' %}
+    <p class="wakfu-description">{% trans "On an epic item." %}
+        <a href="{{ carriers_url }}">{% trans "See the epic items" %}</a></p>
+    {% else %}
+    <p class="wakfu-description">{% trans "On a relic item." %}
+        <a href="{{ carriers_url }}">{% trans "See the relic items" %}</a></p>
+    {% endif %}
+</div>
+<div class="encyclopedia-section wakfu-scrolls">
+    <b>{% trans "Sublimation scrolls" %}</b>
+    {% for scroll in scrolls %}
+    <div class="wakfu-scroll">
+        <div class="craft-item">
+            <img class="craft-icon" src="{{ scroll.image_url }}" alt="" width="32" height="32"
+                 loading="lazy" decoding="async" onerror="this.style.display='none'">
+            <strong>{% include "chardata/wakfu/game_text.html" with text=scroll.name %}</strong>
+            {% if scroll.rarity_name %}
+            <span class="wakfu-chip wakfu-chip-rarity">
+                {% include "chardata/wakfu/game_text.html" with text=scroll.rarity_name %}
+            </span>
+            {% endif %}
+            {% if has_levels %}<span class="wakfu-chip">{% blocktrans with level=scroll.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>{% endif %}
+        </div>
+        {% if scroll.recipe %}
+        <div class="wakfu-recipe">
+            <span class="encyclopedia-item-meta">{% trans "Recipe" %}</span>
+            {% include "chardata/wakfu/encyclopedia_recipe.html" with recipe=scroll.recipe %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

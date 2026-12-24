@@ -49,6 +49,9 @@ class TheCountAndTheNamesComeFromTheRegistryTests(SimpleTestCase):
             short = readable_versions.version_names(language, short=True, conjunction='')
             self.assertEqual([GAME_VERSIONS[key].label for key in reader_dofus_versions()], short.split(', '))
 
+    def test_wakfu_is_never_named_as_a_dofus(self):
+        self.assertEqual('Wakfu', readable_versions.native_name('wakfu'))
+
     def test_the_last_name_follows_the_conjunction_of_the_language(self):
         for language, word in (('en', 'and'), ('fr', 'et'), ('de', 'und'), ('es', 'y'), ('pt', 'e')):
             last = GAME_VERSIONS[reader_dofus_versions()[-1]].game_name

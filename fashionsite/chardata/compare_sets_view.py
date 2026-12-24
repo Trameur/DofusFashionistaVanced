@@ -30,6 +30,7 @@ import jsonpickle
 import re
 from urllib.parse import urlencode, urlparse
 
+from chardata import wakfu_builds
 from chardata.build_name import display_name
 from chardata.character_assets import asset_formats, asset_token
 from chardata.character_look import get_character_look, preview_box_for
@@ -42,7 +43,7 @@ from chardata.item_sources import acquisition_summary, attach_acquisition
 from chardata.item_spells import without_unworn_item_spells
 from chardata.middleware import looks_like_a_robot
 from chardata.models import BuildVote, Char, SolutionGeneration
-from chardata.model_wrappers import build_label
+from chardata.model_wrappers import build_label, class_label
 from chardata.solution import get_solution
 from chardata.solution_history import get_generation_solution
 from chardata.solution_result import SolutionResult, evolve_result_item
@@ -64,6 +65,7 @@ from chardata.url_language import SITE_URL
 from chardata.util import (set_response, get_char_possibly_encoded_or_raise, get_or_none,
                            HttpResponseText, char_belongs_to_user, get_char_id_possibly_encoded,
                            HttpResponseJson, version_reverse)
+from chardata.version_copy import crosses_games
 from fashionistapulp.dofus_constants import (NON_ELEMENTAL_HIT_TYPES,
                                              TYPE_NAME_TO_SLOT_NUMBER,
                                              TYPE_NAME_TO_SLOT, type_names_for)
@@ -740,10 +742,11 @@ def _compare_picker_entries(request, chars):
         entries.append({
             'id': char.pk,
             'name': display_name(char),
-            'char_class': LOCALIZED_CHARACTER_CLASSES.get(char.char_class, char.char_class),
+            'class_label': class_label(char.char_class, char.game_version),
             'level': char.level,
             # The translated label, as everywhere else
-            'build': build_label(char.char_build),
+            'build': (wakfu_builds.role_label(char) if wakfu_builds.is_wakfu(char)
+                      else build_label(char.char_build)),
             'link': link,
         })
     return entries
@@ -795,6 +798,8 @@ def choose_compare_sets_post(request):
         elif mystery_char_id.isdigit():
             char_id = int(mystery_char_id)
             char = get_or_none(Char, pk=char_id)
+            if _is_of_another_game(request, char):
+                return _another_game_error()
             if not char or char.game_version != getattr(request, 'game_version', 'dofus3'):
                 return _rejected_link_error(_('%s does not refer to a valid build'),
                                             links[i])
@@ -810,6 +815,8 @@ def choose_compare_sets_post(request):
             if char_id is None:
                 return _rejected_link_error(_('%s is not a valid share link'), links[i])
             char = get_or_none(Char, pk=char_id)
+            if _is_of_another_game(request, char):
+                return _another_game_error()
             if (not char or char.deleted
                     or char.game_version != getattr(request, 'game_version', 'dofus3')):
                 return _rejected_link_error(_('%s does not refer to a valid build'),
@@ -821,6 +828,17 @@ def choose_compare_sets_post(request):
     compare_path = '/'.join(char_ids)
 
     return HttpResponseText(version_reverse(request, 'compare_sets', compare_path))
+
+def _is_of_another_game(request, char):
+    return (char is not None and not char.deleted
+            and (char.link_shared or char_belongs_to_user(request, char))
+            and crosses_games(char.game_version, getattr(request, 'game_version', 'dofus3')))
+
+
+def _another_game_error():
+    return _get_text_error_response(
+        _('Dofus and Wakfu are two different games: compare builds of the same game.'))
+
 
 def _process_link(l):
     parsed = urlparse(l)
@@ -933,7 +951,8 @@ def compare_set_search_proj_name(request):
             name_piece = name_piece.lower()
             for char in chars:
                 if name_piece in char.name.lower():
-                    if get_solution(char) is not None:
+                    if (wakfu_builds.worn_ids(char) if wakfu_builds.is_wakfu(char)
+                            else get_solution(char) is not None):
                         char_list.append({'label': char.name, 'idx': char.id})
     else:
         char_list = []

@@ -1,0 +1,69 @@
+{% load i18n %}
+{% load l10n %}
+<div class="encyclopedia-card brown-box">
+    <div>
+        {% with image_url=item.image_url picture_is_placeholder=item.picture_is_placeholder %}
+        {% include "chardata/wakfu/encyclopedia_picture.html" %}
+        {% endwith %}
+    </div>
+    <div>
+        <div class="encyclopedia-card-name">
+            <a href="{{ item.url }}">
+                {% include "chardata/wakfu/game_text.html" with text=item.name %}
+            </a>
+        </div>
+        <div class="encyclopedia-card-meta wakfu-chips">
+            {% if item.level %}
+            <span class="wakfu-chip">{% blocktrans with level=item.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>
+            {% elif item.has_levels %}
+            {% with min_level=item.min_level max_level=item.max_level %}
+            <span class="wakfu-chip">
+                {% include "chardata/wakfu/encyclopedia_level_range.html" %}
+            </span>
+            {% endwith %}
+            {% endif %}
+            {% if item.pieces %}
+            <span class="wakfu-chip">
+            {% include "chardata/wakfu/encyclopedia_pieces.html" with pieces_count=item.pieces %}
+            </span>
+            {% endif %}
+            {% if item.kind %}
+            <span class="wakfu-chip wakfu-chip-rarity">{{ item.kind }}</span>
+            {% endif %}
+            {% if item.colours %}
+            {% include "chardata/wakfu/encyclopedia_colours.html" with colours=item.colours %}
+            {% endif %}
+            {% if item.rarity_name %}
+            <span class="wakfu-chip wakfu-chip-rarity">
+                {% include "chardata/wakfu/game_text.html" with text=item.rarity_name %}
+            </span>
+            {% endif %}
+            {% if item.type_name %}
+            <span class="wakfu-chip">
+                {% include "chardata/wakfu/game_text.html" with text=item.type_name %}
+            </span>
+            {% endif %}
+            {% for mark in item.counted_marks %}
+            <span class="wakfu-chip wakfu-chip-counted">{{ mark }}</span>
+            {% endfor %}
+        </div>
+        {% if item.lines_level and item.stat_lines %}
+        <div class="encyclopedia-card-meta">{% blocktrans with level=item.lines_level|unlocalize %}At level {{ level }}{% endblocktrans %}{% if item.stacks_to %} ({% blocktrans with level=item.stacks_to|unlocalize %}up to level {{ level }}{% endblocktrans %}){% endif %}</div>
+        {% endif %}
+        {% if item.stat_lines %}
+        <div class="encyclopedia-card-stats">
+            {% for stat_line in item.stat_lines %}
+            <div class="encyclopedia-card-stat-line
+                        {% if stat_line.negative %}encyclopedia-card-stat-negative{% endif %}">
+                <span>{% include "chardata/wakfu/game_text.html" with text=stat_line.text %}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if item.doubled_on or item.doubled_on_weapon %}
+        <div class="encyclopedia-card-meta">{% trans "Counts double on" as label %}{% blocktrans %}{{ label }}:{% endblocktrans %}
+            {% for type_name in item.doubled_on %}{% include "chardata/wakfu/game_text.html" with text=type_name %}{% if not forloop.last or item.doubled_on_weapon %}, {% endif %}{% endfor %}{% if item.doubled_on_weapon %}{% trans "Weapon" %}{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>

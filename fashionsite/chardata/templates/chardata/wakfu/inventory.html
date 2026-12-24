@@ -1,0 +1,116 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load l10n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{{ t.title }} - Wakfu · Dofus Fashionista{% endblock %}
+{% block meta_description %}{% trans "The Wakfu items you own, in folders, to search builds with them only." %}{% endblock %}
+{% block css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+{% with single=css_files.forms light=css_files.formslighttheme %}
+{% with dark=css_files.formsdarktheme cls="forms-css css-file" %}
+{% include "chardata/theme_css.html" %}
+{% endwith %}
+{% endwith %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/inventory.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/wakfu-encyclopedia.css" %}">
+<style>
+.inv-search-result { width: 100%; border: 0; background: none; color: inherit; font: inherit;
+    text-align: left; }
+</style>{% endblock %}
+
+{% block wakfu_main %}
+<div class="inv-page text tools-atelier">
+    <h1 class="inv-title">{{ t.title }}</h1>
+    <p class="inv-subtitle small-explain">{{ t.subtitle }}</p>
+    <p class="inv-hint small-explain">{% trans "On the page of a build, choose a folder to search with your own items only." %}</p>
+    <div class="inv-layout">
+        <div class="inv-box brown-box">
+            <h2 class="inv-section-title big-text">{{ t.folders }}</h2>
+            {% for folder in folders %}
+            <a class="inv-folder-link{% if folder.selected %} inv-folder-selected{% endif %}"
+               href="{% game_url 'inventory' %}?folder={{ folder.id|unlocalize }}">
+                <span>{{ folder.name }}</span>
+                <span class="inv-folder-count">{{ folder.count|unlocalize }}</span>
+            </a>
+            {% empty %}
+            <p class="small-explain">{{ t.folders_none }}</p>
+            {% endfor %}
+            <hr>
+            <form class="inv-folder-form" method="post"
+                  action="{% game_url 'inventory_folder_add' %}">{% csrf_token %}
+                <input class="pretty-input" type="text" name="name" maxlength="50" required
+                       aria-label="{{ t.folder_placeholder }}"
+                       placeholder="{{ t.folder_placeholder }}">
+                <div class="inv-folder-actions">
+                    <button class="button-thin" type="submit">{{ t.folder_create }}</button>
+                </div>
+            </form>
+            {% if selected_folder %}
+            <form method="post" action="{% game_url 'inventory_folder_delete' %}"
+                  onsubmit="return confirm('{{ t.folder_delete_confirm|escapejs }}');"
+                  class="inv-folder-delete">{% csrf_token %}
+                <input type="hidden" name="folder_id" value="{{ selected_folder.id|unlocalize }}">
+                <button class="button-thin" type="submit">{{ t.folder_delete }}</button>
+            </form>
+            {% endif %}
+        </div>
+        <div class="inv-box brown-box">
+            {% if selected_folder %}
+            <h2 class="inv-section-title big-text">{{ t.items_title }} · {{ selected_folder.name }}
+                ({{ inventory_items|length|unlocalize }})</h2>
+            <label for="wakfu-inv-search">{{ t.add_item_label }}</label>
+            <div class="inv-search-wrapper" id="wakfu-inv"
+                 data-search="{% game_url 'inventory_items' %}"
+                 data-add="{% game_url 'inventory_add' %}"
+                 data-remove="{% game_url 'inventory_remove' %}"
+                 data-folder="{{ selected_folder.id|unlocalize }}"
+                 data-none="{{ t.no_results }}" data-level="{{ t.item_level }}"
+                 data-full="{% trans "This folder is full." %}"
+                 data-failed="{% trans "Could not save" %}">{% csrf_token %}
+                <input class="pretty-input" type="text" id="wakfu-inv-search" autocomplete="off"
+                       placeholder="{% trans "Type an item name" %}">
+                <div class="inv-search-results brown-box" id="wakfu-inv-results"
+                     style="display:none;"></div>
+            </div>
+            <p class="small-explain" id="wakfu-inv-status" role="status"></p>
+            <div class="inv-grid">
+            {% for one in inventory_items %}
+            <div class="inv-card brown-box">
+                {% if one.card %}
+                <img class="inv-card-img" src="{{ one.card.image_url }}" alt="" width="48"
+                     height="48" loading="lazy" decoding="async">
+                {% endif %}
+                <div class="inv-card-body">
+                    {% if one.card %}
+                    <a class="inv-card-name" href="{{ one.card.url }}">
+                        {% include "chardata/wakfu/game_text.html" with text=one.card.name %}</a>
+                    <div class="inv-card-meta">
+                    {% include "chardata/wakfu/game_text.html" with text=one.card.type_name %}
+                        ·
+                    {% include "chardata/wakfu/game_text.html" with text=one.card.rarity_name %}
+                        ·
+                        {{ t.item_level }} {{ one.card.level|unlocalize }}</div>
+                    {% else %}
+                    <div class="inv-card-name">{% blocktrans with id=one.item_id|unlocalize %}Unknown item #{{ id }}{% endblocktrans %}</div>
+                    {% endif %}
+                    <div class="inv-card-actions">
+                        <button class="button-thin" type="button"
+                                data-wakfu-remove="{{ one.row_id|unlocalize }}">
+                            {{ t.remove_item }}</button>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="small-explain">{% trans "This folder is empty. Add your items with the search above." %}</p>
+            {% endfor %}
+            </div>
+            {% else %}
+            <p class="small-explain">{{ t.folders_none }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script src="{% static "chardata/wakfu-inventory.js" %}"></script>
+{% endblock %}

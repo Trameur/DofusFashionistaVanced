@@ -1,0 +1,57 @@
+{% extends "chardata/wakfu/encyclopedia_detail.html" %}
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+
+{% block meta_description %}{% blocktrans with name=name %}{{ name }}, Wakfu rune: its value at each level, its cost in shards and where it counts double.{% endblocktrans %}{% endblock %}
+
+{% block chips %}{% include "chardata/wakfu/encyclopedia_colours.html" %}{% endblock %}
+
+{% block sections %}
+<div class="encyclopedia-section">
+    <b>{% trans "Counts double on" %}</b>
+    <ul class="encyclopedia-list">
+        {% for type_name in rune.doubled_types %}
+        <li>{% include "chardata/wakfu/game_text.html" with text=type_name %}</li>
+        {% endfor %}
+        {% if rune.on_weapon %}<li>{% trans "Weapon" %}</li>{% endif %}
+    </ul>
+</div>
+{% endblock %}
+
+{% block wide_sections %}
+<div class="encyclopedia-section wakfu-wide">
+    <b>{% trans "By level" %}</b>
+    <div class="wakfu-table-scroll" tabindex="0" role="group" aria-label="{% trans "By level" %}">
+        <table class="wakfu-table wakfu-rune-table">
+            <thead><tr>
+                <th scope="col">{% trans "Level" %}</th>
+                <th scope="col">{% trans "Effects" %}</th>
+                <th scope="col">{% trans "Counted double" %}</th>
+                <th scope="col">{% trans "Item level" %}</th>
+                <th scope="col">{% trans "Shards" %}</th>
+                <th scope="col">{% trans "Shards in total" %}</th>
+            </tr></thead>
+            <tbody>
+                {% for step in steps %}
+                <tr>
+                    <th scope="row">{{ step.level|unlocalize }}</th>
+                    <td>
+                        {% for line in step.lines %}
+                    <div>{% include "chardata/wakfu/game_text.html" with text=line.text %}</div>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% for line in step.doubled_lines %}
+                    <div>{% include "chardata/wakfu/game_text.html" with text=line.text %}</div>
+                        {% endfor %}
+                    </td>
+                    <td>{{ step.item_level|unlocalize }}</td>
+                    <td>{{ step.cost|figure }}</td>
+                    <td>{{ step.total|figure }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

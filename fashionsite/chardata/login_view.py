@@ -34,17 +34,23 @@ import hashlib
 import logging
 import requests as http_requests
 import unicodedata
+from urllib.parse import urlencode, urlsplit
 
 from chardata.models import UserAlias
 from chardata.public_name import (default_public_name, has_unsafe_character,
                                   public_name_is_taken)
+from chardata.url_language import split_language_prefix
 from chardata.util import (HttpResponseText, recaptcha_ok,
                            set_response, version_free_canonical)
+from django.utils import translation
 from django.utils.translation import gettext as _
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
+from fashionistapulp.game_versions import GAME_VERSIONS
 
 logger = logging.getLogger(__name__)
+
+WAKFU = 'wakfu'
 
 
 # login.js posts SHA256('dofusfashionista' + password), so every stored password
@@ -140,21 +146,63 @@ def _get_from_email():
 def login_page(request, char_id=0):
     return _login_page_generic(request, False, None, char_id, False)
 
+def _wakfu_page_before(request):
+    """The path of the Wakfu page the reader comes from, on this site only, else an empty text."""
+    from chardata.served_versions import enabled_experimental_versions
+    if WAKFU not in enabled_experimental_versions():
+        return ''
+    for address in (request.GET.get('next'), request.headers.get('Referer')):
+        try:
+            parts = urlsplit(address or '')
+        except ValueError:
+            continue
+        if parts.netloc not in ('', request.get_host()) or parts.path.startswith('//'):
+            continue
+        path = split_language_prefix(parts.path)[1]
+        if path.startswith('/%s/' % GAME_VERSIONS[WAKFU].prefix):
+            return parts.path + ('?' + parts.query if parts.query else '')
+    return ''
+
+
+def _speak_the_language_of(request, before):
+    """Serves the page in the language the address of the page left names, when it names one."""
+    language = translation.get_language_from_path(before)
+    if language:
+        translation.activate(language)
+        request.LANGUAGE_CODE = language
+
+
+def _with_way_back(address, before):
+    return '%s?%s' % (address, urlencode({'next': before})) if before else address
+
+
+def _wakfu_footer():
+    from chardata.data_versions import current_data_version
+    return {'current_game_version_label': GAME_VERSIONS[WAKFU].label,
+            'SITE_VERSION': current_data_version(WAKFU)}
+
 def _page_to_open_next(request):
     address = request.GET.get('next', '')
     if url_has_allowed_host_and_scheme(address, allowed_hosts=None) and address.startswith('/'):
         return address
     return None
 
+
 def _login_page_generic(request, from_confirmation, prefilled_user, char_id, already_confirmed):
     from chardata.SocialAuthExceptionMiddleware import (SOCIAL_FAILED_PARAM,
                                                         SOCIAL_FAILED_VALUE)
+    before = _wakfu_page_before(request)
+    _speak_the_language_of(request, before)
     return set_response(request,
                         'chardata/login.html',
-                        {'request': request,
+                        {**(_wakfu_footer() if before else {}),
+                         'page_before': before,
+                         'login_again_url': (_with_way_back(request.path, before) if before
+                                             else request.get_full_path()),
+                         'request': request,
                          'user': request.user,
                          'char_id': char_id,
-                         'next_page': _page_to_open_next(request),
+                         'next_page': before or _page_to_open_next(request),
                          # Same form under every version
                          'canonical_path': version_free_canonical(
                              'login_page'),
@@ -201,8 +249,10 @@ def register(request):
         user = User.objects.create_user(username, email, password)
     except IntegrityError:
         raise PermissionDenied
-    link = request.build_absolute_uri(
-        reverse('confirm_email', args=(username, _generate_token_for_user(user))))
+    before = _wakfu_page_before(request)
+    _speak_the_language_of(request, before)
+    link = request.build_absolute_uri(_with_way_back(
+        reverse('confirm_email', args=(username, _generate_token_for_user(user))), before))
     user.is_active = False
     user.save()
     alias = UserAlias()
@@ -230,12 +280,15 @@ def register(request):
     
     ns = request.resolver_match.namespace
     target = f'{ns}:check_your_email' if ns else 'check_your_email'
-    return HttpResponseRedirect(reverse(target))
+    return HttpResponseRedirect(_with_way_back(reverse(target), before))
 
 def check_your_email(request):
+    before = _wakfu_page_before(request)
+    _speak_the_language_of(request, before)
     return set_response(request,
                         'chardata/check_your_email.html', 
-                        {'request': request})
+                        {'request': request,
+                         'login_link': _with_way_back(reverse('login_page'), before)})
 
 def _is_closed(user):
     """An inactive account that logged in before; one waiting for its confirmation never did."""
@@ -255,8 +308,8 @@ def confirm_email(request, username, confirmation_token):
         return HttpResponseText('invalid token')
 
     if user.is_active:
-        return HttpResponseRedirect(reverse('email_confirmed_page',
-                                            args=(username, 'yes')))
+        return HttpResponseRedirect(_with_way_back(
+            reverse('email_confirmed_page', args=(username, 'yes')), _wakfu_page_before(request)))
     
     user.is_active = True
     try:
@@ -265,8 +318,8 @@ def confirm_email(request, username, confirmation_token):
             user.save(update_fields=['is_active'])
     except DatabaseError:
         return HttpResponseText('invalid token')
-    return HttpResponseRedirect(reverse('email_confirmed_page',
-                                        args=(username, 'no')))
+    return HttpResponseRedirect(_with_way_back(
+        reverse('email_confirmed_page', args=(username, 'no')), _wakfu_page_before(request)))
 
 def email_confirmed_page(request, username, already_confirmed):
     if _name_check_refused(request):
@@ -361,10 +414,16 @@ def change_password(request):
         note_login_failure(request, username)
         return HttpResponseText('invalid')
 
+def _recovery_page(request, before, template, context):
+    return set_response(request, 'chardata/' + template,
+                        {**(_wakfu_footer() if before else {}), 'request': request, **context})
+
+
 def recover_password_email_page(request):
-    return set_response(request, 
-                        'chardata/pw_recovery_email.html', 
-                        {'request': request})
+    before = _wakfu_page_before(request)
+    _speak_the_language_of(request, before)
+    return _recovery_page(request, before, 'pw_recovery_email.html', {
+        'form_url': _with_way_back(reverse('recover_password_page'), before)})
     
     
 def recover_password_page(request):
@@ -372,15 +431,13 @@ def recover_password_page(request):
     return _recover_password_page(request, email, from_register=False)
     
 def _recover_password_page(request, email, from_register):
+    before = _wakfu_page_before(request)
+    _speak_the_language_of(request, before)
     non_social_users = _get_non_social_users_for_email(email)
     
     if not non_social_users:
-        return set_response(request,
-                            'chardata/recover_password.html',
-                            {'request': request,
-                             'email': email,
-                             'from_register': from_register,
-                             'email_send_failed': False})
+        return _recovery_page(request, before, 'recover_password.html', {
+            'email': email, 'from_register': from_register, 'email_send_failed': False})
 
     # The stored address, never the submitted one: the database collation also
     # matches other spellings, which would receive the link to this account
@@ -388,20 +445,16 @@ def _recover_password_page(request, email, from_register):
 
     if reset_mail_is_throttled(request, stored_address):
         logger.info('reset mail not sent, over the limit for this hour')
-        return set_response(request,
-                            'chardata/recover_password.html',
-                            {'request': request,
-                             'email': email,
-                             'from_register': from_register,
-                             'email_send_failed': False})
+        return _recovery_page(request, before, 'recover_password.html', {
+            'email': email, 'from_register': from_register, 'email_send_failed': False})
 
     username = non_social_users[0].username
     password = non_social_users[0].password
     
-    link = request.build_absolute_uri(
+    link = request.build_absolute_uri(_with_way_back(
         reverse('recover_password',
                 args=(username, _generate_token_for_password_reset(
-                    username, password, stored_address))))
+                    username, password, stored_address))), before))
     try:
         send_mail(_('Password change requested for The Dofus Fashionista'),
                   _('A password reset has been requested for The Dofus Fashionista!\n'
@@ -415,22 +468,16 @@ def _recover_password_page(request, email, from_register):
     # A refused connection or a timeout raises a bare OSError, not SMTPException
     except (OSError, ValueError) as error:
         logger.error('Password recovery email could not be sent: %s', type(error).__name__)
-        return set_response(request,
-                            'chardata/recover_password.html',
-                            {'request': request,
-                             'email': email,
-                             'from_register': from_register,
-                             'email_send_failed': True})
+        return _recovery_page(request, before, 'recover_password.html', {
+            'email': email, 'from_register': from_register, 'email_send_failed': True})
     note_reset_mail_sent(request, stored_address)
-    return set_response(request,
-                        'chardata/recover_password.html', 
-                        {'request': request,
-                         'email': email,
-                         'from_register': from_register,
-                         'email_send_failed': False})
+    return _recovery_page(request, before, 'recover_password.html', {
+        'email': email, 'from_register': from_register, 'email_send_failed': False})
 
 @sensitive_post_parameters('new_password', 'confirm_password')
 def recover_password(request, username, recover_token):
+    before = _wakfu_page_before(request)
+    _speak_the_language_of(request, before)
     users = User.objects.filter(username=username)
     
     if not users or len(users) != 1:
@@ -443,13 +490,11 @@ def recover_password(request, username, recover_token):
         raise PermissionDenied
 
     username = user.username
+    asked = {'username': username, 'min_password_length': MIN_PASSWORD_LENGTH,
+             'form_url': _with_way_back(
+                 reverse('recover_password', args=(username, recover_token)), before)}
     if request.method != 'POST':
-        return set_response(request,
-                            'chardata/password_reset_form.html',
-                            {'request': request,
-                             'username': username,
-                             'min_password_length': MIN_PASSWORD_LENGTH,
-                             'recover_token': recover_token})
+        return _recovery_page(request, before, 'password_reset_form.html', asked)
 
     new_password = request.POST.get('new_password', None)
     confirm_password = request.POST.get('confirm_password', None)
@@ -464,13 +509,8 @@ def recover_password(request, username, recover_token):
         error_message = _('The passwords do not match.')
 
     if error_message:
-        return set_response(request,
-                            'chardata/password_reset_form.html',
-                            {'request': request,
-                             'username': username,
-                             'min_password_length': MIN_PASSWORD_LENGTH,
-                             'recover_token': recover_token,
-                             'error_message': error_message})
+        return _recovery_page(request, before, 'password_reset_form.html',
+                              {**asked, 'error_message': error_message})
 
     user.set_password(_prehash_password(new_password))
     # Completing the reset proves the email, and local_login rejects inactive
@@ -483,10 +523,8 @@ def recover_password(request, username, recover_token):
         raise PermissionDenied
     clear_login_failures(user.username)
 
-    return set_response(request,
-                        'chardata/password_was_reset.html',
-                        {'request': request,
-                         'username': username})
+    return _recovery_page(request, before, 'password_was_reset.html', {
+        'username': username, 'login_url': _with_way_back(reverse('login_page'), before)})
 
 EMAIL_CONFIRMATION_SALT = settings.GEN_CONFIGS["EMAIL_CONFIRMATION_SALT"]
 def _generate_token_for_user(user):

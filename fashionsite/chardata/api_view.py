@@ -18,8 +18,9 @@ from django.views.decorators.cache import cache_page
 from functools import wraps
 
 from chardata.encoded_char_id import encode_char_id, decode_char_id
-from chardata.models import CHAR_BLOBS, BuildComment, BuildTag, Char
+from chardata.models import BuildComment, BuildTag, Char, blobs_a_list_skips
 from chardata.public_name import shown_names
+from chardata.served_versions import closed_versions
 from chardata.shared_builds_view import count_votes
 from chardata.url_language import SITE_URL
 
@@ -137,6 +138,7 @@ def api_shared_builds(request):
     # No stored solution means no /s/ page
     qs = (Char.objects
           .filter(link_shared=True, deleted=False, game_version=game_version)
+          .exclude(game_version__in=closed_versions())
           .exclude(minimal_solution=b''))
 
     total = qs.count()
@@ -144,7 +146,8 @@ def api_shared_builds(request):
     ids = (list(qs.order_by('-modified_time', '-created_time', '-id')
                 .values_list('id', flat=True)[start:start + page_size])
            if start < total else [])
-    rows = list(Char.objects.filter(id__in=ids).select_related('owner').defer(*CHAR_BLOBS))
+    rows = list(Char.objects.filter(id__in=ids).select_related('owner')
+                .defer(*blobs_a_list_skips(game_version)))
     rows.sort(key=lambda row: ids.index(row.id))
     count_votes(rows)
 
@@ -179,6 +182,7 @@ def api_shared_build_detail(request, encoded_id):
                     favorite_count=Count(Case(When(buildvote__vote_type='favorite', then=1),
                                               output_field=IntegerField())),
                 )
+                .exclude(game_version__in=closed_versions())
                 .get(id=char_id, link_shared=True, deleted=False))
     except Char.DoesNotExist:
         return _absent('shared build')
@@ -213,6 +217,7 @@ def api_tier_list(request):
     # No stored solution means no /s/ page
     qs = (Char.objects
           .filter(link_shared=True, deleted=False, game_version=game_version)
+          .exclude(game_version__in=closed_versions())
           .exclude(minimal_solution=b'')
           .select_related('owner')
           .annotate(

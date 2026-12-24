@@ -8,6 +8,7 @@ import re
 from django.conf import settings
 
 _TITLE = re.compile(r'class="cl-title">\{%\s*trans\s+"((?:[^"\\]|\\.)*)"\s*%\}')
+_WAKFU_ENTRY = re.compile(r'\{% if experiments\.WAKFU %\}.*?\{% endif %\}', re.S)
 _cache = {}
 
 
@@ -17,8 +18,11 @@ def changelog_template_path():
 
 
 def newest_entry_key():
-    if 'key' not in _cache:
+    wakfu = bool(settings.EXPERIMENTS.get('WAKFU'))
+    if wakfu not in _cache:
         source = io.open(changelog_template_path(), encoding='utf-8').read()
+        if not wakfu:
+            source = _WAKFU_ENTRY.sub('', source)
         found = _TITLE.search(source)
-        _cache['key'] = found.group(1) if found else ''
-    return _cache['key']
+        _cache[wakfu] = found.group(1) if found else ''
+    return _cache[wakfu]

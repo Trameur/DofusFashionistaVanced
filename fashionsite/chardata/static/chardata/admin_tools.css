@@ -5,7 +5,7 @@
     --ad-wash: color-mix(in srgb, currentColor 5%, transparent);
     --ad-wash-2: color-mix(in srgb, currentColor 9%, transparent);
     --ad-muted: color-mix(in srgb, currentColor 76%, transparent);
-    --ad-s1: #b07f10; --ad-s2: #2a78d6; --ad-s3: #1b9a63; --ad-s4: #7a63d6; --ad-s5: #d4527f; --ad-s6: #5f8a12; --ad-s7: #0e8ba3;
+    --ad-s1: #b07f10; --ad-s2: #2a78d6; --ad-s3: #1b9a63; --ad-s4: #7a63d6; --ad-s5: #d4527f; --ad-s6: #5f8a12; --ad-s7: #0e8ba3; --ad-s8: #7a3418;
     --ad-est: #757b84;
     --ad-bot: #c2410c;
     --ad-accent: var(--ad-s1);
@@ -16,7 +16,7 @@
     max-width: 1060px; margin: 0 auto; padding: 8px 16px 48px;
 }
 html.fm-dark .admin-tools {
-    --ad-s1: #b88a14; --ad-s2: #3987e5; --ad-s3: #199e70; --ad-s4: #9085e9; --ad-s5: #d55181; --ad-s6: #8fb93a; --ad-s7: #3fb3c9;
+    --ad-s1: #b88a14; --ad-s2: #3987e5; --ad-s3: #199e70; --ad-s4: #9085e9; --ad-s5: #d55181; --ad-s6: #8fb93a; --ad-s7: #3fb3c9; --ad-s8: #f2b48f;
     --ad-bot: #e0693a;
     --ad-link: #e8c37a;
     --ad-danger: #ff9a8d;

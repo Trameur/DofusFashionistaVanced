@@ -1,0 +1,155 @@
+{% extends "chardata/base.html" %}
+{% load build_display_name %}
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "Wakfu Builder and Build Optimizer" %} - Dofus Fashionista{% endblock %}
+{% block meta_description %}{% trans "Wakfu build optimizer and item encyclopedia: equipment, runes, sublimations and characteristic points for your class, your level and your role." %}{% endblock %}
+{% block meta_keywords %}<meta name="keywords"
+ content="Wakfu, equipment, optimizer, build, character, MMORPG, Ankama">{% endblock %}
+{% block game_css %}<link rel="stylesheet" type="text/css"
+    href="{% static "chardata/wakfu-shared.css" %}">{% endblock %}
+{# The Dofus tool and build menus, class drawing and per-version stats have no Wakfu page yet #}
+{% block char_overlay %}{% endblock %}
+{% block sidebar_stats %}{% endblock %}
+{% block topnav_links %}<a href="{% game_url 'setup' %}">{% trans "Create a build" %}</a>
+<a href="{% game_url 'load_projects' %}">{% trans "My builds" %}</a>
+{% if has_shared_builds %}<a href="{% game_url 'shared_builds' %}">{% trans "Gallery" %}</a>{% endif %}
+<a href="{% game_url 'encyclopedia' %}">{% trans "Encyclopedia" %}</a>
+<details class="fm-topnav-tools">
+    <summary>{% trans "Tools" %}<span class="fm-topnav-chev" aria-hidden="true"></span></summary>
+    <div class="fm-topnav-menu">
+        <a class="fm-topnav-home" href="{% game_url 'home' %}">{% trans "Home" %}</a>
+        <a href="{% game_url 'spell_classes' %}">{% trans "Spells" %}</a>
+        <a href="{% game_url 'workshop' %}">{% trans "Workshop" %}</a>
+        <a href="{% game_url 'inventory' %}">{% trans "Inventory" %}</a>
+        {% if experiments.COMPARE_SETS %}<a
+           href="{% game_url 'choose_compare_sets' %}">{% trans "Compare" %}</a>{% endif %}
+        <a href="{% game_url 'text_build_import' %}">{% trans "Import a build" %}</a>
+        {% if user.is_authenticated %}<a
+           href="{% game_url 'feed' %}">{% trans "My Feed" %}</a>{% endif %}
+        <a href="{% game_url 'guides' %}">{% trans "Guides & tips" %}</a>
+        <a href="{% game_url 'faq' %}">{% trans "FAQ" %}</a>
+        <a href="{% game_url 'about' %}">{% trans "Help & About" %}</a>
+        {% if is_super_user or user.is_superuser %}<a class="fm-topnav-admin"
+           href="{% url 'admin_tools' %}">Admin tools</a>{% endif %}
+    </div>
+</details>{% endblock %}
+{% block game_menu %}<div class="space"></div>
+<div class="mini-menu">
+    <div>
+        <a class="menu_link menu_link_top"
+           href="{% game_url 'setup' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect
+           x="4" y="4" width="16" height="16" rx="3"/><path d="M12 9v6"/><path
+           d="M9 12h6"/></svg></span>{% trans "Create a build" %}</a>
+    </div>
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'load_projects' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M4 7a2 2 0 0 1 2-2h3.5l2 2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0
+           1-2-2z"/></svg></span>{% trans "My builds" %}</a>
+    </div>
+    {% if has_shared_builds %}
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'shared_builds' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+           <circle cx="9" cy="8" r="3"/><path d="M4 20c0-2.8 2.2-5 5-5s5 2.2 5 5"/><path
+           d="M16 6.2a3 3 0 0 1 0 5.6"/><path d="M20 20c0-2-1.1-3.7-3-4.6"/></svg></span>{% trans "Shared Builds" %}</a>
+    </div>
+    {% endif %}
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'text_build_import' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2
+           0 0 0 2-2v-2"/></svg></span>{% trans "Import a build" %}</a>
+    </div>
+    {% if user.is_authenticated %}
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'feed' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M4 12h4l2.5-7 3 14L16 12h4"/></svg></span>{% trans "My Feed" %}</a>
+    </div>
+    {% endif %}
+    {% if experiments.COMPARE_SETS %}
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'choose_compare_sets' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M7 20h10"/><path d="M6 6l6-1 6 1"/><path d="M12 3v17"/><path d="M9 12 6
+           6l-3 6a3 3 0 0 0 6 0"/><path d="M21 12l-3-6-3 6a3 3 0 0 0 6 0"/></svg></span>{% trans "Compare" %}</a>
+    </div>
+    {% endif %}
+    {% if user.is_authenticated %}
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'workshop' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M20 7.5a4.5 4.5 0 0 1-5.9 4.3L6 20l-2-2 8.2-8.1A4.5 4.5 0 0 1 16.5 4l-2.6
+           2.6 1.6 1.6L18.5 5.6z"/></svg></span>{% trans "Workshop" %}</a>
+    </div>
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'inventory' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M12 3 20 7v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg></span>{% trans "Inventory" %}</a>
+    </div>
+    {% endif %}
+    <div>
+        <a class="menu_link menu_link_middle"
+           href="{% game_url 'encyclopedia' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path
+           d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v15H7.5A2.5 2.5 0 0 0 5 19.5z"/><path
+           d="M5 19.5A2.5 2.5 0 0 0 7.5 22H19"/></svg></span>{% trans "Encyclopedia" %}</a>
+    </div>
+    <div>
+        <a class="menu_link menu_link_bottom"
+           href="{% game_url 'spell_classes' %}"><span class="mi" aria-hidden="true"><svg
+           viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+           stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path
+           d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg></span>{% trans "Spells" %}</a>
+    </div>
+    <div>
+        <form class="nav-search" role="search" method="get"
+              action="{% game_url 'encyclopedia' %}">
+            <input type="search" name="q" autocomplete="off"
+                   placeholder="{% trans "Search" %}" data-fm-placeholder="{% trans "Search" %}"
+                   aria-label="{% trans "Search a set or item" %}">
+            <button type="submit" aria-label="{% trans "Search" %}"><svg viewBox="0 0 24 24"
+                    width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path
+                    d="M20 20l-3.6-3.6"/></svg></button>
+        </form>
+    </div>
+</div>
+{% if char_id and char %}
+<div class="space"></div>
+<div class="mini-menu">
+    <div><a class="menu_link menu_link_top"
+            href="{% game_url 'project_setup' char_id %}">{{ char|build_display_name }}</a></div>
+    <div><a class="menu_link menu_link_middle" id="solution-link"
+            href="{% game_url 'solution' char_id %}">{% trans "Outfit Suggestion" %}</a></div>
+    <div><a class="menu_link menu_link_middle"
+            href="{% game_url 'enchant' char_id %}">{% trans "Enchantment workshop" %}</a></div>
+    <div><a class="menu_link menu_link_bottom"
+            href="{% game_url 'spells' char_id %}">{% trans "Spells Damage" %}</a></div>
+</div>
+{% endif %}{% endblock %}
+{% block main %}{% block wakfu_main %}{% endblock %}{% endblock %}
+{% block after_main %}<p class="wakfu-notice">
+WAKFU MMORPG: (c) 2012-2026 Ankama Studio. All rights reserved.
+</p>{% endblock %}

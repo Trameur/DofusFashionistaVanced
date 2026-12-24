@@ -1,0 +1,8 @@
+<ul class="wakfu-class-list{% if small %} wakfu-class-list-small{% endif %}">
+    {% for one in classes %}
+    <li><a href="{{ one.url }}"{% if one.id == this_class.id %} aria-current="page"{% endif %}><img
+        src="{{ one.icon_url }}" alt="" width="40" height="40" loading="lazy"
+        decoding="async"><span>
+        {% include "chardata/wakfu/game_text.html" with text=one.name %}</span></a></li>
+    {% endfor %}
+</ul>

@@ -16095,7 +16095,7 @@ class AdminDashboardFilterTests(TestCase):
         self.assertEqual(only_retro['top_builds'][0]['name'], 'three')
         # The version table stays whole: that panel is the comparison.
         rows = admin_stats.versions(period, 'retro')['rows']
-        self.assertEqual(len(rows), len(admin_stats.VERSIONS))
+        self.assertEqual([r['slug'] for r in rows], admin_stats.counted_versions())
         self.assertTrue(next(r for r in rows if r['slug'] == 'retro')['selected'])
         self.assertEqual(list(admin_stats.versions(period, 'retro')['levels']), ['retro'])
 
@@ -16201,18 +16201,29 @@ class NoLanguageLeftInEnglishTests(SimpleTestCase):
     # Words that read the same in the target language
     IDENTICAL_IN_LANGUAGE = {
         'es': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Error', 'No', 'Neutral', 'General', 'Roles', '%(name)s: %(value)s',
+               '%(label)s:', 'Control',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
-        'pt': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', '%(name)s: %(value)s', 'Drops: %(drops)s.',
+        'pt': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', '%(name)s: %(value)s', '%(label)s:', 'Drops: %(drops)s.',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
-        'de': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Name', 'Neutral', 'Monster', '%(name)s: %(value)s',
+        'de': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Name', 'Neutral', 'Monster', '%(name)s: %(value)s', '%(label)s:',
                SMITHMAGIC_MARK,
-               'Hammer', 'Ring', 'optional', 'E', 'W', 'Drops: %(drops)s.',
+               'Hammer', 'Ring', 'optional', 'E', 'W', 'Details', 'Drops: %(drops)s.',
                'April', 'August', 'September', 'November',
                'April 2023', 'April 2026', 'August 2026', 'September 2026',
                'November 2025', 'November 2026', 'April - September 2025',
                ': - AP', 'AP: %(AP)d', '(%(weapon_type)s) AP: %(AP)d',
                '%(ap)s AP', '%(item)s: %(changes)s', 'Emblem', 'Element',
-               'Name = %(name)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
+               'Name = %(name)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)',
+               # Wakfu has no German client, its stat names stay in English
+               'Prospecting', 'Armor', 'Control', '% Indirect damage', '% Life steal', '% HP',
+               'Osamodas summon cooldown', '% Damage inflicted', '% Heals performed',
+               '% Damage inflicted on critical hits', '% Damage inflicted on normal hits',
+               '% Damage inflicted in the Fire element',
+               '% Damage inflicted in the Water element',
+               '% Damage inflicted in the Earth element',
+               '% Damage inflicted in the Air element',
+               '% Damage inflicted with Light', '% Heals performed on critical hits',
+               '% Heals performed on normal hits', 'Quadramental Breeze'},
     }
     # Dofus grid labels fall back to the item's official name
     LABELLED_FROM_GAME_DATA = {
@@ -18144,17 +18155,6 @@ class WakfuStatCatalogueTests(SimpleTestCase):
         found, _version = self._stats_in_the_data()
         self.assertEqual(set(NOT_ON_GEAR_TODAY), set(WAKFU_STATS) - found)
 
-    def test_the_spread_assumption_is_declared_not_hidden(self):
-        # "232 Mastery with 2 elements" never says which two
-        from fashionistapulp.wakfu_stats import (MASTERY, RESISTANCE,
-                                                 SPREAD_LANDS_WHERE_THE_BUILD_WANTS,
-                                                 SPREAD_MASTERY,
-                                                 SPREAD_RESISTANCE,
-                                                 WAKFU_STATS)
-        self.assertTrue(SPREAD_LANDS_WHERE_THE_BUILD_WANTS)
-        self.assertEqual(MASTERY, WAKFU_STATS[SPREAD_MASTERY])
-        self.assertEqual(RESISTANCE, WAKFU_STATS[SPREAD_RESISTANCE])
-
     def test_wakfu_has_none_of_dofus_characteristics(self):
         from fashionistapulp.wakfu_stats import WAKFU_STATS
         for dofus_only in ('str', 'int', 'cha', 'agi', 'pow', 'vit', 'pshdam',
@@ -18233,12 +18233,12 @@ class WakfuSlotRuleTests(SimpleTestCase):
         self.assertIn('Ring', set(get_structure('wakfu').types_dict.values()))
 
     def test_every_gear_slot_the_data_uses_is_declared(self):
-        from fashionistapulp.wakfu_slots import NOT_GEAR, SLOTS
+        from fashionistapulp.wakfu_slots import NOT_GEAR, SOLVED_SLOTS
         dump = self._dump()
         seen = set()
         for item in dump['equipment']:
             seen.update(item['positions'])
-        self.assertEqual(set(), seen - set(SLOTS) - set(NOT_GEAR),
+        self.assertEqual(set(), seen - set(SOLVED_SLOTS) - set(NOT_GEAR),
                          'the build uses a slot nothing declares')
 
 
@@ -18403,7 +18403,7 @@ class WakfuItemDatabaseTests(SimpleTestCase):
         from fashionistapulp.fashionista_config import get_fashionista_path
         from fashionistapulp.game_versions import GAME_VERSIONS
         root = get_fashionista_path()
-        if not os.path.isdir(os.path.join(root, '.git')):
+        if not os.path.exists(os.path.join(root, '.git')):
             self.skipTest('not a git checkout')
         wakfu = GAME_VERSIONS['wakfu']
         for name in (wakfu.db_file, wakfu.dump_file):
@@ -18588,7 +18588,7 @@ class WakfuTypesAreAnkamasOwnTests(SimpleTestCase):
 
     def test_every_type_is_named_and_placed(self):
         wakfu = self._wakfu()
-        from fashionistapulp.wakfu_slots import SLOTS
+        from fashionistapulp.wakfu_slots import SOLVED_SLOTS
         places = self._positions()
         self.assertGreater(len(wakfu.types_dict), 20)
         for type_id, name in wakfu.types_dict.items():
@@ -18596,7 +18596,7 @@ class WakfuTypesAreAnkamasOwnTests(SimpleTestCase):
                 self.assertNotIn('{', name)
                 self.assertTrue(name.strip())
                 self.assertIn(type_id, places)
-                self.assertEqual(set(), places[type_id] - set(SLOTS))
+                self.assertEqual(set(), places[type_id] - set(SOLVED_SLOTS))
 
     def test_a_ring_fills_two_slots_and_nothing_else_does(self):
         wakfu = self._wakfu()
@@ -18606,8 +18606,7 @@ class WakfuTypesAreAnkamasOwnTests(SimpleTestCase):
                      if len(positions) > 1}
         self.assertEqual({'Ring'}, two_slots)
         ring = wakfu.get_type_id_by_name('Ring')
-        from fashionistapulp.wakfu_slots import BOTH_HANDS
-        self.assertEqual(set(BOTH_HANDS), places[ring])
+        self.assertEqual({'LEFT_HAND', 'RIGHT_HAND'}, places[ring])
 
     def test_every_type_is_named_in_the_languages_wakfu_is_played_in(self):
         # Wakfu has no German: de carries the English name
@@ -18744,7 +18743,7 @@ class TheWakfuPipelineSaysWhatItOwnsTests(SimpleTestCase):
                        sorted(written - documented)))
         # Every writer named is also a step that runs
         for script, _ in blocks:
-            self.assertIn(script, doc.split('Steps:')[1][:600], script)
+            self.assertIn(script, doc.split('Steps:')[1].split('\n\n')[0], script)
 
     def test_the_build_step_comes_before_everything_that_writes(self):
         # The build deletes the db: a writer before it loses its rows
@@ -18765,6 +18764,36 @@ class TheWakfuPipelineSaysWhatItOwnsTests(SimpleTestCase):
         self.assertTrue(said('2 errors and 0 missing'))
         # The zero must be a word of its own: "casino" is not "no"
         self.assertTrue(said('casino missing'))
+
+    def test_a_client_failure_reports_every_later_step_as_skipped(self):
+        import contextlib
+        import types
+        module = self._orchestrator()
+        for flags in ([], ['--skip-images', '--skip-spells'],
+                      ['--skip-mirror', '--skip-sets']):
+            with self.subTest(flags=flags):
+                args = types.SimpleNamespace(**{
+                    name: '--' + name.replace('_', '-') in flags for name in (
+                        'skip_mirror', 'skip_sets', 'skip_spells', 'skip_images')})
+                later = module.steps_after_client(args)
+                for broken in (set(), {'data/client'}):
+                    ran = []
+
+                    def fake(label, cmd, cwd=None, ran=ran, broken=broken):
+                        ran.append(label)
+                        return label not in broken, []
+                    module.run_step = fake
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out):
+                        code = module.main(flags)
+                    if broken:
+                        self.assertEqual((1, ['data/client']), (code, ran))
+                        failed = out.getvalue().split('FAILED: ')[-1].strip()
+                        self.assertEqual(
+                            ['data/client'] + ['%s (skipped)' % label for label in later],
+                            failed.split(', '))
+                    else:
+                        self.assertEqual((0, ['data/client'] + later), (code, ran))
 
 
 class WakfuCraftingReadsTheWayTheSiteJoinsItTests(SimpleTestCase):
@@ -18928,41 +18957,46 @@ class WakfuGearReachesFarPastAnyCapTests(SimpleTestCase):
                 self.assertGreater(total, 10)
 
     def test_every_cap_is_below_what_gear_can_buy(self):
-        from fashionistapulp.wakfu_stats import (BASE_VALUES,
-                                                 OUT_OF_COMBAT_CAPS)
+        from fashionistapulp.fashionista_config import get_items_db_path
+        from fashionistapulp.structure import get_structure
+        from fashionistapulp.wakfu_criteria import base_values
+        from fashionistapulp.wakfu_stats import OUT_OF_COMBAT_CAPS
         self.assertEqual({'AP', 'MP', 'WP'}, set(OUT_OF_COMBAT_CAPS))
-        self.assertEqual(set(OUT_OF_COMBAT_CAPS), set(BASE_VALUES))
+        if not os.path.exists(get_items_db_path('wakfu')):
+            self.skipTest('no Wakfu database built; run update_data_wakfu.py')
+        base = base_values(get_structure('wakfu'))
         for name, cap in OUT_OF_COMBAT_CAPS.items():
             with self.subTest(stat=name):
                 gear, _single = self._ceiling(name.lower())
+                high = base[name.lower()][1]
                 # The cap is on the total, base included
                 self.assertGreater(
-                    BASE_VALUES[name] + gear, cap,
+                    high + gear, cap,
                     '%s: a character can reach %d and the cap is %d, so the '
                     'cap binds nothing and one of the two numbers is wrong'
-                    % (name, BASE_VALUES[name] + gear, cap))
+                    % (name, high + gear, cap))
 
-    def test_the_critical_hit_floor_is_a_rule_the_catalogue_needs(self):
-        # The floor comes from a fan site: checked against Ankama's data
+    def test_every_negative_critical_hit_piece_carries_its_own_floor(self):
         import sqlite3
         from fashionistapulp.fashionista_config import get_items_db_path
-        from fashionistapulp.wakfu_stats import CRITICAL_HIT_FLOOR_PERCENT
-        self.assertLess(CRITICAL_HIT_FLOOR_PERCENT, 0)
         path = get_items_db_path('wakfu')
         if not os.path.exists(path):
             self.skipTest('no Wakfu database built; run update_data_wakfu.py')
         conn = sqlite3.connect('file:%s?mode=ro' % path, uri=True)
         try:
-            worst = conn.execute(
-                'SELECT MIN(s.value), COUNT(*) FROM stats_of_item s'
+            negative = {row[0] for row in conn.execute(
+                'SELECT DISTINCT s.item FROM stats_of_item s'
                 ' JOIN stats t ON t.id = s.stat'
-                ' WHERE t.key = "ferocity" AND s.value < 0').fetchone()
+                ' WHERE t.key = "ferocity" AND s.value < 0')}
+            floored = {row[0] for row in conn.execute(
+                'SELECT DISTINCT m.item FROM min_stat_to_equip m'
+                ' JOIN stats t ON t.id = m.stat WHERE t.key = "ferocity"')}
         finally:
             conn.close()
-        self.assertGreater(worst[1], 50, 'no gear sells negative critical hit')
-        self.assertLess(worst[0], CRITICAL_HIT_FLOOR_PERCENT,
-                        'no single item passes the floor on its own, so the '
-                        'rule could have been about one piece')
+        self.assertGreater(len(negative), 50, 'no gear sells negative critical hit')
+        self.assertTrue(negative & floored,
+                        'no piece that sells negative critical hit carries a '
+                        'floor of its own, so the client text was not read')
 
 
 def _installed_wakfu_build():
@@ -19069,13 +19103,13 @@ class WakfuSpellsComeFromTheEncyclopediaTests(SimpleTestCase):
         return self._harvest('fr')
 
     def test_every_class_is_there_with_a_full_book(self):
-        # Ids 1 to 19 without 17; Ankama files the Ouginak under an empty slug
+        # Ids 1 to 20 without 17; Ankama files the Ouginak under an empty slug
         spells = self._spells()
         by_class = {}
         for spell in spells.values():
             by_class.setdefault(spell['class'], 0)
             by_class[spell['class']] += 1
-        self.assertEqual(18, len(by_class))
+        self.assertEqual(19, len(by_class))
         self.assertNotIn(17, by_class)
         for class_id, count in sorted(by_class.items()):
             with self.subTest(wakfu_class=class_id):
@@ -19509,16 +19543,16 @@ class TheWakfuSolverObeysTheGameTests(SimpleTestCase):
             self.skipTest('no Wakfu database built; run update_data_wakfu.py')
         return get_structure('wakfu')
 
-    def _build(self, level, weights, forbidden=()):
+    def _build(self, level, weights, forbidden=(), class_id=None):
         from fashionistapulp.wakfu_model import WakfuBuild
-        build = WakfuBuild(self._structure(), level, weights, forbidden)
+        build = WakfuBuild(self._structure(), level, weights, forbidden, class_id=class_id)
         return build, build.build().solve()
 
     def test_a_build_wears_one_item_per_slot_and_no_item_twice(self):
-        from fashionistapulp.wakfu_slots import SLOTS
+        from fashionistapulp.wakfu_slots import SOLVED_SLOTS
         build, worn = self._build(50, {'hp': 1, 'ap': 200, 'mp': 150})
         self.assertIsNotNone(worn, 'no legal set at all at level 50')
-        self.assertEqual(set(), set(worn) - set(SLOTS))
+        self.assertEqual(set(), set(worn) - set(SOLVED_SLOTS))
         # Keyed by slot: check no item sits in two slots
         ids = [item.id for item in worn.values()]
         self.assertEqual(len(ids), len(set(ids)), 'an item is worn twice')
@@ -19530,7 +19564,7 @@ class TheWakfuSolverObeysTheGameTests(SimpleTestCase):
         reached = 0
         for name, cap in OUT_OF_COMBAT_CAPS.items():
             with self.subTest(stat=name):
-                build, worn = self._build(self.BINDS, {name.lower(): 10000})
+                build, worn = self._build(self.BINDS, {name.lower(): 10000}, class_id=8)
                 self.assertIsNotNone(worn)
                 total = build.totals(worn)[name.lower()]
                 self.assertLessEqual(total, cap,
@@ -19540,15 +19574,15 @@ class TheWakfuSolverObeysTheGameTests(SimpleTestCase):
         self.assertGreater(reached, 0,
                            'no cap was reachable, so none of them was tested')
 
-    def test_the_critical_hit_floor_holds(self):
-        # Negative crit buys other stats; the game floors the total
-        from fashionistapulp.wakfu_stats import CRITICAL_HIT_FLOOR_PERCENT
+    def test_the_real_solve_meets_every_worn_piece_condition(self):
+        # Negative crit buys other stats; each piece carries its own floor
+        from fashionistapulp import wakfu_legality
+        structure = self._structure()
         build, worn = self._build(self.BINDS, {'hp': 1, 'ferocity': -1000})
         self.assertIsNotNone(worn)
-        total = build.totals(worn)['ferocity']
-        self.assertGreaterEqual(total, CRITICAL_HIT_FLOOR_PERCENT)
-        self.assertEqual(CRITICAL_HIT_FLOOR_PERCENT, total,
-                         'the floor was never reached, so it was not tested')
+        self.assertEqual([], wakfu_legality.violations(structure, self.BINDS, worn))
+        self.assertLess(build.totals(worn)['ferocity'], 0,
+                        'no critical hit was sold, so the gates were not tested')
 
     def test_a_two_handed_weapon_leaves_the_off_hand_empty(self):
         # One-handed weapons forbidden: two-handed or nothing
@@ -19606,7 +19640,9 @@ class TheWakfuSolverObeysTheGameTests(SimpleTestCase):
 
         build, worn = self._build(self.BINDS, {'dmg_fire_percent': 1})
         self.assertIsNotNone(worn)
-        carrying = [item for item in worn.values() if item.element_spread]
+        every_element = structure.get_stat_by_key('dmg_in_percent').id
+        carrying = [item for item in worn.values() if item.element_spread
+                    or any(stat == every_element for stat, _value in item.stats)]
         self.assertGreater(len(carrying), len(worn) * 2 // 3,
                            'a fire build took gear that names no element')
         landing = build.where_the_spread_lands(worn)

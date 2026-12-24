@@ -82,7 +82,7 @@ def is_build_link(url):
     return kind is not None and kind[0] != 'home'
 
 
-def _char(kind, request):
+def _char(kind, request, versions=None):
     from chardata.encoded_char_id import decode_char_id
     from chardata.models import Char
     from chardata.util import char_belongs_to_user
@@ -92,7 +92,7 @@ def _char(kind, request):
         char_id = kind[1]
     char = (Char.objects.filter(id=char_id, deleted=False).first()
             if char_id is not None else None)
-    if char is None or char.game_version not in version_keys():
+    if char is None or char.game_version not in (versions or version_keys()):
         raise ImportError_('not_found')
     if char.link_shared or char_belongs_to_user(request, char):
         return char

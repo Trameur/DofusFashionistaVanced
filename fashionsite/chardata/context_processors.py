@@ -1,11 +1,14 @@
 import json
 import logging
 import re
+from functools import partial
 
 from django.core.cache import cache
 
 from fashionistapulp.game_versions import (
     GAME_VERSIONS, is_beta, main_game, prefixed_reader_versions, switcher_games, switcher_order, version_keys)
+
+from chardata.served_versions import enabled_experimental_versions
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +36,29 @@ _GAME_VERSION_LABELS = dict(ACTIVE_GAME_VERSIONS)
 _GAME_VERSION_SEO_WORDS = {key: GAME_VERSIONS[key].seo_word for key in version_keys()}
 
 _VERSION_PREFIXES = tuple(GAME_VERSIONS[key].prefix + '/' for key in prefixed_reader_versions())
+
+
+def flagged_games():
+    """Games other than Dofus whose experiment flag is on: each one is a switcher group after Dofus."""
+    return [key for key in enabled_experimental_versions() if not GAME_VERSIONS[key].dofus]
+
+
+def switcher_versions():
+    """(key, label) of the versions the header switcher lists."""
+    return ACTIVE_GAME_VERSIONS + [(key, GAME_VERSIONS[key].label) for key in flagged_games()]
+
+
+def _version_prefixes():
+    return _VERSION_PREFIXES + tuple(GAME_VERSIONS[key].prefix + '/' for key in flagged_games())
+
+
+def _version_label(gv):
+    if gv in _GAME_VERSION_LABELS:
+        return _GAME_VERSION_LABELS[gv]
+    known = GAME_VERSIONS.get(gv)
+    return known.label if known is not None and not known.dofus else 'Dofus 3'
+
+
 _CHAR_ID_RE = re.compile(r'/\d+/')
 # Shared build pages carry an encoded char id that _CHAR_ID_RE misses
 _LINKED_PREFIXES = ('s/', 'spells_linked/', 'compare_sets/')
@@ -60,7 +86,7 @@ def switcher_groups(current=None):
     """The header switcher as groups: one per game, its main version first; the page's own version is always in."""
     from chardata.data_versions import listed_versions
     groups = []
-    for main, members in switcher_games():
+    for main, members in switcher_games() + [(key, [key]) for key in flagged_games()]:
         members = listed_versions(members, current)
         groups.append({
             'key': main,
@@ -86,7 +112,7 @@ def switcher_member(key):
     """One version of the switcher: its pill label, its full name and its complete data stamp."""
     from chardata.data_versions import current_data_version, live_caught_up_with
     from chardata.readable_versions import native_name
-    name = native_name(key)
+    name = native_name(key) if GAME_VERSIONS[key].dofus else GAME_VERSIONS[key].label
     stamp = current_data_version(key)
     return {
         'key': key,
@@ -99,6 +125,11 @@ def switcher_member(key):
     }
 
 
+def _has_shared_builds(gv):
+    from chardata.shared_builds_view import has_shared_builds
+    return has_shared_builds(gv)
+
+
 def game_version(request):
     # The language prefix comes before the version: /es/beta/, never /beta/es/
     from chardata.url_language import split_language_prefix
@@ -106,7 +137,7 @@ def game_version(request):
     base_path = path
     stripped = path.lstrip('/')
     gv = getattr(request, 'game_version', 'dofus3')
-    for prefix in _VERSION_PREFIXES:
+    for prefix in _version_prefixes():
         if stripped.startswith(prefix):
             base_path = '/' + stripped[len(prefix):]
             break
@@ -124,17 +155,20 @@ def game_version(request):
     return {
         'current_game_version': gv,
         'current_main_version': main_game(gv),
-        'current_game_version_label': _GAME_VERSION_LABELS.get(gv, 'Dofus 3'),
+        'current_game_version_label': _version_label(gv),
         'current_game_version_seo': _GAME_VERSION_SEO_WORDS.get(gv, ''),
         'game_band': band_version(gv),
         'caught_up_note': caught_up_note(gv),
-        'active_game_versions': ACTIVE_GAME_VERSIONS,
+        'active_game_versions': switcher_versions(),
         'version_switch_games': switcher_groups(gv),
         'version_switch_language_prefix': language_prefix,
         'version_switch_base_path': base_path,
         'version_switch_is_entity': bool(
             _VERSION_SWITCH_ENTITY_RE.match(base_stripped)),
         'api_base': api_base,
+        # The parent of the templates several games share, when it is not chardata/base.html
+        'tool_base': 'chardata/wakfu/base.html' if gv == 'wakfu' else '',
+        'has_shared_builds': partial(_has_shared_builds, gv),
     }
 
 
@@ -184,6 +218,9 @@ def ad_config():
 
 
 def ads(request):
+    known = GAME_VERSIONS.get(getattr(request, 'game_version', 'dofus3'))
+    if known is not None and not known.dofus:
+        return {'ads_allowed': False, 'ads_enabled': False, 'ad_slots': {}}
     config = ad_config()
     if not config.get('enabled', True):
         return {'ads_allowed': False, 'ads_enabled': False, 'ad_slots': {}}

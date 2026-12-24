@@ -15,7 +15,9 @@ from django.db.models import Count, F, Min, Q, Sum
 from django.utils import timezone
 from django.utils.html import escape
 
-from chardata.context_processors import ACTIVE_GAME_VERSIONS
+from fashionistapulp.game_versions import GAME_VERSIONS
+
+from chardata.context_processors import ACTIVE_GAME_VERSIONS, switcher_versions
 from chardata.encoded_char_id import encode_char_id
 
 from chardata.models import (AdminSnapshot, BuildComment, BuildVote, Char,
@@ -27,7 +29,13 @@ logger = logging.getLogger(__name__)
 CACHE_KEY = 'admin_dashboard_v6'
 CACHE_SECONDS = 300
 VERSIONS = [slug for slug, _label in ACTIVE_GAME_VERSIONS]
-VERSION_LABELS = dict(ACTIVE_GAME_VERSIONS)
+VERSION_LABELS = dict(ACTIVE_GAME_VERSIONS, wakfu=GAME_VERSIONS['wakfu'].label)
+
+
+def counted_versions():
+    """The slugs the dashboard counts: VERSIONS and the games whose flag is on."""
+    return [slug for slug, _label in switcher_versions()]
+
 
 # key -> (label, length in days). None means back to the first row there is.
 PERIODS = OrderedDict([
@@ -182,7 +190,7 @@ def resolve_period(key=None, start=None, end=None, scan=True):
 
 
 def resolve_version(slug):
-    return slug if slug in VERSIONS else None
+    return slug if slug in counted_versions() else None
 
 
 def _midnight(day):
@@ -264,7 +272,7 @@ def overview(period, version):
 
     accounts = _by_bucket(_within(User.objects.all(), 'date_joined', period),
                           'date_joined', period)
-    shown = VERSIONS if not version else [version]
+    shown = counted_versions() if not version else [version]
     buckets = defaultdict(Counter)
     for slug, created in (_within(builds, 'created_time', period)
                           .filter(game_version__in=shown)
@@ -311,14 +319,14 @@ def _languages():
 def versions(period, version):
     in_period = _days('created_time', period.start, period.end)
     builds = {row['game_version']: row for row in _builds_in_use()
-              .filter(game_version__in=VERSIONS).values('game_version')
+              .filter(game_version__in=counted_versions()).values('game_version')
               .annotate(total=Count('id'), shared=Count('id', filter=Q(link_shared=True)),
                         new=Count('id', filter=in_period)).order_by()}
     comments = {row['build__game_version']: row['n'] for row in BuildComment.objects
-                .filter(in_period, deleted=False, build__game_version__in=VERSIONS)
+                .filter(in_period, deleted=False, build__game_version__in=counted_versions())
                 .values('build__game_version').annotate(n=Count('id')).order_by()}
     rows = []
-    for slug in VERSIONS:
+    for slug in counted_versions():
         counts = builds.get(slug, {})
         total, shared = counts.get('total', 0), counts.get('shared', 0)
         rows.append({
@@ -331,7 +339,7 @@ def versions(period, version):
             'share_rate': round(shared * 100.0 / total) if total >= 20 else None,
             'comments_in_period': comments.get(slug, 0),
         })
-    shown = [version] if version else VERSIONS
+    shown = [version] if version else counted_versions()
     return {'rows': rows, 'classes': _classes(shown), 'levels': _levels(shown)}
 
 
@@ -613,7 +621,7 @@ def solver(period, version):
         per_bucket_miss[start] += row['count_miss']
     totals = in_period.aggregate(hit=Sum('count_hit'), miss=Sum('count_miss'))
     total_hit, total_miss = totals['hit'] or 0, totals['miss'] or 0
-    shown = VERSIONS if not version else [version]
+    shown = counted_versions() if not version else [version]
     unsolved = {row['game_version']: row['n'] for row in _builds_in_use()
                 .filter(minimal_solution=b'', game_version__in=shown)
                 .values('game_version').annotate(n=Count('id')).order_by()}
@@ -676,7 +684,7 @@ def usage(period, version):
         'devices': _split(by('device'), DEVICES),
         'languages': _split(languages, language_choices),
         'versions': _split(by('game_version'), [(slug, VERSION_LABELS.get(slug, slug))
-                                                for slug in VERSIONS]),
+                                                for slug in counted_versions()]),
         'looks': _split(pairs, looks),
         'design_by_device': [{'label': label, 'total': sum(per_device.get((device, d), 0)
                                                            for d, _l in DESIGNS),
@@ -728,7 +736,7 @@ def filters(period, version, tab=None):
                     [{'slug': slug, 'label': VERSION_LABELS.get(slug, slug),
                       'on': slug == version,
                       'url': _url(period.key, keep[0], keep[1], slug, tab)}
-                     for slug in VERSIONS],
+                     for slug in counted_versions()],
         'version': version,
         'version_label': VERSION_LABELS.get(version, 'All versions'),
         'previous_label': period.previous_label,
@@ -862,7 +870,7 @@ def section(name, period, version, refresh=False):
 #: What the nightly job stores: every preset for all versions, the default preset for each
 def snapshot_plan():
     plan = [(key, None) for key in PERIODS]
-    plan += [(DEFAULT_PERIOD, slug) for slug in VERSIONS]
+    plan += [(DEFAULT_PERIOD, slug) for slug in counted_versions()]
     return plan
 
 

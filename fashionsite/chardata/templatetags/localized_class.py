@@ -28,6 +28,7 @@ the English name in JS and must keep it.
 
 from django import template
 
+from chardata.model_wrappers import class_label, level_of
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
 
 register = template.Library()
@@ -36,3 +37,13 @@ register = template.Library()
 @register.filter
 def localized_class(char_class):
     return LOCALIZED_CHARACTER_CLASSES.get(char_class, char_class)
+
+
+@register.filter
+def class_in_game(char_class, game_version):
+    return class_label(char_class, game_version)
+
+
+@register.filter
+def build_level(char):
+    return level_of(char)

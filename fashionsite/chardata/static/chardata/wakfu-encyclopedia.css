@@ -1,0 +1,162 @@
+.wakfu-effects li,
+.wakfu-description,
+.encyclopedia-item-card .encyclopedia-list li {
+    overflow-wrap: anywhere;
+}
+.encyclopedia-item-card,
+.encyclopedia-item-head > div {
+    min-width: 0;
+}
+.encyclopedia-item-head > div > :last-child {
+    margin-bottom: 12px;
+}
+.wakfu-recipe .encyclopedia-item-meta {
+    margin-bottom: 8px;
+}
+.wakfu-description {
+    margin: 4px 0 0;
+}
+.wakfu-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0;
+}
+.wakfu-chip {
+    display: inline-flex;
+    align-items: center;
+    column-gap: 0.25em;
+    padding: 2px 10px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+.wakfu-chip-rarity {
+    font-weight: 700;
+}
+.wakfu-picture-dark {
+    display: none;
+}
+html.fm-dark .wakfu-picture-light {
+    display: none;
+}
+html.fm-dark .wakfu-picture-dark {
+    display: inline;
+}
+html.fm-modern .wakfu-chip {
+    background: var(--fm-surface-2);
+    color: var(--fm-text);
+    border-color: var(--fm-border-strong);
+}
+html.fm-modern .wakfu-chip-rarity {
+    color: var(--fm-head);
+    border-color: var(--fm-accent-line);
+    background: var(--fm-accent-soft);
+}
+html.fm-modern .wakfu-game-text-notice,
+html.fm-modern .wakfu-description {
+    color: var(--fm-muted);
+}
+.encyclopedia-card > div {
+    min-width: 0;
+}
+.encyclopedia-card-name,
+.encyclopedia-card-stat-line {
+    overflow-wrap: anywhere;
+}
+@media (min-width: 981px) {
+    .encyclopedia-filter-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .encyclopedia-filter-grid > :first-child {
+        grid-column: span 2;
+    }
+}
+.wakfu-families {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 14px;
+}
+.wakfu-families .encyclopedia-page-link {
+    padding: 4px 6px;
+}
+.wakfu-families .encyclopedia-page-link-current {
+    text-decoration: underline;
+}
+html.fm-modern .wakfu-families .encyclopedia-page-link-current,
+html.fm-enhanced .wakfu-families .encyclopedia-page-link-current {
+    background: var(--fm-accent-soft) !important;
+    border-color: var(--fm-accent-text) !important;
+}
+.wakfu-socket::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}
+.wakfu-socket-1::before {
+    background: #c8372d;
+}
+.wakfu-socket-2::before {
+    background: #3f9142;
+}
+.wakfu-socket-3::before {
+    background: #2f6fc4;
+}
+.wakfu-table-scroll {
+    max-width: 100%;
+    margin-top: 6px;
+    overflow-x: auto;
+}
+.wakfu-table {
+    border-collapse: collapse;
+    text-align: left;
+}
+.wakfu-table th,
+.wakfu-table td {
+    padding: 5px 14px 5px 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+    vertical-align: top;
+}
+.wakfu-table th {
+    font-weight: 700;
+}
+.wakfu-table tbody th {
+    white-space: nowrap;
+}
+.wakfu-scroll {
+    margin-top: 8px;
+}
+.wakfu-scroll .craft-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.wakfu-scroll .wakfu-recipe {
+    padding-left: 40px;
+}
+html.fm-modern .encyclopedia-atelier .encyclopedia-item-card > .encyclopedia-section.wakfu-wide {
+    column-span: all;
+    margin-top: 16px;
+}
+.wakfu-set-bonus + .wakfu-set-bonus {
+    margin-top: 14px;
+}
+.wakfu-set-bonus > .encyclopedia-item-meta {
+    font-weight: 700;
+}
+.wakfu-set-pieces {
+    margin-top: 6px;
+}
+html.fm-light:not(.fm-modern, .fm-enhanced) .encyclopedia-small-btn:disabled {
+    background-color: #696969;
+}
+html.fm-dark:not(.fm-modern, .fm-enhanced) .encyclopedia-small-btn:disabled {
+    color: #a0a0a0;
+}

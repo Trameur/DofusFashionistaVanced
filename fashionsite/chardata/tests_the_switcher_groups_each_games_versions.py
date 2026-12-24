@@ -3,6 +3,7 @@
 import os
 import re
 
+from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import translation
 
@@ -12,6 +13,7 @@ from fashionistapulp.game_versions import GAME_VERSIONS, is_beta, switcher_games
 
 TEMPLATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'chardata')
 SELECTOR = '<div class="version-selector">'
+WAKFU_OFF = override_settings(EXPERIMENTS=dict(settings.EXPERIMENTS, WAKFU=False))
 
 
 def sheet(name):
@@ -28,6 +30,7 @@ def groups_of(block):
     return [(chunk.split('"', 1)[0], re.findall(r'data-version="([^"]+)"', chunk)) for chunk in chunks]
 
 
+@WAKFU_OFF
 @override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheServerMarkupGroupsEachGameTests(TestCase):
 
@@ -88,6 +91,7 @@ class TheServerMarkupGroupsEachGameTests(TestCase):
         self.assertEqual(['beta'], active)
 
 
+@WAKFU_OFF
 @override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheGroupsComeFromTheRegistryTests(SimpleTestCase):
 

@@ -1,0 +1,22 @@
+{% load i18n %}
+{% load l10n %}
+<div class="wakfu-table-scroll" tabindex="0" role="group" aria-label="{% trans "By level" %}">
+    <table class="wakfu-table">
+        <thead><tr><th scope="col">{% trans "Level" %}</th><th scope="col">{% trans "Effects" %}</th></tr></thead>
+        <tbody>
+            {% for step in steps %}
+            <tr>
+                <th scope="row">
+                    {{ step.first|unlocalize }}
+                    {% if step.last != step.first %}- {{ step.last|unlocalize }}{% endif %}
+                </th>
+                <td>
+                    {% for parts in step.lines %}
+                    <div>{% include "chardata/wakfu/encyclopedia_line.html" %}</div>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

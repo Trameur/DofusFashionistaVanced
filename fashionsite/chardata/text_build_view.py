@@ -709,6 +709,23 @@ def _resume(lu, item_ids, laissees, build, lien_a_nous_laisse):
     return resume
 
 
+def _autre_jeu(request, texte, source, ici, action, formulaire):
+    """The refusal of a build another version's page reads, with the way there."""
+    return _reponse(request, {
+        'text': texte,
+        'version_label': get_game_version(ici).label,
+        'error': _('This build comes from %(source)s and you are on '
+                   '%(here)s. The same name can be a different item in '
+                   'each game, so nothing was read.')
+                 % {'source': get_game_version(source).label,
+                    'here': get_game_version(ici).label},
+        'other_version_url': _url_pour_version(source),
+        'other_version_label': get_game_version(source).label,
+        'form_action': action,
+        'login_problem': is_anon_cant_create(request),
+    }, formulaire)
+
+
 def _lis(request, texte, version_page, formulaire, action=None):
     """Read a paste; formulaire holds the confirm step's fields, empty for a preview only."""
     from_screenshot = formulaire.get('used_screenshot') == '1'
@@ -772,6 +789,9 @@ def _lis(request, texte, version_page, formulaire, action=None):
         import_capture.note(tentative, 'error', reason=lien_erreur.reason,
                             http_status=getattr(lien_erreur, 'status', None),
                             unread={'links': illisibles})
+        autre = fashionista_build.game_named(texte) if envoye else None
+        if autre is not None and lien_erreur.reason == 'unknown_game':
+            return _autre_jeu(request, texte, autre, version_page, action, formulaire)
         raisons = _raisons_du_lien()
         return _reponse(request, {
             'text': texte,
@@ -795,19 +815,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
             and annoncee not in sibling_versions(version)):
         import_capture.note(tentative, 'error', reason='stated_version',
                             summary={'stated_version': annoncee})
-        return _reponse(request, {
-            'text': texte,
-            'version_label': get_game_version(version).label,
-            'error': _('This build comes from %(source)s and you are on '
-                       '%(here)s. The same name can be a different item in '
-                       'each game, so nothing was read.')
-                     % {'source': get_game_version(annoncee).label,
-                        'here': get_game_version(version).label},
-            'other_version_url': _url_pour_version(annoncee),
-            'other_version_label': get_game_version(annoncee).label,
-            'form_action': action,
-            'login_problem': is_anon_cant_create(request),
-        }, formulaire)
+        return _autre_jeu(request, texte, annoncee, version, action, formulaire)
 
     # 3. Link items first, then text items, no duplicates
     ids_du_lien = list(build['item_ids']) if build else []

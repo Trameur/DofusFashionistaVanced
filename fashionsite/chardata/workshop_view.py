@@ -27,9 +27,11 @@ from chardata.official_site import get_set_link
 from chardata.recipe_util import (
     MAX_SUBRECIPE_DEPTH, MAX_SUBRECIPE_KEYS_PER_REQUEST, aggregate_ingredients,
     expand_subrecipes, workshop_breakdown)
+from chardata.served_versions import is_served
 from chardata.util import safe_int, set_response
 from chardata.workshop_sources import (
     MAX_SOURCE_KEYS_PER_REQUEST, get_item_craft_jobs, get_resource_sources)
+from fashionistapulp.game_versions import is_dofus
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
 from static_s3.templatetags.static_s3 import static
@@ -63,6 +65,10 @@ def _items_for_user(user, game_version):
 
     structure = get_structure(game_version)
     language = get_supported_language()
+    wakfu_cards = {}
+    if not is_dofus(game_version):
+        from chardata.wakfu_items import cards
+        wakfu_cards = cards([row.item_id for row in rows], language)
     items = []
     internal_ids_by_item_id = {}
     for row in rows:
@@ -115,6 +121,10 @@ def _items_for_user(user, game_version):
             'job_name': None,
             'job_level': None,
         })
+        card = wakfu_cards.get(item.id)
+        if card:
+            items[-1].update(type_name=card['type_name'], image_url=card['image_url'],
+                             rarity_name=card['rarity_name'])
         internal_ids_by_item_id[row.item_id] = item.id
 
     job_info = get_item_craft_jobs(
@@ -230,14 +240,24 @@ def _per_unit_recipe_needs(item_id, game_version):
     return needs
 
 
+def craftable_items(request):
+    """JSON: the Wakfu items with a recipe a text finds, in the shape workshop.js reads."""
+    from chardata.wakfu_items import search
+    return JsonResponse({'items': search(request.GET.get('q'), craftable_only=True)})
+
+
 @login_required
 def workshop(request):
     game_version = getattr(request, 'game_version', 'dofus3')
     items, job_summary = _items_for_user(request.user, game_version)
     breakdown = _breakdown_for_user(request.user, game_version)
+    wakfu = not is_dofus(game_version)
+    for one in items:
+        one['no_recipe'] = wakfu and not breakdown['items'].get(one['item_id'])
     return set_response(request,
                         'chardata/workshop.html',
                         {'workshop_items': items,
+                         'wakfu': wakfu,
                          'workshop_count': len(items),
                          'workshop_total_units': sum(
                              it['quantity'] for it in items),
@@ -260,6 +280,9 @@ def workshop_ingredients(request):
     return JsonResponse(_ingredients_payload(recipe, get_supported_language()))
 
 
+MAX_SOURCE_ID = 2 ** 31 - 1
+
+
 def _parse_source_keys(raw):
     """[(ankama_id, subtype), ...] from a "id:subtype,id:subtype" query string.
 
@@ -276,7 +299,7 @@ def _parse_source_keys(raw):
             continue
         ankama_id = safe_int(ankama_id_raw, None)
         subtype = subtype.strip().lower()
-        if ankama_id is None or not subtype:
+        if ankama_id is None or abs(ankama_id) > MAX_SOURCE_ID or not subtype:
             continue
         keys.append((ankama_id, subtype))
     return keys
@@ -513,6 +536,9 @@ def workshop_set_stock(request):
 
 def _solution_item_ids(char):
     """Unique item ids of a solved Char, or None when it has no solution yet."""
+    if not is_dofus(char.game_version):
+        from chardata.wakfu_builds import worn_ids
+        return worn_ids(char) or None
     from chardata.solution import get_solution
     sol = get_solution(char)
     if sol is None:
@@ -535,6 +561,8 @@ def _readable_char(request, char_id):
     try:
         char = Char.objects.get(id=char_id)
     except Char.DoesNotExist:
+        return None
+    if not is_served(char.game_version):
         return None
     if char_belongs_to_user(request, char) or (char.link_shared and not char.deleted):
         return char

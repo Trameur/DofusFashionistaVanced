@@ -1,4 +1,5 @@
 import contextlib
+import importlib.util
 import io
 import json
 from pathlib import Path
@@ -26,12 +27,13 @@ class ARemovedWakfuItemKeepsItsIdTests(TestCase):
                 'rarity': 3, 'set_id': None, 'gfx_id': 1000 + ident, 'two_handed': False, 'exclusive': None,
                 'lines': [{'stat': 'HP', 'value': 100}, {'stat': 'MP', 'value': 1}]}
 
-    def build(self, *items):
+    def build(self, *items, options=('--first-build',)):
         dump = self.directory / 'transformed_wakfu.json'
         dump.write_text(json.dumps({'version': '1.0', 'equipment': list(items)}), encoding='utf-8')
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            builder.main(['--dump', str(dump), '--db', str(self.db), '--out', str(self.directory / 'raw')])
+            builder.main(['--dump', str(dump), '--db', str(self.db), '--out', str(self.directory / 'raw'),
+                          *options])
         return output.getvalue()
 
     def rows(self, query):
@@ -52,6 +54,43 @@ class ARemovedWakfuItemKeepsItsIdTests(TestCase):
         self.assertEqual([(2,)], self.rows('SELECT COUNT(*) FROM stats_of_item WHERE item = 10'))
         self.assertEqual([(1010,)], self.rows('SELECT gfx FROM item_picture WHERE item = 10'))
         self.assertEqual([(3,)], self.rows('SELECT rarity FROM item_rarity WHERE item = 10'))
+
+    def test_a_build_without_the_previous_database_is_refused(self):
+        for absent in (True, False):
+            with self.subTest(absent=absent):
+                if not absent:
+                    self.db.write_bytes(b'')
+                said = io.StringIO()
+                with contextlib.redirect_stderr(said), self.assertRaises(SystemExit) as refused:
+                    self.build(self.item(11, 'Kept Helmet'), options=())
+                self.assertEqual(2, refused.exception.code)
+                self.assertIn('no previous database with items at %s' % self.db, said.getvalue())
+                self.assertIn('--first-build', said.getvalue())
+                self.assertEqual([] if absent else [self.db], list(self.directory.glob('items_wakfu.db*')))
+
+    def test_a_build_on_top_of_a_previous_database_needs_no_option(self):
+        self.build(self.item(10, 'Old Helmet'), self.item(11, 'Kept Helmet'))
+        output = self.build(self.item(11, 'Kept Helmet'), options=())
+        self.assertIn('kept 1 items this build no longer has, flagged removed', output)
+
+    def test_the_update_passes_the_first_build_option_to_the_build_only_when_given(self):
+        root = Path(__file__).resolve().parents[2]
+        spec = importlib.util.spec_from_file_location(
+            'update_data_wakfu_first_build_under_test', root / 'update_data_wakfu.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for options in ([], ['--first-build']):
+            with self.subTest(options=options):
+                ran = {}
+
+                def fake(label, cmd, cwd=None, ran=ran):
+                    ran[label] = cmd
+                    return True, []
+                module.run_step = fake
+                with contextlib.redirect_stdout(io.StringIO()):
+                    module.main(['--skip-client', '--skip-images'] + options)
+                self.assertEqual(['itemscraper/build_wakfu_db.py'] + options, ran['items/build-db'][1:])
+                self.assertEqual(options, [part for cmd in ran.values() for part in cmd if part == '--first-build'])
 
     def test_a_removed_item_stays_kept_through_later_builds_and_comes_back_live(self):
         self.build(self.item(10, 'Old Helmet'), self.item(11, 'Kept Helmet'))

@@ -3984,11 +3984,6 @@ msgstr "Continue lendo"
 msgid "Dofus build guides & tips"
 msgstr "Guias e dicas de build de Dofus"
 
-#: .\chardata\templates\chardata\guides.html:7
-#, python-format
-msgid "Dofus build guides: your first set, the optimizer, what each stat is worth and how %(version_names)s differ."
-msgstr "Guias de builds de Dofus: seu primeiro set, o otimizador, o valor de cada atributo e as diferenças entre %(version_names)s."
-
 #: .\chardata\templates\chardata\guides.html:34
 msgid ""
 "Short, no-nonsense guides for getting the most out of the Fashionista, and "
@@ -4242,38 +4237,6 @@ msgstr "Espanhol"
 #: .\chardata\templates\chardata\manage_account.html:62
 msgid "German"
 msgstr "Alemão"
-
-#: chardata/templates/chardata/about.html
-msgid ""
-"What The Dofus Fashionista is, how it works out a set from your class, "
-"level and goals, where the site comes from, and its public API."
-msgstr ""
-"O que é Dofus Fashionista, como o site calcula um set conforme sua classe, "
-"seu nível e seus objetivos, de onde ele vem e sua API pública."
-
-#: chardata/templates/chardata/contacts.html
-msgid ""
-"Report a problem, suggest a feature or ask a question about The Dofus "
-"Fashionista, with a message or on Discord."
-msgstr ""
-"Relate um problema, sugira uma ideia ou faça uma pergunta sobre Dofus "
-"Fashionista, por mensagem ou no Discord."
-
-#: chardata/templates/chardata/support.html
-msgid ""
-"The Dofus Fashionista is free. You can help by sharing your builds, "
-"commenting on others, reporting bugs or making a donation."
-msgstr ""
-"Dofus Fashionista é gratuito. Você pode ajudar compartilhando seus builds, "
-"comentando os dos outros, relatando erros ou com uma doação."
-
-#: chardata/templates/chardata/license.html
-msgid ""
-"The open source code of The Dofus Fashionista, who owns the game images it "
-"shows, and the software the site is built with."
-msgstr ""
-"O código aberto de Dofus Fashionista, a quem pertencem as imagens do jogo "
-"exibidas e os programas usados pelo site."
 
 #: .\chardata\templates\chardata\license.html:6
 #: .\chardata\templates\chardata\license.html:14
@@ -5498,10 +5461,6 @@ msgstr ""
 "Mandamos um e-mail para %(email)s com um link para a recuperação de sua "
 "senha. Use este link para criar uma senha nova."
 
-#: .\chardata\templates\chardata\shared_builds.html:9
-msgid "Browse Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own."
-msgstr "Explore os builds de Dofus da comunidade por classe e nível, com todos os atributos. Encontre inspiração e crie o seu."
-
 #: .\chardata\templates\chardata\shared_builds.html:22
 msgid ""
 "Browse and discover builds shared by the community. Click on any build to "
@@ -5652,6 +5611,10 @@ msgstr "Condições não atendidas"
 msgid "Views"
 msgstr "Visualizações"
 
+#: .\chardata\templates\chardata\shared_builds.html
+msgid "Comment"
+msgstr "Comentário"
+
 #: .\chardata\templates\chardata\shared_builds.html:263
 #: .\chardata\templates\chardata\solution.html:581
 msgid "Comments"
@@ -5696,14 +5659,6 @@ msgstr "Próxima"
 #: .\chardata\templates\chardata\shared_builds.html:324
 msgid "Last"
 msgstr "Última"
-
-#: .\chardata\templates\chardata\shared_builds.html
-msgid "This filter is still being prepared, so there may be more builds than the ones listed. Reload the page in a moment to see them."
-msgstr "Este filtro ainda está sendo preparado, então pode haver mais builds do que os listados. Recarregue a página em instantes para vê-los."
-
-#: .\chardata\templates\chardata\shared_builds.html
-msgid "This filter is still being prepared. Reload the page in a moment to see its builds."
-msgstr "Este filtro ainda está sendo preparado. Recarregue a página em instantes para ver os builds."
 
 #: .\chardata\templates\chardata\shared_builds.html:330
 msgid ""
@@ -6986,6 +6941,9 @@ msgstr "Não iniciado"
 msgid "No recipe known"
 msgstr "Receita desconhecida"
 
+msgid "No recipe: this piece cannot be crafted."
+msgstr "Sem receita: esta peça não pode ser fabricada."
+
 #: .\chardata\templates\chardata\workshop.html:107
 msgid "{done} / {total} resources"
 msgstr "{done} / {total} recursos"
@@ -7029,22 +6987,6 @@ msgstr "Não foi possível salvar"
 #: .\chardata\templates\chardata\workshop.html
 msgid "Removed: {name}"
 msgstr "Removido: {name}"
-
-#: chardata/templates/chardata/workshop.html
-msgid "Not saved: {names}"
-msgstr "Não salvo: {names}"
-
-#: chardata/templates/chardata/workshop.html
-msgid "The site did not answer correctly."
-msgstr "O site não respondeu corretamente."
-
-#: chardata/templates/chardata/workshop.html
-msgid "Your session has ended. Log in again, then try again."
-msgstr "Sua sessão expirou. Entre de novo e tente novamente."
-
-#: chardata/templates/chardata/workshop.html
-msgid "The site refused this change."
-msgstr "O site recusou esta alteração."
 
 #: .\chardata\templates\chardata\workshop.html:117
 msgid "Still missing: {count}"
@@ -7516,7 +7458,6 @@ msgstr "Cada um é escrito por versão onde a regra difere de uma para a outra."
 msgid "Suggested transcendence rune"
 msgstr "Runa de transcendência sugerida"
 
-
 #: .\chardata\templates\chardata\changelog_content.html:1
 msgid "Monster pages now list every spell a monster casts, with its AP cost, its range and what the spell does."
 msgstr "As páginas de monstros agora listam cada feitiço que o monstro lança, com o seu custo em PA, o seu alcance e o que faz."
@@ -7540,10 +7481,6 @@ msgstr "Pesos e densidades das runas verificados na enciclopédia de cada jogo."
 #: .\chardata\templates\chardata\changelog_content.html:1
 msgid "Transcendence runes follow the game's rules, and each item suggests the rune it gains most from."
 msgstr "As runas de transcendência seguem as regras do jogo, e cada item sugere a runa que mais lhe rende."
-
-
-
-
 
 #: .\chardata\templates\chardata\changelog_content.html:1
 msgid "Touch shields and equipment conditions"
@@ -7725,12 +7662,6 @@ msgstr "Uma comparação pode agora mostrar cada build com os seus buffs de clas
 msgid "A new guide on PvP resistance, which only Dofus Retro really has."
 msgstr "Um novo guia sobre a resistência PvP, que só existe mesmo no Dofus Retro."
 
-
-
-
-
-
-
 #: .\chardata\templates\chardata\base.html
 msgid "Show this piece on the preview"
 msgstr "Mostrar esta peça na pré-visualização"
@@ -7746,12 +7677,6 @@ msgstr "Crie automaticamente equipamentos de Dofus otimizados para as necessidad
 #: .\chardata\templates\chardata\base.html
 msgid "Please configure the <a href=\"%(error_link)s\">%(page)s</a> page before running the application."
 msgstr "Configure a página <a href=\"%(error_link)s\">%(page)s</a> antes de lançar o cálculo."
-
-
-
-
-
-
 
 #: .\chardata\templates\chardata\contacts.html:107
 msgid "Join our Discord!"
@@ -8442,10 +8367,6 @@ msgstr "Criar um conjunto com ele"
 msgid "Dofus Set Builder"
 msgstr "Criador de conjuntos de Dofus"
 
-#: .\chardata\templates\chardata\projdetails.html
-msgid "Tell the optimizer your class, your level and your goals. It picks the gear for you, on every version of Dofus. No account needed to try."
-msgstr "Diga ao otimizador sua classe, seu nível e seus objetivos: ele escolhe o equipamento para você, em todas as versões de Dofus. Teste sem conta."
-
 #: .\chardata\templates\chardata\load_projects.html
 msgid "Your Saved Dofus Sets"
 msgstr "Seus conjuntos de Dofus salvos"
@@ -8477,12 +8398,6 @@ msgstr "%(name)s: %(count)s itens, níveis %(low)s a %(high)s."
 #: .\chardata\encyclopedia_view.py
 msgid "%(count)s pieces: %(stats)s."
 msgstr "%(count)s peças: %(stats)s."
-
-#: .\chardata\encyclopedia_view.py
-msgid "%(name)s: a Dofus %(kind)s used in %(count)s crafting recipe."
-msgid_plural "%(name)s: a Dofus %(kind)s used in %(count)s crafting recipes."
-msgstr[0] "%(name)s: %(kind)s de Dofus usado em %(count)s receita de fabricação."
-msgstr[1] "%(name)s: %(kind)s de Dofus usado em %(count)s receitas de fabricação."
 
 #: .\chardata\templates\chardata\shared_builds.html
 msgid "Community Dofus Builds"
@@ -8517,16 +8432,8 @@ msgstr "%(part)s dos builds que podem equipá-lo usam o mesmo: %(nom)s."
 msgid "Counts last rebuilt on %(jour)s."
 msgstr "Contagens refeitas em %(jour)s."
 
-#: chardata/templates/chardata/encyclopedia_most_used.html
-msgid "The most used Dofus gear in the builds calculated here: hats, cloaks, rings, weapons and dofus, with the share of builds that use each one."
-msgstr "O equipamento de Dofus mais usado nos builds calculados aqui: chapéus, capas, anéis, armas e dofus, com a proporção de builds que os usam."
-
 msgid "The most used items in builds calculated here"
 msgstr "Os itens mais usados nos builds calculados aqui"
-
-#: .\chardata\templates\chardata\encyclopedia_most_used.html
-msgid "The most used Dofus gear in the %(n)s builds calculated here: hats, cloaks, rings, weapons and dofus, with the share of builds that use each one."
-msgstr "O equipamento de Dofus mais usado nos %(n)s builds calculados aqui: chapéus, capas, anéis, armas e dofus, com a proporção de builds que os usam."
 
 #: .\chardata\templates\chardata\encyclopedia_most_used.html
 msgid "Counted over %(n)s builds calculated on this site. For each item, the share is of the builds that could equip it, meaning those at or above its level. Nothing about who built them is stored or shown."
@@ -8791,10 +8698,6 @@ msgstr "o mais parecido"
 msgid "Lines that matched nothing and were left out:"
 msgstr "Linhas que não corresponderam a nada e ficaram de fora:"
 
-#: chardata/templates/chardata/text_build.html
-msgid "This text holds a second build. Only the first one was read: paste the other one on its own to bring it in."
-msgstr "Este texto contém um segundo build. Só o primeiro foi lido: cole o outro à parte para importá-lo."
-
 #: .\chardata\templates\chardata\text_build.html:6
 msgid "Only the first %(n)s lines were read."
 msgstr "Apenas as primeiras %(n)s linhas foram lidas."
@@ -8822,10 +8725,6 @@ msgstr "fora de %(low)s a %(high)s, confira"
 #: .\chardata\templates\chardata\text_build.html:78
 msgid "These rolls were left out, because the item does not carry that stat:"
 msgstr "Estes valores ficaram de fora, porque o item não tem esse atributo:"
-
-#: chardata/templates/chardata/text_build.html
-msgid "These rolls are too large, the pieces keep their normal ones:"
-msgstr "Estes valores são grandes demais, as peças mantêm os normais:"
 
 #: .\chardata\templates\chardata\text_build.html:104
 msgid "%(n)s scrolled"
@@ -9008,10 +8907,6 @@ msgid "No public build at that link."
 msgstr "Não há nenhum build público nesse link."
 
 #: chardata/text_build_view.py
-msgid "No build we can open at that link: it is private or was deleted. Check the link, or ask its owner to share the build."
-msgstr "Não há nenhum build que possamos abrir nesse link: ele é privado ou foi excluído. Confira o link ou peça ao dono que compartilhe o build."
-
-#: chardata/text_build_view.py
 msgid "That build is private. Ask its owner to share it and send you its link."
 msgstr "Esse build é privado. Peça ao dono que o compartilhe e envie o link para você."
 
@@ -9050,10 +8945,6 @@ msgstr "Escolha uma classe antes de trazer este build."
 
 msgid "The forgemagie on these pieces does not travel yet and is left out:"
 msgstr "A forjamagia destas peças ainda não viaja e fica de fora:"
-
-#: chardata/templates/chardata/privacy.html
-msgid "<b>DofusDB.</b> When you paste a link to a public DofusDB build, our server fetches that build from dofusdb.fr. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
-msgstr "<b>DofusDB.</b> Quando você cola um link para um build público do DofusDB, nosso servidor busca esse build em dofusdb.fr. A chamada sai do nosso endereço e não do seu, não carrega nada que identifique você, e apenas lê."
 
 msgid "<b>DofusCreator.</b> When you paste a link to a public DofusCreator project, our server fetches that page from dofuscreator.com. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
 msgstr "<b>DofusCreator.</b> Quando você cola um link para um projeto público do DofusCreator, nosso servidor busca essa página em dofuscreator.com. A chamada sai do nosso endereço e não do seu, não carrega nada que identifique você, e apenas lê."
@@ -9131,13 +9022,6 @@ msgstr "O DofusBook não tem campo para runas de transcendência: as linhas dela
 msgid "Their forgemagie field cannot carry these transcendence runes, so they stay here:"
 msgstr "O campo de forjamagia deles não consegue levar estas runas de transcendência, por isso ficam aqui:"
 
-#: chardata/templates/chardata/dofusbook_export.html
-msgid "Your pet travels as they list it, and what its meals gave goes into that global forgemagie."
-msgstr "O seu mascote vai como o catálogo deles o mostra, e o que as refeições deram vai para essa forjamagia global."
-
-msgid "The build name, the class and the sex do not travel: their link has no room for them."
-msgstr "O nome do build, a classe e o sexo não vão: o link deles não tem lugar para isso."
-
 msgid "Send your build to another build site straight from the solution page, forgemagie included (Dofus 3, Touch and Retro)."
 msgstr "Envie seu build para outro site de builds direto da página de solução, forjamagia incluída (Dofus 3, Touch e Retro)."
 
@@ -9198,6 +9082,9 @@ msgstr "Na galeria"
 msgid "Public once it has gear"
 msgstr "Público assim que tiver equipamento"
 
+msgid "Public at its next gear change"
+msgstr "Público assim que o equipamento mudar"
+
 msgid "Private"
 msgstr "Privado"
 
@@ -9236,18 +9123,6 @@ msgstr "apenas depois de atacar corpo a corpo e à distância no mesmo turno"
 
 msgid "no damage of its own, it raises the casts that follow"
 msgstr "sem dano próprio, aumenta os lançamentos seguintes"
-
-msgid "counted with the target standing in the Bellaura"
-msgstr "contado com o alvo situado na Belaura"
-
-msgid "counted as cast through a portal"
-msgstr "contado como projetado em um portal"
-
-msgid "counted with the casts that follow going through a portal"
-msgstr "contado com os lançamentos seguintes projetados em um portal"
-
-msgid "can only be cast once a Telefrag has been consumed"
-msgstr "só pode ser lançado depois de consumir um Telefrag"
 
 msgid "no damage now, its own lands later and is counted apart"
 msgstr "sem dano agora, o seu chega mais tarde e é contado à parte"
@@ -9311,6 +9186,32 @@ msgstr "Feitiços nos níveis escolhidos acima."
 msgid "Best turn"
 msgstr "Melhor turno"
 
+msgid "No deck is saved, so this turn takes the passives of the set:"
+msgstr "Nenhum deck foi salvo, então este turno usa os passivos do set:"
+
+msgid "This turn uses the saved deck."
+msgstr "Este turno usa o deck salvo."
+
+#, python-format
+msgid "The page of the build shows %(damage)s: that turn takes the passives of the set and every spell of the class."
+msgstr "A página do build mostra %(damage)s: aquele turno usa os passivos do set e todos os feitiços da classe."
+
+#, python-format
+msgid "Computed with %(ap)s AP, %(mp)s MP and %(wp)s WP to spend, within the uses per turn, the uses per target and the cooldown of each spell. An area effect counts on %(targets)s targets."
+msgstr "Calculado com %(ap)s PA, %(mp)s PM e %(wp)s PW para gastar, respeitando os usos por turno, os usos por alvo e a recarga de cada feitiço. Um efeito de área conta em %(targets)s alvos."
+
+msgid "At this level, your class has no damage spell for these elements at this range: the search would find nothing."
+msgstr "Neste nível, sua classe não tem nenhum feitiço de dano para estes elementos nesta distância: a busca não encontraria nada."
+
+msgid "At this level, your class has no damage spell for these elements at the range it plays: the search would find nothing."
+msgstr "Neste nível, sua classe não tem nenhum feitiço de dano para estes elementos na distância em que ela joga: a busca não encontraria nada."
+
+msgid "Elements that work at this range:"
+msgstr "Elementos que funcionam nesta distância:"
+
+msgid "Range that works with your elements:"
+msgstr "Distância que funciona com seus elementos:"
+
 msgid "One turn on a single target: average damage and critical hit rate included. Buffs cast in the turn count; none is assumed standing before it."
 msgstr "Um único turno num alvo: dano médio e taxa de golpe crítico incluídos. Os buffs lançados durante o turno contam; nenhum é assumido ativo antes."
 
@@ -9347,10 +9248,6 @@ msgstr "no máximo que um turno permite num alvo"
 
 msgid "Critical failure is not counted; it only exists in Dofus Retro."
 msgstr "A falha crítica não é contada; só existe no Dofus Retro."
-
-#: chardata/spells_view.py
-msgid "The search stopped at its time limit: a better turn may exist."
-msgstr "A busca parou no seu limite de tempo: talvez exista um turno melhor."
 
 #: chardata/templates/chardata/about.html
 msgid "monster artwork for Dofus 3 and the Beta"
@@ -9487,10 +9384,6 @@ msgid "Rage at the start of the turn"
 msgstr "Raiva no início do turno"
 
 #: chardata/spells_view.py
-msgid "State at the start of the turn"
-msgstr "Estado no início do turno"
-
-#: chardata/spells_view.py
 #, python-format
 msgid "%(state)s: +%(percent)s%% final damage"
 msgstr "%(state)s: +%(percent)s%% de dano final"
@@ -9547,25 +9440,6 @@ msgid ""
 msgstr ""
 "Builds de %(class_name)s compartilhados por jogadores de Dofus, por nível e"
 " tipo, com todos os atributos. Encontre um para começar o seu."
-
-#: chardata/shared_builds_view.py
-#, python-format
-msgid "%(class_name)s Builds, level %(levels)s"
-msgstr "Builds de %(class_name)s de nível %(levels)s"
-
-#: chardata/shared_builds_view.py
-#, python-format
-msgid ""
-"%(class_name)s builds for level %(levels)s shared by Dofus players: full "
-"equipment sets with their stats. Find one to start your own."
-msgstr ""
-"Builds de %(class_name)s de nível %(levels)s compartilhados por jogadores de"
-" Dofus: equipamentos completos com seus atributos. Encontre um para começar "
-"o seu."
-
-#: chardata/templates/chardata/shared_builds.html
-msgid "Builds by level"
-msgstr "Builds por nível"
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Builds by class"
@@ -9925,10 +9799,6 @@ msgid "This stat key comes more than once on the piece: the last line is kept."
 msgstr "Esta chave de stat aparece mais de uma vez na peça: vale a última linha."
 
 #: chardata/fashionista_build.py
-msgid "Smithmagic cannot reach this value on the piece: its normal roll is kept."
-msgstr "A forjamagia não consegue atingir este valor na peça: o normal é mantido."
-
-#: chardata/fashionista_build.py
 msgid "This value is outside what the piece can roll: it is kept as sent."
 msgstr "Este valor fica fora da faixa da peça: ele é mantido como veio."
 
@@ -9951,22 +9821,6 @@ msgstr "Elemento de arma desconhecido: o melhor elemento é escolhido."
 #: chardata/fashionista_build.py
 msgid "This game does not offer this weapon element: the best element is picked."
 msgstr "Este jogo não oferece este elemento de arma: o melhor elemento é escolhido."
-
-#: chardata/fashionista_build.py
-msgid "This piece cannot take this rune in this game: the rune is left out."
-msgstr "Esta peça não pode receber esta runa neste jogo: a runa fica de fora."
-
-#: chardata/fashionista_build.py
-msgid "This piece cannot carry this exo in this game: the exo is left out."
-msgstr "Esta peça não pode ter este exo neste jogo: o exo fica de fora."
-
-#: chardata/fashionista_build.py
-msgid "This game has no TemporiX mode: the field is ignored."
-msgstr "Este jogo não tem modo TemporiX: o campo é ignorado."
-
-#: chardata/fashionista_build.py
-msgid "The look field takes six colors such as a1b2c3 and the slots to hide: what does not fit is ignored."
-msgstr "O campo look aceita seis cores como a1b2c3 e os espaços a esconder: o que não couber é ignorado."
 
 #: chardata/fashionista_build.py
 msgid "A scroll above what this game allows is lowered to its cap."
@@ -10070,18 +9924,6 @@ msgstr "os exos do build inteiro, cada um true ou false. No Dofus Retro, um núm
 #: chardata/templates/chardata/send_a_build.html
 msgid "per kind of neutral weapon line, the element it is turned into, at a tier the game offers. Without a tier, strong; a plain element works too. Without this field, the best element is picked. Kinds, elements and tiers:"
 msgstr "para cada tipo de linha neutra da arma, o elemento para o qual ela é convertida, em um nível que o jogo oferece. Sem nível, strong; um elemento sozinho também funciona. Sem este campo, o melhor elemento é escolhido. Tipos, elementos e níveis:"
-
-#: chardata/templates/chardata/send_a_build.html
-msgid "true for a Dofus Touch build under the TemporiX rules."
-msgstr "true para um build de Dofus Touch com as regras do TemporiX."
-
-#: chardata/templates/chardata/send_a_build.html
-msgid "the preview's six colors, and the slots it leaves off."
-msgstr "as seis cores da prévia e os espaços que ela não mostra."
-
-#: chardata/templates/chardata/send_a_build.html
-msgid "A piece can also carry the Ankama id of its transcendence rune, its Dracorune and its AP, MP or Range exo:"
-msgstr "Uma peça também pode levar o id Ankama da sua runa de transcendência, a sua Dracorruna e o seu exo de PA, PM ou alcance:"
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Your domain, such as example.org. It names your site in our import statistics."
@@ -10343,6 +10185,11 @@ msgstr "O solver ficou sem tempo depois de %(seconds)s segundos sem encontrar ne
 msgid "Search again"
 msgstr "Buscar de novo"
 
+#: chardata/templates/chardata/long_search_wait_body.html
+#, python-format
+msgid "Search effort: %(level)s"
+msgstr "Intensidade da busca: %(level)s"
+
 #: chardata/templates/chardata/setup_effort.html
 msgid "Search effort"
 msgstr "Intensidade da busca"
@@ -10497,6 +10344,9 @@ msgstr "Buscando: %%(elapsed)s s (no máximo %%(budget)s s)"
 #: chardata/templates/chardata/loading.html
 msgid "Almost done"
 msgstr "Quase pronto"
+
+msgid "The longer search you asked for cannot start now: a Standard search runs instead."
+msgstr "A busca mais longa que você pediu não pode começar agora: uma busca Padrão é feita no lugar dela."
 
 #: chardata/templates/chardata/infeasible.html
 #, python-format
@@ -10851,14 +10701,6 @@ msgstr "O jogo não publica esta taxa: o site supõe %(rate)d%%."
 #: chardata/templates/chardata/solution_item.html
 msgid "Weapon element"
 msgstr "Elemento da arma"
-
-#: chardata/templates/chardata/text_build.html
-msgid "Transcendence runes read:"
-msgstr "Runas de transcendência lidas:"
-
-#: chardata/templates/chardata/text_build.html
-msgid "Also read from the text:"
-msgstr "Também lido no texto:"
 
 #: chardata/templates/chardata/text_build.html
 msgid "Dracorunes read from the link:"
@@ -11527,6 +11369,150 @@ msgstr "Conjunto mais próximo dos seus limites: ele não respeita todos. Os que
 msgid "Closest set to your limits the solver found before it ran out of time: it does not meet all of them, and a closer one may exist. The ones it misses are marked below."
 msgstr "Conjunto mais próximo dos seus limites que o solver encontrou antes de ficar sem tempo: ele não respeita todos, e pode existir um mais próximo. Os que ele não respeita estão marcados abaixo."
 
+#: chardata/templates/chardata/wakfu/base.html
+msgid "The Fashionista is coming to Wakfu: item encyclopedia first, then the build optimizer."
+msgstr "O Fashionista está chegando ao Wakfu: primeiro a enciclopédia de itens, depois o otimizador de builds."
+
+#: chardata/templates/chardata/wakfu/home.html
+msgid "This part of the site is being built: its pages open here as they are finished."
+msgstr "Esta parte do site está em construção: as páginas abrem aqui à medida que ficam prontas."
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+#: chardata/templates/chardata/wakfu/home.html
+msgid "Wakfu Encyclopedia"
+msgstr "Enciclopédia de Wakfu"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Search the Wakfu equipment by name, type, rarity, level and stats."
+msgstr "Busque equipamentos de Wakfu por nome, tipo, raridade, nível e características."
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Game texts are shown in English: Wakfu has no German translation."
+msgstr "Os textos do jogo aparecem em inglês: Wakfu não tem tradução para o alemão."
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Type"
+msgstr "Tipo"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "All types"
+msgstr "Todos os tipos"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Rarity"
+msgstr "Raridade"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "All rarities"
+msgstr "Todas as raridades"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Min level"
+msgstr "Nível mín."
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Max level"
+msgstr "Nível máx."
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Stat filters (minimum value)"
+msgstr "Filtros de características (valor mínimo)"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Stat"
+msgstr "Característica"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Min value"
+msgstr "Valor mín."
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Add stat filter"
+msgstr "Adicionar um filtro de característica"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Order by stats"
+msgstr "Ordenar por características"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Direction"
+msgstr "Ordem"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Descending"
+msgstr "Decrescente"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Ascending"
+msgstr "Crescente"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Add order stat"
+msgstr "Adicionar uma característica de ordenação"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Apply filters"
+msgstr "Aplicar filtros"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Results"
+msgstr "Resultados"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "No items match your filters."
+msgstr "Nenhum item corresponde aos seus filtros."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_card.html
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+#, python-format
+msgid "Level %(level)s"
+msgstr "Nível %(level)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+#, python-format
+msgid "%(name)s, level %(level)s Wakfu item"
+msgstr "%(name)s, item de Wakfu de nível %(level)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+#, python-format
+msgid "The numbers are shown at level %(level)s."
+msgstr "Os valores são mostrados no nível %(level)s."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+#, python-format
+msgid "%(job)s, level %(level)s"
+msgstr "%(job)s, nível %(level)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Part of the set"
+msgstr "Faz parte do conjunto"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Description"
+msgstr "Descrição"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Conditions"
+msgstr "Condições"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "When used"
+msgstr "Ao usar"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Effects"
+msgstr "Efeitos"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Recipe"
+msgstr "Receita"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Official encyclopedia"
+msgstr "Enciclopédia oficial"
+
 #: chardata/turn_reach.py
 msgid "Ranged"
 msgstr "Distância"
@@ -11757,6 +11743,2584 @@ msgstr "Os apoiadores também podem guardar até %(more)s builds por versão do 
 msgid "<b>Supporters.</b> If you donate, Ko-fi tells us about it. We keep the name you use on Ko-fi, the number of coffees, the day and the transaction number, so that each donation counts once and goes to the right account; never the amount, your email address or your payment details. If your Ko-fi name or your message gives your name on the site, the donation is linked to that account, otherwise we may link it by hand; your later donations under the same Ko-fi name then follow. A linked donation puts the Supporter badge next to your name, and you can hide it in your settings. Your message is kept only while a donation waits to be linked by hand, for 30 days at most. The supporters list shows you as Anonymous unless you choose to show your name. What is linked to your account is deleted with it. If a donation is never linked, your Ko-fi name is erased from it after one year."
 msgstr "<b>Apoiadores.</b> Se você fizer uma doação, o Ko-fi nos avisa. Guardamos o nome que você usa no Ko-fi, o número de cafés, o dia e o número da transação, para que cada doação conte uma única vez e vá para a conta certa; nunca o valor, o seu e-mail ou os seus dados de pagamento. Se o seu nome no Ko-fi ou a sua mensagem indicar o seu nome no site, a doação é ligada a essa conta; caso contrário, podemos ligá-la à mão. As suas próximas doações com o mesmo nome no Ko-fi passam então a seguir o mesmo caminho. Uma doação ligada coloca o selo Apoiador ao lado do seu nome, e você pode ocultá-lo nas suas configurações. A sua mensagem só é guardada enquanto uma doação espera para ser ligada à mão, por no máximo 30 dias. A lista de apoiadores mostra você como Anônimo, a menos que escolha mostrar o seu nome. O que está ligado à sua conta é apagado junto com ela. Se uma doação nunca for ligada, o seu nome do Ko-fi é apagado dela depois de um ano."
 
+#: chardata/templates/chardata/wakfu/create.html
+msgid "Create my build"
+msgstr "Criar meu build"
+
+#: chardata/templates/chardata/wakfu/create.html
+#, python-format
+msgid "You already have a Wakfu build, and you can find it <a href=\"%(held_url)s\">here</a>. <a href=\"%(login_link)s\">Log in</a> to keep several builds per game."
+msgstr "Você já tem um build de Wakfu e pode encontrá-lo <a href=\"%(held_url)s\">aqui</a>. <a href=\"%(login_link)s\">Entre</a> para guardar vários builds por jogo."
+
+#: chardata/templates/chardata/wakfu/setup.html
+msgid "Your build is created."
+msgstr "Seu build foi criado."
+
+#: chardata/templates/chardata/wakfu/setup.html
+msgid "Your changes are saved."
+msgstr "Suas alterações foram salvas."
+
+msgid "The minimums the site had written now follow your new level: %(values)s."
+msgstr "Os mínimos que o site tinha escrito agora seguem o seu novo nível: %(values)s."
+
+msgid "The minimums the site had written are gone: it writes none for this level or role."
+msgstr "Os mínimos que o site tinha escrito foram retirados: ele não escreve nenhum para este nível ou esta função."
+
+msgid "The ones you typed stay: %(values)s."
+msgstr "Os que você escreveu ficam: %(values)s."
+
+#: chardata/templates/chardata/wakfu/setup.html
+msgid "See the build"
+msgstr "Ver o build"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Your build needs a few changes first:"
+msgstr "Antes é preciso corrigir alguns pontos:"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Class and level when left empty"
+msgstr "Classe e nível se deixar vazio"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Role"
+msgstr "Função"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Where you hit from"
+msgstr "De onde você bate"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "What you hit"
+msgstr "Em quem você bate"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "The range and the target only apply to the damage role. The other roles use the range of your class."
+msgstr "A distância e o alvo só servem para a função de danos. As outras funções usam a distância da sua classe."
+
+msgid "A role your class has no spell for at this level is greyed out."
+msgstr "Uma função para a qual a sua classe não tem nenhum feitiço neste nível fica em cinza."
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Pick the elements you play, from one to four. A mule goes without."
+msgstr "Escolha os elementos que você joga, de um a quatro. Uma mula não precisa deles."
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Your fights"
+msgstr "Seus combates"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "MP you spend walking each turn"
+msgstr "PM que você gasta andando a cada turno"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Count the bonuses that only work on a battleground"
+msgstr "Contar os bônus que só funcionam em um campo de batalha"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Budget"
+msgstr "Orçamento"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Equipment"
+msgstr "Equipamento"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Rarities allowed"
+msgstr "Raridades permitidas"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "The items the game calls old start unticked. Tick them if you own some."
+msgstr "Os itens que o jogo chama de antigos começam desmarcados. Marque-os se você tiver algum."
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Lowest item level"
+msgstr "Nível mínimo dos itens"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Lock it"
+msgstr "Travar"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Forbid it"
+msgstr "Proibir"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Lock or forbid an item"
+msgstr "Travar ou proibir um item"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Name of an item"
+msgstr "Nome de um item"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Locked items"
+msgstr "Itens travados"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Forbidden items"
+msgstr "Itens proibidos"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Untick an item to take it off its list."
+msgstr "Desmarque um item para tirá-lo da lista."
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "The build reaches each value you write, or tells you that nothing does. Leave a field empty to let the optimizer decide."
+msgstr "O build alcança cada valor que você escreve, ou avisa que nada consegue. Deixe um campo vazio para o otimizador decidir."
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Runes, sublimations, passives, characteristics, pet, mount, conditions"
+msgstr "Runas, sublimações, passivos, habilidades, mascote, montaria, condições"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Runes and sublimations"
+msgstr "Runas e sublimações"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Fill the sockets with runes"
+msgstr "Preencher os engastes com runas"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Place sublimations"
+msgstr "Colocar sublimações"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Highest rune level"
+msgstr "Nível máximo de runa"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "The one of the budget"
+msgstr "O do orçamento"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Passives"
+msgstr "Passivos"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Pick the passives of my class"
+msgstr "Escolher os passivos da minha classe"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Pet and mount"
+msgstr "Mascote e montaria"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Pet level"
+msgstr "Nível do mascote"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Mount level"
+msgstr "Nível da montaria"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Conditions of your character"
+msgstr "Condições do seu personagem"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Some items ask for one of these values. They start where the game starts them."
+msgstr "Alguns itens pedem um destes valores. Eles começam no valor inicial do jogo."
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Wakfu percentage"
+msgstr "Porcentagem de Wakfu"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Stasis percentage"
+msgstr "Porcentagem de Stasis"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Nation"
+msgstr "Nação"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Citizen points in your nation"
+msgstr "Pontos de Cidadania na sua nação"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Troupe rank"
+msgstr "Categoria Trupe"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "The points below only count when you pick By hand."
+msgstr "Os pontos abaixo só contam se você escolher “À mão”."
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "You can change all of this later."
+msgstr "Você poderá mudar tudo depois."
+
+#: chardata/wakfu_create_view.py
+msgid "Healing"
+msgstr "Curas"
+
+#: chardata/wakfu_create_view.py
+msgid "Support"
+msgstr "Apoio"
+
+#: chardata/wakfu_create_view.py
+msgid "Positioning"
+msgstr "Posicionamento"
+
+#: chardata/wakfu_create_view.py
+msgid "Hindrance"
+msgstr "Entrave"
+
+#: chardata/wakfu_create_view.py
+msgid "Mule (Prospecting and Wisdom)"
+msgstr "Mula (Prospecção e Sabedoria)"
+
+#: chardata/wakfu_create_view.py
+msgid "Distance"
+msgstr "Distância"
+
+#: chardata/wakfu_create_view.py
+msgid "Both ranges"
+msgstr "Ambas"
+
+#: chardata/wakfu_create_view.py
+msgid "Single target"
+msgstr "Alvo único"
+
+#: chardata/wakfu_create_view.py
+msgid "Area"
+msgstr "Área"
+
+#: chardata/wakfu_create_view.py
+msgid "Monsters"
+msgstr "Monstros"
+
+#: chardata/wakfu_create_view.py
+msgid "Players"
+msgstr "Jogadores"
+
+#: chardata/wakfu_create_view.py
+msgid "Pick a class."
+msgstr "Escolha uma classe."
+
+#: chardata/wakfu_create_view.py
+#, python-format
+msgid "The level is a whole number from 1 to %(top)d."
+msgstr "O nível é um número inteiro de 1 a %(top)d."
+
+#: chardata/wakfu_create_view.py
+msgid "Pick a role."
+msgstr "Escolha uma função."
+
+#: chardata/wakfu_create_view.py
+msgid "Pick the range you hit from: melee, distance or both."
+msgstr "Escolha de onde você bate: curta distância, distância ou ambas."
+
+#: chardata/wakfu_create_view.py
+msgid "Pick at least one element. Only a mule goes without."
+msgstr "Escolha pelo menos um elemento. Só uma mula fica sem."
+
+#: chardata/wakfu_create_view.py
+msgid "At this level we find no spell of this class for this role. Pick another role."
+msgstr "Neste nível não encontramos nenhum feitiço desta classe para esta função. Escolha outra função."
+
+msgid "Roles that work:"
+msgstr "Funções possíveis:"
+
+#: chardata/wakfu_create_view.py
+msgid "Your characteristic points go over what this level gives."
+msgstr "Seus pontos de habilidades passam do que este nível dá."
+
+#: chardata/wakfu_create_view.py
+msgid "This level is out of reach for a pet or a mount."
+msgstr "Um mascote ou uma montaria não chega a esse nível."
+
+#: chardata/wakfu_create_view.py
+msgid "This rune level does not exist."
+msgstr "Esse nível de runa não existe."
+
+#: chardata/wakfu_create_view.py
+msgid "One of your character conditions is out of range. Citizen points need a nation."
+msgstr "Uma das condições do seu personagem está fora dos limites. Os Pontos de Cidadania pedem uma nação."
+
+#: chardata/wakfu_create_view.py
+#, python-format
+msgid "A minimum is a whole number from 0 to %(ceiling)d."
+msgstr "Um mínimo é um número inteiro de 0 a %(ceiling)d."
+
+#: chardata/wakfu_create_view.py
+msgid "Keep at least one rarity."
+msgstr "Deixe pelo menos uma raridade."
+
+#: chardata/wakfu_create_view.py
+msgid "Accessible"
+msgstr "Acessível"
+
+#: chardata/wakfu_create_view.py
+#, python-format
+msgid "No relic, no epic, runes up to level %(tier)d."
+msgstr "Sem relíquia nem épico, runas até o nível %(tier)d."
+
+#: chardata/wakfu_create_view.py
+msgid "Realistic"
+msgstr "Realista"
+
+#: chardata/wakfu_create_view.py
+#, python-format
+msgid "Relic and epic allowed, runes up to level %(tier)d."
+msgstr "Relíquia e épico permitidos, runas até o nível %(tier)d."
+
+#: chardata/wakfu_create_view.py
+#, python-format
+msgid "Relic and epic allowed, runes up to level %(tier)d, the highest."
+msgstr "Relíquia e épico permitidos, runas até o nível %(tier)d, o mais alto."
+
+#: chardata/wakfu_create_view.py
+msgid "Chosen for you"
+msgstr "Escolhidas para você"
+
+#: chardata/wakfu_create_view.py
+msgid "By hand"
+msgstr "À mão"
+
+#: chardata/wakfu_create_view.py
+msgid "Left out"
+msgstr "Sem elas"
+
+msgid "The optimizer and the totals of a build do not count this effect."
+msgstr "O otimizador e os totais de um build não contam este efeito."
+
+msgid "The optimizer and the totals of a build count only part of this effect."
+msgstr "O otimizador e os totais de um build só contam uma parte deste efeito."
+
+msgid "The totals of a build count this effect, the optimizer does not."
+msgstr "Os totais de um build contam este efeito, o otimizador não."
+
+msgid "The optimizer never proposes this sublimation."
+msgstr "O otimizador nunca propõe esta sublimação."
+
+msgid "Not counted in builds"
+msgstr "Não conta nos builds"
+
+msgid "Counted in part"
+msgstr "Contado em parte"
+
+msgid "Not counted by the optimizer"
+msgstr "O otimizador não conta"
+
+msgid "Never proposed by the optimizer"
+msgstr "Nunca proposta pelo otimizador"
+
+msgid "The totals count this effect as on the first turn only."
+msgstr "Os totais contam este efeito apenas como no primeiro turno."
+
+msgid "Only part of it is in the totals."
+msgstr "Só uma parte está nos totais."
+
+msgid "part of its text"
+msgstr "uma parte do seu texto"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Not in the totals: its effect depends on the fight."
+msgstr "Fora dos totais: seu efeito depende do combate."
+
+#: chardata/wakfu_enchant_view.py
+msgid "Not in the totals: its condition is not met."
+msgstr "Fora dos totais: sua condição não foi cumprida."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "Its levels add up to %(sum)s, %(cap)s count at most."
+msgstr "Seus níveis somam %(sum)s, contam no máximo %(cap)s."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(item)s, socket %(number)s: the socket colour does not match this rune."
+msgstr "%(item)s, engaste %(number)s: a cor do engaste não corresponde a esta runa."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(item)s, socket %(number)s: this rune level asks for a higher level item."
+msgstr "%(item)s, engaste %(number)s: este nível de runa pede um item de nível maior."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(item)s, socket %(number)s: this rune cannot go there."
+msgstr "%(item)s, engaste %(number)s: esta runa não pode ir aí."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(item)s: the sockets do not follow the colour order of %(name)s, so this set cannot be saved. Reorder them or change the sublimation."
+msgstr "%(item)s: os engastes não seguem a ordem de cores de %(name)s, então este set não pode ser salvo. Mude a ordem deles ou a sublimação."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(item)s: %(name)s cannot go on this item."
+msgstr "%(item)s: %(name)s não pode ir neste item."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(item)s: a build holds only one sublimation of this kind."
+msgstr "%(item)s: um build leva apenas uma sublimação deste tipo."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(item)s: its equipment condition is no longer met."
+msgstr "%(item)s: sua condição de equipamento não é mais cumprida."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(name)s: more points than it can take."
+msgstr "%(name)s: mais pontos do que aceita."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(name)s: more points than your level gives."
+msgstr "%(name)s: mais pontos do que seu nível dá."
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "%(name)s: over the limit of the game."
+msgstr "%(name)s: acima do limite do jogo."
+
+#: chardata/wakfu_enchant_view.py
+msgid "These choices break a rule of the game."
+msgstr "Estas escolhas não respeitam uma regra do jogo."
+
+#: chardata/wakfu_enchant_view.py
+msgid "Empty"
+msgstr "Vazio"
+
+#: chardata/wakfu_enchant_view.py
+msgid "No sublimation"
+msgstr "Nenhuma sublimação"
+
+#: chardata/wakfu_enchant_view.py
+#, python-format
+msgid "Level %(level)s: +%(value)s"
+msgstr "Nív. %(level)s: +%(value)s"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Fits the sockets"
+msgstr "Corresponde aos engastes"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Needs another colour order"
+msgstr "Pede outra ordem de cores"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Changes not saved yet"
+msgstr "Alterações ainda não salvas"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Nothing to save"
+msgstr "Nada para salvar"
+
+#: chardata/wakfu_enchant_view.py
+msgid "That did not work. Check your connection and try again."
+msgstr "Não funcionou. Verifique sua conexão e tente de novo."
+
+#: chardata/wakfu_enchant_view.py
+msgid "This build has a new result. Reload the page."
+msgstr "Este build tem um novo resultado. Recarregue a página."
+
+#: chardata/wakfu_enchant_view.py
+msgid "Not saved: fix the points listed above."
+msgstr "Não salvo: corrija os pontos listados acima."
+
+#: chardata/wakfu_enchant_view.py
+msgid "No points left in this category."
+msgstr "Não há mais pontos nesta categoria."
+
+#, python-format
+msgid "Rune taken out: %(rune)s does not fit this colour."
+msgstr "Runa retirada: %(rune)s não combina com esta cor."
+
+#: chardata/wakfu_enchant_view.py
+msgid "No colour"
+msgstr "Sem cor"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Red"
+msgstr "Vermelho"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Green"
+msgstr "Verde"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Blue"
+msgstr "Azul"
+
+#: chardata/wakfu_enchant_view.py
+msgid "White"
+msgstr "Branco"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Armor"
+msgstr "Armadura"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Control"
+msgstr "Controle"
+
+#: chardata/wakfu_enchant_view.py
+msgid "% Indirect damage"
+msgstr "% Danos indiretos"
+
+#: chardata/wakfu_enchant_view.py
+msgid "% Life steal"
+msgstr "% Roubo de vida"
+
+#: chardata/wakfu_enchant_view.py
+msgid "Osamodas summon cooldown"
+msgstr "Recarga das invocações de Osamodas"
+
+#: chardata/templates/chardata/wakfu/enchant.html
+msgid "Enchantment workshop"
+msgstr "Ateliê de encantamento"
+
+#: chardata/templates/chardata/wakfu/enchant.html
+#, python-format
+msgid "Enchantment workshop: %(name)s"
+msgstr "Ateliê de encantamento: %(name)s"
+
+#: chardata/templates/chardata/wakfu/enchant.html
+msgid "This build has no result to edit yet."
+msgstr "Este build ainda não tem um resultado para alterar."
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "This editor needs JavaScript."
+msgstr "Este editor precisa de JavaScript."
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Sockets, runes and sublimations"
+msgstr "Engastes, runas e sublimações"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "A sublimation counts only when three sockets in a row follow its colours. A white socket stands for any colour."
+msgstr "Uma sublimação só conta se três engastes seguidos seguirem suas cores. Um engaste branco vale por qualquer cor."
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+#, python-format
+msgid "Socket %(number)s"
+msgstr "Engaste %(number)s"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Socket colour"
+msgstr "Cor do engaste"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Rune"
+msgstr "Runa"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Rune level"
+msgstr "Nível da runa"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Move this socket one place earlier"
+msgstr "Adiantar este engaste uma posição"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Move this socket one place later"
+msgstr "Atrasar este engaste uma posição"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Sublimation"
+msgstr "Sublimação"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Relic sublimation"
+msgstr "Sublimação relíquia"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Epic sublimation"
+msgstr "Sublimação épica"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Hold Shift with a button or an arrow key to move ten points at once."
+msgstr "Segure Shift com um botão ou uma seta do teclado para mover dez pontos de uma vez."
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+#, python-format
+msgid "Remove a point from %(name)s"
+msgstr "Remover um ponto: %(name)s"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+#, python-format
+msgid "Add a point to %(name)s"
+msgstr "Adicionar um ponto: %(name)s"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Totals"
+msgstr "Totais"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Optimizer"
+msgstr "Otimizador"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Yours"
+msgstr "Você"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Changes to your totals"
+msgstr "Mudanças nos seus totais"
+
+#: chardata/templates/chardata/wakfu/enchant_editor.html
+msgid "Back to the optimizer's choices"
+msgstr "Voltar às escolhas do otimizador"
+
+#: chardata/templates/chardata/faq.html chardata/templates/chardata/wakfu/credits.html chardata/templates/chardata/wakfu/guide.html chardata/templates/chardata/wakfu/guides.html chardata/templates/chardata/wakfu/home.html
+msgid "Wakfu guides"
+msgstr "Guias de Wakfu"
+
+#: chardata/templates/chardata/about.html chardata/templates/chardata/wakfu/credits.html chardata/templates/chardata/wakfu/guide.html chardata/templates/chardata/wakfu/guides.html chardata/templates/chardata/wakfu/home.html
+msgid "Wakfu credits"
+msgstr "Créditos de Wakfu"
+
+#: chardata/templates/chardata/wakfu/guides.html
+msgid "Wakfu guides with numbers from the game data: how the build optimizer works, enchantment and sublimations, and where to put your characteristic points."
+msgstr "Guias de Wakfu com os números do jogo: como funciona o otimizador de builds, encantamento e sublimações, e onde colocar seus pontos de habilidades."
+
+#: chardata/templates/chardata/wakfu/guides.html
+msgid "Short guides to gearing a Wakfu character. Every number and every table comes from the game data or from the site's own calculations."
+msgstr "Guias curtos para equipar o seu personagem de Wakfu. Cada número e cada tabela vem dos dados do jogo ou dos cálculos do site."
+
+#: chardata/templates/chardata/wakfu/credits.html
+msgid "Where the Wakfu numbers of this site come from: Ankama's game data, and the players who worked out the rest."
+msgstr "De onde vêm os números de Wakfu deste site: os dados do jogo da Ankama e os jogadores que descobriram o resto."
+
+#: chardata/templates/chardata/wakfu/credits.html
+msgid "Wakfu is a game by Ankama. The items, spells, sublimations and characteristics on these pages, with their texts and images, come from Ankama's own game files and belong to Ankama."
+msgstr "Wakfu é um jogo da Ankama. Os itens, feitiços, sublimações e habilidades destas páginas, com seus textos e imagens, vêm dos arquivos do jogo e pertencem à Ankama."
+
+#: chardata/templates/chardata/wakfu/credits.html
+msgid "Some rules are not in those files. Players worked them out and shared them, and the optimizer relies on them. Our thanks to:"
+msgstr "Algumas regras não estão nesses arquivos. Jogadores as descobriram e compartilharam, e o otimizador se apoia nelas. Nosso obrigado a:"
+
+#: chardata/templates/chardata/wakfu/credits.html
+msgid "These values may be wrong or change with a game update. If the game shows you something else, tell us:"
+msgstr "Esses valores podem estar errados ou mudar com uma atualização. Se o jogo mostrar outra coisa, conte para a gente:"
+
+#: chardata/wakfu_credits.py
+msgid "1 point of mastery adds {value} damage or healing"
+msgstr "1 ponto de domínio soma {value} de danos ou de curas"
+
+#: chardata/wakfu_credits.py
+msgid "critical hit chance stops counting at {value}"
+msgstr "a chance de golpe crítico para de contar em {value}"
+
+#: chardata/wakfu_credits.py
+msgid "each 100 points of resistance multiply the damage received by {value}, a formula MethodWakfu takes from Ectawem's calculator"
+msgstr "cada 100 pontos de resistência multiplicam os danos recebidos por {value}, uma fórmula que o MethodWakfu tira da calculadora de Ectawem"
+
+#: chardata/wakfu_credits.py
+msgid "a blocked hit keeps {value} of its damage"
+msgstr "um golpe com parada mantém {value} dos danos"
+
+#: chardata/wakfu_credits.py
+msgid "melee mastery counts up to {value} cells, distance mastery beyond"
+msgstr "o domínio de curta distância conta até {value} células, e o de distância daí em diante"
+
+#: chardata/wakfu_credits.py
+msgid "a hit from the side deals {value} more damage"
+msgstr "um golpe de lado causa {value} a mais de danos"
+
+#: chardata/wakfu_credits.py
+msgid "a hit from behind deals {value} more damage"
+msgstr "um golpe pelas costas causa {value} a mais de danos"
+
+#: chardata/wakfu_credits.py
+msgid "critical resistance adds to the elemental resistance on a critical hit"
+msgstr "a resistência crítica se soma à elementar em um golpe crítico"
+
+#: chardata/wakfu_credits.py
+msgid "rear resistance adds to the elemental resistance on a hit from behind"
+msgstr "a resistência de costas se soma à elementar em um golpe pelas costas"
+
+#: chardata/wakfu_credits.py
+msgid "armor stops at {value} of the maximum health points"
+msgstr "a armadura para em {value} dos pontos de vida máximos"
+
+#: chardata/wakfu_credits.py
+msgid "a heal you can only cast on yourself uses melee mastery"
+msgstr "uma cura que você só pode lançar em si mesmo usa o domínio de curta distância"
+
+#: chardata/wakfu_credits.py
+msgid "at equal willpower, {value} of the AP, MP or range asked for is removed; each 10 points of difference move that share by {step}"
+msgstr "com vontade igual, {value} dos PA, PM ou alcance que se tenta tirar são perdidos; cada 10 pontos de diferença mudam essa parte em {step}"
+
+#: chardata/wakfu_credits.py
+msgid "out of combat, AP stop at {ap}, MP at {mp} and WP at {wp}"
+msgstr "fora de combate, os PA param em {ap}, os PM em {mp} e os PW em {wp}"
+
+#: chardata/wakfu_credits.py
+msgid "the {value} level brackets behind the weights of each role"
+msgstr "as {value} faixas de nível por trás dos pesos de cada função"
+
+#: chardata/wakfu_credits.py
+msgid "a character starts from {value} health points"
+msgstr "um personagem parte de {value} pontos de vida"
+
+#: chardata/wakfu_credits.py
+msgid "each level adds {value} health points"
+msgstr "cada nível soma {value} pontos de vida"
+
+#: chardata/wakfu_credits.py
+msgid "a character with no gear has {value} critical hit chance"
+msgstr "um personagem sem equipamento tem {value} de golpe crítico"
+
+#: chardata/templates/chardata/about.html
+msgid "Wakfu has its own list: which numbers come from the game files, and which ones from players."
+msgstr "Wakfu tem a sua própria lista: quais números vêm dos arquivos do jogo e quais vêm de jogadores."
+
+#: chardata/templates/chardata/faq.html
+msgid "Does the site also work for Wakfu?"
+msgstr "O site também serve para Wakfu?"
+
+#: chardata/templates/chardata/faq.html
+msgid "Yes, in a part of its own: pick Wakfu in the game menu at the top. Wakfu has its own items, its own rules and its own guides, and a Dofus build cannot be moved to it."
+msgstr "Sim, em uma parte só dele: escolha Wakfu no menu de jogos, no topo. Wakfu tem os seus próprios itens, regras e guias, e um build de Dofus não pode ser levado para lá."
+
+#: chardata/templates/chardata/changelog_content.html
+msgid "Wakfu joins the site"
+msgstr "Wakfu chega ao site"
+
+#: chardata/templates/chardata/changelog_content.html
+msgid "Wakfu is now in the game menu at the top, with its own encyclopedia: search the equipment by name, type, rarity, level and stats."
+msgstr "Wakfu agora está no menu de jogos, no topo, com a sua própria enciclopédia: procure o equipamento por nome, tipo, raridade, nível e características."
+
+#: chardata/templates/chardata/changelog_content.html
+msgid "Give your class, level, role and elements: the optimizer puts together a full Wakfu build for you, and you can compare it, change it and share it."
+msgstr "Informe sua classe, seu nível, sua função e seus elementos: o otimizador monta um build de Wakfu completo, que você pode comparar, modificar e compartilhar."
+
+#: chardata/templates/chardata/changelog_content.html
+msgid "Three guides with numbers from the game data: how the optimizer works, enchantment and sublimations, and characteristic points."
+msgstr "Três guias com os números do jogo: como funciona o otimizador, encantamento e sublimações, e pontos de habilidades."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "a figure we could not read"
+msgstr "um valor que não conseguimos ler"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "under a condition of the spell's text"
+msgstr "sob uma condição do texto do feitiço"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Fire damage"
+msgstr "Danos de fogo"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Water damage"
+msgstr "Danos de água"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Earth damage"
+msgstr "Danos de terra"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Air damage"
+msgstr "Danos de ar"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Light damage"
+msgstr "Danos de luz"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "damage inflicted"
+msgstr "danos infligidos"
+
+msgid "damage inflicted on critical hits"
+msgstr "danos infligidos com os golpes críticos"
+
+msgid "damage inflicted on normal hits"
+msgstr "danos infligidos com os golpes normais"
+
+msgid "damage inflicted with Light"
+msgstr "danos de luz infligidos"
+
+msgid "damage inflicted in the Fire element"
+msgstr "danos infligidos no elemento fogo"
+
+msgid "damage inflicted in the Water element"
+msgstr "danos infligidos no elemento água"
+
+msgid "damage inflicted in the Earth element"
+msgstr "danos infligidos no elemento terra"
+
+msgid "damage inflicted in the Air element"
+msgstr "danos infligidos no elemento ar"
+
+msgid "healing performed on critical hits"
+msgstr "curas realizadas com os golpes críticos"
+
+msgid "healing performed on normal hits"
+msgstr "curas realizadas com os golpes normais"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "healing performed"
+msgstr "curas realizadas"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "health points"
+msgstr "pontos de vida"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "indirect damage"
+msgstr "danos indiretos"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "turns before a new summon"
+msgstr "turnos antes de uma nova invocação"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "cast on an enemy"
+msgstr "lançado em um inimigo"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "lands on a later event, not on the cast"
+msgstr "chega em um evento posterior, não no lançamento"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "when the condition before it does not hold"
+msgstr "quando a condição anterior não é cumprida"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "cast on one kind of target"
+msgstr "lançado em um tipo de alvo específico"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "cast on an object"
+msgstr "lançado em um objeto"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "the caster has not moved this turn"
+msgstr "o lançador não se moveu neste turno"
+
+#: chardata/wakfu_spells_view.py
+msgid "gives AP or WP"
+msgstr "dá PA ou PW"
+
+#: chardata/wakfu_spells_view.py
+msgid "gives a bonus to damage or Critical Hit"
+msgstr "dá um bônus aos danos ou ao golpe crítico"
+
+#: chardata/wakfu_spells_view.py
+msgid "gives a bonus to heals or Critical Hit"
+msgstr "dá um bônus às curas ou ao golpe crítico"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "a percent damage bonus"
+msgstr "um bônus de danos em porcentagem"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "repeats or doubles its effects"
+msgstr "repete ou duplica seus efeitos"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "changes a later cast"
+msgstr "modifica um lançamento posterior"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "the Pandawa carries a target"
+msgstr "o Pandawa carrega um alvo"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "bounces to another enemy"
+msgstr "ricocheteia em outro inimigo"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "the target is a summon"
+msgstr "o alvo é uma invocação"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "through a portal"
+msgstr "através de um portal"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "a turret is on the field"
+msgstr "há uma torreta no terreno"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "in Enutrof form"
+msgstr "na forma Enutrof"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "it depends on the turn"
+msgstr "depende do turno"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "the fight settles it"
+msgstr "é o combate que decide"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "a heal that needs a trigger"
+msgstr "uma cura que precisa de um gatilho"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "armor or resistance that needs a trigger"
+msgstr "armadura ou resistência que precisa de um gatilho"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "AP, MP or WP that need a trigger or a condition"
+msgstr "PA, PM ou PW que precisam de um gatilho ou de uma condição"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "an effect that is not a stat"
+msgstr "um efeito que não é uma característica"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "the game files give no figure for it"
+msgstr "os arquivos do jogo não dão nenhum valor"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "This class cannot take one of these spells."
+msgstr "Esta classe não pode levar um destes feitiços."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "One of these spells unlocks above the level of the build."
+msgstr "Um destes feitiços é desbloqueado acima do nível do build."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "A spell can be in the deck only once."
+msgstr "Um feitiço só pode estar uma vez no deck."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "There are more active spells than open slots at this level."
+msgstr "Há mais feitiços ativos do que espaços abertos neste nível."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "There are more passives than open slots at this level."
+msgstr "Há mais passivos do que espaços abertos neste nível."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Damage dealt"
+msgstr "Danos infligidos"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Healing done"
+msgstr "Curas realizadas"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Armor for the caster"
+msgstr "Armadura para o lançador"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Armor for allies"
+msgstr "Armadura para os aliados"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Facing the enemy"
+msgstr "De frente para o inimigo"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "From the side"
+msgstr "De lado"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "From behind"
+msgstr "Pelas costas"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "not: %(condition)s"
+msgstr "exceto: %(condition)s"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Class spells"
+msgstr "Feitiços de classe"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Spells every class can take"
+msgstr "Feitiços que todas as classes podem levar"
+
+msgid "Quadramental Breeze"
+msgstr "Brisa quadramental"
+
+msgid "Stasis Point"
+msgid_plural "Stasis Points"
+msgstr[0] "Ponto de Stasis"
+msgstr[1] "Pontos de Stasis"
+
+#, python-format
+msgid "with %(passive)s in the deck"
+msgstr "com %(passive)s no deck"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "added to the hit"
+msgstr "soma-se ao golpe"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "replaces the hit"
+msgstr "substitui o golpe"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "This spell holds a damage figure we could not read; its text gives it."
+msgstr "Este feitiço tem um valor de danos que não conseguimos ler; o texto dele o mostra."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "This spell also heals in a way we do not compute; its text says how."
+msgstr "Este feitiço também cura de um jeito que não calculamos; o texto dele explica como."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "This spell also gives armor in a way we do not compute; its text says how."
+msgstr "Este feitiço também dá armadura de um jeito que não calculamos; o texto dele explica como."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Armor for the caster and allies"
+msgstr "Armadura para o lançador e os aliados"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Wakfu spells"
+msgstr "Feitiços de Wakfu"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Spells"
+msgstr "Feitiços"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "a gauge or a state of the class"
+msgstr "um medidor ou um estado da classe"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Active spells"
+msgstr "Feitiços ativos"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "This build has no Wakfu class yet, so it has no spells to show."
+msgstr "Este build ainda não tem classe de Wakfu, então não há feitiços para mostrar."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "See the spells of each class"
+msgstr "Ver os feitiços de cada classe"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Deck"
+msgstr "Deck"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Goal of the turn"
+msgstr "Objetivo do turno"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Distance to the target"
+msgstr "Distância até o alvo"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Side hit"
+msgstr "Lado atingido"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Spells used"
+msgstr "Feitiços usados"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "The deck"
+msgstr "O deck"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Every spell of the class"
+msgstr "Todos os feitiços da classe"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Berserk (half of the health or less)"
+msgstr "Berserk (metade da vida ou menos)"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Stats"
+msgstr "Características"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "These are the stats you typed."
+msgstr "São as características que você digitou."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "These are the totals of the build's equipment."
+msgstr "São os totais do equipamento do build."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "These are the stats of a character with no equipment. Type yours to get your damage."
+msgstr "São as características de um personagem sem equipamento. Digite as suas para ver seus danos."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Compute"
+msgstr "Calcular"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "%(each)s per cast, %(total)s in all"
+msgstr "%(each)s por lançamento, %(total)s no total"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "No spell fits these settings."
+msgstr "Nenhum feitiço corresponde a estes ajustes."
+
+#, python-format
+msgid "%(goal)s: not computed yet for this class."
+msgstr "%(goal)s: ainda não calculado para esta classe."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "Computed with %(ap)s AP, %(mp)s MP and %(wp)s WP to spend, one target and at most %(times)s casts of the same spell."
+msgstr "Calculado com %(ap)s PA, %(mp)s PM e %(wp)s PW para gastar, um só alvo e no máximo %(times)s lançamentos do mesmo feitiço."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Critical hits count at the critical hit chance of the stats above."
+msgstr "Os golpes críticos contam conforme a chance de golpe crítico das características acima."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "The resistance of the target is not taken off."
+msgstr "A resistência do alvo não é descontada."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Taken as true:"
+msgstr "Considerado verdadeiro:"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Conditional effects counted"
+msgstr "Efeitos condicionais contados"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Conditional effects left out"
+msgstr "Efeitos condicionais não contados"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Not computed yet"
+msgstr "Ainda não calculado"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Choose your elements and the distance to the target to compute the turn."
+msgstr "Escolha seus elementos e a distância até o alvo para calcular o turno."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Some saved spells do not fit the class or the level of the build any more, so they are left out."
+msgstr "Alguns feitiços salvos não combinam mais com a classe ou o nível do build, então ficam de fora."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Save the deck"
+msgstr "Salvar o deck"
+
+msgid "The deck counts on this page only: the page of the build keeps the passives of the set."
+msgstr "O deck só conta nesta página: a página do build mantém os passivos do set."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "What the chosen passives change"
+msgstr "O que os passivos escolhidos mudam"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Counted:"
+msgstr "Contado:"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Not counted: its condition does not hold with these stats"
+msgstr "Não contado: a condição não é cumprida com estas características"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Not counted:"
+msgstr "Não contado:"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "The tables use the stats above, the counted passives and no enemy resistance. The texts under them give their numbers at the top level."
+msgstr "As tabelas usam as características acima, os passivos contados e nenhuma resistência inimiga. Os textos abaixo dão seus valores no nível máximo."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "Unlocks at level %(level)s"
+msgstr "Desbloqueado no nível %(level)s"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Effect"
+msgstr "Efeito"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Critical"
+msgstr "Crítico"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "area"
+msgstr "área"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "%(name)s spells in Wakfu: AP cost, range, damage, critical hits, heals, armor and passives at each level."
+msgstr "Feitiços da classe %(name)s em Wakfu: custo em PA, alcance, danos, golpes críticos, curas, armadura e passivos em cada nível."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Show"
+msgstr "Mostrar"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "Deck at this level: %(actives)s active spells and %(passives)s passives"
+msgstr "Deck neste nível: %(actives)s feitiços ativos e %(passives)s passivos"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "The tables give the base values of the game at level %(level)s, with no mastery and no resistance."
+msgstr "As tabelas dão os valores base do jogo no nível %(level)s, sem domínio nem resistência."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "The texts under them give their numbers at level %(level)s."
+msgstr "Os textos abaixo dão seus valores no nível %(level)s."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+msgid "Choose a class to see its spells and passives, with their damage, heals and armor at the level you want."
+msgstr "Escolha uma classe para ver seus feitiços e passivos, com seus danos, curas e armadura no nível que você quiser."
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "%(label)s:"
+msgstr "%(label)s:"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "%(count)s use per turn"
+msgid_plural "%(count)s uses per turn"
+msgstr[0] "%(count)s uso por turno"
+msgstr[1] "%(count)s usos por turno"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "%(count)s use per target"
+msgid_plural "%(count)s uses per target"
+msgstr[0] "%(count)s uso por alvo"
+msgstr[1] "%(count)s usos por alvo"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "%(count)s turn of cooldown"
+msgid_plural "%(count)s turns of cooldown"
+msgstr[0] "%(count)s turno de recarga"
+msgstr[1] "%(count)s turnos de recarga"
+
+#: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
+#, python-format
+msgid "Computed on one target with %(ap)s AP, %(mp)s MP and %(wp)s WP to spend, within the uses per turn, the uses per target and the cooldown of each spell."
+msgstr "Calculado em um só alvo com %(ap)s PA, %(mp)s PM e %(wp)s PW para gastar, respeitando os usos por turno, os usos por alvo e a recarga de cada feitiço."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_card.html
+#, python-format
+msgid "At level %(level)s"
+msgstr "No nível %(level)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_card.html
+#, python-format
+msgid "up to level %(level)s"
+msgstr "até o nível %(level)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_card.html
+msgid "Counts double on"
+msgstr "Conta em dobro em"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "By level"
+msgstr "Por nível"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Sockets"
+msgstr "Engastes"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+#, python-format
+msgid "Up to %(count)s sockets, for runes up to level %(level)s."
+msgstr "Até %(count)s engastes, para runas de nível %(level)s no máximo."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Runes"
+msgstr "Runas"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "Sublimations"
+msgstr "Sublimações"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "An epic sublimation fits on it too."
+msgstr "Também aceita uma sublimação épica."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "See the epic sublimations"
+msgstr "Ver as sublimações épicas"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "A relic sublimation fits on it too."
+msgstr "Também aceita uma sublimação relíquia."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+msgid "See the relic sublimations"
+msgstr "Ver as sublimações relíquia"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_level_range.html
+#, python-format
+msgid "Levels %(low)s to %(high)s"
+msgstr "Níveis %(low)s a %(high)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_pieces.html
+#, python-format
+msgid "%(pieces)s piece"
+msgid_plural "%(pieces)s pieces"
+msgstr[0] "%(pieces)s peça"
+msgstr[1] "%(pieces)s peças"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_list.html
+msgid "Name or effect"
+msgstr "Nome ou efeito"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_list.html
+#, python-format
+msgid "Socket %(place)s"
+msgstr "Engaste %(place)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_list.html
+msgid "Any colour"
+msgstr "Qualquer cor"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_list.html
+msgid "Nothing matches your filters."
+msgstr "Nada corresponde aos seus filtros."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_rune.html
+#, python-format
+msgid "%(name)s, Wakfu rune: its value at each level, its cost in shards and where it counts double."
+msgstr "%(name)s, runa de Wakfu: o valor em cada nível, o custo em fragmentos e onde conta em dobro."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_rune.html
+msgid "Counted double"
+msgstr "Contado em dobro"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_rune.html
+msgid "Item level"
+msgstr "Nível do item"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_rune.html
+msgid "Shards"
+msgstr "Fragmentos"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_rune.html
+msgid "Shards in total"
+msgstr "Fragmentos no total"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_set.html
+#, python-format
+msgid "%(name)s, Wakfu set: its %(count)s pieces and the total they give together."
+msgstr "%(name)s, conjunto de Wakfu: as %(count)s peças e o total que dão juntas."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_set.html
+msgid "Total of the pieces"
+msgstr "Total das peças"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_set.html
+#, python-format
+msgid "Counted on %(counted)s pieces a character can wear together: when several share a slot, the highest level then rarity."
+msgstr "Contado com %(counted)s peças que um personagem pode usar juntas: quando várias compartilham um espaço, o nível mais alto e depois a raridade mais alta."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_set.html
+msgid "Set bonus"
+msgstr "Bônus de conjunto"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_set.html
+msgid "The game gives no extra bonus for wearing this set."
+msgstr "O jogo não dá nenhum bônus extra por usar este conjunto."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_state.html
+#, python-format
+msgid "%(name)s, Wakfu state: its effects and what applies it."
+msgstr "%(name)s, estado de Wakfu: os efeitos e o que o aplica."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_state.html
+#, python-format
+msgid "Up to level %(level)s"
+msgstr "Até o nível %(level)s"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_state.html
+msgid "Sublimations and states"
+msgstr "Sublimações e estados"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+#, python-format
+msgid "%(name)s, Wakfu sublimation: its effect at each level, its sockets and its scrolls."
+msgstr "%(name)s, sublimação de Wakfu: o efeito em cada nível, os engastes e os pergaminhos."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+msgid "Where it goes"
+msgstr "Onde colocar"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+msgid "On any item with three sockets of these colours, in this order. A white socket counts as any colour."
+msgstr "Em qualquer item com três engastes destas cores, nesta ordem. Um engaste branco vale por qualquer cor."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+msgid "On an epic item."
+msgstr "Em um item épico."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+msgid "See the epic items"
+msgstr "Ver os itens épicos"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+msgid "On a relic item."
+msgstr "Em um item relíquia."
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+msgid "See the relic items"
+msgstr "Ver os itens relíquia"
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Epic"
+msgstr "Épica"
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Relic"
+msgstr "Relíquia"
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Every Wakfu set: its pieces, its levels and the total they give together."
+msgstr "Todos os conjuntos de Wakfu: as peças, os níveis e o total que dão juntas."
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Every Wakfu rune: its colour, its value at each level and where it counts double."
+msgstr "Todas as runas de Wakfu: a cor, o valor em cada nível e onde contam em dobro."
+
+#: chardata/wakfu_catalogue_view.py
+msgid "The Wakfu states that items and sublimations apply, with their effects."
+msgstr "Os estados de Wakfu que os itens e as sublimações aplicam, com os seus efeitos."
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Every Wakfu pet and its bonuses at the highest level."
+msgstr "Todos os mascotes de Wakfu e os seus bônus no nível máximo."
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Every Wakfu mount and its bonuses at the highest level."
+msgstr "Todas as montarias de Wakfu e os seus bônus no nível máximo."
+
+#: chardata/wakfu_encyclopedia_links.py
+msgid "States"
+msgstr "Estados"
+
+#: chardata/wakfu_encyclopedia_links.py
+msgid "Pets"
+msgstr "Mascotes"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_sublimation.html
+msgid "Sublimation scrolls"
+msgstr "Pergaminhos de sublimação"
+
+msgid "Helmet"
+msgstr "Capacete"
+
+msgid "Breastplate"
+msgstr "Peitoral"
+
+msgid "Epaulettes"
+msgstr "Dragonas"
+
+msgid "Left ring"
+msgstr "Anel esquerdo"
+
+msgid "Right ring"
+msgstr "Anel direito"
+
+msgid "Second hand"
+msgstr "Segunda mão"
+
+msgid "Emblem, tool or torch"
+msgstr "Emblema, ferramenta ou tocha"
+
+msgid "% Damage inflicted"
+msgstr "% Danos infligidos"
+
+msgid "% Damage inflicted on critical hits"
+msgstr "% Danos infligidos com os golpes críticos"
+
+msgid "% Damage inflicted on normal hits"
+msgstr "% Danos infligidos com os golpes normais"
+
+msgid "% Damage inflicted with Light"
+msgstr "% Danos de luz infligidos"
+
+msgid "% Damage inflicted in the Fire element"
+msgstr "% Danos infligidos no elemento fogo"
+
+msgid "% Damage inflicted in the Water element"
+msgstr "% Danos infligidos no elemento água"
+
+msgid "% Damage inflicted in the Earth element"
+msgstr "% Danos infligidos no elemento terra"
+
+msgid "% Damage inflicted in the Air element"
+msgstr "% Danos infligidos no elemento ar"
+
+msgid "% Heals performed on critical hits"
+msgstr "% Curas realizadas com os golpes críticos"
+
+msgid "% Heals performed on normal hits"
+msgstr "% Curas realizadas com os golpes normais"
+
+msgid "% Heals performed"
+msgstr "% Curas realizadas"
+
+msgid "% HP"
+msgstr "% PV"
+
+msgid "Aptitudes"
+msgstr "Habilidades"
+
+msgid "Main characteristics"
+msgstr "Características principais"
+
+msgid "Masteries"
+msgstr "Domínios"
+
+msgid "Other characteristics"
+msgstr "Outras características"
+
+msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Undo the change and the set you had comes back as it was."
+msgstr "Peça trocada. As runas, as sublimações, as habilidades e os passivos foram escolhidos de novo em torno dela. Desfaça a mudança e o set de antes volta como era."
+
+msgid "Piece taken off. Runes, sublimations, aptitudes and passives were chosen again without it. Put it back and the set you had comes back as it was."
+msgstr "Peça retirada. As runas, as sublimações, as habilidades e os passivos foram escolhidos de novo sem ela. Coloque-a de volta e o set de antes volta como era."
+
+msgid "This is the set you had with these pieces, with the same runes, sublimations, aptitudes and passives."
+msgstr "Este é o set que você tinha com estas peças, com as mesmas runas, sublimações, habilidades e passivos."
+
+msgid "Nothing was changed: this piece needs a higher level than the one of the build."
+msgstr "Nada mudou: esta peça pede um nível mais alto que o do build."
+
+msgid "Nothing was changed: with this change, no build keeps every rule. A condition of another piece may break, or the build no longer reaches the range you asked for."
+msgstr "Nada foi alterado: com esta mudança, nenhum build cumpre todas as regras. A condição de outra peça pode falhar, ou o build não chega mais ao alcance que você pediu."
+
+msgid "Nothing was changed: only one epic at a time, and this set already wears one. Change that one first."
+msgstr "Nada mudou: só um épico por vez, e este set já usa um. Troque esse primeiro."
+
+msgid "Nothing was changed: only one relic at a time, and this set already wears one. Change that one first."
+msgstr "Nada mudou: só uma relíquia por vez, e este set já usa uma. Troque essa primeiro."
+
+msgid "Nothing was changed: time ran out before a build was found with this change."
+msgstr "Nada foi alterado: o tempo acabou antes de encontrar um build com esta mudança."
+
+msgid "The longer search found a better set."
+msgstr "A busca mais longa encontrou um set melhor."
+
+#: chardata/templates/chardata/wakfu/build_head.html
+msgid "A search is running for this build."
+msgstr "Há uma busca em andamento para este build."
+
+#: chardata/templates/chardata/wakfu/build_head.html
+msgid "The last search with your current choices found no set."
+msgstr "A última busca com as suas escolhas atuais não encontrou nenhum set."
+
+#: chardata/templates/chardata/wakfu/build_head.html
+msgid "See why"
+msgstr "Ver por quê"
+
+#: chardata/templates/chardata/wakfu/build_head.html
+msgid "See the search"
+msgstr "Ver a busca"
+
+#: chardata/templates/chardata/load_projects.html
+msgid "Search running"
+msgstr "Busca em andamento"
+
+#: chardata/templates/chardata/load_projects.html
+msgid "See the result"
+msgstr "Ver o resultado"
+
+#: chardata/templates/chardata/wakfu/build_head.html
+#, python-format
+msgid "A new search will use the effort you last chose: %(level)s."
+msgstr "Uma nova busca usará a última intensidade que você escolheu: %(level)s."
+
+msgid "The longer search found no better set."
+msgstr "A busca mais longa não encontrou um set melhor."
+
+msgid "This result comes from a Standard search, because the longer one you asked for could not start. Try it again later."
+msgstr "Este resultado vem de uma busca Padrão, porque a mais longa que você pediu não pôde começar. Tente de novo mais tarde."
+
+msgid "Piece locked: the next searches keep it."
+msgstr "Peça travada: as próximas buscas a mantêm."
+
+msgid "Piece unlocked."
+msgstr "Peça destravada."
+
+msgid "Piece forbidden: the next searches leave it out."
+msgstr "Peça proibida: as próximas buscas a deixam de fora."
+
+msgid "Piece allowed again."
+msgstr "Peça permitida de novo."
+
+msgid "The closest set is now the set of this build."
+msgstr "O set mais próximo agora é o deste build."
+
+msgid "Wakfu build"
+msgstr "Build de Wakfu"
+
+#, python-format
+msgid "Wakfu build for a level %(level)s %(class_name)s: equipment, runes, sublimations and aptitudes."
+msgstr "Build de Wakfu, %(class_name)s de nível %(level)s: equipamento, runas, sublimações e habilidades."
+
+#, python-format
+msgid "This set was found on the game data %(version)s. The game has changed since."
+msgstr "Este set foi encontrado com os dados %(version)s do jogo. O jogo mudou desde então."
+
+msgid "Your choices changed since this set was found. Search again to use them."
+msgstr "Suas escolhas mudaram desde que este set foi encontrado. Busque de novo para usá-las."
+
+msgid "Changed by hand"
+msgstr "Alterado à mão"
+
+msgid "The pieces are the ones picked by hand; only what goes on them was searched. The minimums asked are not enforced here."
+msgstr "As peças são as escolhidas à mão; só o que vai nelas foi buscado. Os mínimos pedidos não são exigidos aqui."
+
+msgid "Proven"
+msgstr "Provado"
+
+msgid "The solver proved the round this set comes from: no other set scores higher on the simplified damage formula of that round."
+msgstr "O solver provou a rodada de onde vem este set: nenhum outro pontua mais alto com a fórmula simplificada dessa rodada."
+
+msgid "The search stopped before it settled: a longer one may still find a better set."
+msgstr "A busca parou antes de se estabilizar: uma busca mais longa ainda pode encontrar um set melhor."
+
+msgid "Time ran out"
+msgstr "Tempo esgotado"
+
+msgid "Not proven"
+msgstr "Não provado"
+
+msgid "This is the best set found in the time allotted. A better one may exist."
+msgstr "É o melhor set encontrado no tempo disponível. Pode existir um melhor."
+
+msgid "Stable"
+msgstr "Estável"
+
+msgid "Another round of search from this set brings nothing noticeably better."
+msgstr "Outra rodada de busca a partir deste set não traz nada claramente melhor."
+
+msgid "No set reaches every minimum asked. This is the closest one found."
+msgstr "Nenhum set alcança todos os mínimos pedidos. Este é o mais próximo encontrado."
+
+msgid "Change my choices"
+msgstr "Mudar minhas escolhas"
+
+msgid "Share this build"
+msgstr "Compartilhar este build"
+
+msgid "Stop sharing"
+msgstr "Parar de compartilhar"
+
+msgid "Public link"
+msgstr "Link público"
+
+msgid "The link could not be changed. Reload the page and try again."
+msgstr "Não foi possível mudar o link. Recarregue a página e tente de novo."
+
+msgid "Costume"
+msgstr "Traje"
+
+msgid "A costume gives no characteristic: wear the one you like."
+msgstr "Um traje não dá nenhuma característica: use o que você quiser."
+
+msgid "Locked for the next search"
+msgstr "Travado para a próxima busca"
+
+msgid "Unlock"
+msgstr "Destravar"
+
+msgid "Forbidden pieces"
+msgstr "Peças proibidas"
+
+msgid "Allow again"
+msgstr "Permitir de novo"
+
+msgid "Sheet: what the character shows out of a fight. Fight: with the sublimations and passives as they stand on the first turn of a fight."
+msgstr "Ficha: o que o personagem mostra fora de combate. Combate: com as sublimações e os passivos tal como estão no primeiro turno de um combate."
+
+msgid "Values in a fight: sublimations and passives counted at its start."
+msgstr "Valores em combate: sublimações e passivos contados no início."
+
+msgid "The search found nothing to gain from the free slots among the passives whose effect it can count: fill them as you like."
+msgstr "A busca não encontrou nada a ganhar nos espaços livres entre os passivos cujo efeito ela sabe contar: preencha-os como quiser."
+
+msgid "The deck you saved on the spells page has other passives. It counts on that page only: here you see those of the set."
+msgstr "O deck que você salvou na página de feitiços tem outros passivos. Ele só conta naquela página: aqui você vê os do set."
+
+msgid "The search found nothing to gain from the points left: place them as you like."
+msgstr "A busca não encontrou nada a ganhar com os pontos que restam: distribua-os como quiser."
+
+msgid "Characteristic"
+msgstr "Característica"
+
+msgid "Sheet"
+msgstr "Ficha"
+
+msgid "Fight"
+msgstr "Combate"
+
+#, python-format
+msgid "level %(level)s of %(cap)s"
+msgstr "nível %(level)s de %(cap)s"
+
+#, python-format
+msgid "level %(level)s"
+msgstr "nível %(level)s"
+
+msgid "Counted for the first turn"
+msgstr "Contado para o primeiro turno"
+
+msgid "Sublimations and passives whose effect changes during the fight, counted as on the first turn only:"
+msgstr "Sublimações e passivos cujo efeito muda durante o combate, contados apenas como no primeiro turno:"
+
+#, python-format
+msgid "%(over)s over the limit"
+msgstr "%(over)s acima do limite"
+
+msgid "Not fully counted"
+msgstr "Não contado por completo"
+
+#, python-format
+msgid "%(used)s of %(slots)s slots"
+msgstr "%(used)s de %(slots)s espaços"
+
+#, python-format
+msgid "%(spent)s point"
+msgid_plural "%(spent)s points"
+msgstr[0] "%(spent)s ponto"
+msgstr[1] "%(spent)s pontos"
+
+#, python-format
+msgid "%(left)s left"
+msgstr "%(left)s por distribuir"
+
+msgid "Turn used to compare the sets"
+msgstr "Turno usado para comparar os sets"
+
+#, python-format
+msgid "%(start)s at the start of the fight, from %(wp)s WP. This turn takes %(spent)s."
+msgstr "%(start)s no início do combate, com %(wp)s PW. Este turno gasta %(spent)s."
+
+#, python-format
+msgid "The runes made and used up on the way give %(back)s back, so the order of the casts matters."
+msgstr "As runas criadas e gastas pelo caminho devolvem %(back)s, por isso a ordem dos feitiços importa."
+
+#, python-format
+msgid "Expected damage of this turn, before the target's resistance: %(damage)s"
+msgstr "Danos esperados deste turno, antes da resistência do alvo: %(damage)s"
+
+msgid "What is not counted"
+msgstr "O que não é contado"
+
+msgid "Left out of the search:"
+msgstr "Fora da busca:"
+
+msgid "Sublimations and passives with an effect the figures leave out:"
+msgstr "Sublimações e passivos com um efeito que os números não incluem:"
+
+msgid "The order in which the game applies these at the start of the fight is not known, so the lower figure is kept:"
+msgstr "Não se conhece a ordem em que o jogo aplica estes efeitos no início do combate, por isso fica o número mais baixo:"
+
+msgid "Aptitudes counted in the totals but not compared:"
+msgstr "Habilidades contadas nos totais, mas não comparadas:"
+
+msgid "Spells with a line the turn leaves out:"
+msgstr "Feitiços com uma linha que fica fora do turno:"
+
+msgid "One of these sublimations or passives counts only under a condition that another one changes, and the order in which the game applies them is not known. The figures of the fight may be quite different."
+msgstr "Uma destas sublimações ou um destes passivos só conta sob uma condição que outro efeito muda, e não se conhece a ordem em que o jogo os aplica. Os números do combate podem ser bem diferentes."
+
+msgid "Effects gained during a fight, allies and what the enemy wears are not counted."
+msgstr "Os efeitos ganhos durante um combate, os aliados e o equipamento do inimigo não são contados."
+
+msgid "Pieces your character conditions keep out"
+msgstr "Peças que as condições do seu personagem deixam de fora"
+
+#, python-format
+msgid "%(number)s piece asks for something your choices do not give, such as a nation or a rank."
+msgid_plural "%(number)s pieces ask for something your choices do not give, such as a nation or a rank. The highest ones:"
+msgstr[0] "%(number)s peça pede algo que suas escolhas não dão, como uma nação ou um posto."
+msgstr[1] "%(number)s peças pedem algo que suas escolhas não dão, como uma nação ou um posto. As mais altas:"
+
+msgid "Sources"
+msgstr "Fontes"
+
+#, python-format
+msgid "Items, spells and texts: Ankama's game files, version %(version)s."
+msgstr "Itens, feitiços e textos: arquivos do jogo da Ankama, versão %(version)s."
+
+msgid "Damage formula: Ankama's patch notes, with the parts only players measured from"
+msgstr "Fórmula de danos: notas de atualização da Ankama e, para o que só os jogadores mediram,"
+
+msgid "No set keeps all your choices"
+msgstr "Nenhum set cumpre todas as suas escolhas"
+
+msgid "The minimums, locks and limits you asked for do not fit together. You asked for:"
+msgstr "Os mínimos, as travas e os limites que você pediu não combinam entre si. Você pediu:"
+
+msgid "You asked for no minimum, so the pieces you locked, the ones you left out or their conditions do not fit together. Unlock a piece or allow more of them."
+msgstr "Você não pediu nenhum mínimo, então as peças travadas, as deixadas de fora ou suas condições não combinam entre si. Destrave uma peça ou permita mais."
+
+#, python-format
+msgid "The lowest item level you asked for is %(least)s, above your level %(level)s: apart from a pet, a mount and the pieces you lock, nothing fits. Lower it, then search again."
+msgstr "O nível mínimo dos itens que você pede é %(least)s, acima do seu nível %(level)s: fora um mascote, uma montaria e as peças que você trava, nada serve. Diminua-o e busque de novo."
+
+msgid "Time ran out before a set was found"
+msgstr "O tempo acabou antes de encontrar um set"
+
+msgid "This does not mean that no set exists. Search again, or ask for less."
+msgstr "Isso não quer dizer que não exista nenhum. Busque de novo ou peça menos."
+
+msgid "These choices cannot be searched"
+msgstr "Não dá para buscar com estas escolhas"
+
+msgid "One of your choices is missing, no longer exists in the game or conflicts with another one. Go through them again."
+msgstr "Uma das suas escolhas falta, não existe mais no jogo ou contradiz outra. Revise-as."
+
+msgid "Nothing was changed: another search stored a set for this build in the meantime."
+msgstr "Nada foi alterado: outra busca salvou um set para este build nesse meio-tempo."
+
+msgid "Even without your minimums, no set keeps the rest of your choices. Unlock a piece or allow more of them."
+msgstr "Mesmo sem os seus mínimos, nenhum set respeita o resto das suas escolhas. Destrave uma peça ou permita mais."
+
+msgid "The search failed"
+msgstr "A busca falhou"
+
+msgid "Something went wrong on our side. Your choices are safe: search again."
+msgstr "Algo deu errado do nosso lado. Suas escolhas estão salvas: busque de novo."
+
+msgid "No set yet"
+msgstr "Ainda não há set"
+
+msgid "Start the search to dress this character."
+msgstr "Comece a busca para equipar este personagem."
+
+msgid "The closest set was not found in the time allotted."
+msgstr "O set mais próximo não foi encontrado no tempo disponível."
+
+msgid "Back to the current set"
+msgstr "Voltar ao set atual"
+
+msgid "The closest set found"
+msgstr "O set mais próximo encontrado"
+
+msgid "It misses these minimums:"
+msgstr "Ele não alcança estes mínimos:"
+
+#, python-format
+msgid "Pick a piece: %(slot)s"
+msgstr "Escolha uma peça: %(slot)s"
+
+msgid "The other pieces stay. Runes, sublimations, aptitudes and passives are chosen again around the new one."
+msgstr "As outras peças ficam. As runas, as sublimações, as habilidades e os passivos são escolhidos de novo em torno da nova."
+
+msgid "Search an item"
+msgstr "Buscar um item"
+
+msgid "Wear it"
+msgstr "Usar"
+
+msgid "Not shown, because your choices leave them out:"
+msgstr "Não aparecem, porque suas escolhas os deixam de fora:"
+
+msgid "Not shown, because they need more than level %(level)s:"
+msgstr "Não aparecem, porque pedem mais que o nível %(level)s:"
+
+msgid "Only one epic at a time. Change this one first:"
+msgstr "Só um épico por vez. Troque este primeiro:"
+
+msgid "Only one relic at a time. Change this one first:"
+msgstr "Só uma relíquia por vez. Troque esta primeiro:"
+
+msgid "The game's data lets you wear it beside another epic."
+msgstr "Os dados do jogo permitem usá-lo com outro épico."
+
+msgid "The game's data lets you wear it beside another relic."
+msgstr "Os dados do jogo permitem usá-la com outra relíquia."
+
+msgid "Other pieces"
+msgstr "Outras peças"
+
+msgid "Worn now"
+msgstr "Equipado agora"
+
+msgid "Locked"
+msgstr "Travada"
+
+msgid "Elements chosen:"
+msgstr "Elementos escolhidos:"
+
+msgid "Empty socket"
+msgstr "Engaste vazio"
+
+#, python-format
+msgid "rune level %(level)s"
+msgstr "runa de nível %(level)s"
+
+msgid "doubled on this piece"
+msgstr "dobrada nesta peça"
+
+#, python-format
+msgid "+%(level)s level"
+msgstr "Nível +%(level)s"
+
+msgid "Conditions met"
+msgstr "Condições cumpridas"
+
+msgid "Lock this piece"
+msgstr "Travar"
+
+msgid "Swap"
+msgstr "Trocar"
+
+msgid "Take off"
+msgstr "Retirar"
+
+msgid "The piece worn here is no longer in the game data."
+msgstr "A peça usada aqui não está mais nos dados do jogo."
+
+msgid "Taken by the two-handed weapon."
+msgstr "Ocupado pela arma de duas mãos."
+
+msgid "Add a piece"
+msgstr "Adicionar uma peça"
+
+msgid "The runes, sublimations and aptitudes shown are the ones set by hand in the enchantment workshop, and the figures are theirs. What is said here about the search is about the set it found, before those changes."
+msgstr "As runas, sublimações e habilidades mostradas são as escolhidas à mão no ateliê de encantamento, e os números são os delas. O que se diz aqui da busca vale para o set que ela encontrou, antes dessas mudanças."
+
+msgid "More than one epic is worn. In the game's data, these do not count toward the limit of one epic:"
+msgstr "Há mais de um item épico equipado. Nos dados do jogo, estes não contam para o limite de um épico:"
+
+msgid "More than one relic is worn. In the game's data, these do not count toward the limit of one relic:"
+msgstr "Há mais de uma relíquia equipada. Nos dados do jogo, estas não contam para o limite de uma relíquia:"
+
+msgid "The changes made by hand belonged to an earlier set. This one wears the runes, sublimations and aptitudes the search chose."
+msgstr "As mudanças feitas à mão eram de um set anterior. Este usa as runas, sublimações e habilidades que a busca escolheu."
+
+#, python-format
+msgid "Changes made by hand that this new set keeps: %(kept)s. The others no longer fit it."
+msgstr "Mudanças feitas à mão que este novo set mantém: %(kept)s. As outras já não combinam com ele."
+
+#, python-format
+msgid "This new set keeps the changes made by hand: %(kept)s."
+msgstr "Este novo set mantém as mudanças feitas à mão: %(kept)s."
+
+msgid "This set was changed by hand: a new search keeps those changes only where they fit the set it finds."
+msgstr "Este set foi mudado à mão: uma nova busca só mantém essas mudanças onde elas combinam com o set que encontra."
+
+msgid "The solver proved the last round of its search: no other set scores higher on the simplified damage formula of that round."
+msgstr "O solver provou a última rodada da sua busca: nenhum outro set pontua mais alto com a fórmula simplificada dessa rodada."
+
+msgid "One of your choices is missing or no longer exists in the game. Go through them again."
+msgstr "Uma das suas escolhas falta ou não existe mais no jogo. Revise-as."
+
+#: chardata/wakfu_create_view.py
+msgid "One of your character conditions is out of range."
+msgstr "Uma das condições do seu personagem está fora dos limites."
+
+msgid "Dofus and Wakfu are two different games: compare builds of the same game."
+msgstr "Dofus e Wakfu são dois jogos diferentes: compare builds do mesmo jogo."
+
+msgid "Dofus and Wakfu are two different games: a build cannot be copied from one to the other. Create a new build in the other game instead."
+msgstr "Dofus e Wakfu são dois jogos diferentes: um build não pode ser copiado de um para o outro. Crie um novo build no outro jogo."
+
+msgid "Community Wakfu Builds"
+msgstr "Builds de Wakfu da comunidade"
+
+msgid "All roles"
+msgstr "Todas as funções"
+
+msgid "Your Saved Wakfu Builds"
+msgstr "Seus builds de Wakfu salvos"
+
+msgid "Find the Wakfu builds you have already made and pick up where you left off."
+msgstr "Encontre os builds de Wakfu que você já fez e continue de onde parou."
+
+msgid "Wakfu builds side by side: pieces, characteristics, sublimations and aptitudes."
+msgstr "Builds de Wakfu lado a lado: peças, características, sublimações e habilidades."
+
+msgid "Compare Wakfu builds"
+msgstr "Comparar builds de Wakfu"
+
+msgid "Getting the link makes your compared builds public."
+msgstr "Ao obter o link, seus builds comparados ficam públicos."
+
+msgid "This piece is no longer in the game data."
+msgstr "Esta peça não está mais nos dados do jogo."
+
+msgid "Author:"
+msgstr "Autor:"
+
+msgid "Import a Wakfu build"
+msgstr "Importar um build de Wakfu"
+
+msgid "No set in this file: a search starts from its choices."
+msgstr "Não há nenhum set neste arquivo: uma busca parte das suas escolhas."
+
+msgid "With the runes, sublimations and aptitudes changed by hand."
+msgstr "Com as runas, sublimações e habilidades alteradas à mão."
+
+msgid "With its spell deck."
+msgstr "Com o seu deck de feitiços."
+
+msgid "JSON file"
+msgstr "Arquivo JSON"
+
+#: chardata/wakfu_outside_build.py
+msgid "The game does not let this build wear it: one of its conditions is not met."
+msgstr "O jogo não deixa este build usá-lo: uma das condições não é cumprida."
+
+#: chardata/wakfu_outside_build.py
+msgid "It cannot go there."
+msgstr "Não pode ficar aí."
+
+#: chardata/wakfu_outside_build.py
+msgid "Nothing here says what role you play: check the one chosen below."
+msgstr "Nada aqui diz qual função você joga: confira a escolhida abaixo."
+
+#: chardata/wakfu_outside_build.py
+msgid "No level is written: we take the one of your highest item."
+msgstr "Nenhum nível está escrito: usamos o do seu item mais alto."
+
+#: chardata/wakfu_outside_build.py
+msgid "Its item is left out."
+msgstr "O item dela ficou de fora."
+
+#: chardata/wakfu_outside_build.py
+msgid "We do not hold this sublimation."
+msgstr "Não temos esta sublimação."
+
+#: chardata/wakfu_outside_build.py
+msgid "With it, the build breaks a rule of the game."
+msgstr "Com isso, o build quebra uma regra do jogo."
+
+#: chardata/wakfu_outside_build.py
+msgid "Some lines spread over several elements do not say which ones: we put yours first."
+msgstr "Algumas linhas divididas entre vários elementos não dizem quais: colocamos os seus primeiro."
+
+#: chardata/wakfu_outside_build.py
+msgid "This item is above the level of the build."
+msgstr "Este item está acima do nível do build."
+
+#: chardata/wakfu_outside_build.py
+msgid "The game does not let you wear this item twice."
+msgstr "O jogo não deixa você usar este item duas vezes."
+
+#: chardata/wakfu_outside_build.py
+msgid "A two-handed weapon leaves no room for a second hand."
+msgstr "Uma arma de duas mãos não deixa espaço para a segunda mão."
+
+#: chardata/wakfu_outside_build.py
+msgid "A build wears only one relic."
+msgstr "Um build usa apenas uma relíquia."
+
+#: chardata/wakfu_outside_build.py
+msgid "A build wears only one epic item."
+msgstr "Um build usa apenas um item épico."
+
+#: chardata/wakfu_outside_build.py
+msgid "This item is no longer in the game."
+msgstr "Este item não está mais no jogo."
+
+#: chardata/wakfu_outside_build.py
+msgid "This class cannot wear this item."
+msgstr "Esta classe não pode usar este item."
+
+#: chardata/wakfu_outside_build.py
+msgid "The colour of the socket does not match this rune."
+msgstr "A cor do engaste não corresponde a esta runa."
+
+#: chardata/wakfu_outside_build.py
+msgid "This rune level asks for a higher level item."
+msgstr "Este nível de runa pede um item de nível maior."
+
+#: chardata/wakfu_outside_build.py
+msgid "The sockets do not follow the colour order of this sublimation."
+msgstr "Os engastes não seguem a ordem de cores desta sublimação."
+
+#: chardata/wakfu_outside_build.py
+msgid "This item has too few sockets for it."
+msgstr "Este item tem poucos engastes para ela."
+
+#: chardata/wakfu_outside_build.py
+msgid "A build holds only one sublimation of this kind."
+msgstr "Um build leva apenas uma sublimação deste tipo."
+
+#: chardata/wakfu_outside_build.py
+msgid "More points than this characteristic can take."
+msgstr "Mais pontos do que esta habilidade aceita."
+
+#: chardata/wakfu_outside_build.py
+msgid "More points than this level gives."
+msgstr "Mais pontos do que este nível dá."
+
+#: chardata/wakfu_outside_build.py
+msgid "The class comes from the spells."
+msgstr "A classe vem dos feitiços."
+
+#: chardata/wakfu_outside_build.py
+msgid "Your elements come from the lines of your items: check them below."
+msgstr "Seus elementos vêm das linhas dos seus itens: confira abaixo."
+
+#: chardata/wakfu_outside_build.py
+msgid "This item is not worn in a slot we know."
+msgstr "Este item não é usado em nenhum espaço que conhecemos."
+
+#: chardata/wakfu_outside_build.py
+#, python-format
+msgid "%(name)s: its level is not written, we take the highest."
+msgstr "%(name)s: o nível não está escrito, usamos o mais alto."
+
+#: chardata/wakfu_outside_build.py
+msgid "It goes on a relic, and this build wears none free for it."
+msgstr "Ela vai em uma relíquia, e este build não usa nenhuma livre para ela."
+
+#: chardata/wakfu_outside_build.py
+msgid "It goes on an epic item, and this build wears none free for it."
+msgstr "Ela vai em um item épico, e este build não usa nenhum livre para ela."
+
+#: chardata/wakfu_outside_build.py
+msgid "The game has no rune with this number."
+msgstr "O jogo não tem runa com este número."
+
+#: chardata/wakfu_outside_build.py
+#, python-format
+msgid "%(item)s: we chose the order and the colours of its sockets so that %(name)s counts."
+msgstr "%(item)s: escolhemos a ordem e as cores dos engastes para que %(name)s conte."
+
+#: chardata/wakfu_outside_build.py
+msgid "This spell is not one of this class."
+msgstr "Este feitiço não é desta classe."
+
+#: chardata/wakfu_outside_build.py
+#, python-format
+msgid "%(count)d x %(rune)s, level %(level)d (%(colour)s)"
+msgstr "%(count)d x %(rune)s, nível %(level)d (%(colour)s)"
+
+#: chardata/wakfu_outside_build.py
+#, python-format
+msgid "The slot already holds %(name)s."
+msgstr "O espaço já está com %(name)s."
+
+#: chardata/wakfu_outside_build.py
+msgid "This item has no socket left for this rune."
+msgstr "Este item não tem mais engaste para esta runa."
+
+#: chardata/wakfu_outside_build.py
+#, python-format
+msgid "%(name)s: the level of its runes is not written, we take the highest it allows."
+msgstr "%(name)s: o nível das runas não está escrito, usamos o mais alto que ele aceita."
+
+#: chardata/wakfu_outside_build.py
+#, python-format
+msgid "%(name)s: its runes come down to the highest level it allows."
+msgstr "%(name)s: as runas descem para o nível mais alto que ele aceita."
+
+#: chardata/wakfu_outside_build.py
+msgid "No slot is left for this spell at this level."
+msgstr "Não sobra espaço para este feitiço neste nível."
+
+#: chardata/wakfu_outside_build.py
+#, python-format
+msgid "This spell comes at level %(level)d."
+msgstr "Este feitiço chega no nível %(level)d."
+
+#: chardata/wakfu_outside_form.py
+msgid "We found no item, no spell and no class of the game in this text."
+msgstr "Não encontramos item, feitiço nem classe do jogo neste texto."
+
+#: chardata/wakfu_outside_form.py
+msgid "This build code does not read back: copy it again, whole."
+msgstr "Este código de build não pode ser lido: copie de novo, inteiro."
+
+#: chardata/wakfu_outside_codes.py
+msgid "The name of the build and the role you play."
+msgstr "O nome do build e a função que você joga."
+
+#: chardata/wakfu_outside_codes.py
+msgid "The level of the pet and of the mount."
+msgstr "O nível do mascote e da montaria."
+
+#: chardata/wakfu_outside_codes.py
+msgid "The elements of a second line spread over several elements."
+msgstr "Os elementos de uma segunda linha dividida entre vários elementos."
+
+#: chardata/wakfu_outside_codes.py
+msgid "WakForge does not have this class."
+msgstr "O WakForge não tem esta classe."
+
+#: chardata/wakfu_outside_codes.py
+msgid "This build has no spell deck yet: choose one on its spells page."
+msgstr "Este build ainda não tem deck de feitiços: escolha um na página de feitiços dele."
+
+#: chardata/wakfu_outside_codes.py
+msgid "The deck code of this class also names its stone, which we do not hold."
+msgstr "O código de deck desta classe também traz a pedra dela, que não temos."
+
+#: chardata/wakfu_text_build.py
+msgid "This item does not exist in this rarity."
+msgstr "Este item não existe nesta raridade."
+
+#: chardata/wakfu_text_build.py
+msgid "Another class is already read."
+msgstr "Outra classe já foi lida."
+
+#: chardata/wakfu_text_build.py
+#, python-format
+msgid "We do not read links from %(site)s. Write the names of the items here instead, one per line."
+msgstr "Não lemos links do %(site)s. Escreva aqui os nomes dos itens, um por linha."
+
+#: chardata/wakfu_text_build.py
+msgid "This link does not hold the build. Copy the build code WakForge shows on the page of the build."
+msgstr "Este link não contém o build. Copie o código de build que o WakForge mostra na página do build."
+
+#: chardata/wakfu_text_build.py
+msgid "We do not read links. Write the names of the items here instead, one per line."
+msgstr "Não lemos links. Escreva aqui os nomes dos itens, um por linha."
+
+#: chardata/wakfu_text_build.py
+msgid "We do not know which item holds it: write it after the name of an item."
+msgstr "Não sabemos qual item a leva: escreva depois do nome de um item."
+
+#: chardata/wakfu_text_build.py
+msgid "We do not know what this goes with."
+msgstr "Não sabemos a que isso se refere."
+
+#: chardata/wakfu_text_build.py
+msgid "Control and damage"
+msgstr "Controle e danos"
+
+#: chardata/wakfu_text_build.py
+msgid "The game no longer has this characteristic point."
+msgstr "Esta habilidade não existe mais no jogo."
+
+#: chardata/wakfu_text_build.py
+msgid "We do not know what this number is for."
+msgstr "Não sabemos para que serve este número."
+
+#: chardata/wakfu_text_build.py
+msgid "No name of the game is written this way."
+msgstr "Nenhum nome do jogo se escreve assim."
+
+#: chardata/wakfu_text_build.py
+msgid "This line is too long: write one item per line."
+msgstr "Esta linha é longa demais: escreva um item por linha."
+
+#: chardata/wakfu_outside_build.py
+msgid "The game does not let this build wear it: one of its conditions is not met (%(conditions)s)."
+msgstr "O jogo não deixa este build usá-lo: uma das condições não é cumprida (%(conditions)s)."
+
+#: chardata/wakfu_build_file_view.py
+msgid "This WakForge file holds no build."
+msgstr "Este arquivo do WakForge não contém nenhum build."
+
+#: chardata/wakfu_build_file_view.py
+msgid "The Wakfu import is not available right now. Try again later."
+msgstr "A importação de Wakfu não está disponível no momento. Tente mais tarde."
+
+#: chardata/wakfu_text_build.py
+msgid "This is more than one build can hold: this and all that follows is not read."
+msgstr "É mais do que cabe num build: isto e tudo o que se segue não é lido."
+
+#: chardata/wakfu_text_build.py
+#, python-format
+msgid "We stop at %(count)d lines: this one and those after it are not read."
+msgstr "Paramos em %(count)d linhas: esta e as seguintes não são lidas."
+
+#: chardata/wakfu_text_build.py
+msgid "The game has no characteristic with this number."
+msgstr "O jogo não tem habilidade com este número."
+
+#: chardata/wakfu_text_build.py
+msgid "The game has no spell with this number."
+msgstr "O jogo não tem feitiço com este número."
+
+#: chardata/wakfu_text_build.py
+msgid "This item already holds a sublimation."
+msgstr "Este item já leva uma sublimação."
+
+#: chardata/wakfu_text_build.py
+#, python-format
+msgid "No name of the game is written this way. The nearest one is %(name)s."
+msgstr "Nenhum nome do jogo se escreve assim. O mais próximo é %(name)s."
+
+#: chardata/wakfu_text_build.py
+msgid "We hold no equipment with this number."
+msgstr "Não temos equipamento com este número."
+
+#: chardata/wakfu_text_build.py
+msgid "Runes or a sublimation without an item."
+msgstr "Runas ou uma sublimação sem item."
+
+#: chardata/templates/chardata/wakfu/import.html
+msgid "Import a Wakfu build from the names of its items, a WakForge build code, a deck code of the game or our JSON file, with its runes, sublimations and spells."
+msgstr "Importe um build de Wakfu com os nomes dos itens, um código do WakForge, um código de deck ou nosso JSON, com runas, sublimações e feitiços."
+
+#: chardata/templates/chardata/wakfu/import.html
+msgid "Paste your build the way you have it: the names of its items in any language of the game, a WakForge build code, a deck code copied in the game, a share link or JSON file from this site, or the JSON file WakForge gives you."
+msgstr "Cole seu build do jeito que você tem: os nomes dos itens em qualquer idioma do jogo, um código de build do WakForge, um código de deck copiado no jogo, um link de compartilhamento ou arquivo JSON deste site, ou o arquivo JSON que o WakForge dá a você."
+
+#: chardata/templates/chardata/wakfu/import.html
+msgid "Links from Zenith and Wakfuli are not read: write the names of the items instead, one per line, with their runes and sublimation after them if you want."
+msgstr "Links do Zenith e do Wakfuli não são lidos: escreva os nomes dos itens, um por linha, seguidos das runas e da sublimação se quiser."
+
+#: chardata/templates/chardata/wakfu/import.html
+msgctxt "wakfu"
+msgid "Your build"
+msgstr "Seu build"
+
+#: chardata/templates/chardata/wakfu/import.html
+msgid "Iop level 200"
+msgstr "Iop nível 200"
+
+#: chardata/templates/chardata/wakfu/import.html
+msgid "One item per line, with its runes and its sublimation"
+msgstr "Um item por linha, com as runas e a sublimação"
+
+#: chardata/templates/chardata/wakfu/import_outside.html
+msgid "With your changes, the lines left out are not the same: check them, then bring the build in."
+msgstr "Com suas mudanças, as linhas deixadas de fora não são as mesmas: confira e depois traga o build."
+
+#: chardata/templates/chardata/wakfu/import_outside.html
+msgid "Build of this file"
+msgstr "Build deste arquivo"
+
+#: chardata/templates/chardata/wakfu/import_outside.html
+msgid "Several items have this name: which one is yours?"
+msgstr "Vários itens têm este nome: qual é o seu?"
+
+#: chardata/templates/chardata/wakfu/import_outside.html
+msgid "What was read"
+msgstr "O que foi lido"
+
+#: chardata/templates/chardata/wakfu/import_outside.html
+msgid "No item: a search starts from what you choose here."
+msgstr "Nenhum item: uma busca vai partir do que você escolher aqui."
+
+#: chardata/templates/chardata/wakfu/import_outside.html
+msgid "Check again with these choices"
+msgstr "Conferir com estas escolhas"
+
+#: chardata/templates/chardata/wakfu/import_left.html
+msgid "What was not read"
+msgstr "O que não foi lido"
+
+#: chardata/templates/chardata/wakfu/build_tools.html
+msgid "Export as a build code"
+msgstr "Exportar como código de build"
+
+#: chardata/templates/chardata/wakfu/build_tools.html
+msgid "WakForge build code"
+msgstr "Código de build do WakForge"
+
+#: chardata/templates/chardata/wakfu/build_tools.html
+msgid "Copy"
+msgstr "Copiar"
+
+#: chardata/templates/chardata/wakfu/build_tools.html
+msgid "This code does not hold:"
+msgstr "Este código não inclui:"
+
+#: chardata/templates/chardata/wakfu/build_tools.html
+msgid "Deck code, to paste in the game"
+msgstr "Código de deck, para colar no jogo"
+
+#: chardata/wakfu_own_link.py
+msgid "This link opens a page of our site, not a build. Open the build, share it, then copy its share link here."
+msgstr "Este link abre uma página do nosso site, não um build. Abra o build, compartilhe e copie aqui o link de compartilhamento."
+
+#: chardata/wakfu_text_build.py
+msgid "This link is one of ours: paste it alone, without other words, and its build is read."
+msgstr "Este link é do nosso site: cole só ele, sem outras palavras, e o build é lido."
+
+msgid "The Wakfu items you own, in folders, to search builds with them only."
+msgstr "Os itens de Wakfu que você possui, em pastas, para buscar builds só com eles."
+
+msgid "On the page of a build, choose a folder to search with your own items only."
+msgstr "Na página de um build, escolha uma pasta para buscar só com os seus itens."
+
+msgid "This folder is full."
+msgstr "Esta pasta está cheia."
+
+msgid "Type an item name"
+msgstr "Digite o nome de um item"
+
+msgid "This folder is empty. Add your items with the search above."
+msgstr "Esta pasta está vazia. Adicione seus itens com a busca acima."
+
+msgid "Pieces the search may use"
+msgstr "Peças que a busca pode usar"
+
+msgid "Every piece of the game"
+msgstr "Todas as peças do jogo"
+
+msgid "My Inventory"
+msgstr "Meu inventário"
+
+#, python-format
+msgid "Only my items: %(name)s"
+msgstr "Só os meus itens: %(name)s"
+
+msgid "Imported"
+msgstr "Importado"
+
+msgid "This set comes from a file. No search compared it with other sets here."
+msgstr "Este set vem de um arquivo. Nenhuma busca o comparou com outros aqui."
+
+msgid "My Wakfu workshop"
+msgstr "Minha oficina de Wakfu"
+
+msgid "Your Wakfu crafting workshop: the items you want to craft and every ingredient to gather, totalled across recipes."
+msgstr "Sua oficina de fabricação de Wakfu: os itens que você quer fabricar e todos os ingredientes a reunir, somados entre receitas."
+
+msgid "Some pieces locked or forbidden in this file are no longer in the game: they are left out."
+msgstr "Algumas peças travadas ou proibidas neste arquivo não estão mais no jogo: ficaram de fora."
+
+msgid "The set of this file breaks a rule of the game data we hold now: it is left out. Your choices are kept, so you can search a new set."
+msgstr "O set deste arquivo quebra uma regra dos dados atuais do jogo: ficou de fora. Suas escolhas foram mantidas, então você pode buscar um novo set."
+
+msgid "Some of the runes, sublimations or aptitudes changed by hand no longer fit: they are left out."
+msgstr "Algumas runas, sublimações ou habilidades alteradas à mão não servem mais: ficaram de fora."
+
+msgid "The spell deck of this file does not fit this class and level: some spells are left out."
+msgstr "O deck de feitiços deste arquivo não serve para esta classe e este nível: alguns feitiços ficaram de fora."
+
+#, python-format
+msgid "This file does not hold what our Wakfu export writes there: %(field)s."
+msgstr "Este arquivo não contém o que a nossa exportação de Wakfu escreve ali: %(field)s."
+
+msgctxt "build name"
+msgid "copy"
+msgstr "cópia"
+
+msgid "Paste a build or choose its file first."
+msgstr "Cole um build ou escolha o arquivo dele primeiro."
+
+#, python-format
+msgid "This build only uses the pieces of %(name)s, and they do not make a set with your other choices. Add pieces to %(name)s, or let the search use every piece of the game."
+msgstr "Este build só usa as peças de %(name)s, e elas não formam um set com as suas outras escolhas. Adicione peças a %(name)s ou deixe a busca usar todas as peças do jogo."
+
+msgid "Sidekicks"
+msgstr "Companheiros"
+
+msgid "Every Wakfu sidekick: its spells at each level, its equipment slots and its item."
+msgstr "Todos os companheiros de Wakfu: os feitiços em cada nível, os espaços de equipamento e o item deles."
+
+#, python-format
+msgid "%(name)s, Wakfu sidekick: its health, its spells and their values at each level, and its equipment slots."
+msgstr "%(name)s, companheiro de Wakfu: os pontos de vida, os feitiços e seus valores em cada nível, e os espaços de equipamento."
+
+msgid "No Booster needed"
+msgstr "Sem Booster"
+
+msgid "Equipment slots"
+msgstr "Espaços de equipamento"
+
+msgid "It cannot go above the level of your character, nor wear an item above its own level."
+msgstr "Ele não pode passar do nível do seu personagem nem usar um item acima do próprio nível."
+
+msgid "How to get it"
+msgstr "Como conseguir"
+
+msgid "Item to use:"
+msgstr "Item a usar:"
+
+msgid "The game files do not say where this item comes from."
+msgstr "Os arquivos do jogo não dizem de onde vem este item."
+
+#, python-format
+msgid "Base values at level %(level)s, before its passives and its equipment."
+msgstr "Valores base no nível %(level)s, antes dos passivos e do equipamento."
+
+msgid "Light"
+msgstr "Luz"
+
+#: chardata/templates/chardata/wakfu/solution.html
+msgid "Your summons are not counted at all, neither their damage, heals and HP nor what they take from your character:"
+msgstr "Suas invocações não são contadas de forma alguma, nem os danos, as curas e os PV delas, nem o que elas tiram do seu personagem:"
+
+#: chardata/templates/chardata/wakfu/solution.html
+msgid "Creatures counted only for what the texts of your spells give:"
+msgstr "Criaturas contadas apenas pelo que dão os textos dos seus feitiços:"
+
+#: chardata/templates/chardata/wakfu/solution.html
+msgid "Set bonuses that only work on a battleground, left out of the totals:"
+msgstr "Bônus de conjunto que só funcionam em um campo de batalha, fora dos totais:"
+
+msgid "Forbidden"
+msgstr "Proibida"
+
+msgid "A locked item is above the level of your character. Unlock it or raise the level."
+msgstr "Um item travado está acima do nível do seu personagem. Destrave-o ou aumente o nível."
+
+msgid "The lowest item level is above the level of your character. Lower it or raise the level."
+msgstr "O nível mínimo dos itens está acima do nível do seu personagem. Diminua-o ou aumente o nível."
+
+msgid "At this level, your class has no spell for the elements, the range and the role you picked. Pick another element or another range."
+msgstr "Neste nível, sua classe não tem nenhum feitiço para os elementos, a distância e a função que você escolheu. Escolha outro elemento ou outra distância."
+
+msgctxt "wakfu"
+msgid "Melee"
+msgstr "Curta distância"
+
+msgctxt "wakfu"
+msgid "Damage"
+msgstr "Danos"
+
+msgctxt "wakfu"
+msgid "Cloak"
+msgstr "Capa"
+
+msgctxt "wakfu"
+msgid "Prospecting"
+msgstr "Prospecção"
+
+msgctxt "wakfu"
+msgid "Resistances"
+msgstr "Resistências"
+
+msgctxt "wakfu"
+msgid "Range"
+msgstr "Alcance"
+
+msgctxt "wakfu"
+msgid "Maximum"
+msgstr "Máximo"
+
+msgctxt "wakfu"
+msgid "Read this"
+msgstr "Ler o build"
+
+msgctxt "wakfu"
+msgid "Elements"
+msgstr "Elementos"
+
+msgctxt "wakfu"
+msgid "Character Name"
+msgstr "Nome do personagem"
+
+msgctxt "wakfu"
+msgid "Character Level"
+msgstr "Nível do personagem"
+
+msgctxt "wakfu"
+msgid "Character Class"
+msgstr "Classe do personagem"
+
+msgctxt "wakfu"
+msgid "Colour"
+msgstr "Cor"
+
+msgctxt "wakfu"
+msgid "Sets"
+msgstr "Conjuntos"
+
+msgctxt "wakfu"
+msgid "Items in this set"
+msgstr "Itens deste conjunto"
+
+msgctxt "wakfu"
+msgid "Add the set to my workshop"
+msgstr "Adicionar o conjunto à minha oficina"
+
+msgctxt "wakfu"
+msgid "You have created too many builds for now. Please try again later or log in."
+msgstr "Você criou builds demais por enquanto. Tente novamente mais tarde ou entre na sua conta."
+
+msgid "Wakfu build optimizer and item encyclopedia: equipment, runes, sublimations and characteristic points for your class, your level and your role."
+msgstr "Otimizador de builds e enciclopédia de Wakfu: equipamento, runas, sublimações e habilidades para sua classe, seu nível e sua função."
+
 #: chardata/templates/chardata/caught_up_note.html
 #, python-format
 msgid "The live game has caught up with this beta: %(game)s is at %(stamp)s, the beta at %(beta_stamp)s."
@@ -11800,6 +14364,356 @@ msgstr "Seus builds no %(game)s"
 msgid "Not counted, the cards in hand are random: %(spells)s."
 msgstr "Não contado, as cartas na mão são aleatórias: %(spells)s."
 
+msgid "This is the best set found so far: a longer search may still find a better one."
+msgstr "Este é o melhor set encontrado até agora: uma busca mais longa ainda pode encontrar um melhor."
+
+msgid "The search is finished: going on from this set found nothing noticeably better."
+msgstr "A busca terminou: continuar a partir deste set não deu nada claramente melhor."
+
+msgid "Some pieces were picked by hand: a new search may find a better set."
+msgstr "Algumas peças foram escolhidas à mão: uma nova busca pode encontrar um set melhor."
+
+msgid "This set was imported: a search here may find a better one."
+msgstr "Este set foi importado: uma busca aqui pode encontrar um melhor."
+
+msgid "Turn damage"
+msgstr "Danos do turno"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Next search"
+msgstr "Próxima busca"
+
+msgid "Compare and export"
+msgstr "Comparar e exportar"
+
+#: chardata/templates/chardata/wakfu/setup_fields.html
+msgid "The AP and MP written here are what published builds of your level usually have. Change or empty them as you like."
+msgstr "Os PA e os PM escritos aqui são os que os builds publicados do seu nível costumam ter. Mude ou apague os valores como quiser."
+
+msgid "The AP and MP the site writes for your level follow it when you change it. The ones you write yourself stay."
+msgstr "Os PA e os PM que o site escreve para o seu nível o seguem quando você o muda. Os que você mesmo escreve ficam."
+
+#: chardata/templates/chardata/wakfu/no_set.html
+#, python-format
+msgid "Out of reach with your other choices, and written by the creation page from your level: %(proposed)s. Lower it or empty it, then search again."
+msgstr "Fora de alcance com suas outras escolhas, e escrito pela página de criação conforme seu nível: %(proposed)s. Baixe esse valor ou apague-o e busque de novo."
+
+#: chardata/templates/chardata/wakfu/no_set.html
+#, python-format
+msgid "Written by the creation page from your level: %(proposed)s. Lower it or empty it first, then search again."
+msgstr "Escrito pela página de criação conforme seu nível: %(proposed)s. Comece baixando ou apagando esse valor e busque de novo."
+
+#: chardata/templates/chardata/wakfu/base.html chardata/templates/chardata/wakfu/home.html
+msgid "Wakfu Builder and Build Optimizer"
+msgstr "Builder de Wakfu e otimizador"
+
+#: chardata/templates/chardata/wakfu/home.html
+msgid "Give your class, level, role and elements. The optimizer works out a full Wakfu build: equipment, runes, sublimations and characteristic points. Free."
+msgstr "Informe classe, nível, função e elementos. O otimizador calcula um build de Wakfu completo: equipamento, runas, sublimações e habilidades. Grátis."
+
+#: chardata/templates/chardata/wakfu/home.html
+msgid "Give your class, level, role and elements: the optimizer puts together a full Wakfu build, from the equipment to the sublimations, using the spells of your class."
+msgstr "Informe sua classe, seu nível, sua função e seus elementos: o otimizador monta um build de Wakfu completo, do equipamento às sublimações, a partir dos feitiços da sua classe."
+
+#: chardata/templates/chardata/wakfu/home.html
+msgid "Wakfu Builder and Optimizer"
+msgstr "Builder e otimizador de Wakfu"
+
+#: chardata/templates/chardata/wakfu/create.html
+msgid "Create a Wakfu Build for Your Level"
+msgstr "Criar um build de Wakfu no seu nível"
+
+#: chardata/templates/chardata/wakfu/create.html
+msgid "Set your role, budget, rarities and minimum AP or MP, lock the items you want to keep, and let the optimizer look for the rest of your Wakfu build."
+msgstr "Escolha função, orçamento, raridades e PA ou PM mínimos, trave os itens que quer manter e o otimizador procura o resto do seu build de Wakfu."
+
+#: chardata/templates/chardata/wakfu/create.html
+msgid "Choose a class, a level, a role and your elements. Everything else is optional: budget, minimum AP and MP, items to lock or forbid."
+msgstr "Escolha uma classe, um nível, uma função e seus elementos. O resto é opcional: orçamento, PA e PM mínimos, itens para travar ou proibir."
+
+#: chardata/templates/chardata/shared_builds.html
+msgid "Wakfu Builds by Class, Level and Role"
+msgstr "Builds de Wakfu por classe e nível"
+
+#: chardata/templates/chardata/shared_builds.html
+msgid "Wakfu builds shared by players, filtered by class, level and role. Open one to see its equipment, runes and sublimations, then copy it and change it."
+msgstr "Builds de Wakfu compartilhados pelos jogadores, por classe, nível e função. Veja o equipamento, as runas e as sublimações, copie um e adapte."
+
+#: chardata/templates/chardata/shared_builds.html
+msgid "Wakfu builds shared by players. Filter by class, level and role, open one, then copy it to make it yours."
+msgstr "Builds de Wakfu compartilhados pelos jogadores. Filtre por classe, nível e função, abra um e copie para deixar do seu jeito."
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid "Wakfu %(class_name)s Builds"
+msgstr "Builds de %(class_name)s no Wakfu"
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid "%(class_name)s builds for Wakfu, shared by players: equipment, runes and sublimations by level and role. Copy one, or start your own."
+msgstr "Builds de %(class_name)s para Wakfu compartilhados pelos jogadores: equipamento, runas e sublimações por nível e função. Copie um ou crie o seu."
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid "%(class_name)s builds for Wakfu, shared by players, by level and role."
+msgstr "Builds de %(class_name)s para Wakfu compartilhados pelos jogadores, por nível e função."
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Wakfu Items: Equipment Encyclopedia"
+msgstr "Itens de Wakfu: enciclopédia"
+
+#: chardata/templates/chardata/wakfu/encyclopedia.html
+msgid "Search Wakfu equipment by name, type, rarity, level and stats, then read each item with its bonuses and its set."
+msgstr "Busque equipamentos de Wakfu por nome, tipo, raridade, nível e características, e abra cada ficha para ver os bônus e o conjunto."
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Wakfu Sublimations List and Sockets"
+msgstr "Sublimações de Wakfu e engastes"
+
+#: chardata/wakfu_catalogue_view.py
+msgid "The list of Wakfu sublimations: the socket colours each one needs, its levels and its effect. Search by name and open one for the details."
+msgstr "A lista de sublimações de Wakfu: as cores de engastes que cada uma pede, seus níveis e seu efeito. Busque por nome e abra a ficha."
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Every Wakfu sublimation, with the socket colours it needs, its levels and its effect."
+msgstr "Todas as sublimações de Wakfu, com as cores de engastes que elas pedem, seus níveis e seu efeito."
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Wakfu Runes: Values by Level"
+msgstr "Runas de Wakfu: valores por nível"
+
+#: chardata/wakfu_catalogue_view.py
+msgid "Every Wakfu rune: its colour, its value at each level and the pieces where it counts double. Handy when you plan your enchantment."
+msgstr "Todas as runas de Wakfu: sua cor, seu valor em cada nível e as peças em que contam em dobro. Útil para preparar seu encantamento."
+
+#: chardata/templates/chardata/wakfu/spells_classes.html
+msgid "Wakfu Spells and Passives by Class"
+msgstr "Feitiços e passivos de Wakfu"
+
+#: chardata/templates/chardata/wakfu/spells_classes.html
+msgid "Pick a Wakfu class and a level to read its spells and passives: AP cost, range, damage, heals and armor."
+msgstr "Escolha uma classe de Wakfu e um nível para ler seus feitiços e passivos: custo em PA, alcance, danos, curas e armadura."
+
+#: chardata/wakfu_catalogue_view.py
+#, python-format
+msgid "%(name)s, Wakfu set"
+msgstr "%(name)s, conjunto de Wakfu"
+
+#: chardata/wakfu_catalogue_view.py
+#, python-format
+msgid "%(name)s, Wakfu sublimation"
+msgstr "%(name)s, sublimação de Wakfu"
+
+#: chardata/wakfu_catalogue_view.py
+#, python-format
+msgid "%(name)s, Wakfu rune"
+msgstr "%(name)s, runa de Wakfu"
+
+#: chardata/wakfu_catalogue_view.py
+#, python-format
+msgid "%(name)s, Wakfu state"
+msgstr "%(name)s, estado de Wakfu"
+
+#: chardata/wakfu_catalogue_view.py
+#, python-format
+msgid "%(name)s, Wakfu sidekick"
+msgstr "%(name)s, companheiro de Wakfu"
+
+#: chardata/templates/chardata/wakfu/encyclopedia_item.html
+#, python-format
+msgid "%(name)s, level %(level)s Wakfu item (%(type)s, %(rarity)s): its card with the bonuses and conditions the game gives it."
+msgstr "%(name)s, item de Wakfu de nível %(level)s (%(type)s, %(rarity)s): a ficha com os bônus e as condições que o jogo dá a ele."
+
+msgid "Still locked, but this piece is no longer in the game: the optimizer ignores this lock."
+msgstr "Continua travada, mas esta peça não existe mais no jogo: o otimizador ignora esta trava."
+
+#: .\chardata\templates\chardata\guides.html:7
+#, python-format
+msgid "Dofus build guides: your first set, the optimizer, what each stat is worth and how %(version_names)s differ."
+msgstr "Guias de builds de Dofus: seu primeiro set, o otimizador, o valor de cada atributo e as diferenças entre %(version_names)s."
+
+#: chardata/templates/chardata/about.html
+msgid ""
+"What The Dofus Fashionista is, how it works out a set from your class, "
+"level and goals, where the site comes from, and its public API."
+msgstr ""
+"O que é Dofus Fashionista, como o site calcula um set conforme sua classe, "
+"seu nível e seus objetivos, de onde ele vem e sua API pública."
+
+#: chardata/templates/chardata/contacts.html
+msgid ""
+"Report a problem, suggest a feature or ask a question about The Dofus "
+"Fashionista, with a message or on Discord."
+msgstr ""
+"Relate um problema, sugira uma ideia ou faça uma pergunta sobre Dofus "
+"Fashionista, por mensagem ou no Discord."
+
+#: chardata/templates/chardata/support.html
+msgid ""
+"The Dofus Fashionista is free. You can help by sharing your builds, "
+"commenting on others, reporting bugs or making a donation."
+msgstr ""
+"Dofus Fashionista é gratuito. Você pode ajudar compartilhando seus builds, "
+"comentando os dos outros, relatando erros ou com uma doação."
+
+#: chardata/templates/chardata/license.html
+msgid ""
+"The open source code of The Dofus Fashionista, who owns the game images it "
+"shows, and the software the site is built with."
+msgstr ""
+"O código aberto de Dofus Fashionista, a quem pertencem as imagens do jogo "
+"exibidas e os programas usados pelo site."
+
+#: .\chardata\templates\chardata\shared_builds.html:9
+msgid "Browse Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own."
+msgstr "Explore os builds de Dofus da comunidade por classe e nível, com todos os atributos. Encontre inspiração e crie o seu."
+
+#: .\chardata\templates\chardata\shared_builds.html
+msgid "This filter is still being prepared, so there may be more builds than the ones listed. Reload the page in a moment to see them."
+msgstr "Este filtro ainda está sendo preparado, então pode haver mais builds do que os listados. Recarregue a página em instantes para vê-los."
+
+#: .\chardata\templates\chardata\shared_builds.html
+msgid "This filter is still being prepared. Reload the page in a moment to see its builds."
+msgstr "Este filtro ainda está sendo preparado. Recarregue a página em instantes para ver os builds."
+
+#: chardata/templates/chardata/workshop.html
+msgid "Not saved: {names}"
+msgstr "Não salvo: {names}"
+
+#: chardata/templates/chardata/workshop.html
+msgid "The site did not answer correctly."
+msgstr "O site não respondeu corretamente."
+
+#: chardata/templates/chardata/workshop.html
+msgid "Your session has ended. Log in again, then try again."
+msgstr "Sua sessão expirou. Entre de novo e tente novamente."
+
+#: chardata/templates/chardata/workshop.html
+msgid "The site refused this change."
+msgstr "O site recusou esta alteração."
+
+#: .\chardata\templates\chardata\projdetails.html
+msgid "Tell the optimizer your class, your level and your goals. It picks the gear for you, on every version of Dofus. No account needed to try."
+msgstr "Diga ao otimizador sua classe, seu nível e seus objetivos: ele escolhe o equipamento para você, em todas as versões de Dofus. Teste sem conta."
+
+#: .\chardata\encyclopedia_view.py
+msgid "%(name)s: a Dofus %(kind)s used in %(count)s crafting recipe."
+msgid_plural "%(name)s: a Dofus %(kind)s used in %(count)s crafting recipes."
+msgstr[0] "%(name)s: %(kind)s de Dofus usado em %(count)s receita de fabricação."
+msgstr[1] "%(name)s: %(kind)s de Dofus usado em %(count)s receitas de fabricação."
+
+#: chardata/templates/chardata/encyclopedia_most_used.html
+msgid "The most used Dofus gear in the builds calculated here: hats, cloaks, rings, weapons and dofus, with the share of builds that use each one."
+msgstr "O equipamento de Dofus mais usado nos builds calculados aqui: chapéus, capas, anéis, armas e dofus, com a proporção de builds que os usam."
+
+#: .\chardata\templates\chardata\encyclopedia_most_used.html
+msgid "The most used Dofus gear in the %(n)s builds calculated here: hats, cloaks, rings, weapons and dofus, with the share of builds that use each one."
+msgstr "O equipamento de Dofus mais usado nos %(n)s builds calculados aqui: chapéus, capas, anéis, armas e dofus, com a proporção de builds que os usam."
+
+#: chardata/templates/chardata/text_build.html
+msgid "This text holds a second build. Only the first one was read: paste the other one on its own to bring it in."
+msgstr "Este texto contém um segundo build. Só o primeiro foi lido: cole o outro à parte para importá-lo."
+
+#: chardata/templates/chardata/text_build.html
+msgid "These rolls are too large, the pieces keep their normal ones:"
+msgstr "Estes valores são grandes demais, as peças mantêm os normais:"
+
+#: chardata/text_build_view.py
+msgid "No build we can open at that link: it is private or was deleted. Check the link, or ask its owner to share the build."
+msgstr "Não há nenhum build que possamos abrir nesse link: ele é privado ou foi excluído. Confira o link ou peça ao dono que compartilhe o build."
+
+#: chardata/templates/chardata/privacy.html
+msgid "<b>DofusDB.</b> When you paste a link to a public DofusDB build, our server fetches that build from dofusdb.fr. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
+msgstr "<b>DofusDB.</b> Quando você cola um link para um build público do DofusDB, nosso servidor busca esse build em dofusdb.fr. A chamada sai do nosso endereço e não do seu, não carrega nada que identifique você, e apenas lê."
+
+#: chardata/templates/chardata/dofusbook_export.html
+msgid "Your pet travels as they list it, and what its meals gave goes into that global forgemagie."
+msgstr "O seu mascote vai como o catálogo deles o mostra, e o que as refeições deram vai para essa forjamagia global."
+
+msgid "The build name, the class and the sex do not travel: their link has no room for them."
+msgstr "O nome do build, a classe e o sexo não vão: o link deles não tem lugar para isso."
+
+msgid "counted with the target standing in the Bellaura"
+msgstr "contado com o alvo situado na Belaura"
+
+msgid "counted as cast through a portal"
+msgstr "contado como projetado em um portal"
+
+msgid "counted with the casts that follow going through a portal"
+msgstr "contado com os lançamentos seguintes projetados em um portal"
+
+msgid "can only be cast once a Telefrag has been consumed"
+msgstr "só pode ser lançado depois de consumir um Telefrag"
+
+#: chardata/spells_view.py
+msgid "The search stopped at its time limit: a better turn may exist."
+msgstr "A busca parou no seu limite de tempo: talvez exista um turno melhor."
+
+#: chardata/spells_view.py
+msgid "State at the start of the turn"
+msgstr "Estado no início do turno"
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid "%(class_name)s Builds, level %(levels)s"
+msgstr "Builds de %(class_name)s de nível %(levels)s"
+
+#: chardata/shared_builds_view.py
+#, python-format
+msgid ""
+"%(class_name)s builds for level %(levels)s shared by Dofus players: full "
+"equipment sets with their stats. Find one to start your own."
+msgstr ""
+"Builds de %(class_name)s de nível %(levels)s compartilhados por jogadores de"
+" Dofus: equipamentos completos com seus atributos. Encontre um para começar "
+"o seu."
+
+#: chardata/templates/chardata/shared_builds.html
+msgid "Builds by level"
+msgstr "Builds por nível"
+
+#: chardata/fashionista_build.py
+msgid "Smithmagic cannot reach this value on the piece: its normal roll is kept."
+msgstr "A forjamagia não consegue atingir este valor na peça: o normal é mantido."
+
+#: chardata/fashionista_build.py
+msgid "This piece cannot take this rune in this game: the rune is left out."
+msgstr "Esta peça não pode receber esta runa neste jogo: a runa fica de fora."
+
+#: chardata/fashionista_build.py
+msgid "This piece cannot carry this exo in this game: the exo is left out."
+msgstr "Esta peça não pode ter este exo neste jogo: o exo fica de fora."
+
+#: chardata/fashionista_build.py
+msgid "This game has no TemporiX mode: the field is ignored."
+msgstr "Este jogo não tem modo TemporiX: o campo é ignorado."
+
+#: chardata/fashionista_build.py
+msgid "The look field takes six colors such as a1b2c3 and the slots to hide: what does not fit is ignored."
+msgstr "O campo look aceita seis cores como a1b2c3 e os espaços a esconder: o que não couber é ignorado."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "true for a Dofus Touch build under the TemporiX rules."
+msgstr "true para um build de Dofus Touch com as regras do TemporiX."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "the preview's six colors, and the slots it leaves off."
+msgstr "as seis cores da prévia e os espaços que ela não mostra."
+
+#: chardata/templates/chardata/send_a_build.html
+msgid "A piece can also carry the Ankama id of its transcendence rune, its Dracorune and its AP, MP or Range exo:"
+msgstr "Uma peça também pode levar o id Ankama da sua runa de transcendência, a sua Dracorruna e o seu exo de PA, PM ou alcance:"
+
+#: chardata/templates/chardata/text_build.html
+msgid "Transcendence runes read:"
+msgstr "Runas de transcendência lidas:"
+
+#: chardata/templates/chardata/text_build.html
+msgid "Also read from the text:"
+msgstr "Também lido no texto:"
+
 msgid "Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial."
 msgstr "Não contado, os PA que um feitiço devolve quando também atinge o Toelho ou o Frasco Alquímico."
 
@@ -11808,9 +14722,6 @@ msgstr "Não contado, os PA que um feitiço devolve quando também atinge o Toel
 
 msgid "Not counted, the AP a spell gives when it makes a Telefrag."
 msgstr "Não contado, os PA que um feitiço dá quando faz um Telefrag."
-
-msgid "Still locked, but this piece is no longer in the game: the optimizer ignores this lock."
-msgstr "Continua travada, mas esta peça não existe mais no jogo: o otimizador ignora esta trava."
 
 msgid "Damage taken from its best turn"
 msgstr "Dano recebido no melhor turno dele"
@@ -11973,12 +14884,6 @@ msgstr "Suas resistências e taxas de drop."
 msgid "See the spells it casts."
 msgstr "Veja os feitiços que ele lança."
 
-#~ msgid "This game has no exos: they are left out."
-#~ msgstr "Este jogo não tem exos: eles ficam de fora."
-
-#~ msgid "the exos of the whole build, each true or false. A missing field or key means no exo. Dofus Retro has none and leaves them out."
-#~ msgstr "os exos do build inteiro, cada um true ou false. Sem o campo ou sem uma chave, não há exo. Dofus Retro não tem e os deixa de fora."
-
 #, python-format
 msgid "%(difference)s in all"
 msgstr "%(difference)s no total"
@@ -12025,3 +14930,15 @@ msgstr "A cada %(every)s turnos a partir do turno %(first)s: %(amount)s"
 #, python-format
 msgid "Other amounts depend on the fight: %(items)s."
 msgstr "Outros valores dependem do combate: %(items)s."
+
+#~ msgid "This game has no exos: they are left out."
+#~ msgstr "Este jogo não tem exos: eles ficam de fora."
+
+#~ msgid "the exos of the whole build, each true or false. A missing field or key means no exo. Dofus Retro has none and leaves them out."
+#~ msgstr "os exos do build inteiro, cada um true ou false. Sem o campo ou sem uma chave, não há exo. Dofus Retro não tem e os deixa de fora."
+
+msgctxt "counter"
+msgid "Comment"
+msgid_plural "Comments"
+msgstr[0] "Comentário"
+msgstr[1] "Comentários"

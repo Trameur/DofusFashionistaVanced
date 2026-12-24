@@ -18,6 +18,7 @@ from chardata.encyclopedia_view import _ingredient_icon_url, _recipe_lookups
 from chardata.item_sources import get_source_ankama_ids
 from chardata.official_site import get_item_link, get_resource_link
 from fashionistapulp.fashionista_config import get_items_db_path
+from fashionistapulp.game_versions import is_dofus
 from fashionistapulp.structure import get_structure
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,15 @@ MAX_SUBRECIPE_KEYS_PER_REQUEST = 40
 
 def _stock_key(ankama_id, subtype):
     return '%d:%s' % (ankama_id, subtype)
+
+
+def _icon_url(game_version, ankama_id, local_item):
+    if is_dofus(game_version):
+        return _ingredient_icon_url(game_version, ankama_id)
+    if local_item is None:
+        return None
+    from chardata.wakfu_items import picture
+    return picture(local_item[2])
 
 
 def _table_exists(cursor, name):
@@ -234,7 +244,7 @@ def workshop_breakdown(item_quantities, language, game_version='dofus3',
             'ankama_id': ankama_id,
             'local_item_url': local_item_url,
             'resource_url': resource_url,
-            'image_url': _ingredient_icon_url(game_version, ankama_id),
+            'image_url': _icon_url(game_version, ankama_id, local_item),
             'craftable': craftable,
             'craftable_item_id': (local_item[2]
                                   if craftable and local_item is not None else None),
@@ -370,7 +380,7 @@ def expand_subrecipes(keys, game_version, language, unknown_label='Unknown ingre
                 'ankama_id': a,
                 'local_item_url': local_item_url,
                 'resource_url': resource_url,
-                'image_url': _ingredient_icon_url(game_version, a),
+                'image_url': _icon_url(game_version, a, local_item),
                 'craftable': craftable,
                 'craftable_item_id': (local_item[2]
                                       if craftable and local_item is not None else None),

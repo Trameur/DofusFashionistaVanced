@@ -28,6 +28,7 @@ class APastedWakfuHeaderIsIgnoredTests(TestCase):
     def test_the_import_page_never_links_to_wakfu(self):
         page = self.client.post('/import/text/', {
             'text': 'My Iop - Iop lvl 200 - Wakfu'})
-        self.assertNotContains(page, '/wakfu/import/text/')
+        plain = self.client.get('/import/text/').content.count(b'/wakfu/import/text/')
+        self.assertEqual(plain, page.content.count(b'/wakfu/import/text/'))
         self.assertNotContains(page, 'This build comes from')
         self.assertIsNone(page.context.get('other_version_url'))

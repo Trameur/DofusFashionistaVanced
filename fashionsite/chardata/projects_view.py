@@ -24,6 +24,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 import json
 import pickle
 
+from chardata import wakfu_enchant
 from chardata.aim_choice import without_aim
 from chardata.anon_projects import forget_anon_char, remember_anon_char
 from chardata.build_card import forget_cards
@@ -36,11 +37,12 @@ from chardata.guest_replace import guest_replace_asked
 from chardata.just_deleted import builds_just_deleted, forget_deleted, remember_deleted
 from chardata.models import CharBaseStats, Char
 from chardata.rate_limit import hits, note_hit
+from chardata.served_versions import is_served
 from chardata.solution_view import shared_build_path
 from chardata.util import get_char_or_raise, HttpResponseText, safe_int, version_reverse
-from chardata.version_copy import (copy_build, copy_publishes,
+from chardata.version_copy import (copy_build, copy_publishes, crosses_games,
                                    guest_holds_a_build_there, version_path)
-from fashionistapulp.game_versions import sibling_versions
+from fashionistapulp.game_versions import DEFAULT_VERSION, sibling_versions
 
 GUEST_COPY_WINDOW = 60 * 60
 GUEST_COPIES_PER_IP = 10
@@ -103,6 +105,13 @@ def duplicate_project(request):
     else:
         return HttpResponseText('too_many')
 
+def _list_url(request, char, name, *args):
+    """The build list a copy lands on; the list of one game shows no build of the other."""
+    if crosses_games(char.game_version, getattr(request, 'game_version', DEFAULT_VERSION)):
+        return version_path(char.game_version, name, *args)
+    return version_reverse(request, name, *args)
+
+
 @require_POST
 def duplicate_my_project(request, char_id):
     if request.user is None or request.user.is_anonymous:
@@ -111,13 +120,12 @@ def duplicate_my_project(request, char_id):
     # "my" was the only thing saying so: the id came straight off the URL and
     # nothing checked the owner. A stranger's build is duplicate_someones_
     # project's business, and only when it is shared by link.
-    get_char_or_raise(request, char_id)
+    char = get_char_or_raise(request, char_id)
     copy = _unchecked_duplicate_project(request, char_id)
     if copy:
-        return HttpResponseRedirect(version_reverse(request, 'load_a_project', copy.id))
+        return HttpResponseRedirect(_list_url(request, char, 'load_a_project', copy.id))
     else:
-        return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
-                                                    'too_many'))
+        return HttpResponseRedirect(_list_url(request, char, 'load_projects_error', 'too_many'))
 
 
 def _guest_copy_limits(request):
@@ -145,14 +153,15 @@ def duplicate_someones_project(request, encoded_char_id):
     char = get_object_or_404(Char, pk=char_id)
     if not char.link_shared or char.deleted:
         raise PermissionDenied
+    if not is_served(char.game_version):
+        raise Http404
 
     if request.method != 'POST':
         return HttpResponseRedirect(shared_build_path(char))
 
     signed_out = (request.user is None or request.user.is_anonymous)
     if signed_out and _guest_copy_limit_reached(request):
-        return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
-                                                    'copy_limit'))
+        return HttpResponseRedirect(_list_url(request, char, 'load_projects_error', 'copy_limit'))
     asked = guest_replace_asked(request, char.game_version)
     if asked is not None:
         return asked
@@ -161,10 +170,9 @@ def duplicate_someones_project(request, encoded_char_id):
     if copy:
         if signed_out:
             _note_guest_copy(request)
-        return HttpResponseRedirect(version_reverse(request, 'load_a_project', copy.id))
+        return HttpResponseRedirect(_list_url(request, char, 'load_a_project', copy.id))
     else:
-        return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
-                                                    'too_many'))
+        return HttpResponseRedirect(_list_url(request, char, 'load_projects_error', 'too_many'))
 
 def _drop_the_aim(char):
     options = read_char_blob(char.options, {}, 'options', char)
@@ -195,6 +203,8 @@ def _unchecked_duplicate_project(request, proj_id_to_copy):
     new_char.view_count = 0
     if signed_out or char_to_copy.owner_id != request.user.id:
         _drop_the_aim(new_char)
+        if new_char.game_version == 'wakfu':
+            wakfu_enchant.drop_the_story(new_char)
     new_char.save()
     
     stats = CharBaseStats.objects.filter(char_id__exact=proj_id_to_copy)
@@ -213,6 +223,9 @@ def _unchecked_duplicate_project(request, proj_id_to_copy):
 
 def _copy_to_version(request, char, guest_capped=False):
     target = request.POST.get('version', '')
+    if crosses_games(char.game_version, target):
+        return HttpResponseRedirect(version_path(char.game_version, 'load_projects_error',
+                                                 'other_game'))
     if target not in sibling_versions(char.game_version):
         raise Http404
     if guest_holds_a_build_there(request, target):

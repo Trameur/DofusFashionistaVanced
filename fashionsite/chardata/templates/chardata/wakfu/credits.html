@@ -1,0 +1,40 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "Wakfu credits" %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block meta_description %}{% trans "Where the Wakfu numbers of this site come from: Ankama's game data, and the players who worked out the rest." %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block og_url %}<meta property="og:url" content="{{ canonical_url }}">{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+    {% include "chardata/wakfu/forms_css.html" %}
+{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-credits">
+    <h1>{% trans "Wakfu credits" %}</h1>
+    <p>{% trans "Wakfu is a game by Ankama. The items, spells, sublimations and characteristics on these pages, with their texts and images, come from Ankama's own game files and belong to Ankama." %}</p>
+    <p>{% trans "Some rules are not in those files. Players worked them out and shared them, and the optimizer relies on them. Our thanks to:" %}</p>
+    {% for source in sources %}
+    <h2><a href="{{ source.url }}">{{ source.name }}</a></h2>
+    <ul>
+        {% for line in source.lines %}
+        <li>{{ line }}</li>
+        {% endfor %}
+    </ul>
+    {% endfor %}
+    <p>{% trans "These values may be wrong or change with a game update. If the game shows you something else, tell us:" %}
+        <a href="{% game_url 'contact' %}">{% trans "Contact" %}</a></p>
+    <p><a href="{% game_url 'guides' %}">{% trans "Wakfu guides" %}</a></p>
+</div>
+
+<style>
+.wakfu-credits { max-width: 760px; margin: 0 auto; padding: 8px 16px 20px; line-height: 1.6; }
+.wakfu-credits h2 { font-size: 1.2em; margin: 22px 0 8px; }
+.wakfu-credits ul { margin: 0 0 14px; padding-left: 22px; }
+.wakfu-credits li { margin-bottom: 4px; }
+</style>
+{% endblock %}

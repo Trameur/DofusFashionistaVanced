@@ -14,8 +14,9 @@ from chardata.data_versions import listed_versions
 from chardata.fight_value import AIM_OPTION
 from chardata.forgemagie_transcendance import rune_name
 from chardata.models import Char, CharBaseStats
+from chardata.served_versions import served_versions
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
-from fashionistapulp.game_versions import (DEFAULT_VERSION, get_game_version,
+from fashionistapulp.game_versions import (DEFAULT_VERSION, GAME_VERSIONS, get_game_version,
                                            sibling_versions)
 from fashionistapulp.model import (ADDITION_BANS, TRANSCENDENCE_LOCKS,
                                    readable_transcendence_runes)
@@ -27,6 +28,13 @@ SESSION_KEY = 'version_copies'
 _REPORTS_KEPT = 5
 _RUNE_MARK = 'rune:'
 _OPTIONS_OF_THE_SOURCE = ('inventory_folder', 'inventory_mode', 'dracorune_locks', AIM_OPTION)
+
+
+def crosses_games(source_version, target_version):
+    """Whether a copy would go from Dofus to a game that is not Dofus, or back."""
+    served = served_versions()
+    return (source_version in served and target_version in served
+            and GAME_VERSIONS[source_version].dofus != GAME_VERSIONS[target_version].dofus)
 
 
 @contextlib.contextmanager

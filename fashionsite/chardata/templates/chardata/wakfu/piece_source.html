@@ -1,0 +1,14 @@
+{% load i18n %}{% load l10n %}{% load version_url %}{% if shows_piece_source %}
+<form class="wakfu-actions" method="post"
+      action="{% game_url 'piece_source' char_id %}">{% csrf_token %}
+    <label for="wakfu-piece-source">{% trans "Pieces the search may use" %}</label>
+    <select id="wakfu-piece-source" name="folder">
+        <option value="">{% trans "Every piece of the game" %}</option>
+        {% for folder in inventory_folders %}
+        <option value="{{ folder.id|unlocalize }}"{% if folder.id == inventory_folder %} selected{% endif %}>{% blocktrans with name=folder.name %}Only my items: {{ name }}{% endblocktrans %}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="button-generic">{% trans "Save" %}</button>
+    <a href="{% game_url 'inventory' %}">{% trans "My Inventory" %}</a>
+</form>
+{% endif %}

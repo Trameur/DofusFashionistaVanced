@@ -20,6 +20,8 @@ Piece = collections.namedtuple(
     'Piece', 'id name type level stats element_spread flags localized_names')
 HELMET, CAPE = 1, 2
 STAT_ID = {'ap': 1, 'dmg_fire_percent': 2, 'hp': 3}
+BREED_BASE = {'ap': 6, 'mp': 3, 'wp': 6}
+BASE = {key: (value, value) for key, value in BREED_BASE.items()}
 
 
 def piece(item_id, type_id, **stats):
@@ -40,6 +42,12 @@ class Catalogue:
 
     def get_available_items_list(self):
         return list(self.pieces)
+
+    def get_breed_names(self):
+        return {1: 'invented'}
+
+    def get_breed_base_values(self):
+        return {1: dict(BREED_BASE)}
 
     def get_stat_by_key(self, key):
         return next((stat for stat in self.stats if stat.key == key), None)
@@ -135,7 +143,7 @@ class TheClassTurnPricesEachStatTests(SimpleTestCase):
             FIRE_AT_DISTANCE, LEVEL, totals(ap=0, mp=0), model))
 
     def test_a_role_the_class_has_no_spell_for_stops_the_solve_before_any_set(self):
-        ceiling = wakfu_value.resource_ceiling()
+        ceiling = wakfu_value.resource_ceiling(BASE)
         self.assertEqual((16, 8, 20, 0), (ceiling['ap'], ceiling['mp'], ceiling['wp'],
                                           ceiling['dmg_fire_percent']))
         spells = [spell for spell in self.book.spells(self.spells.CLASS, LEVEL) if spell.branch]
@@ -145,7 +153,7 @@ class TheClassTurnPricesEachStatTests(SimpleTestCase):
         stand_in, solved = scripted(outfit(1, ap=1))
         with mock.patch('fashionistapulp.wakfu_model.WakfuBuild', stand_in):
             with self.assertRaisesMessage(ValueError, 'the class turn deals no damage'):
-                wakfu_value.solve(None, LEVEL, earth.role, turn=earth)
+                wakfu_value.solve(Catalogue(), LEVEL, earth.role, turn=earth)
         self.assertEqual([], solved)
 
     def test_the_defence_weights_stay_those_of_the_generic_model(self):
@@ -183,7 +191,8 @@ Outfit = collections.namedtuple('Outfit', 'id stats')
 
 
 def outfit(item_id, **stats):
-    return {'HEAD': Outfit(item_id, collections.Counter(stats))}
+    from fashionistapulp.wakfu_model import WakfuSet
+    return WakfuSet({'HEAD': Outfit(item_id, collections.Counter(stats))})
 
 
 class FakeTurn:
@@ -209,19 +218,20 @@ def scripted(*sets):
 
     class ScriptedBuild:
         def __init__(self, structure, level, weights, forbidden=(), full_set=True,
-                     minimums=None, **options):
+                     minimums=None, class_id=None, state=None, aptitudes=None,
+                     battleground=False, runes=None, rune_tier=None, start=None, **options):
             self.weights = dict(weights)
             self.options = options
 
         def build(self):
             return self
 
-        def solve(self):
+        def solve(self, deadline=None):
             solved.append(self)
             return sets[len(solved) - 1] if len(solved) <= len(sets) else None
 
         def totals(self, worn):
-            out = wakfu_value.bare_totals()
+            out = wakfu_value.bare_totals(BASE)
             for item in worn.values():
                 out.update(item.stats)
             return out
@@ -233,8 +243,9 @@ class TheModelSolveUsesTheClassTurnTests(SimpleTestCase):
     def run_solve(self, turn, *sets):
         stand_in, solved = scripted(*sets)
         with mock.patch('fashionistapulp.wakfu_model.WakfuBuild', stand_in):
-            result = wakfu_value.solve(None, 50, wakfu_value.DamageDealer(), rounds=3,
-                                       turn=turn)
+            result = wakfu_value.solve(Catalogue(), 50,
+                                       wakfu_value.DamageDealer(('fire',), 'distance'),
+                                       rounds=3, turn=turn)
         return result, solved
 
     def test_each_round_takes_its_weights_and_ap_table_from_the_turn_at_its_point(self):
@@ -263,7 +274,8 @@ class TheModelSolveUsesTheClassTurnTests(SimpleTestCase):
                                         outfit(2, ap=4), outfit(2, ap=4))
         self.assertEqual(4, len(solved))
         self.assertEqual([{1}, {1}], [set(one.ids) for one in result.rounds])
-        self.assertTrue(result.converged)
+        self.assertFalse(result.converged)
+        self.assertIsNone(result.settled_by)
         self.assertEqual({2}, set(result.best.ids))
         self.assertFalse(any(one is result.best for one in result.rounds))
         self.assertIn('ap', result.best.weights)
@@ -280,15 +292,17 @@ class TheModelSolveUsesTheClassTurnTests(SimpleTestCase):
         stand_in, solved = scripted(outfit(1, ap=1))
         with mock.patch('fashionistapulp.wakfu_model.WakfuBuild', stand_in):
             with self.assertRaisesMessage(ValueError, 'the class turn deals no damage'):
-                wakfu_value.solve(None, 50, wakfu_value.DamageDealer(), turn=FakeTurn(0))
+                wakfu_value.solve(Catalogue(), 50,
+                                  wakfu_value.DamageDealer(('fire',), 'distance'),
+                                  turn=FakeTurn(0))
         self.assertEqual([], solved)
 
 
 class TheCommandSaysWhichSetItKeptTests(SimpleTestCase):
-    ROLE = wakfu_value.DamageDealer()
+    ROLE = wakfu_value.DamageDealer(('fire',), 'distance')
 
     def kept_round(self, item_id, ap, weights, turn):
-        sheet = wakfu_value.bare_totals()
+        sheet = wakfu_value.bare_totals(BASE)
         sheet['ap'] += ap
         return wakfu_value.ModelRound(weights, None, outfit(item_id, ap=ap), sheet,
                                       wakfu_value.value(self.ROLE, 50, sheet, turn))
@@ -296,7 +310,7 @@ class TheCommandSaysWhichSetItKeptTests(SimpleTestCase):
     def printed(self, model, turn):
         from chardata.management.commands.wakfu_build import Command
         out = io.StringIO()
-        Command(stdout=out, no_color=True).print_model(self.ROLE, 50, model, turn)
+        Command(stdout=out, no_color=True).print_model(self.ROLE, 50, model, turn, Catalogue())
         return out.getvalue().splitlines()
 
     def test_a_generic_set_the_class_turn_values_higher_prints_on_its_own_line(self):
@@ -332,8 +346,9 @@ class TheCommandSolvesOnTheClassTurnTests(SimpleTestCase):
 
     def test_the_class_turn_option_solves_on_that_class_turn(self):
         out = io.StringIO()
-        call_command('wakfu_build', '--level', '110', '--elements', 'fire', '--rounds', '1',
-                     '--class-id', '19', '--class-turn', stdout=out, no_color=True)
+        call_command('wakfu_build', '--level', '110', '--elements', 'fire', '--reach', 'distance', '--rounds', '1',
+                     '--class-id', '19', '--class-turn', '--sublimations', 'none',
+                     '--passives', 'none', stdout=out, no_color=True)
         lines = out.getvalue().splitlines()
         self.assertTrue(any(line.startswith('  damage model: fire, distance, defense 0.25, '
                                             'on the class turn; 1 rounds') for line in lines),
@@ -356,7 +371,7 @@ class TheCommandSolvesOnTheClassTurnTests(SimpleTestCase):
         with self.assertRaisesMessage(CommandError, 'class 8 has no damage turn for water at '
                                                     'distance, even with AP, MP and WP at '
                                                     'their caps'):
-            call_command('wakfu_build', '--level', '110', '--elements', 'water', '--rounds',
+            call_command('wakfu_build', '--level', '110', '--elements', 'water', '--reach', 'distance', '--rounds',
                          '1', '--class-id', '8', '--class-turn', stdout=io.StringIO())
 
     def test_the_movement_option_needs_a_class_and_the_damage_model(self):

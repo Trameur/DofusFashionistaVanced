@@ -1,0 +1,12 @@
+{% for one in choices %}
+<label class="wk-pill{% if name == 'element' and not one.picture %}
+        wk-element-{{ one.key }}{% endif %}">
+    <input type="{% if box %}checkbox{% else %}radio{% endif %}" name="{{ name }}"
+           value="{{ one.key }}"{% if one.checked %} checked{% endif %}>
+    <span>{% if one.picture and name == 'rarity' %}<i class="wk-swatch" aria-hidden="true"
+              style="border-image-source:url('{{ one.picture }}')"></i>
+        {% elif one.picture %}<img src="{{ one.picture }}" alt="" width="20" height="20">
+        {% endif %}
+        {{ one.label }}</span>
+</label>
+{% endfor %}

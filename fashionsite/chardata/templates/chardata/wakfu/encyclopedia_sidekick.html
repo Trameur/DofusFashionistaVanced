@@ -1,0 +1,95 @@
+{% extends "chardata/wakfu/encyclopedia_detail.html" %}
+{% load static_s3 %}
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+
+{% block meta_description %}{% blocktrans with name=name %}{{ name }}, Wakfu sidekick: its health, its spells and their values at each level, and its equipment slots.{% endblocktrans %}{% endblock %}
+
+{% block css %}
+{{ block.super }}
+{% include "chardata/wakfu/spells_css.html" %}
+{% endblock %}
+
+{% block picture %}
+{% if picture_is_placeholder %}
+{% include "chardata/wakfu/encyclopedia_picture.html" %}
+{% else %}
+<img class="wakfu-sidekick-portrait" src="{{ image_url }}" alt="" width="123" height="152"
+     decoding="async">
+{% endif %}
+{% endblock %}
+
+{% block chips %}
+{% if sidekick.family %}
+<span class="wakfu-chip">
+    {% include "chardata/wakfu/game_text.html" with text=sidekick.family %}</span>
+{% endif %}
+<span class="wakfu-chip">{% include "chardata/wakfu/encyclopedia_level_range.html" %}</span>
+{% if sidekick.free %}<span class="wakfu-chip wakfu-chip-rarity">{% trans "No Booster needed" %}</span>{% endif %}
+{% endblock %}
+
+{% block sections %}
+<div class="encyclopedia-section">
+    <b>{% trans "Equipment slots" %}</b>
+    <div class="wakfu-chips">
+        {% for slot in slots %}
+        <span
+           class="wakfu-chip">{% include "chardata/wakfu/game_text.html" with text=slot %}</span>
+        {% endfor %}
+    </div>
+    <p>{% trans "It cannot go above the level of your character, nor wear an item above its own level." %}</p>
+</div>
+{% if sidekick_items %}
+<div class="encyclopedia-section">
+    <b>{% trans "How to get it" %}</b>
+    {% for item in sidekick_items %}
+    <p>{% trans "Item to use:" %}
+        <b>{% include "chardata/wakfu/game_text.html" with text=item.name %}</b></p>
+    <p class="wakfu-description">
+        {% include "chardata/wakfu/game_text.html" with text=item.description %}</p>
+    {% endfor %}
+    <p>{% trans "The game files do not say where this item comes from." %}</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block after_card %}
+<div class="wakfu-spells wakfu-sidekick">
+    <form method="get" class="wakfu-level-form brown-box">
+        <label for="level">{% trans "Level" %}</label>
+        <input class="pretty-input" id="level" type="number" name="level"
+               min="{{ sidekick.level_min|unlocalize }}" max="{{ sidekick.level_max|unlocalize }}"
+               value="{{ level|unlocalize }}">
+        <button class="button-generic" type="submit">{% trans "Show" %}</button>
+        <span class="wakfu-chips">
+            {% for one in characteristics %}
+            <span class="wakfu-chip">{{ one.value|figure }}
+                {% include "chardata/wakfu/game_text.html" with text=one.label %}</span>
+            {% endfor %}
+        </span>
+        <p>{% blocktrans with level=level|unlocalize %}Base values at level {{ level }}, before its passives and its equipment.{% endblocktrans %}</p>
+    </form>
+    {% include "chardata/wakfu/spells_sections.html" %}
+    {% if states %}
+    <section class="wakfu-spell-section" id="states">
+        <h2>{% trans "States" %}</h2>
+        <div class="wakfu-spell-grid">
+            {% for state in states %}
+            <article class="wakfu-spell brown-box" id="state-{{ state.id|unlocalize }}">
+                <h3 class="wakfu-spell-name">
+                    {% include "chardata/wakfu/game_text.html" with text=state.name %}</h3>
+                {% if state.level %}
+                <div class="wakfu-chips"><span class="wakfu-chip">{% blocktrans with level=state.level|unlocalize %}At level {{ level }}{% endblocktrans %}</span></div>
+                {% endif %}
+                <ul class="encyclopedia-list wakfu-effects">
+                    {% for parts in state.lines %}
+                    <li>{% include "chardata/wakfu/encyclopedia_line.html" %}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

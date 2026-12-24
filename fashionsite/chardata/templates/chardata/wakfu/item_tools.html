@@ -1,0 +1,20 @@
+{% load i18n %}{% load l10n %}{% load static_s3 %}{% load version_url %}
+{% if recipe and user.is_authenticated %}
+<div class="encyclopedia-section wakfu-chips wakfu-item-tools">
+    <form method="post" action="{% game_url 'workshop_add' %}" data-wt-post
+          data-wt-text="{% trans "Added" %}">{% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ item.id|unlocalize }}">
+        <button type="submit" class="button-thin">{% trans "Add to workshop" %}</button>
+        <span role="status" data-wt-status></span>
+    </form>
+    {% if detail.set_id %}
+    <form method="post" action="{% game_url 'workshop_add_set' detail.set_id %}" data-wt-post
+          data-wt-text="{% trans "Added" %} ({added})">{% csrf_token %}
+        <button type="submit"
+                class="button-thin">{% trans "Add the set to my workshop" context "wakfu" %}</button>
+        <span role="status" data-wt-status></span>
+    </form>
+    {% endif %}
+</div>
+<script src="{% static "chardata/wakfu-tools.js" %}"></script>
+{% endif %}

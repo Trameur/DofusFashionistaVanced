@@ -1,0 +1,83 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load static_s3 %}
+{% load i18n %}
+{% load l10n %}
+{% load version_url %}
+
+{% block title %}{{ detail_title }} - Dofus Fashionista{% endblock %}
+
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>
+{% endblock %}
+
+{% block og_meta %}
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image"
+          content="{{ request.scheme }}://{{ request.get_host }}{{ image_url }}">
+    <meta name="twitter:card" content="summary">
+{% endblock %}
+
+{% block modern_page_css %}
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/modern-encyclopedia.css" %}">
+{% endblock %}
+{% block css %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/encyclopedia.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/encyclopedia_detail.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/encyclopedia_item.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/wakfu-encyclopedia.css" %}">
+{% endblock %}
+
+{% block wakfu_main %}
+<div class="encyclopedia-item encyclopedia-atelier text">
+    <nav class="encyclopedia-crumbs" aria-label="{% trans "Breadcrumb" %}">
+        <a href="{% game_url 'home' %}">{% trans "Home" %}</a> ›
+        <a href="{% game_url 'encyclopedia' %}">{% trans "Wakfu Encyclopedia" %}</a> ›
+        <a href="{{ list_url }}">{{ list_name }}</a> ›
+        <span>{% include "chardata/wakfu/game_text.html" with text=name %}</span>
+    </nav>
+
+    <div class="encyclopedia-item-card brown-box">
+        <div class="encyclopedia-item-head">
+            {% block picture %}
+            {% include "chardata/wakfu/encyclopedia_picture.html" %}
+            {% endblock %}
+            <div>
+                <h1 class="encyclopedia-item-name">
+                    {% include "chardata/wakfu/game_text.html" with text=name %}
+                </h1>
+                <div class="encyclopedia-item-meta wakfu-chips">
+                    {% block chips %}{% endblock %}
+                </div>
+                {% if game_text_lang %}
+                <div class="encyclopedia-item-meta wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% if description %}
+        <div class="encyclopedia-section">
+            <b>{% trans "Description" %}</b>
+            <p class="wakfu-description">
+                {% include "chardata/wakfu/game_text.html" with text=description %}
+            </p>
+        </div>
+        {% endif %}
+        {% block sections %}{% endblock %}
+        {% if official_url %}
+        <div class="encyclopedia-section">
+            <a href="{{ official_url }}" target="_blank" rel="noopener">{% trans "Official encyclopedia" %}</a>
+        </div>
+        {% endif %}
+        {% block wide_sections %}{% endblock %}
+    </div>
+    {% block after_card %}{% endblock %}
+</div>
+{% include "chardata/wakfu/encyclopedia_theme_script.html" %}
+{% endblock %}

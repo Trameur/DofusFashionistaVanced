@@ -64,6 +64,9 @@ def display_name(char):
     """The build name to show, never empty."""
     if char is None:
         return ''
+    if getattr(char, 'game_version', None) == 'wakfu':
+        from chardata.wakfu_builds import display_name as wakfu_name
+        return wakfu_name(char)
     name = getattr(char, 'name', '') or ''
     if not is_placeholder(name):
         return name

@@ -1,0 +1,194 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load static_s3 %}
+{% load i18n %}
+{% load l10n %}
+{% load version_url %}
+
+{% block title %}{% blocktrans with name=name level=item.level|unlocalize %}{{ name }}, level {{ level }} Wakfu item{% endblocktrans %} - Dofus Fashionista{% endblock %}
+
+{% block meta_description %}{% blocktrans with name=name level=item.level|unlocalize type=detail.type_name rarity=detail.rarity_name %}{{ name }}, level {{ level }} Wakfu item ({{ type }}, {{ rarity }}): its card with the bonuses and conditions the game gives it.{% endblocktrans %}{% endblock %}
+
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>
+{% endblock %}
+
+{% block og_meta %}
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_description }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image"
+          content="{{ request.scheme }}://{{ request.get_host }}{{ image_url }}">
+    <meta name="twitter:card" content="summary">
+{% endblock %}
+
+{% block modern_page_css %}
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/modern-encyclopedia.css" %}">
+{% endblock %}
+{% block css %}
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/encyclopedia_detail.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/encyclopedia_item.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/wakfu-encyclopedia.css" %}">
+{% endblock %}
+
+{% block wakfu_main %}
+<div class="encyclopedia-item encyclopedia-atelier text">
+    <nav class="encyclopedia-crumbs" aria-label="{% trans "Breadcrumb" %}">
+        <a href="{% game_url 'home' %}">{% trans "Home" %}</a> ›
+        <a href="{% game_url 'encyclopedia' %}">{% trans "Wakfu Encyclopedia" %}</a> ›
+        <span>{% include "chardata/wakfu/game_text.html" with text=name %}</span>
+    </nav>
+
+    <div class="encyclopedia-item-card brown-box">
+        <div class="encyclopedia-item-head">
+            {% static "chardata/QuestionMark-missing.png" as fallback_img %}
+            {% if picture_is_placeholder %}
+            {% static "chardata/QuestionMark-darktheme.png" as fallback_dark_img %}
+            <img class="wakfu-picture-light" src="{{ image_url }}" alt="{{ name }}"
+                 width="60" height="60" decoding="async">
+            <img class="wakfu-picture-dark" src="{{ fallback_dark_img }}" alt="{{ name }}"
+                 width="60" height="60" decoding="async">
+            {% else %}
+            <img src="{{ image_url }}" alt="{{ name }}" width="60" height="60" decoding="async"
+                 onerror="this.onerror=null;this.src='{{ fallback_img }}'">
+            {% endif %}
+            <div>
+                <h1 class="encyclopedia-item-name">
+                    {% include "chardata/wakfu/game_text.html" with text=name %}
+                </h1>
+                <div class="encyclopedia-item-meta wakfu-chips">
+                    {% if detail.rarity_name %}
+                    <span class="wakfu-chip wakfu-chip-rarity">
+                        {% include "chardata/wakfu/game_text.html" with text=detail.rarity_name %}
+                    </span>
+                    {% endif %}
+                    <span class="wakfu-chip">{% blocktrans with level=item.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>
+                    {% if detail.type_name %}
+                    <span class="wakfu-chip">
+                        {% include "chardata/wakfu/game_text.html" with text=detail.type_name %}
+                    </span>
+                    {% endif %}
+                </div>
+                {% if detail.set_name %}
+                <div class="encyclopedia-item-meta">{% trans "Part of the set" as label %}{% blocktrans %}{{ label }}:{% endblocktrans %}
+                    <a href="{{ set_url }}">
+                        {% include "chardata/wakfu/game_text.html" with text=detail.set_name %}
+                    </a>
+                </div>
+                {% endif %}
+                {% if game_text_lang %}
+                <div class="encyclopedia-item-meta wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</div>
+                {% endif %}
+                {% if worn_level_differs %}
+                <div class="encyclopedia-item-meta">{% blocktrans with level=detail.display_level|unlocalize %}The numbers are shown at level {{ level }}.{% endblocktrans %}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if detail.description %}
+        <div class="encyclopedia-section">
+            <b>{% trans "Description" %}</b>
+            <p class="wakfu-description">
+                {% include "chardata/wakfu/game_text.html" with text=detail.description %}
+            </p>
+        </div>
+        {% endif %}
+
+        {% if conditions %}
+        <div class="encyclopedia-section wakfu-conditions">
+            <b>{% trans "Conditions" %}</b>
+            <ul class="encyclopedia-list">
+                {% for condition in conditions %}
+                <li>
+                    {% include "chardata/wakfu/game_text.html" with text=condition.text %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if detail.use_lines %}
+        <div class="encyclopedia-section">
+            <b>{% trans "When used" %}</b>
+            <ul class="encyclopedia-list wakfu-effects wakfu-use-lines">
+                {% for parts in use_lines %}
+                <li>{% include "chardata/wakfu/encyclopedia_line.html" %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if detail.critical_use_lines %}
+        <div class="encyclopedia-section">
+            <b>{% trans "Critical hit" %}</b>
+            <ul class="encyclopedia-list wakfu-effects wakfu-critical-use-lines">
+                {% for parts in critical_use_lines %}
+                <li>{% include "chardata/wakfu/encyclopedia_line.html" %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if detail.lines %}
+        <div class="encyclopedia-section">
+            <b>{% trans "Effects" %}</b>
+            <ul class="encyclopedia-list wakfu-effects wakfu-worn-lines">
+                {% for parts in lines %}
+                <li>{% include "chardata/wakfu/encyclopedia_line.html" %}</li>
+                {% endfor %}
+            </ul>
+            {% for one in counted_notes %}
+            <p class="wakfu-description">
+                <b>{% include "chardata/wakfu/game_text.html" with text=one.name %}</b>
+                <br>{{ one.note }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if steps %}
+        <div class="encyclopedia-section wakfu-levels">
+            <b>{% trans "By level" %}</b>
+            {% include "chardata/wakfu/encyclopedia_steps.html" %}
+        </div>
+        {% endif %}
+
+        {% if sockets %}
+        <div class="encyclopedia-section wakfu-sockets">
+            <b>{% trans "Sockets" %}</b>
+            <p class="wakfu-description">{% blocktrans with count=sockets.maximum|unlocalize level=sockets.rune_level|unlocalize %}Up to {{ count }} sockets, for runes up to level {{ level }}.{% endblocktrans %}
+                <a href="{% game_url 'encyclopedia_runes' %}">{% trans "Runes" %}</a>,
+                <a href="{% game_url 'encyclopedia_sublimations' %}?kind=normal">{% trans "Sublimations" %}</a></p>
+            {% if sublimation_kind == 'epic' %}
+            <p class="wakfu-description">{% trans "An epic sublimation fits on it too." %}
+                <a href="{% game_url 'encyclopedia_sublimations' %}?kind=epic">{% trans "See the epic sublimations" %}</a></p>
+            {% elif sublimation_kind == 'relic' %}
+            <p class="wakfu-description">{% trans "A relic sublimation fits on it too." %}
+                <a href="{% game_url 'encyclopedia_sublimations' %}?kind=relic">{% trans "See the relic sublimations" %}</a></p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if recipe %}
+        <div class="encyclopedia-section wakfu-recipe">
+            <b>{% trans "Recipe" %}</b>
+            {% include "chardata/wakfu/encyclopedia_recipe.html" %}
+        </div>
+        {% endif %}
+
+        {% include "chardata/wakfu/item_tools.html" %}
+
+        {% if official_url %}
+        <div class="encyclopedia-section">
+            <a href="{{ official_url }}" target="_blank" rel="noopener">{% trans "Official encyclopedia" %}</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% include "chardata/wakfu/encyclopedia_theme_script.html" %}
+{% endblock %}

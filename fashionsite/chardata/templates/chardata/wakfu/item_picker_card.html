@@ -1,0 +1,37 @@
+{% load i18n %}{% load l10n %}{% load version_url %}
+<article class="wakfu-slot brown-box">
+    <div class="wakfu-slot-head">
+        {% include "chardata/wakfu/item_picture.html" %}
+        <div>
+            <a class="wakfu-slot-item" href="{{ piece.url }}">
+                {% include "chardata/wakfu/game_text.html" with text=piece.name %}</a>
+            <div class="wakfu-chips">
+                {% if piece.rarity_name %}<span class="wakfu-chip wakfu-chip-rarity">
+                {% include "chardata/wakfu/game_text.html" with text=piece.rarity_name %}
+                    </span>
+                    {% endif %}
+                <span class="wakfu-chip">{% blocktrans with level=piece.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>
+            </div>
+        </div>
+    </div>
+    <ul class="wakfu-lines">
+        {% for line in piece.lines %}
+        <li{% if line.negative %} class="wakfu-negative"{% endif %}>
+            {% include "chardata/wakfu/game_text.html" with text=line.text %}</li>
+        {% endfor %}
+    </ul>
+    {% if piece.beside_another %}<p class="wakfu-small">{% if piece.beside_another == 'relic' %}{% trans "The game's data lets you wear it beside another relic." %}{% else %}{% trans "The game's data lets you wear it beside another epic." %}{% endif %}</p>{% endif %}
+    {% if piece.shut_by %}
+    <p class="wakfu-small">{% if piece.shut_by.kind == 'relic' %}{% trans "Only one relic at a time. Change this one first:" %}{% else %}{% trans "Only one epic at a time. Change this one first:" %}{% endif %}
+        {% include "chardata/wakfu/game_text.html" with text=piece.shut_by.name %}</p>
+    {% elif not worn_now %}
+    <div class="wakfu-slot-actions">
+        <form method="post" action="{% game_url 'exchange' char_id %}"
+              onsubmit="loadingAndRunUnchecked();">{% csrf_token %}
+            <input type="hidden" name="slot" value="{{ slot }}">
+            <button type="submit" class="button-generic" name="item_id"
+                    value="{{ piece.id|unlocalize }}">{% trans "Wear it" %}</button>
+        </form>
+    </div>
+    {% endif %}
+</article>

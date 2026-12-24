@@ -1,0 +1,297 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+{% load static_s3 %}{% load version_url %}
+
+{% block title %}{% if name %}{{ name }}{% else %}{% trans "Wakfu build" %}{% endif %}{% if not name_says_class %} - {{ class_name }} {{ level|unlocalize }}{% endif %} · Dofus Fashionista{% endblock %}
+{% block meta_description %}{% blocktrans with class_name=class_name level=level|unlocalize %}Wakfu build for a level {{ level }} {{ class_name }}: equipment, runes, sublimations and aptitudes.{% endblocktrans %}{% endblock %}
+{% block og_meta %}{% if link_shared %}
+    <meta property="og:url"
+          content="https://dofusfashionista.gg{{ canonical_path|default:request.path }}">
+    <meta property="og:title" content="{{ card_alt }}">
+    <meta property="og:description" content="{{ page_description }}">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://dofusfashionista.gg{{ og_image }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ card_alt }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block css %}{% include "chardata/wakfu/solution_css.html" %}
+{% include "chardata/wakfu/tools_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-solution wakfu-build text">
+    {% include "chardata/wakfu/build_head.html" %}
+    {% include "chardata/wakfu/action_icons.html" %}
+
+    <div class="wakfu-stage">
+    <div class="wakfu-stage-side">
+    <section class="brown-box wakfu-panel wakfu-pieces">
+        <div class="wakfu-panel-head">
+            <h2>{% trans "Equipment" %}</h2>
+            <button type="button" class="button-generic fm-btn-sm" id="wakfu-open-all"
+                    data-other="{% trans "Collapse All" %}" hidden>{% trans "Expand All" %}</button>
+        </div>
+        {% include "chardata/wakfu/limit_note.html" %}
+        {% include "chardata/wakfu/slots.html" %}
+        <p class="wakfu-small"><b>{% trans "Costume" %}</b>
+            {% trans "A costume gives no characteristic: wear the one you like." %}</p>
+    </section>
+
+    <div class="wakfu-columns">
+    <div class="wakfu-stack">
+    {% if states or is_owner or enchanted %}
+    <section class="brown-box wakfu-panel wakfu-enchantment">
+        <div class="wakfu-panel-head">
+            <h2>{% trans "Sublimations" %}</h2>
+            {% if is_owner and enchant_url %}<a class="button-generic"
+               href="{{ enchant_url }}">{% trans "Enchantment workshop" %}</a>{% endif %}
+        </div>
+        {% if enchanted %}
+        <p class="wakfu-small"><span class="wakfu-tag">{% trans "Changed by hand" %}</span>
+            {% trans "The runes, sublimations and aptitudes shown are the ones set by hand in the enchantment workshop, and the figures are theirs. What is said here about the search is about the set it found, before those changes." %}</p>
+        {% endif %}
+        {% for one in states %}
+        <div class="wakfu-effect">
+            <div class="wakfu-named">
+                {% if one.picture %}<img src="{{ one.picture }}" alt="" width="32"
+                 height="32" loading="lazy" decoding="async">{% endif %}
+                <span><b>{% include "chardata/wakfu/game_text.html" with text=one.name %}</b>
+                <span class="wakfu-small">{% if one.cap %}{% blocktrans with level=one.level|unlocalize cap=one.cap|unlocalize %}level {{ level }} of {{ cap }}{% endblocktrans %}{% else %}{% blocktrans with level=one.level|unlocalize %}level {{ level }}{% endblocktrans %}{% endif %}{% if one.over %}, {% blocktrans with over=one.over|unlocalize %}{{ over }} over the limit{% endblocktrans %}{% endif %}</span></span></div>
+            <ul class="wakfu-lines">{% for line in one.lines %}
+                <li>
+                {% include "chardata/wakfu/game_text.html" with text=line %}</li>{% endfor %}</ul>
+            {% if one.uncounted %}<p class="wakfu-small"><span class="wakfu-tag">{% trans "Not fully counted" %}</span></p>{% endif %}
+            {% if one.first_turn %}<p class="wakfu-small"><span class="wakfu-tag">{% trans "Counted for the first turn" %}</span></p>{% endif %}
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+    </div>
+
+    <div class="wakfu-stack">
+    {% if passives or other_deck %}
+    <section class="brown-box wakfu-panel">
+        <h2>{% trans "Passives" %}
+            <span class="wakfu-small">{% blocktrans with used=passives|length|unlocalize slots=passive_slots|unlocalize %}{{ used }} of {{ slots }} slots{% endblocktrans %}</span></h2>
+        {% for one in passives %}
+        <div class="wakfu-effect">
+            <div class="wakfu-named">
+                {% if one.picture %}<img src="{{ one.picture }}" alt="" width="32"
+                 height="32" loading="lazy" decoding="async">{% endif %}
+                <b>{% include "chardata/wakfu/game_text.html" with text=one.name %}</b></div>
+            <ul class="wakfu-lines">{% for line in one.lines %}
+                <li>
+                {% include "chardata/wakfu/game_text.html" with text=line %}</li>{% endfor %}</ul>
+            {% if one.uncounted %}<p class="wakfu-small"><span class="wakfu-tag">{% trans "Not fully counted" %}</span></p>{% endif %}
+            {% if one.first_turn %}<p class="wakfu-small"><span class="wakfu-tag">{% trans "Counted for the first turn" %}</span></p>{% endif %}
+        </div>
+        {% endfor %}
+        {% if nothing_more_to_take and passives|length < passive_slots %}
+        <p class="wakfu-small">{% trans "The search found nothing to gain from the free slots among the passives whose effect it can count: fill them as you like." %}</p>
+        {% endif %}
+        {% if other_deck %}
+        <p class="wakfu-small">{% trans "The deck you saved on the spells page has other passives. It counts on that page only: here you see those of the set." %} <a href="{{ spells_url }}">{% trans "Spells Damage" %}</a></p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if aptitude_groups %}
+    <section class="brown-box wakfu-panel">
+        <h2>{% trans "Aptitudes" %}</h2>
+        {% for group in aptitude_groups %}
+        <h3>{% include "chardata/wakfu/game_text.html" with text=group.name %}
+            <span class="wakfu-small">{% blocktrans count spent=group.spent %}{{ spent }} point{% plural %}{{ spent }} points{% endblocktrans %}{% if group.left %}, {% blocktrans with left=group.left|unlocalize %}{{ left }} left{% endblocktrans %}{% endif %}</span></h3>
+        <ul class="wakfu-aptitudes">
+            {% for one in group.rows %}
+            <li>{% if one.picture %}<img src="{{ one.picture }}" alt="" width="22" height="22"
+                loading="lazy" decoding="async">{% endif %}
+                <span>{% include "chardata/wakfu/game_text.html" with text=one.name %}</span>
+                    <b>{{ one.points|unlocalize }}</b></li>
+            {% endfor %}
+        </ul>
+        {% endfor %}
+        {% if nothing_more_to_take and points_left %}
+        <p class="wakfu-small">{% trans "The search found nothing to gain from the points left: place them as you like." %}</p>
+        {% endif %}
+    </section>
+    {% endif %}
+    </div>
+
+    </div>
+
+    {% if is_owner and unlocks %}
+    <section class="brown-box wakfu-panel wakfu-unlocks">
+        <h2>{% trans "Pieces your character conditions keep out" %}</h2>
+        <p class="wakfu-small">{% blocktrans count number=unlock_count %}{{ number }} piece asks for something your choices do not give, such as a nation or a rank.{% plural %}{{ number }} pieces ask for something your choices do not give, such as a nation or a rank. The highest ones:{% endblocktrans %}</p>
+        <ul class="wakfu-lines">
+            {% for one in unlocks %}
+            <li><a href="{{ one.url }}">
+                {% include "chardata/wakfu/game_text.html" with text=one.name %}</a>
+                <span class="wakfu-small">
+                    {% for condition in one.conditions %}{% if not forloop.first %}, {% endif %}
+                    {% include "chardata/wakfu/game_text.html" with text=condition %}{% endfor %}
+                    </span></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    </div>
+
+    <div class="wakfu-stage-side">
+    <section class="brown-box wakfu-panel wakfu-totals">
+        <h2>{% trans "Characteristics" %}</h2>
+        <p class="wakfu-small">{% trans "Sheet: what the character shows out of a fight. Fight: with the sublimations and passives as they stand on the first turn of a fight." %}</p>
+        <div class="wakfu-table-wrap">
+        <table class="wakfu-table">
+            <thead><tr><th scope="col">{% trans "Characteristic" %}</th>
+                <th scope="col">{% trans "Sheet" %}</th><th scope="col">{% trans "Fight" %}</th></tr></thead>
+            {% for group in stat_groups %}{% if group.rows %}
+            <tbody>
+            <tr><th class="wakfu-group" colspan="3" scope="colgroup">{{ group.name }}</th></tr>
+            {% for row in group.rows %}
+            <tr><th scope="row">
+                {% if row.is_game %}
+                {% include "chardata/wakfu/game_text.html" with text=row.name %}{% else %}
+                {{ row.name }}{% endif %}</th>
+                <td{% if row.sheet_percent is not None %} class="wakfu-with-share"{% endif %}>
+                    <span>{{ row.sheet|figure }}</span>{% if row.sheet_percent is not None %}
+                    <span class="wakfu-percent-of">({{ row.sheet_percent|unlocalize }}%)</span>
+                    {% endif %}</td>
+                <td{% if row.fight_percent is not None %} class="wakfu-with-share"{% endif %}>
+                    <span>{{ row.fight|figure }}</span>{% if row.fight_percent is not None %}
+                    <span class="wakfu-percent-of">({{ row.fight_percent|unlocalize }}%)</span>
+                    {% endif %}</td></tr>
+            {% endfor %}
+            </tbody>
+            {% endif %}{% endfor %}
+        </table>
+        </div>
+    </section>
+
+    {% if turn or spells_url %}
+    <section class="brown-box wakfu-panel wakfu-cast-turn">
+        <h2>{% if turn_damage or turn_goal %}{% trans "Best turn" %}{% elif turn %}{% trans "Turn used to compare the sets" %}{% else %}{% trans "Spells" %}{% endif %}</h2>
+        {% if turn %}
+        <ul class="wakfu-aptitudes">
+            {% for one in turn %}
+            <li>{% if one.picture %}<img src="{{ one.picture }}" alt="" width="32" height="32"
+                loading="lazy" decoding="async">{% endif %}
+                <span>{% include "chardata/wakfu/game_text.html" with text=one.name %}</span>
+                    <b>x{{ one.count|unlocalize }}</b></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if turn_gauge %}
+        {% include "chardata/wakfu/turn_gauge.html" with gauge=turn_gauge only %}
+        {% endif %}
+        {% if turn_damage %}<p class="wakfu-small">{% blocktrans with damage=turn_damage|figure %}Expected damage of this turn, before the target's resistance: {{ damage }}{% endblocktrans %}</p>{% endif %}
+        {% if turn_goal %}<p class="wakfu-small">{% blocktrans with label=turn_goal.name %}{{ label }}:{% endblocktrans %} {{ turn_goal.value|figure }}</p>{% endif %}
+        {% if spells_url %}<a class="button-generic"
+           href="{{ spells_url }}">{% trans "Spells Damage" %}</a>{% endif %}
+    </section>
+    {% endif %}
+
+    <section class="brown-box wakfu-panel wakfu-not-counted" id="not-counted">
+        <h2>{% trans "What is not counted" %}</h2>
+        {% if left_out.summons %}<p>{% trans "Your summons are not counted at all, neither their damage, heals and HP nor what they take from your character:" %}
+            {% for one in left_out.summons %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if left_out.creatures %}<p>{% trans "Creatures counted only for what the texts of your spells give:" %}
+            {% for one in left_out.creatures %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if left_out.battleground %}<p>{% trans "Set bonuses that only work on a battleground, left out of the totals:" %}
+            {% for one in left_out.battleground %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if left_out.systems %}<p>{% trans "Left out of the search:" %}
+            {% for one in left_out.systems %}{% if not forloop.first %}, {% endif %}
+                {{ one }}{% endfor %}</p>{% endif %}
+        {% if left_out.sources %}<p>{% trans "Sublimations and passives with an effect the figures leave out:" %}
+            {% for one in left_out.sources %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if left_out.first_turn %}<p>{% trans "Sublimations and passives whose effect changes during the fight, counted as on the first turn only:" %}
+            {% for one in left_out.first_turn %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if left_out.lowered %}<p>{% trans "The order in which the game applies these at the start of the fight is not known, so the lower figure is kept:" %}
+            {% for one in left_out.lowered %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if left_out.aptitudes %}<p>{% trans "Aptitudes counted in the totals but not compared:" %}
+            {% for one in left_out.aptitudes %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if left_out.spells %}<p>{% trans "Spells with a line the turn leaves out:" %}
+            {% for one in left_out.spells %}{% if not forloop.first %}, {% endif %}
+                {% include "chardata/wakfu/game_text.html" with text=one %}{% endfor %}</p>
+                {% endif %}
+        {% if order_unsure %}<p>{% trans "One of these sublimations or passives counts only under a condition that another one changes, and the order in which the game applies them is not known. The figures of the fight may be quite different." %}</p>{% endif %}
+        <p>{% trans "Effects gained during a fight, allies and what the enemy wears are not counted." %}</p>
+    </section>
+    </div>
+    </div>
+
+    {% include "chardata/wakfu/build_tools.html" %}
+
+    {% include "chardata/wakfu/build_comments.html" %}
+
+    <section class="brown-box wakfu-panel wakfu-credits">
+        <h2>{% trans "Sources" %}</h2>
+        {% if data_version %}<p>{% blocktrans with version=data_version %}Items, spells and texts: Ankama's game files, version {{ version }}.{% endblocktrans %}</p>{% endif %}
+        <p>{% trans "Damage formula: Ankama's patch notes, with the parts only players measured from" %}
+            {% for credit_name, credit_url in credits %}{% if not forloop.first %}, {% endif %}
+            <a href="{{ credit_url }}" rel="noopener"
+               target="_blank">{{ credit_name }}</a>{% endfor %}.</p>
+        {% if game_text_lang %}<p>{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>{% endif %}
+    </section>
+</div>
+<script src="{% static "chardata/wakfu-tools.js" %}"></script>
+<script>
+{% include "chardata/build_card_script.html" %}
+</script>
+{% if is_owner %}
+<script>
+(function() {
+    var share = document.getElementById('wakfu-share');
+    var unshare = document.getElementById('wakfu-unshare');
+    var line = document.getElementById('wakfu-share-line');
+    var field = document.getElementById('wakfu-share-url');
+    var failed = document.getElementById('wakfu-share-error');
+    var card = document.getElementById('build_card_panel');
+    var opener = document.getElementById('build_card_toggle');
+    function post(url, shared) {
+        share.disabled = unshare.disabled = true;
+        $.post(url, {csrfmiddlewaretoken: '{{ csrf_token }}'}).always(function() {
+            share.disabled = unshare.disabled = false;
+        }).done(function(text) {
+            failed.hidden = true;
+            field.value = shared ? text : '';
+            line.hidden = !shared;
+            share.hidden = shared;
+            unshare.hidden = opener.hidden = !shared;
+            card.dataset.link = field.value;
+            if (!shared) {
+                card.hidden = true;
+                opener.setAttribute('aria-expanded', 'false');
+            }
+            (shared ? field : share).focus();
+        }).fail(function() {
+            failed.hidden = false;
+        });
+    }
+    share.addEventListener('click', function() {
+        post('{% game_url 'get_sharing_link' char_id %}', true);
+    });
+    unshare.addEventListener('click', function() {
+        post('{% game_url 'hide_sharing_link' char_id %}', false);
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

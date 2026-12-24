@@ -12,6 +12,13 @@ def refusal_reason(char):
     if not getattr(char, 'minimal_solution', None):
         # Already out of the gallery and sitemap, and /s/ answers 404
         return 'no_solution'
+    if getattr(char, 'game_version', None) == 'wakfu':
+        # The card costs 20 ms, too much for a list of hundreds of builds
+        from chardata.wakfu_builds import filter_facts
+        facts = filter_facts(char)
+        if 'role' not in facts:
+            return 'no_solution'
+        return 'missing_items' if facts['is_invalid'] else None
     from chardata.shared_builds_view import _get_shared_build_meta
     meta = _get_shared_build_meta(char)
     if not meta.get('is_invalid') and not meta.get('cannot_render'):
@@ -29,6 +36,9 @@ def refusal_reason(char):
 
 def missing_piece_names(char):
     """Names of this build's missing pieces, in the reader's language."""
+    if getattr(char, 'game_version', None) == 'wakfu':
+        # The database keeps no name of an item it lost
+        return []
     from chardata.char_blobs import read_char_blob
     from chardata.legacy_missing import missing_names
     from fashionistapulp.translation import get_supported_language

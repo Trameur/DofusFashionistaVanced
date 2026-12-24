@@ -1,0 +1,186 @@
+{% load i18n %}
+{% load l10n %}
+{% if state == 'failed' or state == 'changed' %}
+<div class="long-search" id="long-search" data-state="{{ state }}">
+    {% if state == 'changed' %}
+    <p align="center">{% trans "Your build changed during this search, so its result was dropped. You can try again." %}</p>
+    {% else %}
+    <p align="center">{% trans "This search stopped before it ended. You can try again." %}</p>
+    {% endif %}
+    {% if start_url %}
+    <form method="post" action="{{ start_url }}" onsubmit="loadingAndRunUnchecked();">
+        {% csrf_token %}
+        <input type="hidden" name="level" value="{{ level }}">
+        <p align="center"><button type="submit" class="submit-button button-generic">{% trans "Try again" %}</button></p>
+    </form>
+    {% endif %}
+    <p align="center"><a href="{{ build_url }}">{% trans "Back to the build" %}</a></p>
+</div>
+{% else %}
+{% if fast %}
+{% trans "Searches before yours: %(ahead)s." as queued_text %}
+{% else %}
+{% trans "Searches before yours: %(ahead)s. They run one at a time." as queued_text %}
+{% endif %}
+{% trans "Keep this page open: your search starts when its turn comes." as keep_text %}
+{% trans "Searching: %(elapsed)s s (at most %(budget)s s)" as searching_text %}
+{% trans "Almost done" as almost_done_text %}
+{% trans "The longer search you asked for cannot start now: a Standard search runs instead." as shorter_text %}
+{% blocktrans with level=effort asvar effort_text %}Search effort: {{ level }}{% endblocktrans %}
+<noscript><meta http-equiv="refresh" content="{% if fast %}3{% else %}10{% endif %};url={{ result_url }}"></noscript>
+<style id="keep-loading">.maincontent { display: none; } .loading { display: block; }</style>
+<div class="long-search" id="long-search" data-state="{{ state }}" data-ahead="{{ ahead|unlocalize }}" data-budget="{{ budget|unlocalize }}" data-state-url="{{ state_url }}" data-result-url="{{ result_url }}" data-build-url="{{ build_url }}" data-fast="{% if fast %}1{% else %}0{% endif %}">
+    {% if effort %}<p align="center">{{ effort_text }}</p>{% endif %}
+    {% if shorter %}<p align="center">{{ shorter_text }}</p>{% endif %}
+    <p align="center">{% trans "Keep this page open: your search starts when its turn comes." %}</p>
+</div>
+<script>
+(function() {
+    var MISSES_BEFORE_LEAVING = 3;
+    // A Standard search often ends within seconds: polled soon, then less often
+    var FAST_WAITS = [250, 500, 750, 1000, 1500, 2000];
+    var box = document.getElementById('long-search');
+    var stateUrl = box.getAttribute('data-state-url');
+    var resultUrl = box.getAttribute('data-result-url');
+    var buildUrl = box.getAttribute('data-build-url');
+    var queuedText = '{{ queued_text|escapejs }}';
+    var keepText = '{{ keep_text|escapejs }}';
+    var searchingText = '{{ searching_text|escapejs }}';
+    var shorterText = '{% if shorter %}{{ shorter_text|escapejs }}{% endif %}';
+    var effortText = '{% if effort %}{{ effort_text|escapejs }}{% endif %}';
+    var almostDone = '{{ almost_done_text|escapejs }}';
+    var facts = {state: box.getAttribute('data-state'), ahead: Number(box.getAttribute('data-ahead')) || 0,
+                 elapsed: 0, budget: Number(box.getAttribute('data-budget')) || 0};
+    var fast = box.getAttribute('data-fast') === '1';
+    var seenAt = Date.now();
+    var polls = 0;
+    var misses = 0;
+    var bar = null, fill = null, label = null, line = null;
+
+    function fillIn(text, values) {
+        return text.replace(/%?%\((\w+)\)s/g, function(_all, name) {
+            return String(values[name]);
+        }).replace(/%%/g, '%');
+    }
+
+    function show() {
+        var loading = document.querySelector('.loading');
+        if (!loading) {
+            return;
+        }
+        var main = document.querySelector('.maincontent');
+        if (main) {
+            main.style.display = 'none';
+        }
+        loading.style.display = 'block';
+        bar = document.querySelector('.loading-progress');
+        fill = bar ? bar.querySelector('span') : null;
+        label = document.querySelector('.loading-progress-label');
+        if (label) {
+            line = document.createElement('div');
+            line.className = 'loading-progress-label long-search-keep';
+            label.parentNode.insertBefore(line, label.nextSibling);
+            if (shorterText) {
+                var why = document.createElement('div');
+                why.className = 'loading-progress-label long-search-shorter';
+                why.textContent = shorterText;
+                label.parentNode.insertBefore(why, line.nextSibling);
+            }
+            if (effortText) {
+                var effort = document.createElement('div');
+                effort.className = 'loading-progress-label long-search-effort';
+                effort.textContent = effortText;
+                label.parentNode.insertBefore(effort, line.nextSibling);
+            }
+        }
+    }
+
+    function draw() {
+        if (!label) {
+            return;
+        }
+        var text, done = 0, now = 0;
+        if (facts.state === 'running' || !facts.ahead) {
+            var elapsed = facts.state === 'running'
+                ? facts.elapsed + Math.floor((Date.now() - seenAt) / 1000) : 0;
+            text = facts.budget && elapsed > facts.budget ? almostDone
+                : fillIn(searchingText, {elapsed: elapsed, budget: facts.budget});
+            done = facts.budget ? Math.min(elapsed / facts.budget, 1) * 100 : 0;
+            now = Math.min(elapsed, facts.budget);
+            line.textContent = '';
+        } else {
+            text = fillIn(queuedText, {ahead: facts.ahead});
+            line.textContent = keepText;
+        }
+        if (fill) {
+            fill.style.width = done + '%';
+        }
+        if (bar) {
+            bar.setAttribute('aria-valuemax', facts.budget);
+            bar.setAttribute('aria-valuenow', now);
+            bar.setAttribute('aria-valuetext', text);
+        }
+        label.textContent = text;
+    }
+
+    function later() {
+        var wait;
+        if (fast) {
+            wait = FAST_WAITS[Math.min(polls, FAST_WAITS.length - 1)];
+        } else {
+            // A search about to start is polled often, so its count starts on time
+            wait = facts.state === 'queued' && !facts.ahead ? 1000 : 4000;
+        }
+        polls += 1;
+        setTimeout(poll, wait);
+    }
+
+    function missed() {
+        misses += 1;
+        if (misses >= MISSES_BEFORE_LEAVING) {
+            window.location.replace(buildUrl);
+            return;
+        }
+        later();
+    }
+
+    function poll() {
+        if (!window.fetch) {
+            window.location.replace(resultUrl);
+            return;
+        }
+        fetch(stateUrl, {credentials: 'same-origin', cache: 'no-store'}).then(function(response) {
+            if (!response.ok) {
+                throw new Error('state ' + response.status);
+            }
+            return response.json();
+        }).then(function(data) {
+            misses = 0;
+            if (data.state === 'done' || data.state === 'failed' || data.state === 'changed') {
+                window.location.replace(resultUrl);
+                return;
+            }
+            facts = data;
+            seenAt = Date.now();
+            draw();
+            later();
+        }).catch(missed);
+    }
+
+    function start() {
+        // This page counts the search itself: a menu link must not start a second count
+        window.startSolveProgress = function() {};
+        show();
+        draw();
+        setInterval(draw, 1000);
+        poll();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
+    }
+})();
+</script>
+{% endif %}

@@ -79,7 +79,9 @@ itemscraper/item_skins_new.json
 # and deliberately never committed: the WAKFU DATA USE LICENSE grants personal
 # use and forbids transferring the data on, so a public repository is out.
 itemscraper/wakfu_raw/
+itemscraper/wakfu_client/
 itemscraper/transformed_wakfu.json
+fashionistapulp/fashionistapulp/wakfu_special_items.py
 
 # Local environment variables. Never committed.
 .env
@@ -107,6 +109,7 @@ discordbot/messages.txt
 fashionistapulp/fashionistapulp/items_wakfu.db
 fashionistapulp/fashionistapulp/item_db_dumped_wakfu.dump
 fashionsite/chardata/static/chardata/items/wakfu/
+fashionsite/chardata/static/chardata/*/wakfu/
 
 # Dofus 2 icons: the site reads only the 60x60 thumbnails (image_store), so the
 # 200 px pictures the image step downloads beside them stay local.

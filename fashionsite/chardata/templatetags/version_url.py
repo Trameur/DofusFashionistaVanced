@@ -1,9 +1,19 @@
 from django import template
+from django.conf import settings
 from django.urls import reverse, NoReverseMatch
+from django.utils import translation
 
 from chardata.url_language import is_routed
 
 register = template.Library()
+
+
+def _hub_or_home(prefix, version_prefix, hub):
+    """The hub when that version serves it, else that version's home."""
+    candidate = prefix + version_prefix + hub
+    if hub == '/' or is_routed(candidate):
+        return candidate
+    return prefix + version_prefix + '/'
 
 
 @register.simple_tag(takes_context=True)
@@ -60,6 +70,15 @@ def version_switch_href(context, version_key):
     if version_key == current:
         return prefix + version_prefix + base_path
     if not context.get('version_switch_is_entity'):
+        if 'wakfu' in (version_key, current) and base_path.startswith('/guides/'):
+            # Any slug resolves, but no guide is shared between the two games
+            language = translation.get_language()
+            return _hub_or_home('' if language == settings.LANGUAGE_CODE else '/' + language,
+                                version_prefix, '/guides/')
+        if version_key == 'wakfu' and base_path.startswith('/sharedbuilds/'):
+            from chardata.shared_builds_view import has_shared_builds
+            if not has_shared_builds(version_key):
+                return _hub_or_home(prefix, version_prefix, '/')
         # Guides are routed once per language, login exists in one version only
         candidate = prefix + version_prefix + base_path
         if is_routed(candidate):
@@ -68,7 +87,7 @@ def version_switch_href(context, version_key):
         if is_routed(candidate):
             return candidate
         hub = '/encyclopedia/' if base_path.startswith('/encyclopedia/') else '/'
-        return prefix + version_prefix + hub
+        return _hub_or_home(prefix, version_prefix, hub)
     labels = dict(context.get('active_game_versions') or ())
     wanted_label = labels.get(version_key)
     for entry in (list(context.get('other_versions') or ())
@@ -79,4 +98,4 @@ def version_switch_href(context, version_key):
         if key == version_key and entry.get('url'):
             # The slug names the language, a prefixed entity address redirects
             return entry['url']
-    return prefix + version_prefix + '/encyclopedia/'
+    return _hub_or_home(prefix, version_prefix, '/encyclopedia/')

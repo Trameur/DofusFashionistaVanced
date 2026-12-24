@@ -25,15 +25,17 @@ from django.urls import reverse
 from django.utils.translation import get_language, gettext as _
 from django.views import defaults
 
+from chardata import long_search
 from chardata.model_wrappers import WrappedChar
 from chardata.anon_projects import get_anon_char_id, get_anon_char_ids
+from chardata.build_name import display_name
 from chardata.closest_set import failure_context
 from chardata.data_versions import is_listed
 from chardata.expired_page_view import from_a_script, page_of_the_form
 from chardata.just_deleted import builds_just_deleted
 from chardata.middleware import called_by_other_programs, looks_like_a_robot
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
-from chardata.models import Char
+from chardata.models import Char, LongSearch
 from chardata.readable_versions import native_name
 from chardata.solution import get_solution
 from chardata.util import (build_section_url, get_char_or_raise, set_response,
@@ -58,6 +60,19 @@ def _builds_on_unlisted_versions(request, game_version):
             for key in unlisted if key in held]
 
 
+def _running_searches(request, chars):
+    """{build id: the page of its search} of the Wakfu builds a search runs for."""
+    if getattr(request, 'game_version', None) != 'wakfu':
+        return {}
+    active = LongSearch.objects.filter(
+        char__in=[char.pk for char in chars], state__in=long_search.ACTIVE)
+    if not active.exists():
+        return {}
+    long_search.expire()
+    return {ident: version_reverse(request, 'long_search_wait', ident)
+            for ident in active.values_list('char_id', flat=True)}
+
+
 def load_projects(request, char_id=0):
     return load_projects_error(request, error=None)
 
@@ -78,13 +93,18 @@ def load_projects_error(request, error):
         chars.append(char)
         has_projects = True
 
+    running = _running_searches(request, chars)
+    wrapped = [WrappedChar(char) for char in chars]
+    for one in wrapped:
+        one.search_url = running.get(one.char.pk)
     return set_response(request, 
                         'chardata/load_projects.html',
-                        {'chars': [WrappedChar(char) for char in chars],
+                        {'chars': wrapped,
                          'char_id': 0,
                          'noindex': True,
                          'has_projects': has_projects,
-                         'just_deleted': [char.name for char in builds_just_deleted(request)],
+                         'just_deleted': [display_name(char) if char.game_version == 'wakfu' else char.name
+                                          for char in builds_just_deleted(request)],
                          'unlisted_builds': _builds_on_unlisted_versions(request, game_version),
                          'compare_preselect': request.GET.get('compare') or '',
                          'needle': json.dumps(get_needle_URL(request)),
@@ -99,6 +119,10 @@ def user_has_projects(request):
 
 def load_a_project(request, char_id):
     char = get_char_or_raise(request, char_id)
+    if char.game_version == 'wakfu':
+        from chardata.wakfu_solution import read as wakfu_set
+        return HttpResponseRedirect(version_reverse(
+            request, 'solution' if wakfu_set(char) else 'project_setup', char.id))
     if get_solution(char) is not None:
         return HttpResponseRedirect(version_reverse(request, 'solution_2', char.id))
     return HttpResponseRedirect(build_section_url(request, char.id))

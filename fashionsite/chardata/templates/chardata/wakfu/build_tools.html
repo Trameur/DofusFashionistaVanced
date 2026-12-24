@@ -1,0 +1,109 @@
+{% load i18n %}{% load l10n %}{% load static_s3 %}{% load version_url %}
+{% if is_owner or user.is_authenticated %}
+<section class="brown-box wakfu-panel wakfu-tools">
+    <h2>{% trans "Tools" %}</h2>
+    <div class="wakfu-tool-groups">
+    {% if is_owner %}
+    {% if can_go_on and not choices_moved or shows_piece_source or locked_elsewhere or forbidden %}
+    <div class="wakfu-tool-group">
+        <h3>{% trans "Next search" %}</h3>
+        {% if running_url %}
+        {% elif main_action == 'continue' %}
+        <div class="wakfu-actions">
+            <form method="post" action="{% game_url 'search_again' char_id %}"
+                  onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
+                {% csrf_token %}
+                <button type="submit" class="button-generic">{% trans "Search again" %}</button>
+            </form>
+        </div>
+        {% elif can_go_on and not choices_moved %}
+        <div class="wakfu-actions">
+            <form method="post" action="{% game_url 'continue_search' char_id %}"
+                  onsubmit="loadingAndRunUnchecked({{ budget|unlocalize }});">{% csrf_token %}
+                <button type="submit" class="button-generic">{% trans "Continue the search" %}</button>
+            </form>
+        </div>
+        {% endif %}
+        {% include "chardata/wakfu/piece_source.html" %}
+        {% if locked_elsewhere %}
+        <h4>{% trans "Locked for the next search" %}</h4>
+        <ul class="wakfu-inline-forms">
+            {% for one in locked_elsewhere %}
+            <li>{% include "chardata/wakfu/game_text.html" with text=one.name %}
+                <form method="post" action="{% game_url 'set_item_locked' char_id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="item_id" value="{{ one.id|unlocalize }}">
+                    <button type="submit" class="button-generic" name="locked"
+                            value="false">{% trans "Unlock" %}</button></form></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if forbidden %}
+        <h4>{% trans "Forbidden pieces" %}</h4>
+        <ul class="wakfu-inline-forms">
+            {% for one in forbidden %}
+            <li>{% include "chardata/wakfu/game_text.html" with text=one.name %}
+                <form method="post" action="{% game_url 'set_item_forbidden' char_id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="item_id" value="{{ one.id|unlocalize }}">
+                    <button type="submit" class="button-generic" name="forbidden"
+                            value="false">{% trans "Allow again" %}</button></form></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <div class="wakfu-tool-group">
+        <h3>{% trans "Workshop" %}</h3>
+        <form method="post" action="{% game_url 'workshop_add_solution' build_id %}"
+              data-wt-post data-wt-text="{% trans "Added" %} ({added}).">{% csrf_token %}
+            <input type="hidden" name="mode" value="missing">
+            <button type="submit"
+                    class="button-generic">{% trans "Add all items to my Workshop" %}</button>
+            <span class="wakfu-small" role="status" data-wt-status></span>
+        </form>
+        <details class="wakfu-ingredients"
+                 data-wt-ingredients="{% game_url 'workshop_solution_ingredients' build_id %}"
+                 data-wt-none="{% trans "No recipe data for this build." %}">
+            <summary>{% trans "Show crafting ingredients" %}</summary>
+            <p class="wakfu-small" data-wt-status>{% trans "Loading..." %}</p>
+            <ul class="wakfu-lines"></ul>
+        </details>
+    </div>
+    {% endif %}
+
+    {% if is_owner %}
+    <div class="wakfu-tool-group">
+        <h3>{% trans "Compare and export" %}</h3>
+        <div class="wakfu-actions">
+            {% include "chardata/wakfu/compare_button.html" %}
+            <a class="button-generic"
+               href="{% game_url 'fashionista_export' build_id %}">{% trans "Export as JSON" %}</a>
+        </div>
+        <details class="wakfu-ingredients wakfu-codes"
+                 data-wt-codes="{% game_url 'export_codes' build_id %}">
+            <summary>{% trans "Export as a build code" %}</summary>
+            <p class="wakfu-small" data-wt-status>{% trans "Loading..." %}</p>
+            <div data-wt-code="wakforge" hidden>
+                <label for="wakfu-code-forge">{% trans "WakForge build code" %}</label>
+                <div class="wakfu-code-row"><input id="wakfu-code-forge" type="text" readonly>
+                    <button type="button" class="button-generic" data-wt-copy="{% trans "Copied!" %}">{% trans "Copy" %}</button></div>
+                <p class="wakfu-small" data-wt-lost>{% trans "This code does not hold:" %}</p>
+                <ul class="wakfu-small"></ul>
+            </div>
+            <div data-wt-code="deck" hidden>
+                <label for="wakfu-code-deck">{% trans "Deck code, to paste in the game" %}</label>
+                <div class="wakfu-code-row"><input id="wakfu-code-deck" type="text" readonly>
+                    <button type="button" class="button-generic" data-wt-copy="{% trans "Copied!" %}">{% trans "Copy" %}</button></div>
+                <ul class="wakfu-small"></ul>
+            </div>
+        </details>
+        {% include "chardata/wakfu/build_tags.html" %}
+    </div>
+    {% endif %}
+    </div>
+</section>
+{% endif %}

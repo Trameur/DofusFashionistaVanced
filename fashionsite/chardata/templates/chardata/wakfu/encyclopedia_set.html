@@ -1,0 +1,58 @@
+{% extends "chardata/wakfu/encyclopedia_detail.html" %}
+{% load i18n %}
+{% load l10n %}
+
+{% block meta_description %}{% blocktrans with name=name count=entry.size|unlocalize %}{{ name }}, Wakfu set: its {{ count }} pieces and the total they give together.{% endblocktrans %}{% endblock %}
+
+{% block chips %}
+{% with min_level=entry.min_level max_level=entry.max_level pieces_count=entry.size %}
+<span class="wakfu-chip">{% include "chardata/wakfu/encyclopedia_level_range.html" %}</span>
+<span class="wakfu-chip">{% include "chardata/wakfu/encyclopedia_pieces.html" %}</span>
+{% endwith %}
+{% endblock %}
+
+{% block sections %}
+{% if total.lines %}
+<div class="encyclopedia-section wakfu-set-total">
+    <b>{% trans "Total of the pieces" %}</b>
+    {% if total.left_out %}
+    <p class="encyclopedia-item-meta">{% blocktrans with counted=total.counted|unlocalize %}Counted on {{ counted }} pieces a character can wear together: when several share a slot, the highest level then rarity.{% endblocktrans %}</p>
+    {% endif %}
+    <ul class="encyclopedia-list wakfu-effects">
+        {% for line in total.lines %}
+        <li>{% include "chardata/wakfu/game_text.html" with text=line.text %}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+<div class="encyclopedia-section wakfu-set-bonuses">
+    <b>{% trans "Set bonus" %}</b>
+    {% if bonuses %}
+    {% for count, lines in bonuses %}
+    <div class="wakfu-set-bonus">
+        <div class="encyclopedia-item-meta">
+            {% include "chardata/wakfu/encyclopedia_pieces.html" with pieces_count=count %}
+        </div>
+        <ul class="encyclopedia-list wakfu-effects">
+            {% for line in lines %}
+            <li>{% include "chardata/wakfu/game_text.html" with text=line.text %}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="encyclopedia-item-meta">{% trans "The game gives no extra bonus for wearing this set." %}</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block wide_sections %}
+<div class="encyclopedia-section wakfu-wide">
+    <b>{% trans "Items in this set" context "wakfu" %}</b>
+    <div class="encyclopedia-grid wakfu-set-pieces">
+        {% for item in pieces %}
+        {% include "chardata/wakfu/encyclopedia_card.html" %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

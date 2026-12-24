@@ -38,8 +38,8 @@ def chosen_level(request):
     return key if key in EFFORT_BY_KEY else DEFAULT_EFFORT
 
 
-def level_text(level):
-    seconds = TIME_LIMIT_SECONDS * level.scale
+def level_text(level, standard_seconds=TIME_LIMIT_SECONDS):
+    seconds = standard_seconds * level.scale
     values = {'seconds': seconds, 'minutes': int(math.ceil(seconds / 60.0))}
     if level.key == DEFAULT_EFFORT:
         return gettext('One search of up to %(seconds)s s. Enough for most builds.') % values
@@ -51,9 +51,10 @@ def level_text(level):
                    'yours may wait for its turn.') % values
 
 
-def effort_context():
+def effort_context(standard_seconds=TIME_LIMIT_SECONDS):
     """The search effort slider of the /setup/ page, Standard selected until the page reads the stored choice."""
-    levels = [{'key': level.key, 'label': level.label, 'text': level_text(level), 'index': index}
+    levels = [{'key': level.key, 'label': level.label,
+               'text': level_text(level, standard_seconds), 'index': index}
               for index, level in enumerate(EFFORT_LEVELS)]
     default = [level for level in levels if level['key'] == DEFAULT_EFFORT][0]
     return {'levels': levels, 'default': DEFAULT_EFFORT, 'default_index': default['index'],

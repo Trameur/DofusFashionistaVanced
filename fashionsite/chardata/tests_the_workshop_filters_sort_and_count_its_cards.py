@@ -54,9 +54,9 @@ console.log(JSON.stringify(EXPR));
                 self.assertFalse(
                     self._run("w.cardMatchesFilter('%s', 'progress')" % state))
 
-    def test_not_started_covers_none_and_norecipe(self):
+    def test_not_started_leaves_out_a_piece_without_a_recipe(self):
         self.assertTrue(self._run("w.cardMatchesFilter('none', 'notstarted')"))
-        self.assertTrue(self._run("w.cardMatchesFilter('norecipe', 'notstarted')"))
+        self.assertFalse(self._run("w.cardMatchesFilter('norecipe', 'notstarted')"))
         for state in ('done', 'part'):
             with self.subTest(state=state):
                 self.assertFalse(
@@ -71,7 +71,7 @@ console.log(JSON.stringify(EXPR));
         result = self._run(
             "w.filterCounts(['done', 'done', 'part', 'none', 'norecipe'])")
         self.assertEqual(
-            {'all': 5, 'ready': 2, 'progress': 1, 'notstarted': 2}, result)
+            {'all': 5, 'ready': 2, 'progress': 1, 'notstarted': 1}, result)
 
     def test_filter_counts_on_an_empty_workshop(self):
         self.assertEqual(

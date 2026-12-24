@@ -1,4 +1,4 @@
-{% extends 'chardata/base.html' %}
+{% extends tool_base|default:'chardata/base.html' %}
 {% load capture head_title %}
 
 {% load build_display_name %}
@@ -11,13 +11,13 @@
 {% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-gallery.css" %}">{% endblock %}
 
 {# The distinctive part of the title first, Google truncates the tail #}
-{% block title %}{% if class_title %}{% capture as subject %}{{ class_title }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if page_obj.number > 1 %} - {% trans "Page" %} {{ page_obj.number }}{% endif %}{% endcapture %}{% head_title subject %}{% else %}{% trans "Community Dofus Builds" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if page_obj.number > 1 %} - {% trans "Page" %} {{ page_obj.number }}{% endif %} · {% trans "The Dofus Fashionista" %}{% endif %}{% endblock %}
+{% block title %}{% if current_game_version == 'wakfu' %}{% if class_title %}{{ class_title }}{% else %}{% trans "Wakfu Builds by Class, Level and Role" %}{% endif %}{% if page_obj.number > 1 %} - {% trans "Page" %} {{ page_obj.number }}{% endif %} - Dofus Fashionista{% else %}{% if class_title %}{% capture as subject %}{{ class_title }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if page_obj.number > 1 %} - {% trans "Page" %} {{ page_obj.number }}{% endif %}{% endcapture %}{% head_title subject %}{% else %}{% trans "Community Dofus Builds" %}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% if page_obj.number > 1 %} - {% trans "Page" %} {{ page_obj.number }}{% endif %} · {% trans "The Dofus Fashionista" %}{% endif %}{% endif %}{% endblock %}
 
 {# The canonical keeps the page number, base.html would drop the query string #}
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 {% block structured_data %}<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>{% endblock %}
 
-{% block meta_description %}{% if page_obj.number > 1 %}{% trans "Page" %} {{ page_obj.number }}. {% endif %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% if class_description %}{{ class_description }}{% else %}{% trans "Browse Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own." %}{% endif %}{% endblock %}
+{% block meta_description %}{% if page_obj.number > 1 %}{% trans "Page" %} {{ page_obj.number }}. {% endif %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{% if class_description %}{{ class_description }}{% elif current_game_version == 'wakfu' %}{% trans "Wakfu builds shared by players, filtered by class, level and role. Open one to see its equipment, runes and sublimations, then copy it and change it." %}{% else %}{% trans "Browse Dofus builds shared by players: optimized equipment sets by class and level, with full stats. Find inspiration and build your own." %}{% endif %}{% endblock %}
 
 {% block css %}
     <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
@@ -30,7 +30,7 @@
     <h1 align="center">{% if class_title %}{{ class_title }}{% else %}{% trans "Shared Builds" %}{% endif %}</h1>
     
     <p class="text" align="center">
-        {% trans "Browse and discover builds shared by the community. Click on any build to view details." %}
+        {% if class_introduction %}{{ class_introduction }}{% elif current_game_version == 'wakfu' %}{% trans "Wakfu builds shared by players. Filter by class, level and role, open one, then copy it to make it yours." %}{% else %}{% trans "Browse and discover builds shared by the community. Click on any build to view details." %}{% endif %}
     </p>
 
     {# The most-used page has no version prefix, only Dofus 3 links it #}
@@ -100,14 +100,23 @@
                         <option value="">{% trans "All Classes" %}</option>
                         {% for class_name in all_classes %}
                             <option value="{{ class_name }}" {% if filters.char_class == class_name %}selected{% endif %}>
-                                {{ class_name|localized_class }}
+                                {{ class_name|class_in_game:current_game_version }}
                             </option>
                         {% endfor %}
                     </select>
                 </div>
-                
+                {% if roles %}
+                <div class="filter-group">
+                    <label class="filter-label" for="filter-role">{% trans "Role" %}</label>
+                    <select name="role" id="filter-role" class="filter-input pretty-input">
+                        <option value="">{% trans "All roles" %}</option>
+                        {% for one in roles %}<option value="{{ one.key }}"{% if filters.role == one.key %} selected{% endif %}>{{ one.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
             </div>
-            
+            {% if not roles %}
             <div class="filter-row" style="margin-top: 20px;">
                 <div class="filter-group" style="width: 100%;">
                     <label class="filter-label">{% trans "Build Type" %}</label>
@@ -126,18 +135,18 @@
                     </table>
                 </div>
             </div>
-            
+            {% endif %}
             <div class="filter-row">
                 <div class="filter-group">
                     <label class="filter-label" for="filter-min-level">{% trans "Min Level" %}</label>
                     <input type="number" name="min_level" id="filter-min-level" class="filter-input pretty-input" 
-                           placeholder="1" min="1" max="200" value="{{ filters.min_level }}">
+                           placeholder="1" min="1" max="{{ top_level|default:200 }}" value="{{ filters.min_level }}">
                 </div>
                 
                 <div class="filter-group">
                     <label class="filter-label" for="filter-max-level">{% trans "Max Level" %}</label>
                     <input type="number" name="max_level" id="filter-max-level" class="filter-input pretty-input" 
-                           placeholder="200" min="1" max="200" value="{{ filters.max_level }}">
+                           placeholder="{{ top_level|default:200 }}" min="1" max="{{ top_level|default:200 }}" value="{{ filters.max_level }}">
                 </div>
                 
                 <div class="filter-group">
@@ -255,15 +264,15 @@
                         {% endif %}
                         <div class="build-info-row">
                             <span class="build-label">{% trans "Class" %}:</span>
-                            <span class="build-value">{{ build.char.char_class|localized_class }}</span>
+                            <span class="build-value">{{ build.char.char_class|class_in_game:build.char.game_version }}</span>
                         </div>
                         <div class="build-info-row">
                             <span class="build-label">{% trans "Level" %}:</span>
-                            <span class="build-value">{{ build.char.level }}</span>
+                            <span class="build-value">{{ build.char|build_level }}</span>
                         </div>
                         {% if build.build_name_translated %}
                             <div class="build-info-row">
-                                <span class="build-label">{% trans "Build Type" %}:</span>
+                                <span class="build-label">{% if roles %}{% trans "Role" %}{% else %}{% trans "Build Type" %}{% endif %}:</span>
                                 <span class="build-value">{{ build.build_name_translated }}</span>
                             </div>
                         {% endif %}
@@ -283,11 +292,12 @@
 
                     {% if build.compact_stats %}
                     <div class="build-compact-stats">
+                        {% if build.stats_in_fight %}<div class="build-compact-stat">{% trans "Fight" %}</div>{% endif %}
                         {% for stat in build.compact_stats %}
                         <div class="build-compact-stat"{% if stat.label %} title="{{ stat.label }}: {{ stat.value }}"{% endif %}>
                             {% if stat.icon_url %}
                             <img src="{{ stat.icon_url }}" alt="{{ stat.label }}" width="16" height="16" loading="lazy" decoding="async">
-                            {% endif %}
+                            {% endif %}{% if stat.worded %}{{ stat.label }}{% endif %}
                             <span class="build-compact-stat-value">{{ stat.value }}</span>
                         </div>
                         {% endfor %}
@@ -350,7 +360,7 @@
                         {% if build.comment_count > 0 %}
                             <div class="stat-item">
                                 <div class="stat-value">{{ build.comment_count }}</div>
-                                <div class="stat-label">{% trans "Comments" %}</div>
+                                <div class="stat-label">{% blocktrans count n=build.comment_count context "counter" %}Comment{% plural %}Comments{% endblocktrans %}</div>
                             </div>
                         {% endif %}
                         {% if build.public_score > 0 %}
@@ -384,7 +394,7 @@
                             data-build-id="s{{ build.encoded_id }}"
                             data-build-name="{% if build.char.char_name %}{{ build.char.char_name }}{% else %}{{ build.char|build_display_name }}{% endif %}"
                             data-build-cls="{{ build.char.char_class }}"
-                            data-build-level="{{ build.char.level }}"
+                            data-build-level="{{ build.char|build_level }}"
                             data-build-base="{{ api_base }}">+ {% trans "Add to comparison" %}</button>
                     <a href="{{ build.link }}" class="build-link" target="_blank">
                         {% trans "View Build" %} →
@@ -461,7 +471,7 @@ function createCheckbox(aspect, label) {
     return $(resultHtml);
 }
 
-$(document).ready(function() {
+{% if not roles %}$(document).ready(function() {
     // Create checkboxes in columns
     $.each(aspectLayout, function(columnIndex, column) {
         $.each(column, function(i, aspect) {
@@ -531,7 +541,7 @@ $(document).ready(function() {
             }
         }
     });
-});
+});{% endif %}
 
 // Vote function
 function vote(buildId, voteType, button) {
@@ -542,7 +552,7 @@ function vote(buildId, voteType, button) {
     $(button).prop('disabled', true);
     
     $.ajax({
-        url: '/votebuild/' + buildId + '/',
+        url: '{% if roles %}{{ api_base }}{% endif %}/votebuild/' + buildId + '/',
         type: 'POST',
         data: {
             'vote_type': voteType,

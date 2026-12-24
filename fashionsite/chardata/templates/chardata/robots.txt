@@ -134,6 +134,9 @@ Disallow: /fashion/
 Disallow: /*/fashion/
 Disallow: /solution/
 Disallow: /*/solution/
+# Keep the public spell pages of a class, block the spells page of a build.
+Allow: /*/spells/$
+Allow: /*/spells/class/
 Disallow: /spells/
 Disallow: /*/spells/
 Disallow: /best_defense/

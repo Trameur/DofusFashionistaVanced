@@ -15,9 +15,22 @@ def warm_encyclopedia_caches():
         logger.exception('the encyclopedia caches could not be warmed')
 
 
+def warm_wakfu():
+    """The Wakfu item structure, once for every worker, while Wakfu is open."""
+    from django.conf import settings
+    if not settings.EXPERIMENTS.get('WAKFU'):
+        return
+    try:
+        from fashionistapulp.structure import get_structure
+        get_structure('wakfu')
+    except Exception:
+        logger.exception('the Wakfu items could not be read ahead')
+
+
 def preload():
     """Build everything a worker reads in this process, then leave it ready to fork."""
     warm_encyclopedia_caches()
+    warm_wakfu()
     from django.urls import get_resolver
     get_resolver().url_patterns
     from django.db import connections

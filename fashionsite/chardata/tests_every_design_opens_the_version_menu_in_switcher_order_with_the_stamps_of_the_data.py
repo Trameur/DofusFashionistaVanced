@@ -21,6 +21,7 @@ TEMPLATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates'
 SWITCHER_ORDER = ['dofus3', 'beta', 'touch', 'touchbeta', 'retro', 'retrobeta', 'dofus2']
 PROBE = {key: 'stamp-of-' + key for key in GAME_VERSIONS}
 CLASSIC = 'html:not(.fm-modern, .fm-enhanced) '
+WAKFU_OFF = override_settings(EXPERIMENTS=dict(settings.EXPERIMENTS, WAKFU=False))
 
 
 def sheet(name):
@@ -54,6 +55,7 @@ def render_selector(key='dofus3'):
     return render_to_string('chardata/version-selector.html', context)
 
 
+@WAKFU_OFF
 @override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheSwitcherOrderTests(SimpleTestCase):
 
@@ -86,6 +88,7 @@ class TheSwitcherOrderTests(SimpleTestCase):
             self.assertEqual(switcher_order(), re.findall(r'data-version="([^"]+)"', render_selector()))
 
 
+@WAKFU_OFF
 @override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class ThePageListsTheVersionsInSwitcherOrderTests(TestCase):
 
@@ -95,6 +98,7 @@ class ThePageListsTheVersionsInSwitcherOrderTests(TestCase):
         self.assertEqual(switcher_order(), re.findall(r'data-version="([^"]+)"', block))
 
 
+@WAKFU_OFF
 @override_settings(HIDE_CAUGHT_UP_BETAS=False)
 class TheLabelsComeFromTheDataTests(SimpleTestCase):
 

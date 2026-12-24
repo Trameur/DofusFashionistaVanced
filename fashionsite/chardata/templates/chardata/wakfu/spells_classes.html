@@ -1,0 +1,27 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load static_s3 %}
+{% load i18n %}
+{% load version_url %}
+
+{% block title %}{% trans "Wakfu Spells and Passives by Class" %} - Dofus Fashionista{% endblock %}
+{% block meta_description %}{% trans "Pick a Wakfu class and a level to read its spells and passives: AP cost, range, damage, heals and armor." %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>
+{% endblock %}
+{% block modern_page_css %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-encyclopedia.css" %}">
+{% endblock %}
+{% block css %}{% include "chardata/wakfu/spells_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-spells text">
+    <nav class="encyclopedia-crumbs" aria-label="{% trans "Breadcrumb" %}">
+        <a href="{% game_url 'home' %}">{% trans "Home" %}</a> ›
+        <span>{% trans "Wakfu spells" %}</span>
+    </nav>
+    <h1>{% trans "Wakfu spells" %}</h1>
+    <p>{% trans "Choose a class to see its spells and passives, with their damage, heals and armor at the level you want." %}</p>
+    {% include "chardata/wakfu/spells_class_links.html" %}
+</div>
+{% endblock %}

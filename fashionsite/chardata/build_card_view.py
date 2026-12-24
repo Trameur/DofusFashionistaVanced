@@ -70,6 +70,8 @@ def _broken_key(char, token):
 def build_card_image(request, char_name, encoded_char_id, size, language):
     from chardata.solution import get_solution
     from chardata.util import get_char_encoded_or_raise
+    from chardata import wakfu_build_card, wakfu_solution
+    from chardata.wakfu_builds import is_wakfu
     if size not in build_card.SIZES or language not in LANGUAGE_CODES:
         raise Http404
     try:
@@ -98,6 +100,11 @@ def build_card_image(request, char_name, encoded_char_id, size, language):
     unfinished = []
 
     def facts():
+        if is_wakfu(char):
+            stored = wakfu_solution.read(char)
+            if stored is None:
+                raise NoCard('no solution')
+            return wakfu_build_card.card_facts(char, stored, author, supporter)
         try:
             solution = get_solution(char)
         except Exception as error:

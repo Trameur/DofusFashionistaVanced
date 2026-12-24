@@ -1,0 +1,103 @@
+{% load i18n %}
+{% load l10n %}
+{% load version_url %}
+<article class="wakfu-gear-slot{% if not slot.piece %} wakfu-gear-bare{% endif %}"
+         id="slot-{{ slot.key }}">
+    {% if slot.piece %}
+    {% with piece=slot.piece %}
+    <div class="wakfu-slot-head">
+        <div class="wakfu-gear-face">
+            {% include "chardata/wakfu/item_picture.html" %}
+            {% if piece.runes %}<span class="wakfu-sockets" aria-hidden="true">
+                {% for rune in piece.runes %}{% for one in rune.each %}<span
+                class="wakfu-rune wakfu-rune-{{ rune.colour }}"></span>{% endfor %}{% endfor %}
+                </span>{% endif %}
+        </div>
+        <div>
+            <div class="wakfu-gear-name">{{ slot.name }}
+                {% if piece.locked %}<span class="wakfu-tag">{% trans "Locked" %}</span>{% endif %}
+                {% if piece.id in forbidden_ids %}<span class="wakfu-tag">{% trans "Forbidden" %}</span>{% endif %}
+            </div>
+            <a class="wakfu-slot-item" href="{{ piece.url }}">
+                {% include "chardata/wakfu/game_text.html" with text=piece.name %}</a>
+            <div class="wakfu-small">
+                {% if piece.rarity_name %}
+                {% include "chardata/wakfu/game_text.html" with text=piece.rarity_name %} ·
+                {% endif %}
+                <span class="wakfu-gear-level">{% blocktrans with level=piece.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span></div>
+        </div>
+    </div>
+    {% if note and note_slot == slot.key %}<p class="wakfu-banner wakfu-slot-note"
+        role="status">{{ note }}</p>{% endif %}
+    {% if is_owner %}{% include "chardata/wakfu/slot_actions.html" %}{% endif %}
+    <details class="wakfu-gear-more">
+        <summary><span class="wakfu-gear-word">{% trans "Details" %}</span><span class="wakfu-said"> ({{ slot.name }})</span></summary>
+        <div class="wakfu-gear-text">
+        {% if piece.worn_level is not None %}
+        <p class="wakfu-small">{% blocktrans with level=piece.worn_level|unlocalize %}The numbers are shown at level {{ level }}.{% endblocktrans %}</p>
+        {% endif %}
+        <ul class="wakfu-lines">
+            {% for line in piece.lines %}
+            <li{% if line.negative %} class="wakfu-negative"{% endif %}>
+                {% include "chardata/wakfu/game_text.html" with text=line.text %}</li>
+            {% endfor %}
+        </ul>
+        {% for labels in piece.spread %}
+        <p class="wakfu-small">{% trans "Elements chosen:" %}
+            {% for label, is_game in labels %}{% if not forloop.first %}, {% endif %}
+                {% if is_game %}
+                {% include "chardata/wakfu/game_text.html" with text=label %}{% else %}
+                {{ label }}{% endif %}{% endfor %}</p>
+        {% endfor %}
+        {% if piece.runes %}
+        <div class="wakfu-slot-part">
+            <b>{% trans "Runes" %}</b>
+            <ul class="wakfu-lines">
+                {% for rune in piece.runes %}
+                <li><span class="wakfu-rune wakfu-rune-{{ rune.colour }}" role="img"
+                          title="{{ rune.colour_name }}"
+                          aria-label="{{ rune.colour_name }}"></span>
+                    {{ rune.count|unlocalize }} x
+                    {% if rune.empty %}{% trans "Empty socket" %}{% else %}
+                    {% include "chardata/wakfu/game_text.html" with text=rune.name %}
+                    +{{ rune.value|unlocalize }}
+                    <span class="wakfu-small">({% blocktrans with level=rune.tier|unlocalize %}rune level {{ level }}{% endblocktrans %}{% if rune.doubled %}, {% trans "doubled on this piece" %}{% endif %})</span>{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% for one in piece.enchantments %}
+        <div class="wakfu-slot-part">
+            <b>{% if one.kind == 'relic' %}{% trans "Relic sublimation" %}{% elif one.kind == 'epic' %}{% trans "Epic sublimation" %}{% else %}{% trans "Sublimation" %}{% endif %}</b>
+            <div class="wakfu-named">{% if one.picture %}<img src="{{ one.picture }}" alt=""
+                 width="24" height="24" loading="lazy" decoding="async">{% endif %}
+                <span>
+                    {% include "chardata/wakfu/game_text.html" with text=one.name %}
+                    {% if one.level %}
+                <span class="wakfu-small">{% blocktrans with level=one.level|unlocalize %}+{{ level }} level{% endblocktrans %}</span>{% endif %}</span></div>
+        </div>
+        {% endfor %}
+        {% if piece.conditions %}
+        <div class="wakfu-slot-part">
+            <b>{% trans "Conditions met" %}</b>
+            <ul class="wakfu-lines">
+                {% for condition in piece.conditions %}
+                <li>{% include "chardata/wakfu/game_text.html" with text=condition %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        </div>
+    </details>
+    {% endwith %}
+    {% else %}
+    <div class="wakfu-gear-name">{{ slot.name }}</div>
+    {% if note and note_slot == slot.key %}<p class="wakfu-banner wakfu-slot-note"
+        role="status">{{ note }}</p>{% endif %}
+    <p class="wakfu-small">{% if slot.gone %}{% trans "The piece worn here is no longer in the game data." %}{% elif slot.taken %}{% trans "Taken by the two-handed weapon." %}{% else %}{% trans "Empty" %}{% endif %}</p>
+    {% if is_owner and not slot.taken %}
+    <a class="button-generic wakfu-gear-add"
+       href="{% game_url 'item_add' char_id %}?slot={{ slot.key }}">{% trans "Add a piece" %}</a>
+    {% endif %}
+    {% endif %}
+</article>

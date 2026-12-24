@@ -1,0 +1,126 @@
+{% load static_s3 %}{% load i18n %}{% load l10n %}{% localize off %}
+{% with game_text_lang=editor.lang %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/wakfu-enchant.css" %}">
+<div class="wakfu-enchant" data-wakfu-enchant>
+    {% csrf_token %}
+    <script type="application/json" class="we-data">{{ editor.data|safe }}</script>
+    <noscript><p>{% trans "This editor needs JavaScript." %}</p></noscript>
+    <div class="we-columns">
+        <div class="we-main">
+            <section class="we-panel brown-box" aria-labelledby="we-sockets-title">
+                <h2 id="we-sockets-title">{% trans "Sockets, runes and sublimations" %}</h2>
+                <p class="we-help">{% trans "A sublimation counts only when three sockets in a row follow its colours. A white socket stands for any colour." %}</p>
+                <div class="we-items">
+                    {% for card in editor.cards %}
+                    <fieldset class="we-item" data-position="{{ card.position }}">
+                        <legend class="we-legend">
+                            <img src="{{ card.image_url }}" alt="" width="32" height="32"
+                                 loading="lazy" decoding="async">
+                            {% if card.url %}<a href="{{ card.url }}">
+                            {% include "chardata/wakfu/game_text.html" with text=card.name %}</a>
+                            {% else %}
+                            {% include "chardata/wakfu/game_text.html" with text=card.name %}
+                            {% endif %}
+                            <span class="we-item-level">{% blocktrans with level=card.level %}Level {{ level }}{% endblocktrans %}</span>
+                        </legend>
+                        {% if card.sockets %}
+                        <ol class="we-sockets">
+                            {% for index in card.sockets %}
+                            <li class="we-socket" data-index="{{ index }}" role="group" aria-label="{% blocktrans with number=forloop.counter %}Socket {{ number }}{% endblocktrans %}">
+                                <span class="we-swatch" aria-hidden="true"></span>
+                                <select class="we-colour" aria-label="{% trans "Socket colour" %}"></select>
+                                <select class="we-rune" aria-label="{% trans "Rune" %}"></select>
+                                <select class="we-tier" aria-label="{% trans "Rune level" %}"></select>
+                                <span class="we-move">
+                                    <button type="button" class="we-step we-earlier" aria-label="{% trans "Move this socket one place earlier" %}"{% if forloop.first %} disabled{% endif %}>&uarr;</button>
+                                    <button type="button" class="we-step we-later" aria-label="{% trans "Move this socket one place later" %}"{% if forloop.last %} disabled{% endif %}>&darr;</button>
+                                </span>
+                            </li>
+                            {% endfor %}
+                        </ol>
+                        <label class="we-sublimation-row">{% trans "Sublimation" %}
+                            <select class="we-sublimation"></select></label>
+                        <div class="we-note" data-note="sublimation"></div>
+                        {% endif %}
+                        {% if card.kind %}
+                        <label class="we-sublimation-row">{% if card.kind == 'relic' %}{% trans "Relic sublimation" %}{% else %}{% trans "Epic sublimation" %}{% endif %}
+                            <select class="we-special"
+                                    data-kind="{{ card.kind }}"></select></label>
+                        <div class="we-note" data-note="special"></div>
+                        {% endif %}
+                    </fieldset>
+                    {% endfor %}
+                </div>
+            </section>
+            <section class="we-panel brown-box" aria-labelledby="we-aptitudes-title">
+                <h2 id="we-aptitudes-title">
+                    {% include "chardata/wakfu/game_text.html" with text=editor.title %}</h2>
+                <p class="we-help" id="we-aptitudes-help">{% trans "Hold Shift with a button or an arrow key to move ten points at once." %}</p>
+                <div class="we-categories">
+                    {% for category in editor.categories %}
+                    <fieldset class="we-category" data-category="{{ category.id }}"
+                              data-budget="{{ category.budget }}">
+                        <legend class="we-legend">
+                            {% include "chardata/wakfu/game_text.html" with text=category.name %}
+                            <span class="we-spent"><span
+                                class="we-spent-now">0</span> / {{ category.budget }}</span>
+                        </legend>
+                        {% for ability in category.abilities %}
+                        <div class="we-ability" data-ability="{{ ability.id }}">
+                            <label for="we-ability-{{ ability.id }}">
+                            {% include "chardata/wakfu/game_text.html" with text=ability.name %}
+                                <span class="we-per-point">{{ ability.per_point }}</span></label>
+                            {% if ability.single %}
+                            <input type="checkbox" id="we-ability-{{ ability.id }}"
+                                   class="we-points" data-cap="{{ ability.cap }}"
+                                   {% if not ability.cap %} disabled{% endif %}>
+                            {% else %}
+                            <span class="we-stepper">
+                                <button type="button" class="we-step we-less" aria-label="{% blocktrans with name=ability.name %}Remove a point from {{ name }}{% endblocktrans %}"{% if not ability.cap %} disabled{% endif %}>&minus;</button>
+                                <input type="number" id="we-ability-{{ ability.id }}"
+                                       class="we-points" inputmode="numeric" min="0"
+                                       max="{{ ability.cap }}" step="1"
+                                       data-cap="{{ ability.cap }}"
+                                       aria-describedby="we-aptitudes-help"
+                                       {% if not ability.cap %} disabled{% endif %}>
+                                <button type="button" class="we-step we-more" aria-label="{% blocktrans with name=ability.name %}Add a point to {{ name }}{% endblocktrans %}"{% if not ability.cap %} disabled{% endif %}>+</button>
+                                <span class="we-cap">/ {{ ability.cap }}</span>
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </fieldset>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+        <section class="we-totals we-panel brown-box" aria-labelledby="we-totals-title">
+            <h2 id="we-totals-title">{% trans "Totals" %}</h2>
+            <p class="we-help">{% trans "Values in a fight: sublimations and passives counted at its start." %}</p>
+            <div class="we-scroll" tabindex="0" role="group" aria-labelledby="we-totals-title">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Stat" %}</th>
+                        <th scope="col">{% trans "Optimizer" %}</th>
+                        <th scope="col">{% trans "Yours" %}</th>
+                        <th scope="col" aria-label="{% trans "Difference" %}">+/-</th>
+                    </tr>
+                </thead>
+                <tbody class="we-rows"></tbody>
+            </table>
+            </div>
+        </section>
+    </div>
+    <div class="we-bar brown-box">
+        <ul class="we-problems" role="alert"></ul>
+        <div class="we-changes" tabindex="0" role="group" aria-label="{% trans "Changes to your totals" %}"></div>
+        <div class="we-actions">
+            <span class="we-status" role="status"></span>
+            <button type="button" class="button-thin we-reset">{% trans "Back to the optimizer's choices" %}</button>
+            <button type="button" class="button-thin we-save">{% trans "Save" %}</button>
+        </div>
+    </div>
+</div>
+<script src="{% static "chardata/wakfu-enchant.js" %}" defer></script>
+{% endwith %}{% endlocalize %}

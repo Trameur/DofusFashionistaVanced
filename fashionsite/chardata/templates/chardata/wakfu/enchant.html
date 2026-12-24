@@ -1,0 +1,24 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load build_display_name %}
+{% load i18n %}
+{% load version_url %}
+
+{% block title %}{% trans "Enchantment workshop" %} - Dofus Fashionista{% endblock %}
+
+{% block css %}{% include "chardata/wakfu/forms_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-enchant-page text">
+    <h1>{% blocktrans with name=char|build_display_name %}Enchantment workshop: {{ name }}{% endblocktrans %}</h1>
+    <p><a href="{% game_url 'solution' char.pk %}">{% trans "See the build" %}</a></p>
+    {% if game_text_lang %}
+    <p class="wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>
+    {% endif %}
+    {% if editor %}
+    {% include "chardata/wakfu/enchant_editor.html" %}
+    {% else %}
+    <p>{% trans "This build has no result to edit yet." %}
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

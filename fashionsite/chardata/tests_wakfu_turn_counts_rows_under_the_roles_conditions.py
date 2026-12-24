@@ -20,8 +20,11 @@ FIRE_AT_DISTANCE = wakfu_value.DamageDealer(('fire',), 'distance')
 WATER_AT_DISTANCE = wakfu_value.DamageDealer(('water',), 'distance')
 
 
+BASE = {'ap': (6, 6), 'mp': (3, 3), 'wp': (6, 6)}
+
+
 def totals(**stats):
-    out = wakfu_value.bare_totals()
+    out = wakfu_value.bare_totals(BASE)
     for key, number in stats.items():
         out[key] = number
     return out
@@ -255,15 +258,18 @@ class InventedSpells:
                          (spell_id, 'Sort %d' % spell_id))
             normal, critical = self.TEXT.get(spell_id, (
                 ' '.join('Dommage : %d' % value for _e, value in levels[min(levels)]), ''))
-            conn.execute("INSERT INTO spell_text VALUES (?, 'fr', ?, ?)",
+            conn.execute("INSERT INTO spell_text (spell, language, normal, critical)"
+                         " VALUES (?, 'fr', ?, ?)",
                          (spell_id, normal, critical))
             if 245 not in levels:
                 levels = dict(levels, **{'245': levels[min(levels)]})
             for level, effects in levels.items():
                 for position, (element, value) in enumerate(effects):
-                    conn.execute("INSERT INTO spell_effects VALUES (?, ?, ?, 'damage', ?, ?,"
-                                 ' 0, ?)', (spell_id, int(level), position, element, value,
-                                            int(position > 0 and spell_id in (6, 8))))
+                    conn.execute('INSERT INTO spell_effects (spell, level, position, kind,'
+                                 ' element, value, is_percent, conditional)'
+                                 " VALUES (?, ?, ?, 'damage', ?, ?, 0, ?)",
+                                 (spell_id, int(level), position, element, value,
+                                  int(position > 0 and spell_id in (6, 8))))
         conn.commit()
         conn.close()
 
@@ -281,6 +287,7 @@ class TheTurnSpendsItsBudgetOnTheBestCastsTests(SimpleTestCase):
         self.spells = InventedSpells()
         self.addCleanup(self.spells.remove)
         self.book = self.spells.book()
+        self.addCleanup(delattr, self, 'book')
         self.addCleanup(self.book.close)
 
     def turn(self, role=FIRE_AT_DISTANCE, level=200, **options):
@@ -453,6 +460,7 @@ class TheEncyclopediaTablesReadIntoTurnsTests(SimpleTestCase):
             self.skipTest('no Wakfu database built; run update_data_wakfu.py')
         self.book_path = path
         self.book = wakfu_turn.SpellBook(path)
+        self.addCleanup(delattr, self, 'book')
         self.addCleanup(self.book.close)
         if not self.book.conn.execute('SELECT COUNT(*) FROM spells').fetchone()[0]:
             self.skipTest('no Wakfu spells imported yet')
@@ -475,7 +483,8 @@ class TheEncyclopediaTablesReadIntoTurnsTests(SimpleTestCase):
     def test_every_castable_damage_spell_text_lines_up_with_its_rows(self):
         spells = [spell for class_id in CLASSES for spell in self.book.spells(class_id, 245)]
         self.assertGreater(len(spells), 250)
-        self.assertEqual([], [spell.id for spell in spells if not spell.read])
+        # Only the two spells the client holds alone have no encyclopedia text to line up
+        self.assertEqual([2079, 7327], sorted(spell.id for spell in spells if not spell.read))
 
     def test_at_mastery_zero_a_hit_is_the_encyclopedias_base_or_critical_damage(self):
         pages = self.harvest()
@@ -521,13 +530,12 @@ class TheEncyclopediaTablesReadIntoTurnsTests(SimpleTestCase):
                 self.assertAlmostEqual(one, worth)
         self.assertEqual(-1, change['ap'])
 
-    def test_below_245_each_row_takes_the_harvests_critical_value(self):
+    def test_below_245_the_tables_alone_give_each_row_the_critical_value_of_the_harvest(self):
         pages = self.harvest()
         level = 110
-        book = wakfu_turn.SpellBook(self.book_path, critical=wakfu_turn.harvest_criticals(
-            self.harvest_path(), [level]))
+        book = wakfu_turn.SpellBook(self.book_path)
         self.addCleanup(book.close)
-        compared = 0
+        compared = collections.Counter()
         for class_id in CLASSES:
             for spell in book.spells(class_id, level):
                 page = pages[str(spell.id)]['levels'][str(level)]
@@ -540,10 +548,11 @@ class TheEncyclopediaTablesReadIntoTurnsTests(SimpleTestCase):
                     (spell.id, level)) if not is_percent]
                 for one in spell.rows:
                     with self.subTest(spell=spell.id, row=one.position):
-                        self.assertEqual((critical[plain.index(one.position)], 'given'),
-                                         (one.critical, one.critical_read))
-                    compared += 1
-        self.assertGreater(compared, 300)
+                        self.assertEqual(critical[plain.index(one.position)], one.critical)
+                        self.assertIn(one.critical_read, ('client', 'encyclopedia'))
+                    compared[one.value_read, one.critical_read] += 1
+        self.assertGreater(compared['client', 'client'], 300)
+        self.assertGreater(compared['harvest', 'client'], 30)
 
     def test_a_spell_that_hits_harder_away_from_portals_lands_that_hit_by_default(self):
         pulsation = [spell for spell in self.book.spells(18, 245) if spell.id == 4692]
@@ -576,7 +585,7 @@ class TheWakfuBuildCommandPrintsTheTurnTests(SimpleTestCase):
         call_command('wakfu_build', '--level', '110', '--elements', 'fire', '--reach', 'melee',
                      '--rounds', '1', '--class-id', '8', stdout=out, no_color=True)
         lines = out.getvalue().splitlines()
-        for start in ('  best turn of class 8: ', '  budget ', '  critical values: ',
+        for start in ('  best turn of class 8: ', '  budget ',
                       '  not counted: ', '  not modelled: '):
             with self.subTest(line=start):
                 self.assertTrue(any(line.startswith(start) for line in lines), out.getvalue())

@@ -1,0 +1,12 @@
+{% load static_s3 %}
+{% static "chardata/QuestionMark-missing.png" as fallback_img %}
+{% if picture_is_placeholder %}
+{% static "chardata/QuestionMark-darktheme.png" as fallback_dark_img %}
+<img class="wakfu-picture-light" src="{{ image_url }}" alt=""
+     width="60" height="60" loading="lazy" decoding="async">
+<img class="wakfu-picture-dark" src="{{ fallback_dark_img }}" alt=""
+     width="60" height="60" loading="lazy" decoding="async">
+{% else %}
+<img src="{{ image_url }}" alt="" width="60" height="60" loading="lazy" decoding="async"
+     onerror="this.onerror=null;this.src='{{ fallback_img }}'">
+{% endif %}

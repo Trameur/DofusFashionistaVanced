@@ -1,0 +1,145 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load static_s3 %}
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+{% load version_url %}
+
+{% block title %}{% if list_title %}{{ list_title }} - Dofus Fashionista{% else %}{{ family_name }} - {% trans "Wakfu Encyclopedia" %} · {% trans "The Dofus Fashionista" %}{% endif %}{% endblock %}
+
+{% block meta_description %}{{ list_description }}{% endblock %}
+
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>
+{% endblock %}
+
+{% block modern_page_css %}
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/modern-encyclopedia.css" %}">
+{% endblock %}
+{% block css %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+{% with single=css_files.forms light=css_files.formslighttheme %}
+{% with dark=css_files.formsdarktheme cls="forms-css css-file" %}
+{% include "chardata/theme_css.html" %}
+{% endwith %}
+{% endwith %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/encyclopedia.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/wakfu-encyclopedia.css" %}">
+{% endblock %}
+
+{% block wakfu_main %}
+<div class="encyclopedia-page encyclopedia-atelier text">
+    <h1 class="encyclopedia-title">{{ family_name }}</h1>
+    <p class="encyclopedia-subtitle small-explain">{{ introduction }}</p>
+    {% if game_text_lang %}
+    <p class="encyclopedia-subtitle small-explain wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>
+    {% endif %}
+    {% include "chardata/wakfu/encyclopedia_families.html" %}
+
+    <form method="get" class="encyclopedia-filter-box brown-box">
+        <div class="encyclopedia-filter-grid">
+            <div>
+                <label for="q">{% if stat_filter or level_filter %}{% trans "Name" %}{% else %}{% trans "Name or effect" %}{% endif %}</label>
+                <input class="pretty-input" id="q" type="text" name="q" value="{{ search_text }}">
+            </div>
+            {% if level_filter %}
+            <div>
+                <label for="min_level">{% trans "Min level" %}</label>
+                <input class="pretty-input" id="min_level" type="number" min="1"
+                       max="{{ top_level|unlocalize }}" name="min_level"
+                       value="{{ min_level|unlocalize }}">
+            </div>
+            <div>
+                <label for="max_level">{% trans "Max level" %}</label>
+                <input class="pretty-input" id="max_level" type="number" min="1"
+                       max="{{ top_level|unlocalize }}" name="max_level"
+                       value="{{ max_level|unlocalize }}">
+            </div>
+            {% endif %}
+            {% if kind_options %}
+            <div>
+                <label for="kind">{% trans "Type" %}</label>
+                <select class="pretty-input" id="kind" name="kind">
+                    <option value="">{% trans "All types" %}</option>
+                    {% for option in kind_options %}
+                    <option value="{{ option.value }}"
+                            {% if option.value == selected_kind %}selected{% endif %}
+                            >{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            {% for filter in pattern_filters %}
+            <div>
+                <label for="{{ filter.key }}">{% blocktrans with place=filter.place|unlocalize %}Socket {{ place }}{% endblocktrans %}</label>
+                <select class="pretty-input" id="{{ filter.key }}" name="{{ filter.key }}">
+                    <option value="">{% trans "Any colour" %}</option>
+                    {% for option in colour_options %}
+                    <option value="{{ option.value|unlocalize }}"
+                            {% if option.value == filter.selected %}selected{% endif %}
+                            >{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endfor %}
+            {% if colour_filter %}
+            <div>
+                <label for="colour">{% trans "Colour" context "wakfu" %}</label>
+                <select class="pretty-input" id="colour" name="colour">
+                    <option value="">{% trans "Any colour" %}</option>
+                    {% for option in colour_options %}
+                    <option value="{{ option.value|unlocalize }}"
+                            {% if option.value == selected_colour %}selected{% endif %}
+                            >{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            {% if rarity_options %}
+            <div>
+                <label for="rarity">{% trans "Rarity" %}</label>
+                <select class="pretty-input" id="rarity" name="rarity">
+                    <option value="">{% trans "All rarities" %}</option>
+                    {% for option in rarity_options %}
+                    <option value="{{ option.value|unlocalize }}"
+                            {% if game_text_lang %}lang="{{ game_text_lang }}"{% endif %}
+                            {% if option.value == selected_rarity %}selected{% endif %}
+                            >{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            {% if stat_filter %}
+            <div>
+                <label for="stat_key">{% trans "Stat" %}</label>
+                <select class="pretty-input" id="stat_key" name="stat_key">
+                    {% include "chardata/wakfu/stat_options.html" %}
+                </select>
+            </div>
+            {% endif %}
+        </div>
+        <div class="encyclopedia-actions">
+            <button class="button-generic encyclopedia-btn" type="submit">{% trans "Apply filters" %}</button>
+            <a class="button-thin encyclopedia-btn encyclopedia-btn-secondary"
+               href="{{ clear_url }}">{% trans "Clear" %}</a>
+        </div>
+    </form>
+
+    <div class="encyclopedia-results-header big-text">{% trans "Results" as label %}{% blocktrans %}{{ label }}:{% endblocktrans %} {{ items_count|figure }}</div>
+
+    {% if items_page.object_list %}
+    <div class="encyclopedia-grid">
+        {% for item in items_page.object_list %}
+        {% include "chardata/wakfu/encyclopedia_card.html" %}
+        {% endfor %}
+    </div>
+    {% if items_page.has_other_pages %}
+    {% include "chardata/wakfu/encyclopedia_pagination.html" %}
+    {% endif %}
+    {% else %}
+    <p>{% trans "Nothing matches your filters." %}</p>
+    {% endif %}
+</div>
+{% endblock %}

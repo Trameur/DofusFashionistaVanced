@@ -1,0 +1,111 @@
+{% load i18n %}
+{% load l10n %}
+{% load version_url %}
+<form method="post" action="{% game_url 'text_build_import' %}" class="wakfu-import-outside">
+    {% csrf_token %}
+    <input type="hidden" name="answered" value="1">
+    <input type="hidden" name="text" value="{{ text }}">
+    <input type="hidden" name="seen" value="{{ outside.seen }}">
+    {% if preview.refusals %}
+    <div class="wk-refusals" role="alert"><ul>{% for one in preview.refusals %}<li>
+        {{ one }}</li>{% endfor %}</ul></div>
+    {% elif outside.moved %}
+    <p class="wk-refusals" role="alert">{% trans "With your changes, the lines left out are not the same: check them, then bring the build in." %}</p>
+    {% endif %}
+    {% if too_many_creations %}
+    <p class="wk-refusals" role="alert">{% trans "You have created too many builds for now. Please try again later or log in." context "wakfu" %}</p>
+    {% endif %}
+    <section class="fm-setup-card">
+        <h2 class="fm-h2">{% if preview.name %}{{ preview.name }}{% else %}{% trans "Wakfu build" %}{% endif %}</h2>
+        {% if outside.notes %}
+        <ul class="wakfu-import-warnings">{% for one in outside.notes %}<li>{{ one }}</li>
+            {% endfor %}</ul>
+        {% endif %}
+        <div class="wk-fields">
+            {% if outside.builds %}
+            <label class="wk-field"><span>{% trans "Build of this file" %}</span>
+                <select class="wk-input" name="build">{% for one in outside.builds %}
+                    <option value="{{ one.key|unlocalize }}"
+                        {% if one.checked %}selected{% endif %}>{{ one.label }}</option>
+                    {% endfor %}</select></label>
+            {% endif %}
+            <label class="wk-field"><span>{% trans "Character Class" context "wakfu" %}</span>
+                <select class="wk-input" name="class">
+                    <option value="0">{% trans "Pick a class." %}</option>{% for one in outside.classes %}
+                    <option value="{{ one.id|unlocalize }}"
+                        {% if one.checked %}selected{% endif %}>{{ one.name }}</option>
+                    {% endfor %}</select></label>
+            <label class="wk-field"><span>{% trans "Character Level" context "wakfu" %}</span>
+                <input class="wk-input" type="number" name="level" min="1" inputmode="numeric"
+                       max="{{ outside.top_level|unlocalize }}"
+                       value="{% if outside.level %}{{ outside.level|unlocalize }}{% endif %}">
+            </label>
+            {% if outside.has_class %}
+            <label class="wk-field"><span>{% trans "Role" %}</span>
+                <select class="wk-input" name="role">{% for one in outside.roles %}
+                    <option value="{{ one.key }}"
+                        {% if one.checked %}selected{% endif %}>{{ one.label }}</option>
+                    {% endfor %}</select></label>
+            <label class="wk-field"><span>{% trans "Where you hit from" %}</span>
+                <select class="wk-input" name="reach">{% for one in outside.reaches %}
+                    <option value="{{ one.key }}"
+                        {% if one.checked %}selected{% endif %}>{{ one.label }}</option>
+                    {% endfor %}</select></label>
+            <label class="wk-field"><span>{% trans "What you hit" %}</span>
+                <select class="wk-input" name="target">{% for one in outside.targets %}
+                    <option value="{{ one.key }}"
+                        {% if one.checked %}selected{% endif %}>{{ one.label }}</option>
+                    {% endfor %}</select></label>
+            {% endif %}
+        </div>
+        <fieldset class="wk-group">
+            <legend>{% trans "Elements" context "wakfu" %}</legend>
+            <div class="wk-pills">
+            {% include "./setup_pills.html" with choices=outside.elements name="element" box=1 %}
+            </div>
+        </fieldset>
+        {% if outside.picks %}
+        <fieldset class="wk-group">
+            <legend>{% trans "Several items have this name: which one is yours?" %}</legend>
+            <div class="wk-fields wakfu-import-picks">
+                {% for pick in outside.picks %}
+                <label class="wk-field"><span>{{ pick.written }}</span>
+                    <select class="wk-input" name="{{ pick.field }}">{% for one in pick.options %}
+                        <option value="{{ one.id|unlocalize }}"{% if one.checked %} selected{% endif %}>{{ one.name }}, {{ one.rarity_name }}, {% blocktrans with level=one.level|unlocalize %}Level {{ level }}{% endblocktrans %}</option>{% endfor %}
+                    </select></label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% endif %}
+    </section>
+    <section class="fm-setup-card">
+        <h2 class="fm-h2">{% trans "What was read" %}</h2>
+        {% if outside.rows %}
+        <ul class="wakfu-import-pieces wakfu-import-read">
+            {% for row in outside.rows %}
+            <li>{% if row.card.image_url %}<img src="{{ row.card.image_url }}" alt="" width="32"
+                height="32" loading="lazy">{% endif %}
+                <span>{% if row.slot %}<small>{{ row.slot }}</small>{% endif %}
+                    <b>{{ row.card.name }}</b>
+                    <small>{{ row.card.rarity_name }}, {% blocktrans with level=row.card.level|unlocalize %}Level {{ level }}{% endblocktrans %}</small>
+                    {% for line in row.lines %}<small>{{ line }}</small>{% endfor %}</span></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>{% trans "No item: a search starts from what you choose here." %}</p>
+        {% endif %}
+        {% if outside.sublimations %}<p><b>{% trans "Sublimations" %}</b><br>{{ outside.sublimations|join:", " }}</p>{% endif %}
+        {% if outside.aptitudes %}<p><b>{{ outside.points_title }}</b><br>
+            {{ outside.aptitudes|join:", " }}</p>{% endif %}
+        {% if outside.actives %}<p><b>{% trans "Active spells" %}</b><br>{{ outside.actives|join:", " }}</p>{% endif %}
+        {% if outside.passives %}<p><b>{% trans "Passives" %}</b><br>{{ outside.passives|join:", " }}</p>{% endif %}
+    </section>
+    {% include "./import_left.html" with left=outside.left %}
+    <div class="wakfu-import-actions">
+        <button type="submit" class="button-generic">{% trans "Check again with these choices" %}</button>
+        {% if can_create and not preview.refusals %}
+        <button type="submit" class="button-generic" name="confirm"
+                value="1">{% trans "Bring this build in" %}</button>
+        {% endif %}
+    </div>
+</form>

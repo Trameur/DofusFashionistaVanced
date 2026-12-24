@@ -1,0 +1,74 @@
+html:not(.fm-modern, .fm-enhanced) .filters-section .filter-group,
+html.fm-enhanced .filters-section .filter-group {
+    flex-basis: 230px;
+}
+
+html:not(.fm-modern, .fm-enhanced) .load-project-line .visibility-toggle,
+html.fm-enhanced .load-project-line .visibility-toggle {
+    margin-left: 6px;
+}
+
+html .build-compact-stat-value {
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    html:not(.fm-modern, .fm-enhanced) .filters-section .filter-group,
+    html.fm-enhanced .filters-section .filter-group {
+        flex: 1 1 100%;
+    }
+
+    .maincolumn .link-text {
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 1023px) {
+    html:not(.fm-modern, .fm-enhanced) .load-project-table,
+    html.fm-enhanced .load-project-table,
+    html:not(.fm-modern, .fm-enhanced) .load-project-table > tbody,
+    html.fm-enhanced .load-project-table > tbody {
+        display: block;
+        width: auto !important;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-table > tbody > tr,
+    html.fm-enhanced .load-project-table > tbody > tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 8px 10px;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-table > tbody > tr > th:not(:first-child),
+    html.fm-enhanced .load-project-table > tbody > tr > th:not(:first-child) {
+        display: none;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td,
+    html.fm-enhanced .load-project-line > td {
+        display: block;
+        width: auto;
+        min-width: 0;
+        border: 0;
+        overflow: visible;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td:nth-child(3),
+    html.fm-enhanced .load-project-line > td:nth-child(3) {
+        flex: 1 1 150px;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td.visibility-cell,
+    html.fm-enhanced .load-project-line > td.visibility-cell,
+    html:not(.fm-modern, .fm-enhanced) .load-project-line > td:last-child,
+    html.fm-enhanced .load-project-line > td:last-child {
+        flex: 1 1 100%;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .load-project-line button[data-compare-add],
+    html.fm-enhanced .load-project-line button[data-compare-add] {
+        margin-left: 0;
+    }
+}

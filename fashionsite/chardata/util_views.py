@@ -41,7 +41,8 @@ def in_requested_language(view):
 
 @in_requested_language
 def changelog_content(request):
-    return render(request, 'chardata/changelog_content.html')
+    return render(request, 'chardata/changelog_content.html',
+                  {'experiments': settings.EXPERIMENTS})
 
 
 def error(request, error, error_link, char_id, char):

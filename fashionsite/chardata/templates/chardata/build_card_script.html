@@ -1,0 +1,87 @@
+(function() {
+    var panel = document.getElementById('build_card_panel'),
+        toggle = document.getElementById('build_card_toggle');
+    if (!panel || !toggle) return;
+    var img = document.getElementById('build_card_img'),
+        code = document.getElementById('build_card_code'),
+        feedback = document.getElementById('build_card_feedback'),
+        sizes = panel.querySelectorAll('.build-card-size'),
+        current = null;
+    function say(text) { feedback.textContent = text; }
+    function pick(button) {
+        current = button;
+        sizes.forEach(function(b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
+        img.width = +button.dataset.width;
+        img.height = +button.dataset.height;
+        img.alt = panel.dataset.alt;
+        img.style.visibility = '';
+        img.src = button.dataset.path;
+        code.value = '';
+        code.hidden = true;
+        say('');
+    }
+    toggle.addEventListener('click', function() {
+        var opening = panel.hidden;
+        panel.hidden = !opening;
+        toggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening && !current && sizes.length) pick(panel.querySelector('.build-card-size[aria-pressed="true"]') || sizes[0]);
+    });
+    if (!img) return;
+    sizes.forEach(function(b) { b.addEventListener('click', function() { pick(b); }); });
+    img.addEventListener('error', function() {
+        img.style.visibility = 'hidden';
+        say(panel.dataset.busy);
+    });
+    function html(text) {
+        return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function snippet(kind) {
+        var link = panel.dataset.link, url = current.dataset.url, alt = panel.dataset.alt;
+        if (kind === 'link') return link;
+        if (kind === 'markdown') return '[![' + alt.replace(/[\[\]]/g, '') + '](' + url + ')](' + link + ')';
+        if (kind === 'bbcode') return '[url=' + link + '][img]' + url + '[/img][/url]';
+        return '<a href="' + html(link) + '"><img src="' + html(url) + '" alt="' + html(alt) + '" width="'
+            + current.dataset.width + '" height="' + current.dataset.height + '"></a>';
+    }
+    function copyText(text) {
+        code.value = text;
+        code.hidden = false;
+        function fallback() { code.select(); document.execCommand('copy'); say(panel.dataset.copied); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() { say(panel.dataset.copied); }, fallback);
+        } else {
+            fallback();
+        }
+    }
+    function download(blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'dofus-fashionista-' + current.dataset.size + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+        say(panel.dataset.downloaded);
+    }
+    function copyImage() {
+        var png = fetch(current.dataset.path, {credentials: 'same-origin'}).then(function(r) {
+            if (!r.ok) throw new Error(String(r.status));
+            return r.blob();
+        });
+        function busy() { say(panel.dataset.busy); }
+        if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+            navigator.clipboard.write([new ClipboardItem({'image/png': png})]).then(
+                function() { say(panel.dataset.copied); },
+                function() { png.then(download, busy); });
+        } else {
+            png.then(download, busy);
+        }
+    }
+    panel.querySelectorAll('[data-card-copy]').forEach(function(b) {
+        b.addEventListener('click', function() {
+            if (!current) return;
+            if (b.dataset.cardCopy === 'image') copyImage();
+            else copyText(snippet(b.dataset.cardCopy));
+        });
+    });
+})();

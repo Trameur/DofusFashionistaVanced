@@ -91,6 +91,12 @@ class YourProjectsSayWhichOnesArePublicTests(TestCase):
         self.assertIn('Public once it has gear', page)
         self.assertIn('Make private', page)
 
+    def test_a_dressed_copy_does_not_promise_to_be_public_once_it_has_gear(self):
+        un_build(self.auteur, name='Copie', auto_publish=True, minimal_solution=pickle.dumps(1))
+        page = self._page()
+        self.assertNotIn('Public once it has gear', page)
+        self.assertIn('Public at its next gear change', page)
+
     def test_a_private_build_says_so_and_offers_to_publish(self):
         un_build(self.auteur, name='Prive')
         page = self._page()
@@ -124,7 +130,8 @@ class YourProjectsSayWhichOnesArePublicTests(TestCase):
 
 class TheWordsAreTranslatedTests(TestCase):
 
-    CHAINES = ('In the gallery', 'Public once it has gear', 'Private',
+    CHAINES = ('In the gallery', 'Public once it has gear', 'Public at its next gear change',
+               'Private',
                'Make private', 'Publish', 'Visibility')
 
     def test_every_word_of_the_column_speaks_four_more_languages(self):

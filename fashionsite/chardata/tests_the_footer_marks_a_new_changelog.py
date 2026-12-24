@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The footer marks the changelog until its latest entry has been opened."""
 
+import html
 import io
 import os
 import re
@@ -8,7 +9,8 @@ import shutil
 import subprocess
 
 from django.conf import settings
-from django.test import SimpleTestCase, TestCase
+from django.template import Context, Template
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from chardata import changelog_state
 
@@ -26,13 +28,17 @@ class TheKeyIsTheNewestTitleTests(SimpleTestCase):
     def test_the_key_is_the_first_title_of_the_changelog_source(self):
         source = io.open(changelog_state.changelog_template_path(),
                          encoding='utf-8').read()
-        titres = re.findall(r'class="cl-title">\{% trans "([^"]+)" %\}', source)
-        self.assertTrue(titres)
-        self.assertEqual(titres[0], changelog_state.newest_entry_key())
+        for wakfu in (True, False):
+            shown = Template(source).render(Context({'experiments': {'WAKFU': wakfu}}))
+            titres = re.findall(r'class="cl-title">([^<]+)<', shown)
+            self.assertTrue(titres)
+            with self.subTest(wakfu=wakfu), override_settings(
+                    EXPERIMENTS=dict(settings.EXPERIMENTS, WAKFU=wakfu)):
+                self.assertEqual(html.unescape(titres[0]), changelog_state.newest_entry_key())
 
     def test_the_key_is_read_once(self):
         changelog_state.newest_entry_key()
-        self.assertIn('key', changelog_state._cache)
+        self.assertIn(bool(settings.EXPERIMENTS.get('WAKFU')), changelog_state._cache)
 
 
 class TheFooterCarriesTheKeyAndTheMarkTests(TestCase):

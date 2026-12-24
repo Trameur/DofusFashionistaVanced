@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Every reader-facing version list (routes, middleware, SEO words, sitemap hubs, guide prefixes) derives from one registry."""
-from django.test import RequestFactory, SimpleTestCase
+from django.conf import settings
+from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import get_resolver, reverse
 
 from fashionistapulp.game_versions import (DEFAULT_VERSION, GAME_VERSIONS,
@@ -12,6 +13,8 @@ from fashionistapulp.game_versions import (DEFAULT_VERSION, GAME_VERSIONS,
 from chardata.context_processors import ACTIVE_GAME_VERSIONS, game_version
 from chardata.guides_view import VERSION_PREFIXES
 from chardata.middleware import GameVersionMiddleware
+from chardata.served_versions import enabled_experimental_versions
+from fashionistapulp.structure import set_current_game_version
 
 
 class OneListOfVersions(SimpleTestCase):
@@ -57,10 +60,11 @@ class OneListOfVersions(SimpleTestCase):
         for key in reader_dofus_versions():
             self.assertFalse(GAME_VERSIONS[key].experimental)
 
-    def test_the_url_namespaces_are_the_prefixed_reader_versions(self):
+    def test_the_url_namespaces_are_the_prefixed_reader_and_flagged_versions(self):
         namespaces = set(get_resolver().namespace_dict) & set(GAME_VERSIONS)
-        self.assertEqual(namespaces, set(prefixed_reader_versions()))
-        for key in prefixed_reader_versions():
+        served = set(prefixed_reader_versions()) | set(enabled_experimental_versions())
+        self.assertEqual(namespaces, served)
+        for key in sorted(served):
             with self.subTest(key=key):
                 self.assertEqual(reverse('%s:home' % key),
                                  '/%s/' % GAME_VERSIONS[key].prefix)
@@ -82,13 +86,17 @@ class OneListOfVersions(SimpleTestCase):
                                      GAME_VERSIONS[key].seo_word)
                     self.assertEqual(context['version_switch_base_path'], base)
 
-    def test_an_experimental_prefix_falls_back_to_the_default_version(self):
+    def test_an_experimental_prefix_with_its_flag_off_falls_back_to_the_default_version(self):
         factory = RequestFactory()
         middleware = GameVersionMiddleware(lambda request: None)
-        for key, version in GAME_VERSIONS.items():
-            if not version.experimental:
-                continue
-            with self.subTest(key=key):
-                request = factory.get('/%s/setup/' % version.prefix)
-                middleware(request)
-                self.assertEqual(request.game_version, DEFAULT_VERSION)
+        experimental = [key for key, version in GAME_VERSIONS.items() if version.experimental]
+        flags_off = dict(settings.EXPERIMENTS, **{key.upper(): False for key in experimental})
+        with override_settings(EXPERIMENTS=flags_off):
+            for key in experimental:
+                with self.subTest(key=key):
+                    request = factory.get('/%s/setup/' % GAME_VERSIONS[key].prefix)
+                    try:
+                        middleware(request)
+                    finally:
+                        set_current_game_version(DEFAULT_VERSION)
+                    self.assertEqual(request.game_version, DEFAULT_VERSION)

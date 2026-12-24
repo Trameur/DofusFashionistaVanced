@@ -2,7 +2,7 @@
 {% load version_url %}
 {% load version_copy_tags %}
 
-{% if char %}
+{% if char and char.game_version != 'wakfu' %}
   <div class="proj_info">
     <div class="proj-info-main {% if is_guest or char_id and not user.is_anonymous %}proj-info-main-narrow{% else %}proj-info-main-wide{% endif %}">
     <table style="width: 100%;" role="presentation">

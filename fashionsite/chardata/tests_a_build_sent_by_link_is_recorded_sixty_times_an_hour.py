@@ -15,6 +15,8 @@ from chardata.models import Char, ImportAttempt, RateCounter
 from chardata.rate_limit import hits
 from chardata.text_build_view import (MALFORMED_LINKS_PER_ADDRESS, SENT_LINK_WINDOW,
                                       SENT_LINKS_PER_ADDRESS)
+from chardata.wakfu_build_file import export_build
+from chardata.wakfu_solution_for_tests import ResultPageCase
 
 BROWSER = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
            '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36')
@@ -151,3 +153,16 @@ class ADofusLinkIsRecordedSixtyTimesAnHour(_LinkCase, TestCase):
 
     def unreadable(self):
         return dict(self.payload(1), items=[987654321])
+
+
+class AWakfuLinkIsRecordedSixtyTimesAnHour(_LinkCase, ResultPageCase):
+    path = '/wakfu/import/build/'
+
+    def payload(self, number):
+        return dict(export_build(self.char), name='Build %d' % number)
+
+    def unreadable(self):
+        return dict(self.payload(1), level='x')
+
+
+del ResultPageCase

@@ -85,17 +85,17 @@ class EveryBuildFigureAgreesTests(TestCase):
 
     def setUp(self):
         self.period = admin_stats.resolve_period('30d')
-        for version in admin_stats.VERSIONS:
+        for version in admin_stats.counted_versions():
             _build(game_version=version, days_ago=1)
             _build(name='Kept', game_version=version, days_ago=1)
 
     def test_the_created_builds(self):
         tiles = dict(admin_stats.overview(self.period, None)['tiles'])
-        self.assertEqual(len(admin_stats.VERSIONS), tiles['Builds created']['recent'])
+        self.assertEqual(len(admin_stats.counted_versions()), tiles['Builds created']['recent'])
 
     def test_the_chart_of_each_version(self):
         chart = admin_stats.overview(self.period, None)['builds_by_version']
-        for version in admin_stats.VERSIONS:
+        for version in admin_stats.counted_versions():
             self.assertEqual(1, sum(n for _label, n in chart[version]), version)
 
     def test_the_table_of_versions(self):
@@ -104,7 +104,7 @@ class EveryBuildFigureAgreesTests(TestCase):
 
     def test_the_classes_and_the_levels(self):
         versions = admin_stats.versions(self.period, None)
-        for version in admin_stats.VERSIONS:
+        for version in admin_stats.counted_versions():
             self.assertEqual(1, versions['classes'][version][0][1], version)
             self.assertEqual(1, dict(versions['levels'][version])['200'], version)
 

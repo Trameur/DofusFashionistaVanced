@@ -1,0 +1,143 @@
+{% load i18n %}{% load l10n %}{% load version_url %}{% load wakfu_numbers %}
+<header class="wakfu-hero">
+    <div class="wakfu-hero-top">
+        <div class="fm-sol-who">
+            <span class="fm-sol-coin"><img src="{{ class_picture }}" alt="" width="68" height="68"
+                  decoding="async"></span>
+            <div>
+                <h1 class="fm-sol-title">{% if name %}{{ name }}{% else %}{% trans "Wakfu build" %}{% endif %}</h1>
+                <div class="fm-sol-sub">
+                    <span class="wakfu-tag">
+                        {% include "chardata/wakfu/game_text.html" with text=class_name %}</span>
+                    <span>{% blocktrans with level=level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>
+                    <span>{{ role }}</span>
+                    {% if elements %}<span>{{ elements|join:", " }}</span>{% endif %}
+                    {% if not is_owner and owner_alias %}
+                    {% profile_url owner_alias as author_url %}
+                    <span>{% trans "by" %} {% if author_url %}<a
+                        href="{{ author_url }}">{{ owner_alias }}</a>{% else %}
+                        {{ owner_alias }}{% endif %}
+                        {% if owner_supporter %}
+                        {% include "chardata/supporter_badge.html" %}{% endif %}</span>
+                    {% endif %}
+                    {% if link_shared and is_owner or link_shared and not user.is_authenticated %}
+                    <span><span class="fm-st fm-st-like" aria-hidden="true"></span>
+                        {{ like_count|unlocalize }}
+                        {% blocktrans count n=like_count context "counter" %}Like{% plural %}Likes{% endblocktrans %}</span>
+                    <span><span class="fm-st fm-st-fav" aria-hidden="true"></span>
+                        {{ favorite_count|unlocalize }}
+                        {% blocktrans count n=favorite_count context "counter" %}Favorite{% plural %}Favorites{% endblocktrans %}</span>
+                    {% endif %}
+                </div>
+                {% if not is_owner %}{% include "chardata/wakfu/build_tags.html" %}{% endif %}
+            </div>
+        </div>
+        <dl class="fm-sol-nums">
+            {% if turn_damage %}
+            <div class="fm-sol-num fm-sol-num-big">
+                <dt class="fm-sol-num-k">{% trans "Turn damage" %}</dt>
+                <dd class="fm-sol-num-v">{{ turn_damage|figure }}</dd>
+            </div>
+            {% elif turn_goal %}
+            <div class="fm-sol-num fm-sol-num-big">
+                <dt class="fm-sol-num-k">{{ turn_goal.name }}</dt>
+                <dd class="fm-sol-num-v">{{ turn_goal.value|figure }}</dd>
+            </div>
+            {% endif %}
+            {% for one in headline %}
+            <div class="fm-sol-num">
+                <dt class="fm-sol-num-k">{% if one.is_game %}
+                    {% include "chardata/wakfu/game_text.html" with text=one.name %}{% else %}
+                    {{ one.name }}{% endif %}</dt>
+                <dd class="fm-sol-num-v">{{ one.fight|figure }}{% if one.sheet is not None %}
+                    <span class="fm-sol-num-later">{% trans "Sheet" %} {{ one.sheet|figure }}</span>{% endif %}</dd>
+            </div>
+            {% endfor %}
+        </dl>
+    </div>
+
+    <div class="wakfu-hero-row">
+        <div class="wakfu-search-state">
+            <p>{% if data_moved %}{% blocktrans with version=data_version %}This set was found on the game data {{ version }}. The game has changed since.{% endblocktrans %}{% elif is_owner and failed_url %}{% trans "The last search with your current choices found no set." %} <a href="{{ failed_url }}">{% trans "See why" %}</a>{% elif is_owner and choices_moved %}{% trans "Your choices changed since this set was found. Search again to use them." %}{% else %}{{ search_sentence }}{% endif %}</p>
+            {% if shortfalls %}
+            <p class="wakfu-missed">{% trans "It misses these minimums:" %}
+                {% for row in shortfalls %}<span>{% if row.is_game %}
+                {% include "chardata/wakfu/game_text.html" with text=row.name %}{% else %}
+                {{ row.name }}{% endif %}
+                <b>{{ row.reached|figure }}</b> / {{ row.asked|figure }}</span>{% endfor %}</p>
+            {% endif %}
+            {% if is_owner and hand_changes %}<p>{{ hand_changes }}</p>{% endif %}
+            {% if running_url %}<p role="status">{% trans "A search is running for this build." %}</p>
+            {% elif is_owner and again_effort %}<p>{% blocktrans with level=again_effort %}A new search will use the effort you last chose: {{ level }}.{% endblocktrans %}</p>{% endif %}
+            {% if is_owner and enchanted %}<p>{% trans "This set was changed by hand: a new search keeps those changes only where they fit the set it finds." %}</p>{% endif %}
+        </div>
+        <div class="fm-sol-actions">
+            {% if is_owner %}
+            {% if running_url %}
+            <a class="button-generic fm-btn-pri wakfu-main-action"
+               href="{{ running_url }}">{% trans "See the search" %}</a>
+            {% elif main_action == 'continue' %}
+            <form method="post" action="{% game_url 'continue_search' char_id %}"
+                  onsubmit="loadingAndRunUnchecked({{ budget|unlocalize }});">{% csrf_token %}
+                <button type="submit" class="button-generic fm-btn-pri wakfu-main-action">{% trans "Continue the search" %}</button>
+            </form>
+            {% elif main_action == 'choices' %}
+            <a class="button-generic fm-btn-pri wakfu-main-action"
+               href="{{ setup_url }}">{% trans "Change my choices" %}</a>
+            {% endif %}
+            {% if main_action != 'continue' and not running_url %}
+            <form method="post" action="{% game_url 'search_again' char_id %}"
+                  onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
+                {% csrf_token %}
+                <button type="submit" class="button-generic{% if main_action == 'again' %} fm-btn-pri wakfu-main-action{% endif %}">{% trans "Search again" %}</button>
+            </form>
+            {% endif %}
+            {% if main_action != 'choices' or running_url %}
+            <a class="button-generic" href="{{ setup_url }}">{% trans "Change my choices" %}</a>
+            {% endif %}
+            <button type="button" class="button-generic" id="wakfu-share"
+                    {% if share_url %}hidden{% endif %}>{% trans "Share this build" %}</button>
+            <button type="button" class="button-generic" id="wakfu-unshare"
+                    {% if not share_url %}hidden{% endif %}>{% trans "Stop sharing" %}</button>
+            {% include "chardata/wakfu/card_button.html" %}
+            {% else %}
+            <form method="post"
+                  action="{% game_url 'duplicate_someones_project' encoded_char_id %}">
+                {% csrf_token %}
+                <button type="submit" class="button-generic fm-btn-pri wakfu-main-action">{% trans "Copy this build" %}</button>
+            </form>
+            {% if link_shared and user.is_authenticated %}
+            <form method="post" action="{% game_url 'vote_build' build_id %}"
+                  data-wt-vote="like">{% csrf_token %}
+                <button type="submit"
+                        class="button-generic{% if user_liked %} button-voted{% endif %}"
+                        aria-pressed="{{ user_liked|yesno:"true,false" }}">
+                    <span class="fm-st fm-st-like" aria-hidden="true"></span> {% trans "Like" %}
+                    <span>(<span data-wt-count>{{ like_count|unlocalize }}</span>)</span></button>
+            </form>
+            <form method="post" action="{% game_url 'vote_build' build_id %}"
+                  data-wt-vote="favorite">{% csrf_token %}
+                <button type="submit"
+                        class="button-generic{% if user_favorited %} button-voted{% endif %}"
+                        aria-pressed="{{ user_favorited|yesno:"true,false" }}">
+                    <span class="fm-st fm-st-fav" aria-hidden="true"></span> {% trans "Favorite" %}
+                    <span>(<span data-wt-count>{{ favorite_count|unlocalize }}</span>)</span>
+                </button>
+            </form>
+            {% endif %}
+            {% include "chardata/wakfu/card_button.html" %}
+            {% include "chardata/wakfu/compare_button.html" %}
+            {% endif %}
+        </div>
+        {% if is_owner %}
+        <div class="wakfu-share" id="wakfu-share-line"{% if not share_url %} hidden{% endif %}>
+            <label for="wakfu-share-url">{% trans "Public link" %}</label>
+            <input type="text" id="wakfu-share-url" readonly value="{{ share_url }}"
+                   onfocus="this.select();">
+        </div>
+        <p class="wakfu-small" id="wakfu-share-error" role="alert" hidden>{% trans "The link could not be changed. Reload the page and try again." %}</p>
+        {% endif %}
+    </div>
+    {% include "chardata/build_card_panel.html" %}
+    {% if note and not note_slot %}<p class="wakfu-banner" role="status">{{ note }}</p>{% endif %}
+</header>

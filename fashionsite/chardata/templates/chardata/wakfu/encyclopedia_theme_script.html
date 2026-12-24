@@ -1,0 +1,16 @@
+<script>
+(function() {
+    var root = document.documentElement;
+
+    function refreshThemeClass() {
+        document.body.classList.toggle('dark-theme-active', root.classList.contains('fm-dark'));
+    }
+
+    refreshThemeClass();
+
+    if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(refreshThemeClass)
+            .observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
+})();
+</script>

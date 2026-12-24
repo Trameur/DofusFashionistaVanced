@@ -912,6 +912,10 @@ msgid "Your browser did not let this page delete the setup."
 msgstr ""
 
 
+#: chardata/static/chardata/wakfu-tools.js
+msgid "Error"
+msgstr ""
+
 #: fashionsite/chardata/static/chardata/login.js
 #, python-format
 msgid "Your password must have at least %(count)s characters."

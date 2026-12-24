@@ -19,7 +19,7 @@ from chardata.encyclopedia_view import (
 from chardata.item_sources import get_source_ankama_ids
 from chardata.official_site import get_monster_link
 from fashionistapulp.fashionista_config import get_items_db_path
-from fashionistapulp.game_versions import main_game
+from fashionistapulp.game_versions import is_dofus, main_game
 
 MAX_SOURCE_KEYS_PER_REQUEST = 60
 MAX_MONSTERS_PER_RESOURCE = 3
@@ -60,6 +60,13 @@ def get_resource_sources(keys, game_version, language):
     for ankama_id, subtype in keys:
         if ankama_id in craftable_ids:
             result[stock_key(ankama_id, subtype)]['crafted'] = True
+
+    if not is_dofus(game_version):
+        from chardata.wakfu_items import drops
+        found = drops([ankama_id for ankama_id, _subtype in keys], language)
+        for ankama_id, subtype in keys:
+            result[stock_key(ankama_id, subtype)]['monsters'] = found.get(ankama_id, [])
+        return result
 
     resource_ids = sorted({a for a, s in keys if s == RESOURCE_SUBTYPE})
     if not resource_ids:

@@ -121,7 +121,8 @@ class TheSitemapAndTheHeadFollowTheCanonicalTests(TestCase):
         response = self.client.get('/sitemap-pages.xml')
         self.assertEqual(200, response.status_code)
         locs = re.findall(r'<loc>([^<]+)</loc>', response.content.decode('utf-8'))
-        guide_locs = [loc for loc in locs if '/guides/' in loc and not loc.endswith('/guides/')]
+        guide_locs = [loc for loc in locs if '/guides/' in loc and '/wakfu/' not in loc
+                      and not loc.endswith('/guides/')]
         self.assertEqual(len(guide_locs), len(set(guide_locs)))
         expected = set()
         for key in ordered_slugs():

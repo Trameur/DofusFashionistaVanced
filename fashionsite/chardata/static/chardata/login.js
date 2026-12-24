@@ -2,13 +2,17 @@ function hashPassword(password) {
     return CryptoJS.SHA256('dofusfashionista' + password).toString();
 }
 
-function login(username, password) {
+function login(username, password, then) {
     var hash = hashPassword(password);
     $.post("/local_login/",
            {username: username, password: hash},
            function (data) {
                 if (data === 'ok') {
-                    location.reload();
+                    if (then) {
+                        location.replace(then);
+                    } else {
+                        location.reload();
+                    }
                 } else if (data === 'invalid') {
                     $("#incorrect-password-error").text(gettext("The username and password entered do not match."));
                 } else if (data === 'confirm-email') {

@@ -1,0 +1,45 @@
+{% extends "chardata/wakfu/encyclopedia_detail.html" %}
+{% load i18n %}
+{% load l10n %}
+
+{% block meta_description %}{% blocktrans with name=name %}{{ name }}, Wakfu state: its effects and what applies it.{% endblocktrans %}{% endblock %}
+
+{% block chips %}
+{% if has_levels %}<span class="wakfu-chip">{% blocktrans with level=state.max_level|unlocalize %}Up to level {{ level }}{% endblocktrans %}</span>{% endif %}
+{% endblock %}
+
+{% block sections %}
+{% if steps %}{% include "chardata/wakfu/encyclopedia_effects.html" %}{% endif %}
+{% if items %}
+<div class="encyclopedia-section">
+    <b>{% trans "Items" %}</b>
+    <ul class="encyclopedia-list">
+        {% for item in items %}
+        <li class="craft-item">
+            <img class="craft-icon" src="{{ item.image_url }}" alt="" width="32" height="32"
+                 loading="lazy" decoding="async" onerror="this.style.display='none'">
+            <span>
+                <a href="{{ item.url }}">
+                    {% include "chardata/wakfu/game_text.html" with text=item.name %}
+                </a>
+            {% blocktrans with level=item.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% if holders %}
+<div class="encyclopedia-section">
+    <b>{% trans "Sublimations and states" %}</b>
+    <ul class="encyclopedia-list">
+        {% for holder in holders %}
+        <li>
+            <a href="{{ holder.url }}" title="{{ holder.title }}">
+                {% include "chardata/wakfu/game_text.html" with text=holder.name %}
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}

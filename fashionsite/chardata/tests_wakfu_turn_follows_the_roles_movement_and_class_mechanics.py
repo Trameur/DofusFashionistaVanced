@@ -38,6 +38,7 @@ class TheRoleSaysHowMuchOfItsMpItSpendsMovingTests(SimpleTestCase):
         self.spells = InventedSpells()
         self.addCleanup(self.spells.remove)
         self.book = self.spells.book()
+        self.addCleanup(delattr, self, 'book')
         self.addCleanup(self.book.close)
 
     def turn(self, role, level=245, **stats):
@@ -99,6 +100,7 @@ class TheClassMechanicsAreListedPerClassTests(SimpleTestCase):
         self.spells = ClassSpells()
         self.addCleanup(self.spells.remove)
         self.book = self.spells.book()
+        self.addCleanup(delattr, self, 'book')
         self.addCleanup(self.book.close)
 
     def test_the_gauges_and_states_of_every_class_text_are_listed_passives_included(self):
@@ -136,7 +138,6 @@ class TheClassMechanicsAreListedPerClassTests(SimpleTestCase):
         self.assertIn('  best turn of class 99: ', lines[1])
         self.assertEqual('  budget 4 AP, 1 WP, 2 MP on spells and 3 moving, a spell at most '
                          '3 times', lines[2])
-        self.assertEqual('  critical values: the encyclopedia text at level 245', lines[3])
         for line in ('  not modelled: Sort 21, class gauge: Point Faible',
                      '  not modelled: Sort 9, class gauge: Précision',
                      '  not modelled: Sort 20, class state: Berserk'):
@@ -154,6 +155,7 @@ class TheRealTablesListThePlansClassMechanicsTests(SimpleTestCase):
         if not os.path.exists(path):
             self.skipTest('no Wakfu database built; run update_data_wakfu.py')
         self.book = wakfu_turn.SpellBook(path)
+        self.addCleanup(delattr, self, 'book')
         self.addCleanup(self.book.close)
         if not self.book.conn.execute('SELECT COUNT(*) FROM spells').fetchone()[0]:
             self.skipTest('no Wakfu spells imported yet')
@@ -179,6 +181,7 @@ class TheRealTablesListThePlansClassMechanicsTests(SimpleTestCase):
             16: {(gauge, 'Surpression'), (gauge, 'PS')},
             18: {(state, 'Don Céleste')},
             19: {(gauge, 'BQ'), (gauge, 'runes'), (state, 'Cœur de Lumière')},
+            20: {(state, 'Lignée'), (state, 'Charge draconique')},
         }
         classes = {class_id for class_id, in self.book.conn.execute(
             'SELECT DISTINCT class FROM spells')}

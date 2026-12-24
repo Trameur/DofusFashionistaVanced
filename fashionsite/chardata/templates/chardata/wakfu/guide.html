@@ -1,0 +1,133 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{{ guide.title }} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block meta_description %}{{ guide.desc }}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+
+{% block og_meta %}
+    {% static 'chardata/og-card.jpg' as card %}
+    <meta property="og:title" content="{{ guide.title }}">
+    <meta property="og:description" content="{{ guide.desc }}">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="https://dofusfashionista.gg{{ card }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://dofusfashionista.gg{{ card }}">
+{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "{{ guide.title|escapejs }}",
+  "description": "{{ guide.desc|escapejs }}",
+  "inLanguage": "{{ language|default:'en' }}",
+  "datePublished": "{{ guide.published }}",
+  "mainEntityOfPage": "{{ canonical_url }}",
+  "author": {"@type": "Organization", "name": "Dofus Fashionista"},
+  "publisher": {"@type": "Organization", "name": "Dofus Fashionista"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "{% trans 'Home' %}", "item": "https://dofusfashionista.gg{% game_url 'home' %}"},
+    {"@type": "ListItem", "position": 2, "name": "{% trans 'Wakfu guides' %}", "item": "https://dofusfashionista.gg{% game_url 'guides' %}"},
+    {"@type": "ListItem", "position": 3, "name": "{{ guide.title|escapejs }}"}
+  ]
+}
+</script>
+{% endblock %}
+
+{% block css %}
+    <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+    {% include "chardata/wakfu/forms_css.html" %}
+{% endblock %}
+
+{% block wakfu_main %}
+<article class="fm-guide">
+    <nav class="fm-guide-crumbs" aria-label="{% trans "Breadcrumb" %}">
+        <a href="{% game_url 'home' %}">{% trans "Home" %}</a> ›
+        <a href="{% game_url 'guides' %}">{% trans "Wakfu guides" %}</a> ›
+        <span>{{ guide.title }}</span>
+    </nav>
+
+    <h1 class="fm-guide-title">{{ guide.title }}</h1>
+    <p class="fm-guide-lead">{{ guide.lead|safe }}</p>
+
+    <div class="fm-guide-body">
+        {{ guide.body|safe }}
+    </div>
+
+    <div class="fm-guide-more">
+        <h2 class="fm-guide-more-title">{% trans "Keep reading" %}</h2>
+        <ul>
+            {% for other in other_guides %}
+            <li><a href="{% game_url 'guide' other.slug %}">{{ other.title }}</a></li>
+            {% endfor %}
+            <li><a href="{% game_url 'credits' %}">{% trans "Wakfu credits" %}</a></li>
+        </ul>
+    </div>
+</article>
+
+<style>
+.fm-guide { max-width: 760px; margin: 0 auto; padding: 8px 16px 28px; line-height: 1.6; }
+.fm-guide-crumbs { font-size: 0.85em; opacity: 0.9; margin-bottom: 14px; }
+.fm-guide-crumbs a { text-decoration: none; }
+.fm-guide-crumbs a:hover { text-decoration: underline; }
+.fm-guide-title { font-size: 1.7em; line-height: 1.2; margin: 0 0 12px; }
+.fm-guide-lead { font-size: 1.12em; opacity: 0.9; margin: 0 0 20px; }
+.fm-guide-body h2 { font-size: 1.25em; margin: 26px 0 8px; }
+.fm-guide-body p { margin: 0 0 14px; }
+.fm-guide-body ul, .fm-guide-body ol { margin: 0 0 14px; padding-left: 22px; }
+.fm-guide-body li { margin-bottom: 6px; }
+.fm-guide-body a { font-weight: 600; }
+.fm-guide-table { overflow-x: auto; margin: 0 0 18px; }
+.fm-guide-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  line-height: 1.4;
+}
+.fm-guide-table th, .fm-guide-table td {
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(128,128,128,0.3);
+}
+.fm-guide-table thead th { border-bottom-width: 2px; }
+.fm-guide-table tbody th { font-weight: normal; }
+.fm-guide-table .fm-guide-table-group th { font-weight: bold; padding-top: 14px; }
+.fm-guide-socket { white-space: nowrap; }
+.fm-guide-socket::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.35em;
+  border: 1px solid rgba(128,128,128,0.8);
+}
+.fm-guide-socket-1::before { background: #d64545; }
+.fm-guide-socket-2::before { background: #4c9a3f; }
+.fm-guide-socket-3::before { background: #3f78c9; }
+.fm-guide-socket-4::before { background: #fff; border-radius: 50%; }
+.fm-guide-more {
+  margin-top: 30px;
+  border-top: 1px solid rgba(128,128,128,0.3);
+  padding-top: 16px;
+}
+.fm-guide-more-title { font-size: 1.1em; margin: 0 0 10px; }
+.fm-guide-more ul { list-style: none; padding: 0; margin: 0; }
+.fm-guide-more li { margin-bottom: 8px; }
+.fm-guide-more a { text-decoration: none; }
+.fm-guide-more a:hover { text-decoration: underline; }
+</style>
+{% endblock %}

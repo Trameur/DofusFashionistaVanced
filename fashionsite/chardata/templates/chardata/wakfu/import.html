@@ -1,0 +1,99 @@
+{% extends "chardata/wakfu/setup_base.html" %}
+{% load i18n %}
+{% load l10n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "Import a Wakfu build" %} - Dofus Fashionista{% endblock %}
+{% block meta_description %}{% trans "Import a Wakfu build from the names of its items, a WakForge build code, a deck code of the game or our JSON file, with its runes, sublimations and spells." %}{% endblock %}
+{% block css %}{{ block.super }}
+<link rel="stylesheet" type="text/css"
+    href="{% static "chardata/wakfu-tools.css" %}">{% endblock %}
+
+{% block wakfu_main %}
+<div class="setup-atelier setup-new wakfu-setup wakfu-import">
+    <h1>{% trans "Import a Wakfu build" %}</h1>
+    <p class="big-text fm-lede">{% trans "Paste your build the way you have it: the names of its items in any language of the game, a WakForge build code, a deck code copied in the game, a share link or JSON file from this site, or the JSON file WakForge gives you." %}</p>
+    <p>{% trans "Links from Zenith and Wakfuli are not read: write the names of the items instead, one per line, with their runes and sublimation after them if you want." %}</p>
+    {% if held_url %}
+    {% game_url 'login_page' as login_link %}
+    <p class="wk-notice">{% blocktrans %}You already have a Wakfu build, and you can find it <a href="{{ held_url }}">here</a>. <a href="{{ login_link }}">Log in</a> to keep several builds per game.{% endblocktrans %}</p>
+    {% elif too_many_builds %}
+    <p class="wk-notice">{% trans "You have reached the maximum number of builds. Please delete some old builds and try again." %}</p>
+    {% endif %}
+    {% if error %}
+    <p class="wk-refusals" role="alert">{{ error }}
+        {% if other_version_url %}<a href="{{ other_version_url }}">{% blocktrans with version=other_version_label %}Open the {{ version }} import{% endblocktrans %}</a>{% endif %}</p>
+    {% include "./import_left.html" %}
+    {% endif %}
+
+    {% if outside %}
+    {% include "./import_outside.html" %}
+    {% elif preview %}
+    <section class="fm-setup-card">
+        <div class="wakfu-import-head">
+            {% if preview.picture %}<img src="{{ preview.picture }}" alt="" width="56"
+                height="56">{% endif %}
+            <div>
+                <h2 class="fm-h2">{% if preview.name %}{{ preview.name }}{% else %}{% trans "Wakfu build" %}{% endif %}</h2>
+                <p>{{ preview.class_name }}
+                    {% blocktrans with level=preview.level|unlocalize %}Level {{ level }}{% endblocktrans %}{% if preview.role %} · {{ preview.role }}{% endif %}</p>
+            </div>
+        </div>
+        {% if preview.refusals %}
+        <div class="wk-refusals" role="alert"><ul>{% for one in preview.refusals %}<li>
+            {{ one }}</li>{% endfor %}</ul></div>
+        {% endif %}
+        {% if preview.warnings %}
+        <ul class="wakfu-import-warnings">{% for one in preview.warnings %}<li>{{ one }}</li>
+            {% endfor %}</ul>
+        {% endif %}
+        {% if preview.pieces %}
+        <ul class="wakfu-import-pieces">
+            {% for piece in preview.pieces %}
+            <li>{% if piece.image_url %}<img src="{{ piece.image_url }}" alt="" width="32"
+                height="32" loading="lazy">{% endif %}
+                <span>{{ piece.name }}</span></li>
+            {% endfor %}
+        </ul>
+        {% elif not preview.refusals %}
+        <p>{% trans "No set in this file: a search starts from its choices." %}</p>
+        {% endif %}
+        {% if preview.has_enchantment %}<p>{% trans "With the runes, sublimations and aptitudes changed by hand." %}</p>{% endif %}
+        {% if preview.has_deck %}<p>{% trans "With its spell deck." %}</p>{% endif %}
+        {% if too_many_creations %}
+        <p class="wk-refusals" role="alert">{% trans "You have created too many builds for now. Please try again later or log in." context "wakfu" %}</p>
+        {% endif %}
+        {% if can_create and not preview.refusals %}
+        <form method="post" action="{% game_url 'text_build_import' %}">{% csrf_token %}
+            <input type="hidden" name="confirm" value="1">
+            <input type="hidden" name="text" value="{{ text }}">
+            <button type="submit" class="button-generic">{% trans "Bring this build in" %}</button>
+        </form>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <form method="post" action="{% game_url 'text_build_import' %}" class="fm-setup-card">
+        {% csrf_token %}
+        <label for="wakfu-import-text">{% trans "Your build" context "wakfu" %}</label>
+        <textarea id="wakfu-import-text" name="text" class="pretty-input" rows="8"
+            spellcheck="false" placeholder="{% trans "Iop level 200" %}&#10;{% trans "One item per line, with its runes and its sublimation" %}"
+                  maxlength="{{ max_length|unlocalize }}" required>{{ text }}</textarea>
+        <div class="wakfu-import-actions">
+            <label class="wakfu-import-file">{% trans "JSON file" %}
+                <input type="file" id="wakfu-import-file" accept=".json,application/json"></label>
+            <button type="submit" class="button-generic">{% trans "Read this" context "wakfu" %}</button>
+        </div>
+    </form>
+</div>
+<script>
+document.getElementById('wakfu-import-file').addEventListener('change', function () {
+    if (this.files.length) {
+        this.files[0].text().then(function (text) {
+            document.getElementById('wakfu-import-text').value = text;
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% load i18n %}{% load l10n %}
+{% if experiments.COMPARE_SETS %}
+<button type="button" class="button-generic" data-compare-add
+        data-build-id="{{ compare_id|unlocalize }}" data-build-name="{{ build_label }}"
+        data-build-cls="{{ build_class }}"
+        data-build-level="{{ build_level|unlocalize }}"
+        data-build-avatar="{{ build_picture }}"
+        data-build-base="{{ api_base }}">+ {% trans "Add to comparison" %}</button>
+{% endif %}

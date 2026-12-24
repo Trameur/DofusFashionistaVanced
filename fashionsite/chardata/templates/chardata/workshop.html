@@ -1,10 +1,10 @@
-{% extends 'chardata/base.html' %}
+{% extends tool_base|default:'chardata/base.html' %}
 {% load i18n %}
 {% load l10n %}
 {% load static_s3 %}
 
-{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "My Workshop" %}{% endblock %}
-{% block meta_description %}{% trans "Your Dofus crafting workshop: collect the items you need from your builds and get the full list of ingredients to gather, totalled across recipes." %}{% endblock %}
+{% block title %}{% if wakfu %}{% trans "My Wakfu workshop" %} - Dofus Fashionista{% else %}{% trans "The Dofus Fashionista" %}: {% trans "My Workshop" %}{% endif %}{% endblock %}
+{% block meta_description %}{% if wakfu %}{% trans "Your Wakfu crafting workshop: the items you want to craft and every ingredient to gather, totalled across recipes." %}{% else %}{% trans "Your Dofus crafting workshop: collect the items you need from your builds and get the full list of ingredients to gather, totalled across recipes." %}{% endif %}{% endblock %}
 
 {% block css %}
     <link rel="stylesheet" type="text/css" href="{% static 'chardata/forms.css' %}">
@@ -49,7 +49,7 @@
                 <label class="ws-search-label" for="ws-search-input">{% trans "Add an item" %}</label>
                 <div class="ws-search-wrapper">
                     <input type="text" id="ws-search-input" class="pretty-input" autocomplete="off"
-                           placeholder="{% trans "Type an item name (example: Gelano)" %}">
+                           placeholder="{% if wakfu %}{% trans "Type an item name" %}{% else %}{% trans "Type an item name (example: Gelano)" %}{% endif %}">
                     <div class="ws-search-results brown-box" id="ws-search-results" hidden></div>
                 </div>
             </div>
@@ -88,7 +88,7 @@
                         </h2>
                         {% if not it.missing %}
                         <div class="workshop-row-meta">
-                            {{ it.type_name }} · {% trans "lvl" %} {{ it.level }}{% if it.set_url %} · <a href="{{ it.set_url }}">{{ it.set_name }}</a>{% elif it.set_name %} · {{ it.set_name }}{% endif %}
+                            {{ it.type_name }}{% if it.rarity_name %} · {{ it.rarity_name }}{% endif %} · {% trans "lvl" %} {{ it.level }}{% if it.set_url %} · <a href="{{ it.set_url }}">{{ it.set_name }}</a>{% elif it.set_name %} · {{ it.set_name }}{% endif %}
                         </div>
                         {% if it.job_name %}
                         <div class="ws-craft-job">
@@ -118,7 +118,7 @@
                         <span class="fm-ico" aria-hidden="true"></span>
                         <span class="ws-status-text"></span>
                     </span>
-                    {% if not it.missing %}
+                    {% if not it.missing and not it.no_recipe %}
                     <div class="ws-card-bulk">
                         <button type="button" class="ws-mini-btn ws-all-zero" data-item-id="{{ it.item_id }}"
                                 aria-label="{% blocktrans with name=it.name %}Set every resource on {{ name }} to 0{% endblocktrans %}">{% trans "All to 0" %}</button>
@@ -177,7 +177,7 @@
 
     {% trans "Ready to craft" as ws_ready %}
     {% trans "Not started" as ws_not_started %}
-    {% trans "No recipe known" as ws_no_recipe %}
+    {% if wakfu %}{% trans "No recipe: this piece cannot be crafted." as ws_no_recipe %}{% else %}{% trans "No recipe known" as ws_no_recipe %}{% endif %}
     {% trans "{done} / {total} resources" as ws_progress %}
     {% trans "Ready to craft: {ready} / {total}" as ws_summary_ready %}
     {% trans "Resources still missing: {count}" as ws_summary_missing %}
@@ -226,7 +226,7 @@ window.WORKSHOP_CONFIG = {
     removeUrlBase: "{{ api_base|escapejs }}/workshop/remove/",
     clearUrl: "{{ api_base|escapejs }}/workshop/clear/",
     addUrl: "{{ api_base|escapejs }}/workshop/add/",
-    searchUrl: "{{ api_base|escapejs }}/forgemagie/items/",
+    searchUrl: "{{ api_base|escapejs }}{% if wakfu %}/workshop/items/{% else %}/forgemagie/items/{% endif %}",
     resetStockUrl: "{{ api_base|escapejs }}/workshop/stock/reset/",
     craftUrlBase: "{{ api_base|escapejs }}/workshop/craft/",
     uncraftUrlBase: "{{ api_base|escapejs }}/workshop/uncraft/",

@@ -19,7 +19,8 @@ import item_criteria
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'fashionistapulp/fashionistapulp'
 STATIC = ROOT / 'fashionsite/chardata/static'
-IMAGE_DIRECTORIES = ('items', 'pets', 'resources', 'monsters', 'spells', 'runes_transcendance')
+IMAGE_DIRECTORIES = ('items', 'pets', 'resources', 'monsters', 'spells', 'states', 'abilities',
+                     'classes', 'runes_transcendance')
 RESTORE_WAIT = 60
 ROOM = 'room-for-the-restore'
 SIDECARS = ('-journal', '-wal', '-shm')
@@ -38,7 +39,7 @@ CRITERIA_TABLES = {'item_criteria': (),
                    'max_level_to_equip': (item_criteria.LEVEL,),
                    'unusable_items': (item_criteria.UNUSABLE,),
                    'items_not_worn_together': (item_criteria.NOT_WORN_WITH,)}
-CACHE_DIRECTORY = re.compile(r'\d+(?:\.\d+){2,4}')
+CACHE_DIRECTORY = re.compile(r'\d+(?:\.\d+){2,4}|\d+\.\d+_\d+(?:\.\d+){2,4}')
 SOURCE_SUFFIXES = ('.py', '.pyc')
 
 

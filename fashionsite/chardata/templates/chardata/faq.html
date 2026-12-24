@@ -87,5 +87,11 @@
 <p class='big-text'><b>{% trans "Why can I focus on vitality and resists? Doesn't every char need them?" %}</b><br>
 {% trans "Those options are there for characters that need specially high vitality (or resists). For instance, Sacriers, Masqueraiders and Foggernauts may want a lot of vitality and not care much about their main element. Others, like Osamodas, may need a vit/res build with just a little bit of intelligence, and that's how they declare that defense is more important to them. Checking a focus box trades points in your main element (and other stats) for a boost on the focus you chose." %}</p>
 <p class='big-text'>{% trans "Not checking any focus boxes is fine and correct for a lot of cases. It will give you an all-around set." %}</p>
+{% if experiments.WAKFU %}
+<br>
+<p class='big-text'><b>{% trans "Does the site also work for Wakfu?" %}</b><br>
+{% trans "Yes, in a part of its own: pick Wakfu in the game menu at the top. Wakfu has its own items, its own rules and its own guides, and a Dofus build cannot be moved to it." %}
+<a href="{% url 'wakfu:guides' %}">{% trans "Wakfu guides" %}</a></p>
+{% endif %}
 {% endblock %}
 

@@ -1,0 +1,49 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load l10n %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{{ slot_name }} · Dofus Fashionista{% endblock %}
+{% block css %}<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/encyclopedia.css" %}">
+{% include "chardata/wakfu/solution_css.html" %}
+{% include "chardata/wakfu/forms_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-solution text">
+    <p><a href="{% game_url 'solution' char_id %}#slot-{{ slot }}">{% trans "Back to the build" %}</a></p>
+    <h1>{% blocktrans with slot=slot_name %}Pick a piece: {{ slot }}{% endblocktrans %}</h1>
+    <p class="wakfu-small">{% trans "The other pieces stay. Runes, sublimations, aptitudes and passives are chosen again around the new one." %}</p>
+    {% include "chardata/wakfu/limit_note.html" %}
+    {% if worn_piece %}
+    <h2>{% trans "Worn now" %}</h2>
+    <div class="wakfu-slots">
+        {% include "chardata/wakfu/item_picker_card.html" with piece=worn_piece worn_now=True %}
+    </div>
+    <h2>{% trans "Other pieces" %}</h2>
+    {% endif %}
+    <form method="get" action="{% game_url 'item_exchange' char_id %}" class="wakfu-picker-search">
+        <input type="hidden" name="slot" value="{{ slot }}">
+        <input type="text" class="pretty-input" name="q" value="{{ search_text }}"
+               autocomplete="off"
+               aria-label="{% trans "Search an item" %}" placeholder="{% trans "Search an item" %}">
+        <button type="submit" class="button-generic">{% trans "Search" %}</button>
+    </form>
+    {% if rarities_out %}<p class="wakfu-small">{% trans "Not shown, because your choices leave them out:" %}
+        {% for name in rarities_out %}{% if not forloop.first %}, {% endif %}
+        {% include "chardata/wakfu/game_text.html" with text=name %}{% endfor %}</p>{% endif %}
+    {% if too_high %}<p class="wakfu-small">{% blocktrans with level=build_level|unlocalize %}Not shown, because they need more than level {{ level }}:{% endblocktrans %}
+        {% for one in too_high %}{% if not forloop.first %}, {% endif %}
+        {% include "chardata/wakfu/game_text.html" with text=one.name %}
+        ({% trans "Level" %} {{ one.level|unlocalize }}){% endfor %}{% if too_high_more %}, …{% endif %}</p>{% endif %}
+    {% if not items_page.object_list %}<p>{% trans "No item found." %}</p>{% endif %}
+    <div class="wakfu-slots">
+        {% for piece in items_page.object_list %}
+        {% include "chardata/wakfu/item_picker_card.html" %}
+        {% endfor %}
+    </div>
+    {% if items_page.paginator.num_pages > 1 %}
+        {% include "chardata/wakfu/encyclopedia_pagination.html" %}{% endif %}
+</div>
+{% endblock %}

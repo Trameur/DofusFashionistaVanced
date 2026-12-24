@@ -1,0 +1,65 @@
+{% load i18n %}{% load l10n %}{% load static %}{% load version_url %}{% if link_shared %}
+<section class="brown-box wakfu-panel wakfu-comments" id="comments">
+    <h2>{% trans "Comments" %} ({{ comments|length|unlocalize }})</h2>
+    {% if user.is_authenticated %}
+    <form class="comment-form" method="post" action="{% game_url 'post_comment' build_id %}"
+          data-wt-post>{% csrf_token %}
+        <textarea name="content" rows="3" maxlength="2000" class="comment-textarea" required
+                  aria-label="{% trans "Comments" %}"
+                  placeholder="{% trans "Share your thoughts on this build..." %}"></textarea>
+        <div class="comment-form-actions">
+            <span class="comment-error" role="alert" data-wt-status></span>
+            <button type="submit" class="button-generic">{% trans "Post Comment" %}</button>
+        </div>
+    </form>
+    {% else %}
+    <p><a href="{% url 'login_page' %}">{% trans "Log in" %}</a> {% trans "to leave a comment." %}</p>
+    {% endif %}
+    {% if comments %}
+    <ul class="comments-list">
+        {% for comment in comments %}
+        <li class="comment-item">
+            <div class="comment-meta">
+                {% profile_url comment.author as author_url %}
+                {% if author_url %}<a class="comment-author"
+                    href="{{ author_url }}">{{ comment.author }}</a>{% else %}<span
+                    class="comment-author">{{ comment.author }}</span>{% endif %}
+                {% if comment.supporter %}{% include "chardata/supporter_badge.html" %}{% endif %}
+                {% if comment.created_time %}<time class="comment-date"
+                    datetime="{{ comment.created_time }}"
+                      data-fm-local-time>{{ comment.created_time }}</time>{% endif %}
+                {% if comment.can_delete %}
+                <form class="wakfu-inline" method="post"
+                      action="{% game_url 'delete_comment' comment.id %}" data-wt-post
+                      data-wt-confirm="{% trans "Delete this comment?" %}">{% csrf_token %}
+                    <button type="submit" class="wakfu-link">{% trans "delete" %}</button>
+                </form>
+                {% endif %}
+            </div>
+            <div class="comment-content">{{ comment.content|linebreaksbr }}</div>
+            {% if comment.can_report %}
+            <details class="wakfu-report">
+                <summary>{% trans "report" %}</summary>
+                <form class="wakfu-actions" method="post"
+                      action="{% game_url 'report_comment' comment.id %}"
+                      data-wt-post data-wt-hide="details">{% csrf_token %}
+                    <select name="reason" aria-label="{% trans "Reason" %}">
+                        <option value="spam">{% trans "Spam" %}</option>
+                        <option value="harassment">{% trans "Harassment / insult" %}</option>
+                        <option value="off_topic">{% trans "Off-topic" %}</option>
+                        <option value="other">{% trans "Other" %}</option>
+                    </select>
+                    <button type="submit" class="button-generic">{% trans "Send report" %}</button>
+                    <span class="comment-error" role="alert" data-wt-status></span>
+                </form>
+            </details>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="comment-empty">{% trans "No comments yet." %}</p>
+    {% endif %}
+</section>
+<script src="{% static "chardata/local_time.js" %}"></script>
+{% endif %}

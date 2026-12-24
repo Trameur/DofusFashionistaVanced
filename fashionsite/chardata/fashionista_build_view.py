@@ -44,14 +44,6 @@ def _import_url(game):
         return '%s/import/build/' % ('' if game == 'dofus3' else '/' + game)
 
 
-def _game_of(text):
-    try:
-        game = fashionista_build.parse_json(text).get('game')
-    except FormatError:
-        return None
-    return game if game in version_keys() else None
-
-
 def _body_too_large(request):
     try:
         return int(request.META.get('CONTENT_LENGTH') or 0) > MAX_BODY
@@ -78,13 +70,13 @@ def _hop(request, text, refused):
 
 @csrf_exempt
 @sensitive_post_parameters('data')
-def import_build(request):
+def import_build(request, page=text_build_view):
     if not _is_limited_door(request):
-        return _import_build(request)
+        return _import_build(request, page)
     if text_build_view.sent_link_limit_reached(request):
-        return text_build_view.sent_build_limited(request)
+        return page.sent_build_limited(request)
     try:
-        return _import_build(request)
+        return _import_build(request, page)
     finally:
         text_build_view.note_sent_link(request)
 
@@ -97,7 +89,7 @@ def _is_limited_door(request):
     return 'data' in request.GET
 
 
-def _import_build(request):
+def _import_build(request, page):
     """A build sent by link (?data=) or form (data): our import page shows it, the player confirms there."""
     if request.method not in ('GET', 'HEAD', 'POST'):
         return HttpResponseNotAllowed(['GET', 'HEAD', 'POST'])
@@ -122,11 +114,11 @@ def _import_build(request):
         try:
             text = fashionista_build.decode_link_data(data)
         except FormatError as error:
-            return text_build_view.sent_build_refused(request, error.reason,
-                                                      data[:fashionista_build.MAX_JSON])
+            return page.sent_build_refused(request, error.reason,
+                                           data[:fashionista_build.MAX_JSON])
     text = text.strip()
 
-    game = _game_of(text)
+    game = fashionista_build.game_named(text)
     if game is not None and game != page_version:
         target = _import_url(game)
         if request.method == 'POST':
@@ -138,17 +130,17 @@ def _import_build(request):
     if request.method == 'POST' and _from_another_site(request):
         return _hop(request, text, refused)
     if refused:
-        return text_build_view.sent_build_refused(request, refused)
+        return page.sent_build_refused(request, refused)
     if not text:
-        return text_build_view.sent_build_refused(request, 'not_json')
+        return page.sent_build_refused(request, 'not_json')
     if not fashionista_build.looks_sent(text):
         try:
             fashionista_build.parse_json(text)
             code = 'not_json'
         except FormatError as error:
             code = error.reason
-        return text_build_view.sent_build_refused(request, code, text)
-    return text_build_view.sent_build(request, text)
+        return page.sent_build_refused(request, code, text)
+    return page.sent_build(request, text)
 
 
 def _stat_keys(game):

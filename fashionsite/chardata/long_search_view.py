@@ -3,14 +3,18 @@
 from django.http import HttpResponseRedirect, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
-from chardata.long_search import (ACTIVE, CLOSED, CLOSEST, CONTINUE, ENDED, SOLVE, ahead_of,
-                                  answered_at_once, expire, hand_failure_to, job_args, latest,
+from chardata.long_search import (ACTIVE, CHANGE, CLOSED, CLOSEST, CONTINUE, ENDED, SOLVE,
+                                  WAKFU, ahead_of, answered_at_once, expire, hand_failure_to, job_args, latest,
                                   queue, queue_open, state_of, touch)
 from chardata.models import LongSearch
-from chardata.search_effort import DEFAULT_EFFORT, chosen_level, scale_of
+from chardata.search_effort import DEFAULT_EFFORT, EFFORT_BY_KEY, chosen_level, scale_of
 from chardata.search_extension import EXTENSION_SECONDS
 from chardata.util import (build_section_url, get_char_or_raise, remove_cache_for_char,
                            set_response, version_reverse)
+
+
+# Query of the result page of a search that ran as Standard because no longer one could start
+SHORTER = 'done=shorter'
 
 
 def _no_store(response):
@@ -20,7 +24,17 @@ def _no_store(response):
 
 def _budget(char, job):
     from chardata.fashion_action import solve_budget_seconds
+    if job.kind == CHANGE:
+        from chardata.wakfu_search import CHANGE_SECONDS, OVERRUN_SECONDS
+        return CHANGE_SECONDS + OVERRUN_SECONDS
     return solve_budget_seconds(char) * job.scale
+
+
+def _page(request, char, template, context):
+    if char.game_version == WAKFU:
+        return _no_store(set_response(request, 'chardata/wakfu/' + template,
+                                      {**context, 'char': char}))
+    return _no_store(set_response(request, 'chardata/' + template, context, char))
 
 
 def _to_wait(request, char):
@@ -47,12 +61,10 @@ def _long_start(request, char, level):
     job = latest(char)
     if job is not None and job.state in ACTIVE:
         return _to_wait(request, char)
-    return _no_store(set_response(request, 'chardata/long_search_start.html',
-                                  {'request': request, 'user': request.user, 'char_id': char.id,
-                                   'level': level, 'noindex': True,
-                                   'start_url': version_reverse(request, 'long_search_start',
-                                                                char.id)},
-                                  char))
+    return _page(request, char, 'long_search_start.html',
+                 {'request': request, 'user': request.user, 'char_id': char.id, 'level': level,
+                  'noindex': True,
+                  'start_url': version_reverse(request, 'long_search_start', char.id)})
 
 
 def _solve_at(request, char, level, scale, spells=False, seed=None):
@@ -78,11 +90,25 @@ def _solve_at(request, char, level, scale, spells=False, seed=None):
 
 def search_for(request, char, spells=False, seed=None):
     """What a solve of the build answers: the start page of a High or Max search, a remembered answer, or a queued search."""
-    level = chosen_level(request) if not spells and seed is None else DEFAULT_EFFORT
+    from chardata.fashion_action import solve_now
+    again = seed is not None and char.game_version == WAKFU
+    level = chosen_level(request) if not spells and (seed is None or again) else DEFAULT_EFFORT
     scale = scale_of(level)
+    if again and scale > 1:
+        return _queued(request, char, level, scale, SOLVE, {'spells': spells, 'seed': seed},
+                       lambda: _says_shorter(char, solve_now(request, char.id, char, spells,
+                                                             seed)))
     if scale > 1 and not answered_at_once(request, char, scale):
         return _long_start(request, char, level)
     return _solve_at(request, char, level, scale, spells, seed)
+
+
+def _says_shorter(char, response):
+    """The redirect of a Wakfu search, told to say on its page that a Standard search answered."""
+    where = response.get('Location', '')
+    if char.game_version == WAKFU and where and '?' not in where:
+        response['Location'] = where + '?' + SHORTER
+    return response
 
 
 @require_POST
@@ -95,7 +121,7 @@ def start_long_search(request, char_id):
         level = DEFAULT_EFFORT
     elif not answered_at_once(request, char, scale):
         return _queued(request, char, level, scale, SOLVE, None,
-                       lambda: solve_now(request, char_id, char))
+                       lambda: _says_shorter(char, solve_now(request, char_id, char)))
     return _solve_at(request, char, level, scale)
 
 
@@ -116,12 +142,16 @@ def long_search_wait(request, char_id):
     context = {'request': request, 'user': request.user, 'char_id': char.id, 'noindex': True,
                'state': job.state, 'level': job.level, 'ahead': ahead_of(job),
                'budget': _budget(char, job) + (EXTENSION_SECONDS if job.extended else 0),
-               'fast': job.scale <= 1,
-               'start_url': version_reverse(request, retry, char.id),
+               'effort': (EFFORT_BY_KEY[job.level].label
+                          if char.game_version == WAKFU and job.kind == SOLVE
+                          and job.level in EFFORT_BY_KEY else None),
+               'fast': job.scale <= 1, 'shorter': job_args(job).get('shorter', False),
+               'start_url': (version_reverse(request, retry, char.id)
+                             if job.kind != CHANGE else None),
                'state_url': version_reverse(request, 'long_search_state', char.id),
                'result_url': version_reverse(request, 'long_search_result', char.id),
                'build_url': build_section_url(request, char.id)}
-    return _no_store(set_response(request, 'chardata/long_search_wait.html', context, char))
+    return _page(request, char, 'long_search_wait.html', context)
 
 
 @require_GET
@@ -144,8 +174,12 @@ def long_search_result(request, char_id):
         return _no_store(HttpResponseRedirect(version_reverse(request, 'long_search_wait',
                                                               char.id)))
     remove_cache_for_char(char.id)
+    args = job_args(job)
+    note = args.get('note') or (
+        SHORTER if args.get('shorter') and char.game_version == WAKFU else '')
+    note = '?' + note if note else ''
     if job.state == LongSearch.FOUND:
-        landing = 'spells' if job_args(job).get('spells') else 'solution_2'
-        return _no_store(HttpResponseRedirect(version_reverse(request, landing, char.id)))
+        landing = 'spells' if args.get('spells') else 'solution_2'
+        return _no_store(HttpResponseRedirect(version_reverse(request, landing, char.id) + note))
     hand_failure_to(request, char, job)
-    return _no_store(HttpResponseRedirect(version_reverse(request, 'infeasible', char.id)))
+    return _no_store(HttpResponseRedirect(version_reverse(request, 'infeasible', char.id) + note))

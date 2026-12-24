@@ -1,0 +1,11 @@
+{% load i18n %}
+{% for section in sections %}
+<section class="wakfu-spell-section" id="{{ section.key }}">
+    <h2><span class="wakfu-el wakfu-el-{{ section.key }}">{{ section.name }}</span></h2>
+    <div class="wakfu-spell-grid">
+        {% for spell in section.spells %}
+        {% include "chardata/wakfu/spells_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}

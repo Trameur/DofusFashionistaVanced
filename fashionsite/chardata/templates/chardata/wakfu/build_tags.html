@@ -1,0 +1,30 @@
+{% load i18n %}{% load version_url %}
+{% if build_tags or can_edit_tags %}
+<div class="wakfu-actions wakfu-build-tags">
+    {% for tag in build_tags %}
+    <span class="build-tag-chip">
+        {% game_url 'shared_builds' as gallery_url %}
+        {% if has_shared_builds %}
+        <a href="{{ gallery_url }}?tag={{ tag.name|urlencode }}">{{ tag.display_name }}</a>
+        {% else %}
+        <span>{{ tag.display_name }}</span>
+        {% endif %}
+        {% if can_edit_tags %}
+        <form method="post" action="{% game_url 'remove_tag' tag.id %}"
+              data-wt-post>{% csrf_token %}
+            <button type="submit" class="build-tag-remove" title="{% trans "Remove tag" %}"
+                    aria-label="{% trans "Remove tag" %} {{ tag.display_name }}">&times;</button>
+        </form>
+        {% endif %}
+    </span>
+    {% endfor %}
+    {% if can_edit_tags %}
+    <form class="build-tag-add" method="post" action="{% game_url 'add_tag' build_id %}"
+          data-wt-post>{% csrf_token %}
+        <input type="text" name="tag" maxlength="40" required
+               placeholder="{% trans "+ Add tag" %}" aria-label="{% trans "+ Add tag" %}">
+        <span class="comment-error" role="alert" data-wt-status></span>
+    </form>
+    {% endif %}
+</div>
+{% endif %}

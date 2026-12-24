@@ -1,0 +1,11 @@
+<div class="wakfu-gear">
+    {% for pair in slot_columns %}
+    <div class="wakfu-gear-pair">
+        {% for column in pair %}
+        <div class="wakfu-gear-column">
+            {% for slot in column %}{% include "chardata/wakfu/slot_card.html" %}{% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>

@@ -20,6 +20,7 @@ from django.utils import timezone
 
 from chardata import admin_history
 from chardata.models import (Char, PageHit, SiteSetting, SolutionMemoryHits)
+from chardata.wakfu_flag_for_tests import wakfu_flag
 
 NOW = datetime.datetime(2025, 5, 15, 12, 0, tzinfo=datetime.timezone.utc)
 MILESTONE = 'Fake milestone zzq'
@@ -189,6 +190,17 @@ class TheLiveFiguresAreAddedAfterTheSnapshotDayTests(_History):
         self.assertIn('visits', live)
         self.assertNotIn('ch_organic', live)
         self.assertNotIn('pages_counted', live)
+
+    def test_wakfu_builds_are_counted_only_with_the_flag_on(self):
+        _store(_snapshot())
+        _char(_at(2025, 4, 3), game_version='wakfu')
+        for on, expected in ((True, {'2025-04': 1}), (False, None)):
+            with self.subTest(on=on), wakfu_flag(on):
+                data = admin_history.payload(refresh=True)
+                self.assertEqual(on, 'v_wakfu' in data['live'])
+                rows = data['series'].get('v_wakfu')
+                self.assertEqual(expected, rows and {row[0]: row[1] for row in rows if row[1]})
+                self.assertIn('v_retro', data['live'])
 
     def test_the_pages_as_counted_stop_at_the_snapshot(self):
         self.snapshot['series']['pages_counted'] = [['2025-03', 9, 'E', None, None]]

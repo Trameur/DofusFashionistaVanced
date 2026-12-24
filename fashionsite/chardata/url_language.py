@@ -175,8 +175,8 @@ def redirect_target_for_user(request, url_language, alternates):
     return site_relative(target)
 
 
-# Not in game_urls: only Dofus 3 has a most-used page
-_ALSO_PUBLISHED_ONCE_PER_LANGUAGE = frozenset({'encyclopedia_most_used'})
+# Not in game_urls: only Dofus 3 has a most-used page, only Wakfu a credits page
+_ALSO_PUBLISHED_ONCE_PER_LANGUAGE = frozenset({'encyclopedia_most_used', 'credits'})
 
 _prefixed_page_names = None
 

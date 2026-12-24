@@ -19,11 +19,11 @@ from django.utils.translation import gettext as _, override as translation_overr
 from django.views.decorators.http import require_POST
 
 from chardata.build_name import display_name
-from chardata.encoded_char_id import encode_char_id
 from chardata.models import BuildComment, Char, CommentReport, UserAlias
 from chardata.moderation import validate_comment
 from chardata.rate_limit import hits, note_hit
 from chardata.public_name import shown_name
+from chardata.served_versions import is_served
 from chardata.supporters import shows_badge, supporter_ids
 
 
@@ -75,13 +75,8 @@ def get_comments_for_build(build, request_user):
 
 
 def _build_share_url(request, build):
-    encoded = encode_char_id(int(build.id))
-    name = build.char_name or 'shared'
-    prefix = ''
-    game_version = getattr(request, 'game_version', 'dofus3')
-    if game_version != 'dofus3':
-        prefix = '/' + game_version
-    return request.build_absolute_uri(f'{prefix}/s/{name}/{encoded}/')
+    from chardata.solution_view import generate_link
+    return generate_link(request, build)
 
 
 def _author_language(owner):
@@ -169,6 +164,8 @@ def post_comment(request, build_id):
         build = Char.objects.select_related('owner', 'owner__useralias').get(
             id=build_id, link_shared=True, deleted=False)
     except Char.DoesNotExist:
+        return JsonResponse({'error': _('Build not found')}, status=404)
+    if not is_served(build.game_version):
         return JsonResponse({'error': _('Build not found')}, status=404)
 
     comment = BuildComment.objects.create(user=request.user, build=build, content=content)

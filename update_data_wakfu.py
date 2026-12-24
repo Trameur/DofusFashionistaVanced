@@ -6,24 +6,30 @@ Usage:
     python update_data_wakfu.py                 # full rebuild from Ankama's CDN
     python update_data_wakfu.py --skip-images   # leave the artwork alone
     python update_data_wakfu.py --skip-mirror   # reuse the local mirror as it is
+    python update_data_wakfu.py --skip-client   # reuse the decoded client files
+    python update_data_wakfu.py --first-build   # no items_wakfu.db exists yet
 
 Wakfu is NOT a Dofus version. It has its own stats, slots, item types and
 rules, and its data comes from a feed of its own; nothing here is shared with
 update_data.py and its siblings beyond the shape of this file.
 
 Steps:
+    data/client    get_wakfu_client.py      -> wakfu_client/<client>/{decoded,tables,texts}.json
     data/mirror    get_items_wakfu.py       -> wakfu_raw/<build>/ + transformed_wakfu.json
     data/sets      get_sets_wakfu.py        -> wakfu_raw/<build>/sets.json
     data/spells    get_spells_wakfu.py      -> wakfu_raw/<build>/spells_<lang>.json
     items/build-db build_wakfu_db.py        -> items_wakfu.db
+    items/special  generate_wakfu_special_items.py -> wakfu_special_items.py
     items/recipes  build_wakfu_recipes.py   -> the four crafting tables
+    items/sublimations build_wakfu_sublimations.py -> the six sublimation tables
     items/spells   build_wakfu_spells.py    -> the four spell tables
     item-images    get_item_images_wakfu.py -> static/chardata/items/wakfu/64/
+    client-images  get_wakfu_images.py      -> static/chardata/*/wakfu/
     items/dump     dump_item_db.py          -> item_db_dumped_wakfu.dump
 
 THE ORDER IS NOT A STYLE CHOICE, and this is the reason this file exists.
 
-`build_wakfu_db.py` DELETES items_wakfu.db and builds it again from scratch.
+`build_wakfu_db.py` REPLACES items_wakfu.db with one built again from scratch.
 That makes it the owner of every row in that database, and it makes every
 other writer a guest that must run AFTER it. The five Dofus versions have had
 an orchestrator each since the beginning; Wakfu did not, and without one a
@@ -36,11 +42,37 @@ So: WHICH TABLES BELONG TO WHOM.
     build_wakfu_db.py owns, and rewrites on every run:
         items, item_names, item_flags, item_types, item_type_names,
         item_type_position, item_rarity, item_picture, stats,
-        stats_of_item, stat_element_count, sets, set_names
+        stats_of_item, stat_element_count, sets, set_names,
+        item_criteria, item_other_criteria, item_properties, breeds,
+        breed_base_values, item_class_conditions, items_not_worn_together,
+        items_worn_with, unusable_items, min_level_to_equip,
+        max_level_to_equip, min_stat_to_equip, max_stat_to_equip,
+        item_state_conditions, criteria_labels, nations, effects,
+        effect_groups, states, abilities, ability_categories, client_sets,
+        client_set_members, set_bonuses, client_spells, client_spell_effects,
+        pets, mounts, monsters, monster_drops, monster_harvests, loot_lists,
+        loot_list_rows, state_texts, client_spell_texts, client_set_names,
+        client_monster_names, monster_family_names, ability_names,
+        ability_category_names, effect_texts, action_texts, client_job_names,
+        client_breed_names, client_breed_texts, client_aptitude_texts,
+        client_enchantment_texts, client_item_type_names, client_pictures,
+        item_level_caps, item_level_lines, shards, shard_names,
+        shard_double_positions, shard_levels, shard_lines, item_shard_slots,
+        stat_actions, item_descriptions, rarity_names, client_elements,
+        sidekicks, sidekick_characteristics, sidekick_spells, sidekick_states,
+        sidekick_items, sidekick_item_texts, sidekick_slots,
+        sidekick_slot_names, sidekick_texts, data_version
 
     build_wakfu_recipes.py owns, and rewrites on every run:
         item_recipes, item_recipe_ingredient_names, item_craft_jobs,
         job_names
+
+    build_wakfu_sublimations.py owns, and rewrites on every run:
+        sublimations, sublimation_names, sublimation_descriptions,
+        sublimation_recipes, sublimation_craft_jobs,
+        sublimation_ingredient_names
+
+    It also adds an index on the effects table.
 
     build_wakfu_spells.py owns, and rewrites on every run:
         spells, spell_names, spell_effects, spell_text
@@ -138,18 +170,42 @@ def run_step(label, cmd, cwd=None):
     return ok, lines
 
 
+SPELL_LANGUAGES = ('fr', 'en', 'es', 'pt')
+
+
+def steps_after_client(args):
+    """The labels of every step that follows data/client, in running order."""
+    labels = []
+    if not args.skip_mirror:
+        labels.append('data/mirror')
+    if not args.skip_sets:
+        labels.append('data/sets')
+    if not args.skip_spells:
+        labels.extend('data/spells %s' % language for language in SPELL_LANGUAGES)
+    labels.extend(['items/build-db', 'items/special', 'items/recipes',
+                   'items/sublimations', 'items/spells'])
+    if not args.skip_images:
+        labels.extend(['item-images', 'client-images'])
+    labels.append('items/dump')
+    return labels
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description='DofusFashionista data pipeline for Wakfu',
         formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     parser.add_argument('--skip-images', action='store_true',
                         help="don't fetch the item artwork from Ankama")
+    parser.add_argument('--skip-client', action='store_true',
+                        help='reuse the decoded client files as they are')
     parser.add_argument('--skip-mirror', action='store_true',
                         help='reuse the local mirror instead of asking the CDN')
     parser.add_argument('--skip-sets', action='store_true',
                         help='reuse the set names already recovered')
     parser.add_argument('--skip-spells', action='store_true',
                         help='reuse the spells already collected')
+    parser.add_argument('--first-build', action='store_true',
+                        help='build although no previous items_wakfu.db exists')
     args = parser.parse_args(argv)
 
     started = time.time()
@@ -167,24 +223,46 @@ def main(argv=None):
             failed.append(label)
         return ok
 
+    if not args.skip_client:
+        if not step('data/client', [PY, 'itemscraper/get_wakfu_client.py']):
+            print('\n  skipped: the client files could not be read; the '
+                  'previous database stays')
+            failed.extend('%s (skipped)' % label for label in steps_after_client(args))
+            print('  FAILED: %s' % ', '.join(failed))
+            return 1
+
     if not args.skip_mirror:
         step('data/mirror', [PY, 'itemscraper/get_items_wakfu.py'])
     if not args.skip_sets:
         step('data/sets', [PY, 'itemscraper/get_sets_wakfu.py'])
     if not args.skip_spells:
-        for language in ('fr', 'en', 'es', 'pt'):
+        for language in SPELL_LANGUAGES:
             step('data/spells %s' % language,
                  [PY, 'itemscraper/get_spells_wakfu.py', '--lang', language])
 
-    # Everything below writes into items_wakfu.db, and this step deletes it
+    # Everything below writes into items_wakfu.db, and this step replaces it
     # first. Nothing that fills a table may move above this line.
-    built = step('items/build-db', [PY, 'itemscraper/build_wakfu_db.py'])
+    built = step('items/build-db', [PY, 'itemscraper/build_wakfu_db.py']
+                 + (['--first-build'] if args.first_build else []))
+    if built and not step('items/special',
+                          [PY, 'itemscraper/generate_wakfu_special_items.py']):
+        print('\n  skipped: the special items block could not be written; the '
+              'previous block stays')
+        rest = ['items/recipes', 'items/sublimations', 'items/spells']
+        if not args.skip_images:
+            rest.extend(['item-images', 'client-images'])
+        rest.append('items/dump')
+        failed.extend('%s (skipped)' % label for label in rest)
+        print('  FAILED: %s' % ', '.join(failed))
+        return 1
     if built:
         step('items/recipes', [PY, 'itemscraper/build_wakfu_recipes.py'])
+        step('items/sublimations', [PY, 'itemscraper/build_wakfu_sublimations.py'])
         step('items/spells', [PY, 'itemscraper/build_wakfu_spells.py'])
 
     if not args.skip_images:
         step('item-images', [PY, 'itemscraper/get_item_images_wakfu.py'])
+        step('client-images', [PY, 'itemscraper/get_wakfu_images.py'])
 
     if built:
         step('items/dump', [PY, 'dump_item_db.py', '--game-version', 'wakfu'])

@@ -563,7 +563,7 @@ _DRAWERS = {'mini': draw_mini, 'medium': draw_medium, 'large': draw_large}
 
 
 def render(facts, size):
-    card = _DRAWERS[size](facts).convert('RGB')
+    card = facts.get('drawers', _DRAWERS)[size](facts).convert('RGB')
     out = io.BytesIO()
     card.save(out, format='PNG', optimize=True)
     return out.getvalue()
@@ -631,8 +631,9 @@ def _roll_overrides(char):
 
 def card_token(char, author='', supporter=False):
     """Changes whenever anything the card shows may have changed."""
+    from chardata.data_versions import current_data_version
     stamp = char.modified_time.timestamp() if char.modified_time else 0
-    data_version = getattr(settings, 'SITE_VERSIONS', {}).get(char.game_version or 'dofus3', '')
+    data_version = current_data_version(char.game_version or 'dofus3')
     parts = '%d|%d|%s|%s|%s|%s|%s|%d' % (
         char.pk, int(stamp * 1000000), author or '', int(bool(supporter)), data_version,
         code_stamp(), _roll_overrides(char), CARD_FORMAT)

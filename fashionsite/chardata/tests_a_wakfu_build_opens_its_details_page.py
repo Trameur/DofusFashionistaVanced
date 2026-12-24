@@ -3,8 +3,8 @@
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase
 
-from chardata import create_project_view
 from chardata.coaching_view import create_build
+from chardata.wakfu_flag_for_tests import wakfu_flag
 from chardata.weights_minimums import edit_sections, minimum_keys
 from fashionistapulp.dofus_constants import STAT_KEY_TO_NAME
 from fashionistapulp.structure import get_structure, set_current_game_version
@@ -22,12 +22,9 @@ class AWakfuBuildOpensItsDetailsPageTests(TestCase):
         self.char = create_build(request, 'Iop', 200, {'str'}, 'wakfu')
 
     def test_the_details_page_of_a_wakfu_build_answers(self):
-        request = RequestFactory().get('/wakfu/project/%d/' % self.char.id)
-        request.user = self.owner
-        request.session = self.client.session
-        request.game_version = 'wakfu'
-        page = create_project_view.setup(request, self.char.id)
-        self.assertEqual(200, page.status_code)
+        with wakfu_flag(True):
+            page = self.client.get('/wakfu/project/%d/' % self.char.id)
+        self.assertContains(page, 'id="wakfu-form"')
 
     def test_every_wakfu_minimum_row_is_named_after_its_game_stat(self):
         structure = get_structure('wakfu')

@@ -77,11 +77,12 @@ from fashionistapulp.model import (MAXIMUM_ABSOLUTE, Model, ModelInput,
                                     readable_runes, readable_transcendence_runes,
                                     transcendence_count)
 from fashionistapulp.transcendence_terms import transcendence_slot_count
+from fashionistapulp.game_versions import is_dofus
 from fashionistapulp.model_pool import create_model, borrow_model, return_model
 from fashionistapulp.structure import get_current_game_version, get_structure
 
 
-if not settings.DEBUG:
+if not settings.DEBUG and is_dofus(get_current_game_version()):
     create_model()
 
 logger = logging.getLogger(__name__)
@@ -425,7 +426,12 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
     """Solves the build and lands on its set or its failure; fresh collects the results the solver found now."""
     started = time.monotonic()
     remove_cache_for_char(char_id)
-        
+
+    if char.game_version == 'wakfu':
+        from chardata import wakfu_solution_view
+        return wakfu_solution_view.solve(request, char, started + _budget_seconds(),
+                                         fresh=seed is not None, scale=_SCALE, store=store)
+
     if char.stats_weight:
         weights = get_stats_weights(char)
         load_error = True

@@ -211,10 +211,14 @@ def maximum_options(char, sections):
 
 def block_context(char, classic_caps=False):
     from chardata.presets import default_build_weights
+    from chardata.smart_build import WakfuChoicesMissing
     sections = edit_sections(char, classic_caps)
     default_keys = {row['key'] for section in sections for row in section['rows']
                     if row['weight'] and not row['aggregate']}
-    defaults = default_build_weights(char)
+    try:
+        defaults = default_build_weights(char)
+    except WakfuChoicesMissing:
+        defaults = {}
     return {'sections': sections,
             'combined': combined_rows(char),
             'combined_open': combined_open(char),

@@ -1,0 +1,5 @@
+{% for part in parts %}{% if part.icon %}<img class="wakfu-line-element" src="{{ part.icon }}"
+   alt="{{ part.name }}" title="{{ part.name }}" width="18" height="18" decoding="async"
+>{% elif part.name %}{{ part.name }}{% elif part.url %}<a href="{{ part.url }}"
+   title="{{ part.title }}">{% include "chardata/wakfu/game_text.html" with text=part.text %}</a
+>{% else %}{% include "chardata/wakfu/game_text.html" with text=part.text %}{% endif %}{% endfor %}

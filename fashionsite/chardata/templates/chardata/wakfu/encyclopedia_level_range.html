@@ -1,0 +1,1 @@
+{% load i18n %}{% load l10n %}{% if min_level == max_level %}{% blocktrans with level=min_level|unlocalize %}Level {{ level }}{% endblocktrans %}{% else %}{% blocktrans with low=min_level|unlocalize high=max_level|unlocalize %}Levels {{ low }} to {{ high }}{% endblocktrans %}{% endif %}

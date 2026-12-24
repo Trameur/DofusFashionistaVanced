@@ -1,0 +1,753 @@
+.wakfu-solution {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    text-align: left;
+}
+.wakfu-solution h1,
+.wakfu-solution h2,
+.wakfu-solution h3,
+.wakfu-solution p {
+    margin: 0;
+}
+.wakfu-solution h2 {
+    font-size: 1.25em;
+}
+.wakfu-solution h3 {
+    font-size: 1em;
+    margin-top: 10px;
+}
+.wakfu-solution [hidden] {
+    display: none !important;
+}
+.wakfu-solution li,
+.wakfu-solution p,
+.wakfu-slot-item {
+    overflow-wrap: anywhere;
+}
+.wakfu-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.wakfu-banner {
+    padding: 10px 14px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+}
+.wakfu-tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.85em;
+    font-weight: 700;
+}
+.wakfu-small {
+    font-size: 0.88em;
+    font-weight: 400;
+}
+.wakfu-actions,
+.wakfu-slot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.wakfu-solution form {
+    margin: 0;
+}
+.wakfu-solution a.button-generic {
+    text-decoration: none;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-actions a.button-generic,
+html.fm-enhanced .wakfu-actions a.button-generic {
+    font-size: 13.3333px;
+}
+.wakfu-slot-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: auto;
+    padding-top: 6px;
+}
+.wakfu-slot-actions > a:only-child,
+.wakfu-slot-actions > form:only-child {
+    grid-column: 1 / -1;
+}
+.wakfu-slot-actions .button-generic,
+.wakfu-inline-forms .button-generic {
+    font-size: 0.85em;
+    padding: 4px 10px;
+}
+.wakfu-slot-actions .button-generic,
+html.fm-modern .wakfu-slot-actions .button-generic {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 6px 8px;
+    box-sizing: border-box;
+    text-align: center;
+    white-space: normal;
+}
+html.fm-modern .wakfu-slot-actions .button-generic {
+    line-height: 1.2;
+}
+.wakfu-share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.wakfu-share input {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+.wakfu-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 12px;
+}
+.wakfu-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.wakfu-slot,
+.wakfu-comments {
+    scroll-margin-top: 80px;
+}
+.wakfu-slot-note {
+    font-size: 0.88em;
+    padding: 6px 10px;
+}
+.wakfu-slot-head {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+.wakfu-slot-head > div {
+    min-width: 0;
+}
+.wakfu-slot-item {
+    font-weight: 700;
+}
+.wakfu-item-picture {
+    position: relative;
+    flex: none;
+    width: 56px;
+    height: 56px;
+}
+.wakfu-item-picture .wakfu-item-frame {
+    position: absolute;
+    inset: 0;
+}
+.wakfu-lines,
+.wakfu-aptitudes,
+.wakfu-inline-forms {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.wakfu-lines li {
+    padding: 1px 0;
+    line-height: 1.35;
+}
+.wakfu-slot-part {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.wakfu-rune {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 2px;
+    border: 1px solid #6b6b6b;
+    border-radius: 3px;
+}
+.wakfu-rune-any {
+    background: linear-gradient(135deg, #d64545 0 33%, #4caf50 33% 66%, #3f7fd6 66%);
+}
+.wakfu-rune-red {
+    background: #d64545;
+}
+.wakfu-rune-green {
+    background: #4caf50;
+}
+.wakfu-rune-blue {
+    background: #3f7fd6;
+}
+.wakfu-rune-white {
+    background: #ffffff;
+}
+.wakfu-named,
+.wakfu-aptitudes li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.wakfu-named img,
+.wakfu-aptitudes img {
+    flex: none;
+}
+.wakfu-aptitudes li {
+    padding: 2px 0;
+}
+.wakfu-aptitudes li b {
+    margin-left: auto;
+}
+.wakfu-inline-forms li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+}
+.wakfu-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+    align-items: start;
+}
+.wakfu-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+.wakfu-table-wrap {
+    overflow-x: auto;
+}
+.wakfu-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.wakfu-table th,
+.wakfu-table td {
+    padding: 4px 6px;
+    text-align: right;
+    font-weight: 400;
+    white-space: nowrap;
+}
+.wakfu-table th:first-child {
+    text-align: left;
+    white-space: normal;
+}
+.wakfu-totals .wakfu-table th,
+.wakfu-totals .wakfu-table td {
+    padding-inline: 4px;
+}
+.wakfu-table .wakfu-with-share {
+    white-space: normal;
+}
+.wakfu-with-share span {
+    display: inline-block;
+    white-space: nowrap;
+}
+.wakfu-with-share .wakfu-percent-of {
+    font-size: .8em;
+}
+.wakfu-table thead th,
+.wakfu-table .wakfu-group {
+    font-weight: 700;
+}
+.wakfu-table .wakfu-group {
+    padding-top: 12px;
+}
+.wakfu-picker-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.wakfu-picker-search input[type="text"] {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+html.fm-modern .wakfu-solution .wakfu-small {
+    color: var(--fm-muted);
+}
+html.fm-modern .wakfu-banner {
+    background: var(--fm-accent-soft);
+    border-color: var(--fm-accent-line);
+    color: var(--fm-text);
+}
+html.fm-modern .wakfu-tag {
+    background: var(--fm-accent-soft);
+    border-color: var(--fm-accent-line);
+    color: var(--fm-head);
+}
+html.fm-modern .wakfu-table tbody tr + tr {
+    border-top: 1px solid var(--fm-border-strong);
+}
+/* build */
+html.fm-modern .maincontent:has(> .wakfu-build) {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+html.fm-modern .wakfu-build .brown-box {
+    padding: 18px !important;
+    border: 0 !important;
+    background: var(--fm-surface) !important;
+    box-shadow: var(--fm-shadow-card);
+}
+.wakfu-build {
+    container: wakfu-build / inline-size;
+}
+.wakfu-pieces {
+    container: wakfu-pieces / inline-size;
+}
+.wakfu-build .brown-box {
+    width: auto;
+    margin: 0;
+}
+.wakfu-build .comment-meta {
+    opacity: 1;
+}
+.wakfu-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.wakfu-icons {
+    position: absolute;
+}
+html.fm-modern .wakfu-build .fm-sol-actions .button-generic[hidden] {
+    display: none !important;
+}
+.wakfu-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+html.fm-modern .wakfu-hero {
+    padding-top: 14px;
+    --fm-h1-size: var(--fm-h1-solution);
+}
+.wakfu-hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+}
+.wakfu-hero .fm-sol-who {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1 1 360px;
+    min-width: 0;
+}
+.wakfu-hero .fm-sol-coin img {
+    display: block;
+    border-radius: 50%;
+}
+html.fm-modern .wakfu-hero h1.fm-sol-title {
+    margin: 0 !important;
+}
+.wakfu-hero h1 {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.wakfu-hero .fm-sol-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 6px;
+}
+.wakfu-hero .fm-sol-nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+}
+.wakfu-hero .fm-sol-num dd {
+    margin: 0;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-hero .fm-sol-num,
+html.fm-enhanced .wakfu-hero .fm-sol-num {
+    min-width: 72px;
+    padding: 6px 12px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-hero .fm-sol-num-k,
+html.fm-enhanced .wakfu-hero .fm-sol-num-k,
+html:not(.fm-modern, .fm-enhanced) .wakfu-hero .fm-sol-num-later,
+html.fm-enhanced .wakfu-hero .fm-sol-num-later {
+    display: block;
+    font-size: 0.8em;
+    font-weight: 400;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-hero .fm-sol-num-v,
+html.fm-enhanced .wakfu-hero .fm-sol-num-v {
+    font-size: 1.35em;
+    font-weight: 700;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-hero .fm-sol-num-later,
+html.fm-enhanced .wakfu-hero .fm-sol-num-later {
+    font-size: 0.6em;
+}
+.wakfu-hero-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 24px;
+}
+.wakfu-search-state {
+    min-width: 0;
+    line-height: 1.4;
+}
+.wakfu-missed span {
+    margin-right: 10px;
+    white-space: nowrap;
+}
+.wakfu-hero .fm-sol-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-main-action,
+html.fm-enhanced .wakfu-main-action {
+    padding: 9px 20px;
+    font-weight: 700;
+}
+html.fm-enhanced .wakfu-hero .fm-sol-actions .button-generic:not(.wakfu-main-action) {
+    border: 1px solid var(--fm-border-strong) !important;
+    background: var(--fm-surface-2) !important;
+    color: var(--fm-text) !important;
+    box-shadow: none !important;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-gear a.wakfu-gear-action,
+html.fm-enhanced .wakfu-gear a.wakfu-gear-action {
+    color: inherit;
+}
+.wakfu-gear-level {
+    white-space: nowrap;
+}
+html:not(.fm-modern, .fm-enhanced) .wakfu-hero .fm-sol-actions a.button-generic,
+html.fm-enhanced .wakfu-hero .fm-sol-actions a.button-generic {
+    font-size: 13.3333px;
+}
+html.fm-modern .wakfu-hero .fm-sol-actions .button-generic {
+    min-height: 42px;
+    padding: 0 18px !important;
+    font-size: 14px !important;
+}
+html.fm-modern .wakfu-hero .fm-sol-actions .fm-btn-pri.button-generic {
+    color: var(--fm-on-gold) !important;
+}
+.wakfu-hero .wakfu-share {
+    margin: 0;
+}
+.wakfu-hero .wakfu-share input {
+    flex: 0 1 360px;
+}
+.wakfu-hero .build-card-panel {
+    margin-top: 0;
+}
+.wakfu-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.wakfu-stage-side {
+    display: contents;
+}
+.wakfu-stage .wakfu-columns {
+    order: 1;
+}
+.wakfu-cast-turn,
+.wakfu-not-counted {
+    order: 2;
+}
+.wakfu-unlocks {
+    order: 3;
+}
+.wakfu-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+.wakfu-gear,
+.wakfu-gear-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+}
+.wakfu-gear-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.wakfu-gear-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 8px;
+    box-sizing: border-box;
+    scroll-margin-top: 80px;
+}
+html.fm-modern .wakfu-gear-slot {
+    border-color: var(--fm-border-strong);
+    background: var(--fm-surface-2);
+}
+html.fm-modern .wakfu-gear-bare {
+    border-style: dashed;
+    background: transparent;
+}
+.wakfu-gear .wakfu-item-picture,
+.wakfu-gear .wakfu-item-picture img {
+    width: 48px;
+    height: 48px;
+}
+.wakfu-gear-face {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 48px;
+}
+.wakfu-sockets {
+    display: flex;
+    gap: 2px;
+}
+.wakfu-sockets .wakfu-rune {
+    margin: 0;
+}
+.wakfu-gear-name {
+    font-size: 0.8em;
+    font-weight: 700;
+}
+html.fm-modern .wakfu-gear-name {
+    color: var(--fm-muted);
+}
+.wakfu-gear .wakfu-slot-item {
+    display: block;
+    line-height: 1.2;
+}
+.wakfu-gear-actions {
+    display: flex;
+    gap: 2px;
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    height: 30px;
+}
+.wakfu-gear-action {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+.wakfu-gear-action svg {
+    width: 18px;
+    height: 18px;
+}
+.wakfu-gear-action:hover,
+.wakfu-gear-action:focus-visible,
+.wakfu-gear-on {
+    border-color: currentColor;
+}
+html.fm-modern .wakfu-gear-action {
+    color: var(--fm-goldtext);
+}
+html.fm-modern .wakfu-gear-off {
+    color: var(--fm-error-text);
+}
+.wakfu-gear-more summary {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: fit-content;
+    height: 30px;
+    margin-left: auto;
+    padding: 0 2px;
+    font-size: 0.85em;
+    list-style: none;
+    cursor: pointer;
+    position: relative;
+}
+.wakfu-gear-more summary::-webkit-details-marker {
+    display: none;
+}
+.wakfu-gear-more summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.wakfu-gear-more[open] summary::after {
+    margin-top: 4px;
+    transform: rotate(225deg);
+}
+.wakfu-gear-actions + .wakfu-gear-more {
+    margin-top: -36px;
+}
+.wakfu-gear-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 6px;
+    font-size: 0.92em;
+}
+.wakfu-gear-add {
+    align-self: flex-start;
+}
+.wakfu-tool-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 18px 28px;
+    align-items: start;
+}
+.wakfu-tool-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+.wakfu-solution .wakfu-tool-group h3,
+.wakfu-solution .wakfu-tool-group h4 {
+    margin: 0;
+}
+.wakfu-tool-group h4 {
+    font-size: 0.92em;
+}
+.wakfu-panel > a.button-generic {
+    align-self: flex-start;
+}
+@container wakfu-pieces (min-width: 400px) {
+    .wakfu-gear {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@container wakfu-pieces (min-width: 780px) {
+    .wakfu-gear-pair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@container wakfu-pieces ((min-width: 400px) and (max-width: 459px)) or ((min-width: 780px) and (max-width: 899px)) {
+    .wakfu-gear-actions + .wakfu-gear-more .wakfu-gear-word {
+        font-size: 0;
+    }
+}
+@container wakfu-build (max-width: 719px) {
+    .wakfu-hero .fm-sol-nums,
+    html.fm-modern .wakfu-hero .fm-sol-nums {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+    .wakfu-hero .fm-sol-num,
+    html.fm-modern .wakfu-hero .fm-sol-num {
+        min-width: 0;
+        padding: 8px 10px;
+    }
+    html.fm-modern .wakfu-hero .fm-sol-num-k {
+        letter-spacing: 0.02em;
+    }
+    html.fm-modern .wakfu-hero .fm-sol-num-v {
+        font-size: 24px;
+    }
+    .wakfu-hero .fm-sol-actions {
+        width: 100%;
+    }
+    .wakfu-hero .fm-sol-actions > *,
+    .wakfu-hero .fm-sol-actions form .button-generic {
+        flex: 1 1 40%;
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: center;
+        text-align: center;
+    }
+    .wakfu-hero .fm-sol-actions > :first-child {
+        flex-basis: 100%;
+    }
+    .wakfu-hero .wakfu-share input {
+        flex: 1 1 200px;
+    }
+}
+@container wakfu-build (min-width: 760px) {
+    .wakfu-stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+    }
+    .wakfu-stage .wakfu-columns,
+    .wakfu-unlocks {
+        grid-column: 1 / -1;
+    }
+}
+@container wakfu-build (min-width: 900px) {
+    .wakfu-hero-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .wakfu-hero .fm-sol-actions {
+        grid-row: 1 / span 2;
+        grid-column: 2;
+    }
+}
+@container wakfu-build (min-width: 1180px) {
+    .wakfu-stage {
+        grid-template-columns: minmax(0, 1fr) 360px;
+    }
+    .wakfu-stage-side {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+    }
+}
+@media (max-width: 760px), (pointer: coarse) {
+    .wakfu-gear-actions,
+    .wakfu-gear-action,
+    .wakfu-gear-more summary {
+        height: 44px;
+    }
+    .wakfu-gear-slot {
+        gap: 2px;
+        padding-bottom: 4px;
+    }
+    .wakfu-gear-action {
+        width: 44px;
+    }
+    .wakfu-gear-actions + .wakfu-gear-more {
+        margin-top: -46px;
+    }
+}

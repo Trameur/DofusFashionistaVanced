@@ -1,0 +1,5 @@
+{% load i18n %}{% for one in past_limit %}
+<p class="wakfu-small">{% if one.kind == 'relic' %}{% trans "More than one relic is worn. In the game's data, these do not count toward the limit of one relic:" %}{% else %}{% trans "More than one epic is worn. In the game's data, these do not count toward the limit of one epic:" %}{% endif %}
+    {% for name in one.names %}{% if not forloop.first %}, {% endif %}
+    {% include "chardata/wakfu/game_text.html" with text=name %}{% endfor %}</p>
+{% endfor %}

@@ -94,11 +94,11 @@ def _unlock(descriptor):
         msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
 
 
-def _take_slot(slots, kind='solver'):
-    """The descriptor of a slot now held, None when every slot is taken."""
+def _take_slot(slots, kind='solver', first=0):
+    """The descriptor of a slot now held, from the number first on, None when every one is taken."""
     directory = _slot_directory()
     os.makedirs(directory, exist_ok=True)
-    for number in range(slots):
+    for number in range(first, slots):
         descriptor = os.open(os.path.join(directory, '%s-slot-%d.lock' % (kind, number)),
                              os.O_RDWR | os.O_CREAT, 0o600)
         held = False
@@ -140,7 +140,10 @@ def _client_ceilings(request, kind='solve', per_client=None, per_address=None):
 
 def solver_turn(request, char):
     """Holds a solver slot for the length of the block; blocks must not nest."""
-    return _turn(slot_count(), 'solver', _client_ceilings(request))
+    slots = slot_count()
+    # A Wakfu solve needs over a gigabyte: only the last slot takes one, so two never run together
+    return _turn(slots, 'solver', _client_ceilings(request),
+                 first=slots - 1 if char.game_version == 'wakfu' else 0)
 
 
 def _fight_ceilings(request, address_shares=1):
@@ -182,7 +185,7 @@ def gallery_turn():
 
 
 @contextlib.contextmanager
-def _turn(slots, kind, ceilings, count_cpu=False):
+def _turn(slots, kind, ceilings, count_cpu=False, first=0):
     if not slots:
         yield
         return
@@ -190,7 +193,7 @@ def _turn(slots, kind, ceilings, count_cpu=False):
     if any(hits(key, CLIENT_WINDOW) >= ceiling for key, ceiling in ceilings):
         raise SolverRefused(TOO_MANY)
     try:
-        descriptor = _take_slot(slots, kind)
+        descriptor = _take_slot(slots, kind, first)
     except OSError:
         logger.warning('the solver slots could not be opened in %s; solving without one, still counted',
                        _slot_directory(), exc_info=True)

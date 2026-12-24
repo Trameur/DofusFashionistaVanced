@@ -40,15 +40,16 @@ from chardata.pagination import pagination_items
 from chardata.proof import shown_proof
 from chardata.solution import gap_percent
 from chardata.url_language import SITE_URL, split_language_prefix
-from chardata.util import set_response, version_reverse
+from chardata.util import safe_int, set_response, version_reverse
 from chardata.encoded_char_id import encode_char_id
-from chardata.model_wrappers import (build_label,
+from chardata.model_wrappers import (char_build_label, class_label,
                                      translate_build_name)
 from chardata.image_store import get_image_url
 from chardata.public_name import shown_names
 from chardata.item_sources import (format_acquisition_counts, source_id,
                                    summarize_by_ankama_id)
 from chardata.solution import get_solution
+from chardata.served_versions import is_served
 from chardata.solution_scores import calculate_public_build_score
 from chardata.supporters import supporter_ids
 from chardata.stat_icons import get_stat_icon_path
@@ -192,6 +193,11 @@ def _open_build(char, card=True):
     if not char.minimal_solution:
         return meta
 
+    if char.game_version == 'wakfu':
+        from chardata.wakfu_builds import gallery_facts
+        meta.update(gallery_facts(char) or {'cannot_render': True})
+        return meta
+
     game_version = char.game_version or 'dofus3'
     previous_game_version = get_current_game_version()
     set_current_game_version(game_version)
@@ -272,7 +278,7 @@ def _open_build(char, card=True):
 _FILTER_PARAMS = frozenset({
     'char_class', 'min_level', 'max_level', 'order_by', 'search',
     'user_search', 'show_liked', 'show_favorited', 'hide_invalid', 'tag',
-    'temporix',
+    'temporix', 'role',
 })
 _ASPECT_PREFIX = 'check_'
 _TEMPORIX_FILTER_VALUES = frozenset({'only', 'hide'})
@@ -330,6 +336,12 @@ def _class_level_counts(game_version):
     return counts
 
 
+def has_shared_builds(game_version):
+    return cache.get_or_set('shared-builds-any-v1-%s' % game_version,
+                            lambda: _shared_chars(game_version).exists(),
+                            CLASS_COUNTS_CACHE_TIMEOUT)
+
+
 def class_build_counts(game_version):
     """{char_class: shared builds} for the classes this version has."""
     return {char_class: total for char_class, (total, _by_range)
@@ -338,6 +350,8 @@ def class_build_counts(game_version):
 
 def level_range_counts(game_version, char_class):
     """[(level range, shared builds)] for the ranges that have their own page."""
+    if game_version == 'wakfu':
+        return []
     total, by_range = _class_level_counts(game_version).get(char_class, (0, {}))
     # A range holding every build of the class would copy the class page
     return [(level_range, by_range[level_range]) for level_range in LEVEL_RANGES
@@ -365,6 +379,15 @@ def count_votes(chars):
 
 
 _VOTE_ORDERS = {'likes': 'like', 'favorites': 'favorite'}
+
+
+def _most_voted_rows(rows, order_by):
+    """Rows led by the id of a build, most voted first when the order asks for it."""
+    if order_by not in _VOTE_ORDERS:
+        return rows
+    votes = dict(BuildVote.objects.filter(vote_type=_VOTE_ORDERS[order_by])
+                 .values_list('build_id').annotate(Count('id')))
+    return sorted(rows, key=lambda row: -votes.get(row[0], 0))
 
 
 class MostVotedFirst:
@@ -412,9 +435,11 @@ def class_galleries(game_version):
     links = []
     for char_class, count in class_build_counts(game_version).items():
         if char_class in LOCALIZED_CHARACTER_CLASSES and count >= CLASS_PAGE_MIN_BUILDS:
-            label = str(LOCALIZED_CHARACTER_CLASSES[char_class])
+            label = str(class_label(char_class, game_version))
+            title = (_('Wakfu %(class_name)s Builds') if game_version == 'wakfu'
+                     else _('%(class_name)s Builds'))
             links.append({'slug': slug_for_class(char_class), 'label': label,
-                          'title': _('%(class_name)s Builds') % {'class_name': label}})
+                          'title': title % {'class_name': label}})
     return sorted(links, key=lambda link: _sort_key(link['label']))
 
 
@@ -536,6 +561,13 @@ def _gallery(request, forced_class=None, forced_levels=None):
     if main_game(game_version) != 'touch' or temporix_filter not in _TEMPORIX_FILTER_VALUES:
         temporix_filter = ''
 
+    role_filter = ''
+    if game_version == 'wakfu':
+        from fashionistapulp.wakfu_presets import PRESETS
+        role_filter = request.GET.get('role', '')
+        if role_filter not in PRESETS:
+            role_filter = ''
+
     # Get selected build aspects from checkboxes
     selected_aspects = []
     for aspect in ['str', 'int', 'cha', 'agi', 'omni', 'vit', 'res', 'wis', 
@@ -588,17 +620,14 @@ def _gallery(request, forced_class=None, forced_levels=None):
                 aspect_short = ASPECT_TO_SHORT_NAME.get(aspect, aspect)
                 builds = builds.filter(char_build__icontains=aspect_short)
     
-    if min_level:
-        try:
-            builds = builds.filter(level__gte=int(min_level))
-        except ValueError:
-            pass
-    
-    if max_level:
-        try:
-            builds = builds.filter(level__lte=int(max_level))
-        except ValueError:
-            pass
+    lowest, highest = safe_int(min_level, None), safe_int(max_level, None)
+    # A Wakfu card shows the level of the stored set, which the level column can have left
+    level_of_the_set = game_version == 'wakfu' and (lowest is not None or highest is not None)
+    if not level_of_the_set:
+        if lowest is not None:
+            builds = builds.filter(level__gte=lowest)
+        if highest is not None:
+            builds = builds.filter(level__lte=highest)
     
     if search_query:
         builds = builds.filter(
@@ -649,19 +678,38 @@ def _gallery(request, forced_class=None, forced_levels=None):
 
     builds_data = []
     complete = True
-    if hide_invalid or temporix_filter:
+    if game_version == 'wakfu' and (hide_invalid or role_filter or level_of_the_set):
+        from chardata.wakfu_builds import filter_facts
+        id_rows = _most_voted_rows(builds.values_list('id', 'modified_time', 'gender'), order_by)
+        facts = {}
+        for row_id, row_modified, row_gender in id_rows:
+            cached = cache.get(_meta_cache_key(row_id, row_modified, game_version, row_gender))
+            if cached is not None:
+                facts[row_id] = cached
+        for char in Char.objects.filter(
+                id__in=[row[0] for row in id_rows if row[0] not in facts]):
+            facts[char.id] = filter_facts(char)
+
+        def _passes_filters(row_id):
+            meta = facts.get(row_id)
+            if meta is None or hide_invalid and meta['is_invalid']:
+                return False
+            if role_filter and meta.get('role') != role_filter:
+                return False
+            return not level_of_the_set or (
+                (lowest is None or meta.get('level', 0) >= lowest)
+                and (highest is None or meta.get('level', 0) <= highest))
+
+        listed = [row[0] for row in id_rows if _passes_filters(row[0])]
+    elif hide_invalid or temporix_filter:
         def keeps(invalid, temporix):
             return not (hide_invalid and invalid
                         or temporix_filter == 'only' and not temporix
                         or temporix_filter == 'hide' and temporix)
 
-        rows = builds.values_list('id', 'modified_time', 'gender')
-        if order_by in _VOTE_ORDERS:
-            votes = dict(BuildVote.objects.filter(vote_type=_VOTE_ORDERS[order_by])
-                         .values_list('build_id').annotate(Count('id')))
-            rows = sorted(rows, key=lambda row: -votes.get(row[0], 0))
         listed, complete = gallery_filters.kept_ids(
-            rows, game_version, keeps,
+            _most_voted_rows(builds.values_list('id', 'modified_time', 'gender'), order_by),
+            game_version, keeps,
             _invalid_and_temporix, page_number, SHARED_BUILDS_PAGE_SIZE)
     elif order_by in _VOTE_ORDERS:
         listed = MostVotedFirst(builds, _VOTE_ORDERS[order_by])
@@ -709,7 +757,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
 
         creator_name = names.get(char.owner_id)
 
-        build_name_translated = build_label(char.char_build)
+        build_name_translated = char_build_label(char)
 
         build_meta = meta_by_id[char.id]
         builds_data.append({
@@ -725,6 +773,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
             'patch': build_patch_info(char),
             'preview_items': build_meta['preview_items'],
             'compact_stats': build_meta['compact_stats'],
+            'stats_in_fight': build_meta.get('stats_in_fight', False),
             'acquisition_summary': build_meta.get('acquisition_summary', ''),
             'view_count': char.view_count,
             'build_name_translated': build_name_translated,
@@ -758,10 +807,10 @@ def _gallery(request, forced_class=None, forced_levels=None):
     class_counts = class_build_counts(game_version)
     all_classes = sorted(
         class_counts,
-        key=lambda name: _sort_key(LOCALIZED_CHARACTER_CLASSES.get(name, name)))
+        key=lambda name: _sort_key(class_label(name, game_version)))
     class_links = [
         {'slug': slug_for_class(name),
-         'label': str(LOCALIZED_CHARACTER_CLASSES[name]),
+         'label': str(class_label(name, game_version)),
          'count': class_counts[name],
          'current': name == forced_class}
         for name in all_classes if name in LOCALIZED_CHARACTER_CLASSES]
@@ -773,25 +822,35 @@ def _gallery(request, forced_class=None, forced_levels=None):
          'name': 'Dofus Fashionista',
          'item': SITE_URL + split_language_prefix(request.path)[0] + '/'},
         {'@type': 'ListItem', 'position': 2,
-         'name': str(_('Community Dofus Builds')),
+         'name': str(_('Community Wakfu Builds') if game_version == 'wakfu'
+                     else _('Community Dofus Builds')),
          'item': gallery_url if forced_class else canonical_url},
     ]
     class_title = ''
     class_description = ''
+    class_introduction = ''
     level_links = []
     noindex = False
     if forced_class:
-        class_label = str(LOCALIZED_CHARACTER_CLASSES[forced_class])
-        class_title = _('%(class_name)s Builds') % {'class_name': class_label}
-        class_description = _(
+        class_name = str(class_label(forced_class, game_version))
+        class_title = (_('Wakfu %(class_name)s Builds') if game_version == 'wakfu'
+                       else _('%(class_name)s Builds')) % {'class_name': class_name}
+        class_description = (_(
+            '%(class_name)s builds for Wakfu, shared by players: equipment, runes '
+            'and sublimations by level and role. Copy one, or start your '
+            'own.') if game_version == 'wakfu' else _(
             'Browse %(class_name)s builds shared by Dofus players: optimized '
             'equipment sets by level and build type, with full stats. Find '
-            'one to start your own.') % {'class_name': class_label}
+            'one to start your own.')) % {'class_name': class_name}
+        if game_version == 'wakfu':
+            class_introduction = _(
+                '%(class_name)s builds for Wakfu, shared by players, by level '
+                'and role.') % {'class_name': class_name}
         class_url = '%s%s/' % (gallery_url, slug_for_class(forced_class))
         trail.append({'@type': 'ListItem', 'position': 3, 'name': class_title,
                       'item': class_url if forced_levels else canonical_url})
         if forced_levels:
-            words = {'class_name': class_label, 'levels': range_label(forced_levels)}
+            words = {'class_name': class_name, 'levels': range_label(forced_levels)}
             class_title = _('%(class_name)s Builds, level %(levels)s') % words
             class_description = _(
                 '%(class_name)s builds for level %(levels)s shared by Dofus '
@@ -829,7 +888,8 @@ def _gallery(request, forced_class=None, forced_levels=None):
         'current_class': forced_class or '',
         'class_title': class_title,
         'class_description': class_description,
-        'next_guides': _next_guides(game_version) if forced_class else [],
+        'class_introduction': class_introduction,
+        'next_guides': _next_guides(game_version) if forced_class and game_version != 'wakfu' else [],
         'aspect_to_name': json.dumps(aspect_to_name),
         'aspect_layout': json.dumps(aspect_layout),
         'selected_aspects': json.dumps(selected_aspects),
@@ -845,8 +905,14 @@ def _gallery(request, forced_class=None, forced_levels=None):
             'hide_invalid': hide_invalid,
             'tag': tag_filter,
             'temporix': temporix_filter,
+            'role': role_filter,
         }
     }
+    if game_version == 'wakfu':
+        from chardata.wakfu_solution_page import role_label
+        from chardata.wakfu_build_options import top_level
+        params['roles'] = [{'key': preset, 'label': role_label(preset)} for preset in PRESETS]
+        params['top_level'] = top_level(get_structure(game_version))
     if noindex or not complete:
         params['noindex'] = True
         params['hreflang_urls'] = {}
@@ -865,6 +931,8 @@ def vote_build(request, build_id):
     """API endpoint to add/remove a vote (like or favorite) on a build"""
     try:
         build = Char.objects.get(id=build_id, link_shared=True, deleted=False)
+        if not is_served(build.game_version):
+            return JsonResponse({'error': _('Build not found')}, status=404)
         vote_type = request.POST.get('vote_type')  # 'like' or 'favorite'
         action = request.POST.get('action')  # 'add' or 'remove'
         

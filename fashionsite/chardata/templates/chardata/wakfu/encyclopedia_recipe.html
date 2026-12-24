@@ -1,0 +1,26 @@
+{% load i18n %}
+{% load l10n %}
+{% if recipe.job %}
+<div class="encyclopedia-item-meta">{% blocktrans with job=recipe.job level=recipe.level|unlocalize %}{{ job }}, level {{ level }}{% endblocktrans %}</div>
+{% endif %}
+<ul class="encyclopedia-list">
+    {% for ingredient in recipe.ingredients %}
+    <li{% if ingredient.image_url %} class="craft-item"{% endif %}>
+        {% if ingredient.image_url %}
+        <img class="craft-icon" src="{{ ingredient.image_url }}" alt=""
+             width="32" height="32" loading="lazy" decoding="async"
+             onerror="this.style.display='none'">
+        {% endif %}
+        <span>
+        {{ ingredient.quantity|unlocalize }} x
+        {% if ingredient.url %}
+        <a href="{{ ingredient.url }}">
+            {% include "chardata/wakfu/game_text.html" with text=ingredient.name %}
+        </a>
+        {% else %}
+        {% include "chardata/wakfu/game_text.html" with text=ingredient.name %}
+        {% endif %}
+        </span>
+    </li>
+    {% endfor %}
+</ul>

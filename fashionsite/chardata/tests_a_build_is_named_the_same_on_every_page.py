@@ -68,7 +68,7 @@ class OnlyOneModuleTranslatesABuildNameTests(SimpleTestCase):
     def test_the_profile_reads_the_same_label(self):
         import chardata.model_wrappers as canonical
         import chardata.profile_view as profile
-        self.assertIs(profile.build_label, canonical.build_label)
+        self.assertIs(profile.char_build_label, canonical.char_build_label)
 
     def test_the_compare_picker_reads_the_same_label(self):
         import chardata.compare_sets_view as compare

@@ -36,7 +36,8 @@ class AWakfuItemIsNamedFromTheTitlesItHasTests(TestCase):
         dump.write_text(json.dumps({'version': '1.0', 'equipment': list(items)}), encoding='utf-8')
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            builder.main(['--dump', str(dump), '--db', str(self.db), '--out', str(self.directory / 'raw')])
+            builder.main(['--dump', str(dump), '--db', str(self.db), '--out', str(self.directory / 'raw'),
+                          '--first-build'])
         return output.getvalue()
 
     def rows(self, query):

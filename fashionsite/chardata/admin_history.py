@@ -40,7 +40,9 @@ SNAPSHOT_KEY = 'site_history_snapshot_v1'
 PAYLOAD_KEY = 'site_history_payload_v2'
 CACHE_SECONDS = 600
 
-LIVE_VERSIONS = ('dofus2', 'dofus3', 'beta', 'retro', 'touch', 'touchbeta', 'retrobeta')
+LIVE_VERSIONS = ('dofus2', 'dofus3', 'beta', 'retro', 'touch', 'touchbeta', 'retrobeta',
+                 'wakfu')
+GAMES_BEHIND_A_FLAG = ('wakfu',)
 LIVE_METRICS = (
     ('builds_real', 'builds_robots')
     + tuple('v_' + slug for slug in LIVE_VERSIONS)
@@ -402,6 +404,13 @@ def _apply(rows, counts, as_month, later, status='M', spread=None, whole=False, 
     rows.sort(key=lambda row: row[0])
 
 
+def _shown_metrics():
+    """The live metrics, without those of a game whose flag is off."""
+    off = {'v_' + slug for slug in GAMES_BEHIND_A_FLAG} - {
+        'v_' + slug for slug in admin_stats.counted_versions()}
+    return [metric for metric in LIVE_METRICS if metric not in off]
+
+
 def payload(refresh=False):
     """What the history page draws from.
 
@@ -423,12 +432,14 @@ def payload(refresh=False):
             logger.warning('the live figures could not be added to the history', exc_info=True)
             series = copy.deepcopy(snapshot['series'])
             complete = False
+    shown = _shown_metrics()
     data = {
         'loaded': snapshot is not None,
         'as_of': snapshot['as_of'] if snapshot else None,
         'now_month': _month(now),
-        'live': list(LIVE_METRICS) + ['visits'],
-        'series': series,
+        'live': [metric for metric in LIVE_METRICS if metric in shown] + ['visits'],
+        'series': {metric: rows for metric, rows in series.items()
+                   if metric in shown or metric not in LIVE_METRICS},
         'eras': snapshot['eras'] if snapshot else [],
         'milestones': snapshot['milestones'] if snapshot else [],
         'methods': snapshot['methods'] if snapshot else [],

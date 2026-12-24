@@ -1,0 +1,173 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+{% load static_s3 %}
+{% load version_url %}
+
+{% block title %}{% trans "Compare Wakfu builds" %} · Dofus Fashionista{% endblock %}
+{% block meta_description %}{% trans "Wakfu builds side by side: pieces, characteristics, sublimations and aptitudes." %}{% endblock %}
+{% block css %}{% include "chardata/wakfu/solution_css.html" %}
+{% include "chardata/wakfu/tools_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-solution text wakfu-compare" data-figures="fight"
+     data-builds="{{ builds|length }}">
+    <h1>{% trans "Compare Wakfu builds" %}</h1>
+    <section class="brown-box wakfu-panel">
+        <div class="wakfu-actions">
+            <form method="post" action="{% game_url 'choose_compare_sets' %}">{% csrf_token %}
+                {% for one in builds %}
+                <input type="hidden" name="char{{ forloop.counter0 }}" value="{{ one.link }}">
+                {% endfor %}
+                <button type="submit" class="button-generic">{% trans "Change Sets" %}</button>
+            </form>
+            <button type="button" class="button-generic" id="wakfu-compare-share"
+                    {% if share_url %}hidden{% endif %}>{% trans "Get link to share" %}</button>
+        </div>
+        <p class="wakfu-small" id="wakfu-compare-note"
+           {% if share_url %}hidden{% endif %}>{% trans "Getting the link makes your compared builds public." %}</p>
+        <div class="wakfu-share" id="wakfu-compare-line"{% if not share_url %} hidden{% endif %}>
+            <label for="wakfu-compare-url">{% trans "Public link" %}</label>
+            <input type="text" id="wakfu-compare-url" readonly value="{{ share_url }}"
+                   onfocus="this.select();">
+        </div>
+        <p class="wakfu-small" id="wakfu-compare-error" role="alert" hidden></p>
+    </section>
+
+    <section class="brown-box wakfu-panel">
+        <fieldset class="wakfu-figures">
+            <legend>{% trans "Characteristics" %}</legend>
+            <label><input type="radio" name="figures" value="fight" checked> {% trans "Fight" %}</label>
+            <label><input type="radio" name="figures" value="sheet"> {% trans "Sheet" %}</label>
+        </fieldset>
+        <p class="wakfu-small">{% trans "Sheet: what the character shows out of a fight. Fight: with the sublimations and passives as they stand on the first turn of a fight." %}</p>
+        <div class="wakfu-table-wrap" tabindex="0" role="region"
+             aria-label="{% trans "Compare Wakfu builds" %}">
+        <table class="wakfu-table wakfu-compare-table">
+            <thead><tr><td></td>
+                {% for one in builds %}
+                <th scope="col">
+                    <img src="{{ one.class_picture }}" alt="" width="40" height="40"
+                         decoding="async">
+                    <a href="{{ one.page_url }}">{{ one.name }}</a>
+                    <span class="wakfu-small">{% include "chardata/wakfu/game_text.html" with text=one.class_name %} · {% blocktrans with level=one.level|unlocalize %}Level {{ level }}{% endblocktrans %} · {{ one.role }}</span>
+                </th>
+                {% endfor %}
+                {% if has_difference %}<th scope="col">{% trans "Difference" %}</th>{% endif %}
+            </tr></thead>
+            {% for group in stat_groups %}{% if group.rows %}
+            <tbody>
+            <tr><th class="wakfu-group" scope="colgroup"
+                colspan="{% if has_difference %}4{% else %}{{ builds|length|add:1 }}{% endif %}">
+                    {{ group.name }}</th></tr>
+            {% for row in group.rows %}
+            <tr><th scope="row">
+                {% if row.is_game %}
+                {% include "chardata/wakfu/game_text.html" with text=row.name %}
+                {% else %}{{ row.name }}{% endif %}</th>
+                {% for cell in row.cells %}
+                <td><span data-fight>{{ cell.fight|default:0|figure }}
+                    {% if cell.fight_percent is not None %}
+                    ({{ cell.fight_percent|unlocalize }}%){% endif %}</span>
+                    <span data-sheet>{{ cell.sheet|default:0|figure }}
+                    {% if cell.sheet_percent is not None %}
+                    ({{ cell.sheet_percent|unlocalize }}%){% endif %}</span></td>
+                {% endfor %}
+                {% if has_difference %}
+                <td>{% with gap=row.fight_difference %}
+                    <b data-fight>{% if gap > 0 %}+{% endif %}{{ gap|figure }}</b>{% endwith %}
+                    {% with gap=row.sheet_difference %}
+                    <b data-sheet>{% if gap > 0 %}+{% endif %}{{ gap|figure }}</b>
+                    {% endwith %}</td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+            </tbody>
+            {% endif %}{% endfor %}
+        </table>
+        </div>
+    </section>
+
+    <section class="brown-box wakfu-panel">
+        <h2>{% trans "Equipment" %}</h2>
+        <div class="wakfu-table-wrap" tabindex="0" role="region" aria-label="{% trans "Equipment" %}">
+        <table class="wakfu-table wakfu-compare-table wakfu-compare-pieces">
+            <thead><tr><td></td>
+                {% for one in builds %}<th scope="col">{{ one.name }}</th>{% endfor %}
+            </tr></thead>
+            <tbody>
+            {% for row in slot_rows %}
+            <tr><th scope="row">{{ row.name }}</th>
+                {% for slot in row.cells %}
+                <td>{% if slot.piece %}<a class="wakfu-compare-piece" href="{{ slot.piece.url }}">
+                    <img src="{{ slot.piece.image_url }}" alt="" width="36" height="36"
+                         loading="lazy" decoding="async">
+                    <span>
+                    {% include "chardata/wakfu/game_text.html" with text=slot.piece.name %}
+                    </span></a>
+                    <span class="wakfu-small">
+                    {% include "chardata/wakfu/game_text.html" with text=slot.piece.rarity_name %}
+                    </span>
+                    {% elif slot.gone %}<span class="wakfu-small">{% trans "This piece is no longer in the game data." %}</span>
+                    {% else %}<span aria-hidden="true">·</span>{% endif %}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+            <tr><th scope="row">{% trans "Sublimations" %}</th>
+                {% for one in builds %}
+                <td><ul class="wakfu-lines">{% for state in one.states %}<li>{% include "chardata/wakfu/game_text.html" with text=state.name %} <span class="wakfu-small">{% blocktrans with level=state.level|unlocalize %}level {{ level }}{% endblocktrans %}{% if state.uncounted %}, {% trans "Not fully counted" %}{% endif %}</span></li>{% endfor %}</ul></td>
+                {% endfor %}
+            </tr>
+            <tr><th scope="row">{% trans "Passives" %}</th>
+                {% for one in builds %}
+                <td><ul class="wakfu-lines">{% for passive in one.passives %}<li>
+                    {% include "chardata/wakfu/game_text.html" with text=passive.name %}{% if passive.uncounted %} <span class="wakfu-small">{% trans "Not fully counted" %}</span>{% endif %}</li>
+                    {% endfor %}</ul></td>
+                {% endfor %}
+            </tr>
+            <tr><th scope="row">{% trans "Aptitudes" %}</th>
+                {% for one in builds %}
+                <td><ul class="wakfu-lines">
+                    {% for group in one.aptitude_groups %}{% for row in group.rows %}<li>
+                    {% include "chardata/wakfu/game_text.html" with text=row.name %}
+                    <b>{{ row.points|unlocalize }}</b></li>{% endfor %}{% endfor %}</ul></td>
+                {% endfor %}
+            </tr>
+            </tbody>
+        </table>
+        </div>
+        {% if game_text_lang %}<p class="wakfu-small">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>{% endif %}
+    </section>
+</div>
+<script>
+(function() {
+    var page = document.querySelector('.wakfu-compare');
+    function show() {
+        page.dataset.figures = page.querySelector('[name="figures"]:checked').value;
+    }
+    page.addEventListener('change', show);
+    window.addEventListener('pageshow', show);
+    var button = document.getElementById('wakfu-compare-share');
+    var failed = document.getElementById('wakfu-compare-error');
+    button.addEventListener('click', function() {
+        button.disabled = true;
+        $.post('{% game_url 'get_compare_sharing_link' sets_params %}',
+               {csrfmiddlewaretoken: '{{ csrf_token }}'}).done(function(text) {
+            var refused = /^Error: /.test(text);
+            failed.hidden = !refused;
+            failed.textContent = refused ? text.slice(7) : '';
+            if (!refused) {
+                document.getElementById('wakfu-compare-url').value = text;
+                document.getElementById('wakfu-compare-line').hidden = false;
+                document.getElementById('wakfu-compare-note').hidden = button.hidden = true;
+            }
+        }).fail(function() {
+            failed.hidden = false;
+            failed.textContent = '{% filter escapejs %}{% trans "The link could not be changed. Reload the page and try again." %}{% endfilter %}';
+        }).always(function() {
+            button.disabled = false;
+        });
+    });
+})();
+</script>
+{% endblock %}

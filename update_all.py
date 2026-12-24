@@ -63,10 +63,11 @@ CYTRUS = 'https://cytrus.cdn.ankama.com/cytrus.json'
 TOUCH = touch_channels.config_url('login') + '?lang=fr'
 TOUCH_CLIENT = touch_channels.host('login') + '/build/script.js'
 WAKFU = 'https://wakfu.cdn.ankama.com/gamedata/config.json'
-IMAGE_STEPS = {'item-images', 'resource-icons', 'monster-images',
+IMAGE_STEPS = {'item-images', 'client-images', 'resource-icons', 'monster-images',
                'monsters/artworks', 'spell-images', 'spell-icons', 'resize'}
 NETWORK_STEP = re.compile(r'download|mirror|scrape|data/sets|data/spells|data/mounts|images|icons|artworks')
 RETRY_DELAY = 20
+LOCAL_STEPS = {'client-images'}
 PIPELINE_TIMEOUT = 4 * 3600
 IMPORTED = 'IMPORTED'
 PARTLY_IMPORTED = 'PARTLY IMPORTED'
@@ -92,6 +93,7 @@ MARKER = re.compile(r'update_all pid=(\d+) (\S+)(?: (?:run|restore)=(.+))?')
 STEP_TITLES = {
     'client/download': 'Reading the game client',
     'items/download': 'Downloading items', 'data/download': 'Downloading data',
+    'data/client': 'Reading the Wakfu client',
     'data/mirror': 'Copying the Wakfu data', 'data/sets': 'Set names',
     'data/spells': 'Downloading spells', 'data/mounts': 'Downloading mounts',
     'data/seed-languages': 'Seeding unserved languages',
@@ -103,8 +105,10 @@ STEP_TITLES = {
     'names/live': 'Names the live game has translated',
     'items/obtainment': 'Ways to obtain items', 'items/corrections': 'Item corrections',
     'items/recipes': 'Saving recipes', 'items/special-spells': 'Special item spells',
+    'items/special': 'Special item states', 'items/sublimations': 'Saving sublimations',
     'items/spells': 'Saving spells', 'item-skins': 'Item appearances',
-    'item-images': 'Equipment images', 'resource-icons': 'Resource images',
+    'item-images': 'Equipment images', 'client-images': 'Game images',
+    'resource-icons': 'Resource images',
     'monster-images': 'Monster images', 'monsters/artworks': 'Monster artwork',
     'spell-images': 'Spell images', 'spell-images/class': 'Class spell images',
     'spell-icons': 'Spell icons', 'resize': 'Resizing images',
@@ -969,7 +973,7 @@ def attempt_step(label, command, cwd, log, timeout, title):
 
 def run_pipeline_step(label, command, cwd, log, timeout, title):
     result, lines = attempt_step(label, command, cwd, log, timeout, title)
-    if not result['exit_code'] or not NETWORK_STEP.search(label) or result.get('timed_out'):
+    if not result['exit_code'] or label in LOCAL_STEPS or not NETWORK_STEP.search(label) or result.get('timed_out'):
         return result, lines
     first = log.with_name(log.stem + '.attempt-1.log')
     if log.exists():

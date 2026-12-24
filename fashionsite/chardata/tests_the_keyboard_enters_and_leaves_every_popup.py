@@ -97,7 +97,7 @@ class NamesAndRingsTests(SimpleTestCase):
 
     def test_the_builds_and_the_shared_link_carry_a_name(self):
         self.assertRegex(_read('templates', 'chardata', 'load_projects.html'),
-                         r'<input type="checkbox" aria-label="\{\{ wrapped_char\.char\.name \}\}"')
+                         r'<input type="checkbox"[^>]* aria-label="[^"]*\bwrapped_char\.char\.name\b')
         self.assertRegex(_read('templates', 'chardata', 'solution.html'),
                          r'id="link_sharing_url_text" aria-label=')
 

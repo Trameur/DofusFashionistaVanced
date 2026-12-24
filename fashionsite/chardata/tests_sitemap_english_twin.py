@@ -5,6 +5,9 @@ import re
 from django.test import TestCase
 
 
+NAMED_IN_ITS_LANGUAGE = re.compile(r'(/wakfu/encyclopedia/[a-z]+/\d+)-[^/]+')
+
+
 class EveryTranslatedUrlHasAnEnglishTwinTests(TestCase):
 
     def _adresses(self):
@@ -34,10 +37,11 @@ class EveryTranslatedUrlHasAnEnglishTwinTests(TestCase):
             'no translated url is submitted at all, so this test proves '
             'nothing about their english twins')
 
+        numbered = {NAMED_IN_ITS_LANGUAGE.sub(r'\1', one) for one in chemins}
         orphelines = []
         for chemin in sorted(prefixes):
             anglais = '/' + chemin.split('/', 2)[2]
-            if anglais not in chemins:
+            if NAMED_IN_ITS_LANGUAGE.sub(r'\1', anglais) not in numbered:
                 orphelines.append(chemin)
         self.assertFalse(
             orphelines,

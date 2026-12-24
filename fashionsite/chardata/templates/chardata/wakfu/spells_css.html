@@ -1,0 +1,13 @@
+{% load static_s3 %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
+{% with single=css_files.forms light=css_files.formslighttheme %}
+{% with dark=css_files.formsdarktheme cls="forms-css css-file" %}
+{% include "chardata/theme_css.html" %}
+{% endwith %}
+{% endwith %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/encyclopedia.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/encyclopedia_detail.css" %}">
+<link rel="stylesheet" type="text/css"
+      href="{% static "chardata/wakfu-encyclopedia.css" %}">
+<link rel="stylesheet" type="text/css" href="{% static "chardata/wakfu-spells.css" %}">

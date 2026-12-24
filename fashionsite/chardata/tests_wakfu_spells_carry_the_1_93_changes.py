@@ -1,5 +1,3 @@
-import io
-import json
 import os
 import sqlite3
 import sys
@@ -13,34 +11,29 @@ if SCRAPER not in sys.path:
     sys.path.append(SCRAPER)
 import build_wakfu_spells as spell_tables  # noqa: E402
 
+NOTES_BUILD = '1.93.0.0'
 ROUBLARD_CLASS = 13
 
 
 class WakfuSpellsCarryThe193ChangesTests(SimpleTestCase):
-    """The Wakfu spell tables hold the costs, ranges and always-landing damage of 1.93."""
+    """The Wakfu spell tables hold the costs, ranges and always-landing damage of the 1.93
+    notes, which 1.94 left as they were."""
 
     def setUp(self):
         from fashionistapulp.fashionista_config import get_items_db_path
         path = get_items_db_path('wakfu')
         if not os.path.exists(path):
             self.skipTest('no Wakfu database built; run update_data_wakfu.py')
-        dump = os.path.join(SCRAPER, 'transformed_wakfu.json')
-        if not os.path.exists(dump):
-            self.skipTest('no decoded Wakfu dump; run itemscraper/get_items_wakfu.py')
-        with io.open(dump, encoding='utf-8') as handle:
-            self.build = json.load(handle).get('version') or ''
-        if not self.build.startswith('1.93.'):
-            self.skipTest('these are the 1.93 values, the mirror holds %s' % self.build)
         self.conn = sqlite3.connect('file:%s?mode=ro' % path, uri=True)
         self.addCleanup(self.conn.close)
         if not self.conn.execute('SELECT COUNT(*) FROM spells').fetchone()[0]:
             self.skipTest('no Wakfu spells imported yet')
 
     def test_the_tables_hold_what_the_1_93_notes_say(self):
-        version, noted = spell_tables.noted_for(self.build)
+        version, noted = spell_tables.noted_for(NOTES_BUILD)
         self.assertEqual('1.93', version)
         self.assertGreater(len(noted), 15)
-        self.assertEqual([], spell_tables.noted_mismatches(self.conn, self.build))
+        self.assertEqual([], spell_tables.noted_mismatches(self.conn, NOTES_BUILD))
 
     def test_every_roublard_element_spell_reaches_closer_than_three_cells(self):
         ranges = self.conn.execute(

@@ -9,7 +9,6 @@ from django.db import models
 from django.test import RequestFactory, SimpleTestCase
 
 from chardata import create_project_view
-from chardata.coaching_view import create_build
 from chardata.fashion_action import (_bind_search, _model_input, search_turn,
                                      settings_changed_since_the_set)
 from chardata.models import Char
@@ -233,20 +232,6 @@ class ThePageAnswersInEveryVersionTests(_Checks):
                                  self.loaded_checks(char))
                 self.assertRegex(html, r'<p[^>]*id="setup-checks-weights"[^>]*></p>')
                 self.assertIn('data-changed-message="Settings changed since this set"', html)
-
-    def test_a_wakfu_build_opens_its_details_page_with_the_checks(self):
-        set_current_game_version('wakfu')
-        request = RequestFactory().post('/')
-        request.user = self.owner
-        char = create_build(request, 'Iop', 200, {'str'}, 'wakfu')
-        request = RequestFactory().get('/wakfu/project/%d/' % char.pk)
-        request.user = self.owner
-        request.session = self.client.session
-        request.game_version = 'wakfu'
-        response = create_project_view.setup(request, char.id)
-        self.assertEqual(200, response.status_code)
-        state = json.loads(INITIAL_STATE.search(response.content.decode('utf-8')).group(1))
-        self.assertFalse(state['checks']['changed'])
 
 
 class TheScriptShowsTheChecksTests(SimpleTestCase):

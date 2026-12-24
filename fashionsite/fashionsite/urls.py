@@ -609,8 +609,39 @@ def _sitemap_pages(base_url):
                           ('/import/text/', '0.6')):
             blocks.append(_sitemap_url(vbase + sub, 'weekly', prio))
 
+    from fashionistapulp.game_versions import GAME_VERSIONS
+    if settings.EXPERIMENTS.get('WAKFU'):
+        from chardata import wakfu_urls
+        wakfu_prefix = GAME_VERSIONS['wakfu'].prefix
+        for language_prefix in [''] + ['/' + language for language in _SITEMAP_LANGUAGES]:
+            for sub in wakfu_urls.SITEMAP_PATHS:
+                if sub == '/sharedbuilds/' and not shared_builds_view.has_shared_builds('wakfu'):
+                    continue
+                blocks.append(_sitemap_url(
+                    '%s%s/%s%s' % (base_url, language_prefix, wakfu_prefix, sub),
+                    'weekly', '0.6'))
+        from chardata import wakfu_guides_content
+        for key in wakfu_guides_content.ORDER:
+            for slug in wakfu_guides_content.alternate_slugs(key).values():
+                blocks.append('  <url>\n    <loc>%s/%s/guides/%s/</loc>\n'
+                              '    <lastmod>%s</lastmod>\n'
+                              '    <changefreq>monthly</changefreq>\n'
+                              '    <priority>0.7</priority>\n  </url>'
+                              % (base_url, wakfu_prefix, slug,
+                                 wakfu_guides_content.GUIDES[key]['published']))
+        import logging
+        import sqlite3
+        from chardata.wakfu_catalogue_view import sitemap_paths
+        try:
+            for language in ('en',) + tuple(_SITEMAP_LANGUAGES):
+                for path in sitemap_paths(language):
+                    blocks.append(_sitemap_url(base_url + path, 'monthly', '0.5'))
+        except sqlite3.OperationalError:
+            logging.getLogger(__name__).exception(
+                'sitemap: the Wakfu detail pages were left out')
+
     # Class pages with enough builds, once per version and language
-    from fashionistapulp.game_versions import GAME_VERSIONS, version_keys
+    from fashionistapulp.game_versions import version_keys
     try:
         for version_slug in indexed_versions(version_keys()):
             prefix = GAME_VERSIONS[version_slug].prefix
@@ -633,10 +664,13 @@ def _sitemap_pages(base_url):
 
     try:
         from urllib.parse import quote
+        from chardata.served_versions import is_served
+        unserved = [key for key in GAME_VERSIONS if not is_served(key)]
         # A /s/ URL whose build has no stored solution 404s.
         shared_chars = (Char.objects
                         .filter(link_shared=True, deleted=False)
                         .exclude(minimal_solution=b'')
+                        .exclude(game_version__in=unserved)
                         .only('char_name', 'char_class', 'level', 'game_version', 'modified_time')
                         .order_by('-view_count', '-modified_time')[:5000])
         for char in shared_chars:
@@ -1077,6 +1111,12 @@ urlpatterns += i18n_patterns(
     *_prefixed_version_routes(),
     prefix_default_language=False,
 )
+
+if settings.EXPERIMENTS.get('WAKFU'):
+    urlpatterns += i18n_patterns(
+        path('wakfu/', include(('chardata.wakfu_urls', 'wakfu'), namespace='wakfu')),
+        prefix_default_language=False,
+    )
 
 handler400 = views.not_understood
 handler403 = views.forbidden

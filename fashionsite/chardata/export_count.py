@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 DOFUSBOOK = 'dofusbook'
 JSON = 'json'
 API = 'api'
+WAKFORGE = 'wakforge'
 
 
 def counts(request):

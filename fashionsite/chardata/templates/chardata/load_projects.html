@@ -1,12 +1,14 @@
-{% extends 'chardata/base.html' %}
+{% extends tool_base|default:'chardata/base.html' %}
 
 {% load i18n %}
 {% load static_s3 %}
 {% load version_url %}
 {% load version_copy_tags %}
+{% load build_display_name %}
+{% load localized_class %}
 
-{% block title %}{% trans "Your Saved Dofus Sets" %} · {% trans "The Dofus Fashionista" %}{% endblock %}
-{% block meta_description %}{% blocktrans %}Find the Dofus sets you have already built and pick up where you left off.{% endblocktrans %}{% endblock %}
+{% block title %}{% if tool_base %}{% trans "Your Saved Wakfu Builds" %}{% else %}{% trans "Your Saved Dofus Sets" %}{% endif %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block meta_description %}{% if tool_base %}{% trans "Find the Wakfu builds you have already made and pick up where you left off." %}{% else %}{% blocktrans %}Find the Dofus sets you have already built and pick up where you left off.{% endblocktrans %}{% endif %}{% endblock %}
 
 {% block main %}
     <link rel="stylesheet" type="text/css" href="{% static "chardata/forms.css" %}">
@@ -16,6 +18,9 @@
 
     {% if error_message %}<p class='text'><strong>{{ error_message }}</strong></p>{% endif %}
     <span id='login-error-top' class='error-message'>{% if error_msg == 'too_many' %}{% trans "You have reached the maximum number of builds. Please delete some old builds and try again." %}{% elif error_msg == 'copy_limit' %}{% trans "You have copied too many builds for now. Please try again later or log in." %}{% elif error_msg == 'create_limit' %}{% trans "You have created too many builds for now. Please try again later or log in." %}{% endif %}</span>
+    {% if error_msg == 'other_game' %}
+    <p class='text'>{% trans "Dofus and Wakfu are two different games: a build cannot be copied from one to the other. Create a new build in the other game instead." %}</p>
+    {% endif %}
     {% if error_msg == 'guest_has_one' %}
     <p class='text guest-has-a-build'>
         {% game_url 'login_page' as login_link %}
@@ -45,7 +50,7 @@
                   <th style="color:#FFFFFF;" align="left"></th>
                   <th class="load-project-header" style="color:#FFFFFF;" align="left">{% trans "Build" %}</th>
                   <th class="load-project-header" style="color:#FFFFFF;" align="left">{% trans "Char" %}</th>
-                  <th class="load-project-header" style="color:#FFFFFF;" align="left">{% trans "Build Type" %}</th>
+                  <th class="load-project-header" style="color:#FFFFFF;" align="left">{% if tool_base %}{% trans "Role" %}{% else %}{% trans "Build Type" %}{% endif %}</th>
                   <th class="load-project-header" style="color:#FFFFFF;" align="left">{% trans "Class" %}</th>
                   <th class="load-project-header" style="color:#FFFFFF;">{% trans "Level" %}</th>
     {# The build list is where an author sees every build's visibility #}
@@ -56,13 +61,13 @@
                 </tr>
                 {% for wrapped_char in chars %}
                     <tr class="load-project-line">
-                      <td class="load-project-cell checkbox-cell" align="center"><div style="width: 20px"><input type="checkbox" aria-label="{{ wrapped_char.char.name }}" name={{wrapped_char.char.id}} value={{wrapped_char.char.id}} class="project-checkbox{% if wrapped_char.char.minimal_solution %} has-solution{% endif %}"{% if compare_preselect and wrapped_char.char.id|stringformat:'s' == compare_preselect %} checked{% endif %}></div></td>
+                      <td class="load-project-cell checkbox-cell" align="center"><div style="width: 20px"><input type="checkbox" name={{wrapped_char.char.id}} value={{wrapped_char.char.id}} class="project-checkbox{% if wrapped_char.char.minimal_solution %} has-solution{% endif %}"{% if compare_preselect and wrapped_char.char.id|stringformat:'s' == compare_preselect %} checked{% endif %} aria-label="{% if tool_base %}{{ wrapped_char.char|build_display_name }}{% else %}{% firstof wrapped_char.char.name wrapped_char.char.char_name wrapped_char.class_string %}{% endif %}"></div></td>
                       <td><div style="width: 24px">{% if wrapped_char.char.minimal_solution %}<img alt="" class="button-img needle-img" title="{% trans "This build already has a solution." %}">{% endif %}</div></td>
-                      <td class="load-project-cell"><div style="width: 180px"><a href="{% game_url 'load_a_project' wrapped_char.char.id %}">{{wrapped_char.char.name}}</a></div></td>
+                      <td class="load-project-cell"><div style="width: 180px"><a href="{% game_url 'load_a_project' wrapped_char.char.id %}">{% if tool_base %}{{ wrapped_char.char|build_display_name }}{% else %}{{wrapped_char.char.name}}{% endif %}</a>{% if wrapped_char.search_url %}<a class="build-search-running" href="{{ wrapped_char.search_url }}" data-state-url="{% game_url 'long_search_state' wrapped_char.char.id %}">{% trans "Search running" %}</a>{% endif %}</div></td>
                       <td class="load-project-cell"><div style="width: 150px" class='big-text'>{{wrapped_char.char.char_name}}</div></td>
                       <td class="load-project-cell"><div style="width: 170px" class='big-text'>{{wrapped_char.build_string}}</div></td>
                       <td class="load-project-cell"><div style="width: 80px" class='big-text'> {{wrapped_char.class_string}}</div></td>
-                      <td class="load-project-cell level-cell" align="center"><div style="width: 20px;" class='big-text'>{{wrapped_char.char.level}}</div></td>
+                      <td class="load-project-cell level-cell" align="center"><div style="width: 20px;" class='big-text'>{{ wrapped_char.char|build_level }}</div></td>
                       {% if user.is_authenticated %}
             {# Three states: private, public, and public once dressed #}
                       <td class="load-project-cell visibility-cell"
@@ -71,7 +76,7 @@
                           <div style="width: 170px;">
             {# The gallery's refusal reason replaces a promise #}
                           {% with refus=wrapped_char.gallery_refusal %}
-                          <span class="visibility-state big-text">{% if refus %}{{ refus }}{% elif wrapped_char.char.link_shared %}{% trans "In the gallery" %}{% elif wrapped_char.char.auto_publish %}{% trans "Public once it has gear" %}{% else %}{% trans "Private" %}{% endif %}</span>
+                          <span class="visibility-state big-text">{% if refus %}{{ refus }}{% elif wrapped_char.char.link_shared %}{% trans "In the gallery" %}{% elif wrapped_char.char.auto_publish and wrapped_char.char.minimal_solution %}{% trans "Public at its next gear change" %}{% elif wrapped_char.char.auto_publish %}{% trans "Public once it has gear" %}{% else %}{% trans "Private" %}{% endif %}</span>
                           {% endwith %}
                           <button type="button" class="button-thin visibility-toggle" style="font-size:0.82em; padding:3px 10px; white-space:nowrap;">{% if wrapped_char.char.link_shared or wrapped_char.char.auto_publish %}{% trans "Make private" %}{% else %}{% trans "Publish" %}{% endif %}</button>
                           </div>
@@ -80,9 +85,9 @@
                       <td class="load-project-cell">{% if wrapped_char.char.minimal_solution %}<button type="button" class="button-generic" style="font-size:0.82em; padding:3px 10px; white-space:nowrap;"
                               data-compare-add
                               data-build-id="{{ wrapped_char.char.id }}"
-                              data-build-name="{{ wrapped_char.char.char_name|default:wrapped_char.char.name }}"
+                              data-build-name="{% if tool_base %}{% firstof wrapped_char.char.char_name wrapped_char.char|build_display_name %}{% else %}{{ wrapped_char.char.char_name|default:wrapped_char.char.name }}{% endif %}"
                               data-build-cls="{{ wrapped_char.char.char_class }}"
-                              data-build-level="{{ wrapped_char.char.level }}"
+                              data-build-level="{{ wrapped_char.char|build_level }}"
                               data-build-avatar="{{ wrapped_char.class_avatar }}"
                               data-build-base="{{ api_base }}">+ {% trans "Add to comparison" %}</button>{% endif %}</td>
                     </tr>
@@ -255,6 +260,7 @@ $(document).ready(function() {
     $("#button-delete-project").click(confirmDelete);
 
     {% trans "In the gallery" as msg_in_gallery %}
+    {% trans "See the result" as msg_see_result %}
     {% trans "Private" as msg_private %}
     {% trans "Make private" as msg_make_private %}
     {% trans "Publish" as msg_publish %}
@@ -291,7 +297,31 @@ $(document).ready(function() {
         });
     })();
 
-    
+    (function () {
+        function checkSearches() {
+            document.querySelectorAll('.build-search-running[data-state-url]').forEach(function (line) {
+                $.getJSON(line.getAttribute('data-state-url')).done(function (search) {
+                    if (search.state !== 'queued' && search.state !== 'running') {
+                        line.removeAttribute('data-state-url');
+                        line.style.minWidth = line.offsetWidth + 'px';
+                        line.style.minHeight = line.offsetHeight + 'px';
+                        line.textContent = '{{ msg_see_result|escapejs }}';
+                    }
+                });
+            });
+        }
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                checkSearches();
+            }
+        });
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                checkSearches();
+            }
+        });
+    })();
+
     {% if experiments.COMPARE_SETS %}
     $("#button-compare-projects").click(compareProjects);
     {% endif %}

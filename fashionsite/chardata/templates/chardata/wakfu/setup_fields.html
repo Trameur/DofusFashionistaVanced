@@ -1,0 +1,255 @@
+{% load i18n %}
+{% load l10n %}
+{% load static_s3 %}
+{% load version_url %}
+{% localize off %}
+{% if refusal_list %}
+<div class="wk-refusals" role="alert">
+    <p>{% trans "Your build needs a few changes first:" %}</p>
+    <ul>{% for text in refusal_list %}<li>{{ text }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if game_text_lang %}<p class="wk-help wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>{% endif %}
+<form id="wakfu-form" class="setup-layout" action="{{ form_action }}" method="post" novalidate>
+{% csrf_token %}
+<div class="fm-col">
+    <section class="fm-setup-card" aria-labelledby="wk-character">
+        <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">1</span><h2 id="wk-character" class="fm-h2">{% trans "Your character" %}</h2></div>
+        <div class="wk-fields">
+            <label class="wk-field"><span>{% trans "Character Name" context "wakfu" %}</span>
+                <input class="wk-input" type="text" name="charname" maxlength="50"
+                       value="{{ form.char_name }}" autocomplete="off"></label>
+            <label class="wk-field"><span>{% trans "Character Level" context "wakfu" %}</span>
+                <input class="wk-input" type="number" id="wk-level" name="level" min="1"
+                       max="{{ form.top_level }}" value="{{ form.level|default_if_none:'' }}"
+                       inputmode="numeric"{% if refusals.level %}
+                       aria-invalid="true"{% endif %}></label>
+            <label class="wk-field"><span>{% trans "Build Name" %}</span>
+                <input class="wk-input" type="text" name="project" maxlength="50" value="{{ form.name }}" autocomplete="off" placeholder="{% trans "Class and level when left empty" %}"></label>
+        </div>
+        <fieldset class="wk-group">
+            <legend>{% trans "Character Class" context "wakfu" %} <span class="wk-required">{% trans "required" %}</span></legend>
+            <div class="wk-classes">
+                {% for one in form.classes %}<label class="wk-class">
+                    <input type="radio" name="class" value="{{ one.id }}"
+                           {% if one.checked %}checked{% endif %}>
+                    <span class="wk-class-face">{% if one.picture %}
+                    <img src="{{ one.picture }}" alt="" width="56" height="56" loading="lazy">
+                    {% else %}
+                    <span class="wk-class-initials" aria-hidden="true">{{ one.initials }}</span>
+                    {% endif %}
+                    <span class="wk-class-name">{{ one.name }}</span></span></label>
+                {% endfor %}
+            </div>
+        </fieldset>
+    </section>
+
+    <section class="fm-setup-card" aria-labelledby="wk-role">
+        <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">2</span><h2 id="wk-role" class="fm-h2">{% trans "Role" %}</h2></div>
+        <div class="wk-pills" role="radiogroup" aria-labelledby="wk-role">
+            {% include "./setup_pills.html" with choices=form.roles name="role" %}
+        </div>
+        <fieldset class="wk-group" data-role="damage">
+            <legend>{% trans "Where you hit from" %} <span class="wk-required">{% trans "required" %}</span></legend>
+            <div class="wk-pills">
+                {% include "./setup_pills.html" with choices=form.reaches name="reach" %}
+            </div>
+        </fieldset>
+        <fieldset class="wk-group" data-role="damage">
+            <legend>{% trans "What you hit" %}</legend>
+            <div class="wk-pills">
+                {% include "./setup_pills.html" with choices=form.targets name="target" %}
+            </div>
+        </fieldset>
+        <p class="wk-help">{% trans "The range and the target only apply to the damage role. The other roles use the range of your class." %}
+            {% trans "A role your class has no spell for at this level is greyed out." %}</p>
+        <div id="wk-no-role" role="status" data-refused="{% trans "At this level we find no spell of this class for this role. Pick another role." %}" data-working="{% trans "Roles that work:" %}"></div>
+    </section>
+
+    <section class="fm-setup-card" aria-labelledby="wk-elements">
+        <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">3</span><h2 id="wk-elements" class="fm-h2">{% trans "Elements" context "wakfu" %}</h2><span class="wk-required">{% trans "required" %}</span></div>
+        <div class="wk-pills" role="group" aria-labelledby="wk-elements">
+            {% include "./setup_pills.html" with choices=form.elements name="element" box=1 %}
+        </div>
+        <p class="wk-help">{% trans "Pick the elements you play, from one to four. A mule goes without." %}</p>
+        <div id="wk-no-spell" role="status" data-url="{% game_url 'setup_spells' %}" data-range="{% trans "At this level, your class has no damage spell for these elements at this range: the search would find nothing." %}" data-own="{% trans "At this level, your class has no damage spell for these elements at the range it plays: the search would find nothing." %}" data-elements="{% trans "Elements that work at this range:" %}" data-ranges="{% trans "Range that works with your elements:" %}"></div>
+    </section>
+
+    <section class="fm-setup-card" aria-labelledby="wk-fight">
+        <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">4</span><h2 id="wk-fight" class="fm-h2">{% trans "Your fights" %}</h2></div>
+        <div class="wk-pills" role="radiogroup" aria-labelledby="wk-fight">
+            {% include "./setup_pills.html" with choices=form.contents name="content" %}
+        </div>
+        <div class="wk-fields wk-group">
+            <label class="wk-field"><span>{% trans "MP you spend walking each turn" %}</span>
+                <select class="wk-input" name="movement">{% for one in form.movements %}
+                    <option value="{{ one.key }}"
+                           {% if one.checked %}selected{% endif %}>{{ one.key }}%</option>
+                    {% endfor %}</select></label>
+        </div>
+        <label class="wk-check"><input type="checkbox" name="battleground" value="on"{% if form.battleground %} checked{% endif %}><span>{% trans "Count the bonuses that only work on a battleground" %}</span></label>
+    </section>
+</div>
+
+<div class="fm-col">
+    <section class="fm-setup-card" aria-labelledby="wk-budget">
+        <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">5</span><h2 id="wk-budget" class="fm-h2">{% trans "Budget" %}</h2></div>
+        <div class="wk-choices" role="radiogroup" aria-labelledby="wk-budget">
+            {% for one in form.budgets %}<label class="wk-choice">
+                <input type="radio" name="budget" value="{{ one.key }}"
+                       {% if one.checked %}checked{% endif %}>
+                <span><b>{{ one.label }}</b><small>{{ one.text }}</small></span></label>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="fm-setup-card" aria-labelledby="wk-equipment">
+        <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">6</span><h2 id="wk-equipment" class="fm-h2">{% trans "Equipment" %}</h2></div>
+        <fieldset class="wk-group">
+            <legend>{% trans "Rarities allowed" %}</legend>
+            <div class="wk-pills">
+                {% include "./setup_pills.html" with choices=form.rarities name="rarity" box=1 %}
+            </div>
+            <p class="wk-help">{% trans "The items the game calls old start unticked. Tick them if you own some." %}</p>
+        </fieldset>
+        <div class="wk-fields wk-group">
+            <label class="wk-field"><span>{% trans "Lowest item level" %}</span>
+                <input class="wk-input" type="number" name="min_item_level" min="0"
+                       max="{{ form.top_level }}"
+                       value="{{ form.min_item_level|default_if_none:'' }}" inputmode="numeric"
+                       placeholder="1"></label>
+        </div>
+        <div class="wk-group wk-items" id="wk-items" data-url="{% game_url 'setup_items' %}" data-lock="{% trans "Lock it" %}" data-forbid="{% trans "Forbid it" %}" data-none="{% trans "No item found." %}" data-level="{% trans "Level" %}">
+            <label class="wk-field"><span>{% trans "Lock or forbid an item" %}</span>
+                <input class="wk-input" type="search" id="wk-item-search" autocomplete="off" placeholder="{% trans "Name of an item" %}"></label>
+            <div class="wk-found" id="wk-found" role="status" hidden></div>
+            <p class="wk-items-title">{% trans "Locked items" %}</p>
+            <div class="wk-kept" data-kept="locked">{% for one in form.locked %}<label class="wk-check"><input type="checkbox" name="locked" value="{{ one.id }}" checked><span>{{ one.name }} <small>{% trans "Level" %} {{ one.level }}, {{ one.rarity }}</small></span></label>{% endfor %}</div>
+            <p class="wk-items-title">{% trans "Forbidden items" %}</p>
+            <div class="wk-kept" data-kept="forbidden">{% for one in form.forbidden %}<label class="wk-check"><input type="checkbox" name="forbidden" value="{{ one.id }}" checked><span>{{ one.name }} <small>{% trans "Level" %} {{ one.level }}, {{ one.rarity }}</small></span></label>{% endfor %}</div>
+            <p class="wk-help">{% trans "Untick an item to take it off its list." %}</p>
+        </div>
+    </section>
+
+    <section class="fm-setup-card" aria-labelledby="wk-minimums">
+        <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">7</span><h2 id="wk-minimums" class="fm-h2">{% trans "Minimums" %}</h2></div>
+        <div class="wk-numbers"{% if form.starting_minimums %} id="wk-starting-minimums"
+             data-by-level="{{ form.starting_minimums }}"{% if stored_level %}
+             data-stored-level="{{ stored_level }}"
+             data-followed="{{ form.followed_minimums }}"{% endif %}{% endif %}>
+            {% for one in form.minimums %}<label class="wk-field">
+                <span>{% include "chardata/wakfu/game_text.html" with text=one.label %}</span>
+                <input class="wk-input" type="number" name="min_{{ one.key }}" min="0"
+                       value="{{ one.value|default_if_none:'' }}" inputmode="numeric"></label>
+            {% endfor %}
+        </div>
+        <p class="wk-help">{% trans "The build reaches each value you write, or tells you that nothing does. Leave a field empty to let the optimizer decide." %}</p>
+        {% if stored_level %}
+        <input type="hidden" name="minimums_level" value="{{ form.minimums_level }}">
+        {% endif %}
+        {% if form.starting_minimums and stored_level %}
+        <p class="wk-help">{% trans "The AP and MP the site writes for your level follow it when you change it. The ones you write yourself stay." %}</p>
+        {% elif form.starting_minimums %}
+        <p class="wk-help">{% trans "The AP and MP written here are what published builds of your level usually have. Change or empty them as you like." %}</p>
+        {% endif %}
+    </section>
+
+    <details class="fm-setup-card wk-more" id="wk-more"
+        {% if refusals.aptitudes or refusals.companion or refusals.runes or refusals.state %}
+        open{% endif %}>
+        <summary><span class="fm-no fm-x" aria-hidden="true">8</span><span class="fm-h2">{% trans "More options" %}</span><span class="wk-help">{% trans "Runes, sublimations, passives, characteristics, pet, mount, conditions" %}</span></summary>
+        <fieldset class="wk-group">
+            <legend>{% trans "Runes and sublimations" %}</legend>
+            <label class="wk-check"><input type="checkbox" name="runes" value="on"{% if form.runes %} checked{% endif %}><span>{% trans "Fill the sockets with runes" %}</span></label>
+            <label class="wk-check"><input type="checkbox" name="sublimations" value="on"{% if form.sublimations %} checked{% endif %}><span>{% trans "Place sublimations" %}</span></label>
+            <div class="wk-fields">
+                <label class="wk-field"><span>{% trans "Highest rune level" %}</span>
+                    <select class="wk-input" name="rune_tier"><option value="">{% trans "The one of the budget" %}</option>{% for one in form.rune_tiers %}<option value="{{ one.key }}"{% if one.checked %} selected{% endif %}>{{ one.key }}</option>{% endfor %}</select></label>
+            </div>
+        </fieldset>
+        <fieldset class="wk-group">
+            <legend>{% trans "Passives" %}</legend>
+            <label class="wk-check"><input type="checkbox" name="passives" value="on"{% if form.passives %} checked{% endif %}><span>{% trans "Pick the passives of my class" %}</span></label>
+        </fieldset>
+        <fieldset class="wk-group">
+            <legend>{% trans "Pet and mount" %}</legend>
+            <div class="wk-fields">
+                <label class="wk-field"><span>{% trans "Pet level" %}</span>
+                    <input class="wk-input" type="number" name="pet_level" min="0"
+                           max="{{ form.pet_top }}" value="{{ form.pet_level|default_if_none:'' }}"
+                           inputmode="numeric" placeholder="{{ form.pet_top }}"></label>
+                <label class="wk-field"><span>{% trans "Mount level" %}</span>
+                    <input class="wk-input" type="number" name="mount_level" min="0"
+                           max="{{ form.mount_top }}"
+                           value="{{ form.mount_level|default_if_none:'' }}" inputmode="numeric"
+                           placeholder="{{ form.mount_top }}"></label>
+            </div>
+        </fieldset>
+        <fieldset class="wk-group">
+            <legend>{% trans "Conditions of your character" %}</legend>
+            <p class="wk-help">{% trans "Some items ask for one of these values. They start where the game starts them." %}</p>
+            <div class="wk-fields">
+                <label class="wk-field"><span>{% trans "Wakfu percentage" %}</span>
+                    <input class="wk-input" type="number" name="wakfu_gauge" min="0" max="100"
+                           value="{{ form.wakfu_gauge }}" inputmode="numeric"></label>
+                <label class="wk-field"><span>{% trans "Stasis percentage" %}</span>
+                    <input class="wk-input" type="number" name="stasis_gauge" min="0" max="100"
+                           value="{{ form.stasis_gauge }}" inputmode="numeric"></label>
+                <label class="wk-field"><span>{% trans "Nation" %}</span>
+                    <select class="wk-input" name="nation">{% for one in form.nations %}
+                        <option value="{{ one.key }}"
+                               {% if one.checked %}selected{% endif %}>{{ one.label }}</option>
+                        {% endfor %}</select></label>
+                <label class="wk-field"><span>{% trans "Citizen points in your nation" %}</span>
+                    <input class="wk-input" type="number" name="citizenship"
+                           value="{{ form.citizenship }}"></label>
+                <label class="wk-field"><span>{% trans "Troupe rank" %}</span>
+                    <input class="wk-input" type="number" name="company_rank" min="0"
+                           value="{{ form.company_rank }}" inputmode="numeric"></label>
+            </div>
+        </fieldset>
+        <fieldset class="wk-group">
+            <legend>{% trans "Aptitudes" %}</legend>
+            <div class="wk-pills">
+                {% include "./setup_pills.html" with choices=form.point_modes name="aptitudes" %}
+            </div>
+            <p class="wk-help">{% trans "The points below only count when you pick By hand." %}</p>
+            {% for group in form.aptitudes %}
+            <details class="wk-aptitudes" data-unlocks="{{ group.unlocks }}">
+                <summary><b>{% include "chardata/wakfu/game_text.html" with text=group.name %}</b>
+                    <span class="wk-spent"><span data-spent>{{ group.spent }}</span> /
+                        <span data-budget>{{ group.budget }}</span></span></summary>
+                <div class="wk-numbers">
+                    {% for one in group.abilities %}
+                    <label class="wk-field">
+                        <span>{% include "./game_text.html" with text=one.name %}</span>
+                        <input class="wk-input" type="number" name="apt_{{ one.id }}" min="0"
+                               max="{{ one.cap }}" value="{{ one.points|default_if_none:'' }}"
+                               inputmode="numeric" placeholder="0"></label>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+        </fieldset>
+    </details>
+    <section class="fm-setup-card wk-effort">{% include "chardata/setup_effort.html" %}</section>
+</div>
+
+{% if publish_default is not None and user.is_authenticated %}
+<div id="publish-choice" class="setup-choice-box">
+    <input type="hidden" name="publish_choice" value="1">
+    <label><input type="checkbox" name="publish" value="on" id="publish-cb"
+                  {% if publish_default %}checked{% endif %}>
+    <span class="input-name">{% trans "Show this build in the gallery once it has gear" %}</span></label>
+    <div class="small-explain">{% trans "You can change this at any time from the build page." %}</div>
+</div>
+{% endif %}
+<div id="submit-mode" class="setup-doors">
+    <p class="fm-bar-what fm-x">{% trans "You can change all of this later." %}</p>
+    <input class="submit-button button-generic setup-primary" type="submit"
+           value="{{ submit_label }}">
+</div>
+</form>
+{% endlocalize %}
+<script src="{% static "chardata/wakfu-setup.js" %}"></script>
+<script src="{% static "chardata/search_effort.js" %}"></script>

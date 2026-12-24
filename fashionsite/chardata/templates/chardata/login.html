@@ -71,7 +71,7 @@
         <label id="incorrect-password-error" role="status"></label></td>
     </tr>
     </table> 
-    <span class="big-text"><a class="fm-forgot" style="font-size: 11px; vertical-align: top;" href="{% url 'recover_password_email_page' %}">{% trans "Forgot your password?" %}</a></span><br>
+    <span class="big-text"><a class="fm-forgot" style="font-size: 11px; vertical-align: top;" href="{% url 'recover_password_email_page' %}{% if page_before %}?next={{ page_before|urlencode }}{% endif %}">{% trans "Forgot your password?" %}</a></span><br>
     <button class='button-generic fm-btn-pri' id="login-enter">{% trans "Enter" %}</button> 
 
     
@@ -83,7 +83,7 @@
         <!-- <a href="{% url 'social:begin' 'facebook' %}?next={{ request.path }}"><img src="{% static "chardata/fb_login.png" %}" alt='{{_("Login with Facebook")|escapejs}}'></a> 
         <br> -->
         {# A form: social_django 6 requires POST on its begin view, a GET answers 405 #}
-        <form method="post" action="{% url 'social:begin' 'google-oauth2' %}?next={{ request.get_full_path|urlencode:'' }}" class="google-login-form">
+        <form method="post" action="{% url 'social:begin' 'google-oauth2' %}?next={{ login_again_url|urlencode:'' }}" class="google-login-form">
             {% csrf_token %}
             <button type="submit" class="google-login-button">
                 <img src="{% static "chardata/google_login.png" %}" alt='{{_("Login with Google")|escapejs}}'>
@@ -121,7 +121,7 @@
             <br>
             <div style="width: 400px;"><span class="big-text" style="font-size: 12px;">{% trans "Remember to never use your Dofus login and password on any external websites (which includes this one)" %}</span></div>
             <br><br><br>
-            <form id="register-form" action="{% game_url 'register' %}" method="post">
+            <form id="register-form" action="{% game_url 'register' %}{% if page_before %}?next={{ page_before|urlencode }}{% endif %}" method="post">
             {% csrf_token %}
             <table>
             <tr>
@@ -229,7 +229,7 @@ $(document).ready(function() {
     $("#login-enter").click(function() {
         var username = $("#login-username").val();
         var password = $("#login-password").val();
-        login(username, password);
+        login(username, password{% if page_before %}, "{{ login_again_url|escapejs }}"{% endif %});
     })
     {% if debug_mode %}
     $("#register-form").submit(registerSubmit);
@@ -238,7 +238,7 @@ $(document).ready(function() {
            {},
            function (data) {
            }){% if next_page and user.is_authenticated %}.always(function() {
-        window.location.replace('{{ next_page|escapejs }}');
+        window.location.replace("{{ next_page|escapejs }}");
     }){% endif %};
 });
 </script>

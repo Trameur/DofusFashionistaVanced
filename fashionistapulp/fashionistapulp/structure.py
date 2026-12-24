@@ -16,6 +16,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import json
 import logging
 import pickle
 import random
@@ -43,8 +44,14 @@ from .passives import read_passive_sources
 from .set import Set
 from .spell_text import clean_text
 from .translation import NON_EN_LANGUAGES
-from .wakfu_db import (ITEM_PICTURE_TABLE, ITEM_RARITY_TABLE,
-                       ITEM_TYPE_POSITION_TABLE, STAT_ELEMENT_COUNT_TABLE)
+from .wakfu_db import (EFFECT_COLUMNS, ITEM_LEVEL_CAP_TABLE,
+                       ITEM_LEVEL_LINE_TABLE, ITEM_PICTURE_TABLE,
+                       ITEM_RARITY_TABLE, ITEM_SHARD_SLOT_TABLE,
+                       ITEM_TYPE_POSITION_TABLE, SHARD_DOUBLE_POSITION_TABLE,
+                       SHARD_LEVEL_TABLE, SHARD_LINE_TABLE, SHARD_NAME_TABLE,
+                       SHARD_TABLE, STAT_ELEMENT_COUNT_TABLE, EffectRow)
+from .wakfu_runes import Rune
+from .wakfu_criteria import StateCondition
 from . import weapon_forge
 from .weapon import Weapon, WeaponType
 from django.templatetags.i18n import language
@@ -136,7 +143,9 @@ def _what_makes_two_rows_one_item(item):
             _stable(item.min_stats_to_equip), _stable(item.max_stats_to_equip),
             _stable(item.flags), _stable(item.or_conditions),
             _stable(item.weird_conditions), _stable(item.element_spread),
-            _stable(item.spell_tooltips))
+            _stable(item.spell_tooltips),
+            _stable(getattr(item, 'level_lines', ())),
+            _stable(getattr(item, 'shard_slots', ())))
 
 
 def get_structure(game_version=None):
@@ -199,12 +208,16 @@ class Structure:
             self.read_item_type_position_table()
             self.read_item_picture_table()
             self.read_stat_element_count_table()
+            self.read_item_level_tables()
+            self.read_wakfu_shard_tables()
             self.read_min_stat_to_equip_table()
             self.read_max_stat_to_equip_table()
             self.read_or_conditions_table()
             self.read_item_class_conditions_table()
             self.read_item_spell_conditions_table()
             self.read_wear_limit_tables()
+            self.read_wakfu_criteria_tables()
+            self.read_wakfu_aptitude_tables()
             self.read_forgeable_items_table()
             self.read_wearer_tables()
             self.read_legacy_item_ids_table()
@@ -469,6 +482,77 @@ class Structure:
                     % (STAT_ELEMENT_COUNT_TABLE, line, item_id, stat_id, value))
             item.element_spread.append((stat_id, value, elements))
 
+    def read_item_level_tables(self):
+        """The level cap and the lines that level of a Wakfu pet or mount."""
+        if (self.game_version != 'wakfu' or not self._table_exists(ITEM_LEVEL_CAP_TABLE)
+                or not self._table_exists(ITEM_LEVEL_LINE_TABLE)):
+            return
+        c = self.conn.cursor()
+        for item_id, slot, cap in c.execute(
+                'SELECT item, slot, cap FROM %s' % ITEM_LEVEL_CAP_TABLE):
+            item = self.get_item_by_id(item_id)
+            if item is None:
+                raise ValueError(
+                    '%s names item %s, which no items row carries'
+                    % (ITEM_LEVEL_CAP_TABLE, item_id))
+            item.level_cap = cap
+            item.level_slot = slot
+        lines = {}
+        for item_id, stat_id, base, per_level in c.execute(
+                'SELECT item, stat, base, per_level FROM %s ORDER BY item, line'
+                % ITEM_LEVEL_LINE_TABLE):
+            lines.setdefault(item_id, []).append((stat_id, base, per_level))
+        for item_id, rows in lines.items():
+            item = self.get_item_by_id(item_id)
+            if item is None:
+                raise ValueError(
+                    '%s names item %s, which no items row carries'
+                    % (ITEM_LEVEL_LINE_TABLE, item_id))
+            item.level_lines = tuple(rows)
+
+    def read_wakfu_shard_tables(self):
+        """The runes of Wakfu, and the sockets each piece can hold."""
+        self.shards = {}
+        if self.game_version != 'wakfu':
+            return
+        c = self.conn.cursor()
+        if all(self._table_exists(name) for name in (
+                SHARD_TABLE, SHARD_NAME_TABLE, SHARD_DOUBLE_POSITION_TABLE,
+                SHARD_LEVEL_TABLE, SHARD_LINE_TABLE)):
+            names, doubles, levels, lines = {}, {}, {}, {}
+            for shard, language, name in c.execute(
+                    'SELECT shard, language, name FROM %s' % SHARD_NAME_TABLE):
+                names.setdefault(shard, {})[language] = name
+            for shard, position in c.execute(
+                    'SELECT shard, position FROM %s' % SHARD_DOUBLE_POSITION_TABLE):
+                doubles.setdefault(shard, set()).add(position)
+            for shard, cost, needed in c.execute(
+                    'SELECT shard, cost, item_level FROM %s ORDER BY shard, level'
+                    % SHARD_LEVEL_TABLE):
+                levels.setdefault(shard, []).append((cost, needed))
+            for shard, *line in c.execute(
+                    'SELECT shard, effect, min_level, max_level, base, per_level FROM %s'
+                    ' ORDER BY shard, min_level, effect' % SHARD_LINE_TABLE):
+                lines.setdefault(shard, []).append(tuple(line))
+            for shard, colour, stat in c.execute(
+                    'SELECT id, colour, stat FROM %s' % SHARD_TABLE):
+                rows = levels.get(shard, ())
+                self.shards[shard] = Rune(
+                    shard, colour, stat, frozenset(doubles.get(shard, ())),
+                    tuple(cost for cost, _needed in rows),
+                    tuple(needed for _cost, needed in rows),
+                    tuple(lines.get(shard, ())), names.get(shard, {}))
+        if not self._table_exists(ITEM_SHARD_SLOT_TABLE):
+            return
+        for item_id, minimum, maximum in c.execute(
+                'SELECT item, minimum, maximum FROM %s' % ITEM_SHARD_SLOT_TABLE):
+            item = self.get_item_by_id(item_id)
+            if item is None:
+                raise ValueError(
+                    '%s names item %s, which no items row carries'
+                    % (ITEM_SHARD_SLOT_TABLE, item_id))
+            item.shard_slots = (minimum, maximum)
+
     def insert_turquoises(self):
         for value in range(11, 20 + 1):
             if ("Turquoise Dofus (#%d)" % value) not in self.dt_items_dict_name:
@@ -680,6 +764,163 @@ class Structure:
                     if (item_id, other_id) in own:
                         item.own_not_worn_with = (
                             getattr(item, 'own_not_worn_with', ()) + (other_id,))
+
+    def read_wakfu_criteria_tables(self):
+        """What the Wakfu client says about wearing a piece, Wakfu databases only."""
+        if self.game_version != 'wakfu':
+            return
+        c = self.conn.cursor()
+        if self._table_exists('item_criteria'):
+            for item_id, text in c.execute('SELECT item, criteria FROM item_criteria'):
+                item = self.get_item_by_id(item_id)
+                if item is not None:
+                    item.criteria = text
+        if self._table_exists('items_worn_with'):
+            for item_id, other_id in c.execute(
+                    'SELECT item, other FROM items_worn_with ORDER BY item, other'):
+                item = self.get_item_by_id(item_id)
+                if item is not None and self.get_item_by_id(other_id) is not None:
+                    item.worn_with = getattr(item, 'worn_with', ()) + (other_id,)
+        if self._table_exists('min_level_to_equip'):
+            for item_id, value in c.execute(
+                    'SELECT item, value FROM min_level_to_equip'):
+                item = self.get_item_by_id(item_id)
+                if item is not None:
+                    item.min_level = value
+        if self._table_exists('item_state_conditions'):
+            for item_id, option, nation, operator, value in c.execute(
+                    'SELECT item, option, nation, operator, value'
+                    ' FROM item_state_conditions ORDER BY item, option, nation, value'):
+                item = self.get_item_by_id(item_id)
+                if item is not None:
+                    item.state_conditions = getattr(item, 'state_conditions', ()) + (
+                        StateCondition(option, nation, operator, value),)
+        if self._table_exists('item_properties'):
+            for item_id, number in c.execute(
+                    'SELECT item, property FROM item_properties ORDER BY item, property'):
+                item = self.get_item_by_id(item_id)
+                if item is not None:
+                    item.property_ids = getattr(item, 'property_ids', ()) + (number,)
+        if self._table_exists('breeds'):
+            self.breed_names = dict(c.execute('SELECT id, name FROM breeds'))
+        if self._table_exists('breed_base_values'):
+            self.breed_base_values = {}
+            for breed, key, value in c.execute(
+                    'SELECT breed_base_values.breed, stats.key, breed_base_values.value'
+                    ' FROM breed_base_values JOIN stats'
+                    ' ON stats.id = breed_base_values.stat'):
+                self.breed_base_values.setdefault(breed, {})[key] = value
+        if self._table_exists('nations'):
+            self.nation_names = {(ident, language): name for ident, language, name
+                                 in c.execute('SELECT id, language, name FROM nations')}
+        if self._table_exists('criteria_labels'):
+            self.criteria_labels = {(key, language): text for key, language, text
+                                    in c.execute('SELECT key, language, text'
+                                                 ' FROM criteria_labels')}
+
+    def read_wakfu_aptitude_tables(self):
+        """The client's aptitude and set bonus records, raw; empty without them."""
+        self.aptitude_abilities = {}
+        self.aptitude_categories = {}
+        self.aptitude_ability_names = {}
+        self.aptitude_category_names = {}
+        self.aptitude_effects = {}
+        self.aptitude_effect_groups = {}
+        self.aptitude_state_roots = {}
+        self.aptitude_action_texts = {}
+        self.aptitude_set_bonuses = []
+        self.aptitude_set_members = {}
+        if self.game_version != 'wakfu' or not self._table_exists('abilities'):
+            return
+        c = self.conn.cursor()
+        self.aptitude_abilities = {
+            ident: (category, ddl) for ident, category, ddl
+            in c.execute('SELECT id, category, ddl FROM abilities')}
+        self.aptitude_categories = {
+            ident: json.loads(levels) for ident, levels
+            in c.execute('SELECT id, unlock_levels FROM ability_categories')}
+        self.aptitude_ability_names = {
+            (ident, language): name for ident, language, name
+            in c.execute('SELECT ability, language, name FROM ability_names')}
+        self.aptitude_category_names = {
+            (ident, language): name for ident, language, name
+            in c.execute('SELECT category, language, name FROM ability_category_names')}
+        self._read_aptitude_effects(c)
+        self.aptitude_action_texts = dict(c.execute(
+            "SELECT action, text FROM action_texts WHERE language = 'en'"))
+        self.aptitude_set_bonuses = list(c.execute(
+            'SELECT item_set, pieces, effect FROM set_bonuses'
+            ' ORDER BY item_set, pieces, effect'))
+        for item_set, item in c.execute(
+                'SELECT item_set, item FROM client_set_members'
+                ' ORDER BY item_set, position'):
+            self.aptitude_set_members.setdefault(item_set, []).append(item)
+
+    def _read_aptitude_effects(self, c):
+        """Effects rooted in an ability or a set, then the states they apply."""
+        def take(rows):
+            fresh = []
+            for row in rows:
+                effect = EffectRow(*row[:5], json.loads(row[5]), row[6])
+                if effect.id not in self.aptitude_effects:
+                    self.aptitude_effects[effect.id] = effect
+                    fresh.append(effect.id)
+            return fresh
+
+        def members(group_ids):
+            fresh = []
+            for group_id in group_ids:
+                found = [member for (member,) in c.execute(
+                    'SELECT effect FROM effect_groups WHERE group_id = ?'
+                    ' ORDER BY position', (group_id,))]
+                if found:
+                    self.aptitude_effect_groups[group_id] = found
+                    for member in found:
+                        if member not in self.aptitude_effects:
+                            fresh += take(c.execute(
+                                'SELECT %s FROM effects WHERE id = ?' % EFFECT_COLUMNS,
+                                (member,)))
+            return fresh
+
+        pending = take(c.execute(
+            'SELECT %s FROM effects WHERE root_container_type IN (?, ?)'
+            ' ORDER BY id' % EFFECT_COLUMNS, ('ABILITY', 'SET')))
+        applied = set()
+        while pending:
+            fresh = members(pending)
+            for effect_id in pending:
+                effect = self.aptitude_effects[effect_id]
+                state = int(effect.params[0]) if effect.action == 304 else None
+                if state is not None and state not in applied:
+                    applied.add(state)
+                    rows = c.execute(
+                        "SELECT %s FROM effects WHERE container_type = 'STATE'"
+                        ' AND container = ? ORDER BY id' % EFFECT_COLUMNS,
+                        (state,)).fetchall()
+                    self.aptitude_state_roots[state] = [row[0] for row in rows]
+                    fresh += take(rows)
+            pending = fresh
+
+    def get_breed_names(self):
+        """{breed id: name}, empty on a catalogue without the breed table."""
+        return dict(getattr(self, 'breed_names', {}))
+
+    def get_breed_base_values(self):
+        """{breed id: {stat key: value}}, empty on a catalogue without the table."""
+        return {breed: dict(values) for breed, values
+                in getattr(self, 'breed_base_values', {}).items()}
+
+    def get_nation_ids(self):
+        return tuple(sorted({ident for ident, _language
+                             in getattr(self, 'nation_names', {})}))
+
+    def get_nation_names(self):
+        """{(nation id, language): name}"""
+        return dict(getattr(self, 'nation_names', {}))
+
+    def get_criteria_labels(self):
+        """{(label key, language): text}"""
+        return dict(getattr(self, 'criteria_labels', {}))
 
     def read_forgeable_items_table(self):
         """The pieces a smithmagic rune can go on, read on exo_per_item versions."""

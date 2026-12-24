@@ -1,0 +1,557 @@
+# Copyright (C) 2026 The Dofus Fashionista
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 3 of the License, or (at your option) any later version.
+
+"""The runes, sublimations and aptitudes a player sets by hand on a solved Wakfu build.
+
+Every rule and every total comes from the modules the solver uses.
+"""
+
+import collections
+import copy
+import hashlib
+import json
+import pickle
+import re
+
+from django.db import transaction
+
+from chardata import wakfu_build_options, wakfu_solution
+from chardata.char_blobs import read_char_blob
+from fashionistapulp import (wakfu_companions, wakfu_defense, wakfu_legality, wakfu_model,
+                             wakfu_runes, wakfu_solve, wakfu_sublimations)
+from fashionistapulp.structure import get_structure
+from fashionistapulp.wakfu_stats import SPREAD_FAMILIES
+
+RESULT_VERSION = 1
+RESULT_FIELDS = frozenset((
+    'version', 'level', 'class_id', 'battleground', 'worn', 'levels', 'runes', 'sublimations',
+    'specials', 'aptitudes', 'passives', 'opt_in', 'fight', 'landing'))
+OPTIONS_KEY = 'wakfu_enchant'
+APTITUDES = 'aptitudes'
+
+# runes {position: ((colour, rune id, tier), ...)} with None for what a socket lacks,
+# sublimations and specials {position: sublimation item id}, aptitudes {id: points}
+Choices = collections.namedtuple('Choices', 'runes sublimations specials aptitudes')
+# rule: a name of wakfu_legality; position, index and ident say which choice breaks it
+Problem = collections.namedtuple('Problem', 'rule position index ident', defaults=(None,) * 3)
+Reading = collections.namedtuple('Reading', 'totals states problems')
+
+_AT_POSITION = re.compile(r' in ([A-Z_0-9]+) fails ')
+
+
+def snapshot(result, level, class_id=None, battleground=False):
+    """The plain dict of a WakfuResult this module reads back."""
+    worn = result.worn
+    landing = collections.defaultdict(dict)
+    landed = {}
+    for position, _item, _key, _value, names in result.build.spread_lines(worn):
+        landed.setdefault(position, []).append(list(names))
+    for position, lists in landed.items():
+        for index, names in zip(_spread_indexes(result.build.structure, worn[position]), lists):
+            landing[position][index] = names
+    return {
+        'version': RESULT_VERSION,
+        'level': level,
+        'class_id': class_id,
+        'battleground': bool(battleground),
+        'worn': {position: item.id for position, item in worn.items()},
+        'levels': dict(result.levels),
+        'runes': {position: [[one.colour, one.rune, one.tier] for one in sockets]
+                  for position, sockets in result.runes.items()},
+        'sublimations': {position: row[0] for position, row in result.sublimations.items()},
+        'specials': {position: row[0] for position, row in result.specials.items()},
+        'aptitudes': dict(result.aptitudes),
+        'passives': list(result.passives),
+        'opt_in': dict(result.opt_in or {}),
+        'fight': result.sublimation_mode is not None or result.passive_mode is not None,
+        'landing': dict(landing),
+    }
+
+
+def _spread_indexes(structure, item):
+    return [index for index, (stat_id, _value, _elements) in enumerate(item.element_spread or ())
+            if getattr(structure.get_stat_by_id(stat_id), 'key', None) in SPREAD_FAMILIES]
+
+
+def from_solution(structure, solution):
+    """The snapshot of a chardata.wakfu_solution.WakfuSolution, which holds the same facts."""
+    landing = collections.defaultdict(dict)
+    landed = collections.defaultdict(list)
+    for position, _item, _key, _value, names in solution.spread:
+        landed[position].append(list(names))
+    for position, lists in landed.items():
+        item = structure.get_item_by_id(solution.item_per_slot[position])
+        if item is not None:
+            landing[position].update(zip(_spread_indexes(structure, item), lists))
+    return {
+        'version': RESULT_VERSION,
+        'level': solution.level,
+        'class_id': solution.class_id,
+        'battleground': bool(solution.battleground),
+        'worn': dict(solution.item_per_slot),
+        'levels': dict(solution.levels),
+        'runes': {position: [[row[1], row[0], row[2]] for row in sockets]
+                  for position, sockets in solution.runes.items()},
+        'sublimations': {position: row[0] for position, row in solution.sublimations.items()},
+        'specials': {position: row[0] for position, row in solution.specials.items()},
+        'aptitudes': dict(solution.aptitudes),
+        'passives': list(solution.passives),
+        'opt_in': {},
+        'fight': bool(solution.states) or not {'sublimations', 'passives'} <= set(
+            solution.left_out.get('systems', ())),
+        'landing': dict(landing),
+    }
+
+
+def store_result(char, result):
+    """Put a snapshot in the column of the build's result, without saving the row."""
+    char.minimal_solution = pickle.dumps(result)
+
+
+def stored_result(char):
+    """The snapshot of a build's result, or None. The one place that knows where it is kept."""
+    found = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+    if isinstance(found, dict):
+        whole = found.get('version') == RESULT_VERSION and RESULT_FIELDS <= set(found)
+        known = whole and found['class_id'] in get_structure('wakfu').get_breed_base_values()
+        return found if known and found['worn'] else None
+    if getattr(found, 'spread', None) is not None and getattr(found, 'item_per_slot', None):
+        try:
+            return from_solution(get_structure('wakfu'), found)
+        except AttributeError:
+            # Pickled before one of these fields existed
+            return None
+    return None
+
+
+def fingerprint(snap):
+    """Names the pieces, the level and the class the choices were made for."""
+    text = json.dumps([snap['level'], snap['class_id'], sorted(snap['worn'].items())])
+    return hashlib.sha256(text.encode('ascii')).hexdigest()[:16]
+
+
+def solver_choices(snap):
+    return Choices({position: tuple(tuple(one) for one in sockets)
+                    for position, sockets in snap['runes'].items()},
+                   dict(snap['sublimations']), dict(snap['specials']), dict(snap['aptitudes']))
+
+
+def _held(char):
+    options = read_char_blob(char.options, {}, 'options', char)
+    held = options.get(OPTIONS_KEY) if isinstance(options, dict) else None
+    return held if isinstance(held, dict) else {}
+
+
+def _saved(char, snap):
+    """The player's Choices for this result, None when none are kept or they do not read back."""
+    held = _held(char)
+    if held.get('result') != fingerprint(snap):
+        return None
+    try:
+        return Choices({position: tuple((colour, rune, tier) for colour, rune, tier in sockets)
+                        for position, sockets in held['runes'].items()},
+                       dict(held['sublimations']), dict(held['specials']),
+                       dict(held['aptitudes']))
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+
+
+def is_edited(char, snap):
+    return _saved(char, snap) is not None
+
+
+def choices_of(char, snap):
+    """The player's choices, or the solver's when none are saved for this result."""
+    return _saved(char, snap) or solver_choices(snap)
+
+
+def _write(char, change):
+    with transaction.atomic():
+        row = type(char).objects.select_for_update().get(pk=char.pk)
+        options = read_char_blob(row.options, {}, 'options', row)
+        change(options)
+        row.options = pickle.dumps(options)
+        row.save(update_fields=['options', 'modified_time'])
+    char.options = row.options
+
+
+def _plain(snap, choices):
+    return {
+        'result': fingerprint(snap),
+        'runes': {position: [list(one) for one in sockets]
+                  for position, sockets in choices.runes.items()},
+        'sublimations': dict(choices.sublimations),
+        'specials': dict(choices.specials),
+        'aptitudes': dict(choices.aptitudes),
+    }
+
+
+def save(char, snap, choices):
+    held = _plain(snap, choices)
+    _write(char, lambda options: options.update({OPTIONS_KEY: held}))
+
+
+def reset(char):
+    _write(char, lambda options: options.pop(OPTIONS_KEY, None))
+
+
+def _points_in(structure, aptitudes, category):
+    return {ident: points for ident, points in aptitudes.items()
+            if structure.aptitude_abilities.get(ident, (None,))[0] == category}
+
+
+def _with_points(structure, choices, category, points):
+    others = {ident: number for ident, number in choices.aptitudes.items()
+              if ident not in _points_in(structure, choices.aptitudes, category)}
+    return choices._replace(aptitudes={**others, **points})
+
+
+def _with_enchantment(choices, position, enchantment):
+    parts = [dict(part) for part in choices[:3]]
+    for part, value in zip(parts, enchantment):
+        part.pop(position, None)
+        if value:
+            part[position] = value
+    return Choices(*parts, choices.aptitudes)
+
+
+def _place_of(worn, position, ident):
+    """The slot that holds a piece, its own first: a ring may have changed hands."""
+    if worn.get(position) == ident:
+        return position
+    return next((place for place, held in worn.items() if held == ident), None)
+
+
+def _carried(structure, before, held, after, asked):
+    """(Choices, what was kept, whether something was lost): the player's changes to one set
+    put on another, each kept only when it breaks no rule there and the build still asks for
+    its kind. What was kept is slots, with APTITUDES for the points."""
+    solved, choices = solver_choices(before), solver_choices(after)
+    kept, lost = [], False
+
+    def put(name, tried):
+        nonlocal choices, lost
+        if tried is None or read(structure, after, tried).problems:
+            lost = True
+        else:
+            choices = tried
+            kept.append(name)
+
+    points_fit = before['level'] == after['level'] and asked.aptitudes == wakfu_build_options.SOLVE
+    for category in sorted(structure.aptitude_categories):
+        points = _points_in(structure, held.aptitudes, category)
+        if points != _points_in(structure, solved.aptitudes, category):
+            put(APTITUDES, _with_points(structure, choices, category, points)
+                if points_fit else None)
+    solves = [mode == wakfu_build_options.ON
+              for mode in (asked.runes, asked.sublimations, asked.sublimations)]
+    for position, ident in sorted(before['worn'].items()):
+        mine, solvers = ([part.get(position) for part in one[:3]] for one in (held, solved))
+        if mine != solvers:
+            place = _place_of(after['worn'], position, ident)
+            put(place, _with_enchantment(choices, place, mine)
+                if place and all(solves) else None)
+    return choices, tuple(dict.fromkeys(kept)), lost
+
+
+def drop_the_story(char):
+    """For a copy of someone's build, which the caller saves: the changes that make its set stay,
+    those of an older set, what a search kept of them and the sets worn before go."""
+    solution = wakfu_solution.read(char)
+    if solution is not None and (solution.earlier or solution.pushed_out):
+        solution.earlier = solution.pushed_out = None
+        char.minimal_solution = pickle.dumps(solution)
+    held, snap = _held(char), stored_result(char)
+    if not held:
+        return
+    options = read_char_blob(char.options, {}, 'options', char)
+    if snap is not None and held.get('result') != fingerprint(snap):
+        del options[OPTIONS_KEY]
+    else:
+        options[OPTIONS_KEY] = {name: value for name, value in held.items()
+                                if name not in ('kept', 'lost')}
+    char.options = pickle.dumps(options)
+
+
+def carry(char, solution):
+    """Moves the player's changes to the set about to replace the build's, in char.options
+    alone: the caller saves the row. A change that does not fit stays with the older set."""
+    before = stored_result(char)
+    held = _saved(char, before) if before else None
+    if held is None:
+        return
+    structure = get_structure('wakfu')
+    after = from_solution(structure, solution)
+    asked = wakfu_build_options.read(char)
+    if asked is None or fingerprint(after) == fingerprint(before):
+        return
+    choices, kept, lost = _carried(structure, before, held, after, asked)
+    if kept:
+        options = read_char_blob(char.options, {}, 'options', char)
+        options[OPTIONS_KEY] = dict(_plain(after, choices), kept=kept, lost=lost)
+        char.options = pickle.dumps(options)
+
+
+def swap(char, solution):
+    """Puts the build's set among the earlier ones of the set a changed piece gives, and gives
+    back the player's changes to that one, in char.options alone."""
+    before = wakfu_solution.read(char)
+    if before is None or before.item_per_slot == solution.item_per_slot:
+        return
+    held = _held(char)
+    snap = stored_result(char)
+    mine = held if snap is not None and held.get('result') == fingerprint(snap) else None
+    known, changes = wakfu_solution.earlier_set(before, solution.item_per_slot)
+    solution.earlier = wakfu_solution.with_earlier(before, mine)
+    if known is None:
+        return
+    options = read_char_blob(char.options, {}, 'options', char)
+    options.pop(OPTIONS_KEY, None)
+    if changes:
+        options[OPTIONS_KEY] = changes
+    char.options = pickle.dumps(options)
+
+
+def after_search(char, solution):
+    """(what a search kept of the player's changes, whether some were left out), None when
+    the changes are the ones made to this very set or there are none."""
+    held = _held(char)
+    snap = stored_result(char)
+    if not held or snap is None:
+        return None
+    if held.get('result') == fingerprint(snap):
+        return (tuple(held['kept']), bool(held.get('lost'))) if held.get('kept') else None
+    # An exchange says by itself that it chooses everything again
+    return None if solution.origin == wakfu_solution.EDITED else ((), True)
+
+
+def worn_items(structure, snap):
+    """{position: item} of the pieces the catalogue still has."""
+    found = {position: structure.get_item_by_id(ident)
+             for position, ident in snap['worn'].items()}
+    return {position: item for position, item in found.items() if item is not None}
+
+
+def _whole(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _mapping(given):
+    if not isinstance(given, dict):
+        raise ValueError('a mapping is expected')
+    return given
+
+
+def parse(structure, snap, payload):
+    """The Choices of a request body; ValueError when its shape is not one the editor sends."""
+    worn = worn_items(structure, snap)
+    payload = _mapping(payload)
+    runes = {}
+    for position, sockets in _mapping(payload.get('runes', {})).items():
+        if position not in worn or not isinstance(sockets, list) \
+                or len(sockets) > wakfu_runes.sockets_of(worn[position]):
+            raise ValueError('no such sockets')
+        for one in sockets:
+            if not isinstance(one, list) or len(one) != 3 \
+                    or any(value is not None and not _whole(value) for value in one):
+                raise ValueError('a socket is [colour, rune, tier]')
+            if one[0] is not None and one[0] not in wakfu_runes.SOCKET_COLOURS:
+                raise ValueError('no such colour')
+        runes[position] = tuple(tuple(one) if one[1] is not None else (one[0], None, None)
+                                for one in sockets)
+    chosen = []
+    for name in ('sublimations', 'specials'):
+        given = _mapping(payload.get(name, {}))
+        if any(position not in worn or not _whole(ident) for position, ident in given.items()):
+            raise ValueError('a sublimation is an id on a worn piece')
+        chosen.append(dict(given))
+    aptitudes = {}
+    given = _mapping(payload.get('aptitudes', {}))
+    if len(given) > len(structure.aptitude_abilities):
+        raise ValueError('more aptitudes than the game has')
+    for ident, points in given.items():
+        if not str(ident).isdecimal() or not _whole(points):
+            raise ValueError('aptitudes are {id: points}')
+        if points:
+            aptitudes[int(ident)] = points
+    return Choices(runes, chosen[0], chosen[1], aptitudes)
+
+
+def _kept(given, check):
+    """({key: value} that breaks no rule, [(key, rule)]) adding one choice at a time."""
+    kept = {}
+    broken = []
+    for key, value in sorted(given.items()):
+        found = check({**kept, key: value})
+        if found:
+            broken.append((key, found[0][0]))
+        else:
+            kept[key] = value
+    return kept, broken
+
+
+def judge(structure, snap, choices):
+    """(Choices that break no rule of their own, [Problem] of the ones left out)."""
+    worn = worn_items(structure, snap)
+    held = {position: [item] for position, item in worn.items()}
+    problems = []
+    runes = {}
+    for position, sockets in sorted(choices.runes.items()):
+        kept = []
+        most = wakfu_runes.sockets_of(worn[position]) if position in worn else 0
+        for index, one in enumerate(sockets[:most]):
+            found = one[1] is not None and wakfu_legality.rune_violations(
+                structure, held, {position: [one]})
+            if found:
+                problems.append(Problem(found[0][0], position, index, one[1]))
+            kept.append((one[0], None, None) if found else one)
+        runes[position] = tuple(kept)
+
+    sublimations, broken = _kept(choices.sublimations, lambda some: (
+        wakfu_legality.sublimation_violations(held, some, {}, choices.runes)))
+    problems += [Problem(rule, position, None, choices.sublimations[position])
+                 for position, rule in broken]
+    specials, broken = _kept(choices.specials, lambda some: (
+        wakfu_legality.sublimation_violations(held, {}, some, {})))
+    problems += [Problem(rule, position, None, choices.specials[position])
+                 for position, rule in broken]
+    aptitudes, broken = _kept(choices.aptitudes, lambda some: (
+        wakfu_legality.aptitude_violations(structure, snap['level'], some)))
+    problems += [Problem(rule, None, None, ident) for ident, rule in broken]
+    return Choices(runes, sublimations, specials, aptitudes), problems
+
+
+def _worn_set(structure, snap, choices):
+    worn = wakfu_model.WakfuSet(worn_items(structure, snap), aptitudes=choices.aptitudes,
+                                battleground=snap['battleground'], levels=snap['levels'])
+    for position, sockets in choices.runes.items():
+        worn.runes[position] = tuple(
+            _socket(structure, position, index, *one) for index, one in enumerate(sockets))
+    block = wakfu_sublimations.load()
+    if block is not None:
+        rows = block.SUBLIMATIONS
+        worn.sublimations = {
+            position: (ident, rows[ident][0], rows[ident][1], rows[ident][3])
+            for position, ident in choices.sublimations.items()}
+        worn.specials = {position: (ident, rows[ident][0], rows[ident][2])
+                         for position, ident in choices.specials.items()}
+    worn.passives = list(snap['passives'])
+    worn.opt_in = dict(snap['opt_in'])
+    return worn
+
+
+def _socket(structure, position, index, colour, ident, tier):
+    if ident is None:
+        return wakfu_runes.Socket(index, colour, None, None, 0, False, 0)
+    rune = structure.shards[ident]
+    doubled = position in rune.doubles
+    return wakfu_runes.Socket(index, colour, ident, tier,
+                              wakfu_runes.value(rune, tier, doubled), doubled,
+                              wakfu_runes.shards_at(rune, tier))
+
+
+def _landing(snap, worn):
+    return {(position, index): names for position, lines in snap['landing'].items()
+            if position in worn for index, names in lines.items()}
+
+
+def _build(structure, snap, choices):
+    fight = snap['fight'] or choices.sublimations or choices.specials
+    mode = wakfu_sublimations.NONE if fight else None
+    return wakfu_model.WakfuBuild(
+        structure, snap['level'], {}, class_id=snap['class_id'],
+        battleground=snap['battleground'],
+        levels=wakfu_companions.Levels(items=snap['levels']),
+        sublimations=mode, passives=mode, opt_in=snap['opt_in'])
+
+
+def _set_problems(structure, snap, worn, build, landing):
+    """{(rule, text)} of what the whole set breaks with these choices."""
+    worn.spread_landing = build.where_the_spread_lands(worn, landing)
+    return wakfu_legality.violations(
+        structure, snap['level'], worn, class_id=snap['class_id'], aptitudes=worn.aptitudes,
+        battleground=snap['battleground'], levels=snap['levels'])
+
+
+def read(structure, snap, choices):
+    """The Reading of a set of choices: what breaks a rule counts for nothing in the totals.
+
+    A rule the solver's own set already breaks (a player state the site does not know) is
+    not held against the player's choices.
+    """
+    kept, problems = judge(structure, snap, choices)
+    build = _build(structure, snap, kept)
+    worn = _worn_set(structure, snap, kept)
+    landing = _landing(snap, worn)
+    totals = build.totals(worn, landing)
+    _lines, states = build._fight_lines(worn, landing=landing)
+    found = _set_problems(structure, snap, worn, build, landing)
+    if found:
+        start = judge(structure, snap, solver_choices(snap))[0]
+        before = _set_problems(structure, snap, _worn_set(structure, snap, start),
+                               _build(structure, snap, start), landing)
+        for rule, text in found:
+            if (rule, text) not in before:
+                at = _AT_POSITION.search(text)
+                problems.append(Problem(rule, at.group(1) if at else None, None,
+                                        None if at else text.split(' ', 1)[0].lower()))
+    return Reading({key: value for key, value in totals.items() if value}, states,
+                   list(dict.fromkeys(problems)))
+
+
+def edited_solution(structure, char, solution):
+    """The WakfuSolution of a build with the player's enchantment in place of the solver's,
+    the solver's own when the player changed nothing."""
+    snap = stored_result(char)
+    if snap is None or not is_edited(char, snap):
+        return solution
+    kept, _problems = judge(structure, snap, choices_of(char, snap))
+    build = _build(structure, snap, kept)
+    worn = _worn_set(structure, snap, kept)
+    landing = _landing(snap, worn)
+    worn.spread_landing = build.where_the_spread_lands(worn, landing)
+    sheet, totals = build.sheet_totals(worn, landing), build.totals(worn, landing)
+    _lines, states = build._fight_lines(worn, landing=landing)
+    choices = wakfu_build_options.read(char)
+    given = {
+        'runes': any(one[1] is not None for row in kept.runes.values() for one in row),
+        'sublimations': bool(kept.sublimations or kept.specials),
+        'aptitudes': bool(kept.aptitudes)}
+    edited = copy.copy(solution)
+    edited.enchanted = True
+    edited.runes = wakfu_solution.plain_runes(worn.runes)
+    edited.sublimations = {position: tuple(row[:3])
+                           for position, row in worn.sublimations.items()}
+    edited.specials = dict(worn.specials)
+    edited.states = wakfu_solution.plain_states(states)
+    edited.aptitudes = dict(kept.aptitudes)
+    edited.unspent = wakfu_solve.unspent_points(structure, snap['level'], kept.aptitudes)
+    edited.totals, edited.sheet_totals = dict(totals), dict(sheet)
+    edited.life = wakfu_defense.life(snap['level'], totals)
+    edited.sheet_life = wakfu_defense.life(snap['level'], sheet)
+    edited.order_unsure = bool(wakfu_legality.warnings(
+        structure, snap['level'], worn, snap['class_id'], kept.aptitudes, snap['battleground'],
+        snap['levels'], sublimations=kept.sublimations, specials=kept.specials))
+    edited.shortfalls = () if choices is None else wakfu_solution.missed_minimums(
+        structure, snap['level'], choices, totals)
+    edited.left_out = dict(
+        solution.left_out,
+        systems=[name for name in solution.left_out.get('systems', ()) if not given.get(name)],
+        aptitudes=wakfu_solution.unpriced(kept.aptitudes, solution.left_out.get('priced', ())))
+    return edited
+
+
+def fitting_patterns(sockets):
+    """The patterns of the normal sublimations that these sockets hold, in their order."""
+    block = wakfu_sublimations.load()
+    if block is None:
+        return []
+    colours = [one[0] for one in sockets]
+    patterns = {row[3] for row in block.SUBLIMATIONS.values()
+                if row[2] == wakfu_sublimations.KIND_NORMAL}
+    return sorted(pattern for pattern in patterns
+                  if wakfu_sublimations.pattern_fits(pattern, colours))

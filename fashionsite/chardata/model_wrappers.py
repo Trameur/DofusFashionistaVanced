@@ -80,6 +80,30 @@ def build_label(char_build):
     return '%s %s' % (translated, ASPECT_TO_NAME['balanced'])
 
 
+def char_build_label(char):
+    """The build type of a build: its role in Wakfu, its aspects elsewhere."""
+    if char.game_version == 'wakfu':
+        from chardata.wakfu_builds import role_label
+        return role_label(char)
+    return build_label(char.char_build)
+
+
+def level_of(char):
+    """The level of a build; in Wakfu, the one its set was made for."""
+    if char.game_version == 'wakfu':
+        from chardata.wakfu_builds import shown_level
+        return shown_level(char)
+    return char.level
+
+
+def class_label(char_class, game_version=None):
+    """The class in the page's language, as the game of the build names it."""
+    if game_version == 'wakfu':
+        from chardata.wakfu_builds import class_label as wakfu_label
+        return wakfu_label(char_class)
+    return LOCALIZED_CHARACTER_CLASSES.get(char_class, char_class)
+
+
 class WrappedChar(object):
 
     def __init__(self, char):
@@ -91,12 +115,17 @@ class WrappedChar(object):
         return sentence_for(self.char)
 
     def class_string(self):
+        if self.char.game_version == 'wakfu':
+            return class_label(self.char.char_class, 'wakfu')
         return LOCALIZED_CHARACTER_CLASSES.get(self.char.char_class, '')
 
     def class_avatar(self):
         from chardata.solution_view import get_class_avatar
+        if self.char.game_version == 'wakfu':
+            from chardata.wakfu_builds import class_picture
+            return class_picture(self.char.char_class)
         return get_class_avatar(self.char)
     
     def build_string(self):
         """Return translated build type name(s)"""
-        return build_label(self.char.char_build)
+        return char_build_label(self.char)

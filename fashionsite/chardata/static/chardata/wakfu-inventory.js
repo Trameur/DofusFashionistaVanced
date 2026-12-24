@@ -1,0 +1,86 @@
+// Search, add and remove on the Wakfu inventory page.
+(function () {
+    'use strict';
+    var box = document.getElementById('wakfu-inv');
+    if (!box) {
+        return;
+    }
+    var input = document.getElementById('wakfu-inv-search');
+    var results = document.getElementById('wakfu-inv-results');
+    var line = document.getElementById('wakfu-inv-status');
+    var token = box.querySelector('input[name=csrfmiddlewaretoken]').value;
+    var timer = null;
+    var asked = 0;
+
+    function post(url, fields) {
+        var body = new FormData();
+        body.append('csrfmiddlewaretoken', token);
+        Object.keys(fields).forEach(function (key) { body.append(key, fields[key]); });
+        fetch(url, {method: 'POST', body: body, credentials: 'same-origin'})
+            .then(function (response) { return response.json(); })
+            .then(function (answer) {
+                if (answer.ok) {
+                    window.location.reload();
+                } else {
+                    line.textContent = answer.error === 'full'
+                        ? box.dataset.full : box.dataset.failed;
+                }
+            }).catch(function () {
+                line.textContent = box.dataset.failed;
+            });
+    }
+
+    function show(items) {
+        results.textContent = '';
+        items.forEach(function (item) {
+            var row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'inv-search-result';
+            var picture = document.createElement('img');
+            picture.src = item.image_url;
+            picture.alt = '';
+            var text = document.createElement('span');
+            text.textContent = item.name + ' (' + item.rarity_name + ', ' + box.dataset.level
+                + ' ' + item.level + ')';
+            row.append(picture, text);
+            row.addEventListener('click', function () {
+                post(box.dataset.add, {folder_id: box.dataset.folder, item_id: item.id});
+            });
+            results.appendChild(row);
+        });
+        if (!items.length) {
+            results.textContent = box.dataset.none;
+        }
+        results.style.display = 'block';
+    }
+
+    input.addEventListener('input', function () {
+        var text = input.value.trim();
+        clearTimeout(timer);
+        asked += 1;
+        if (text.length < 2) {
+            results.style.display = 'none';
+            return;
+        }
+        var mine = asked;
+        timer = setTimeout(function () {
+            fetch(box.dataset.search + '?q=' + encodeURIComponent(text))
+                .then(function (response) { return response.json(); })
+                .then(function (answer) {
+                    if (mine === asked) {
+                        show(answer.items);
+                    }
+                });
+        }, 250);
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!box.contains(event.target)) {
+            results.style.display = 'none';
+        }
+        var row = event.target.closest('[data-wakfu-remove]');
+        if (row) {
+            post(box.dataset.remove, {id: row.getAttribute('data-wakfu-remove')});
+        }
+    });
+})();

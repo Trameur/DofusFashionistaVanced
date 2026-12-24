@@ -494,7 +494,7 @@ def _folder_payload(folders):
 @login_required
 def inventory(request):
     game_version = getattr(request, 'game_version', 'dofus3')
-    structure = get_structure()
+    structure = get_structure(game_version)
     language = get_supported_language()
     t = _ui_text()
 
@@ -617,7 +617,7 @@ def inventory_add(request):
     """Add one owned item to a folder: folder_id or new_folder_name, optional
     stats JSON of the item's real rolls."""
     game_version = getattr(request, 'game_version', 'dofus3')
-    structure = get_structure()
+    structure = get_structure(game_version)
 
     item_id = safe_int(request.POST.get('item_id'), None)
     item = structure.get_item_by_id(item_id) if item_id is not None else None

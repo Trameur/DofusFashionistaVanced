@@ -1,5 +1,20 @@
 {% load i18n %}
 
+    {% if experiments.WAKFU %}
+    <div class="cl-entry">
+      <div class="cl-meta">
+        <span class="cl-date">{% trans "December 2026" %}</span>
+        <span class="cl-version">Wakfu</span>
+      </div>
+      <div class="cl-title">{% trans "Wakfu joins the site" %}</div>
+      <ul>
+        <li>{% trans "Wakfu is now in the game menu at the top, with its own encyclopedia: search the equipment by name, type, rarity, level and stats." %}</li>
+        <li>{% trans "Give your class, level, role and elements: the optimizer puts together a full Wakfu build for you, and you can compare it, change it and share it." %}</li>
+        <li>{% trans "Three guides with numbers from the game data: how the optimizer works, enchantment and sublimations, and characteristic points." %}</li>
+      </ul>
+    </div>
+    {% endif %}
+
     <div class="cl-entry">
       <div class="cl-meta">
         <span class="cl-date">{% trans "December 2026" %}</span>

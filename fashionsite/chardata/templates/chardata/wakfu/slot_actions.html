@@ -1,0 +1,43 @@
+{% load i18n %}{% load l10n %}{% load version_url %}{% with piece=slot.piece %}
+<div class="wakfu-gear-actions">
+    <form method="post" action="{% game_url 'set_item_locked' char_id %}">{% csrf_token %}
+        <input type="hidden" name="slot" value="{{ slot.key }}">
+        <input type="hidden" name="item_id" value="{{ piece.id|unlocalize }}">
+        {% if piece.locked %}{% trans "Unlock" as label %}
+        <button type="submit" class="wakfu-gear-action wakfu-gear-on" name="locked" value="false"
+                title="{{ label }}" aria-label="{{ label }} ({{ slot.name }})"><svg
+                aria-hidden="true"><use href="#wakfu-i-locked"/></svg></button>
+        {% else %}{% trans "Lock this piece" as label %}
+        <button type="submit" class="wakfu-gear-action" name="locked" value="true"
+                title="{{ label }}" aria-label="{{ label }} ({{ slot.name }})"><svg
+                aria-hidden="true"><use href="#wakfu-i-lock"/></svg></button>
+        {% endif %}
+    </form>
+    <form method="post" action="{% game_url 'set_item_forbidden' char_id %}">{% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ piece.id|unlocalize }}">
+        {% if piece.id in forbidden_ids %}{% trans "Allow again" as label %}
+        <button type="submit" class="wakfu-gear-action wakfu-gear-off wakfu-gear-on"
+                name="forbidden" value="false"
+                title="{{ label }}" aria-label="{{ label }} ({{ slot.name }})"><svg
+                aria-hidden="true"><use href="#wakfu-i-forbid"/></svg></button>
+        {% else %}{% trans "Forbid" as label %}
+        <button type="submit" class="wakfu-gear-action wakfu-gear-off"
+                name="forbidden" value="true"
+                title="{{ label }}" aria-label="{{ label }} ({{ slot.name }})"><svg
+                aria-hidden="true"><use href="#wakfu-i-forbid"/></svg></button>
+        {% endif %}
+    </form>
+    {% trans "Swap" as label %}
+    <a class="wakfu-gear-action" href="{% game_url 'item_exchange' char_id %}?slot={{ slot.key }}"
+       title="{{ label }}" aria-label="{{ label }} ({{ slot.name }})"><svg
+       aria-hidden="true"><use href="#wakfu-i-swap"/></svg></a>
+    <form method="post" action="{% game_url 'remove' char_id %}"
+          onsubmit="loadingAndRunUnchecked();">{% csrf_token %}
+        {% trans "Take off" as label %}
+        <button type="submit" class="wakfu-gear-action wakfu-gear-off" name="slot"
+                value="{{ slot.key }}"
+                title="{{ label }}" aria-label="{{ label }} ({{ slot.name }})"><svg
+                aria-hidden="true"><use href="#wakfu-i-remove"/></svg></button>
+    </form>
+</div>
+{% endwith %}

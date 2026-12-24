@@ -69,7 +69,8 @@ def get_solution_from_blob(char, minimal_solution_blob, refresh_base_stats=True)
 
 
 def get_solution(char):
-    if char.minimal_solution:
+    """The set of a Dofus build; None without one, and for Wakfu, read by wakfu_solution.read."""
+    if char.minimal_solution and char.game_version != 'wakfu':
         return get_solution_from_blob(char, char.minimal_solution)
     return None
 

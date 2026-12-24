@@ -1,0 +1,11 @@
+{% load i18n %}
+<nav class="encyclopedia-hub-links wakfu-families" aria-label="{% trans "Wakfu Encyclopedia" %}">
+    {% for family in families %}
+    {% if family.current %}
+    <a class="encyclopedia-page-link encyclopedia-page-link-current" href="{{ family.url }}"
+       aria-current="page">{{ family.name }}</a>
+    {% else %}
+    <a class="encyclopedia-page-link" href="{{ family.url }}">{{ family.name }}</a>
+    {% endif %}
+    {% endfor %}
+</nav>

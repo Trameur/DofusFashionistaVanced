@@ -223,6 +223,58 @@ def _read_and_remove(path):
             logger.debug('could not remove file %s', path)
 
 
+def _solve(lp, warm_start, seed=None, gap=0, time_limit=None):
+    """Runs CBC on the threads the search may take, again on one thread after a threaded crash, and returns its log."""
+    solver = crashed = None
+    log_text = ''
+    try:
+        with _threads_taken() as threads:
+            solver = _solver_for_run(warm_start, seed, gap, time_limit, threads)
+            limit = solver.timeLimit
+            started = time.monotonic()
+            try:
+                lp.solve(solver)
+            except pulp.PulpSolverError:
+                if threads <= 1:
+                    raise
+                crashed = solver
+                _threads_crashed()
+        if crashed is not None:
+            with _threads_taken():
+                solver = _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started)
+        if (lp.status == LpStatusInfeasible and limit is not None
+                and time.monotonic() - started >= limit):
+            # CBC 2.10 also writes "Integer infeasible" when its time ends in the preprocessing
+            lp.status = LpStatusNotSolved
+    finally:
+        if solver is not None:
+            log_text = _read_and_remove(solver.optionsDict['logPath'])
+        for used in (solver, crashed):
+            if used is not None:
+                shutil.rmtree(used.tmpDir, ignore_errors=True)
+    return log_text
+
+
+def _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started):
+    """The solver of the solve rerun on one thread for the time the crashed one left; raises the crash when under MIN_RERUN_SECONDS are left or the rerun crashes too."""
+    _read_and_remove(crashed.optionsDict['logPath'])
+    logger.warning('CBC crashed on %s threads, the solve runs again on one',
+                   crashed.optionsDict['threads'])
+    left = None
+    if crashed.timeLimit is not None:
+        left = crashed.timeLimit - (time.monotonic() - started)
+        if left < MIN_RERUN_SECONDS:
+            raise pulp.PulpSolverError('CBC crashed on threads with %.1f s left' % left)
+    solver = _solver_for_run(warm_start, seed, gap, left)
+    try:
+        lp.solve(solver)
+    except pulp.PulpSolverError:
+        _read_and_remove(solver.optionsDict['logPath'])
+        shutil.rmtree(solver.tmpDir, ignore_errors=True)
+        raise
+    return solver
+
+
 def _sum_or_zero(terms):
     return pulp.lpSum(terms) if terms else 0
 
@@ -256,36 +308,12 @@ class LpProblem2:
             # CBC 2.10 prices a mipstart in the wrong sign under "max"
             self.pulp_lp.sense = LpMinimize
             self.pulp_lp.objective = -objective
-        solver = crashed = None
         try:
-            with _threads_taken() as threads:
-                solver = _solver_for_run(warm_start is not None, seed, self.gap, time_limit,
-                                         threads)
-                limit = solver.timeLimit
-                started = time.monotonic()
-                try:
-                    self.pulp_lp.solve(solver)
-                except pulp.PulpSolverError:
-                    if threads <= 1:
-                        raise
-                    crashed = solver
-                    _threads_crashed()
-            if crashed is not None:
-                with _threads_taken():
-                    solver = self._solved_again_on_one_thread(crashed, warm_start is not None,
-                                                              seed, started)
-            if (self.pulp_lp.status == LpStatusInfeasible and limit is not None
-                    and time.monotonic() - started >= limit):
-                # CBC 2.10 also writes "Integer infeasible" when its time ends in the preprocessing
-                self.pulp_lp.status = LpStatusNotSolved
+            log_text = _solve(self.pulp_lp, warm_start is not None, seed, self.gap, time_limit)
         finally:
             if warm_start is not None:
                 self.pulp_lp.sense = LpMaximize
                 self.pulp_lp.objective = objective
-            log_text = _read_and_remove(solver.optionsDict['logPath']) if solver is not None else ''
-            for used in (solver, crashed):
-                if used is not None:
-                    shutil.rmtree(used.tmpDir, ignore_errors=True)
         if warm_start is not None:
             self.start_accepted = bool(_START_TAKEN.search(log_text))
         if self.pulp_lp.status == LpStatusOptimal:
@@ -300,25 +328,6 @@ class LpProblem2:
         except: logger.debug('could not remove file %s', tmpMps)
         try: os.remove(tmpSol)
         except: logger.debug('could not remove file %s', tmpSol)
-
-    def _solved_again_on_one_thread(self, crashed, warm_start, seed, started):
-        """The solver of the solve rerun on one thread for the time the crashed one left; raises the crash when under MIN_RERUN_SECONDS are left or the rerun crashes too."""
-        _read_and_remove(crashed.optionsDict['logPath'])
-        logger.warning('CBC crashed on %s threads, the solve runs again on one',
-                       crashed.optionsDict['threads'])
-        left = None
-        if crashed.timeLimit is not None:
-            left = crashed.timeLimit - (time.monotonic() - started)
-            if left < MIN_RERUN_SECONDS:
-                raise pulp.PulpSolverError('CBC crashed on threads with %.1f s left' % left)
-        solver = _solver_for_run(warm_start, seed, self.gap, left)
-        try:
-            self.pulp_lp.solve(solver)
-        except pulp.PulpSolverError:
-            _read_and_remove(solver.optionsDict['logPath'])
-            shutil.rmtree(solver.tmpDir, ignore_errors=True)
-            raise
-        return solver
 
     def get_result(self):
         return {v.name: v.varValue for v in self.pulp_lp.variables()}

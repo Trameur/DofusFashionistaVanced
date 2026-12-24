@@ -75,19 +75,6 @@ WAKFU_STATS = {
 # Allowed to be missing from the equipment data
 NOT_ON_GEAR_TODAY = ('CONTROL',)
 
-# "Mastery in N elements" lines never say which elements
-SPREAD_MASTERY = 'DMG_IN_PERCENT'
-SPREAD_RESISTANCE = 'RES_IN_PERCENT'
-
-# The planner assumes those elements land where the build wants them
-SPREAD_LANDS_WHERE_THE_BUILD_WANTS = True
-
-# Best spell's base damage per AP, median over the classes
-DAMAGE_PER_AP_AT_245 = 40
-
-# Spell level of the number above, spell damage grows with level
-DAMAGE_PER_AP_MEASURED_AT = 245
-
 # Caps on base plus gear, out of combat only. Not in Ankama's data: they come
 # from methodwakfu.com, credit them if they ever show on a page
 OUT_OF_COMBAT_CAPS = {
@@ -96,22 +83,10 @@ OUT_OF_COMBAT_CAPS = {
     'WP': 20,
 }
 
-# Before any gear
-BASE_VALUES = {
-    'AP': 6,
-    'MP': 3,
-    'WP': 6,
+# Stats a line spread over N elements may land on
+SPREAD_FAMILIES = {
+    'dmg_in_percent': ('dmg_fire_percent', 'dmg_water_percent',
+                       'dmg_earth_percent', 'dmg_air_percent'),
+    'res_in_percent': ('res_fire_percent', 'res_water_percent',
+                       'res_earth_percent', 'res_air_percent'),
 }
-
-# Equip condition on the sheet's % critical hit (methodwakfu), not a cap. The
-# solver holds it on the gear sum without the base crit, so a bit stricter
-CRITICAL_HIT_FLOOR_PERCENT = -9
-
-
-def stats_of_kind(kind):
-    return sorted(key for key, purpose in WAKFU_STATS.items()
-                  if purpose == kind)
-
-
-def is_known(key):
-    return key in WAKFU_STATS

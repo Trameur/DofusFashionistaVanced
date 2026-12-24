@@ -58,6 +58,10 @@
       <li><a href="https://github.com/Lounek09/Cyberia.Cdn">Cyberia CDN</a> &middot; {% trans "Dofus Retro spell icons" %}</li>
       <li><a href="https://www.dofux.org">dofux.org</a> &middot; {% trans "part of the Dofus Retro pet bonuses, and the AP and MP Loss Resist that Wisdom gives in Dofus Retro" %}</li>
     </ul>
+    {% if experiments.WAKFU %}
+    <p>{% trans "Wakfu has its own list: which numbers come from the game files, and which ones from players." %}
+      <a href="{% url 'wakfu:credits' %}">{% trans "Wakfu credits" %}</a></p>
+    {% endif %}
 
     <p>{% trans "Website version:" %} {{site_version}}</p>
     {% if about_language_author %}<p>{% blocktrans with author=about_language_author %}Translated by: {{ author }}{% endblocktrans %}</p>{% endif %}

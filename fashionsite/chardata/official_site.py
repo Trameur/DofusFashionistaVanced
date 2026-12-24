@@ -18,6 +18,7 @@ import re
 
 from django.utils.translation import get_language
 from fashionistapulp.fashion_util import strip_accents
+from fashionistapulp.game_versions import is_dofus
 
 
 BASE_URLS = {
@@ -65,6 +66,11 @@ def _slugify_name(name, fallback):
     return slug or fallback
 
 
+def _has_pages(game_version):
+    """Whether the resources, monsters and sets of that game have an encyclopedia page."""
+    return is_dofus(game_version)
+
+
 def get_item_link(ankama_type, ankama_id, name, game_version='dofus3'):
     if not ankama_id or not ankama_type:
         return None
@@ -84,7 +90,7 @@ def get_item_link(ankama_type, ankama_id, name, game_version='dofus3'):
 
 
 def get_resource_link(subtype, ankama_id, name, game_version='dofus3'):
-    if not ankama_id or not subtype:
+    if not ankama_id or not subtype or not _has_pages(game_version):
         return None
 
     name = _slugify_name(name, 'resource')
@@ -96,7 +102,7 @@ def get_resource_link(subtype, ankama_id, name, game_version='dofus3'):
 
 
 def get_monster_link(monster_ankama_id, name, game_version='dofus3'):
-    if not monster_ankama_id:
+    if not monster_ankama_id or not _has_pages(game_version):
         return None
 
     name = _slugify_name(name, 'monster')
@@ -108,7 +114,7 @@ def get_monster_link(monster_ankama_id, name, game_version='dofus3'):
 
 
 def get_set_link(set_id, name, game_version='dofus3'):
-    if not set_id:
+    if not set_id or not _has_pages(game_version):
         return None
 
     name = _slugify_name(name, 'set')

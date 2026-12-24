@@ -1,0 +1,44 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load static_s3 %}
+{% load i18n %}
+{% load l10n %}
+{% load version_url %}
+
+{% block title %}{{ class_name }} - {% trans "Wakfu spells" %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block meta_description %}{% blocktrans with name=class_name %}{{ name }} spells in Wakfu: AP cost, range, damage, critical hits, heals, armor and passives at each level.{% endblocktrans %}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block structured_data %}
+<script type="application/ld+json">{{ breadcrumb_jsonld|safe }}</script>
+{% endblock %}
+{% block modern_page_css %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-encyclopedia.css" %}">
+{% endblock %}
+{% block css %}{% include "chardata/wakfu/spells_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-spells text">
+    <nav class="encyclopedia-crumbs" aria-label="{% trans "Breadcrumb" %}">
+        <a href="{% game_url 'home' %}">{% trans "Home" %}</a> ›
+        <a href="{% game_url 'spell_classes' %}">{% trans "Wakfu spells" %}</a> ›
+        <span>{% include "chardata/wakfu/game_text.html" with text=class_name %}</span>
+    </nav>
+    <h1 class="wakfu-spells-title"><img src="{{ this_class.icon_url }}" alt="" width="40"
+        height="40" decoding="async">
+        {% include "chardata/wakfu/game_text.html" with text=class_name %}</h1>
+    {% if game_text_lang %}
+    <p class="wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>
+    {% endif %}
+    {% include "chardata/wakfu/spells_class_links.html" with small=True %}
+
+    <form method="get" class="wakfu-level-form brown-box">
+        <label for="level">{% trans "Level" %}</label>
+        <input class="pretty-input" id="level" type="number" name="level" min="1"
+               max="{{ top_level|unlocalize }}" value="{{ level|unlocalize }}">
+        <button class="button-generic" type="submit">{% trans "Show" %}</button>
+        <span>{% blocktrans with actives=active_slots|unlocalize passives=passive_slots|unlocalize %}Deck at this level: {{ actives }} active spells and {{ passives }} passives{% endblocktrans %}</span>
+    </form>
+    <p>{% blocktrans with level=level|unlocalize %}The tables give the base values of the game at level {{ level }}, with no mastery and no resistance.{% endblocktrans %}
+       {% if level != top_level %}{% blocktrans with level=top_level|unlocalize %}The texts under them give their numbers at level {{ level }}.{% endblocktrans %}{% endif %}</p>
+    {% include "chardata/wakfu/spells_sections.html" %}
+</div>
+{% endblock %}

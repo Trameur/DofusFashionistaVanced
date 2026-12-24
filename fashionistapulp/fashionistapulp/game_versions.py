@@ -56,8 +56,8 @@ class GameVersion:
 
     @property
     def game_name(self):
-        """The name players give the game: 'Dofus 3', 'Dofus 3 Beta'."""
-        return 'Dofus %s' % self.seo_word if self.seo_word else self.label
+        """The name players give the game: 'Dofus 3', 'Dofus 3 Beta', 'Wakfu'."""
+        return 'Dofus %s' % self.seo_word if self.dofus and self.seo_word else self.label
 
     def __repr__(self):
         return '<GameVersion %s>' % self.key
@@ -150,6 +150,11 @@ def main_of(key):
 def main_game(key):
     """The main version whose rules this version follows; an unknown key stays itself."""
     return main_of(key) if key in GAME_VERSIONS else key
+
+
+def is_dofus(key):
+    """False for a game that is not a Dofus; an unknown key counts as one."""
+    return key not in GAME_VERSIONS or GAME_VERSIONS[key].dofus
 
 
 def is_beta(key):

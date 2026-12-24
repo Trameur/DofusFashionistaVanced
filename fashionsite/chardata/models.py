@@ -106,6 +106,12 @@ CHAR_BLOBS = tuple(field.name for field in Char._meta.local_fields
                    if isinstance(field, models.BinaryField))
 
 
+def blobs_a_list_skips(game_version):
+    """The stored columns a list of builds reads nothing from; the name and the role of a Wakfu build are read from its set."""
+    read = ('minimal_solution', 'options') if game_version == 'wakfu' else ()
+    return [name for name in CHAR_BLOBS if name not in read]
+
+
 class CharBaseStats(models.Model):
     char = models.ForeignKey(Char, on_delete=models.CASCADE)
     stat = models.CharField(max_length=30)
@@ -475,7 +481,7 @@ class LongSearch(models.Model):
     #: The worker lane running it, None while queued
     lane = models.IntegerField(null=True, blank=True)
     tries = models.IntegerField(default=0, db_default=0)
-    #: 'solve', 'continue' or 'closest'
+    #: 'solve', 'continue', 'closest' or 'change'
     kind = models.CharField(max_length=10, default='solve', db_default='solve')
     #: JSON of what the kind needs: seed, spells, the closest solve's cause, extend
     args = models.TextField(blank=True, default='', db_default='')

@@ -38,7 +38,7 @@ PATHS = {
 FALLBACK = {'de': 'en'}
 
 # Ankama's own class ids. 17 does not exist.
-CLASSES = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19)
+CLASSES = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20)
 
 PACE = 0.35
 
@@ -424,7 +424,7 @@ def main(argv=None):
     parser.add_argument('--version', default=None,
                         help='the mirrored build (default: the one in transformed_wakfu.json)')
     parser.add_argument('--classes', type=int, nargs='*', default=None,
-                        help='Ankama class ids, default all 18')
+                        help='Ankama class ids, default all %d' % len(CLASSES))
     parser.add_argument('--limit', type=int,
                         help='stop after this many spells per class')
     parser.add_argument('--refresh', action='store_true',

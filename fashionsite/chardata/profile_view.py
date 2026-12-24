@@ -18,8 +18,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from chardata.encoded_char_id import encode_char_id
-from chardata.models import CHAR_BLOBS, BuildVote, Char, UserAlias, UserFollow
-from chardata.model_wrappers import build_label
+from chardata.models import BuildVote, Char, UserAlias, UserFollow, blobs_a_list_skips
+from chardata.model_wrappers import char_build_label
 from chardata.shared_builds_view import count_votes
 from chardata.util import set_response, version_reverse
 from chardata.public_name import default_public_name, shown_name, shown_names
@@ -39,7 +39,7 @@ def _latest_builds(owner_ids, game_version, count):
                        game_version=game_version)
                .order_by('-modified_time', '-id').values_list('id', flat=True)[:count])
     rows = (Char.objects.filter(id__in=ids).select_related('owner')
-            .defer(*CHAR_BLOBS).in_bulk())
+            .defer(*blobs_a_list_skips(game_version)).in_bulk())
     latest = [rows[i] for i in ids if i in rows]
     count_votes(latest)
     return latest
@@ -84,7 +84,7 @@ def user_profile(request, alias):
             'like_count': b.like_count or 0,
             'favorite_count': b.favorite_count or 0,
             'view_count': b.view_count or 0,
-            'build_name_translated': build_label(b.char_build),
+            'build_name_translated': char_build_label(b),
         })
 
     total_likes_received = (BuildVote.objects
@@ -177,7 +177,7 @@ def feed(request):
                 'like_count': b.like_count or 0,
                 'favorite_count': b.favorite_count or 0,
                 'view_count': b.view_count or 0,
-                'build_name_translated': build_label(b.char_build),
+                'build_name_translated': char_build_label(b),
             })
 
     return set_response(request, 'chardata/feed.html', {

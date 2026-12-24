@@ -1,0 +1,243 @@
+.wakfu-tools form,
+.wakfu-comments form,
+.wakfu-item-tools form {
+    margin: 0;
+}
+.wakfu-build-tags form {
+    display: inline;
+}
+.wakfu-build-tags input[type="text"] {
+    width: 12em;
+    max-width: 100%;
+}
+.wakfu-votes {
+    gap: 14px;
+}
+.wakfu-ingredients summary,
+.wakfu-report summary {
+    cursor: pointer;
+    width: fit-content;
+}
+.wakfu-ingredients .wakfu-lines {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    gap: 2px 16px;
+}
+.wakfu-report summary,
+.wakfu-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85em;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.wakfu-inline {
+    display: inline;
+}
+.wakfu-tools select,
+.wakfu-comments select,
+.wakfu-item-tools select,
+.wakfu-solution select {
+    max-width: 100%;
+    min-height: 36px;
+}
+@media (max-width: 600px) {
+    .wakfu-report summary,
+    .wakfu-ingredients summary,
+    .wakfu-link {
+        min-height: 36px;
+        line-height: 36px;
+    }
+}
+.wakfu-compare[data-figures="fight"] [data-sheet],
+.wakfu-compare[data-figures="sheet"] [data-fight] {
+    display: none;
+}
+.wakfu-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.wakfu-figures legend {
+    padding: 0;
+    font-size: 1.25em;
+    font-weight: 700;
+}
+.wakfu-figures label {
+    min-height: 36px;
+    line-height: 36px;
+    cursor: pointer;
+}
+.wakfu-compare-table {
+    table-layout: fixed;
+}
+.wakfu-compare:not([data-builds="2"]) .wakfu-compare-table {
+    min-width: 560px;
+}
+.wakfu-compare-table td {
+    white-space: normal;
+}
+.wakfu-compare-table thead th {
+    vertical-align: bottom;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.wakfu-compare-table thead img {
+    display: block;
+    margin-left: auto;
+    border-radius: 8px;
+}
+.wakfu-compare-pieces thead th {
+    text-align: left;
+}
+.wakfu-compare-table thead .wakfu-small {
+    display: block;
+}
+.wakfu-compare-pieces td {
+    vertical-align: top;
+    text-align: left;
+    white-space: normal;
+}
+.wakfu-compare-piece {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+@media (max-width: 600px) {
+    .wakfu-compare-piece {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+    .wakfu-compare-table thead .wakfu-small {
+        font-size: 0.72em;
+        hyphens: auto;
+    }
+    .wakfu-compare .wakfu-panel {
+        padding-inline: 10px;
+    }
+    .wakfu-compare:not([data-builds="2"]) .wakfu-compare-table {
+        min-width: 0;
+    }
+    .wakfu-compare:not([data-builds="2"]) .wakfu-compare-table th,
+    .wakfu-compare:not([data-builds="2"]) .wakfu-compare-table td {
+        padding-inline: 3px;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+    .wakfu-compare:not([data-builds="2"]) .wakfu-compare-table td {
+        white-space: normal;
+    }
+    .wakfu-compare[data-builds="4"] .wakfu-compare-table {
+        min-width: 420px;
+    }
+}
+.wakfu-import-head,
+.wakfu-import-actions,
+.wakfu-import-pieces li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+.wakfu-import-head img {
+    border-radius: 6px;
+}
+.wakfu-import-head p {
+    margin: 0;
+}
+.wakfu-import-pieces {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    gap: 6px 14px;
+    margin: 10px 0 14px;
+    padding: 0;
+    list-style: none;
+}
+.wakfu-import-pieces li {
+    flex-wrap: nowrap;
+}
+.wakfu-import textarea {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0;
+    font-family: monospace;
+}
+.wakfu-import-actions {
+    justify-content: space-between;
+}
+.wakfu-import-file input {
+    max-width: 100%;
+    margin-left: 6px;
+}
+.wakfu-import-read li {
+    align-items: flex-start;
+}
+.wakfu-import-read small {
+    display: block;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.wakfu-import-read {
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 12px 16px;
+}
+.wakfu-setup .wakfu-import-picks {
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}
+.wakfu-import-outside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.wakfu-import-outside > * {
+    margin: 0;
+}
+.wakfu-import-outside fieldset {
+    min-width: 0;
+}
+.wakfu-import-left dl {
+    margin: 10px 0 0;
+}
+.wakfu-import-left dl > div {
+    padding: 6px 0;
+    border-top: 1px solid rgba(128, 128, 128, 0.35);
+}
+.wakfu-import-left dt {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.wakfu-import-left dd {
+    margin: 0;
+}
+.wakfu-codes label {
+    display: block;
+    margin: 8px 0 4px;
+}
+.wakfu-codes ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+.wakfu-code-row:not([hidden]) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.wakfu-code-row input {
+    flex: 1;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: none;
+    min-height: 36px;
+    border: 1px solid;
+    background: none;
+    color: inherit;
+    font-family: monospace;
+}

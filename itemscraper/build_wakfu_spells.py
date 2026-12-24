@@ -16,8 +16,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))), 'fashionistapulp'))
 from fashionistapulp.fashionista_config import get_items_db_path  # noqa: E402
 try:
+    from itemscraper import wakfu_spell_words  # noqa: E402
     from itemscraper.wakfu_mirror import current_build_dir  # noqa: E402
 except ImportError:
+    import wakfu_spell_words  # noqa: E402
     from wakfu_mirror import current_build_dir  # noqa: E402
 
 HERE = Path(__file__).resolve().parent.parent
@@ -94,6 +96,9 @@ def build(db_path, raw_dir):
 
     conn = sqlite3.connect(str(db_path))
     try:
+        sources = {language: wakfu_spell_words.wakfu_game_text.TextSource(
+            conn, FALLBACK.get(language, language), marked_at=int(SHOWN_AT))
+            for language in LANGUAGES}
         for table in ('spell_effects', 'spell_text', 'spell_names', 'spells'):
             conn.execute('DELETE FROM %s' % table)
 
@@ -126,12 +131,19 @@ def build(db_path, raw_dir):
                 conn.execute('INSERT INTO spell_names (spell, language, name)'
                              ' VALUES (?, ?, ?)',
                              (int(spell_id), language, said[language]['name']))
-                shown = said[language]['levels'][SHOWN_AT]
+                said_there = said[language]['levels'][SHOWN_AT]
+                shown = []
+                for kind, text in (('NORMAL', said_there['normal']),
+                                   ('CRITICAL', said_there['critical'])):
+                    text, left = wakfu_spell_words.shown_text(
+                        conn, sources[language], int(spell_id), kind, text)
+                    shown.append(text)
+                    counts['icon words that found no place'] += len(left)
                 conn.execute(
-                    'INSERT INTO spell_text (spell, language, normal, critical)'
-                    ' VALUES (?, ?, ?, ?)',
-                    (int(spell_id), language, shown['normal'],
-                     shown['critical']))
+                    'INSERT INTO spell_text (spell, language, normal, critical, shown,'
+                    ' shown_critical) VALUES (?, ?, ?, ?, ?, ?)',
+                    (int(spell_id), language, said_there['normal'],
+                     said_there['critical'], *shown))
                 counts['names'] += 1
 
             for level, row in sorted(levels.items(), key=lambda kv: int(kv[0])):
@@ -140,6 +152,8 @@ def build(db_path, raw_dir):
                 # `damage` and `healing` lists instead would lose both marks,
                 # and a build shown the sum of alternatives is a build shown a
                 # number the game never deals.
+                paired = (iter(value for _element, value in row['critical_damage'])
+                          if len(row['critical_damage']) == len(row['damage']) else None)
                 position = 0
                 for label, element, value, unit, conditional in (
                         row.get('rows') or ()):
@@ -151,13 +165,15 @@ def build(db_path, raw_dir):
                     else:
                         counts['row labelled %s, not stored' % label.lower()] += 1
                         continue
+                    critical = next(paired) if (
+                        paired and kind == 'damage' and unit != '%') else None
                     conn.execute(
                         'INSERT INTO spell_effects (spell, level, position,'
-                        ' kind, element, value, is_percent, conditional)'
-                        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                        ' kind, element, value, is_percent, conditional, critical)'
+                        ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                         (int(spell_id), int(level), position, kind,
                          element, value, 1 if unit == '%' else 0,
-                         1 if conditional else 0))
+                         1 if conditional else 0, critical))
                     position += 1
                     counts['effects'] += 1
                     counts['effects that only land sometimes'] += bool(conditional)

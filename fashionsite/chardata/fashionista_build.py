@@ -16,6 +16,7 @@ from chardata import readable_versions
 from chardata.build_import import _can_be_worn_twice
 from chardata.data_versions import listed_versions
 from chardata.dofusbook_import import ImportError_, MAX_POINTS
+from chardata.served_versions import served_versions
 from fashionistapulp.dofus_constants import (CHARACTER_CLASSES,
                                              STATS_NAMES,
                                              TYPE_NAME_TO_SLOT_NUMBER,
@@ -162,6 +163,15 @@ def _whole(value):
 
 def _refuse_constant(name):
     raise ValueError(name)
+
+
+def game_named(text):
+    """The game a build names when the site serves it, else None."""
+    try:
+        game = parse_json(text).get('game')
+    except FormatError:
+        return None
+    return game if game in served_versions() else None
 
 
 def looks_sent(text):

@@ -1,0 +1,18 @@
+{% extends "chardata/wakfu/setup_base.html" %}
+{% load i18n %}
+{% load version_url %}
+
+{% block title %}{% trans "Build Details" %} - Dofus Fashionista{% endblock %}
+
+{% block wakfu_main %}
+<div class="setup-atelier setup-new wakfu-setup">
+    <h1>{% trans "Build Details" %}</h1>
+    <p class="big-text fm-lede">{% trans "Modify the build and character configuration." %}</p>
+    {% if created %}<p class="wk-notice" role="status">{% trans "Your build is created." %}</p>{% endif %}
+    {% if saved %}<p class="wk-notice" role="status">{% trans "Your changes are saved." %}</p>{% endif %}
+    {% if minimums_moved %}<p class="wk-notice" role="status">{% if written_minimums %}{% blocktrans with values=written_minimums %}The minimums the site had written now follow your new level: {{ values }}.{% endblocktrans %}{% else %}{% trans "The minimums the site had written are gone: it writes none for this level or role." %}{% endif %}{% if typed_minimums %} {% blocktrans with values=typed_minimums %}The ones you typed stay: {{ values }}.{% endblocktrans %}{% endif %}</p>{% endif %}
+    {% if solution_url %}<p class="wk-notice"><a href="{{ solution_url }}">{% trans "See the build" %}</a></p>{% endif %}
+    {% game_url 'save_project' build.pk as form_action %}
+    {% include "chardata/wakfu/setup_fields.html" with submit_label=_("Save") %}
+</div>
+{% endblock %}

@@ -26,6 +26,7 @@ from chardata.character_look import CLASS_TO_BREED
 from chardata.create_project_view import (has_too_many_projects, is_anon_cant_create,
                                           wants_to_publish)
 from chardata.encoded_char_id import decode_char_id, encode_char_id
+from chardata.model_wrappers import class_label
 from chardata.models import CHAR_BLOBS, BuildVote, Char
 from chardata.presets import DEFAULT_STYLE, ELEMENT_BOXES, NO_ELEMENT, NO_ELEMENT_LABEL, play_styles
 from chardata.public_name import shown_names
@@ -34,6 +35,7 @@ from chardata.smart_build import ASPECT_TO_NAME
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES, LOCALIZED_ELEMENTS
 from chardata.version_compat import filter_classes_for_version
 from chardata.views import user_has_projects
+from chardata.wakfu_builds import class_picture
 
 from django.conf import settings
 from django.core.cache import cache
@@ -63,6 +65,8 @@ _CLASS_AVATAR_DIRS = {'Bellaphone', 'Cra', 'Ecaflip', 'Eliotrope', 'Eniripsa', '
 
 def _featured_avatar(char):
     cls = char.char_class or ''
+    if char.game_version == 'wakfu':
+        return class_picture(cls)
     if cls not in _CLASS_AVATAR_DIRS:
         return static('chardata/QuestionMark-missing.png')
     idx = 1 + (int(char.id or 0) % 6)
@@ -104,7 +108,7 @@ def _still_public(rows):
     return [row for row in rows if decode_char_id(row['encoded_char_id']) in public]
 
 
-def _get_featured_builds(request, game_version):
+def get_featured_builds(request, game_version):
     """Links and the anonymous name are built per request, never cached; a build deleted or unshared since is dropped."""
     cache_key = 'home_featured_builds:7:%s:%s' % (
         game_version, patch_of(current_data_version(game_version)))
@@ -116,6 +120,7 @@ def _get_featured_builds(request, game_version):
                  name=build['name'] or fallback_name(build['char_class'], build['level']),
                  named=bool(build['name']),
                  owner=build['creator'],
+                 class_label=class_label(build['char_class'], game_version),
                  creator=build['creator'] or _('Anonymous'),
                  link=version_reverse(request, 'solution_linked',
                                       build['char_name'],
@@ -267,7 +272,7 @@ def home(request, char_id=0):
     
     
     game_version = getattr(request, 'game_version', 'dofus3')
-    featured_builds = _get_featured_builds(request, game_version)
+    featured_builds = get_featured_builds(request, game_version)
 
     return set_response(request,
                         'chardata/home.html',

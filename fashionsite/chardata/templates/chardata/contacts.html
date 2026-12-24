@@ -58,7 +58,7 @@
             <table style="width: 450px;">
             <tr>
             <td class='input-stat-name' style="width: 130px;">
-                <label for="name">{% trans "Name" %}:</label> <span style="font-size: 11px; vertical-align: top;">({% trans "optional" %})</span>
+                <label for="name">{% trans "Name" %}{% if LANGUAGE_CODE == 'fr' %}&nbsp;{% endif %}:</label> <span style="font-size: 11px; vertical-align: top;">({% trans "optional" %})</span>
             </td>
             <td style="vertical-align: top;">
                 <input type="text" name="name" class="pretty-input" value="{% if useralias %}{{useralias}}{% else %}{{ user.get_full_name }}{% endif %}" id="name" style="width:250px;" />

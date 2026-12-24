@@ -1,0 +1,300 @@
+.wakfu-spells {
+    padding: 12px;
+    text-align: left;
+}
+.wakfu-spells .brown-box {
+    display: block;
+    width: auto;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 12px;
+    border-radius: 8px;
+}
+.wakfu-spells-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.wakfu-spells-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.wakfu-class-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+}
+.wakfu-class-list a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 8px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    text-decoration: none;
+}
+.wakfu-class-list a[aria-current] {
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+.wakfu-class-list img {
+    object-fit: contain;
+}
+.wakfu-class-list-small {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+.wakfu-class-list-small img {
+    width: 24px;
+    height: 24px;
+}
+.wakfu-level-form {
+    margin: 12px 0;
+}
+.wakfu-level-form > * {
+    margin-right: 8px;
+}
+.wakfu-level-form input {
+    width: 80px;
+}
+.wakfu-spell-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    gap: 12px;
+    align-items: start;
+}
+.wakfu-spell {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.wakfu-spell-head {
+    display: flex;
+    gap: 10px;
+}
+.wakfu-spell-head > div {
+    min-width: 0;
+}
+.wakfu-spell-icon {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+.wakfu-spell-name {
+    margin: 0;
+    font-size: 1.1rem;
+}
+.wakfu-spell-locked .wakfu-spell-icon {
+    filter: grayscale(1);
+}
+.wakfu-spell-figures {
+    width: 100%;
+    margin: 6px 0;
+    border-collapse: collapse;
+}
+.wakfu-spell-figures th,
+.wakfu-spell-figures td {
+    padding: 4px 6px 4px 0;
+    border-bottom: 1px solid rgba(128, 110, 80, 0.45);
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+}
+.wakfu-spell-figures th:first-child {
+    width: 100%;
+}
+.wakfu-spell-figures thead th {
+    white-space: nowrap;
+    font-size: 0.85em;
+}
+.wakfu-spell-figures td {
+    font-weight: 700;
+    white-space: nowrap;
+}
+.wakfu-row-conditional td {
+    font-style: italic;
+}
+.wakfu-mark {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    font-size: 0.85em;
+}
+.wakfu-mark-condition {
+    border-style: dashed;
+}
+.wakfu-spell-note {
+    margin: 4px 0;
+    font-style: italic;
+}
+.wakfu-spell-critical {
+    margin: 8px 0 0;
+}
+.wakfu-turn,
+.wakfu-deck {
+    margin: 12px 0;
+}
+.wakfu-turn-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    gap: 10px;
+    align-items: end;
+}
+.wakfu-turn-fields label {
+    display: block;
+}
+.wakfu-turn-fields .pretty-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px;
+}
+.wakfu-turn-stats {
+    margin: 12px 0;
+}
+.wakfu-turn-stats > summary {
+    width: fit-content;
+    min-height: 40px;
+    font-weight: 600;
+    line-height: 40px;
+    cursor: pointer;
+}
+@media (max-width: 480px) {
+    .wakfu-turn-stats .wakfu-turn-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+.wakfu-turn fieldset {
+    min-width: 0;
+    margin: 12px 0;
+    padding: 8px 12px 12px;
+    border: 1px solid rgba(128, 110, 80, 0.6);
+    border-radius: 8px;
+}
+.wakfu-turn-checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    margin-right: 16px;
+}
+.wakfu-turn-value b {
+    font-size: 1.8rem;
+}
+.wakfu-turn-casts,
+.wakfu-passive-effects,
+.wakfu-deck-slots {
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+}
+.wakfu-turn-casts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.wakfu-turn-casts li,
+.wakfu-passive-effects li {
+    display: flex;
+    gap: 8px;
+}
+.wakfu-passive-effects li {
+    margin-bottom: 10px;
+}
+.wakfu-passive-effects p {
+    margin: 2px 0;
+}
+.wakfu-deck-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.wakfu-deck-slots li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    font-size: 0.75em;
+    text-align: center;
+}
+.wakfu-deck-slots .wakfu-slot-closed {
+    border-style: dashed;
+}
+.wakfu-deck-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+    gap: 6px;
+    margin: 8px 0 16px;
+}
+.wakfu-deck-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 48px;
+    overflow-wrap: anywhere;
+}
+.wakfu-deck-error {
+    font-weight: 700;
+}
+html.fm-modern .wakfu-class-list a,
+html.fm-modern .wakfu-deck-slots li {
+    border-color: var(--fm-border-strong);
+    background: var(--fm-surface-2);
+    color: var(--fm-text);
+}
+html.fm-modern .wakfu-class-list a[aria-current] {
+    border-color: var(--fm-accent-line);
+    background: var(--fm-accent-soft);
+}
+html.fm-modern .wakfu-mark {
+    border-color: var(--fm-border-strong);
+    color: var(--fm-muted);
+}
+html.fm-modern .wakfu-deck-error {
+    color: var(--fm-error-text);
+}
+.wakfu-el {
+    font-weight: 600;
+}
+.wakfu-el-fire { color: #a8331f; }
+.wakfu-el-water { color: #1b5f8f; }
+.wakfu-el-earth { color: #2a6e35; }
+.wakfu-el-air { color: #75449f; }
+html.fm-dark .wakfu-el-fire { color: #f08a76; }
+html.fm-dark .wakfu-el-water { color: #7cc0f0; }
+html.fm-dark .wakfu-el-earth { color: #82cc8c; }
+html.fm-dark .wakfu-el-air { color: #cda6f2; }
+.encyclopedia-item-head img.wakfu-sidekick-portrait {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    width: 123px;
+    height: 152px;
+    margin-bottom: 8px;
+}
+@media (max-width: 480px) {
+    .encyclopedia-item-head img.wakfu-sidekick-portrait {
+        width: 60px;
+        height: 74px;
+    }
+}
+.wakfu-line-element {
+    width: 18px;
+    height: 18px;
+    margin: 0 3px;
+    vertical-align: -4px;
+}
+.wakfu-sidekick .wakfu-level-form .wakfu-chips {
+    display: inline-flex;
+}
+.wakfu-sidekick .wakfu-level-form p {
+    margin: 6px 0 0;
+}

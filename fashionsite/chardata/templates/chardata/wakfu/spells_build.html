@@ -1,0 +1,207 @@
+{% extends "chardata/wakfu/base.html" %}
+{% load static_s3 %}
+{% load i18n %}
+{% load l10n %}{% load wakfu_numbers %}
+{% load version_url %}
+
+{% block title %}{{ build_name }} - {% trans "Wakfu spells" %} · {% trans "The Dofus Fashionista" %}{% endblock %}
+{% block meta_robots %}noindex, follow{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block modern_page_css %}
+<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-encyclopedia.css" %}">
+{% endblock %}
+{% block css %}{% include "chardata/wakfu/spells_css.html" %}{% endblock %}
+
+{% block wakfu_main %}
+<div class="wakfu-spells text">
+    <h1 class="wakfu-spells-title">{% if this_class %}<img src="{{ this_class.icon_url }}" alt=""
+        width="40" height="40" decoding="async"> {% endif %}{{ build_name }}</h1>
+    {% if solution_url %}<p><a href="{{ solution_url }}">{% trans "See the build" %}</a></p>{% endif %}
+    {% if not class_name %}
+    <p>{% trans "This build has no Wakfu class yet, so it has no spells to show." %}
+       <a href="{% game_url 'spell_classes' %}">{% trans "See the spells of each class" %}</a></p>
+    {% else %}
+    <p>{% include "chardata/wakfu/game_text.html" with text=class_name %},
+       {% blocktrans with level=level|unlocalize %}Level {{ level }}{% endblocktrans %}</p>
+    {% if game_text_lang %}
+    <p class="wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>
+    {% endif %}
+    <p class="wakfu-spells-jump"><a href="#turn">{% trans "Best turn" %}</a>
+       <a href="#deck">{% trans "Deck" %}</a> <a href="#spells">{% trans "Spells" %}</a></p>
+
+    <section id="turn" class="wakfu-turn brown-box">
+        <h2>{% trans "Best turn" %}</h2>
+        <form method="get" class="wakfu-turn-form">
+            <div class="wakfu-turn-fields">
+                <div>
+                    <label for="goal">{% trans "Goal of the turn" %}</label>
+                    <select class="pretty-input" id="goal" name="goal">
+                        {% for one in goals %}
+                        <option value="{{ one.key }}"{% if one.on %} selected{% endif %}>
+                            {{ one.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="reach">{% trans "Distance to the target" %}</label>
+                    <select class="pretty-input" id="reach" name="reach">
+                        <option value="">{% trans "Choose" %}</option>
+                        {% for one in reaches %}
+                        <option value="{{ one.key }}"{% if one.on %} selected{% endif %}>
+                            {{ one.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="side">{% trans "Side hit" %}</label>
+                    <select class="pretty-input" id="side" name="side">
+                        {% for one in sides %}
+                        <option value="{{ one.key }}"{% if one.on %} selected{% endif %}>
+                            {{ one.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="spells-used">{% trans "Spells used" %}</label>
+                    <select class="pretty-input" id="spells-used" name="spells">
+                        <option value="deck"{% if deck_only %} selected{% endif %}{% if not has_deck %} disabled{% endif %}>{% trans "The deck" %}</option>
+                        <option value="all"{% if not deck_only %} selected{% endif %}>{% trans "Every spell of the class" %}</option>
+                    </select>
+                </div>
+            </div>
+            <fieldset class="wakfu-turn-checks">
+                <legend>{% trans "Elements" context "wakfu" %}</legend>
+                {% for one in elements %}
+                <label><input type="checkbox" name="element"
+                        value="{{ one.key }}"{% if one.on %} checked{% endif %}>
+                    <span class="wakfu-el wakfu-el-{{ one.key }}">{{ one.name }}</span></label>
+                {% endfor %}
+                <label><input type="checkbox" name="berserk"
+                        value="1"{% if berserk %} checked{% endif %}>
+                    {% trans "Berserk (half of the health or less)" %}</label>
+            </fieldset>
+            <details class="wakfu-turn-stats"
+                {% if sheet_changed or not from_equipment %}open{% endif %}>
+                <summary>{% trans "Stats" %}</summary>
+                <p>{% if sheet_changed %}{% trans "These are the stats you typed." %}{% elif from_equipment %}{% trans "These are the totals of the build's equipment." %}{% else %}{% trans "These are the stats of a character with no equipment. Type yours to get your damage." %}{% endif %}</p>
+                <div class="wakfu-turn-fields">
+                    {% for stat in sheet %}
+                    <div>
+                        <label for="{{ stat.key }}">
+                            {% include "chardata/wakfu/game_text.html" with text=stat.name %}
+                            {% if stat.percent %}(%){% endif %}</label>
+                        <input class="pretty-input" id="{{ stat.key }}" name="{{ stat.key }}"
+                            type="number" step="1"
+                            {% if stat.top %}min="0" max="{{ stat.top|unlocalize }}"{% endif %}
+                            value="{{ stat.value|unlocalize }}">
+                    </div>
+                    {% endfor %}
+                </div>
+            </details>
+            <button class="button-generic" type="submit">{% trans "Compute" %}</button>
+        </form>
+
+        {% if turn %}
+        <div class="wakfu-turn-result">
+            {% if turn.casts %}
+            <p class="wakfu-turn-value"><b>{{ turn.value|figure }}</b> {{ turn.goal_name }}</p>
+            {% elif turn.not_computed %}<p>{% blocktrans with goal=turn.goal_name %}{{ goal }}: not computed yet for this class.{% endblocktrans %}</p>{% endif %}
+            {% if set_passives %}<p>{% trans "No deck is saved, so this turn takes the passives of the set:" %} {% include "chardata/wakfu/game_text.html" with text=set_passives|join:", " %}</p>{% endif %}
+            {% if set_turn %}<p>{% if saved_deck %}{% trans "This turn uses the saved deck." %} {% endif %}{% blocktrans with damage=set_turn|figure %}The page of the build shows {{ damage }}: that turn takes the passives of the set and every spell of the class.{% endblocktrans %}</p>{% endif %}
+            {% if turn.casts %}
+            <ol class="wakfu-turn-casts">
+                {% for spell in turn.casts %}
+                <li>{% include "chardata/wakfu/spells_icon.html" %}
+                    <span><b>{% include "chardata/wakfu/game_text.html" with text=spell.name %}</b>
+                    <span class="wakfu-mark">x{{ spell.times|unlocalize }}</span><br>
+                    {% blocktrans with each=spell.each|figure total=spell.total|figure %}{{ each }} per cast, {{ total }} in all{% endblocktrans %}</span></li>
+                {% endfor %}
+            </ol>
+            {% elif not turn.not_computed %}
+            <p>{% trans "No spell fits these settings." %}</p>
+            {% endif %}
+            {% if turn.elements %}
+            <p>{% for one in turn.elements %}<span class="wakfu-el wakfu-el-{{ one.key }}">{% blocktrans with label=one.name %}{{ label }}:{% endblocktrans %} {{ one.value|figure }}</span> {% endfor %}</p>
+            {% endif %}
+            <p>{% if not turn.casts_per_spell and turn.targets > 1 %}{% blocktrans with ap=turn.ap|unlocalize mp=turn.mp|unlocalize wp=turn.wp|unlocalize targets=turn.targets|unlocalize %}Computed with {{ ap }} AP, {{ mp }} MP and {{ wp }} WP to spend, within the uses per turn, the uses per target and the cooldown of each spell. An area effect counts on {{ targets }} targets.{% endblocktrans %}{% elif not turn.casts_per_spell %}{% blocktrans with ap=turn.ap|unlocalize mp=turn.mp|unlocalize wp=turn.wp|unlocalize %}Computed on one target with {{ ap }} AP, {{ mp }} MP and {{ wp }} WP to spend, within the uses per turn, the uses per target and the cooldown of each spell.{% endblocktrans %}{% else %}{% blocktrans with ap=turn.ap|unlocalize mp=turn.mp|unlocalize wp=turn.wp|unlocalize times=turn.casts_per_spell|unlocalize %}Computed with {{ ap }} AP, {{ mp }} MP and {{ wp }} WP to spend, one target and at most {{ times }} casts of the same spell.{% endblocktrans %}{% endif %}
+               {% if turn.goal == 'damage' or turn.goal == 'heal' %}{% trans "Critical hits count at the critical hit chance of the stats above." %}{% endif %}
+               {% if turn.goal == 'damage' %}{% trans "The resistance of the target is not taken off." %}{% endif %}</p>
+            {% if turn.gauge %}
+            {% include "chardata/wakfu/turn_gauge.html" with gauge=turn.gauge only %}
+            {% endif %}
+            {% if turn.assumed %}<p>{% trans "Taken as true:" %} {{ turn.assumed|join:", " }}</p>{% endif %}
+            {% if turn.counted %}
+            <h3>{% trans "Conditional effects counted" %}</h3>
+            <ul class="encyclopedia-list">{% for one in turn.counted %}<li>{% blocktrans with label=one.condition %}{{ label }}:{% endblocktrans %} {% include "chardata/wakfu/game_text.html" with text=one.spells %}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if turn.dropped %}
+            <h3>{% trans "Conditional effects left out" %}</h3>
+            <ul class="encyclopedia-list">{% for one in turn.dropped %}<li>{% blocktrans with label=one.condition %}{{ label }}:{% endblocktrans %} {% include "chardata/wakfu/game_text.html" with text=one.spells %}</li>{% endfor %}</ul>
+            {% endif %}
+            {% if turn.unmodelled %}
+            <h3>{% trans "Not computed yet" %}</h3>
+            <ul class="encyclopedia-list">{% for one in turn.unmodelled %}<li>{% if one.spells %}{% blocktrans with label=one.condition %}{{ label }}:{% endblocktrans %}{% else %}{{ one.condition }}{% endif %}{% if one.spells %} {% include "chardata/wakfu/game_text.html" with text=one.spells %}{% endif %}</li>{% endfor %}</ul>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="wakfu-turn-missing">{% trans "Choose your elements and the distance to the target to compute the turn." %}</p>
+        {% endif %}
+    </section>
+
+    <section id="deck" class="wakfu-deck brown-box">
+        <h2>{% trans "Deck" %}</h2>
+        {% for error in deck.errors %}
+        <p class="wakfu-deck-error" role="alert">{{ error }}</p>
+        {% endfor %}
+        {% if deck_changed %}<p>{% trans "Some saved spells do not fit the class or the level of the build any more, so they are left out." %}</p>{% endif %}
+        {% if owned %}<form method="post">{% csrf_token %}{% endif %}
+        {% for kind in deck.kinds %}
+        <div class="wakfu-deck-kind" data-deck-kind="{{ kind.field }}">
+            <h3>{{ kind.name }}</h3>
+            <ol class="wakfu-deck-slots">
+                {% for slot in kind.slots %}
+                <li class="{% if not slot.open %}wakfu-slot-closed{% endif %}">{% if slot.spell %}<img src="{{ slot.spell.icon_url }}" width="40" height="40" alt="{{ slot.spell.name }}" title="{{ slot.spell.name }}">{% elif not slot.open %}<span>{% blocktrans with level=slot.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>{% endif %}</li>
+                {% endfor %}
+            </ol>
+            {% if owned %}
+            <div class="wakfu-deck-choices">
+                {% for spell in kind.choices %}
+                <label
+                    class="wakfu-deck-choice{% if spell.locked %} wakfu-spell-locked{% endif %}">
+                    <input type="checkbox" name="{{ kind.field }}"
+                        value="{{ spell.id|unlocalize }}"{% if spell.chosen %} checked{% endif %}
+                        {% if spell.locked %}disabled{% endif %}>
+                    {% include "chardata/wakfu/spells_icon.html" %}
+                    <span>{% include "chardata/wakfu/game_text.html" with text=spell.name %}{% if spell.locked %}<br>{% blocktrans with level=spell.unlock|unlocalize %}Level {{ level }}{% endblocktrans %}{% endif %}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% if owned %}{% if from_equipment %}
+        <p>{% trans "The deck counts on this page only: the page of the build keeps the passives of the set." %}</p>{% endif %}
+        <button class="button-generic" type="submit">{% trans "Save the deck" %}</button></form>{% endif %}
+
+        {% if passives %}
+        <h3>{% trans "What the chosen passives change" %}</h3>
+        <ul class="wakfu-passive-effects">
+            {% for spell in passives %}
+            <li>{% include "chardata/wakfu/spells_icon.html" %}
+                <div><b>{% include "chardata/wakfu/game_text.html" with text=spell.name %}</b>
+                {% if spell.counted %}<p>{% trans "Counted:" %} {% include "chardata/wakfu/game_text.html" with text=spell.counted|join:", " %}</p>{% endif %}
+                {% if spell.condition_missed %}<p>{% trans "Not counted: its condition does not hold with these stats" %}</p>{% endif %}
+                {% for reason in spell.not_counted %}<p>{% trans "Not counted:" %} {{ reason }}</p>{% endfor %}</div></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </section>
+
+    <div id="spells">
+        <p>{% trans "The tables use the stats above, the counted passives and no enemy resistance. The texts under them give their numbers at the top level." %}</p>
+        {% include "chardata/wakfu/spells_sections.html" %}
+    </div>
+    {% if owned %}<script src="{% static "chardata/wakfu-deck.js" %}" defer></script>{% endif %}
+    {% endif %}
+</div>
+{% endblock %}

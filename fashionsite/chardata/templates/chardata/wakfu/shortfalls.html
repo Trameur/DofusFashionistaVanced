@@ -1,0 +1,18 @@
+{% load i18n %}
+{% load l10n %}
+<div class="wakfu-table-wrap">
+<table class="wakfu-table">
+    <thead><tr><th scope="col">{% trans "Characteristic" %}</th>
+        <th scope="col">{% trans "Asked" %}</th>
+        <th scope="col">{% trans "Reached" %}</th></tr></thead>
+    <tbody>
+    {% for row in shortfalls %}
+    <tr><th scope="row">
+        {% if row.is_game %}
+        {% include "chardata/wakfu/game_text.html" with text=row.name %}{% else %}
+        {{ row.name }}{% endif %}</th>
+        <td>{{ row.asked|unlocalize }}</td><td>{{ row.reached|unlocalize }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
