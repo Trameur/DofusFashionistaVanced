@@ -553,9 +553,15 @@
         {% endif %}
         {% elif solver_aimed %}
         <p class="solver-why-line solver-aimed">{% trans "This set was chosen for how it fights one monster. On your criteria alone, another set may be better." %}</p>
-        {% elif solver_proven %}
+        {% elif solver_scope == 'first_set' %}
+        <p class="solver-why-line solver-finished">{% trans "The search finished, but it counted weapon and critical hits as read on a first set, while the build score reads the weapon hits on this one. Another set may score a little higher." %}</p>
+        {% elif solver_scope == 'safeguard' %}
+        <p class="solver-why-line solver-finished">{% trans "The search finished under the limits of the safeguard. A set going past them may score higher." %}</p>
+        {% elif solver_scope == 'changed' %}
+        <p class="solver-why-line solver-finished">{% trans "The build or the items of the game changed since this search. Tailor a new set to know whether another one scores higher now." %}</p>
+        {% elif solver_scope == 'holds' %}
         <p class="solver-why-line">{% trans "Proven optimum. The solver checked that no other legal combination scores higher on your criteria." %}</p>
-        {% else %}
+        {% elif not solver_proven and not solver_unsaid %}
         {% if solver_tolerance %}
         <p class="solver-why-line solver-tolerance">{% blocktrans with gap=solver_tolerance %}Quick search: the solver stopped as soon as it knew this set is within {{ gap }}% of the best on your criteria. A better set may exist, so this is not a proof.{% endblocktrans %}</p>
         {% else %}
@@ -1068,7 +1074,7 @@
         <form id="comment_form" class="comment-form" onsubmit="return postComment(event);">
             <textarea id="comment_content" name="content" rows="3" maxlength="2000"
                       placeholder="{% trans 'Share your thoughts on this build...' %}"
-                      class="comment-textarea" required></textarea>
+                      class="comment-textarea pretty-input" required></textarea>
             <div class="comment-form-actions">
                 <span id="comment_error" class="comment-error"></span>
                 <button type="submit" class="button-generic">{% trans "Post Comment" %}</button>
@@ -1205,7 +1211,10 @@
             build(look).catch(function () {
                 canvas.style.display = 'none';
                 var fallback = document.querySelector('.char-banner-avatar');
-                if (fallback) { fallback.style.display = ''; }
+                if (fallback) {
+                    fallback.style.display = '';
+                    canvas.parentNode.appendChild(fallback);
+                }
             });
 
             function stepPreview(direction) {
@@ -1301,7 +1310,13 @@
                         return !box.checked;
                     }).map(function (box) { return box.dataset.slot; });
                     $.post(apiBase + '/setcharhidden/{{char.id}}/', {hidden: hidden.join(',')},
-                           function (nextLook) { build(nextLook); }).fail(function(xhr) {
+                           function (nextLook) {
+                               if (nextLook.family !== look.family) {
+                                   location.reload();
+                                   return;
+                               }
+                               build(nextLook);
+                           }).fail(function(xhr) {
                         changed.checked = !changed.checked;
                         sayNotSaved(xhr);
                     });

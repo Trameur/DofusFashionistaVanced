@@ -225,7 +225,7 @@ function popupSwitch(top) {
 function clearSwitchDiv(thisItemName, imageURL) {
     loadUrl = imageURL;
     if (thisItemName != "") {
-        $(".removing-div").text(gettext("Removing ") + thisItemName);
+        $(".removing-div").text(gettext("Replacing ") + thisItemName);
     } else {
         $(".removing-div").text(gettext("Adding Item"));
     }
@@ -307,17 +307,18 @@ function getStatFiltersPayload() {
 
 function populateSwitchDivInitial(key, page, itemNames, char_id, thisItemName, callBack, showComparison, orderByStat = true) {
     if (thisItemName != "") {
-        $(".removing-div").text(gettext("Removing ") + thisItemName);
+        $(".removing-div").text(gettext("Replacing ") + thisItemName);
     } else {
         $(".removing-div").text(gettext("Adding Item"));
     }
     $(".search-div").empty();
+    var nameString = gettext("Item name").replace(/'/g, "&#39;");
     searchString = gettext("Search");
     resetString = gettext("Reset");
     addFilterString = gettext("Add filter");
     $(".search-div").append($("\
     <div>\
-        <input id='input-search-term'></input>\
+        <input id='input-search-term' placeholder='" + nameString + "' aria-label='" + nameString + "'>\
         <button id='button-search' class='button-generic'>" + searchString + "</button>\
         <button id='button-reset' class='button-generic'>" + resetString + "</button>\
         <button id='button-add-stat-filter' class='button-generic' style='margin-left: 6px;'>" + addFilterString + "</button>\

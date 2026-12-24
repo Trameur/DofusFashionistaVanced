@@ -39,6 +39,7 @@ from chardata.compare_fight_search import FightSearches
 from chardata.defense_turn import heal_rounding, may_assume_states
 from chardata.encoded_char_id import decode_char_id, encode_char_id
 from chardata.item_sources import acquisition_summary, attach_acquisition
+from chardata.item_spells import without_unworn_item_spells
 from chardata.middleware import looks_like_a_robot
 from chardata.models import BuildVote, Char, SolutionGeneration
 from chardata.model_wrappers import build_label
@@ -436,7 +437,9 @@ def _build_spell_preview_context(request, chars, model_results):
     spell_entries = []
     class_spells = spells_by_class.get(selected_spell_class, [])
     hp_shares = hp_share_hits_for_version(game_version)
-    for index, spell in enumerate(class_spells + spells_by_class.get('default', [])):
+    shared_spells = without_unworn_item_spells(spells_by_class.get('default', []),
+                                               [solution for solution in model_results.values() if solution])
+    for index, spell in enumerate(class_spells + shared_spells):
         bucket = selected_spell_class if index < len(class_spells) else 'default'
         hp_share = hp_shares.get(bucket, {}).get(getattr(spell, 'spell_id', None))
         if not hp_share and not _spell_has_direct_damage(spell):

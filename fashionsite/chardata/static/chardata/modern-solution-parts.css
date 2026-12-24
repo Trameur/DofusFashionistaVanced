@@ -311,7 +311,7 @@ html.fm-modern :is(.fm-sol-crit-actions,.fm-sol-turn) .button-generic.fm-btn-sm{
 
 @media (max-width:760px){
   html.fm-modern .solution-item-expand-header .solution-item-button{ padding:15.5px !important; margin:-11.5px 0; }
-  html.fm-modern .solution-item-expand-header .solution-item-icons{ margin-top:12px !important; }
+  html.fm-modern .solution-item-expand-header .solution-item-icons{ margin-top:14px !important; }
   html.fm-modern #pages .pages-link,
   html.fm-modern #pages .pages-current{ min-width:32px; min-height:32px; }
   html.fm-modern .solution-item-expand-header .solution-item-icons{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,44px); }
@@ -418,7 +418,7 @@ html.fm-modern :is(.fm-sol-crit-actions,.fm-sol-turn) .button-generic.fm-btn-sm{
     html.fm-modern .fm-sol-doll .solution-item-name-div > span[id^="item-name-"]{ font-size:14px; overflow-wrap:break-word; }
     html.fm-modern .fm-sol-doll .solution-item-name-div .solution-item-source{ font-size:11.5px; }
     html.fm-modern .fm-sol-doll .solution-item-link-div{ top:4px; right:4px; }
-    html.fm-modern .fm-sol-doll .solution-item-expand-header .solution-item-icons{ justify-content:center; margin:6px 0 0 !important; grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,44px)); row-gap:23px; }
+    html.fm-modern .fm-sol-doll .solution-item-expand-header .solution-item-icons{ justify-content:center; margin:14px 0 0 !important; grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,44px)); row-gap:23px; }
     html.fm-modern .solution-item-section .solution-item-name-div .fm-set-tag{ display:block; white-space:normal !important; text-align:inherit; }
     html.fm-modern .solution-item-section .solution-item-name-div .fm-set-tag::before{ display:inline-block; margin-right:5px; vertical-align:1px; }
     html.fm-modern .solution-item-section .solution-item-name-div .fm-set-tag .fm-set-tag-name{ overflow-wrap:normal; }

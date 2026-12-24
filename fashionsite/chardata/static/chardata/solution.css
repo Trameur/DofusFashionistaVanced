@@ -964,3 +964,24 @@ html.fm-enhanced #popUpDiv .select-button-div button:disabled {
     min-height: 44px;
     margin-left: 16px;
 }
+html:not(.fm-modern, .fm-enhanced) .fm-sol-actions-row #link_sharing_url_text[style*="display: none"],
+html.fm-enhanced .fm-sol-actions-row #link_sharing_url_text[style*="display: none"] {
+    display: inline-block !important;
+    visibility: hidden;
+}
+html:not(.fm-modern, .fm-enhanced) .fm-sol-actions-row #link_sharing_state,
+html.fm-enhanced .fm-sol-actions-row #link_sharing_state {
+    display: inline-block;
+}
+@media (max-width: 759px) {
+    html:not(.fm-modern, .fm-enhanced) .fm-sol-actions-row > div:has(> :is(#link_sharing_button, #link_sharing_url_text)),
+    html.fm-enhanced .fm-sol-actions-row > div:has(> :is(#link_sharing_button, #link_sharing_url_text)) {
+        display: block !important;
+        margin-top: 4px;
+    }
+    html:not(.fm-modern, .fm-enhanced) .fm-sol-actions-row #link_sharing_state,
+    html.fm-enhanced .fm-sol-actions-row #link_sharing_state {
+        display: block;
+        min-height: 32px;
+    }
+}

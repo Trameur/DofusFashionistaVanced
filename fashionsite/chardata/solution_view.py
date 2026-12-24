@@ -38,6 +38,7 @@ from chardata.translation_util import localized_stat_name
 from chardata.min_stats import (counts_up_to_offered, get_max_stats,
                                 get_min_stats_digested_by_key)
 from chardata.presets import choices_line, guard_facts, guard_line
+from chardata.proof import CHANGED, gap_holds, proof_scope, shown_proof
 from chardata.character_look import (CLASS_TO_BREED, DEFAULT_COLORS,
                                      MOUNT_SLOT, PREVIEW_SIZES, SLOT_TO_NODE,
                                      UNDRAWN_SLOTS, breed_colors,
@@ -249,12 +250,6 @@ def _counted_beyond_the_weights(minimal_solution_blob):
     return (getattr(minimal, 'beyond_weights', None) or {}).get('counted', '')
 
 
-def _tolerance_shown(minimal_solution_blob):
-    """The percent of the best a quick search stopped within; None when it searched to a proof or ran out of time."""
-    tolerance = getattr(_stopped_solve(minimal_solution_blob), 'tolerance', None)
-    return gap_percent(tolerance) if tolerance else None
-
-
 def _max_search_url(request, char, stopped):
     """The url starting the build's search at the highest effort level, '' when its set already withstood one that long."""
     level = EFFORT_LEVELS[-1]
@@ -326,12 +321,12 @@ _PIECE_LABELS = {'hat': gettext_lazy('Hat'), 'cloak': gettext_lazy('Cloak'),
                  'mount': gettext_lazy('Mount')}
 
 
-def _default_colors(char):
-    """Game default colors for the class and gender."""
+def _default_colors(char, look):
+    """Game default colors for the class and gender, in the art the look is drawn with."""
     breed = CLASS_TO_BREED.get(char.char_class)
     if breed is None:
         return list(DEFAULT_COLORS)
-    return breed_colors(breed, getattr(char, 'gender', 0) or 0)
+    return breed_colors(breed, getattr(char, 'gender', 0) or 0, (look or {}).get('family'))
 
 
 def _preview_pieces(char, look=None):
@@ -578,9 +573,10 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
         if facts is not None:
             proven = facts[0]
         else:
-            proven = get_solver_facts(char.minimal_solution)[0]
+            proven, tolerance = shown_proof(char, read_char_blob(
+                char.minimal_solution, None, 'minimal_solution', char))
+            tolerance = gap_percent(tolerance) if tolerance else None
             time_limit = (guard_facts(char.minimal_solution) or {}).get('time_limit')
-            tolerance = _tolerance_shown(char.minimal_solution)
         if proven is True:
             lines += ['', _('Proven optimum. The solver checked that no '
                             'other legal combination scores higher on '
@@ -652,7 +648,7 @@ def class_avatar_path(char):
     """Static path of the stable per-char avatar; placeholder for a class with no art."""
     cls = char.char_class or ''
     if cls not in _CLASS_AVATAR_DIRS:
-        return 'chardata/QuestionMark-lighttheme.png'
+        return 'chardata/QuestionMark-missing.png'
     idx = 1 + (int(char.id or 0) % _CLASS_AVATAR_COUNT)
     return 'chardata/designs/wizard/%s/myWizard%s%d.png' % (cls, cls, idx)
 
@@ -1009,10 +1005,13 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         solver_seconds += solver_guard.get('other_seconds') or solver_aim.get('other_seconds') or 0
     stopped = _stopped_solve(solved_blob)
     stopped_search = (getattr(stopped, 'search', None) or {}) if stopped is not None else {}
-    stopped_gap = search_gap(stopped_search)
+    stopped_gap = (search_gap(stopped_search)
+                   if stopped is not None and gap_holds(char, stopped) else None)
+    solver_scope = proof_scope(char, solved_minimal)
+    shown_proven, shown_tolerance = shown_proof(char, solved_minimal)
     solver_time_limit = (stopped_search.get('limit') or solver_guard.get('time_limit')
                          or SOLVER_TIME_LIMIT_SECONDS)
-    solver_tolerance = _tolerance_shown(solved_blob)
+    solver_tolerance = gap_percent(shown_tolerance) if shown_tolerance else None
     continue_search_url = ''
     if stopped is not None and not is_guest and not is_generation_snapshot:
         try:
@@ -1049,18 +1048,19 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         if _sol_for_text is not None:
             share_text = _build_share_text(
                 request, char, _sol_for_text,
-                facts=(solver_proven, solver_seconds),
+                facts=(shown_proven, solver_seconds),
                 time_limit=solver_time_limit, tolerance=solver_tolerance)
             if char.link_shared:
                 try:
                     og_description = _build_og_description(
-                        char, _sol_for_text, solver_proven, solver_tolerance)
+                        char, _sol_for_text, shown_proven, solver_tolerance)
                 except Exception:
                     logger.exception('Failed to build the og description '
                                      '(char %s)', char.id)
             build_check = _build_check(
                 char, _sol_for_text,
-                proven_best=bool(solver_proven and not solver_closest
+                proven_best=bool(solver_proven and solver_scope != CHANGED
+                                 and not solver_closest
                                  and not solver_aim.get('kept')))
             build_score = project_build_score(char, _sol_for_text, stored_only=is_guest)
     except Exception:
@@ -1167,7 +1167,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'class_avatar': class_avatar,
               'og_image': get_og_image(char),
               'character_look': json.dumps(character_look) if character_look else '',
-              'character_colors': parse_colors(char.colors, _default_colors(char)) if character_look else [],
+              'character_colors': parse_colors(char.colors, _default_colors(char, character_look)) if character_look else [],
               'character_pieces': _preview_pieces(char, character_look) if character_look else [],
               'character_undrawn': _undrawn_pieces(character_look),
               'character_asset_version': asset_token() if character_look else '',
@@ -1215,6 +1215,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'current_solution_compare_id': char.id,
               'disable_solution_item_actions': is_generation_snapshot,
               'solver_proven': solver_proven,
+              'solver_scope': solver_scope,
+              'solver_unsaid': solver_proven is False and shown_proven is None,
               'solver_aimed': bool(solver_aim.get('kept')),
               'aimed_fight': aimed_fight,
               'aimed_fight_known': aimed_fight_known,
@@ -1367,7 +1369,7 @@ RESERVED_PATH_WORDS = frozenset((
     'itemadd', 'itemexchange', 'loadproject', 'local_login', 'login',
     'login_page', 'manageaccount', 'minstatspost', 'monster_targets',
     'options', 'optionspost', 'out', 'postcomment', 'project', 'random', 'register',
-    'remove', 'removetag', 'reportcomment', 'save_char', 'saveaccount',
+    'remove', 'removetag', 'reportcomment', 'restoreprojects', 'save_char', 'saveaccount',
     'saveproject', 'saveprojecttouser', 'send', 'setitemforbidden',
     'setitemlocked', 'setitemstatoverride', 'setslotlockempty', 'settings', 'setup',
     'setuppreview',
@@ -1589,12 +1591,13 @@ def set_piece_additions(request, char_id):
 def set_char_colors(request, char_id):
     """Preview only, never the build."""
     char = get_char_or_raise(request, char_id)
-    defaults = _default_colors(char)
+    game_version = getattr(request, 'game_version', 'dofus3')
+    solution = get_solution(char)
+    defaults = _default_colors(char, get_character_look(char, solution, game_version))
     wanted = parse_colors(request.POST.get('colors'), defaults)
     char.colors = '' if wanted == defaults else ','.join(wanted)
     char.save(update_fields=['colors'])
-    look = get_character_look(char, get_solution(char),
-                              getattr(request, 'game_version', 'dofus3'))
+    look = get_character_look(char, solution, game_version)
     return HttpResponseJson(json.dumps(look or {}))
 
 

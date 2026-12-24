@@ -96,7 +96,7 @@
                         {% for item in all_items %}
                             <div class="solution-item-icon-container" align="center">
                             {% if item %}
-                                {% static "chardata/QuestionMark-lighttheme.png" as fallback_img %}
+                                {% static "chardata/QuestionMark-missing.png" as fallback_img %}
                                 <img alt="{{item.localized_name}}" src="{{ item.file }}" class="solution-items-icon" tabindex="0" role="button" title="{{item.localized_name}}" align="middle" id="{{item.id}}" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
                             {% endif %}
                             </div>
@@ -336,7 +336,7 @@
             <tr class="solution-stat-summary-line compare-spell-row" data-spell-key="{{ row.key }}" data-spell-cell="{{ row.cell }}"{% if row.wait is not None %} data-spell-wait="{{ row.wait|unlocalize }}"{% endif %}>
                 <td class="solution-stat-summary-icon-cell">
                     {% if row.image_url %}
-                    {% static "chardata/QuestionMark-lighttheme.png" as fallback_img %}
+                    {% static "chardata/QuestionMark-missing.png" as fallback_img %}
                     <img alt="" src="{{ row.image_url }}" class="compare-spell-icon" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
                     {% endif %}
                 </td>
