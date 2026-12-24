@@ -1,7 +1,7 @@
 {
 "case_fields":["aspects","build","class","level","minimums","options","weights"],
 "cases":{
-"beta Cra 100":[["agi"],"Agi","Cra",100,"07fa9b41c1","0512058dc8","e42136f957"],
+"beta Cra 100":[["agi"],"Agi","Cra",100,"7bcef84749","0512058dc8","710ea77994"],
 "beta Iop 200":[["agi","int"],"Int/Agi","Iop",200,"2626f0f0f0","88fc1f9034","572182c902"],
 "dofus2 Cra 100":[["agi"],"Agi","Cra",100,"07fa9b41c1","0512058dc8","e42136f957"],
 "dofus2 Iop 200":[["agi","int"],"Int/Agi","Iop",200,"2626f0f0f0","88fc1f9034","572182c902"],

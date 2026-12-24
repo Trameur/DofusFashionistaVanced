@@ -1,9 +1,11 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Item names typed loosely: words in another order, a letter off, a type word."""
 
+import collections
 import re
 
 from chardata.forgemagie_view import _normalized_text
+from chardata.text_build_dressing import slot_of
 
 _MOT = re.compile(r'[^\W_]+')
 
@@ -13,6 +15,12 @@ MOT_COURT = 3
 # Words a line may hold past the longest name and still name one item
 MOTS_EN_PLUS = 2
 
+# Item names of one type that make a word theirs, though a spell holds it: "ivory", a colour of mounts
+MIN_NOMS_D_UN_TYPE = 20
+
+# Words a kind of mount stands beside, "Muldo Ivoire", "Muldo Ocre"; a colour stands beside the few kinds
+MIN_COULEURS = 10
+
 DIMINUTIFS = ('ita', 'ito', 'illa', 'illo', 'ica', 'ico', 'inha', 'inho')
 
 _CACHE = {}
@@ -21,6 +29,12 @@ _CACHE = {}
 def mots(texte):
     """The normalised words of a name or a line."""
     return _MOT.findall(_normalized_text(texte))
+
+
+def _longs(texte):
+    """The long words of a name, in order."""
+    liste = mots(texte) if isinstance(texte, str) else texte
+    return [mot for mot in liste if len(mot) > MOT_COURT and not mot.isdigit()]
 
 
 def _une_lettre(court, long_):
@@ -78,13 +92,17 @@ class Noms:
     """Every item name of a version in every language, by word.
 
     entrees: (item id, type name, [names]); mots_de_type: {word: {type names}};
-    panoplies: the set names; ordinaires: the words that alone never name an item.
+    panoplies: the set names; portables: those with a piece in entrees;
+    ordinaires: the words that alone never name an item.
     """
 
-    def __init__(self, entrees, mots_de_type, panoplies=(), ordinaires=()):
+    def __init__(self, entrees, mots_de_type, panoplies=(), ordinaires=(), portables=()):
         self.panoplies = [set(mots(nom)) for nom in panoplies]
+        self.panoplies_nues = self._sans_mot_de_panoplie([set(mots(nom)) for nom in portables])
         self.ordinaires = set(ordinaires)
         self.noms = []
+        self._genres = None
+        self._couleurs = None
         self.par_mot = {}
         self.mots_de_type = mots_de_type
         for item_id, type_name, noms in entrees:
@@ -105,6 +123,13 @@ class Noms:
     def porte(self, mot):
         """True when an item or set name of the version holds the word."""
         return mot in self.par_mot or any(mot in panoplie for panoplie in self.panoplies)
+
+    @staticmethod
+    def _sans_mot_de_panoplie(panoplies):
+        """The long words of each set name, less those that one name in ten holds, "panoplie", "conjunto"."""
+        compte = collections.Counter(mot for panoplie in panoplies for mot in panoplie)
+        return [{mot for mot in panoplie if len(mot) > MOT_COURT and compte[mot] * 10 <= len(panoplies)}
+                for panoplie in panoplies]
 
     def _equivalents(self, mot):
         """The words of the names that a typed word can stand for."""
@@ -207,8 +232,11 @@ class Noms:
             return gagnants[0]
         return None
 
-    def sans_type(self, ligne):
-        """(item id or None, True when the line is the whole rest of a name less its type word)."""
+    def sans_type(self, ligne, dofus_d_abord=True):
+        """(item id or None, True when the line is the whole rest of a name less its type word).
+
+        dofus_d_abord: a Dofus wins over the other items that hold the line.
+        """
         liste = mots(ligne)
         longs = {m for m in liste if len(m) > MOT_COURT and not m.isdigit()}
         if not longs.difference(self.mots_de_type):
@@ -216,11 +244,128 @@ class Noms:
         numeros = set.intersection(*(self.par_mot.get(m, set()) for m in liste))
         if not any(self._est_le_reste(liste, numero) for numero in numeros):
             return None, False
+        if dofus_d_abord:
+            dofus = self._dofus(liste, longs, numeros)
+            if dofus is not None:
+                return dofus, True
         trouves = {self.noms[numero][0] for numero in numeros}
         if (len(trouves) > 1 or longs <= self.ordinaires
                 or any(longs <= panoplie for panoplie in self.panoplies)):
             return None, True
         return trouves.pop(), True
+
+    def _dofus(self, liste, longs, numeros):
+        """The Dofus whose name less "Dofus" is the line, the first of those that share a full name, or None."""
+        restes = [n for n in numeros if self.noms[n][1] == 'Dofus' and self._est_le_reste(liste, n)]
+        if (not restes or longs in self.panoplies_nues
+                or all(mot in self.ordinaires and not self._mot_d_objets(mot) for mot in longs)):
+            return None
+        par_dofus = {}
+        for n in restes:
+            par_dofus.setdefault(self.noms[n][0], set()).add(tuple(self.noms[n][2]))
+        premier = self.noms[min(restes)][0]
+        return None if any(noms.isdisjoint(par_dofus[premier]) for noms in par_dofus.values()) else premier
+
+    def _mot_d_objets(self, mot):
+        """True when many items of one type hold the word."""
+        types = dict(self.noms[n][:2] for n in self.par_mot.get(mot, ()))
+        return max(collections.Counter(types.values()).values(), default=0) >= MIN_NOMS_D_UN_TYPE
+
+    def _genres_de_monture(self):
+        """The words that name a kind of mount: they stand with one more word in many names, "Muldo Ivoire"."""
+        if self._genres is None:
+            autres = {}
+            for _id, type_name, nom in self.noms:
+                longs = set(_longs(nom))
+                if type_name == 'Pet' and len(longs) == 2:
+                    for mot in longs:
+                        autres.setdefault(mot, set()).update(longs - {mot})
+            self._genres = {mot for mot, liste in autres.items() if len(liste) >= MIN_COULEURS} - self.ordinaires
+        return self._genres
+
+    def types_nommes(self, ligne):
+        """The item types a line made only of slot words names, "Monture", "Mes Dofus", "Muldo", or an empty set."""
+        types = set()
+        for mot in mots(ligne):
+            type_name = slot_of(mot)
+            if type_name:
+                types.add(type_name)
+            elif mot in self.mots_de_type:
+                types |= self.mots_de_type[mot]
+            elif len(mot) > MOT_COURT and not mot.isdigit():
+                if mot not in self._genres_de_monture():
+                    return set()
+                types.add('Pet')
+        return types
+
+    def _couleurs_des_dofus(self):
+        """{word: the words that name the same Dofus in every language}, "purpur" with "crimson"."""
+        if self._couleurs is None:
+            par_dofus = {}
+            for item_id, type_name, nom in self.noms:
+                longs = _longs(m for m in nom if type_name not in self.mots_de_type.get(m, ()))
+                if type_name == 'Dofus' and len(longs) == 1 and len(longs) < len(_longs(nom)):
+                    par_dofus.setdefault(item_id, set()).update(longs)
+            self._couleurs = {}
+            for memes in par_dofus.values():
+                for mot in memes:
+                    self._couleurs.setdefault(mot, set()).update(memes)
+        return self._couleurs
+
+    def deux_couleurs(self, couleur, voisin, item_id=None, avant=False):
+        """(True when a mount joins the colour to those of the piece beside it, the id of that mount or None).
+
+        item_id: the mount the piece beside names, if read; avant: the colour is written first, "Ivory / Crimson Dragoturkey".
+        """
+        ecrits = _longs(couleur)
+        if len(ecrits) != 1:
+            return False, None
+        memes = self._couleurs_des_dofus().get(ecrits[0], set(ecrits))
+        if item_id is None and not memes.isdisjoint(_longs(voisin)):
+            return False, None
+        joint = False
+        for mot in ecrits if avant else sorted(memes, key=lambda m: (m != ecrits[0], m)):
+            trouve, monture = self._deux_couleurs([mot], voisin, item_id, avant)
+            if monture is not None:
+                return True, monture
+            joint = joint or trouve
+        return joint, None
+
+    def _deux_couleurs(self, longs, voisin, item_id, avant):
+        numeros = self.par_mot.get(longs[0], ())
+        montures = [(self.noms[n][0], _longs(self.noms[n][2])) for n in numeros if self.noms[n][1] == 'Pet']
+        noms = [nom for _id, nom in montures]
+        if avant:
+            montures = [(i, nom) for i, nom in montures
+                        if nom[-1] in self._genres_de_monture() or {nom[-1]}.union(longs) in map(set, noms)]
+        if item_id is None:
+            voisins = [_longs(voisin)]
+        else:
+            voisins = [_longs(nom) for i, _type, nom in self.noms if i == item_id]
+        mots_de_monture = set().union(*noms)
+        joint = False
+        trouves = set()
+        for autres in voisins:
+            if set(longs) <= set(autres):
+                return False, None
+            # Touch has a "Dragoperu Marfim e Marfim": a name with one word twice does not tell its colours
+            if len(set(autres)) < len(autres):
+                continue
+            couleurs = []
+            genre = item_id is None
+            for mot in autres:
+                voisines = set().union(*(self._couleurs_des_dofus().get(p, {p}) for p in self._equivalents(mot) | {mot}))
+                voisines &= mots_de_monture
+                # "Dragodinde" with the colour is a whole mount: the word is its kind, not a second colour
+                if any({p}.union(longs) == set(nom) for p in voisines for nom in noms):
+                    genre = True
+                elif voisines:
+                    couleurs.append(voisines)
+                    genre = genre or not voisines.isdisjoint(self._genres_de_monture())
+            if genre and couleurs and any(all(p.intersection(nom) for p in couleurs) for _id, nom in montures):
+                joint = True
+            trouves.update(i for i, nom in montures if set(nom) == set(autres).union(longs))
+        return joint or bool(trouves), trouves.pop() if item_id is not None and len(trouves) == 1 else None
 
     def _est_le_reste(self, liste, numero):
         _item_id, type_name, nom = self.noms[numero]

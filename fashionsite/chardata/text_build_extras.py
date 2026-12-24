@@ -20,6 +20,9 @@ from fashionistapulp.temporix import version_has_temporix
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 TEMPORIX_LINE = 'TemporiX'
 ON_A_PIECE = ('dracorune', 'transcendence', 'exo')
+# "TRA +4 Water Damage", "Transcendence: +4 Water Damage"
+_TRANSCENDENCE = re.compile(
+    r'(?:run[ea] )?(?:tra|trans|transc|transcend\w*|trascend\w*|transzend\w*) ?:? ?(\+? ?\d.*)$')
 _EXO_LINE = re.compile(r'exo\s*:\s*(\S.*)$', re.I)
 
 
@@ -94,6 +97,59 @@ def _lines_of(version):
     return found
 
 
+def _rune_words(name):
+    """(the words of a rune name less "Rune", True when it holds that word)."""
+    words = _ocr_normalize(name).replace('-', ' ').split()
+    return ' '.join(word for word in words if word not in ('rune', 'runa')), 'rune' in words or 'runa' in words
+
+
+@lru_cache(maxsize=None)
+def _transcendence_names(version):
+    """{rune name less "Rune": [runes]}, in the five languages."""
+    found = {}
+    for rune in readable_transcendence_runes(version):
+        for name in {_rune_words(name)[0] for name in rune['names'].values()}:
+            found.setdefault(name, []).append(rune)
+    return found
+
+
+def transcendence_of(text, version):
+    """('transcendence', rune id or None) for a rune named by its value, "TRA +4 Water Damage", or its name; else None."""
+    if not readable_transcendence_runes(version):
+        return None
+    line = _ocr_normalize(text)
+    found = _TRANSCENDENCE.match(line)
+    if found:
+        rolls = _rolls_of(found.group(1), version)
+        if not rolls:
+            return None
+        return 'transcendence', next((rune['id'] for rune in readable_transcendence_runes(version)
+                                      if (rune['stat_key'], rune['bonus']) in rolls), None)
+    name, _sign, value = line.partition(':' if ':' in line else '+')
+    words, says_rune = _rune_words(name)
+    runes = _transcendence_names(version).get(words)
+    if not runes or not (says_rune or value):
+        return None
+    if value.strip():
+        bonus = re.match(r'\s*\+?\s*(\d+)', value)
+        runes = [rune for rune in runes if bonus and rune['bonus'] == int(bonus.group(1))]
+    return 'transcendence', runes[0]['id'] if len(runes) == 1 else None
+
+
+@lru_cache(maxsize=None)
+def _stat_words(version):
+    from chardata.inventory_view import _ocr_stat_lexicon
+    return tuple(_ocr_stat_lexicon(get_structure(version)).values())
+
+
+def _rolls_of(text, version):
+    """The {(stat key, value)} a roll line can say, by language."""
+    from chardata.text_build_import import _lit_ligne_de_stat
+    rolls = [_lit_ligne_de_stat(line, words) for words in _stat_words(version)
+             for line in (text, text.replace(' de ', ' '))]
+    return {(roll['key'], roll['value']) for roll in rolls if roll}
+
+
 @lru_cache(maxsize=None)
 def _dracorune_names(version):
     return frozenset(_ocr_normalize(name) for rune in (readable_runes(version) or {}).get('runes', ())
@@ -146,6 +202,9 @@ def read(line, version, item, under_our_header):
     found = _lines_of(version).get(_line_key(line))
     if found is not None:
         return found
+    rune = transcendence_of(line, version)
+    if rune is not None:
+        return rune
     exo = _EXO_LINE.match(line) if under_our_header else None
     if exo:
         from chardata.text_build_import import _lit_exos

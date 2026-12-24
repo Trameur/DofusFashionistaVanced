@@ -18,7 +18,7 @@ import update_data_beta  # noqa: E402
 
 VERSION = '3.8.4.9'
 PIPELINES = ((update_data, 'set_version', 'dofus3'), (update_data_beta, 'set_beta_version', 'beta'))
-CLIENT, COMMUNITY = ('--from-client',), ()
+CLIENT, COMMUNITY = (), ('--community-sources',)
 
 
 class TheGivenSpellsFollowTheImportedVersionTests(SimpleTestCase):

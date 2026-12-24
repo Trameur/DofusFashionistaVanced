@@ -137,11 +137,11 @@ class ADofus3BuildComesBackTheSameTests(_NormRoundTrip):
         self.char.weapon_forge = weapon_forge.write_choice({'damage': ('fire', 'strong')})
         self.char.save()
 
-    def test_the_link_opens_their_roxx_solver_page_in_the_readers_language(self):
+    def test_the_link_opens_the_page_they_made_for_us_in_the_readers_language(self):
         link = self.export(self.char).context['link']
         parts = urllib.parse.urlsplit(link)
         self.assertEqual(('https', 'www.dofusbook.net'), (parts.scheme, parts.netloc))
-        self.assertEqual('/desktop/en/equipement/%s/objets' % roxx_norm.DOFUSBOOK_MODE, parts.path)
+        self.assertEqual('/desktop/en/equipement/dofus-fashionista/objets', parts.path)
 
     def test_the_token_carries_each_field(self):
         norm = roxx_norm.decode(self.token_of(self.export(self.char)))
@@ -210,8 +210,7 @@ class ATouchBuildComesBackTheSameTests(_NormRoundTrip):
 
     def test_the_link_opens_their_touch_site(self):
         link = self.export(self.char).context['link']
-        self.assertTrue(link.startswith('https://touch.dofusbook.net/desktop/en/equipement/%s/'
-                                        % roxx_norm.DOFUSBOOK_MODE))
+        self.assertTrue(link.startswith('https://touch.dofusbook.net/desktop/en/equipement/dofus-fashionista/'))
 
     def test_wisdom_costs_capital_at_the_touch_price(self):
         norm = roxx_norm.decode(self.token_of(self.export(self.char)))
@@ -233,11 +232,10 @@ class ATouchBuildComesBackTheSameTests(_NormRoundTrip):
 
 class ATouchBetaBuildGoesToTheTouchSiteTests(SimpleTestCase):
 
-    def test_a_touchbeta_build_gets_a_touch_roxx_solver_link(self):
+    def test_a_touchbeta_build_gets_a_touch_link(self):
         self.assertTrue(dofusbook_export.supports('touchbeta'))
         self.assertTrue(dofusbook_export.uses_norm('touchbeta'))
-        self.assertEqual('https://touch.dofusbook.net/desktop/en/equipement/%s/objets?stuff=x'
-                         % roxx_norm.DOFUSBOOK_MODE,
+        self.assertEqual('https://touch.dofusbook.net/desktop/en/equipement/dofus-fashionista/objets?stuff=x',
                          dofusbook_export.norm_url('touchbeta', 'en', 'x'))
 
     def test_retro_and_its_beta_keep_the_stuffer_link(self):
@@ -312,7 +310,7 @@ class EveryNormLinkReadsOfflineTests(_NormRoundTrip):
     def test_any_dofusbook_mode_with_a_norm_token_reads_through_the_norm(self):
         token = roxx_norm.encode(self.norm())
         for path in ('/desktop/fr/equipement/%s/objets' % roxx_norm.DOFUSBOOK_MODE,
-                     '/desktop/fr/equipement/dofus-fashionista/objets',
+                     '/desktop/fr/equipement/roxx-solver/objets',
                      '/desktop/es/equipement/un-autre-nom/objets', '/fr/equipement/objets'):
             with self.subTest(path=path):
                 build = self.read('https://www.dofusbook.net%s?stuff=%s' % (path, token))
@@ -326,7 +324,7 @@ class EveryNormLinkReadsOfflineTests(_NormRoundTrip):
                     % roxx_norm.DOFUSBOOK_MODE,
                     'https://www.dofusbook.net/desktop/fr/equipement/%s/objets'
                     % roxx_norm.DOFUSBOOK_MODE,
-                    'https://www.dofusbook.net/desktop/fr/equipement/dofus-fashionista/objets?stuff=!!',
+                    'https://www.dofusbook.net/desktop/fr/equipement/roxx-solver/objets?stuff=!!',
                     'https://roxxsolver.com/?build=%s' % token[:len(token) // 2],
                     'https://roxxsolver.com/?build=',
                     'https://roxxsolver.com/'):

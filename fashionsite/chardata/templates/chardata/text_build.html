@@ -485,6 +485,7 @@
             area.dispatchEvent(new Event('input'));
             area.focus();
             jsonFile.value = '';
+            area.form.requestSubmit();
         };
         reader.readAsText(jsonFile.files[0]);
     });

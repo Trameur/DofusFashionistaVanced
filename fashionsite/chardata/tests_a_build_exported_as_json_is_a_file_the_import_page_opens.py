@@ -33,3 +33,8 @@ class ABuildExportedAsJsonIsAFileTheImportPageOpensTests(TestCase):
             with self.subTest(prefix=prefix):
                 page = self.client.get(prefix + '/import/text/').content.decode('utf-8')
                 self.assertIn(label, page)
+
+    def test_the_file_opened_is_read_at_once(self):
+        page = self.client.get('/import/text/').content.decode('utf-8')
+        opened = page[page.index('new FileReader()'):page.index('readAsText(')]
+        self.assertIn('area.form.requestSubmit()', opened)

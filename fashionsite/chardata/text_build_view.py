@@ -33,10 +33,10 @@ from chardata.lock_forbid import set_stat_overrides
 from chardata.middleware import looks_like_a_robot
 from chardata.models import CharBaseStats, ImportSourceHit
 from chardata.options import get_options, set_options
-from chardata.presets import gear_elements
+from chardata.presets import gear_elements, strong_elements
 from chardata.rate_limit import hits, note_hit
 from chardata.screenshot_reader import OCR_LANGUAGES, language_options
-from chardata.text_build_import import (MAX_LIGNES, _jets_de_la_piece,
+from chardata.text_build_import import (MAX_LIGNES, _jets_de_la_piece, elements_in_a_name,
                                         is_gift_code, read_items)
 from chardata.translation_util import localized_stat_name, stat_label_for_count
 from chardata.util import set_response, safe_int
@@ -1001,8 +1001,11 @@ def _lis(request, texte, version_page, formulaire, action=None):
         return refused
 
     nom = (build and build['name']) or lu['name'] or _('Imported build')
-    elements = gear_elements(get_structure(version), item_ids, char_class, niveau, version,
-                             overrides)
+    elements = (strong_elements({cle: points.get(nom_stat, 0) for nom_stat, cle in STATS_NAMES})
+                or lu['elements']
+                or elements_in_a_name(build and build['name'], char_class, version)
+                or gear_elements(get_structure(version), item_ids, char_class, niveau, version,
+                                 overrides))
     char = create_build(request, char_class, niveau, elements, version, name=nom,
                         gender=sex, private=bool(build and build.get('private')))
     if forge_choice:

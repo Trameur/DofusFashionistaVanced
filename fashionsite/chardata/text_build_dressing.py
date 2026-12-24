@@ -30,7 +30,7 @@ SLOT_WORDS = {
     'Boots': 'boots boot shoes botte bottes botas bota zapatos sapatos stiefel schuhe',
     'Weapon': 'weapon weap arme cac arma waffe',
     'Shield': 'shield bouclier bouclard bouclar escudo schild',
-    'Pet': 'pet mount petsmount familier fami monture dragodinde drago mascota masco mascote montura '
+    'Pet': 'pet mount petsmount familier fami monture dragodinde drago dd mascota masco mascote montura '
            'montaria haustier reittier',
     'Dofus': 'dofus trophy trophies trophee trophees tropheen trofeo trofeu trophae relic relique reliquia',
 }
@@ -42,8 +42,9 @@ _AND = frozenset(('et', 'and', 'y', 'e', 'und', 'ou', 'or', 'o', 'oder'))
 _SLOT_BEFORE = re.compile(
     r"^([^\W\d_]+(?:\s?[ /&]\s?[^\W\d_]+){0,3})\s?\d?\s?(?::|[-=]?>|[=|\u2192\u279c\u2013\u2014]|\s-\s)+\s*(\S.*)$")
 
-_SLOT_AFTER = re.compile(
-    r'\s?[(\[]\s?(?:%s)[sx]?\s?\d?\s?[)\]]$' % '|'.join(sorted(_SLOT_OF, key=len, reverse=True)))
+_SLOT_NOTE = r'\s?[(\[]\s?(%s)[sx]?\s?\d?\s?[)\]]' % '|'.join(sorted(_SLOT_OF, key=len, reverse=True))
+_SLOT_AFTER = re.compile(_SLOT_NOTE + '$')
+_SLOT_BESIDE = re.compile(_SLOT_NOTE)
 
 _LEVEL_WORDS = r'(?:lvl|lv|level|niv|niveau|nivel|nv|stufe)'
 
@@ -54,7 +55,8 @@ _NOTES = tuple(re.compile(pattern) for pattern in (
     r'[\s:=(\[~-]{1,6}\d[\d.,\s]{0,14}'
     r'(?:kk|k|mk|m|mio|kamas?|milli?on(?:s|es|en)?|milhoes)(?:\s?k(?:amas?)?)?\s?[)\]]?$',
     # "exo PA", "(AP exo)", "+1 PM"
-    r'[\s:(\[-]{1,4}(?:exo\s?(?:pa|pm|po|ap|mp|bp|al|rw|range)|(?:pa|pm|po|ap|mp|bp|al|rw|range)\s?exo'
+    r'[\s:(\[-]{1,4}(?:exo\s?(?:pa|pm|po|ap|mp|bp|al|rw|range|portee|alcance|reichweite)'
+    r'|(?:pa|pm|po|ap|mp|bp|al|rw|range|portee|alcance|reichweite)\s?exo'
     r'|\+\s?1\s?(?:pa|pm|po|ap|mp|bp|al|rw|range))\s?[)\]]?$',
     # "12/6"
     r'\s\d{1,2}\s?/\s?\d{1,2}(?:\s?/\s?\d{1,2})?$',
@@ -63,6 +65,7 @@ _NOTES = tuple(re.compile(pattern) for pattern in (
 _AP_MP_RANGE = {
     'pa': 'ap', 'ap': 'ap', 'pm': 'mp', 'mp': 'mp', 'bp': 'mp',
     'po': 'range', 'al': 'range', 'rw': 'range', 'range': 'range',
+    'portee': 'range', 'alcance': 'range', 'reichweite': 'range',
 }
 _EXO_NOTE = re.compile(
     r'[\s:(\[-](?:(exo)\s?(%(w)s)|(%(w)s)\s?(exo)|\+\s?1\s?(%(w)s))\s?[)\]]?$'
@@ -110,21 +113,36 @@ def exo_note(query):
             bool(found.group(1) or found.group(4)))
 
 
+def is_an_exo_alone(text):
+    """True for "Exo MP" or "MP exo" and nothing else."""
+    found = _EXO_NOTE.fullmatch(' ' + _normalized_text(text[:MAX_LENGTH]).strip(' ()[]'))
+    return bool(found and (found.group(1) or found.group(4)))
+
+
+def slot_in_brackets(text):
+    """The item type written in brackets beside a name, "Turquoise (amulette)", or None."""
+    found = _SLOT_BESIDE.search(_normalized_text(text[:MAX_LENGTH]))
+    return _SLOT_OF[found.group(1)] if found else None
+
+
+def slot_of(word):
+    """The item type a slot word names, or None."""
+    return _SLOT_OF.get(word) or _SLOT_OF.get(word.rstrip('sx'))
+
+
+def slots_before(text):
+    """The item types of the slot words before a name, "Amulet / Ring: Gelano", or an empty set."""
+    found = _SLOT_BEFORE.match(text) if len(text) <= MAX_LENGTH * 4 else None
+    if not found:
+        return set()
+    words = [word for word in re.findall(r'[^\W\d_]+', _normalized_text(found.group(1))) if word not in _AND]
+    types = {slot_of(word) for word in words}
+    return set() if None in types else types
+
+
 def after_slot_word(text):
     """(item type or None, the text after "Coiffe:", "Rings ->" or "Dofus / Trophies ="), or None without a slot word."""
-    if len(text) > MAX_LENGTH * 4:
-        return None
-    found = _SLOT_BEFORE.match(text)
-    if not found:
-        return None
-    types = set()
-    for word in re.findall(r'[^\W\d_]+', _normalized_text(found.group(1))):
-        if word in _AND:
-            continue
-        type_name = _SLOT_OF.get(word) or _SLOT_OF.get(word.rstrip('sx'))
-        if type_name is None:
-            return None
-        types.add(type_name)
+    types = slots_before(text)
     if not types:
         return None
-    return (types.pop() if len(types) == 1 else None), found.group(2)
+    return (types.pop() if len(types) == 1 else None), _SLOT_BEFORE.match(text).group(2)
