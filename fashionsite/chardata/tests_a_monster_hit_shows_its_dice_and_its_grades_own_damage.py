@@ -269,7 +269,8 @@ class Dofus2PipelineTests(SimpleTestCase):
                 mock.patch.object(update_data_dofus2, 'set_dofus2_version',
                                   side_effect=lambda version: version), \
                 mock.patch.object(update_data_dofus2.sys, 'argv',
-                                  ['pipeline', '--version', '2.73.3.14', '--skip-images']), \
+                                  ['pipeline', '--version', '2.73.3.14', '--community-sources',
+                                   '--skip-images']), \
                 contextlib.redirect_stdout(io.StringIO()):
             update_data_dofus2.main()
         self.assertEqual(['store_monster_spells.py', '--game-version', 'dofus2', '--tag', '2.73.3.14'],

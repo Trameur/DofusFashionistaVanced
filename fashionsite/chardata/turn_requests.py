@@ -31,14 +31,14 @@ def quick_searches(request, seconds):
 
 
 def answered(request, respond, nothing, robot_seconds=0):
-    """respond()'s response, {'waiting': True} when the request is to be asked again, a 429 without a place; a robot gets what robot_seconds of CPU give, and nothing for the others."""
+    """respond()'s response, {'waiting': True} when the request is to be asked again, a 429 without a place; a robot gets what robot_seconds of CPU give, and nothing with 'left_out' for the others, which the page says instead of dropping its panel: some browsers of apps read as robots."""
     robot = looks_like_a_robot(request)
     try:
         with quick_searches(request, robot_seconds if robot else QUICK_CPU_SECONDS):
             return respond()
     except SearchStopped:
         if robot:
-            return JsonResponse(nothing)
+            return JsonResponse(dict(nothing, left_out=True))
     try:
         with fight_turn(request), until(REQUEST_CPU_SECONDS):
             return respond()

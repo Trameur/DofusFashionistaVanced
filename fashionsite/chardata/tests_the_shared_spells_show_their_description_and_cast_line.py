@@ -107,7 +107,7 @@ class TheSpellPageShowsThemTests(TestCase):
         item = next(i for i in structure.types[200]['Hat']
                     if not i.removed and i.ankama_id)
         self.client.post('/import/text/', {
-            'text': structure.get_item_name_in_language(item, 'en'),
+            'text': structure.get_item_name_in_language(item, 'en') + '\nEbony Dofus',
             'confirm': '1', 'char_class': char_class, 'level': '200'})
         char = Char.objects.order_by('-id').first()
         self.assertIsNotNone(char)

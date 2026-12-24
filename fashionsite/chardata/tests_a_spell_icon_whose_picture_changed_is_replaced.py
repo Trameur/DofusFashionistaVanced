@@ -79,6 +79,18 @@ class ASpellIconWhosePictureChangedIsReplacedTests(SimpleTestCase):
         _, on_disk = self._copy('Leap.png', new, b'not a picture')
         self.assertEqual(new, on_disk)
 
+    def test_a_given_spell_named_like_a_class_one_is_filed_under_its_id(self):
+        record = self.module.SpellIconRecord
+        records = [record(8167, 2, 'Blister', 'Blister'),
+                   record(8166, 1, 'Lifelessness', 'Lifelessness'),
+                   record(13014, 3, 'Lifelessness', 'Lifelessness')]
+        classes, given = {'Lifelessness': {13014}}, {'Lifelessness': {8166}, 'Blister': {8167}}
+        named = self.module.name_spell_files(records, classes, given)
+        kept, dropped = self.module.dedupe_spell_records(named, classes, given)
+        self.assertEqual({'Blister.png': 8167, 'Lifelessness (8166).png': 8166, 'Lifelessness.png': 13014},
+                         {name: one.ankama_id for one, name in kept})
+        self.assertEqual([], dropped)
+
     def test_the_extraction_cache_follows_the_archive(self):
         raw = self.root / 'raw'
         raw.mkdir()

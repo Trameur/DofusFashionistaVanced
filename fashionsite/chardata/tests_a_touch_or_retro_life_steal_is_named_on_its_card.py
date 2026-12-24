@@ -8,8 +8,10 @@ from chardata.spell_buffs import get_damage_spells_for_version
 VERSIONS = ('touch', 'touchbeta', 'retro', 'retrobeta')
 # One hit in a random element, taught to every class, so no class has it among its defence rows
 TREACHEROUS_BOOMERANG = 364
-# Their one hit steals, and the defence rows file it under what it waits for: a trap, or a condition on the target
-STEAL_UNDER_A_CONDITION = {'touch': {62}, 'touchbeta': {62}, 'retro': {198, 412}, 'retrobeta': {198, 412}}
+# Their steal waits, and the defence rows file it under what it waits for
+STEAL_UNDER_A_CONDITION = {'retro': {198, 412}, 'retrobeta': {198, 412}}
+# Touch: a trap's hit, the three hits the Iop's Vitality turns into steals, and what Toxines takes at each poison
+STEAL_UNDER_A_CONDITION.update({version: {62, 7339, 8117, 8125, 8139} for version in ('touch', 'touchbeta')})
 
 
 def _stealing(version):
@@ -31,7 +33,7 @@ class ATouchOrRetroLifeStealIsNamedOnItsCardTests(SimpleTestCase):
                 plain = {spell_id for spell_id, waits in apart.items() if 'steal' in waits}
                 held = STEAL_UNDER_A_CONDITION[version]
                 self.assertTrue(plain)
-                self.assertTrue(all(apart[spell_id] & {'condition', 'trigger'} for spell_id in held))
+                self.assertTrue(all(apart[spell_id] & {'condition', 'state', 'trigger'} for spell_id in held))
                 self.assertEqual(plain | held, _stealing(version) - {TREACHEROUS_BOOMERANG})
 
     def test_a_hit_that_steals_only_from_a_target_in_a_state_is_not_named_one(self):

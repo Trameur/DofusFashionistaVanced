@@ -7,6 +7,7 @@ from django.conf import settings
 from django.test import SimpleTestCase
 
 from chardata.spells_view import _reference_icon_name, _spell_image_url
+from fashionistapulp.given_spells import given_spell_table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, 'static')
@@ -44,6 +45,19 @@ class EveryClassSpellHasItsIconTests(SimpleTestCase):
                 if not os.path.exists(_icon_file(url)):
                     missing.append((class_name, name))
         return missing
+
+    def test_a_spell_given_by_an_item_or_a_set(self):
+        from chardata.spells_view import _spell_icon_name
+        for game_version in ('dofus3', 'beta'):
+            taken = {_reference_icon_name(entry, '', game_version)
+                     for entries in _reference(game_version).values() for entry in entries}
+            given = given_spell_table(game_version)['spells'].values()
+            self.assertTrue(given)
+            for spell in given:
+                name = _spell_icon_name(spell['name']['en'], spell['spell_id'], game_version)
+                with self.subTest(game_version=game_version, name=name):
+                    self.assertNotIn(name, taken)
+                    self.assertTrue(os.path.exists(_icon_file(_spell_image_url(name, game_version))))
 
     def test_touch(self):
         self.assertEqual([], self._missing('touch'))

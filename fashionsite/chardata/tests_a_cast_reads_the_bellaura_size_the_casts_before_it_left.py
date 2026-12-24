@@ -6,7 +6,7 @@ from django.test import SimpleTestCase
 from django.utils import translation
 
 from chardata.management.commands import store_default_elements as defaults
-from chardata.spell_combo import (_search_best_turn, ap_back, castable_spells, counter_face,
+from chardata.spell_combo import (_search_best_turn, ap_back_by_cast, castable_spells, counter_face,
                                   counter_holds, counter_views_by_cast, turn_counters)
 from chardata.spell_reference import state_name
 from chardata.spells_view import _with_counter_note
@@ -210,10 +210,11 @@ class TheBestTurnCountsEachCastAtItsSizeTests(SimpleTestCase):
                                                   game_version=game_version,
                                                   caster_level=TOP_LEVEL)
                 left = ap
-                for cast, _at in counter_views_by_cast(castables, order):
+                for (cast, _at), gained in zip(counter_views_by_cast(castables, order),
+                                               ap_back_by_cast(castables, order)):
                     with self.subTest(game_version=game_version, ap=ap, cast=cast.name):
                         self.assertLessEqual(cast.cost, left)
-                    left += ap_back(cast) - cast.cost
+                    left += gained - cast.cost
 
 
 class ThePanelSaysTheSizeACastWasCountedAtTests(SimpleTestCase):

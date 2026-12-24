@@ -286,8 +286,8 @@ class ARobotStartsNoLongSearchTests(_Pages):
     def test_a_robot_gets_nothing_for_a_slow_turn_and_ends_no_search(self):
         self.damage_seconds = self.defense_seconds = 5.0
         self.page(HTTP_USER_AGENT=ROBOT)
-        self.assertEqual({'best_combo': None}, self.ask('best_combo', HTTP_USER_AGENT=ROBOT).json())
-        self.assertEqual({'html': ''}, self.ask('best_defense', HTTP_USER_AGENT=ROBOT).json())
+        self.assertEqual({'best_combo': None, 'left_out': True}, self.ask('best_combo', HTTP_USER_AGENT=ROBOT).json())
+        self.assertEqual({'html': '', 'left_out': True}, self.ask('best_defense', HTTP_USER_AGENT=ROBOT).json())
         self.assertEqual([], self.ended)
         self.assertNotIn('defense', self.begun)
 
@@ -297,5 +297,5 @@ class ThePageAsksQuietlyTests(SimpleTestCase):
     def test_the_script_asks_again_when_told_and_ends_with_the_sentence(self):
         with open(os.path.join(os.path.dirname(__file__), 'static', 'chardata', 'spell_turns.js'), encoding='utf-8') as file:
             script = file.read()
-        for word in ('answer.waiting', '429', 'Retry-After', 'MOST_ANSWERS', 'MOST_REFUSALS', 'giveUp()'):
+        for word in ('answer.waiting', 'answer.left_out', '429', 'Retry-After', 'MOST_ANSWERS', 'MOST_REFUSALS', 'giveUp()'):
             self.assertIn(word, script)

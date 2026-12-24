@@ -21,6 +21,7 @@ from chardata.fashion_action import fashion
 from chardata.fight_turns import NEXT_TURN, TURNS_NOTE, share_of_hp, turns_field, turns_of_casts
 from chardata.given_casts import given_spells, sources_left_out
 from chardata.image_store import get_image_url, list_static_dir
+from chardata.item_spells import without_unworn_item_spells
 from chardata.models import Char
 from chardata.solution import get_solution
 from chardata.spell_buffs import (get_damage_spells_for_version, retro_spell_module,
@@ -47,7 +48,7 @@ from static_s3.templatetags.static_s3 import static
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 from fashionistapulp.game_versions import main_game
-from fashionistapulp.given_spells import given_name
+from fashionistapulp.given_spells import given_name, given_spell_table
 from fashionistapulp.reserved_filenames import safe_asset_stem
 from fashionistapulp.structure import get_current_game_version
 from fashionistapulp.translation import get_supported_language
@@ -79,7 +80,9 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
     game_version = getattr(request, 'game_version', 'dofus3')
     spells_by_class = get_damage_spells_for_version(game_version)
     class_spells = spells_by_class.get(char_class, [])
-    shared_spells = spells_by_class.get('default', [])
+    every_shared_spell = spells_by_class.get('default', [])
+    shared_spells = without_unworn_item_spells(every_shared_spell, [solution])
+    unworn = [spell for spell in every_shared_spell if spell not in shared_spells]
     reference = reference_by_spell_id(game_version, char_class)
     # The item spells every class casts have their own block
     shared_reference = reference_by_spell_id(game_version, 'default')
@@ -118,7 +121,7 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                                                       modifiers.get(spell_id))
             web_digest['variant_partner'] = partenaires.get(spell_id)
             digests.append(web_digest)
-    shown = {getattr(spell, 'spell_id', None) for spell in shared_spells + idle_masteries}
+    shown = {getattr(spell, 'spell_id', None) for spell in shared_spells + idle_masteries + unworn}
     digests.extend(_create_reference_web_digest(entry, game_version, char.level)
                    for spell_id, entry in shared_reference.items() if spell_id not in shown)
     for spell in idle_masteries:
@@ -356,6 +359,10 @@ def _shared_icon_name_keepers(game_version):
         _shared_icon_names[game_version] = {
             name: min(ids) for name, ids in ids_by_name.items()
             if len(ids) > 1}
+        for given in ((given_spell_table(game_version) or {}).get('spells') or {}).values():
+            name = given['name'].get(langue)
+            if name in ids_by_name:
+                _shared_icon_names[game_version][name] = min(ids_by_name[name])
     return _shared_icon_names[game_version]
 
 
@@ -1147,10 +1154,13 @@ def _hand_note(char, game_version, language):
 
 def _ap_left_out_note(char, game_version):
     """The sentence naming the AP the class's spells give under a condition no turn assumes, or ''."""
-    said = _AP_LEFT_OUT_NOTES.get(char.char_class)
-    if not said or main_game(game_version) not in _MODERN_GAMES:
+    on_touch = main_game(game_version) == 'touch'
+    said = (_TOUCH_AP_LEFT_OUT_NOTES if on_touch else _AP_LEFT_OUT_NOTES).get(char.char_class)
+    if not said or not (on_touch or main_game(game_version) in _MODERN_GAMES):
         return ''
-    if game_version == 'beta':
+    if on_touch:
+        AP_BACK_NOT_COUNTED = touch_spell_module(game_version).TOUCH_AP_BACK_NOT_COUNTED
+    elif game_version == 'beta':
         from fashionistapulp.dofus_constants_beta import AP_BACK_NOT_COUNTED
     elif main_game(game_version) == 'dofus2':
         from fashionistapulp.dofus_constants_dofus2 import AP_BACK_NOT_COUNTED
@@ -2345,6 +2355,10 @@ _AP_LEFT_OUT_NOTES = {
     'Eniripsa': _lazy('Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial.'),
     'Xelor': _lazy('Not counted, the AP a spell gives when it makes a Telefrag.')}
 
+_TOUCH_AP_LEFT_OUT_NOTES = {
+    'Eniripsa': _lazy('Not counted, the AP a spell gives back when it also hits the Coney.'),
+    'Xelor': _AP_LEFT_OUT_NOTES['Xelor']}
+
 _RETRO_ROLLS_NOTE = _lazy('On Dofus Retro, a roll is a sum of dice; against the target, '
                           'every value between its two ends counts as equally likely.')
 
@@ -2485,6 +2499,8 @@ _CONDITIONAL_LABELS = {
     'around_a_wisp':
         _lazy("only when cast on one of the caster's Will-o'-the-Wisps, and "
               "only on the enemies around it"),
+    'allies_around_a_wisp':
+        _lazy("only when cast on one of the caster's Will-o'-the-Wisps, and only on the allies around it"),
     'target_uses_ap':
         _lazy("only when the target uses AP"),
     'enemy_enters_the_bellaura':
@@ -2545,6 +2561,12 @@ _CONDITIONAL_LABELS = {
     'target_in_a_state':
         _lazy("only on a target in the state the spell names, in place of its "
               "plain hit"),
+    'caster_in_a_state':
+        _lazy("only while the caster is in the state the spell names, in place of its plain hit"),
+    'others_in_the_state':
+        _lazy("only when cast on an enemy in the state the spell names, and only on the other enemies in that state"),
+    'poison_damage':
+        _lazy("only each time the target suffers poison damage while the spell's effect lasts"),
 }
 
 

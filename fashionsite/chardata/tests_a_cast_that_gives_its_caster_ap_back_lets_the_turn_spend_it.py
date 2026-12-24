@@ -7,7 +7,7 @@ from django.utils import translation
 
 from chardata.management.commands import store_default_elements as defaults
 from chardata.spell_buffs import get_damage_spells_for_version
-from chardata.spell_combo import _search_best_turn, ap_back, castable_spells
+from chardata.spell_combo import _search_best_turn, ap_back, ap_back_by_cast, castable_spells
 from chardata.spell_reference import reference_by_spell_id
 from chardata.spells_view import _with_ap_back_note
 
@@ -30,9 +30,9 @@ def _owner(description=SENTENCE, cost=3):
              'target_mask': 'C', 'triggers': 'I'}]}]}
 
 
-def _lookup(mask='C,*E7425', gain=1):
+def _lookup(mask='C,*E7425', gain=1, stack=1):
     return {CHILD: {'ankama_id': CHILD, 'levels': [
-        {'grade': 3, 'effects': [
+        {'grade': 3, 'max_stack': stack, 'effects': [
             {'effect_id': 111, 'dice': {'min': gain, 'max': 0}, 'target_mask': mask,
              'triggers': 'I', 'duration': 2}]}]}}
 
@@ -49,7 +49,11 @@ def _card_entries():
 
 def _gainers(game_version, level=TOP_LEVEL):
     return [castable for castable in castable_spells('Bellaphone', level, game_version)
-            if ap_back(castable)]
+            if (castable.spell.casting or {}).get('ap_gain')]
+
+
+def _gain(castable):
+    return castable.spell.casting['ap_gain'][-1]
 
 
 def _stats(game_version, ap):
@@ -60,7 +64,10 @@ def _stats(game_version, ap):
 class TheGeneratorReadsTheApACastGivesBackTests(SimpleTestCase):
 
     def test_the_ap_row_of_the_spell_cast_on_the_caster_is_the_gain(self):
-        self.assertEqual([1], _read(_owner(), _lookup()))
+        self.assertEqual(([1], [1]), _read(_owner(), _lookup()))
+
+    def test_a_gain_with_no_limit_of_casts_is_read_as_such(self):
+        self.assertEqual(([1], [0]), _read(_owner(), _lookup(stack=-1)))
 
     def test_a_card_without_its_sentence_stops_the_generator(self):
         with self.assertRaises(SystemExit):
@@ -104,13 +111,30 @@ class TheTurnSpendsTheApGivenBackTests(SimpleTestCase):
         for game_version in VERSIONS:
             for castable in _gainers(game_version):
                 self.assertGreaterEqual(castable.limit, 2)
-                fits = 2 * castable.cost - ap_back(castable)
+                fits = 2 * castable.cost - _gain(castable)
                 for ap, casts in ((fits, 2), (fits - 1, 1)):
                     _total, order = _search_best_turn(_stats(game_version, ap), [castable], ap,
                                                       game_version=game_version,
                                                       caster_level=TOP_LEVEL)
                     with self.subTest(game_version=game_version, spell=castable.name, ap=ap):
                         self.assertEqual([castable.name] * casts, [name for name, _ in order])
+
+    def test_the_second_cast_adds_no_ap_to_the_one_standing(self):
+        for game_version in VERSIONS:
+            castable = _gainers(game_version)[0]
+            cheap = next(spell for spell in castable_spells('Bellaphone', TOP_LEVEL, game_version)
+                         if spell.cost == 2 and spell.alternatives)
+            pair = 2 * castable.cost + cheap.cost
+            with self.subTest(game_version=game_version):
+                self.assertEqual(1, castable.spell.casting['ap_gain_stack'][-1])
+                self.assertEqual([_gain(castable), 0],
+                                 ap_back_by_cast([castable], [(castable.name, 0)] * 2))
+                for gains, fits in ((1, True), (2, False)):
+                    ap = pair - gains * _gain(castable)
+                    _total, order = _search_best_turn(_stats(game_version, ap), [castable, cheap], ap,
+                                                      game_version=game_version, caster_level=TOP_LEVEL)
+                    names = [name for name, _damage in order]
+                    self.assertEqual(fits, names.count(castable.name) == 2 and cheap.name in names)
 
 
 class ThePanelSaysTheApACastGaveBackTests(SimpleTestCase):
@@ -121,13 +145,13 @@ class ThePanelSaysTheApACastGaveBackTests(SimpleTestCase):
             for language, unit in (('en', 'AP'), ('fr', 'PA')):
                 with translation.override(language), self.subTest(game_version=game_version,
                                                                    language=language):
-                    note = _with_ap_back_note('', castable)
-                    self.assertIn('%d %s' % (ap_back(castable), unit), note)
+                    note = _with_ap_back_note('', castable, _gain(castable))
+                    self.assertIn('%d %s' % (_gain(castable), unit), note)
                     self.assertIn('Bellaura', note)
 
     def test_a_cast_that_gives_nothing_back_keeps_its_note(self):
         for game_version in VERSIONS:
             castable = next(castable for castable in castable_spells('Bellaphone', TOP_LEVEL,
                                                                       game_version)
-                            if not ap_back(castable))
+                            if not ap_back(castable) and not getattr(castable, 'ap_steps', None))
             self.assertEqual('kept', _with_ap_back_note('kept', castable))

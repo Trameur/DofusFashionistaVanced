@@ -228,12 +228,14 @@ class TheTouchTablesTests(SimpleTestCase):
             for spell_id, (plain, critical) in PLAIN_LINES.items():
                 spell = spells[spell_id]
                 with self.subTest(version=version, spell=spell.name):
+                    waiting = spell.conditional or {}
                     self.assertEqual([plain], sorted({
                         (rank[-1].min_dam, rank[-1].max_dam)
-                        for rank in spell.effects.non_crit_ranges}))
+                        for index, rank in enumerate(spell.effects.non_crit_ranges) if index not in waiting}))
                     self.assertEqual([critical], sorted({
                         (rank[-1].min_dam, rank[-1].max_dam)
-                        for rank in spell.effects.crit_ranges}))
+                        for index, rank in enumerate(spell.effects.crit_ranges) if index not in waiting}))
+                    self.assertLessEqual(set(waiting.values()), {'caster_in_a_state'})
 
     def test_the_fixed_buffs_reach_the_caster_as_their_cards_say(self):
         for version in VERSIONS:

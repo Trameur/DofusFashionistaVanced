@@ -585,6 +585,7 @@ class Castable(object):
         self.pushes = False
         self.push_cells = 0
         self.push_needs_state = None
+        self.push_cells_otherwise = 0
         self.push_target_state = None
         self.push_cells_with = self.push_cells_without = 0
         self.gives_target_states = self.takes_target_states = frozenset()
@@ -639,7 +640,14 @@ class Castable(object):
                 self.cost_growth_cap = growth_caps[level_index]
         gains = casting.get('ap_gain') or []
         if level_index < len(gains) and gains[level_index]:
-            self.ap_gain = gains[level_index]
+            stacks = casting.get('ap_gain_stack') or []
+            stack = stacks[level_index] if level_index < len(stacks) else 0
+            if stack:
+                # The gain of a cast past the stack only renews the one standing
+                self.ap_steps = tuple((gains[level_index] if held < stack else 0, min(held + 1, stack), False)
+                                      for held in range(stack + 1))
+            else:
+                self.ap_gain = gains[level_index]
         # Filled in by castable_spells from the worn items
         self.modifiers = []
         self.bonus_stats = {}
@@ -1612,10 +1620,32 @@ def _push_by_drink(castable, states):
         if value not in views:
             views[value] = copy.copy(castable)
         views[value].push_needs_state = None
-        views[value].push_cells = castable.push_cells if wanted in held else 0
+        views[value].push_cells = castable.push_cells if wanted in held else castable.push_cells_otherwise
     for view in views.values():
         view.gauge_views = None
     castable.gauge_views = views
+
+
+def _push_by_caster_state(castables):
+    """Counts the push a cast makes for certain without the caster state its reference names, and the longer one in it where a cast of the class moves that state."""
+    moved = frozenset().union(*(castable.gives_states | castable.takes_states | castable.needs_states
+                                for castable in castables))
+    for castable in castables:
+        state = castable.push_needs_state
+        if state is None or not castable.push_cells_otherwise:
+            continue
+        held_views = getattr(castable, 'held_views', None) or {}
+        inside = copy.copy(held_views.get(state) or castable)
+        inside.push_needs_state, inside.held_views = None, None
+        others = [getattr(castable, 'state_view', None), *held_views.values()]
+        for name in ('counter_views', 'gauge_views'):
+            others += (getattr(castable, name, None) or {}).values()
+        for face in filter(None, (castable, *others)):
+            face.push_needs_state = None
+            face.push_cells = castable.push_cells_otherwise
+        if state in moved and inside.push_cells != castable.push_cells:
+            castable.held_views = {**held_views, state: inside}
+    return castables
 
 
 _AP_BACK_CACHE = {}
@@ -1686,6 +1716,11 @@ def has_held_state_hits(game_version, char_class):
     return any(HELD_STATE_LABEL.match(label or '')
                for spell in get_damage_spells_for_version(game_version).get(char_class) or ()
                for label, _indices in spell.get_effects_digest().aggregates or ())
+
+
+def gives_ap_once(game_version, char_class):
+    return any((spell.casting or {}).get('ap_gain_stack')
+               for spell in get_damage_spells_for_version(game_version).get(char_class) or ())
 
 
 def held_states_by_cast(spells, order):
@@ -1954,6 +1989,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
         info = lands and push_info(game_version, spell.spell_id, level_index) or {}
         castable.push_cells = info.get('cells') or 0 if info.get('damaging') else 0
         castable.push_needs_state = (info.get('needs') or {}).get('state')
+        castable.push_cells_otherwise = info.get('otherwise') or 0
         gate = lands and target_state_push(game_version, spell.spell_id, level_index)
         if gate:
             castable.push_target_state = gate['state']
@@ -2032,7 +2068,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
         out.append(castable)
     if gauge and gauge.get('gives_ap'):
         _ap_by_gauge(out, gauge, shared['start'], ranks)
-    return settle_ap_back(without_idle_removals(mark_state_swaps(out, standing)))
+    return settle_ap_back(without_idle_removals(mark_state_swaps(_push_by_caster_state(out), standing)))
 
 
 # The face a spell growing per enemy in a target state lands on the turn's one target in it
@@ -2072,8 +2108,9 @@ ARMED_BY_ITS_OWN_CAST = frozenset(('cast_two_turns_later', 'later_cast_1_turn',
                                    'later_cast_4_turns', 'later_cast_6_turns',
                                    'cast_after_two_casts', 'later_cast_within_3_turns'))
 # Must match ON_A_TELEFRAG_TARGET in itemscraper/generate_damage_spells.py
-# and TARGET_STATE_COPY in itemscraper/get_spells_touch.py
-BOOSTED_COPIES = ARMED_BY_ITS_OWN_CAST | frozenset(('on_a_telefrag_target', 'target_in_a_state'))
+# and TARGET_STATE_COPY and CASTER_STATE_COPY in itemscraper/get_spells_touch.py
+BOOSTED_COPIES = ARMED_BY_ITS_OWN_CAST | frozenset(
+    ('on_a_telefrag_target', 'target_in_a_state', 'caster_in_a_state'))
 
 
 def push_cells_by_cast(spells, order, target_states=None):
@@ -2082,11 +2119,13 @@ def push_cells_by_cast(spells, order, target_states=None):
     watched = frozenset(getattr(spell, 'push_target_state', None) for spell in spells) - {None}
     marked = frozenset(target_states or ()) & watched
     values = gauge_by_cast(spells, order)
+    in_states = held_states_by_cast(spells, order)
     out = []
     for name, _damage in order:
         spell = by_name.get(name)
         if getattr(spell, 'gauge_views', None):
             spell = spell.gauge_views.get(values[len(out)], spell)
+        spell = as_held(spell, in_states[len(out)])
         state = getattr(spell, 'push_target_state', None)
         if state is None:
             out.append(getattr(spell, 'push_cells', 0))

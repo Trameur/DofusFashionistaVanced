@@ -26,7 +26,7 @@ _MOITIE_QUI_FRAPPE = {
 
 # Spells with a buff-only group, spells with several element runs
 _AVEC_GROUPE_DE_BUFF = 20
-_AVEC_PLUSIEURS_SERIES = 39
+_AVEC_PLUSIEURS_SERIES = 37
 
 _ZEROS_RESTANTS = {'dofus3': 43, 'beta': 43, 'dofus2': 39,
                   'touch': 66, 'retro': 48}

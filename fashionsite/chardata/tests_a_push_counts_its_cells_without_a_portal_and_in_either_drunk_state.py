@@ -35,7 +35,7 @@ class TheReaderTests(SimpleTestCase):
     def test_a_push_in_one_of_the_two_states_keeps_its_state(self):
         needs = {'state': SOBER, 'present': True}
         self.assertEqual({'cells': 1, 'damaging': True, 'needs': needs}, _read(_push(1, 'a,A,*E%d' % SOBER)))
-        self.assertEqual({'cells': 3, 'damaging': True, 'needs': needs},
+        self.assertEqual({'cells': 3, 'damaging': True, 'needs': needs, 'otherwise': 2},
                          _read(_push(3, 'a,A,*E%d' % SOBER), _push(2, 'a,A,*E%d' % DRUNK)))
 
 

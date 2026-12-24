@@ -17,6 +17,10 @@
                 if (dropped) {
                     return;
                 }
+                if (answer && answer.left_out) {
+                    giveUp();
+                    return;
+                }
                 if (!answer || !answer.waiting) {
                     done(answer);
                     return;

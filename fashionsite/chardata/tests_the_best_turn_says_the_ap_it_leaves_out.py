@@ -16,6 +16,8 @@ LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 SAID = {'Eniripsa': 'Not counted, the AP a spell gives back when it also hits the Coney or the Alchemical Vial.',
         'Xelor': 'Not counted, the AP a spell gives when it makes a Telefrag.'}
 READ = ('dofus3', 'beta', 'dofus2')
+TOUCH = ('touch', 'touchbeta')
+SAID_ON_TOUCH = dict(SAID, Eniripsa='Not counted, the AP a spell gives back when it also hits the Coney.')
 
 NOTE = re.compile(r'<span class="?best-combo-hand-note"?>(.*?)</span>', re.S)
 BUILD_LINE = re.compile(r'<tr[^>]*solution-best-turn-row[^>]*>(.*?)</tr>', re.S)
@@ -53,16 +55,20 @@ class TheBestTurnSaysTheApItLeavesOutTests(TestCase):
         for version in version_keys():
             for char_class, said in SAID.items():
                 with self.subTest(version=version, char_class=char_class):
-                    self.assertEqual(said if version in READ else '', self._note(*self._build(version, char_class)))
+                    if version in TOUCH:
+                        said = SAID_ON_TOUCH[char_class]
+                    self.assertEqual(said if version in READ + TOUCH else '',
+                                     self._note(*self._build(version, char_class)))
 
     def test_a_class_without_such_a_spell_is_not_told(self):
-        for version in READ:
+        for version in READ + TOUCH:
             with self.subTest(version=version):
                 self.assertEqual('', self._note(*self._build(version, 'Cra')))
 
     def test_the_five_languages_say_it(self):
-        for char_class, phrase in SAID.items():
-            char, prefix = self._build('dofus3', char_class)
+        for version, char_class, phrase in (*(('dofus3', *pair) for pair in SAID.items()),
+                                            ('touch', 'Eniripsa', SAID_ON_TOUCH['Eniripsa'])):
+            char, prefix = self._build(version, char_class)
             said = set()
             for language in LANGUAGES:
                 with self.subTest(char_class=char_class, language=language):
