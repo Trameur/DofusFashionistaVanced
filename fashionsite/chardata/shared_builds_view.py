@@ -45,11 +45,12 @@ from chardata.encoded_char_id import encode_char_id
 from chardata.model_wrappers import (char_build_label, class_label,
                                      translate_build_name)
 from chardata.image_store import get_image_url
+from chardata.inventory_changes import last_changes, last_touched
 from chardata.public_name import shown_names
 from chardata.item_sources import (format_acquisition_counts, source_id,
                                    summarize_by_ankama_id)
 from chardata.solution import get_solution
-from chardata.served_versions import is_served
+from chardata.served_versions import is_served, served_versions
 from chardata.solution_scores import calculate_public_build_score
 from chardata.supporters import supporter_ids
 from chardata.stat_icons import get_stat_icon_path
@@ -99,9 +100,11 @@ def _meta_cache_key(pk, modified_time, game_version='dofus3', gender=0):
         get_supported_language())
 
 
-def _get_shared_build_meta_cache_key(char):
-    return _meta_cache_key(char.pk, char.modified_time, char.game_version,
-                           char.gender)
+def _get_shared_build_meta_cache_key(char, changes=None):
+    if changes is None:
+        changes = last_changes(char.game_version)
+    return _meta_cache_key(char.pk, last_touched(char.modified_time, char.owner_id, changes),
+                           char.game_version, char.gender)
 
 
 def _get_preview_items(minimal_solution, structure, game_version):
@@ -157,8 +160,8 @@ def _tolerance_shown(build_meta):
     return gap_percent(tolerance) if tolerance and build_meta.get('solver_proven') is False else None
 
 
-def _get_shared_build_meta(char):
-    cache_key = _get_shared_build_meta_cache_key(char)
+def _get_shared_build_meta(char, changes=None):
+    cache_key = _get_shared_build_meta_cache_key(char, changes)
     cached_meta = cache.get(cache_key)
     if cached_meta is not None:
         return cached_meta
@@ -167,9 +170,9 @@ def _get_shared_build_meta(char):
     return meta
 
 
-def _invalid_and_temporix(char):
+def _invalid_and_temporix(char, changes):
     """What the gallery filters ask of a build, without what only its card shows."""
-    meta = cache.get(_get_shared_build_meta_cache_key(char)) or _open_build(char, card=False)
+    meta = cache.get(_get_shared_build_meta_cache_key(char, changes)) or _open_build(char, card=False)
     return meta['is_invalid'], meta.get('temporix', False)
 
 
@@ -215,12 +218,12 @@ def _open_build(char, card=True):
             return meta
 
         item_per_slot = getattr(minimal_solution, 'item_per_slot', {}) or {}
-        meta['solver_proven'], meta['solver_tolerance'] = shown_proof(char, minimal_solution)
         solved_input = getattr(minimal_solution, 'input', None) or {}
         # TemporiX builds go past 12 AP and 6 MP
         solved_options = solved_input.get('options') or {}
         meta['temporix'] = bool(solved_options.get('temporix'))
         if card:
+            meta['solver_proven'], meta['solver_tolerance'] = shown_proof(char, minimal_solution)
             meta['preview_items'] = _get_preview_items(
                 minimal_solution, structure, game_version)
         acquisition_entries = []
@@ -297,11 +300,21 @@ def _canonical_url(request, page_obj):
     return '%s?page=%d' % (address, number)
 
 
-def _shared_chars(game_version):
-    # No stored solution means a 404 on /s/, same exclude as the sitemap
-    return (Char.objects
-            .filter(link_shared=True, deleted=False, game_version=game_version)
-            .exclude(minimal_solution=b''))
+def _shared_chars(game_version=None):
+    builds = Char.objects.filter(link_shared=True, deleted=False).exclude(minimal_solution=b'')
+    if game_version is None:
+        return builds.filter(game_version__in=served_versions())
+    return builds.filter(game_version=game_version) if is_served(game_version) else builds.none()
+
+
+def readable_build(char):
+    try:
+        if char.game_version == 'wakfu':
+            from chardata.wakfu_builds import filter_facts
+            return 'role' in filter_facts(char)
+        return not _open_build(char, card=False)['cannot_render']
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
 
 
 def range_label(level_range):
@@ -315,6 +328,8 @@ _RANGE_BY_LABEL = {range_label(level_range): level_range
 
 def _class_level_counts(game_version):
     """{char_class: (shared builds, {level range: shared builds})}."""
+    if not is_served(game_version):
+        return {}
     key = 'shared-builds-class-levels-v1-%s' % game_version
     counts = cache.get(key)
     if counts is None:
@@ -337,6 +352,8 @@ def _class_level_counts(game_version):
 
 
 def has_shared_builds(game_version):
+    if not is_served(game_version):
+        return False
     return cache.get_or_set('shared-builds-any-v1-%s' % game_version,
                             lambda: _shared_chars(game_version).exists(),
                             CLASS_COUNTS_CACHE_TIMEOUT)
@@ -582,6 +599,12 @@ def _gallery(request, forced_class=None, forced_levels=None):
     if char_class:
         builds = builds.filter(char_class=char_class)
     
+    # Omni stands alone in char_build, although the page ticks its four elements too
+    asked_aspects = [aspect for aspect in selected_aspects
+                     if 'omni' not in selected_aspects or aspect not in ('str', 'int', 'cha', 'agi')]
+    if 'crit' in asked_aspects:
+        builds = builds.exclude(char_build__icontains=ASPECT_TO_SHORT_NAME['noncrit'])
+
     # Filter by selected build aspects (if any)
     if selected_aspects:
         # Special handling for Balanced: if Balanced is selected, we need to filter differently
@@ -593,7 +616,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
                            'pushback', 'noncrit']
             
             # Remove balanced from the list and filter for other aspects normally
-            aspects_to_filter = [aspect for aspect in selected_aspects if aspect != 'balanced']
+            aspects_to_filter = [aspect for aspect in asked_aspects if aspect != 'balanced']
             
             # Match builds that contain the selected non-balanced aspects
             for aspect in aspects_to_filter:
@@ -605,17 +628,8 @@ def _gallery(request, forced_class=None, forced_levels=None):
                 focus_short = ASPECT_TO_SHORT_NAME.get(focus_aspect, focus_aspect)
                 builds = builds.exclude(char_build__icontains=focus_short)
         else:
-            # Special handling for Omni: if Omni is selected, only search for Omni builds
-            # even if individual elements are also checked (for UI purposes)
-            if 'omni' in selected_aspects:
-                # Filter only for Omni, ignore individual element selections
-                aspects_to_filter = [aspect for aspect in selected_aspects 
-                                   if aspect not in ['str', 'int', 'cha', 'agi']]
-            else:
-                aspects_to_filter = selected_aspects
-            
             # Match builds that contain ALL selected aspects
-            for aspect in aspects_to_filter:
+            for aspect in asked_aspects:
                 # Map aspect keys to their short names for matching
                 aspect_short = ASPECT_TO_SHORT_NAME.get(aspect, aspect)
                 builds = builds.filter(char_build__icontains=aspect_short)
@@ -672,21 +686,28 @@ def _gallery(request, forced_class=None, forced_levels=None):
 
     # Sort and paginate on ids only, full rows drag the blobs through the MySQL sort buffer
     def _fetch_page_chars(page_ids):
-        rows = Char.objects.filter(id__in=page_ids).select_related('owner')
+        rows = _shared_chars(game_version).filter(id__in=page_ids).select_related('owner')
         chars_by_id = {char.id: char for char in rows}
         return [chars_by_id[i] for i in page_ids if i in chars_by_id]
+
+    changes = last_changes(game_version)
+
+    def _rows_to_check():
+        rows = builds.values_list('id', 'modified_time', 'gender', 'owner_id')
+        return _most_voted_rows([(pk, last_touched(modified_time, owner_id, changes), gender)
+                                 for pk, modified_time, gender, owner_id in rows], order_by)
 
     builds_data = []
     complete = True
     if game_version == 'wakfu' and (hide_invalid or role_filter or level_of_the_set):
         from chardata.wakfu_builds import filter_facts
-        id_rows = _most_voted_rows(builds.values_list('id', 'modified_time', 'gender'), order_by)
+        id_rows = _rows_to_check()
         facts = {}
-        for row_id, row_modified, row_gender in id_rows:
-            cached = cache.get(_meta_cache_key(row_id, row_modified, game_version, row_gender))
+        for row_id, row_touched, row_gender in id_rows:
+            cached = cache.get(_meta_cache_key(row_id, row_touched, game_version, row_gender))
             if cached is not None:
                 facts[row_id] = cached
-        for char in Char.objects.filter(
+        for char in _shared_chars(game_version).filter(
                 id__in=[row[0] for row in id_rows if row[0] not in facts]):
             facts[char.id] = filter_facts(char)
 
@@ -708,9 +729,9 @@ def _gallery(request, forced_class=None, forced_levels=None):
                         or temporix_filter == 'hide' and temporix)
 
         listed, complete = gallery_filters.kept_ids(
-            _most_voted_rows(builds.values_list('id', 'modified_time', 'gender'), order_by),
-            game_version, keeps,
-            _invalid_and_temporix, page_number, SHARED_BUILDS_PAGE_SIZE)
+            _rows_to_check(), game_version, keeps,
+            lambda char: _invalid_and_temporix(char, changes), page_number, SHARED_BUILDS_PAGE_SIZE,
+            changes, _shared_chars(game_version))
     elif order_by in _VOTE_ORDERS:
         listed = MostVotedFirst(builds, _VOTE_ORDERS[order_by])
     else:
@@ -724,7 +745,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
         builds_page = paginator.page(paginator.num_pages)
 
     page_chars = _fetch_page_chars(list(builds_page.object_list))
-    meta_by_id = {char.id: _get_shared_build_meta(char) for char in page_chars}
+    meta_by_id = {char.id: _get_shared_build_meta(char, changes) for char in page_chars}
 
     count_votes(page_chars)
 

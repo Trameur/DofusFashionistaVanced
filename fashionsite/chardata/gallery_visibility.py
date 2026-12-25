@@ -5,7 +5,7 @@
 _ORDRE = ('missing_items', 'outdated_slots', 'conditions')
 
 
-def refusal_reason(char):
+def refusal_reason(char, changes=None):
     """The key of the reason the gallery hides this build, or None (also when unpublished)."""
     if not getattr(char, 'link_shared', False) or getattr(char, 'deleted', False):
         return None
@@ -20,7 +20,7 @@ def refusal_reason(char):
             return 'no_solution'
         return 'missing_items' if facts['is_invalid'] else None
     from chardata.shared_builds_view import _get_shared_build_meta
-    meta = _get_shared_build_meta(char)
+    meta = _get_shared_build_meta(char, changes)
     if not meta.get('is_invalid') and not meta.get('cannot_render'):
         return None
     drapeaux = {
@@ -70,9 +70,9 @@ def refusal_sentence(reason, names=None):
     return ''
 
 
-def sentence_for(char):
+def sentence_for(char, changes=None):
     """The sentence for the author, shared by the project list and the build page."""
-    reason = refusal_reason(char)
+    reason = refusal_reason(char, changes)
     if reason is None:
         return ''
     names = missing_piece_names(char) if reason == 'missing_items' else None

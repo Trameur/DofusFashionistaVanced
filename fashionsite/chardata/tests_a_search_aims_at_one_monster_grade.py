@@ -475,7 +475,7 @@ class TheKeyTellsTheAimsApartTests(_ABuild):
     def test_a_stopped_aimed_search_is_not_searched_on(self):
         self.aim_at(self.tokens(1)[0])
         asked = self.model_input()
-        stopped = SimpleNamespace(proven=False, data_version=fashion_action.current_data_version('dofus3'), search={
+        stopped = SimpleNamespace(proven=False, item_per_slot={}, data_version=fashion_action.current_data_version('dofus3'), search={
             'start': b'x', 'key': asked.cache_key(), 'plan': fashion_action.guard_plan(self.char)})
         self.assertIsNone(fashion_action.continuation_input(self.request, self.char, stopped))
         self.aim_at(None)

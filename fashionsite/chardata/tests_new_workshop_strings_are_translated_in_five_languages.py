@@ -50,6 +50,9 @@ NEW_FORMAT_MSGIDS = [
 ]
 
 
+SAME_WORD = {('Status', 'de'), ('Status', 'pt')}
+
+
 class NewWorkshopStringsAreTranslatedTests(SimpleTestCase):
 
     def test_every_new_string_has_a_real_translation(self):
@@ -58,7 +61,7 @@ class NewWorkshopStringsAreTranslatedTests(SimpleTestCase):
             for lang in LANGUAGES:
                 with translation.override(lang):
                     translated = gettext(msgid)
-                if translated == msgid:
+                if translated == msgid and (msgid, lang) not in SAME_WORD:
                     untranslated.append((msgid, lang))
         self.assertEqual([], untranslated)
 

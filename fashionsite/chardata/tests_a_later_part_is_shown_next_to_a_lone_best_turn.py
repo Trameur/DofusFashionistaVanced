@@ -100,7 +100,7 @@ class TheResultPageTests(_WithAnIop):
                 seen[language] = expected
                 self.assertEqual([expected], [_texte(text) for text in LIGNE_CLASSIC.findall(page)])
                 self.assertEqual([expected], [_texte(text) for text in TUILE.findall(page)])
-        self.assertEqual('+286 au tour suivant', seen['fr'])
+        self.assertEqual('+286 lors d\'un tour suivant', seen['fr'])
         self.assertEqual(4, len({seen[language] for language in LANGUES if language != 'en'}))
 
     def test_a_turn_without_a_delayed_hit_renders_the_total_alone(self):
@@ -165,4 +165,4 @@ class TheComparePageTests(_WithAnIop):
         first = self._iop()
         second = self._iop()
         cells = self._cells(self._page(first, second, 'fr').content.decode('utf-8'))
-        self.assertEqual('668 +286 au tour suivant', cells[2])
+        self.assertEqual('668 +286 lors d\'un tour suivant', cells[2])

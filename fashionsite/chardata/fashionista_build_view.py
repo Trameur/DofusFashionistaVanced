@@ -18,7 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.debug import sensitive_post_parameters
 
 from chardata import export_count, fashionista_build, text_build_view
-from chardata.api_view import _api_endpoint, _absent, _json
+from chardata.api_view import _api_endpoint, _absent, _json, _kept_while_public
 from chardata.data_versions import listed_versions
 from chardata.fashionista_build import FormatError
 from chardata.util import get_char_or_raise, set_response, version_free_canonical
@@ -369,7 +369,7 @@ def _counted_pull(view):
 
 @_api_endpoint
 @_counted_pull
-@cache_page(60)
+@_kept_while_public
 def api_shared_build_export(request, encoded_id):
     from chardata.encoded_char_id import decode_char_id
     from chardata.models import Char
@@ -383,4 +383,6 @@ def api_shared_build_export(request, encoded_id):
     payload = fashionista_build.export_build(char)
     if payload is None:
         return _absent('shared build')
-    return _json(payload)
+    response = _json(payload)
+    response.build_ids = [char.id]
+    return response

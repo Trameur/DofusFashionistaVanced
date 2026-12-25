@@ -106,6 +106,7 @@
                     {% for note in lock_notes %}
                     <form method="post" action="{{ again_url }}" class="infeasible-lock" onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
                         {% csrf_token %}
+                        <input type="hidden" name="item_id" value="{{ note.item_id|unlocalize }}">
                         <img src="{{ note.image_url }}" alt="">
                         <span class="solver-why-line"><b>{{ note.name }}</b>{% if note.reasons %} {{ note.reasons }}{% endif %}{% if note.conditions %}<br>{% blocktrans with conditions=note.conditions %}Conditions: {{ conditions }}{% endblocktrans %}{% endif %}</span>
                         <button type="submit" name="unlock" value="{{ note.slot }}" class="button-generic fm-btn-sm">{% trans "Unlock and search again" %}</button>

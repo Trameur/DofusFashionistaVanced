@@ -7,6 +7,8 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 
 from chardata.models import Char, WorkshopItem
+from chardata.recipe_util import aggregate_ingredients
+from chardata.workshop_view import MAX_QUANTITY
 from fashionistapulp.dofus_constants import TYPE_NAME_TO_SLOT
 from fashionistapulp.modelresult import ModelResultMinimal
 from fashionistapulp.structure import get_structure
@@ -110,8 +112,49 @@ class AddSolutionModeTests(TestCase):
             user=self.user, item_id=self.item_ids[0], game_version='dofus3')
         self.assertEqual(7, wi.quantity)
 
+    def test_a_piece_already_at_the_most_is_not_counted_as_added(self):
+        WorkshopItem.objects.create(
+            user=self.user, item_id=self.item_ids[0], game_version='dofus3',
+            quantity=MAX_QUANTITY)
+        resp = self.client.post(
+            '/workshop/addsolution/%d/' % self.char.id, {'mode': 'increment'})
+        self.assertEqual(2, resp.json()['added'])
+        self.assertEqual(MAX_QUANTITY, WorkshopItem.objects.get(
+            user=self.user, item_id=self.item_ids[0], game_version='dofus3').quantity)
+
     def test_an_unrecognised_mode_falls_back_to_increment(self):
         resp = self.client.post(
             '/workshop/addsolution/%d/' % self.char.id, {'mode': 'bogus'})
         self.assertEqual(200, resp.status_code)
         self.assertEqual('increment', resp.json()['mode'])
+
+
+class TwoCopiesOfOneRingTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user('two-rings', 'tr@test.local', 'pw-4242xy')
+        self.client.force_login(self.user)
+        self.ring = get_structure('dofus3').get_item_by_name('Gelano (#2)').id
+        self.char = Char.objects.create(
+            name='Two rings', char_name='two-rings', char_class='Iop', char_build='Damage', level=200,
+            minimum_stats=b'', minimum_crits=b'', stats_weight=b'', options=b'', inclusions=b'', exclusions=b'',
+            minimal_solution=_minimal_solution_blob([self.ring, self.ring]),
+            owner=self.user, link_shared=False, game_version='dofus3')
+
+    def quantity(self):
+        return WorkshopItem.objects.get(user=self.user, item_id=self.ring, game_version='dofus3').quantity
+
+    def test_the_workshop_gets_both_copies(self):
+        self.assertEqual(2, self.client.post(
+            '/workshop/addsolution/%d/' % self.char.id, {'mode': 'missing'}).json()['added'])
+        self.assertEqual(2, self.quantity())
+        self.assertEqual(2, self.client.post('/workshop/addsolution/%d/' % self.char.id).json()['added'])
+        self.assertEqual(4, self.quantity())
+
+    def test_the_ingredients_are_those_of_both_copies(self):
+        payload = self.client.get('/workshop/solutioningredients/%d/' % self.char.id).json()
+        shown = {row['name']: row['quantity'] for row in payload['ingredients']}
+        once = aggregate_ingredients([(self.ring, 1)], 'en', 'dofus3', unknown_label='?')
+        once = {row['name']: row['quantity'] for row in once['ingredients']}
+        self.assertTrue(once)
+        self.assertEqual({name: 2 * quantity for name, quantity in once.items()}, shown)

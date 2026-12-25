@@ -13,9 +13,10 @@ import unittest
 from unittest import mock
 
 from chardata import (fashionista_build, wakfu_build_options, wakfu_deck, wakfu_outside_build,
-                      wakfu_text_build)
+                      wakfu_solution, wakfu_text_build)
 from chardata import wakfu_forge_code as forge
 from chardata.models import ImportAttempt
+from chardata.solution import set_minimal_solution
 from chardata.tests_the_import_page_counts_which_site_a_paste_comes_from import BROWSER
 from chardata.wakfu_solution_for_tests import ResultPageCase, make_char, pieces
 from fashionistapulp import wakfu_runes, wakfu_sublimations
@@ -170,6 +171,21 @@ class AWakfuBuildOfOursGoesOutAsACode(ResultPageCase):
             wakfu_text_build.read(code),
             wakfu_outside_build.Answers(8, 110, None, ('fire',)))
         self.assertEqual((deck, []), (found.reading.deck, found.left))
+
+    def test_a_deck_saved_without_passives_goes_out_without_any(self):
+        spells = wakfu_outside_build.wakfu_spells_data
+        active = min(spells.active_unlocks(spells.index('en'), 8))
+        held = wakfu_solution.read(self.char)
+        held.passives = tuple(wakfu_sublimations.passives_of(8, 110))[:2]
+        set_minimal_solution(self.char, held)
+        self.char.save()
+        self.assertEqual(held.passives, forge.read(
+            self.codes(self.char.pk)['wakforge']['code']).passives)
+        wakfu_deck.store(self.char, wakfu_deck.Deck((active,), ()))
+        out = self.codes(self.char.pk)
+        sheet = forge.read(out['wakforge']['code'])
+        self.assertEqual(((active,), ()), (sheet.actives, sheet.passives))
+        self.assertEqual({'0'}, set(out['deck']['code'].split('-')[-6:]))
 
     def test_a_wakforge_file_without_a_character_says_so(self):
         response = self.client.post('/wakfu/import/text/', {'text': '{"characters":[]}'},

@@ -7,11 +7,12 @@ from django.template.loader import get_template
 from django.test import SimpleTestCase
 
 READS_ONLY = ('/getitemdetails/',)
+SLOT_HELPER = '{url: apiBase + url'
 
 
 def _posts(name):
     source = get_template(name).template.source
-    for start in (match.end() for match in re.finditer(r'\$\.post\(', source)):
+    for start in (match.end() for match in re.finditer(r'(?:\$\.post|(?<!function )postSlotChange)\(', source)):
         depth, end = 1, start
         while depth:
             depth += {'(': 1, ')': -1}.get(source[end], 0)
@@ -30,7 +31,8 @@ class FailedPostTests(SimpleTestCase):
 
     def _check(self, name, least):
         changes = [(call, chain) for call, chain in _posts(name)
-                   if not any(route in call for route in READS_ONLY)]
+                   if not call.startswith(SLOT_HELPER)
+                   and not any(route in call for route in READS_ONLY)]
         self.assertGreaterEqual(len(changes), least)
         for call, chain in changes:
             with self.subTest(call=call[:80]):

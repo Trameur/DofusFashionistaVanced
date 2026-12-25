@@ -32,7 +32,6 @@ ACTIVE_GAME_VERSIONS = [(key, GAME_VERSIONS[key].label)
 
 _GAME_VERSION_LABELS = dict(ACTIVE_GAME_VERSIONS)
 
-# Word between "Dofus" and "Fashionista" in SEO titles, empty on dofus3
 _GAME_VERSION_SEO_WORDS = {key: GAME_VERSIONS[key].seo_word for key in version_keys()}
 
 _VERSION_PREFIXES = tuple(GAME_VERSIONS[key].prefix + '/' for key in prefixed_reader_versions())

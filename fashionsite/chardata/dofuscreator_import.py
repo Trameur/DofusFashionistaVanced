@@ -101,9 +101,17 @@ def fetch_project(host, code, opener=None):
         raise ImportError_('unreadable')
 
 
+_QUOTED = re.compile(r'"(?:[^"\\\n]|\\.)*"')
+
+
+def _outside_quotes(texte):
+    """The script with its quoted strings blanked, each character still at its place."""
+    return _QUOTED.sub(lambda chaine: ' ' * len(chaine.group()), texte)
+
+
 def _bloc(texte, cle):
     """The JSON object literal after <cle>: in the inline script, by brace counting"""
-    debut = texte.find(cle + ':')
+    debut = _outside_quotes(texte).find(cle + ':')
     if debut == -1:
         return None
     ouvre = texte.find('{', debut)
@@ -143,7 +151,7 @@ def parse_project(html):
             continue
         exos = valeur.get('exos') or []
         pieces.append((slot, ankama, exos if isinstance(exos, list) else []))
-    niveau = re.search(r'level:\s*(\d{1,3})', script)
+    niveau = re.search(r'level:\s*(\d{1,3})', _outside_quotes(script))
     nom = re.search(r'nome:\s*"([^"\n]*)"', script)
     race = re.search(r'raca:\s*"([a-z]+)"', script)
     return {

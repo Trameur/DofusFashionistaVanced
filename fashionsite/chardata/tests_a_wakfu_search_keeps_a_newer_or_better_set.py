@@ -57,8 +57,11 @@ class AWakfuSearchKeepsANewerOrBetterSetTests(ResultPageCase):
                 Char.objects.filter(pk=self.char.pk).update(deleted=False)
                 with self.while_solving(lambda: Char.objects.filter(pk=self.char.pk).update(
                         deleted=True), found):
-                    self.assertEqual(302, self.client.post(
-                        self.path(name), values).status_code)
+                    response = self.client.post(self.path(name), values)
+                    if name == 'searchagain':
+                        self.assertEqual('changed', response.context['state'])
+                    else:
+                        self.assertEqual(302, response.status_code)
                 held = Char.objects.get(pk=self.char.pk)
                 self.assertTrue(held.deleted)
                 self.assertEqual(before, bytes(held.minimal_solution))
@@ -72,9 +75,10 @@ class AWakfuSearchKeepsANewerOrBetterSetTests(ResultPageCase):
                 wakfu_build_options.read(other), head))
 
         with self.while_solving(forbid, make_solution(self.char, value=15.0)):
-            self.client.post(self.path('searchagain'))
+            response = self.client.post(self.path('searchagain'))
+        self.assertEqual('changed', response.context['state'])
         self.assertEqual((head,), tuple(self.choices().forbidden))
-        self.assertEqual(15.0, self.held().value)
+        self.assertEqual(10.0, self.held().value)
         self.assertIn('Your choices changed', self.text())
 
     def test_a_change_after_the_choices_moved_still_says_they_moved(self):

@@ -36,6 +36,6 @@ class Command(BaseCommand):
             return
 
         plan['images'].delete()
-        plan['attempts'].delete()
+        plan['attempts'].filter(images__isnull=True).delete()
         plan['hashes'].update(paste_hash='')
         self.stdout.write(self.style.SUCCESS('purged.'))

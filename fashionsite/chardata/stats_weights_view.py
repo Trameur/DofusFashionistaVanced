@@ -18,10 +18,10 @@ import json
 
 from chardata.presets import default_build_weights
 from chardata.stats_weights import get_stats_weights, set_stats_weights
+from chardata.build_saves import locks_the_build
 from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from chardata.weights_minimums import merge_minimum_fields, page_state
 from chardata.wizard_sliders import apply_weight_fields
-from django.db import transaction
 from django.views.decorators.http import require_POST
 from fashionistapulp.dofus_constants import NON_STAT_WEIGHT_KEYS
 from fashionistapulp.structure import get_structure
@@ -32,6 +32,7 @@ def stats(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def stats_post(request, char_id):
     char = get_char_or_raise(request, char_id)
 
@@ -56,7 +57,7 @@ def stats_post(request, char_id):
 
 
 @require_POST
-@transaction.atomic
+@locks_the_build
 def weights_mins_post(request, char_id):
     char = get_char_or_raise(request, char_id)
     base = default_build_weights(char) if request.POST.get('weights_reset') == '1' else None

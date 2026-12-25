@@ -10,8 +10,13 @@
 </div>
 {% endif %}
 {% if game_text_lang %}<p class="wk-help wakfu-game-text-notice">{% trans "Game texts are shown in English: Wakfu has no German translation." %}</p>{% endif %}
-<form id="wakfu-form" class="setup-layout" action="{{ form_action }}" method="post" novalidate>
+<form id="wakfu-form" class="setup-layout" action="{{ form_action }}" method="post"
+      {% if form.baseline %}autocomplete="off"{% endif %} novalidate>
 {% csrf_token %}
+{% if form.baseline %}
+<input type="hidden" name="baseline" value="{{ form.baseline }}"
+       data-setup="{% game_url 'project_setup' build.pk %}">
+{% endif %}
 <div class="fm-col">
     <section class="fm-setup-card" aria-labelledby="wk-character">
         <div class="fm-card-head"><span class="fm-no fm-x" aria-hidden="true">1</span><h2 id="wk-character" class="fm-h2">{% trans "Your character" %}</h2></div>
@@ -241,7 +246,7 @@
     <label><input type="checkbox" name="publish" value="on" id="publish-cb"
                   {% if publish_default %}checked{% endif %}>
     <span class="input-name">{% trans "Show this build in the gallery once it has gear" %}</span></label>
-    <div class="small-explain">{% trans "You can change this at any time from the build page." %}</div>
+    <div class="small-explain">{% trans "Your build becomes public when it first has gear. You can make it private from My builds or from the build page." %}</div>
 </div>
 {% endif %}
 <div id="submit-mode" class="setup-doors">

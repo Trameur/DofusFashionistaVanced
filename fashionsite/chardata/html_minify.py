@@ -18,7 +18,7 @@ TEXT_FLOW = frozenset((
     'a', 'em', 'strong', 'small', 's', 'cite', 'q', 'dfn', 'abbr', 'data',
     'time', 'code', 'var', 'samp', 'kbd', 'sup', 'sub', 'i', 'b', 'u', 'mark',
     'ruby', 'rt', 'rp', 'bdi', 'bdo', 'span', 'br', 'wbr', 'ins', 'del'))
-_SPACE = '((?=\\s)[^\xa0])'
+_SPACE = '((?=\\s)[^\xa0\u202f])'
 _MULTI_SPACE = re.compile(_SPACE + '+', re.MULTILINE)
 _SINGLE_NL = re.compile(r'^\n$', re.MULTILINE)
 _ONLY_SPACE = re.compile(r'^' + _SPACE + r'+$', re.MULTILINE)

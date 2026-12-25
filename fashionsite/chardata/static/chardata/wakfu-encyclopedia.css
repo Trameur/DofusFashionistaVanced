@@ -7,6 +7,9 @@
 .encyclopedia-item-head > div {
     min-width: 0;
 }
+.encyclopedia-item-head {
+    --fm-h1-size-sm: clamp(20px, calc(12.6vw - 23px), 38px);
+}
 .encyclopedia-item-head > div > :last-child {
     margin-bottom: 12px;
 }

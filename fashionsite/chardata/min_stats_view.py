@@ -18,6 +18,7 @@ import json
 
 from chardata.min_stats import (MAXIMUMS_KEY, get_min_stats, set_min_stats,
                                 convert_dict_index_name_to_key)
+from chardata.build_saves import locks_the_build
 from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from chardata.weights_minimums import MINIMUM_LIMIT, _get_stat_icon_url, _get_adv_stat_icon_urls  # noqa: F401
 from fashionistapulp.structure import get_structure
@@ -29,6 +30,7 @@ def min_stats(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def min_stats_post(request, char_id):
     char = get_char_or_raise(request, char_id)
     structure = get_structure()

@@ -3,6 +3,20 @@ html.fm-enhanced .filters-section .filter-group {
     flex-basis: 230px;
 }
 
+html.fm-modern .shared-builds-container > h1 + .text,
+html.fm-enhanced .shared-builds-container > h1 + .text {
+    text-align: left;
+}
+
+.loading {
+    text-align: center;
+}
+
+.loading .marquee,
+.loading .marquee-text {
+    white-space: normal;
+}
+
 html:not(.fm-modern, .fm-enhanced) .load-project-line .visibility-toggle,
 html.fm-enhanced .load-project-line .visibility-toggle {
     margin-left: 6px;

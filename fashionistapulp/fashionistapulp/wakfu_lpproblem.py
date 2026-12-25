@@ -251,7 +251,8 @@ class RowTableProblem:
         self._live.append(row)
 
     def _apply_objective(self):
-        self._lp.objective = self._expression(self._objective_terms)
+        self._lp.objective = (self._expression(self._objective_terms)
+                              or pulp.LpAffineExpression())
         self._objective_changed = False
 
     def _row_changed(self, row):

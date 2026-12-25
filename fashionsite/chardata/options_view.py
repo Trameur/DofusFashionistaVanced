@@ -23,6 +23,7 @@ from chardata.lock_forbid import add_items_to_exclusions, remove_items_from_excl
 from chardata.options import get_options, set_options, DOFUS_OPTIONS,\
     get_dofus_not_for_char, get_available_options
 from chardata.required_passives import posted_required_passives
+from chardata.build_saves import locks_the_build
 from chardata.util import safe_int, get_char_or_raise, HttpResponseJson, redirect_to_build_section
 from django.views.decorators.http import require_POST
 from fashionistapulp.exo_options import EXO_ON_A_PIECE, EXO_OPTIONS, EXO_PLACEMENT_OPTION, EXO_PLACEMENTS
@@ -94,6 +95,7 @@ def options(request, char_id):
     return redirect_to_build_section(request, char_id, 'options')
 
 @require_POST
+@locks_the_build
 def options_post(request, char_id):
     char = get_char_or_raise(request, char_id)
 

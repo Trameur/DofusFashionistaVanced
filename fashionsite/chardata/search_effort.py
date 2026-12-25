@@ -38,11 +38,16 @@ def chosen_level(request):
     return key if key in EFFORT_BY_KEY else DEFAULT_EFFORT
 
 
-def level_text(level, standard_seconds=TIME_LIMIT_SECONDS):
+def level_text(level, standard_seconds=TIME_LIMIT_SECONDS, wakfu=False):
     seconds = standard_seconds * level.scale
     values = {'seconds': seconds, 'minutes': int(math.ceil(seconds / 60.0))}
     if level.key == DEFAULT_EFFORT:
-        return gettext('One search of up to %(seconds)s s. Enough for most builds.') % values
+        if wakfu:
+            return gettext('One search of up to %(seconds)s s. Enough for most builds.') % values
+        from chardata.search_extension import EXTENSION_SECONDS
+        values['extra'] = EXTENSION_SECONDS
+        return gettext('Up to %(seconds)s seconds. If nobody is waiting, the search may run for '
+                       'up to %(extra)s more seconds.') % values
     if level.key == 'max':
         return gettext('One search of up to %(minutes)s min, run one at a time. Often ends on the '
                        'same set as a shorter search: meant for builds whose minimums are very '
@@ -51,10 +56,10 @@ def level_text(level, standard_seconds=TIME_LIMIT_SECONDS):
                    'yours may wait for its turn.') % values
 
 
-def effort_context(standard_seconds=TIME_LIMIT_SECONDS):
+def effort_context(standard_seconds=TIME_LIMIT_SECONDS, wakfu=False):
     """The search effort slider of the /setup/ page, Standard selected until the page reads the stored choice."""
     levels = [{'key': level.key, 'label': level.label,
-               'text': level_text(level, standard_seconds), 'index': index}
+               'text': level_text(level, standard_seconds, wakfu), 'index': index}
               for index, level in enumerate(EFFORT_LEVELS)]
     default = [level for level in levels if level['key'] == DEFAULT_EFFORT][0]
     return {'levels': levels, 'default': DEFAULT_EFFORT, 'default_index': default['index'],

@@ -6,9 +6,14 @@
     <input type="hidden" name="answered" value="1">
     <input type="hidden" name="text" value="{{ text }}">
     <input type="hidden" name="seen" value="{{ outside.seen }}">
+    {% if outside.builds %}
+    <input type="hidden" name="shown_build" value="{{ outside.build|unlocalize }}">
+    {% endif %}
     {% if preview.refusals %}
     <div class="wk-refusals" role="alert"><ul>{% for one in preview.refusals %}<li>
         {{ one }}</li>{% endfor %}</ul></div>
+    {% elif outside.other_build %}
+    <p class="wk-refusals" role="alert">{% trans "This is another build of your file: check it, then bring it in." %}</p>
     {% elif outside.moved %}
     <p class="wk-refusals" role="alert">{% trans "With your changes, the lines left out are not the same: check them, then bring the build in." %}</p>
     {% endif %}

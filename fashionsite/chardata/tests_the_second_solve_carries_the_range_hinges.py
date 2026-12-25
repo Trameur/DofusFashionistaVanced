@@ -14,7 +14,7 @@ from chardata.range_hinges import lowest_range, range_hinges
 from chardata.turn_reach import DISTANCE_OPTION, MELEE, MIXED, OPTION, RANGED
 from chardata.weapon_terms import weapon_hit_terms
 from fashionistapulp.dofus_constants import STAT_NAME_TO_KEY
-from fashionistapulp.model import ModelInput
+from fashionistapulp.model import SOLVER_RULES_REVISION, ModelInput
 from fashionistapulp.modelresult import ModelResultMinimal
 from fashionistapulp.structure import set_current_game_version
 
@@ -122,6 +122,7 @@ class AStoppedSearchCarriesTheRangeHingesTests(SimpleTestCase):
         minimal = ModelResultMinimal({'weapon': MINOTOT_SCEPTRE}, {}, {})
         minimal.proven = False
         minimal.data_version = '3.7'
+        minimal.rules = SOLVER_RULES_REVISION
         minimal.search = _new_search(self.STATE, solve_input, 90)
         _bind_search(minimal, self.plain(), self.PLAN, search_turn(_char()))
         return pickle.loads(pickle.dumps(minimal))
@@ -171,6 +172,7 @@ class ASearchGoesOnOnlyForTheTurnItWasSolvedForTests(SimpleTestCase):
         minimal = ModelResultMinimal({'weapon': MINOTOT_SCEPTRE}, {}, {})
         minimal.proven = False
         minimal.data_version = '3.7'
+        minimal.rules = SOLVER_RULES_REVISION
         minimal.search = _new_search(self.STATE, self.plain(), 90)
         if solved_for is not None:
             _bind_search(minimal, self.plain(), self.PLAN, search_turn(solved_for))

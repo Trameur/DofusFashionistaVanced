@@ -7,6 +7,8 @@
 
 """The Wakfu result page after the player edits the build in the enchantment workshop."""
 
+import re
+
 from django.urls import reverse
 
 from chardata import (wakfu_build_options, wakfu_builds, wakfu_enchant, wakfu_page_turn,
@@ -70,6 +72,20 @@ class TheResultPageReadsTheWorkshopTests(ResultPageCase):
                 text = self.text(path)
                 self.assertIn(EDITED, text)
                 self.assertIn('resistance: {:,}'.format(turn), text)
+
+    def test_the_sockets_are_drawn_in_the_order_the_player_gave_them(self):
+        position, held = next((position, held) for position, held in sorted(self.own.runes.items())
+                              if len(held) == 4)
+        order = (1, 3, 1, 2)
+        self.edited(sublimations={}, specials={}, runes={
+            position: tuple((colour, None, None) for colour in order)})
+        for path in (None, shared_build_path(self.char)):
+            with self.subTest(path=path):
+                card = self.text(path).split('id="slot-%s"' % position)[1].split('</article>')[0]
+                drawn = card.split('class="wakfu-sockets"')[1].split('wakfu-gear-name')[0]
+                self.assertEqual(
+                    [wakfu_solution_page.RUNE_COLOURS[colour][0] for colour in order],
+                    re.findall(r'wakfu-rune wakfu-rune-(\w+)"', drawn))
 
     def test_the_comparison_and_the_gallery_card_show_the_figures_of_the_page(self):
         self.edited(runes={}, aptitudes={})

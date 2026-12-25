@@ -5,7 +5,7 @@
     <select id="wakfu-piece-source" name="folder">
         <option value="">{% trans "Every piece of the game" %}</option>
         {% for folder in inventory_folders %}
-        <option value="{{ folder.id|unlocalize }}"{% if folder.id == inventory_folder %} selected{% endif %}>{% blocktrans with name=folder.name %}Only my items: {{ name }}{% endblocktrans %}</option>
+        <option value="{{ folder.id|unlocalize }}"{% if folder.id == inventory_folder %} selected{% endif %}>{% blocktrans with name=folder.name %}Only items from {{ name }} and locked pieces{% endblocktrans %}</option>
         {% endfor %}
     </select>
     <button type="submit" class="button-generic">{% trans "Save" %}</button>

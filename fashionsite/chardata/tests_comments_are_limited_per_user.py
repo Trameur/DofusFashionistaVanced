@@ -1,12 +1,14 @@
 """A user posting comments is capped in a short window, and a build's owner gets one notification mail per window."""
+import datetime
 from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core import mail
-from django.test import TestCase
+from django.db import transaction
+from django.test import Client, TestCase
 
-from chardata import comment_view
-from chardata.models import BuildComment, Char, UserAlias
+from chardata import comment_view, rate_limit
+from chardata.models import BuildComment, Char, RateCounter, UserAlias
 
 
 class CommentsAreLimited(TestCase):
@@ -45,3 +47,29 @@ class CommentsAreLimited(TestCase):
             self.assertEqual(200, self.comment('comment %d' % i).status_code)
         self.assertEqual(3, BuildComment.objects.count())
         self.assertEqual(1, len(mail.outbox))
+
+    def test_two_comments_at_once_send_the_owner_one_mail(self):
+        other = Client()
+        other.force_login(User.objects.create_user('writer2', 'writer2@x.test', 'pw'))
+        met = []
+
+        def atomic():
+            # The first comment is counted for its writer: its next write is the count of the mail
+            if not met and RateCounter.objects.filter(key='comment-user:%d' % self.writer.id).exists():
+                met.append('me too')
+                other.post('/postcomment/%d/' % self.char.id, {'content': 'me too'})
+            return transaction.atomic()
+
+        with mock.patch.object(rate_limit, 'transaction', mock.Mock(atomic=atomic)):
+            self.assertEqual(200, self.comment().status_code)
+        self.assertEqual(2, BuildComment.objects.count())
+        self.assertEqual(1, len(mail.outbox))
+
+    def test_the_next_window_sends_one_mail_again(self):
+        self.comment()
+        RateCounter.objects.filter(key__startswith='comment-mail:').update(
+            window_start=RateCounter.objects.get(key__startswith='comment-mail:').window_start
+            - datetime.timedelta(seconds=comment_view.NOTIFY_WINDOW))
+        self.comment('later')
+        self.comment('and again')
+        self.assertEqual(2, len(mail.outbox))

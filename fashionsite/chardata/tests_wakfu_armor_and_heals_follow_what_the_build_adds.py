@@ -87,6 +87,17 @@ class WhatABuildAddsToItsArmorAndHealsTests(SimpleTestCase):
             self.assertEqual(wanted, added[key], key)
         self.assertTrue(both)
 
+    def test_an_armor_that_only_may_reach_the_caster_is_shown_for_the_allies(self):
+        unsure = [row for class_id in self.classes
+                  for spell in wakfu_spells_data.figures(class_id, LEVEL).armor
+                  for row in spell.rows
+                  if {'allies', 'possibly_caster'} <= set(row.recipients or ())]
+        self.assertTrue(unsure)
+        for row in unsure:
+            shown = [str(name) for name, _figures in
+                     Sheet(points(armor_received_percent=30)).armor(row)]
+            self.assertEqual([ALLIES], shown)
+
     def test_a_cast_of_the_turn_is_the_sum_of_the_armor_rows_of_its_table(self):
         totals = {'armor_given_percent': 25}
         compared = 0

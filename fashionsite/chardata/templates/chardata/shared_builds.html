@@ -255,7 +255,7 @@
                         {% if build.tags %}
                             <div class="build-info-row" style="flex-wrap: wrap; gap: 4px;">
                                 {% for tag in build.tags %}
-                                <a class="build-tag-pill" href="?tag={{ tag.slug }}"
+                                <a class="build-tag-pill" href="?tag={{ tag.slug|urlencode }}"
                                    style="display: inline-block; padding: 1px 8px; border: 1px solid rgba(128,128,128,0.4); border-radius: 10px; font-size: 0.8em; text-decoration: none; color: inherit;">
                                     {{ tag.name }}
                                 </a>
@@ -408,8 +408,8 @@
         {% if page_obj.has_other_pages %}
         <div class="pagination">
             {% if page_obj.has_previous %}
-                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page=1">{% trans "First" %}</a>
-                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">{% trans "Previous" %}</a>
+                <a href="{% querystring page=1 %}">{% trans "First" %}</a>
+                <a href="{% querystring page=page_obj.previous_page_number %}">{% trans "Previous" %}</a>
             {% else %}
                 <span class="disabled">{% trans "First" %}</span>
                 <span class="disabled">{% trans "Previous" %}</span>
@@ -421,15 +421,15 @@
                 {% elif number == page_obj.number %}
                 <span class="current">{{ number }}</span>
                 {% else %}
-                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ number }}">{{ number }}</a>
+                <a href="{% querystring page=number %}">{{ number }}</a>
                 {% endif %}
             {% endfor %}
             <span class="pagination-count">{% trans "Page" %} {{ page_obj.number }}{% if complete %} {% trans "of" %} {{ page_obj.paginator.num_pages }}{% endif %}</span>
             
             {% if page_obj.has_next %}
-                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">{% trans "Next" %}</a>
+                <a href="{% querystring page=page_obj.next_page_number %}">{% trans "Next" %}</a>
                 {% if complete %}
-                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ page_obj.paginator.num_pages }}">{% trans "Last" %}</a>
+                <a href="{% querystring page=page_obj.paginator.num_pages %}">{% trans "Last" %}</a>
                 {% endif %}
             {% else %}
                 <span class="disabled">{% trans "Next" %}</span>

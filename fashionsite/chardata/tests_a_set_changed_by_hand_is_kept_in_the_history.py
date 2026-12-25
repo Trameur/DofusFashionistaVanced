@@ -60,6 +60,22 @@ class ASetChangedByHandIsKeptInTheHistoryTests(TestCase):
         _store_set(char, POINTS, self._set(hats[2]))
         self.assertEqual([hats[0].id, hats[1].id, hats[2].id], self._history(char))
 
+    def test_the_same_pieces_with_another_rune_or_exo_are_another_set(self):
+        owner, char, hats = self._build_char_with_items()
+        self.client.force_login(owner)
+        generation = record_solution_generation(char, self._set(hats[0]))
+        for field in ('dracorunes', 'transcendences', 'placed_exos'):
+            with self.subTest(field=field):
+                edited = self._set(hats[0])
+                setattr(edited, field, {'hat': (hats[0].id, 'rune')})
+                char.minimal_solution = pickle.dumps(edited)
+                char.save()
+                self._restore(char, generation)
+                self._restore(char, generation)
+                kept = [getattr(pickle.loads(bytes(blob)), field, None) for blob in SolutionGeneration.objects
+                        .filter(char=char).values_list('minimal_solution', flat=True)]
+                self.assertEqual(1, kept.count({'hat': (hats[0].id, 'rune')}))
+
     def test_a_first_solve_adds_only_its_own_set(self):
         _owner, char, hats = self._build_char_with_items()
         for empty in (b'', pickle.dumps(ModelResultMinimal({}, self._base_input(), {}))):

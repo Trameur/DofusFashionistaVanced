@@ -1734,6 +1734,11 @@ msgid ""
 "a>."
 msgstr ""
 
+#: .\chardata\templates\chardata\403.html:23
+#, python-format
+msgid "If someone sent you this link, ask them to open their build and send you the \"Public link\" it shows. If it shows none yet, \"Share this build\" makes one. If they did and this keeps happening, you can contact us <a href=\"%(contact_url)s\">here</a>."
+msgstr ""
+
 #: .\chardata\templates\chardata\403.html:25
 #, python-format
 msgid ""
@@ -4534,8 +4539,8 @@ msgid "<b>Display preferences.</b> When a page has been shown to you, we count, 
 msgstr ""
 
 #: chardata/templates/chardata/privacy.html
-msgid "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser, which changes every day and cannot be turned back into them, for 35 minutes at most."
-msgstr ""
+msgid "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser. You cannot recover either from the code. It changes daily. We remove it during cleanup after more than 35 minutes of inactivity."
+msgstr "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser. You cannot recover either from the code. It changes daily. We remove it during cleanup after more than 35 minutes of inactivity."
 
 #: .\chardata\templates\chardata\privacy.html:33
 msgid "Cookies and local storage"
@@ -8237,8 +8242,9 @@ msgstr ""
 msgid "Show this build in the gallery once it has gear"
 msgstr ""
 
-msgid "You can change this at any time from the build page."
-msgstr ""
+#: chardata/templates/chardata/projdetails.html chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Your build becomes public when it first has gear. You can make it private from My builds or from the build page."
+msgstr "Your build becomes public when it first has gear. You can make it private from My builds or from the build page."
 
 msgid "Visible to everyone: this build is in the gallery and anyone with the link can open it."
 msgstr ""
@@ -8249,8 +8255,9 @@ msgstr ""
 msgid "Builds you publish"
 msgstr ""
 
-msgid "A build you create while logged in is published the first time it has gear: it then appears in the build gallery, on the pages of the items it wears, and under your display name on your profile, and anyone holding its link can open it. You can turn that off for a build at any time from the build page, and you can untick the box on the creation page before you start. Builds made without an account are never published on their own, and builds created before 11 September 2026 keep the visibility they already had."
-msgstr ""
+#: chardata/templates/chardata/privacy.html
+msgid "A build you create while logged in is published the first time it has gear: it then appears in the build gallery, on the pages of the items it wears, and under your display name on your profile, and anyone holding its link can open it. You can make it private from My builds or from the build page. You can also untick the box before you create the build. Builds made without an account are never published on their own, and builds created before 11 September 2026 keep the visibility they already had."
+msgstr "A build you create while logged in is published the first time it has gear: it then appears in the build gallery, on the pages of the items it wears, and under your display name on your profile, and anyone holding its link can open it. You can make it private from My builds or from the build page. You can also untick the box before you create the build. Builds made without an account are never published on their own, and builds created before 11 September 2026 keep the visibility they already had."
 
 msgid "Visibility"
 msgstr ""
@@ -8288,6 +8295,7 @@ msgstr ""
 msgid "Not shown in the gallery: some pieces cannot be worn as the build stands. Open it to see which ones."
 msgstr ""
 
+#: chardata/gallery_visibility.py chardata/templates/chardata/load_projects.html
 msgid "Not shown in the gallery: this build has no saved gear yet."
 msgstr ""
 
@@ -9299,6 +9307,11 @@ msgstr ""
 
 #: chardata/search_effort.py
 #, python-format
+msgid "Up to %(seconds)s seconds. If nobody is waiting, the search may run for up to %(extra)s more seconds."
+msgstr "Up to %(seconds)s seconds. If nobody is waiting, the search may run for up to %(extra)s more seconds."
+
+#: chardata/search_effort.py
+#, python-format
 msgid "One search of up to %(minutes)s min. These searches run one at a time, so yours may wait for its turn."
 msgstr ""
 
@@ -9319,6 +9332,11 @@ msgstr ""
 #: chardata/templates/chardata/long_search_wait.html
 #, python-format
 msgid "Searches before yours: %%(ahead)s. They run one at a time."
+msgstr ""
+
+#: chardata/templates/chardata/long_search_wait_body.html
+#, python-format
+msgid "Wait: about %%(minutes)s min."
 msgstr ""
 
 #: chardata/templates/chardata/long_search_wait.html
@@ -9376,6 +9394,10 @@ msgstr ""
 #: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
 msgstr ""
+
+#: chardata/templates/chardata/wakfu/no_set.html
+msgid "Keeping this set will make your build public."
+msgstr "Keeping this set will make your build public."
 
 #: chardata/templates/chardata/infeasible.html
 msgid "It replaces your current set."
@@ -11136,8 +11158,8 @@ msgstr "Accessible"
 
 #: chardata/wakfu_create_view.py
 #, python-format
-msgid "No relic, no epic, runes up to level %(tier)d."
-msgstr "No relic, no epic, runes up to level %(tier)d."
+msgid "No relics or epics unless you lock them. Runes up to level %(tier)d."
+msgstr "No relics or epics unless you lock them. Runes up to level %(tier)d."
 
 #: chardata/wakfu_create_view.py
 msgid "Realistic"
@@ -11987,6 +12009,10 @@ msgstr ""
 msgid "What the chosen passives change"
 msgstr "What the chosen passives change"
 
+#: chardata/templates/chardata/wakfu/spells_build.html
+msgid "What the sublimations gain or lose with this deck and these stats"
+msgstr "What the sublimations gain or lose with this deck and these stats"
+
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 msgid "Counted:"
 msgstr "Counted:"
@@ -12526,6 +12552,10 @@ msgstr ""
 msgid "The search found nothing to gain from the points left: place them as you like."
 msgstr ""
 
+#: chardata/templates/chardata/wakfu/solution.html
+msgid "You left these points unspent in your manual allocation."
+msgstr "You left these points unspent in your manual allocation."
+
 msgid "Characteristic"
 msgstr ""
 
@@ -12656,6 +12686,9 @@ msgstr ""
 msgid "Nothing was changed: another search stored a set for this build in the meantime."
 msgstr ""
 
+msgid "Nothing was changed: another search is running for this build. Wait for it to end, then make your change again."
+msgstr ""
+
 msgid "Even without your minimums, no set keeps the rest of your choices. Unlock a piece or allow more of them."
 msgstr ""
 
@@ -12689,6 +12722,10 @@ msgstr ""
 
 msgid "The other pieces stay. Runes, sublimations, aptitudes and passives are chosen again around the new one."
 msgstr "The other pieces stay. Runes, sublimations, characteristic points and passives are chosen again around the new one."
+
+#: chardata/templates/chardata/wakfu/item_picker.html
+msgid "A two-handed weapon removes your off-hand item. It may return when you switch back. Runes, sublimations, characteristic points and passives are chosen again for your new weapon."
+msgstr "A two-handed weapon removes your off-hand item. It may return when you switch back. Runes, sublimations, characteristic points and passives are chosen again for your new weapon."
 
 msgid "Search an item"
 msgstr ""
@@ -13157,6 +13194,9 @@ msgstr ""
 msgid "With your changes, the lines left out are not the same: check them, then bring the build in."
 msgstr ""
 
+msgid "This is another build of your file: check it, then bring it in."
+msgstr ""
+
 #: chardata/templates/chardata/wakfu/import_outside.html
 msgid "Build of this file"
 msgstr ""
@@ -13233,9 +13273,10 @@ msgstr ""
 msgid "My Inventory"
 msgstr ""
 
+#: chardata/templates/chardata/wakfu/piece_source.html
 #, python-format
-msgid "Only my items: %(name)s"
-msgstr ""
+msgid "Only items from %(name)s and locked pieces"
+msgstr "Only items from %(name)s and locked pieces"
 
 msgid "Imported"
 msgstr ""
@@ -13272,9 +13313,10 @@ msgstr ""
 msgid "Paste a build or choose its file first."
 msgstr ""
 
+#: chardata/templates/chardata/wakfu/folder_only.html
 #, python-format
-msgid "This build only uses the pieces of %(name)s, and they do not make a set with your other choices. Add pieces to %(name)s, or let the search use every piece of the game."
-msgstr ""
+msgid "The pieces in %(name)s and your locked pieces cannot make a set with your other choices. Add pieces to %(name)s, or let the search use every piece of the game."
+msgstr "The pieces in %(name)s and your locked pieces cannot make a set with your other choices. Add pieces to %(name)s, or let the search use every piece of the game."
 
 msgid "Sidekicks"
 msgstr "Sidekicks"
@@ -13924,6 +13966,9 @@ msgstr ""
 
 #, python-format
 msgid "Other amounts depend on the fight: %(items)s."
+msgstr ""
+
+msgid "Your rolls differ, so both copies will use the first copy’s rolls."
 msgstr ""
 
 #~ msgid "This game has no exos: they are left out."

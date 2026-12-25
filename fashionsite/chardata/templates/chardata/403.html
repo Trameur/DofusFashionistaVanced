@@ -25,7 +25,11 @@
         <br><br>
         {% endif %}
         {% game_url 'contact' as contact_url %}
+        {% if current_game_version == 'wakfu' %}
+        {% blocktrans %}If someone sent you this link, ask them to open their build and send you the "Public link" it shows. If it shows none yet, "Share this build" makes one. If they did and this keeps happening, you can contact us <a href="{{contact_url}}">here</a>.{% endblocktrans %}
+        {% else %}
         {% blocktrans %}If someone sent you this link, have them send you the link from 'Get link to share' at the bottom of their Outfit Suggestion page instead. If that is not the case and this keeps happening, you can contact us <a href="{{contact_url}}">here</a>.{% endblocktrans %}
+        {% endif %}
         <br><br>
         {% game_url 'home' as home_url %}
         {% game_url 'setup' as create_project_url %}

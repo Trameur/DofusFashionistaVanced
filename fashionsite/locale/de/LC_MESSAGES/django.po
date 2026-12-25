@@ -1525,7 +1525,7 @@ msgstr "Omnielementar"
 
 #: .\chardata\smart_build.py:83
 msgid "Leeching"
-msgstr "Leveln"
+msgstr "Mitziehen lassen"
 
 #: .\chardata\smart_build.py:84
 msgid "Linear Damage"
@@ -1790,6 +1790,11 @@ msgstr ""
 "Teilen“ bekommt. Sollte dies "
 "nicht der Fall sein und dies immer wieder passieren, kannst du uns <a "
 "href=\"%(contact_url)s\">hier</a> kontaktieren."
+
+#: .\chardata\templates\chardata\403.html:23
+#, python-format
+msgid "If someone sent you this link, ask them to open their build and send you the \"Public link\" it shows. If it shows none yet, \"Share this build\" makes one. If they did and this keeps happening, you can contact us <a href=\"%(contact_url)s\">here</a>."
+msgstr "Wenn dir jemand diesen Link geschickt hat, bitte die Person, ihren Build zu öffnen und dir den Link zu schicken, der dort unter \"Öffentlicher Link\" steht. Steht dort noch keiner, erstellt \"Diesen Build teilen\" einen. Wenn das schon geschehen ist und es weiter passiert, kannst du uns <a href=\"%(contact_url)s\">hier</a> kontaktieren."
 
 #: .\chardata\templates\chardata\403.html:25
 #, python-format
@@ -2067,7 +2072,7 @@ msgstr "Build-Navigation"
 
 #: .\chardata\templates\chardata\base.html:370
 msgid "Item, set"
-msgstr "Item, Set"
+msgstr "Gegenstand, Set"
 
 #: .\chardata\templates\chardata\home.html:60
 msgid "Give your class, your level and what you are after: a mathematical solver goes through every item you allow and builds the best set it can find, usually in a few seconds."
@@ -2267,7 +2272,7 @@ msgstr "Zauberschaden"
 #: .\chardata\templates\chardata\base.html:321
 #, python-format
 msgid "Items up to %(game)s update %(version)s"
-msgstr "Items bis zum %(game)s-Update %(version)s"
+msgstr "Gegenstände bis zum %(game)s-Update %(version)s"
 
 # Changelog entries
 #: .\chardata\templates\chardata\base.html:324
@@ -2563,7 +2568,7 @@ msgstr ""
 
 #: .\chardata\templates\chardata\changelog_content.html:138
 msgid "The public API is now documented on the About page"
-msgstr "Die öffentliche API ist jetzt auf der Über-Seite dokumentiert"
+msgstr "Die öffentliche API ist jetzt auf der Seite „Info“ dokumentiert"
 
 #: .\chardata\templates\chardata\changelog_content.html:139
 msgid ""
@@ -2638,7 +2643,7 @@ msgid ""
 "Trophies limited to fewer than 2 set bonuses are now enforced and shown "
 "correctly"
 msgstr ""
-"Trophäen mit weniger als 2 Set-Boni werden jetzt korrekt angewendet und "
+"Die Bedingung „weniger als 2 Set-Boni“ bei Trophäen wird jetzt korrekt angewendet und "
 "angezeigt"
 
 #: .\chardata\templates\chardata\changelog_content.html:184
@@ -2869,8 +2874,8 @@ msgid ""
 "Set panel now displays cap effects (e.g. Max. MP 2) when a capping set is "
 "equipped"
 msgstr ""
-"Set-Panel zeigt jetzt Kappeneffekte (z.B. Max. BP 2) wenn ein kappendes Set "
-"ausgerüstet ist"
+"Das Set-Panel zeigt jetzt die Obergrenzen an (z. B. Max. BP 2), wenn ein Set "
+"mit Obergrenzen ausgerüstet ist"
 
 #: .\chardata\templates\chardata\changelog_content.html:314
 msgid ""
@@ -3484,7 +3489,7 @@ msgstr "Zieh, um deine Figur zu drehen"
 #: .\chardata\templates\chardata\compare_sets.html:256
 #, python-format
 msgid "Set %(n)s"
-msgstr "Ausrüstung %(n)s"
+msgstr "Set %(n)s"
 
 #: .\chardata\templates\chardata\compare_sets.html:74
 msgid "Change Sets"
@@ -3498,7 +3503,7 @@ msgstr "Mit PvP-Resistenzen"
 #: .\chardata\templates\chardata\solution.html:378
 #: .\chardata\templates\chardata\solution.html:870
 msgid "Equip"
-msgstr "Ausrüsten"
+msgstr "Ausrüstung"
 
 #: .\chardata\templates\chardata\compare_sets.html:140
 #: .\chardata\templates\chardata\compare_sets.html:254
@@ -3721,8 +3726,8 @@ msgid ""
 msgstr ""
 "Gib Gegenstände an, die nicht im Set deines Charakters verwendet werden "
 "können. Auf diese Weise kannst du Gegenstände vermeiden, die teuer oder "
-"schwer zu bekommen sind, für deren Fertigstellung ein Dungeon erforderlich "
-"ist oder die einfach nur hässlich sind."
+"schwer zu bekommen sind, für die du einen Dungeon "
+"abschließen musst oder die einfach nur hässlich sind."
 
 #: .\chardata\templates\chardata\exclusions.html:28
 #: .\chardata\templates\chardata\solution_item.html:28
@@ -3735,11 +3740,11 @@ msgstr "Verbotene Ressourcen"
 
 #: chardata/templates/chardata/exclusions.html
 msgid "Forbid an item or a set"
-msgstr "Item oder Set verbieten"
+msgstr "Gegenstand oder Set verbieten"
 
 #: chardata/templates/chardata/exclusions.html
 msgid "The item list could not be loaded. Try again in a moment."
-msgstr "Die Itemliste konnte nicht geladen werden. Versuche es gleich noch einmal."
+msgstr "Die Gegenstandsliste konnte nicht geladen werden. Versuche es gleich noch einmal."
 
 #: chardata/templates/chardata/forbid_items_section.html
 msgid "Reset to the default list"
@@ -4744,7 +4749,7 @@ msgstr "Trag ein, was du schon hast: Jede Ressource wird grün, sobald sie volls
 
 #: .\chardata\templates\chardata\changelog_content.html
 msgid "Add an item from its page, a whole set from its set page, or search from the workshop itself, then filter the cards, craft one and undo it within seconds."
-msgstr "Füge einen Gegenstand über seine Seite hinzu, ein ganzes Set über die Set-Seite oder such direkt in der Werkstatt, dann filtere die Karten, crafte eins und mach es in wenigen Sekunden rückgängig."
+msgstr "Füge einen Gegenstand über seine Seite hinzu, ein ganzes Set über die Set-Seite oder such direkt in der Werkstatt, dann filtere die Karten, crafte einen Gegenstand und mach es in wenigen Sekunden rückgängig."
 
 #: .\chardata\templates\chardata\options.html
 #: .\chardata\templates\chardata\changelog_content.html
@@ -4850,8 +4855,8 @@ msgid ""
 "How Dofus Fashionista handles your data: accounts, saved builds, cookies, "
 "Google AdSense and Analytics, consent, and your privacy rights."
 msgstr ""
-"Wie der Dofus Fashionista mit Ihren Daten umgeht: Konten, gespeicherte "
-"Builds, Cookies, Google AdSense und Analytics, Einwilligung und Ihre "
+"Wie Dofus Fashionista mit deinen Daten umgeht: Konten, gespeicherte "
+"Builds, Cookies, Google AdSense und Analytics, Einwilligung und "
 "Datenschutzrechte."
 
 #: .\chardata\templates\chardata\privacy.html:21
@@ -4860,7 +4865,7 @@ msgstr "Zuletzt aktualisiert: Dezember 2026"
 
 #: .\chardata\templates\chardata\privacy.html:23
 msgid "The Dofus Fashionista (\"we\", \"the site\") is a free, open-source fan site that automatically optimizes equipment sets for the game Dofus. This page explains what data we collect, why, and the choices you have. We are not affiliated with Ankama Games."
-msgstr "Der Dofus Fashionista (\"wir\", \"die Website\") ist eine kostenlose Open-Source-Fanseite, die Ausrüstungssets für das Spiel Dofus automatisch optimiert. Diese Seite erklärt, welche Daten wir erheben, warum, und welche Wahl Sie haben. Wir sind nicht mit Ankama Games verbunden."
+msgstr "Der Dofus Fashionista (\"wir\", \"die Website\") ist eine kostenlose Open-Source-Fanseite, die Ausrüstungssets für das Spiel Dofus automatisch optimiert. Diese Seite erklärt, welche Daten wir erheben, warum, und welche Wahl du hast. Wir sind nicht mit Ankama Games verbunden."
 
 #: .\chardata\templates\chardata\privacy.html:25
 msgid "Information we collect"
@@ -4873,10 +4878,10 @@ msgid ""
 "email address and Google account ID instead of a password: we never see or "
 "store your Google password."
 msgstr ""
-"<b>Kontoinformationen.</b> Wenn Sie ein Konto erstellen, speichern wir Ihre "
-"E-Mail-Adresse und ein verschlüsseltes Passwort. Wenn Sie sich mit Google "
-"anmelden, speichern wir Ihre E-Mail-Adresse und Ihre Google-Konto-ID "
-"anstelle eines Passworts: wir sehen oder speichern Ihr Google-Passwort "
+"<b>Kontoinformationen.</b> Wenn du ein Konto erstellst, speichern wir deine "
+"E-Mail-Adresse und ein verschlüsseltes Passwort. Wenn du dich mit Google "
+"anmeldest, speichern wir deine E-Mail-Adresse und deine Google-Konto-ID "
+"anstelle eines Passworts: wir sehen oder speichern dein Google-Passwort "
 "niemals."
 
 #: .\chardata\templates\chardata\privacy.html:28
@@ -4885,18 +4890,18 @@ msgid ""
 "shared links you make are stored so the site can provide its features and "
 "so you can return to your work."
 msgstr ""
-"<b>Von Ihnen erstellte Inhalte.</b> Die von Ihnen erstellten Charaktere, "
+"<b>Von dir erstellte Inhalte.</b> Die von dir erstellten Charaktere, "
 "Builds, Tags, Kommentare und geteilten Links werden gespeichert, damit "
-"die Website ihre Funktionen bereitstellen kann und Sie zu Ihrer Arbeit "
-"zurückkehren können."
+"die Website ihre Funktionen bereitstellen kann und du zu deiner Arbeit "
+"zurückkehren kannst."
 
 #: .\chardata\templates\chardata\privacy.html:29
 msgid ""
 "<b>Messages.</b> If you contact us, we keep the message and the address you "
 "provide so we can reply."
 msgstr ""
-"<b>Nachrichten.</b> Wenn Sie uns kontaktieren, bewahren wir die Nachricht "
-"und die von Ihnen angegebene Adresse auf, damit wir antworten können."
+"<b>Nachrichten.</b> Wenn du uns kontaktierst, bewahren wir die Nachricht "
+"und die von dir angegebene Adresse auf, damit wir antworten können."
 
 #: .\chardata\templates\chardata\privacy.html:30
 msgid ""
@@ -4910,22 +4915,22 @@ msgstr ""
 "Aufrechterhaltung des Dienstes."
 
 msgid "<b>Import page.</b> When you use the import page, we count, per day and game version, where each import comes from (the website's name for a link, otherwise only whether it was pasted text or a screenshot) and whether it became a build, so we know which sites to support next. Unless an import becomes a complete build, we also keep what was pasted or sent (the link, the text, the text read from a screenshot, or the build another site sent) so we can fix the reader. A screenshot itself is kept only if you tick the box to send it. So that a paste sent again counts only once, we keep a one-way fingerprint of the paste and of your browser cookie for one hour. Apart from that, we never keep who pasted it: no address, browser or account."
-msgstr "<b>Importseite.</b> Wenn Sie die Importseite nutzen, zählen wir pro Tag und Spielversion, woher jeder Import stammt (bei einem Link der Name der Website, sonst nur, ob es eingefügter Text oder ein Screenshot war) und ob daraus ein Build wurde, damit wir wissen, welche Websites wir als Nächstes unterstützen sollten. Wird ein Import kein vollständiger Build, speichern wir außerdem, was eingefügt oder gesendet wurde (den Link, den Text, den aus einem Screenshot gelesenen Text oder den Build, den eine andere Website gesendet hat), um das Einlesen zu verbessern. Den Screenshot selbst speichern wir nur, wenn Sie das Kästchen zum Mitsenden ankreuzen. Damit ein erneut gesendeter Text nur einmal zählt, speichern wir eine Stunde lang einen nicht umkehrbaren Fingerabdruck des eingefügten Texts und des Cookies Ihres Browsers. Davon abgesehen speichern wir nie, wer ihn eingefügt hat: keine Adresse, kein Browser, kein Konto."
+msgstr "<b>Importseite.</b> Wenn du die Importseite nutzt, zählen wir pro Tag und Spielversion, woher jeder Import stammt (bei einem Link der Name der Website, sonst nur, ob es eingefügter Text oder ein Screenshot war) und ob daraus ein Build wurde, damit wir wissen, welche Websites wir als Nächstes unterstützen sollten. Wird ein Import kein vollständiger Build, speichern wir außerdem, was eingefügt oder gesendet wurde (den Link, den Text, den aus einem Screenshot gelesenen Text oder den Build, den eine andere Website gesendet hat), um das Einlesen zu verbessern. Den Screenshot selbst speichern wir nur, wenn du das Kästchen zum Mitsenden ankreuzt. Damit ein erneut gesendeter Text nur einmal zählt, speichern wir eine Stunde lang einen nicht umkehrbaren Fingerabdruck des eingefügten Texts und des Cookies deines Browsers. Davon abgesehen speichern wir nie, wer ihn eingefügt hat: keine Adresse, kein Browser, kein Konto."
 
 #: chardata/templates/chardata/privacy.html
 msgid "Pasted imports that did not become a complete build are deleted after 90 days, and screenshots you chose to send after 30 days."
 msgstr "Eingefügte Importe, aus denen kein vollständiger Build wurde, werden nach 90 Tagen gelöscht, mitgesendete Screenshots nach 30 Tagen."
 
 msgid "<b>Exports.</b> When you export one of your builds, or another site fetches a shared build through our API, we count, per day and game version, where each export goes (a JSON file, another build site, or the domain name of the site that fetched it), so we know which exports are used. We never keep which build it was or anything that identifies you."
-msgstr "<b>Exporte.</b> Wenn Sie einen Ihrer Builds exportieren oder eine andere Website einen geteilten Build über unsere API abruft, zählen wir pro Tag und Spielversion, wohin jeder Export geht (eine JSON-Datei, eine andere Build-Seite oder der Domainname der Website, die ihn abgerufen hat), damit wir wissen, welche Exporte genutzt werden. Wir speichern weder, um welchen Build es ging, noch irgendetwas, das Sie identifiziert."
+msgstr "<b>Exporte.</b> Wenn du einen deiner Builds exportierst oder eine andere Website einen geteilten Build über unsere API abruft, zählen wir pro Tag und Spielversion, wohin jeder Export geht (eine JSON-Datei, eine andere Build-Seite oder der Domainname der Website, die ihn abgerufen hat), damit wir wissen, welche Exporte genutzt werden. Wir speichern weder, um welchen Build es ging, noch irgendetwas, das dich identifiziert."
 
 #: chardata/templates/chardata/privacy.html
 msgid "<b>Display preferences.</b> When a page has been shown to you, we count, per day, page language and game version, which design and theme it was shown in (and whether the theme follows your system or was chosen on the site) and a screen size class (phone, tablet or desktop) read from the window width, so we know which designs to keep improving. Nothing that identifies you is kept with it: no address, browser or account."
-msgstr "<b>Anzeigeeinstellungen.</b> Wenn Ihnen eine Seite angezeigt wurde, zählen wir pro Tag, Seitensprache und Spielversion, in welchem Design und Theme sie angezeigt wurde (und ob das Theme Ihrem System folgt oder auf der Website gewählt wurde), sowie eine Bildschirmklasse (Telefon, Tablet oder Desktop), die aus der Fensterbreite abgeleitet wird, damit wir wissen, welche Designs wir weiter verbessern. Nichts, was Sie identifiziert, wird dazu gespeichert: keine Adresse, kein Browser, kein Konto."
+msgstr "<b>Anzeigeeinstellungen.</b> Wenn dir eine Seite angezeigt wurde, zählen wir pro Tag, Seitensprache und Spielversion, in welchem Design und Theme sie angezeigt wurde (und ob das Theme deinem System folgt oder auf der Website gewählt wurde), sowie eine Bildschirmklasse (Telefon, Tablet oder Desktop), die aus der Fensterbreite abgeleitet wird, damit wir wissen, welche Designs wir weiter verbessern. Nichts, was dich identifiziert, wird dazu gespeichert: keine Adresse, kein Browser, kein Konto."
 
 #: chardata/templates/chardata/privacy.html
-msgid "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser, which changes every day and cannot be turned back into them, for 35 minutes at most."
-msgstr "<b>Leser und Roboter.</b> Damit Roboter nicht mitgezählt werden, meldet jede angezeigte Seite außerdem, ob darauf eine echte Geste stattfand (Scrollen, Tippen oder eine Mausbewegung) und ob der Browser automatisiert wirkt. Um zu zeigen, wie viele Menschen gerade auf der Website sind, speichern wir höchstens 35 Minuten lang einen Code, der aus Ihrer Adresse und Ihrem Browser berechnet wird, sich jeden Tag ändert und sich nicht in diese zurückverwandeln lässt."
+msgid "<b>Readers and robots.</b> To keep robots out of these counts, each shown page also reports whether a real gesture happened on it (a scroll, a touch or a mouse move) and whether the browser looks automated. To show how many people are on the site right now, we keep a code computed from your address and browser. You cannot recover either from the code. It changes daily. We remove it during cleanup after more than 35 minutes of inactivity."
+msgstr "<b>Leser und Roboter.</b> Damit Roboter nicht mitgezählt werden, meldet jede angezeigte Seite außerdem, ob darauf eine echte Geste stattfand (Scrollen, Tippen oder eine Mausbewegung) und ob der Browser automatisiert wirkt. Um zu zeigen, wie viele Menschen gerade auf der Website sind, speichern wir einen Code aus deiner Adresse und deinem Browser. Aus dem Code lassen sich diese Angaben nicht wiederherstellen. Er ändert sich täglich. Nach mehr als 35 Minuten ohne Aktivität löschen wir ihn bei der nächsten Bereinigung."
 
 #: .\chardata\templates\chardata\privacy.html:33
 msgid "Cookies and local storage"
@@ -4939,8 +4944,8 @@ msgid ""
 "below may also set their own cookies."
 msgstr ""
 "Wir verwenden eine kleine Anzahl von Cookies und den lokalen Browser-"
-"Speicher, damit die Website funktioniert: ein Sitzungs-Cookie, wenn Sie "
-"angemeldet sind, und Einstellungen wie das von Ihnen gewählte Design, die "
+"Speicher, damit die Website funktioniert: ein Sitzungs-Cookie, wenn du "
+"angemeldet bist, und Einstellungen wie das von dir gewählte Design, die "
 "Sprache und die Oberflächenoptionen. Die unten beschriebenen "
 "Drittanbieterdienste können ebenfalls eigene Cookies setzen."
 
@@ -4967,12 +4972,12 @@ msgid ""
 "\" target=\"_blank\" rel=\"noopener noreferrer\">My Ad Center</a>."
 msgstr ""
 "<b>Google AdSense.</b> Google und seine Partner verwenden Cookies, um "
-"Werbung auf Grundlage Ihrer früheren Besuche auf dieser und anderen Websites "
+"Werbung auf Grundlage deiner früheren Besuche auf dieser und anderen Websites "
 "auszuspielen. Wie Google Daten von Websites verwendet, die seine Dienste "
-"nutzen, erfahren Sie unter <a href=\"https://policies.google.com/"
+"nutzen, erfährst du unter <a href=\"https://policies.google.com/"
 "technologies/partner-sites\" target=\"_blank\" rel=\"noopener "
 "noreferrer\">policies.google.com/technologies/partner-sites</a>, und die "
-"Personalisierung von Werbung verwalten Sie im <a href=\"https://"
+"Personalisierung von Werbung verwaltest du im <a href=\"https://"
 "myadcenter.google.com/\" target=\"_blank\" rel=\"noopener noreferrer\">My Ad "
 "Center</a>."
 
@@ -4983,8 +4988,8 @@ msgid ""
 "the use of cookies for personalized advertising before any non-essential "
 "cookies are set."
 msgstr ""
-"<b>Einwilligung (EWR, Vereinigtes Königreich und Schweiz).</b> Wenn Sie uns "
-"aus einer Region besuchen, die dies erfordert, können Sie über eine von "
+"<b>Einwilligung (EWR, Vereinigtes Königreich und Schweiz).</b> Wenn du uns "
+"aus einer Region besuchst, die dies erfordert, kannst du über eine von "
 "Google zertifizierte Einwilligungsmeldung die Verwendung von Cookies für "
 "personalisierte Werbung annehmen oder ablehnen, bevor nicht notwendige "
 "Cookies gesetzt werden."
@@ -5014,7 +5019,7 @@ msgstr ""
 
 #: .\chardata\templates\chardata\privacy.html:46
 msgid "How we use your data"
-msgstr "Wie wir Ihre Daten verwenden"
+msgstr "Wie wir deine Daten verwenden"
 
 #: .\chardata\templates\chardata\privacy.html:47
 msgid ""
@@ -5024,14 +5029,14 @@ msgid ""
 "personal data."
 msgstr ""
 "Wir verwenden die oben genannten Informationen ausschließlich, um die "
-"Website zu betreiben und zu verbessern, Ihre gespeicherten Builds und Ihr "
+"Website zu betreiben und zu verbessern, deine gespeicherten Builds und dein "
 "Konto bereitzustellen, die den Dienst finanzierende Werbung anzuzeigen, auf "
-"Ihre Nachrichten zu antworten und die Website sicher zu halten. Wir "
-"verkaufen Ihre personenbezogenen Daten nicht."
+"deine Nachrichten zu antworten und die Website sicher zu halten. Wir "
+"verkaufen deine personenbezogenen Daten nicht."
 
 #: .\chardata\templates\chardata\privacy.html:49
 msgid "Your rights and choices"
-msgstr "Ihre Rechte und Wahlmöglichkeiten"
+msgstr "Deine Rechte und Wahlmöglichkeiten"
 
 #: .\chardata\templates\chardata\privacy.html:50
 msgid ""
@@ -5042,13 +5047,13 @@ msgid ""
 "advertising cookies through the consent message and through your Google Ad "
 "settings."
 msgstr ""
-"Sie können Ihre Builds jederzeit einsehen und bearbeiten, solange Sie "
-"angemeldet sind, und Sie können die Löschung Ihres Kontos und der "
-"zugehörigen Daten beantragen, indem Sie uns kontaktieren. Je nach Wohnort "
-"haben Sie möglicherweise das Recht, auf Ihre personenbezogenen Daten "
+"Du kannst deine Builds jederzeit einsehen und bearbeiten, solange du "
+"angemeldet bist, und du kannst die Löschung deines Kontos und der "
+"zugehörigen Daten beantragen, indem du uns kontaktierst. Je nach Wohnort "
+"hast du möglicherweise das Recht, auf deine personenbezogenen Daten "
 "zuzugreifen, sie zu berichtigen, zu löschen oder ihrer Verarbeitung zu "
-"widersprechen. Sie können Werbe-Cookies außerdem über die "
-"Einwilligungsmeldung und über Ihre Google-Anzeigeneinstellungen steuern."
+"widersprechen. Du kannst Werbe-Cookies außerdem über die "
+"Einwilligungsmeldung und über deine Google-Anzeigeneinstellungen steuern."
 
 #: .\chardata\templates\chardata\privacy.html:52
 #: chardata/templates/chardata/privacy.html
@@ -5064,9 +5069,9 @@ msgid ""
 "needed to provide the service. If you delete your account, the associated "
 "data is removed."
 msgstr ""
-"Wir speichern Konto- und Build-Daten so lange, wie Ihr Konto aktiv ist oder "
-"wie es zur Bereitstellung des Dienstes erforderlich ist. Wenn Sie Ihr Konto "
-"löschen, werden die zugehörigen Daten entfernt."
+"Wir speichern Konto- und Build-Daten so lange, wie dein Konto aktiv ist oder "
+"wie es zur Bereitstellung des Dienstes erforderlich ist. Wenn du dein Konto "
+"löschst, werden die zugehörigen Daten entfernt."
 
 #: .\chardata\templates\chardata\privacy.html:55
 msgid "Children"
@@ -5105,8 +5110,8 @@ msgid ""
 "For any question about this policy or your data, please <a "
 "href=\"%(contact_url)s\">contact us</a>."
 msgstr ""
-"Bei Fragen zu dieser Richtlinie oder Ihren Daten <a "
-"href=\"%(contact_url)s\">kontaktieren Sie uns</a>."
+"Bei Fragen zu dieser Richtlinie oder deinen Daten <a "
+"href=\"%(contact_url)s\">kontaktiere uns</a>."
 
 #: .\chardata\templates\chardata\projdetails.html:8
 #: .\chardata\templates\chardata\projdetails.html:21
@@ -5356,8 +5361,8 @@ msgid ""
 "PVPers should check this. Increases importance of AP/MP resists, critical "
 "resist and initiative. Decreases importance of prospecting to 0."
 msgstr ""
-"PvP-Spieler sollten dies ankreuzen. Erhöht die Bedeutung von AP/BP-"
-"Resistenzen, Resistenz gegen kritische Treffer und Initiative. Verringert "
+"PvP-Spieler sollten dies ankreuzen. Erhöht die Bedeutung von AP-"
+"Verlustresistenz, Resistenz gegen BP-Verlust, Resistenz gegen kritische Treffer und Initiative. Verringert "
 "die Bedeutung der Prospektion auf 0."
 
 #: .\chardata\templates\chardata\projdetails.html:139
@@ -6083,7 +6088,7 @@ msgstr "Resistenzen"
 #: chardata/templates/chardata/solution.html
 #, python-format
 msgid "+%(damage)s on a later turn"
-msgstr "+%(damage)s in der nächsten Runde"
+msgstr "+%(damage)s in einer späteren Runde"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
@@ -6447,11 +6452,11 @@ msgstr "Dieses Set ansehen"
 #: .\chardata\templates\chardata\spells.html:19
 #, python-format
 msgid "How much damage %(charname)s's weapon and spells will deal with the suggested set. "
-msgstr "Wie viel Schaden verursachen die Waffen und Zauber von %(charname)s mit dem vorgeschlagenen Set?"
+msgstr "Wie viel Schaden verursachen die Waffe und die Zauber von %(charname)s mit dem vorgeschlagenen Set?"
 
 #: .\chardata\templates\chardata\spells.html:21
 msgid "How much damage your weapon and spells will deal with the suggested set."
-msgstr "Wie viel Schaden verursachen deine Waffen und Zauber mit dem vorgeschlagenen Set?"
+msgstr "Wie viel Schaden verursachen deine Waffe und deine Zauber mit dem vorgeschlagenen Set?"
 
 #: .\chardata\templates\chardata\spells.html:33
 msgid ""
@@ -6956,7 +6961,7 @@ msgstr "Zuletzt hinzugefügt"
 
 #: .\chardata\templates\chardata\workshop.html:62
 msgid "Status"
-msgstr "Zustand"
+msgstr "Status"
 
 #: .\chardata\templates\chardata\workshop.html:59
 #, python-format
@@ -7632,10 +7637,10 @@ msgid "Without %(states)s"
 msgstr "Ohne %(states)s"
 
 msgid "Target with shield points"
-msgstr "Ziel mit Schild"
+msgstr "Ziel mit Schildpunkten"
 
 msgid "Target without shield points"
-msgstr "Ziel ohne Schild"
+msgstr "Ziel ohne Schildpunkte"
 
 #: chardata/spells_view.py
 msgid "Target that is not a summon"
@@ -7678,7 +7683,7 @@ msgstr "Ein Gegenstand, der 12 AP oder 6 BP verlangt, ist jetzt eine echte Wahl,
 
 #: .\chardata\templates\chardata\changelog_content.html:0
 msgid "Dofus Retro: set bonuses rebuilt from a better source, monster drops back, and items now show the AP or MP they cost you."
-msgstr "Dofus Retro: Set-Boni aus einer besseren Quelle neu gebaut, Monster-Drops zurück, und Gegenstände zeigen das AP oder BP, das sie dich kosten."
+msgstr "Dofus Retro: Set-Boni aus einer besseren Quelle neu gebaut, Monster-Drops zurück, und Gegenstände zeigen die AP oder BP, die sie dich kosten."
 
 #: .\chardata\templates\chardata\changelog_content.html:0
 
@@ -8130,7 +8135,7 @@ msgstr "Seine stärkste Runde bei durchschnittlichen Würfen, alle Zauber einsat
 #: chardata/duels.py
 #, python-format
 msgid "Left out, this grade does not start the fight in the state they need: %(spells)s."
-msgstr "Ausgelassen, dieser Grad beginnt den Kampf nicht in dem Zustand, den sie brauchen: %(spells)s."
+msgstr "Ausgelassene Zauber, weil dieser Grad den Kampf nicht im erforderlichen Zustand beginnt: %(spells)s."
 
 #: chardata/duels.py
 #, python-format
@@ -8180,7 +8185,7 @@ msgstr "nur wenn etwas im Kampf es auslöst"
 
 #: chardata/templates/chardata/spells.html
 msgid "Their turn uses no buffs and the default spell levels."
-msgstr "Deren Runde nutzt keine Buffs und die Standardstufen der Zauber."
+msgstr "Die Runde des Gegners nutzt die Standardstufen der Zauber und keine Buffs."
 
 #: chardata/templates/chardata/spells.html
 msgid "Choose a target"
@@ -8413,15 +8418,15 @@ msgstr "Die Website nutzt einige Drittanbieterdienste:"
 
 #: .\chardata\templates\chardata\privacy.html
 msgid "We use the information above only to operate and improve the site, provide your saved builds and account, respond to your messages, and keep the site secure. We do not sell your personal data."
-msgstr "Wir verwenden die oben genannten Informationen ausschließlich, um die Website zu betreiben und zu verbessern, Ihre gespeicherten Builds und Ihr Konto bereitzustellen, auf Ihre Nachrichten zu antworten und die Website sicher zu halten. Wir verkaufen Ihre personenbezogenen Daten nicht."
+msgstr "Wir verwenden die oben genannten Informationen ausschließlich, um die Website zu betreiben und zu verbessern, deine gespeicherten Builds und dein Konto bereitzustellen, auf deine Nachrichten zu antworten und die Website sicher zu halten. Wir verkaufen deine personenbezogenen Daten nicht."
 
 #: .\chardata\templates\chardata\privacy.html
 msgid "You can view and edit your builds at any time while logged in, and you can request deletion of your account and associated data by contacting us. Depending on where you live, you may have rights to access, correct, delete or object to the processing of your personal data."
-msgstr "Sie können Ihre Builds jederzeit einsehen und bearbeiten, solange Sie angemeldet sind, und Sie können die Löschung Ihres Kontos und der zugehörigen Daten beantragen, indem Sie uns kontaktieren. Je nach Wohnort haben Sie möglicherweise das Recht, auf Ihre personenbezogenen Daten zuzugreifen, sie zu berichtigen, zu löschen oder ihrer Verarbeitung zu widersprechen."
+msgstr "Du kannst deine Builds jederzeit einsehen und bearbeiten, solange du angemeldet bist, und du kannst die Löschung deines Kontos und der zugehörigen Daten beantragen, indem du uns kontaktierst. Je nach Wohnort hast du möglicherweise das Recht, auf deine personenbezogenen Daten zuzugreifen, sie zu berichtigen, zu löschen oder ihrer Verarbeitung zu widersprechen."
 
 #: .\chardata\templates\chardata\privacy.html
 msgid "How Dofus Fashionista handles your data: accounts, saved builds, cookies, Google Analytics, and your privacy rights."
-msgstr "Wie der Dofus Fashionista mit Ihren Daten umgeht: Konten, gespeicherte Builds, Cookies, Google Analytics und Ihre Datenschutzrechte."
+msgstr "Wie der Dofus Fashionista mit deinen Daten umgeht: Konten, gespeicherte Builds, Cookies, Google Analytics und deine Datenschutzrechte."
 
 #: .\chardata\templates\chardata\encyclopedia_item.html:300
 msgid "Looking for a set built around %(item_name)s?"
@@ -8762,11 +8767,11 @@ msgstr "Diese Gegenstände gibt es in dieser Spielversion nicht. Prüfe den Link
 
 #: .\chardata\templates\chardata\privacy.html:57
 msgid "<b>Google reCAPTCHA.</b> The contact form and the sign-in page use reCAPTCHA to tell people apart from bots. Your browser loads it directly from Google, so Google receives your IP address and information about your browser, and may set its own cookies. We send your answer to Google to check it."
-msgstr "<b>Google reCAPTCHA.</b> Das Kontaktformular und die Anmeldeseite nutzen reCAPTCHA, um Menschen von Bots zu unterscheiden. Ihr Browser lädt es direkt bei Google, das dadurch Ihre IP-Adresse und Angaben zu Ihrem Browser erhält und eigene Cookies setzen kann. Wir senden Ihre Antwort zur Prüfung an Google."
+msgstr "<b>Google reCAPTCHA.</b> Das Kontaktformular und die Anmeldeseite nutzen reCAPTCHA, um Menschen von Bots zu unterscheiden. Dein Browser lädt es direkt bei Google, das dadurch deine IP-Adresse und Angaben zu deinem Browser erhält und eigene Cookies setzen kann. Wir senden deine Antwort zur Prüfung an Google."
 
 #: .\chardata\templates\chardata\privacy.html:57
 msgid "<b>Code libraries.</b> Some of the code that makes the pages work, such as jQuery on every page and a text-reading library on the inventory page, is fetched from Google Hosted Libraries and jsDelivr instead of from our own server, so those providers receive your IP address. Each of these files is pinned to a fingerprint, and your browser refuses to run a copy that does not match."
-msgstr "<b>Code-Bibliotheken.</b> Ein Teil des Codes, der die Seiten zum Laufen bringt, etwa jQuery auf jeder Seite und eine Bibliothek zum Auslesen von Text auf der Inventarseite, wird von Google Hosted Libraries und jsDelivr geladen statt von unserem eigenen Server, sodass diese Anbieter Ihre IP-Adresse erhalten. Jede dieser Dateien ist an einen Fingerabdruck gebunden, und Ihr Browser weigert sich, eine abweichende Kopie auszuführen."
+msgstr "<b>Code-Bibliotheken.</b> Ein Teil des Codes, der die Seiten zum Laufen bringt, etwa jQuery auf jeder Seite und eine Bibliothek zum Auslesen von Text auf der Inventarseite, wird von Google Hosted Libraries und jsDelivr geladen statt von unserem eigenen Server, sodass diese Anbieter deine IP-Adresse erhalten. Jede dieser Dateien ist an einen Fingerabdruck gebunden, und dein Browser weigert sich, eine abweichende Kopie auszuführen."
 
 #: .\chardata\templates\chardata\text_build.html:6
 msgid "closest match"
@@ -8792,7 +8797,7 @@ msgstr "Das sieht nach einem Ankama-Geschenkcode aus, nicht nach einem Build. Ge
 msgid "\n    This is the gear you brought in, exactly as it was. Nothing here was chosen by the solver. Change any piece yourself with the add (<img style='position: relative; bottom: -4px; left: 1px;' src=%(add)s title='Add'>) buttons, or run the optimizer when you want a suggestion."
 msgstr ""
 "\n"
-"    Das ist die Ausrüstung, die du übernommen hast, genau so, wie sie war. Nichts davon hat der Solver gewählt. Ändere jedes Teil selbst mit den Hinzufügen-Schaltflächen (<img style='position: relative; bottom: -4px; left: 1px;' src=%(add)s title='Hinzufügen'>), oder starte die Optimierung, wenn du einen Vorschlag willst."
+"    Das ist die Ausrüstung, die du übernommen hast, genau so, wie sie war. Nichts davon hat der Solver gewählt. Ändere ein beliebiges Teil selbst mit den Hinzufügen-Schaltflächen (<img style='position: relative; bottom: -4px; left: 1px;' src=%(add)s title='Hinzufügen'>), oder starte die Optimierung, wenn du einen Vorschlag willst."
 
 #: .\chardata\templates\chardata\base.html:275
 msgid "Import a build"
@@ -8885,10 +8890,10 @@ msgid "That image could not be read."
 msgstr "Dieses Bild konnte nicht gelesen werden."
 
 msgid "<b>Code libraries.</b> Some of the code that makes the pages work, such as jQuery on every page and a text-reading library on the pages that read a screenshot, is fetched from Google Hosted Libraries and jsDelivr instead of from our own server, so those providers receive your IP address. Each of these files is pinned to a fingerprint, and your browser refuses to run a copy that does not match."
-msgstr "<b>Code-Bibliotheken.</b> Ein Teil des Codes, der die Seiten zum Laufen bringt, etwa jQuery auf jeder Seite und eine Bibliothek zum Auslesen von Text auf den Seiten, die einen Screenshot auslesen, wird von Google Hosted Libraries und jsDelivr geladen statt von unserem eigenen Server, sodass diese Anbieter Ihre IP-Adresse erhalten. Jede dieser Dateien ist an einen Fingerabdruck gebunden, und Ihr Browser weigert sich, eine abweichende Kopie auszuführen."
+msgstr "<b>Code-Bibliotheken.</b> Ein Teil des Codes, der die Seiten zum Laufen bringt, etwa jQuery auf jeder Seite und eine Bibliothek zum Auslesen von Text auf den Seiten, die einen Screenshot auslesen, wird von Google Hosted Libraries und jsDelivr geladen statt von unserem eigenen Server, sodass diese Anbieter deine IP-Adresse erhalten. Jede dieser Dateien ist an einen Fingerabdruck gebunden, und dein Browser weigert sich, eine abweichende Kopie auszuführen."
 
 msgid "<b>DofusBook.</b> When you paste a DofusBook link, our server fetches that build from dofusbook.net; when you open one of your builds on their site, our server first asks them which of its items they know. Both calls leave from our address and not from yours, so on those steps they do not receive your address. The link we then hand you carries the gear, the level and the characteristics of that build, and nothing that names you, and your browser only reaches their site if you click it."
-msgstr "<b>DofusBook.</b> Wenn Sie einen DofusBook-Link einfügen, holt unser Server diesen Build von dofusbook.net; wenn Sie einen Ihrer Builds bei DofusBook öffnen, fragt unser Server dort zuerst nach, welche seiner Gegenstände sie kennen. Beide Aufrufe gehen von unserer Adresse aus und nicht von Ihrer, in diesen Schritten erhalten sie Ihre Adresse also nicht. Der Link, den wir Ihnen danach geben, trägt die Ausrüstung, die Stufe und die Merkmale dieses Builds und nichts, was Sie benennt, und Ihr Browser erreicht deren Seite nur, wenn Sie darauf klicken."
+msgstr "<b>DofusBook.</b> Wenn du einen DofusBook-Link einfügst, holt unser Server diesen Build von dofusbook.net; wenn du einen deiner Builds bei DofusBook öffnest, fragt unser Server dort zuerst nach, welche seiner Gegenstände sie kennen. Beide Aufrufe gehen von unserer Adresse aus und nicht von deiner, in diesen Schritten erhalten sie deine Adresse also nicht. Der Link, den wir dir danach geben, trägt die Ausrüstung, die Stufe und die Merkmale dieses Builds und nichts, was dich benennt, und dein Browser erreicht deren Seite nur, wenn du darauf klickst."
 
 msgid "Proven optimum"
 msgstr "Bewiesenes Optimum"
@@ -9027,7 +9032,7 @@ msgid "The forgemagie on these pieces does not travel yet and is left out:"
 msgstr "Die Schmiedmagie dieser Teile reist noch nicht mit und bleibt außen vor:"
 
 msgid "<b>DofusCreator.</b> When you paste a link to a public DofusCreator project, our server fetches that page from dofuscreator.com. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
-msgstr "<b>DofusCreator.</b> Wenn Sie einen Link zu einem öffentlichen DofusCreator-Projekt einfügen, ruft unser Server diese Seite von dofuscreator.com ab. Der Aufruf geht von unserer Adresse aus und nicht von Ihrer, trägt nichts, was Sie benennt, und liest nur."
+msgstr "<b>DofusCreator.</b> Wenn du einen Link zu einem öffentlichen DofusCreator-Projekt einfügst, ruft unser Server diese Seite von dofuscreator.com ab. Der Aufruf geht von unserer Adresse aus und nicht von deiner, trägt nichts, was dich benennt, und liest nur."
 
 msgid "Characteristics read:"
 msgstr "Gelesene Werte:"
@@ -9057,7 +9062,7 @@ msgstr "Deren Schmiedmagie-Feld kann diese nicht tragen, sie bleiben hier:"
 
 #: chardata/templates/chardata/dofusbook_export.html
 msgid "The level, class, sex, characteristics, scrolls and build name travel, and so does the forgemagie, piece by piece. An exo set on a piece stays on that piece; your build's AP, MP and Range exo options go into DofusBook's global forgemagie."
-msgstr "Stufe, Klasse, Geschlecht, Eigenschaften, Schriftrollen und Buildname kommen mit, ebenso die Schmiedmagie, Teil für Teil. Ein Exo auf einem Teil bleibt auf diesem Teil; die AP-, BP- und Reichweiten-Exos deines Builds kommen in die globale Schmiedmagie von DofusBook."
+msgstr "Stufe, Klasse, Geschlecht, Eigenschaften, Schriftrollen und Buildname kommen mit, ebenso die Schmiedmagie, Teil für Teil. Ein Exo auf einem Teil bleibt auf diesem Teil; die AP-, BP- und Reichweiten-Exo-Optionen deines Builds kommen in die globale Schmiedmagie von DofusBook."
 
 #: chardata/templates/chardata/dofusbook_export.html
 msgid "Their link has no slot for these, so they stay here:"
@@ -9138,8 +9143,9 @@ msgstr "Diese Optionen gehen von deinen Einstellungen aus. Änderungen hier gelt
 msgid "Show this build in the gallery once it has gear"
 msgstr "Diesen Build in der Galerie zeigen, sobald er Ausrüstung hat"
 
-msgid "You can change this at any time from the build page."
-msgstr "Du kannst das jederzeit auf der Build-Seite ändern."
+#: chardata/templates/chardata/projdetails.html chardata/templates/chardata/wakfu/setup_fields.html
+msgid "Your build becomes public when it first has gear. You can make it private from My builds or from the build page."
+msgstr "Dein Build wird mit der ersten Ausrüstung öffentlich. Unter Meine Builds oder auf der Build-Seite kannst du ihn privat machen."
 
 msgid "Visible to everyone: this build is in the gallery and anyone with the link can open it."
 msgstr "Für alle sichtbar: dieser Build steht in der Galerie, und jeder mit dem Link kann ihn öffnen."
@@ -9148,10 +9154,11 @@ msgid "Private: only you can open this build."
 msgstr "Privat: nur du kannst diesen Build öffnen."
 
 msgid "Builds you publish"
-msgstr "Builds, die Sie veröffentlichen"
+msgstr "Builds, die du veröffentlichst"
 
-msgid "A build you create while logged in is published the first time it has gear: it then appears in the build gallery, on the pages of the items it wears, and under your display name on your profile, and anyone holding its link can open it. You can turn that off for a build at any time from the build page, and you can untick the box on the creation page before you start. Builds made without an account are never published on their own, and builds created before 11 September 2026 keep the visibility they already had."
-msgstr "Ein Build, den Sie angemeldet erstellen, wird veröffentlicht, sobald er zum ersten Mal Ausrüstung trägt: er erscheint dann in der Build-Galerie, auf den Seiten der Items, die er trägt, und unter Ihrem angezeigten Namen in Ihrem Profil, und jeder mit seinem Link kann ihn öffnen. Sie können das für einen Build jederzeit auf der Build-Seite abschalten, und Sie können das Kästchen auf der Erstellungsseite vorher abwählen. Builds ohne Konto werden nie von selbst veröffentlicht, und Builds, die vor dem 11. September 2026 erstellt wurden, behalten die Sichtbarkeit, die sie schon hatten."
+#: chardata/templates/chardata/privacy.html
+msgid "A build you create while logged in is published the first time it has gear: it then appears in the build gallery, on the pages of the items it wears, and under your display name on your profile, and anyone holding its link can open it. You can make it private from My builds or from the build page. You can also untick the box before you create the build. Builds made without an account are never published on their own, and builds created before 11 September 2026 keep the visibility they already had."
+msgstr "Ein Build, den du angemeldet erstellst, wird veröffentlicht, sobald er zum ersten Mal Ausrüstung trägt: er erscheint dann in der Build-Galerie, auf den Seiten der Items, die er trägt, und unter deinem angezeigten Namen in deinem Profil, und jeder mit seinem Link kann ihn öffnen. Unter Meine Builds oder auf der Build-Seite kannst du ihn privat machen. Du kannst das Häkchen auch schon vor dem Erstellen des Builds entfernen. Builds ohne Konto werden nie von selbst veröffentlicht, und Builds, die vor dem 11. September 2026 erstellt wurden, behalten die Sichtbarkeit, die sie schon hatten."
 
 msgid "Visibility"
 msgstr "Sichtbarkeit"
@@ -9189,6 +9196,7 @@ msgstr "Nicht in der Galerie: einige Teile stecken in einem Platz, der sie nicht
 msgid "Not shown in the gallery: some pieces cannot be worn as the build stands. Open it to see which ones."
 msgstr "Nicht in der Galerie: einige Teile können im aktuellen Stand des Builds nicht getragen werden. Öffne ihn, um zu sehen welche."
 
+#: chardata/gallery_visibility.py chardata/templates/chardata/load_projects.html
 msgid "Not shown in the gallery: this build has no saved gear yet."
 msgstr "Nicht in der Galerie: dieser Build hat noch keine gespeicherte Ausrüstung."
 
@@ -9227,7 +9235,7 @@ msgid "Fixed resistances, critical ones on critical hits"
 msgstr "Feste Resistenzen, die kritischen bei kritischen Treffern"
 
 msgid "Damage dealt and final damage, after resistances"
-msgstr "Verursachter Schaden und finaler Schaden, nach den Resistenzen"
+msgstr "Verursachter Schaden und Endschaden, nach den Resistenzen"
 
 msgid "Rounded down after resistances"
 msgstr "Nach den Resistenzen abgerundet"
@@ -9684,12 +9692,12 @@ msgstr "Dofus %(version)s Set-Baukasten und Optimierer"
 
 #: chardata/templates/chardata/home.html
 msgid "Free Dofus set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Kostenloser Dofus-Set-Optimierer: Klasse, Stufe und Ziele angeben, er sucht das beste Set für dich. Dann bauen, vergleichen und Schaden testen."
+msgstr "Kostenloser Dofus-Set-Optimierer: Klasse, Stufe und Ziele angeben, er sucht das beste Set für dich. Dann bauen, vergleichen, Schaden testen und teilen."
 
 #: chardata/templates/chardata/home.html
 #, python-format
 msgid "Free Dofus %(version)s set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Kostenloser Set-Optimierer für Dofus %(version)s: Klasse, Stufe und Ziele angeben, er sucht das beste Set für dich. Dann bauen, vergleichen und Schaden testen."
+msgstr "Gratis-Set-Optimierer für Dofus %(version)s: Nenn Klasse, Stufe und Ziele. Er sucht dein bestes Set. Dann bauen, vergleichen, Schaden testen und teilen."
 
 #: chardata/templates/chardata/home.html
 msgid "Build and optimize your Dofus sets"
@@ -10289,6 +10297,11 @@ msgstr "Eine Suche von höchstens %(seconds)s s. Reicht für die meisten Builds.
 
 #: chardata/search_effort.py
 #, python-format
+msgid "Up to %(seconds)s seconds. If nobody is waiting, the search may run for up to %(extra)s more seconds."
+msgstr "Bis zu %(seconds)s Sekunden. Wenn niemand wartet, kann die Suche bis zu %(extra)s Sekunden länger laufen."
+
+#: chardata/search_effort.py
+#, python-format
 msgid "One search of up to %(minutes)s min. These searches run one at a time, so yours may wait for its turn."
 msgstr "Eine Suche von höchstens %(minutes)s Min. Diese Suchen laufen nacheinander, deine wartet also vielleicht, bis sie dran ist."
 
@@ -10310,6 +10323,11 @@ msgstr "Suchen vor deiner: %%(ahead)s."
 #, python-format
 msgid "Searches before yours: %%(ahead)s. They run one at a time."
 msgstr "Suchen vor deiner: %%(ahead)s. Sie laufen nacheinander."
+
+#: chardata/templates/chardata/long_search_wait_body.html
+#, python-format
+msgid "Wait: about %%(minutes)s min."
+msgstr "Wartezeit: etwa %%(minutes)s Min."
 
 #: chardata/templates/chardata/long_search_wait.html
 msgid "Keep this page open: your search starts when its turn comes."
@@ -10366,6 +10384,10 @@ msgstr "Erreicht"
 #: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
 msgstr "Dieses Set behalten"
+
+#: chardata/templates/chardata/wakfu/no_set.html
+msgid "Keeping this set will make your build public."
+msgstr "Wenn du dieses Set behältst, wird dein Build öffentlich."
 
 #: chardata/templates/chardata/infeasible.html
 msgid "It replaces your current set."
@@ -10450,7 +10472,7 @@ msgstr "Nach %(version)s kopieren"
 #: chardata/templates/chardata/main-header.html
 #, python-format
 msgid "Copied from %(version)s. These pieces do not exist here and were left out:"
-msgstr "Aus %(version)s kopiert. Diese Teile gibt es hier nicht und wurden weggelassen:"
+msgstr "Aus %(version)s kopiert. Diese Teile gibt es hier nicht, deshalb wurden sie weggelassen:"
 
 #: chardata/templates/chardata/main-header.html
 #, python-format
@@ -11232,11 +11254,11 @@ msgstr "Das Konto {account} bei Dofus Fashionista und seine Builds wurden gelös
 
 #: chardata/templates/chardata/privacy.html
 msgid "You can view and edit your builds at any time while logged in, and you can delete your account and associated data from your account page. Depending on where you live, you may have rights to access, correct, delete or object to the processing of your personal data. You can also control advertising cookies through the consent message and through your Google Ad settings."
-msgstr "Sie können Ihre Builds jederzeit einsehen und bearbeiten, solange Sie angemeldet sind, und Sie können Ihr Konto und die zugehörigen Daten auf Ihrer Kontoseite löschen. Je nach Wohnort haben Sie möglicherweise das Recht, auf Ihre personenbezogenen Daten zuzugreifen, sie zu berichtigen, zu löschen oder ihrer Verarbeitung zu widersprechen. Sie können Werbe-Cookies außerdem über die Einwilligungsmeldung und über Ihre Google-Anzeigeneinstellungen steuern."
+msgstr "Du kannst deine Builds jederzeit einsehen und bearbeiten, solange du angemeldet bist, und du kannst dein Konto und die zugehörigen Daten auf deiner Kontoseite löschen. Je nach Wohnort hast du möglicherweise das Recht, auf deine personenbezogenen Daten zuzugreifen, sie zu berichtigen, zu löschen oder ihrer Verarbeitung zu widersprechen. Du kannst Werbe-Cookies außerdem über die Einwilligungsmeldung und über deine Google-Anzeigeneinstellungen steuern."
 
 #: chardata/templates/chardata/privacy.html
 msgid "You can view and edit your builds at any time while logged in, and you can delete your account and associated data from your account page. Depending on where you live, you may have rights to access, correct, delete or object to the processing of your personal data."
-msgstr "Sie können Ihre Builds jederzeit einsehen und bearbeiten, solange Sie angemeldet sind, und Sie können Ihr Konto und die zugehörigen Daten auf Ihrer Kontoseite löschen. Je nach Wohnort haben Sie möglicherweise das Recht, auf Ihre personenbezogenen Daten zuzugreifen, sie zu berichtigen, zu löschen oder ihrer Verarbeitung zu widersprechen."
+msgstr "Du kannst deine Builds jederzeit einsehen und bearbeiten, solange du angemeldet bist, und du kannst dein Konto und die zugehörigen Daten auf deiner Kontoseite löschen. Je nach Wohnort hast du möglicherweise das Recht, auf deine personenbezogenen Daten zuzugreifen, sie zu berichtigen, zu löschen oder ihrer Verarbeitung zu widersprechen."
 
 # redesign
 #: chardata/templates/chardata/license.html
@@ -11821,7 +11843,7 @@ msgstr "Unterstützer können außerdem bis zu %(more)s Builds pro Spielversion 
 
 #: chardata/templates/chardata/privacy.html
 msgid "<b>Supporters.</b> If you donate, Ko-fi tells us about it. We keep the name you use on Ko-fi, the number of coffees, the day and the transaction number, so that each donation counts once and goes to the right account; never the amount, your email address or your payment details. If your Ko-fi name or your message gives your name on the site, the donation is linked to that account, otherwise we may link it by hand; your later donations under the same Ko-fi name then follow. A linked donation puts the Supporter badge next to your name, and you can hide it in your settings. Your message is kept only while a donation waits to be linked by hand, for 30 days at most. The supporters list shows you as Anonymous unless you choose to show your name. What is linked to your account is deleted with it. If a donation is never linked, your Ko-fi name is erased from it after one year."
-msgstr "<b>Unterstützer.</b> Wenn Sie spenden, informiert uns Ko-fi darüber. Wir speichern den Namen, den Sie auf Ko-fi verwenden, die Zahl der Kaffees, den Tag und die Transaktionsnummer, damit jede Spende nur einmal zählt und beim richtigen Konto ankommt; nie den Betrag, Ihre E-Mail-Adresse oder Ihre Zahlungsdaten. Wenn Ihr Ko-fi-Name oder Ihre Nachricht Ihren Namen auf der Seite nennt, wird die Spende mit diesem Konto verknüpft, sonst können wir sie von Hand verknüpfen; spätere Spenden unter demselben Ko-fi-Namen folgen dann. Eine verknüpfte Spende zeigt das Unterstützer-Abzeichen neben Ihrem Namen, das Sie in Ihren Einstellungen ausblenden können. Ihre Nachricht wird nur gespeichert, solange eine Spende auf die Verknüpfung von Hand wartet, höchstens 30 Tage. Die Unterstützerliste zeigt Sie als Anonym, außer Sie entscheiden sich, Ihren Namen zu zeigen. Was mit Ihrem Konto verknüpft ist, wird mit ihm gelöscht. Wird eine Spende nie verknüpft, wird Ihr Ko-fi-Name nach einem Jahr daraus gelöscht."
+msgstr "<b>Unterstützer.</b> Wenn du spendest, informiert uns Ko-fi darüber. Wir speichern den Namen, den du auf Ko-fi verwendest, die Zahl der Kaffees, den Tag und die Transaktionsnummer, damit jede Spende nur einmal zählt und beim richtigen Konto ankommt; nie den Betrag, deine E-Mail-Adresse oder deine Zahlungsdaten. Wenn dein Ko-fi-Name oder deine Nachricht deinen Namen auf der Seite nennt, wird die Spende mit diesem Konto verknüpft, sonst können wir sie von Hand verknüpfen; spätere Spenden unter demselben Ko-fi-Namen folgen dann. Eine verknüpfte Spende zeigt das Unterstützer-Abzeichen neben deinem Namen, das du in deinen Einstellungen ausblenden kannst. Deine Nachricht wird nur gespeichert, solange eine Spende auf die Verknüpfung von Hand wartet, höchstens 30 Tage. Die Unterstützerliste zeigt dich als „Anonym“, außer du entscheidest dich, deinen Namen zu zeigen. Was mit deinem Konto verknüpft ist, wird mit ihm gelöscht. Wird eine Spende nie verknüpft, wird dein Ko-fi-Name nach einem Jahr daraus gelöscht."
 
 #: chardata/templates/chardata/wakfu/create.html
 msgid "Create my build"
@@ -12131,8 +12153,8 @@ msgstr "Erschwinglich"
 
 #: chardata/wakfu_create_view.py
 #, python-format
-msgid "No relic, no epic, runes up to level %(tier)d."
-msgstr "Kein Relikt, kein episches Teil, Runen bis Stufe %(tier)d."
+msgid "No relics or epics unless you lock them. Runes up to level %(tier)d."
+msgstr "Keine Relikte oder epischen Teile, außer du legst sie fest. Runen bis Stufe %(tier)d."
 
 #: chardata/wakfu_create_view.py
 msgid "Realistic"
@@ -12982,6 +13004,10 @@ msgstr "Das Deck zählt nur auf dieser Seite: Die Seite des Builds behält die p
 msgid "What the chosen passives change"
 msgstr "Was die gewählten passiven Zauber ändern"
 
+#: chardata/templates/chardata/wakfu/spells_build.html
+msgid "What the sublimations gain or lose with this deck and these stats"
+msgstr "Was die Sublimationen mit diesem Deck und diesen Eigenschaften gewinnen oder verlieren"
+
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 msgid "Counted:"
 msgstr "Gezählt:"
@@ -13041,7 +13067,7 @@ msgstr "Die Texte darunter nennen ihre Zahlen auf Stufe %(level)s."
 
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 msgid "Choose a class to see its spells and passives, with their damage, heals and armor at the level you want."
-msgstr "Wähle eine Klasse, um ihre aktiven und passiven Zauber mit Schaden, Heilung und Armor auf deiner Stufe zu sehen."
+msgstr "Wähle eine Klasse, um ihre aktiven und passiven Zauber mit Schaden, Heilung und Armor auf der Stufe deiner Wahl zu sehen."
 
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 #, python-format
@@ -13450,7 +13476,7 @@ msgid "Proven"
 msgstr "Bewiesen"
 
 msgid "The solver proved the round this set comes from: no other set scores higher on the simplified damage formula of that round."
-msgstr "Der Solver hat den Suchdurchgang bewiesen, aus dem dieses Set stammt: Kein anderes Set erzielt mit der vereinfachten Formel dieses Durchgangs eine höhere Wertung."
+msgstr "Der Solver hat den Suchdurchgang bewiesen, aus dem dieses Set stammt: Kein anderes Set erzielt mit der vereinfachten Schadensformel dieses Durchgangs eine höhere Wertung."
 
 msgid "The search stopped before it settled: a longer one may still find a better set."
 msgstr "Die Suche endete, bevor sie sich stabilisiert hat: Eine längere kann noch ein besseres Set finden."
@@ -13520,6 +13546,10 @@ msgstr "Das Deck, das du auf der Zauberseite gespeichert hast, hat andere passiv
 
 msgid "The search found nothing to gain from the points left: place them as you like."
 msgstr "Die Suche hat für die übrigen Punkte nichts Nützliches gefunden: Verteile sie, wie du willst."
+
+#: chardata/templates/chardata/wakfu/solution.html
+msgid "You left these points unspent in your manual allocation."
+msgstr "Diese Punkte hast du bei der Verteilung von Hand übrig gelassen."
 
 msgid "Characteristic"
 msgstr "Eigenschaft"
@@ -13651,6 +13681,9 @@ msgstr "Etwas in deiner Auswahl fehlt, existiert im Spiel nicht mehr oder widers
 msgid "Nothing was changed: another search stored a set for this build in the meantime."
 msgstr "Nichts wurde geändert: Eine andere Suche hat inzwischen ein Set für diesen Build gespeichert."
 
+msgid "Nothing was changed: another search is running for this build. Wait for it to end, then make your change again."
+msgstr "Nichts wurde geändert: Für diesen Build läuft gerade eine andere Suche. Warte, bis sie fertig ist, und mach deine Änderung dann noch einmal."
+
 msgid "Even without your minimums, no set keeps the rest of your choices. Unlock a piece or allow more of them."
 msgstr "Auch ohne deine Mindestwerte erfüllt kein Set den Rest deiner Auswahl. Gib ein Teil frei oder erlaube mehr davon."
 
@@ -13684,6 +13717,10 @@ msgstr "Wähle ein Teil: %(slot)s"
 
 msgid "The other pieces stay. Runes, sublimations, aptitudes and passives are chosen again around the new one."
 msgstr "Die anderen Teile bleiben. Runen, Sublimationen, Eigenschaftspunkte und passive Zauber werden passend zum neuen Teil neu gewählt."
+
+#: chardata/templates/chardata/wakfu/item_picker.html
+msgid "A two-handed weapon removes your off-hand item. It may return when you switch back. Runes, sublimations, characteristic points and passives are chosen again for your new weapon."
+msgstr "Eine Zweihandwaffe legt den Gegenstand in deiner zweiten Hand ab. Er kann zurückkehren, wenn du wieder eine Einhandwaffe wählst. Runen, Sublimationen, Eigenschaftspunkte und passive Zauber werden passend zu deiner neuen Waffe neu gewählt."
 
 msgid "Search an item"
 msgstr "Gegenstand suchen"
@@ -13780,7 +13817,7 @@ msgid "This set was changed by hand: a new search keeps those changes only where
 msgstr "Dieses Set wurde von Hand geändert: Eine neue Suche behält diese Änderungen nur dort, wo sie zum gefundenen Set passen."
 
 msgid "The solver proved the last round of its search: no other set scores higher on the simplified damage formula of that round."
-msgstr "Der Solver hat den letzten Durchgang seiner Suche bewiesen: Kein anderes Set erzielt mit der vereinfachten Formel dieses Durchgangs eine höhere Wertung."
+msgstr "Der Solver hat den letzten Durchgang seiner Suche bewiesen: Kein anderes Set erzielt mit der vereinfachten Schadensformel dieses Durchgangs eine höhere Wertung."
 
 msgid "One of your choices is missing or no longer exists in the game. Go through them again."
 msgstr "Etwas in deiner Auswahl fehlt oder existiert im Spiel nicht mehr. Geh sie noch einmal durch."
@@ -13935,7 +13972,7 @@ msgstr "Deine Elemente stammen aus den Zeilen deiner Gegenstände: Prüf sie unt
 
 #: chardata/wakfu_outside_build.py
 msgid "This item is not worn in a slot we know."
-msgstr "Dieser Gegenstand gehört in keinen Platz, den wir kennen."
+msgstr "Dieser Gegenstand ist auf keinem uns bekannten Platz angelegt."
 
 #: chardata/wakfu_outside_build.py
 #, python-format
@@ -14091,7 +14128,7 @@ msgstr "Der Wakfu-Import ist gerade nicht verfügbar. Versuch es später noch ei
 
 #: chardata/wakfu_text_build.py
 msgid "This is more than one build can hold: this and all that follows is not read."
-msgstr "Das ist mehr, als ein Build fassen kann: Das hier und alles danach wird nicht gelesen."
+msgstr "Das ist mehr, als ein Build fassen kann: Das hier und alles danach werden nicht gelesen."
 
 #: chardata/wakfu_text_build.py
 #, python-format
@@ -14133,7 +14170,7 @@ msgstr "Füge deinen Build so ein, wie du ihn hast: die Namen der Gegenstände i
 
 #: chardata/templates/chardata/wakfu/import.html
 msgid "Links from Zenith and Wakfuli are not read: write the names of the items instead, one per line, with their runes and sublimation after them if you want."
-msgstr "Links von Zenith und Wakfuli werden nicht gelesen: Schreib lieber die Namen der Gegenstände, einen pro Zeile, und wenn du magst dahinter ihre Runen und ihre Sublimation."
+msgstr "Links von Zenith und Wakfuli werden nicht gelesen: Schreib lieber die Namen der Gegenstände, einen pro Zeile, und, wenn du magst, dahinter ihre Runen und ihre Sublimation."
 
 #: chardata/templates/chardata/wakfu/import.html
 msgctxt "wakfu"
@@ -14151,6 +14188,9 @@ msgstr "Ein Gegenstand pro Zeile, mit Runen und Sublimation"
 #: chardata/templates/chardata/wakfu/import_outside.html
 msgid "With your changes, the lines left out are not the same: check them, then bring the build in."
 msgstr "Mit deinen Änderungen bleiben andere Zeilen weg: Prüf sie und übernimm dann den Build."
+
+msgid "This is another build of your file: check it, then bring it in."
+msgstr "Das ist ein anderer Build deiner Datei: Prüf ihn und übernimm ihn dann."
 
 #: chardata/templates/chardata/wakfu/import_outside.html
 msgid "Build of this file"
@@ -14228,9 +14268,10 @@ msgstr "Alle Teile des Spiels"
 msgid "My Inventory"
 msgstr "Mein Inventar"
 
+#: chardata/templates/chardata/wakfu/piece_source.html
 #, python-format
-msgid "Only my items: %(name)s"
-msgstr "Nur meine Gegenstände: %(name)s"
+msgid "Only items from %(name)s and locked pieces"
+msgstr "Nur Gegenstände aus %(name)s und festgelegte Teile"
 
 msgid "Imported"
 msgstr "Importiert"
@@ -14267,9 +14308,10 @@ msgstr "Kopie"
 msgid "Paste a build or choose its file first."
 msgstr "Füge zuerst einen Build ein oder wähle seine Datei."
 
+#: chardata/templates/chardata/wakfu/folder_only.html
 #, python-format
-msgid "This build only uses the pieces of %(name)s, and they do not make a set with your other choices. Add pieces to %(name)s, or let the search use every piece of the game."
-msgstr "Dieser Build nutzt nur die Teile aus %(name)s, und sie ergeben mit deiner übrigen Auswahl kein Set. Füge %(name)s Teile hinzu oder lass die Suche alle Teile des Spiels nutzen."
+msgid "The pieces in %(name)s and your locked pieces cannot make a set with your other choices. Add pieces to %(name)s, or let the search use every piece of the game."
+msgstr "Die Teile aus %(name)s und deine festgelegten Teile ergeben mit deiner übrigen Auswahl kein Set. Füge %(name)s Teile hinzu oder lass die Suche alle Teile des Spiels nutzen."
 
 msgid "Sidekicks"
 msgstr "Gefährten"
@@ -14491,7 +14533,7 @@ msgstr "Wakfu Builder und Build-Optimierer"
 
 #: chardata/templates/chardata/wakfu/home.html
 msgid "Give your class, level, role and elements. The optimizer works out a full Wakfu build: equipment, runes, sublimations and characteristic points. Free."
-msgstr "Nenn Klasse, Stufe, Rolle und Elemente. Der Optimierer berechnet einen kompletten Wakfu-Build: Ausrüstung, Runen, Sublimationen, Punkte. Kostenlos."
+msgstr "Nenn Klasse, Stufe, Rolle und Elemente. Der Optimierer baut einen kompletten Wakfu-Build: Ausrüstung, Runen, Sublimationen, Eigenschaftspunkte. Gratis."
 
 #: chardata/templates/chardata/wakfu/home.html
 msgid "Give your class, level, role and elements: the optimizer puts together a full Wakfu build, from the equipment to the sublimations, using the spells of your class."
@@ -14570,7 +14612,7 @@ msgstr "Alle Wakfu-Runen: Farbe, Wert auf jeder Stufe und die Teile, auf denen s
 
 #: chardata/templates/chardata/wakfu/spells_classes.html
 msgid "Wakfu Spells and Passives by Class"
-msgstr "Wakfu-Zauber, aktiv und passiv"
+msgstr "Wakfu-Zauber je Klasse (aktiv/passiv)"
 
 #: chardata/templates/chardata/wakfu/spells_classes.html
 msgid "Pick a Wakfu class and a level to read its spells and passives: AP cost, range, damage, heals and armor."
@@ -14706,7 +14748,7 @@ msgstr "Unter diesem Link gibt es keinen Build, den wir öffnen können: Er ist 
 
 #: chardata/templates/chardata/privacy.html
 msgid "<b>DofusDB.</b> When you paste a link to a public DofusDB build, our server fetches that build from dofusdb.fr. The call leaves from our address and not from yours, carries nothing that names you, and only reads."
-msgstr "<b>DofusDB.</b> Wenn Sie einen Link zu einem öffentlichen DofusDB-Build einfügen, ruft unser Server diesen Build von dofusdb.fr ab. Der Aufruf geht von unserer Adresse aus und nicht von Ihrer, trägt nichts, was Sie benennt, und liest nur."
+msgstr "<b>DofusDB.</b> Wenn du einen Link zu einem öffentlichen DofusDB-Build einfügst, ruft unser Server diesen Build von dofusdb.fr ab. Der Aufruf geht von unserer Adresse aus und nicht von deiner, trägt nichts, was dich benennt, und liest nur."
 
 #: chardata/templates/chardata/dofusbook_export.html
 msgid "Your pet travels as they list it, and what its meals gave goes into that global forgemagie."
@@ -15009,6 +15051,9 @@ msgstr "Alle %(every)s Runden ab Runde %(first)s: %(amount)s"
 #, python-format
 msgid "Other amounts depend on the fight: %(items)s."
 msgstr "Andere Werte hängen vom Kampf ab: %(items)s."
+
+msgid "Your rolls differ, so both copies will use the first copy’s rolls."
+msgstr "Deine Exemplare haben unterschiedliche Werte, deshalb gelten die Werte des ersten für beide."
 
 #~ msgid "This game has no exos: they are left out."
 #~ msgstr "Dieses Spiel hat keine Exos: Sie bleiben außen vor."

@@ -72,6 +72,48 @@ class ADeletedBuildCanBeBroughtBackTests(TestCase):
         char.refresh_from_db()
         self.assertTrue(char.deleted)
 
+    def test_a_guest_who_signs_in_can_still_undo(self):
+        guest = Client()
+        for version in ('', '/beta'):
+            guest.post(version + '/import/text/',
+                       {'text': 'Gelano', 'confirm': '1', 'char_class': 'Cra', 'level': '200'})
+        chars = list(Char.objects.filter(owner=None).order_by('pk'))
+        self.assertEqual(['dofus3', 'beta'], [char.game_version for char in chars])
+        guest.post('/beta/deleteprojects/', {'projects': json.dumps([chars[1].pk])})
+        strangers = self.build('Notmine', None)
+        Char.objects.filter(pk=strangers.pk).update(deleted=True)
+        guest.force_login(self.player)
+        guest.post('/saveprojecttouser/')
+        self.assertContains(guest.get('/beta/loadprojects/'), UNDO)
+        guest.post('/beta/restoreprojects/')
+        for char, owner, deleted in ((chars[0], self.player, False), (chars[1], self.player, False),
+                                     (strangers, None, True)):
+            char.refresh_from_db()
+            self.assertEqual((owner, deleted), (char.owner, char.deleted))
+
+    def test_a_guest_who_signs_in_too_late_claims_nothing(self):
+        guest = Client()
+        guest.post('/import/text/', {'text': 'Gelano', 'confirm': '1', 'char_class': 'Cra', 'level': '200'})
+        char = Char.objects.get(owner=None)
+        self.delete(guest, char)
+        late = just_deleted.time.time() + just_deleted.UNDO_WINDOW + 1
+        guest.force_login(self.player)
+        with mock.patch.object(just_deleted.time, 'time', return_value=late):
+            guest.post('/saveprojecttouser/')
+        char.refresh_from_db()
+        self.assertIsNone(char.owner)
+
+    def test_the_rest_of_a_batch_can_still_be_undone_once_there_is_room(self):
+        first, second = self.build('Firstbuild', self.player), self.build('Secondbuild', self.player)
+        self.delete(self.client, first, second)
+        with mock.patch.object(projects_view, 'project_cap_reached', side_effect=[False, True]):
+            self.assertRedirects(self.client.post('/restoreprojects/'), '/loadprojectserror/too_many/',
+                                 fetch_redirect_response=False)
+        page = self.client.get('/loadprojects/')
+        self.assertContains(page, UNDO)
+        self.client.post('/restoreprojects/')
+        self.assertEqual(2, Char.objects.filter(deleted=False, owner=self.player).count())
+
     def test_a_guest_finds_the_build_again_unless_another_took_its_place(self):
         guest = Client()
         guest.post('/import/text/', {'text': 'Gelano', 'confirm': '1', 'char_class': 'Cra', 'level': '200'})

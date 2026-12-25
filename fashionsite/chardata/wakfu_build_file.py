@@ -318,7 +318,7 @@ def finished(structure, choices, given):
     snap = {
         'version': wakfu_enchant.RESULT_VERSION, 'level': level, 'class_id': choices.class_id,
         'battleground': choices.battleground, 'worn': worn_ids, 'levels': dict(levels.items),
-        'passives': list(passives), 'opt_in': {},
+        'passives': list(passives), 'opt_in': {}, 'fight': True,
         'landing': _landing(structure, worn_ids, given['spread'])}
     enchanted = wakfu_enchant.parse(structure, snap, {
         name: given[name] for name in ('runes', 'sublimations', 'specials', 'aptitudes')})
@@ -329,7 +329,6 @@ def finished(structure, choices, given):
     sublimation_mode = (wakfu_sublimations.OPTIMISTIC if enchanted.sublimations
                         or enchanted.specials else choices.sublimations)
     passive_mode = SOLVE if passives else choices.passives
-    snap['fight'] = {sublimation_mode, passive_mode} != {wakfu_sublimations.NONE}
     build = wakfu_enchant._build(structure, snap, enchanted)
     worn = wakfu_enchant._worn_set(structure, snap, enchanted)
     landing = wakfu_enchant._landing(snap, worn)
@@ -438,9 +437,13 @@ def write(char, reading):
     choices."""
     if reading.solution is not None:
         reading.solution.key = wakfu_search.Search(char).key if reading.current else None
-        wakfu_search.keep(char, reading.solution)
+        if not wakfu_search.keep(char, reading.solution):
+            raise wakfu_enchant.StaleResult
         char.refresh_from_db()
         if reading.enchantment is not None:
-            wakfu_enchant.save(char, wakfu_enchant.stored_result(char), reading.enchantment)
+            snap = wakfu_enchant.stored_result(char)
+            if snap is None:
+                raise wakfu_enchant.StaleResult
+            wakfu_enchant.save(char, snap, reading.enchantment)
     if reading.deck is not None:
         wakfu_deck.store(char, reading.deck)

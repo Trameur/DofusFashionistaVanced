@@ -5,7 +5,7 @@
 {% load i18n %}
 {% load ads %}
 
-{% block title %}{% capture as subject %}{{ monster.name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% endcapture %}{% head_title subject level_title_detail mt.monster_kind_label %}{% endblock %}
+{% block title %}{% capture as subject %}{{ monster.name }}{% if current_game_version_seo %} (Dofus {{ current_game_version_seo }}){% endif %}{% endcapture %}{% if grades and resource_drops or grades and item_drops %}{% head_title subject mt.monster_page_label level_title_detail %}{% else %}{% head_title subject level_title_detail mt.monster_kind_label %}{% endif %}{% endblock %}
 
 {% block meta_description %}{% if current_game_version_seo %}Dofus {{ current_game_version_seo }}. {% endif %}{{ seo_description }}{% endblock %}
 

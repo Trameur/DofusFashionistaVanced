@@ -209,6 +209,11 @@ class ANewWakfuBuildStartsWithTheApAndMpOfItsLevelTests(ResultPageCase):
         line = text[text.index(SUSPECTED) + len(SUSPECTED):]
         self.assertRegex(line[:line.index('. Lower')], r'^[^,]* 12, [^,]* 6$')
 
+    def test_the_failure_page_groups_the_thousands_of_the_closest_set(self):
+        text = self.failed_page((('hp', 90000, 1453),), minimums={'hp': 90000})
+        self.assertInHTML('<td>90,000</td>', text)
+        self.assertInHTML('<td>1,453</td>', text)
+
     def test_the_failure_page_never_calls_a_typed_minimum_the_pages(self):
         for held in (None, (('mp', 6, 5),)):
             with self.subTest(held=held):

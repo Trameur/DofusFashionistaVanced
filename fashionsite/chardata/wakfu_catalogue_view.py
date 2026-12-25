@@ -10,7 +10,7 @@
 from itertools import accumulate
 
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponsePermanentRedirect
+from django.http import Http404
 from django.urls import reverse
 from django.utils import translation
 from django.utils.translation import gettext, gettext_noop
@@ -25,7 +25,7 @@ from chardata.image_store import RETRO_PLACEHOLDER, _static_exists
 from chardata.pagination import pagination_items
 from chardata.util import safe_int, set_response
 from chardata.wakfu_encyclopedia_links import (detail_path, families, family_name,
-                                               linked_lines, slug_of, state_targets)
+                                               linked_lines, state_targets)
 from fashionistapulp.translation import SUPPORTED_LANGUAGES, get_supported_language
 from fashionistapulp.wakfu_runes import BLUE, GREEN, RED
 from static_s3.templatetags.static_s3 import static
@@ -177,6 +177,7 @@ def _list_context(request, route, found, card):
     without_page.pop('page', None)
     prefix = without_page.urlencode()
     urls = _list_urls(route)
+    url_language = items_view._url_language(request)
     return {
         'route': route,
         'families': families(route),
@@ -191,17 +192,17 @@ def _list_context(request, route, found, card):
         'page_query_prefix': prefix + '&' if prefix else '',
         'clear_url': reverse('wakfu:' + route),
         'game_text_lang': _game_text_lang(language),
-        'canonical_url': items_view._list_canonical(request, urls[language], page,
+        'canonical_url': items_view._list_canonical(request, urls[url_language], page,
                                                     FILTER_KEYS),
         'alternate_urls': urls,
-        'hreflang_urls': urls,
-        'breadcrumb_jsonld': _breadcrumbs(language, route, urls),
+        'hreflang_urls': urls if page.number == 1 else {},
+        'breadcrumb_jsonld': _breadcrumbs(url_language, route, urls),
     }
 
 
-def _detail_context(route, list_route, ident, name, title_name=None):
+def _detail_context(request, route, list_route, urls, name, title_name=None):
     language = get_supported_language()
-    urls = _detail_urls(route, ident)
+    url_language = items_view._url_language(request)
     return {
         'name': name,
         'detail_title': gettext(DETAIL_TITLES[route]) % {'name': title_name or name},
@@ -209,21 +210,11 @@ def _detail_context(route, list_route, ident, name, title_name=None):
         'list_name': family_name(list_route),
         'list_url': reverse('wakfu:' + list_route),
         'game_text_lang': _game_text_lang(language),
-        'canonical_url': urls[language],
+        'canonical_url': urls[url_language],
         'alternate_urls': urls,
         'hreflang_urls': urls,
-        'breadcrumb_jsonld': _breadcrumbs(language, list_route, urls, name),
+        'breadcrumb_jsonld': _breadcrumbs(url_language, list_route, urls, name),
     }
-
-
-def _moved(request, route, ident, name, slug):
-    """The permanent redirect to the address that holds the right name, None when it does."""
-    if (slug or '') == slug_of(name):
-        return None
-    target = detail_path(route, ident, name)
-    if request.META.get('QUERY_STRING'):
-        target = '%s?%s' % (target, request.META['QUERY_STRING'])
-    return HttpResponsePermanentRedirect(target)
 
 
 def _choice(value, allowed):
@@ -269,7 +260,8 @@ def set_page(request, set_id, slug=None):
     detail = data.set_detail(int(set_id), language)
     if detail is None:
         raise Http404('no such set')
-    moved = _moved(request, 'encyclopedia_set', detail.id, detail.name, slug)
+    urls = _detail_urls('encyclopedia_set', detail.id)
+    moved = items_view._moved(request, urls)
     if moved:
         return moved
     idx = data.index(language)
@@ -278,8 +270,9 @@ def set_page(request, set_id, slug=None):
     pieces = [items_view._card(one, lines[one.id], type_names, rarity_names)
               for one in detail.pieces]
     entry = idx.sets_by_id[detail.id]
-    context = _detail_context('encyclopedia_set', 'encyclopedia_sets', detail.id, detail.name,
-                              _told_apart(entry, idx.sets, _level_span))
+    context = _detail_context(
+        request, 'encyclopedia_set', 'encyclopedia_sets', urls, detail.name,
+        _told_apart(entry, idx.sets, _level_span))
     context.update({
         'entry': entry,
         'pieces': pieces,
@@ -340,14 +333,15 @@ def sublimation(request, state_id, slug=None):
     if detail is None:
         raise Http404('no such sublimation')
     one = detail.sublimation
-    moved = _moved(request, 'encyclopedia_sublimation', one.id, one.name, slug)
+    urls = _detail_urls('encyclopedia_sublimation', one.id)
+    moved = items_view._moved(request, urls)
     if moved:
         return moved
     states = catalogue_data.links().by_state.get(one.id, ())
     by_id = data.index(language).by_id
     image_url, is_placeholder = items_view._picture(one.name, one.gfx)
     context = _detail_context(
-        'encyclopedia_sublimation', 'encyclopedia_sublimations', one.id, one.name,
+        request, 'encyclopedia_sublimation', 'encyclopedia_sublimations', urls, one.name,
         _told_apart(one, catalogue_data.catalogue(language).sublimations,
                     lambda entry: _kind_name(entry.kind), _sublimation_colours))
     rarity = catalogue_data.KIND_RARITIES.get(one.kind)
@@ -398,11 +392,13 @@ def rune(request, rune_id, slug=None):
     one = catalogue_data.catalogue(language).runes_by_id.get(int(rune_id))
     if one is None:
         raise Http404('no such rune')
-    moved = _moved(request, 'encyclopedia_rune', one.id, one.name, slug)
+    urls = _detail_urls('encyclopedia_rune', one.id)
+    moved = items_view._moved(request, urls)
     if moved:
         return moved
     image_url, is_placeholder = items_view._picture(one.name, one.gfx)
-    context = _detail_context('encyclopedia_rune', 'encyclopedia_runes', one.id, one.name)
+    context = _detail_context(
+        request, 'encyclopedia_rune', 'encyclopedia_runes', urls, one.name)
     totals = accumulate(step.cost for step in one.steps)
     context.update({
         'rune': one,
@@ -439,12 +435,13 @@ def state(request, state_id, slug=None):
     if detail is None:
         raise Http404('no such state')
     one = detail.state
-    moved = _moved(request, 'encyclopedia_state', one.id, one.name, slug)
+    urls = _detail_urls('encyclopedia_state', one.id)
+    moved = items_view._moved(request, urls)
     if moved:
         return moved
     image_url, is_placeholder = _state_picture(one.picture)
     context = _detail_context(
-        'encyclopedia_state', 'encyclopedia_states', one.id, one.name,
+        request, 'encyclopedia_state', 'encyclopedia_states', urls, one.name,
         _told_apart(one, catalogue_data.catalogue(language).states, _state_span))
     named = catalogue_data.links().by_state.get(one.id, ())
     context.update({

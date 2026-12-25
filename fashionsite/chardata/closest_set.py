@@ -10,7 +10,7 @@ from chardata.min_stats import get_max_stats, get_min_stats_digested
 from chardata.translation_util import localized_stat_name
 from chardata.wear_conditions import reasons_the_build_cannot_wear, retired_lock_text, still_locked_text
 from fashionistapulp.dofus_constants import percent_resist_cap, slots_for
-from fashionistapulp.model import MAXIMUM_ABSOLUTE
+from fashionistapulp.model import MAXIMUM_ABSOLUTE, SOLVER_RULES_REVISION
 from fashionistapulp.modelresult import ModelResultMinimal, get_item_in_slot
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
@@ -20,6 +20,10 @@ logger = logging.getLogger(__name__)
 SESSION_KEY = 'closest_set'
 #: How long the failure page can show the set found and keep it
 KEPT_SECONDS = 900
+
+
+def _failure_key(key):
+    return '%s:%s' % (SOLVER_RULES_REVISION, key)
 
 
 def remember_failure(request, char, key, entry):
@@ -32,7 +36,7 @@ def remember_failure(request, char, key, entry):
                 if isinstance(kept, dict) and kept.get('expires', 0) > now}
     failures[str(char.id)] = dict({name: value for name, value in entry.items()
                                    if name not in ('minimal', 'tie_break')},
-                                  key=str(key),
+                                  key=_failure_key(key), rules=SOLVER_RULES_REVISION,
                                   data_version=current_data_version(char.game_version),
                                   expires=now + KEPT_SECONDS)
     session[SESSION_KEY] = failures
@@ -67,13 +71,20 @@ def read_failure(request, char, model_input=None):
     entry = (session.get(SESSION_KEY) or {}).get(str(char.id)) if session is not None else None
     if not isinstance(entry, dict) or entry.get('expires', 0) <= time.time():
         return None
-    if entry.get('data_version') != current_data_version(char.game_version):
+    if (entry.get('data_version') != current_data_version(char.game_version)
+            or entry.get('rules') != SOLVER_RULES_REVISION):
         return None
     if model_input is None:
         model_input = current_input(request, char)
-    if model_input is None or str(model_input.cache_key()) != entry.get('key'):
+    if model_input is None or _failure_key(model_input.cache_key()) != entry.get('key'):
         return None
     return entry
+
+
+def input_mark(char, model_input):
+    """[settings key, item data version, solver rules] of the build, as its failure remembers them."""
+    return [_failure_key(model_input.cache_key()), current_data_version(char.game_version),
+            SOLVER_RULES_REVISION]
 
 
 def closest_minimal(entry, model_input):
@@ -90,17 +101,24 @@ def closest_minimal(entry, model_input):
     placed = entry.get('placed_exos')
     if isinstance(placed, list):
         minimal.placed_exos = _placed_on_their_slots(minimal.item_per_slot, placed)
+    for field in ('dracorunes', 'transcendences'):
+        if isinstance(entry.get(field), list):
+            setattr(minimal, field,
+                    _placed_on_their_slots(minimal.item_per_slot, entry[field]) or None)
+    if isinstance(entry.get('exo_assumed'), dict):
+        minimal.exo_assumed = dict(entry['exo_assumed'])
     return minimal
 
 
 def _placed_on_their_slots(item_per_slot, placed):
-    """{slot: (item id, stat key)} of the [item id, stat key] exos, each on its own slot holding its item."""
+    """{slot: (item id, key)} of the [item id, key, slot] exos or runes, each on its own slot holding its item."""
     found = {}
-    for pair in placed:
-        if not isinstance(pair, list) or len(pair) != 2:
+    for row in placed:
+        if not isinstance(row, list) or len(row) not in (2, 3):
             continue
-        item_id, key = pair
-        slot = next((slot for slot, worn in sorted(item_per_slot.items())
+        item_id, key = row[:2]
+        slot = next((slot for slot, worn in sorted(item_per_slot.items(),
+                                                   key=lambda pair: (pair[0] not in row[2:], pair[0]))
                      if worn == item_id and slot not in found), None)
         if slot is not None:
             found[slot] = (item_id, key)
@@ -194,6 +212,7 @@ def locked_piece_notes(char):
         groups = _format_condition_groups(structure, [item], language)
         notes.append({
             'slot': slot,
+            'item_id': item.id,
             'name': structure.get_item_name_in_language(item, language) or item.name,
             'image_url': static(get_image_url(structure.get_type_name_by_id(item.type),
                                               item.name, char.game_version)),

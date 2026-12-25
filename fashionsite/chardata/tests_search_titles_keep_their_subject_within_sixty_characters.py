@@ -71,7 +71,7 @@ class SearchTitlesTests(TestCase):
         for version, path in self._entities():
             with self.subTest(path=path):
                 title, preview = self._head(path)
-                self.assertEqual(['(Dofus Retro)'] if version else [], re.findall(r'\(Dofus[^)]*\)', title))
+                self.assertEqual(['(Dofus Retro)' if version else '(Dofus 3)'], re.findall(r'\(Dofus[^)]*\)', title))
                 self.assertLessEqual(len(title), TITLE_LIMIT, title)
                 self.assertTrue(re.search(r'(?i)level \d', title) or len(title) > 36, title)
                 self.assertEqual(title, preview)

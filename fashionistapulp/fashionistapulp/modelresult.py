@@ -19,7 +19,7 @@ import logging
 from django.utils.translation import gettext as _
 
 from .exo_options import EXO_OPTIONS, exo_count, exo_per_item
-from .game_versions import main_game
+from .game_versions import get_game_version, main_game
 from .dofus_constants import (ALL_TYPE_NAMES, TYPE_NAME_TO_SLOT, TYPE_NAME_TO_SLOT_NUMBER,
                              BASE_STATS, STAT_KEY_TO_NAME, NEUTRAL,
                              SLOT_NAME_TO_TYPE, slots_for)
@@ -36,7 +36,7 @@ from .transcendence import load_runes as load_transcendence_runes
 from .transcendence_terms import copy_takes_rune, dracorune_kind, rune_allowed_on, rune_fits
 from .violation import Violation
 from fashionistapulp.dofus_constants import (STAT_NAME_TO_KEY,
-                                             get_stat_maximum)
+                                             get_stat_maximum, percent_resist_cap)
 
 RELEVANT_INPUT = ['options', 'base_stats_by_attr', 'char_level', 'origin']
 
@@ -672,7 +672,9 @@ class ModelResult():
         """Wears item in slot; dracorune is (variant key, runes data) to wear it draconized."""
         result_item = self.place_item(item, slot, stat_overrides, dracorune)
         s = get_structure()
-        if not self._get_repeat_violations(s.get_type_id_by_name(SLOT_NAME_TO_TYPE.get(slot))):
+        type_name = SLOT_NAME_TO_TYPE.get(slot)
+        setless_ring = type_name == 'Ring' and item is not None and not item.set
+        if setless_ring or not self._get_repeat_violations(s.get_type_id_by_name(type_name)):
             self.calculate_stats()
         return result_item
     
@@ -754,7 +756,9 @@ class ModelResult():
     def _worn_only_once(self, item_name):
         s = get_structure()
         item = s.get_item_by_name(item_name)
-        return bool(s.get_type_name_by_id(item.type) in ('Dofus', 'Emblem') or item.set)
+        type_name = s.get_type_name_by_id(item.type)
+        return bool(type_name in ('Dofus', 'Emblem') or item.set
+                    or type_name == 'Ring' and not get_game_version(s.game_version).rings_can_double)
 
     def _same_pieces(self, item_type_id):
         """[(name, pieces)] of the pieces of a type worn more than once, the branches of an OR item together."""
@@ -815,7 +819,7 @@ class ModelResult():
                             val = self.stats_total[STAT_NAME_TO_KEY[attribute]]
                             original_val = val
                             if attribute.strip().startswith('%') and attribute.strip().endswith('Resist'):
-                                val = min(val, 50)
+                                val = min(val, percent_resist_cap(s.game_version))
                                 if original_val != val:
                                     debug_info.append(f"{_(attribute)}: {original_val}→{val}")
                             char_stat += val

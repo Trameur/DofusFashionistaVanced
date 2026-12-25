@@ -151,11 +151,11 @@ def answered(char, scale):
     return key is None or answers(MEMORY.get(key), scale)
 
 
-def _first_set(asked, deadline, ends):
+def _first_set(asked, deadline, ends, longest=SEARCH_SECONDS):
     """The set of the Standard search, or of one on all the time left when that one ends on its
     clock without a set."""
     try:
-        return asked.run(deadline)
+        return asked.run(deadline, longest=longest)
     except NoSet as none:
         left = ends - time.monotonic()
         if none.cause != TIME or left < GO_ON_SECONDS:
@@ -167,32 +167,45 @@ def _go_on(asked, deadline, scale, held):
     """The best set of a search `scale` times as long as the Standard one. It starts from the
     remembered set, else from the one of a Standard search, so that more time never gives a
     lesser set. The time left goes to a search from the totals of that set, and to one more
-    each time a better set comes."""
+    each time a better set comes. When the first of them ends without a set nor a proof, the
+    set it started from keeps its own scale."""
     ends = time.monotonic() + SEARCH_SECONDS * scale
-    best = held if held is not None else _first_set(asked, deadline, ends)
+    best = first = held if held is not None else _first_set(asked, deadline, ends)
     while not is_finished(best) and ends - time.monotonic() >= GO_ON_SECONDS:
         try:
             found = asked.run(deadline, longest=ends - time.monotonic(),
                               point=collections.Counter(best.totals))
-        except NoSet:
+        except NoSet as none:
+            if best is first and none.cause in (TIME, CRASH):
+                return best
             break
         if not wakfu_solution.beats(found, best):
             break
         best = found
+    best.scale = scale
     return best
 
 
 def search(asked, deadline, fresh=False, scale=1):
     """The set of the build's choices: the remembered one when it was searched as long, else
-    the better of it and a new solve; always a new solve when `fresh`."""
+    the better of it and a new solve; always a new solve when `fresh`. A solve that ends without
+    a set nor a proof leaves the remembered one, still to be searched as long."""
     held = MEMORY.get(asked.key)
     if not fresh and answers(held, scale):
         return held
+    try:
+        if scale < 1:
+            found = _first_set(asked, deadline, deadline, SEARCH_SECONDS * scale)
+        elif scale == 1:
+            found = asked.run(deadline)
+        else:
+            found = _go_on(asked, deadline, scale, None if fresh else held)
+    except NoSet as none:
+        if held is None or none.cause not in (TIME, CRASH):
+            raise
+        return held
     if scale <= 1:
-        found = asked.run(deadline)
-    else:
-        found = _go_on(asked, deadline, scale, None if fresh else held)
-    found.scale = scale
+        found.scale = scale
     MEMORY.keep_better(asked.key, found)
     return held if held is not None and wakfu_solution.beats(held, found) else found
 
@@ -320,7 +333,7 @@ def change_piece(asked, stored, position, item_id, deadline):
         try:
             found = _around(asked, worn, deadline)
         except NoSet as none:
-            if not back or none.cause != INFEASIBLE:
+            if not back or none.cause not in (INFEASIBLE, CHOICES):
                 raise
             del worn[BLOCKED_BY_TWO_HANDED]
             found = _around(asked, worn, deadline)
@@ -344,13 +357,19 @@ def write(char, solution):
     set_minimal_solution(char, solution)
 
 
-def keep(char, solution, replacing=None):
-    """Stores a set on the build. False when the build was deleted meanwhile, or when the
-    bytes of its stored set are no longer `replacing`, the ones the search started from."""
+def still_asked(char, key):
+    """Whether a failed search still answers this build, as checked for a set in keep()."""
+    current = Char.objects.filter(pk=char.pk, owner_id=char.owner_id, deleted=False).first()
+    return current is not None and key_now(current) == key
+
+
+def keep(char, solution, replacing=None, key=None):
+    """Stores a set while the owner, requested search key and any set being replaced still match."""
     with transaction.atomic():
         current = Char.objects.select_for_update().filter(pk=char.pk, deleted=False).first()
-        if current is None or (replacing is not None
-                               and bytes(current.minimal_solution) != replacing):
+        if (current is None or current.owner_id != char.owner_id
+                or replacing is not None and bytes(current.minimal_solution) != replacing
+                or key is not None and key_now(current) != key):
             logger.info('the build of char %s changed during its search, which is dropped',
                         char.pk)
             return False

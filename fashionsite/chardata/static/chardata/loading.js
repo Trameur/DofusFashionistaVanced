@@ -598,7 +598,10 @@ var carsde = [
     "Sich fragen, ob du einen Vertrauten am Leben halten kannst",
 ];
 
-function getRandomSentence(language) {
+// Lines about things Wakfu does not have
+const DOFUS_ONLY = /dofus|\brun(?:e|a|en|es|as)\b|1\/2|\b12 (?:AP|PA)\b|kramkram|karmeleon|chamcham|l[eé]opardos|feuerfuxe|kral(?:ove|am)|krakamor|\bkolo|madrestam|frigost|pandala/i;
+
+function getRandomSentence(language, game) {
     let sentences;
 
     switch(language) {
@@ -622,6 +625,10 @@ function getRandomSentence(language) {
             // used to return an empty string, which is how German players
             // watched a blank bar for the whole solve.
             sentences = carsen;
+    }
+
+    if (game === 'wakfu') {
+        sentences = sentences.filter(line => !DOFUS_ONLY.test(line));
     }
 
     var index = Math.floor(Math.random() * sentences.length);

@@ -380,7 +380,8 @@ def community(period, version):
     comments = _for_version(BuildComment.objects.filter(deleted=False), version,
                             'build__game_version')
     votes = _for_version(BuildVote.objects.all(), version, 'build__game_version')
-    shared = _for_version(Char.objects.filter(link_shared=True, deleted=False), version)
+    shared = _for_version(Char.objects.filter(link_shared=True, deleted=False,
+                                              game_version__in=counted_versions()), version)
 
     top = []
     counted = shared.annotate(
@@ -459,7 +460,8 @@ def pages(period, version):
     hits = _for_version(in_range, version)
     total = hits.aggregate(n=Sum('count'))['n'] or 0
     rows = hits.values('path').annotate(n=Sum('count')).order_by('-n')[:ROW_CAP]
-    per_version = in_range.values('game_version').annotate(n=Sum('count')).order_by('-n')
+    per_version = (in_range.filter(game_version__in=counted_versions())
+                   .values('game_version').annotate(n=Sum('count')).order_by('-n'))
     buckets = Counter()
     for row in hits.values('day').annotate(n=Sum('count')):
         buckets[shown.bucket_of(row['day'])] += row['n']
@@ -754,7 +756,8 @@ def dashboard(refresh=False, period_key=None, version=None, start=None, end=None
     version = resolve_version(version)
     # Only presets are cached: a custom range mints a key per date pair, in a
     # cache the whole site shares.
-    key = None if period.custom else '%s:%s:%s' % (CACHE_KEY, period.key, version or 'all')
+    key = None if period.custom else '%s:%s:%s:%s' % (
+        CACHE_KEY, period.key, version or 'all', ','.join(counted_versions()))
     if key and not refresh:
         cached = cache.get(key)
         if cached:
@@ -799,7 +802,8 @@ def snapshot_key(name, period, version):
     """None for a custom or approximate range: those mint a key per date pair."""
     if period.custom or period.approximate:
         return None
-    return 'v%d:%s:%s:%s' % (SNAPSHOT_VERSION, name, period.key, version or 'all')
+    return 'v%d:%s:%s:%s:%s' % (
+        SNAPSHOT_VERSION, name, period.key, version or 'all', ','.join(counted_versions()))
 
 
 def bounds(period):

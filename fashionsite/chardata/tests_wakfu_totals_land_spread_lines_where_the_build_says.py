@@ -109,3 +109,15 @@ class WakfuTotalsLandSpreadLinesWhereTheBuildSaysTests(WakfuDatabaseCase):
             with self.subTest(landing=bad):
                 with self.assertRaises(ValueError):
                     build.where_the_spread_lands(worn, bad)
+
+    def test_a_line_on_two_elements_lands_on_two_different_ones(self):
+        build = self.build({'dmg_fire_percent': 1})
+        item, index = next(
+            (item, index) for item in self.structure.get_available_items_list()
+            for index, (stat_id, _value, elements) in enumerate(item.element_spread or ())
+            if self.key(stat_id) == 'dmg_in_percent' and elements == 2)
+        build.where_the_spread_lands(
+            {'HEAD': item}, {('HEAD', index): ['dmg_fire_percent', 'dmg_water_percent']})
+        with self.assertRaises(ValueError):
+            build.where_the_spread_lands(
+                {'HEAD': item}, {('HEAD', index): ['dmg_fire_percent', 'dmg_fire_percent']})

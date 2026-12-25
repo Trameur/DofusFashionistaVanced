@@ -267,7 +267,26 @@
         drawReading();
     }
 
+    var writes = Promise.resolve();
+
     function post(url, body) {
+        var sent = JSON.stringify(body);
+        var response = writes.then(function () {
+            var payload = JSON.parse(sent);
+            payload.result = data.result;
+            return send(url, payload);
+        });
+        if (url !== data.urls.preview) {
+            writes = response.then(function (answer) {
+                if (answer.status === 200) {
+                    data.result = answer.result;
+                }
+            }, function () {});
+        }
+        return response;
+    }
+
+    function send(url, body) {
         return fetch(url, {
             method: 'POST',
             credentials: 'same-origin',
@@ -485,9 +504,9 @@
     function reset() {
         var mine = ++sequence;
         clearTimeout(timer);
-        post(data.urls.reset, {}).then(function (answer) {
+        post(data.urls.reset, {result: data.result}).then(function (answer) {
             if (answer.status !== 200) {
-                drawState(texts.failed);
+                drawState(errorText(answer));
                 return;
             }
             var held = tidy(answer.choices);

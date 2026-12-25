@@ -67,7 +67,8 @@ def _turn(solution):
     """(what the figure tells, in one word, the figure) of the turn the page of the build shows."""
     from django.utils.translation import gettext as _
     found = page_turn.turn_of_set(solution)
-    if found is None or not found.turn.casts:
+    if (found is None or not found.turn.casts
+            or not page_turn.comes_first(solution.preset)):
         return '', '', None
     if page_turn.shows_damage(solution.preset):
         return _('Best turn'), _('Best turn'), page_turn.whole(found) or None

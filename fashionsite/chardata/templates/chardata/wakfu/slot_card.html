@@ -8,9 +8,9 @@
     <div class="wakfu-slot-head">
         <div class="wakfu-gear-face">
             {% include "chardata/wakfu/item_picture.html" %}
-            {% if piece.runes %}<span class="wakfu-sockets" aria-hidden="true">
-                {% for rune in piece.runes %}{% for one in rune.each %}<span
-                class="wakfu-rune wakfu-rune-{{ rune.colour }}"></span>{% endfor %}{% endfor %}
+            {% if piece.sockets %}<span class="wakfu-sockets" aria-hidden="true">
+                {% for colour in piece.sockets %}<span
+                class="wakfu-rune wakfu-rune-{{ colour }}"></span>{% endfor %}
                 </span>{% endif %}
         </div>
         <div>

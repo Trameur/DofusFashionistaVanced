@@ -381,7 +381,7 @@ class TheTurnCountsThePlainFaceTests(SimpleTestCase):
         from chardata.spells_view import _cast_note
         castable = _castable('Cra', PIERCING_ARROW)
         with translation.override('fr'):
-            self.assertEqual('compté sur Cible sans bouclier',
+            self.assertEqual('compté sur Cible sans points de bouclier',
                              _cast_note(castable, castable.name, {}, 586))
 
     def test_the_dofus2_panel_note_names_the_quarter_hp_face(self):
@@ -399,14 +399,14 @@ class TheFacesSpeakEveryLanguageTests(SimpleTestCase):
         'en': ('Target with shield points', 'Target without shield points',
                'Target with less than 50% of its HP',
                'Target with 50% of its HP or more'),
-        'fr': ('Cible avec bouclier', 'Cible sans bouclier',
+        'fr': ('Cible avec points de bouclier', 'Cible sans points de bouclier',
                'Cible à moins de 50% de sa vie', 'Cible à 50% de sa vie ou plus'),
-        'es': ('Objetivo con escudo', 'Objetivo sin escudo',
+        'es': ('Objetivo con puntos de escudo', 'Objetivo sin puntos de escudo',
                'Objetivo con menos del 50% de su vida',
                'Objetivo con el 50% de su vida o más'),
-        'pt': ('Alvo com escudo', 'Alvo sem escudo',
+        'pt': ('Alvo com pontos de escudo', 'Alvo sem pontos de escudo',
                'Alvo com menos de 50% da vida', 'Alvo com 50% da vida ou mais'),
-        'de': ('Ziel mit Schild', 'Ziel ohne Schild',
+        'de': ('Ziel mit Schildpunkten', 'Ziel ohne Schildpunkte',
                'Ziel mit weniger als 50 % seiner Lebenspunkte',
                'Ziel mit 50 % seiner Lebenspunkte oder mehr'),
     }
@@ -473,8 +473,8 @@ class TheSpellsPageLabelsTheFacesTests(TestCase):
             for language, wanted in (
                     ('en', [['Target without shield points', [0]],
                             ['Target with shield points', [3]]]),
-                    ('fr', [['Cible sans bouclier', [0]],
-                            ['Cible avec bouclier', [3]]])):
+                    ('fr', [['Cible sans points de bouclier', [0]],
+                            ['Cible avec points de bouclier', [3]]])):
                 with self.subTest(version=version, language=language):
                     self.assertEqual(wanted, self._aggregates(
                         char, 'Abolition Arrow', language, version))
@@ -502,8 +502,8 @@ class TheSpellsPageLabelsTheFacesTests(TestCase):
         for language, wanted in (
                 ('en', [['Target without shield points', [0]],
                         ['Target with shield points', [1]]]),
-                ('fr', [['Cible sans bouclier', [0]],
-                        ['Cible avec bouclier', [1]]])):
+                ('fr', [['Cible sans points de bouclier', [0]],
+                        ['Cible avec points de bouclier', [1]]])):
             with self.subTest(language=language):
                 page = self.client.get('/spells/%d/' % char.id,
                                        HTTP_ACCEPT_LANGUAGE=language)

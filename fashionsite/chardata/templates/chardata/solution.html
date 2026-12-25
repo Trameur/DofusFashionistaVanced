@@ -169,7 +169,7 @@
             <div class="char-banner-tags" id="char_tags_box">
                 {% for tag in build_tags %}
                 <span class="build-tag-chip" data-tag-id="{{ tag.id }}">
-                    <a href="{% game_url 'shared_builds' %}?tag={{ tag.slug }}">{{ tag.name }}</a>
+                    <a href="{% game_url 'shared_builds' %}?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a>
                     {% if can_edit_tags %}
                     <button type="button" class="build-tag-remove" data-tag-id="{{ tag.id }}" title="{% trans 'Remove tag' %}">×</button>
                     {% endif %}
@@ -1654,23 +1654,16 @@
             updateLinkSharing();
         }
         
+        var changePiece;
         function switchItem(itemName, slot, char_id, dracorune) {
             var posted = {itemName: itemName, slot: slot};
             if (dracorune) {
                 posted.dracorune = dracorune;
             }
-            $.post(apiBase + "/exchange/" + char_id + "/",
-                   posted,
-                   function(data) {
-                       location.reload();
-                   }).fail(sayNotSaved);
+            changePiece("/exchange/" + char_id + "/", posted, sayNotSaved);
         }
         function removeItem(slot, char_id) {
-            $.post(apiBase + "/remove/" + char_id + "/",
-                   {slot: slot},
-                   function(data) {
-                       location.reload();
-                   }).fail(sayNotSaved);
+            changePiece("/remove/" + char_id + "/", {slot: slot}, sayNotSaved);
         }
 
         var itemIsLocked = {{item_is_locked | safe}}
@@ -2244,38 +2237,112 @@
             });
             {% endif %}
 
+            document.addEventListener('click', waitForSlotChanges, true);
+            document.addEventListener('submit', waitForSlotChanges, true);
+
+            changePiece = function(url, data, failed) {
+                slotWrites++;
+                if (!afterSlotWrites) afterSlotWrites = function() { location.reload(); };
+                postSlotChange(url, data).fail(failed).always(slotWriteFinished);
+            };
+
+            function postSlotChange(url, data, success) {
+                return $.post({url: apiBase + url, data: data, success: success, timeout: 30000}).fail(function() {
+                    afterSlotWrites = null;
+                });
+            }
+
+            var slotWrites = 0;
+            var afterSlotWrites = null;
+
+            function slotWriteFinished() {
+                if (--slotWrites || !afterSlotWrites) return;
+                var launch = afterSlotWrites;
+                afterSlotWrites = null;
+                launch();
+            }
+
+            function waitForSlotChanges(event) {
+                if (!slotWrites) return;
+                var launch = event.type === 'submit'
+                    ? event.target.closest('.solver-continue-search, .solver-max-search')
+                    : event.target.closest('a.rerun-button');
+                if (!launch) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                afterSlotWrites = function() {
+                    if (launch.tagName === 'FORM') launch.requestSubmit();
+                    else launch.click();
+                };
+            }
+
+            function queueSlotChange(container, change, finished) {
+                if (container.length === 0) {
+                    afterSlotWrites = null;
+                    sayNotSaved();
+                    return;
+                }
+                slotWrites++;
+                container.queue(function(next) {
+                    change().always(function() {
+                        if (finished) finished();
+                        next();
+                        slotWriteFinished();
+                    });
+                });
+            }
+
+            var pendingSlots = {};
+            function onSlotClick(button, itemContainer, key, field, change) {
+                button.click(function(e) {
+                    e.stopPropagation();
+                    var pending = pendingSlots[key] || {
+                        locked: itemIsLocked[key], forbidden: itemIsForbidden[key],
+                        empty: itemIsEmptyLocked[key], count: 0
+                    };
+                    var wanted = !pending[field];
+                    pending[field] = wanted;
+                    if (wanted && field === 'locked') pending.forbidden = false;
+                    if (wanted && field === 'forbidden') pending.locked = false;
+                    pending.count++;
+                    pendingSlots[key] = pending;
+                    queueSlotChange(itemContainer, function() {
+                        return change(wanted);
+                    }, function() {
+                        if (--pending.count === 0) delete pendingSlots[key];
+                    });
+                });
+            }
+
             $.each(itemIsLocked, function(key, value) {
                 var itemContainer = $("#item-container-" + key);
                 var lockButton = itemContainer.find(".solution-item-lock-button");
                 var forbidButton = itemContainer.find(".solution-item-forbid-button");
 
-                lockButton.click(function(e) {
-                    e.stopPropagation();
+                onSlotClick(lockButton, itemContainer, key, 'locked', function(wanted) {
                     var wasLocked = itemIsLocked[key];
                     var wasForbidden = itemIsForbidden[key];
                     itemContainer.find(".lock-refused-note").remove();
-                    itemIsLocked[key] = !itemIsLocked[key];
+                    itemIsLocked[key] = wanted;
                     if (itemIsLocked[key]) {
                         itemIsForbidden[key] = false;
                         updateForbidButtonState(forbidButton, key);
                     }
                     updateLockButtonState(lockButton, key);
-                    $.post(apiBase + "/setitemlocked/{{char_id}}/",
-                           {slot: key.toString(), equip: itemNames[key], item_id: itemIds[key], locked: itemIsLocked[key]},
-                           function(data) {
-                           }).fail(function(xhr) {
+                    return postSlotChange("/setitemlocked/{{char_id}}/",
+                           {slot: key.toString(), equip: itemNames[key],
+                            item_id: itemIds[key], locked: wanted}).fail(function(xhr) {
                         itemIsLocked[key] = wasLocked;
                         itemIsForbidden[key] = wasForbidden;
                         updateLockButtonState(lockButton, key);
                         updateForbidButtonState(forbidButton, key);
-                        if (xhr.status !== 400) {
-                            sayNotSaved(xhr);
-                        }
                         if (xhr.status === 400 && (xhr.getResponseHeader("Content-Type") || "").indexOf("text/plain") === 0) {
                             $("<div class='solution-negative-stat-text lock-refused-note' role='alert'></div>")
                                 .text(xhr.responseText)
                                 .css({order: 4, flex: "0 0 100%", "font-size": "0.9em", "margin-top": "4px"})
                                 .insertAfter(itemContainer.find(".solution-item-icons"));
+                        } else {
+                            sayNotSaved(xhr);
                         }
                     });
                 });
@@ -2287,18 +2354,18 @@
                 var lockButton = itemContainer.find(".solution-item-lock-button");
                 var forbidButton = itemContainer.find(".solution-item-forbid-button");
 
-                forbidButton.click(function(e) {
-                    e.stopPropagation();
+                onSlotClick(forbidButton, itemContainer, key, 'forbidden', function(wanted) {
                     var wasLocked = itemIsLocked[key];
                     var wasForbidden = itemIsForbidden[key];
-                    itemIsForbidden[key] = !itemIsForbidden[key];
+                    itemIsForbidden[key] = wanted;
                     if (itemIsForbidden[key]) {
                         itemIsLocked[key] = false;
                         updateLockButtonState(lockButton, key);
                     } 
                     updateForbidButtonState(forbidButton, key);
-                    $.post(apiBase + "/setitemforbidden/{{char_id}}/",
-                           {slot: key.toString(), equip: itemNames[key], item_id: itemIds[key], forbidden: itemIsForbidden[key]}).fail(function(xhr) {
+                    return postSlotChange("/setitemforbidden/{{char_id}}/",
+                           {slot: key.toString(), equip: itemNames[key],
+                            item_id: itemIds[key], forbidden: wanted}).fail(function(xhr) {
                         itemIsLocked[key] = wasLocked;
                         itemIsForbidden[key] = wasForbidden;
                         updateLockButtonState(lockButton, key);
@@ -2400,13 +2467,13 @@
                     }
                 }
 
-                lockEmptyButton.click(function(e) {
-                    e.stopPropagation();
-                    itemIsEmptyLocked[key] = !itemIsEmptyLocked[key];
+                onSlotClick(lockEmptyButton, itemContainer, key, 'empty', function(wanted) {
+                    var wasLocked = itemIsEmptyLocked[key];
+                    itemIsEmptyLocked[key] = wanted;
                     updateLockEmptyState(lockEmptyButton);
-                    $.post(apiBase + "/setslotlockempty/{{char_id}}/",
-                           {slot: key.toString(), locked: itemIsEmptyLocked[key]}).fail(function(xhr) {
-                        itemIsEmptyLocked[key] = !itemIsEmptyLocked[key];
+                    return postSlotChange("/setslotlockempty/{{char_id}}/",
+                           {slot: key.toString(), locked: wanted}).fail(function(xhr) {
+                        itemIsEmptyLocked[key] = wasLocked;
                         updateLockEmptyState(lockEmptyButton);
                         sayNotSaved(xhr);
                     });
@@ -2421,9 +2488,7 @@
                 var choice = {};
                 choice[$(this).data('kind')] = $(this).val();
                 selects.prop('disabled', true);
-                $.post(apiBase + "/setweaponforge/{{char_id}}/", choice, function() {
-                    location.reload();
-                }).fail(function(xhr) {
+                changePiece("/setweaponforge/{{char_id}}/", choice, function(xhr) {
                     selects.prop('disabled', false).each(function() {
                         $(this).find('option').prop('selected', function() { return this.defaultSelected; });
                     });
@@ -2440,9 +2505,7 @@
                 var posted = {slot: box.data('slot'), item_id: box.data('item')};
                 posted[select.data('field')] = select.val();
                 box.find('.solution-additions-select').prop('disabled', true);
-                $.post(apiBase + "/setpieceadditions/{{char_id}}/", posted, function() {
-                    location.reload();
-                }).fail(function(xhr) {
+                changePiece("/setpieceadditions/{{char_id}}/", posted, function(xhr) {
                     select.val(String(select.data('kept')));
                     showAddition(select);
                     box.find('.solution-additions-select').prop('disabled', !itemIsLocked[box.data('slot')]);
@@ -2453,11 +2516,16 @@
                 var box = $(this);
                 var card = box.closest('.solution-additions');
                 var barred = box.prop('checked');
-                $.post(apiBase + "/setpieceadditions/{{char_id}}/",
-                       {item_id: card.data('item'), bar: box.data('bar'), barred: barred},
-                       function() {}).fail(function(xhr) {
-                    box.prop('checked', !barred);
-                    sayNotSaved(xhr);
+                if (box.data('saved') === undefined) box.data('saved', !barred);
+                var change = {item_id: card.data('item'), bar: box.data('bar'), barred: barred};
+                box.data('pending', change);
+                queueSlotChange($("#item-container-" + card.data('slot')), function() {
+                    return postSlotChange("/setpieceadditions/{{char_id}}/", change, function() {
+                        box.data('saved', barred);
+                    }).fail(function(xhr) {
+                        if (box.data('pending') === change) box.prop('checked', box.data('saved'));
+                        sayNotSaved(xhr);
+                    });
                 });
             });
 
@@ -2590,10 +2658,10 @@
             }
         }
 
-        var _reportTargetCommentId = null;
+        var _reportTarget = null;
         function openReportModal(event, commentId) {
             if (event) event.preventDefault();
-            _reportTargetCommentId = commentId;
+            _reportTarget = {id: commentId};
             $('#report_reason').val('spam');
             $('#report_error').text('');
             $('#report_submit').prop('disabled', false);
@@ -2602,15 +2670,16 @@
         }
         function closeReportModal() {
             $('#report_modal').hide();
-            _reportTargetCommentId = null;
+            _reportTarget = null;
         }
         $(document).on('click', '#report_submit', function() {
-            if (_reportTargetCommentId == null) return;
+            var target = _reportTarget;
+            if (!target) return;
             var reason = $('#report_reason').val();
             $('#report_submit').prop('disabled', true);
             $('#report_error').text('');
             $.ajax({
-                url: apiBase + '/reportcomment/' + _reportTargetCommentId + '/',
+                url: apiBase + '/reportcomment/' + target.id + '/',
                 type: 'POST',
                 data: {
                     'reason': reason,
@@ -2619,19 +2688,20 @@
                 success: function(response) {
                     if (response.success) {
                         if (response.auto_hidden) {
-                            $('[data-comment-id="' + _reportTargetCommentId + '"]').remove();
+                            $('[data-comment-id="' + target.id + '"]').remove();
                             var count = parseInt($('#comments_count').text(), 10) || 0;
                             count = Math.max(0, count - 1);
                             $('#comments_count').text(count);
                             if (count === 0) $('#comments_empty').show();
                         } else {
                             // Hide the report link for this user on this comment
-                            $('[data-comment-id="' + _reportTargetCommentId + '"] .comment-report').hide();
+                            $('[data-comment-id="' + target.id + '"] .comment-report').hide();
                         }
-                        closeReportModal();
+                        if (_reportTarget === target) closeReportModal();
                     }
                 },
                 error: function(xhr) {
+                    if (_reportTarget !== target) return;
                     $('#report_error').text(xhr.responseJSON && xhr.responseJSON.error
                         ? xhr.responseJSON.error
                         : "{% trans 'Could not send report' %}");
@@ -2654,7 +2724,7 @@
                     if (resp.success) {
                         var $chip = $('<span>').addClass('build-tag-chip')
                             .attr('data-tag-id', resp.tag.id);
-                        var $link = $('<a>').attr('href', apiBase + '/sharedbuilds/?tag=' + resp.tag.slug)
+                        var $link = $('<a>').attr('href', apiBase + '/sharedbuilds/?tag=' + encodeURIComponent(resp.tag.name))
                             .text(resp.tag.display_name);
                         $chip.append($link);
                         var $btn = $('<button type="button">').addClass('build-tag-remove')

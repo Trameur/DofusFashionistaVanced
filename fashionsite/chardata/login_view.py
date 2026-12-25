@@ -30,6 +30,7 @@ from django.core.signing import (BadSignature, SignatureExpired,
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.http import url_has_allowed_host_and_scheme
 from social_django.models import UserSocialAuth
+import copy
 import hashlib
 import logging
 import requests as http_requests
@@ -176,10 +177,13 @@ def _with_way_back(address, before):
     return '%s?%s' % (address, urlencode({'next': before})) if before else address
 
 
-def _wakfu_footer():
+def _wakfu_frame(request):
+    """The banner, menu and footer of Wakfu around a page whose address has no game."""
+    from chardata.context_processors import game_version
     from chardata.data_versions import current_data_version
-    return {'current_game_version_label': GAME_VERSIONS[WAKFU].label,
-            'SITE_VERSION': current_data_version(WAKFU)}
+    as_wakfu = copy.copy(request)
+    as_wakfu.game_version = WAKFU
+    return {**game_version(as_wakfu), 'SITE_VERSION': current_data_version(WAKFU)}
 
 def _page_to_open_next(request):
     address = request.GET.get('next', '')
@@ -195,7 +199,7 @@ def _login_page_generic(request, from_confirmation, prefilled_user, char_id, alr
     _speak_the_language_of(request, before)
     return set_response(request,
                         'chardata/login.html',
-                        {**(_wakfu_footer() if before else {}),
+                        {**(_wakfu_frame(request) if before else {}),
                          'page_before': before,
                          'login_again_url': (_with_way_back(request.path, before) if before
                                              else request.get_full_path()),
@@ -287,7 +291,8 @@ def check_your_email(request):
     _speak_the_language_of(request, before)
     return set_response(request,
                         'chardata/check_your_email.html', 
-                        {'request': request,
+                        {**(_wakfu_frame(request) if before else {}),
+                         'request': request,
                          'login_link': _with_way_back(reverse('login_page'), before)})
 
 def _is_closed(user):
@@ -416,7 +421,7 @@ def change_password(request):
 
 def _recovery_page(request, before, template, context):
     return set_response(request, 'chardata/' + template,
-                        {**(_wakfu_footer() if before else {}), 'request': request, **context})
+                        {**(_wakfu_frame(request) if before else {}), 'request': request, **context})
 
 
 def recover_password_email_page(request):

@@ -63,7 +63,7 @@ def four_socket_position(snap):
 
 def payload(snap, choices):
     """The JSON body the page posts for these choices."""
-    return {'result': wakfu_enchant.fingerprint(snap),
+    return {'result': wakfu_enchant.revision(snap),
             'runes': {position: [list(one) for one in sockets]
                       for position, sockets in choices.runes.items()},
             'sublimations': dict(choices.sublimations), 'specials': dict(choices.specials),

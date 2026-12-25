@@ -37,7 +37,7 @@ CALLS = {'gettext': 1, 'gettext_lazy': 1, 'gettext_noop': 1, '_': 1, 'ngettext':
 SAME = {
     'fr': {'%(spent)s point', 'Accessible', 'Air', 'Aptitudes', 'Budget', 'Conditions', 'Contact',
            'Costume', 'Deck', 'Description', 'Distance', 'Maximum', 'Minimums', 'Nation', 'Normal',
-           'Rune', 'Runes', 'Sources', 'Spam', 'Sublimation', 'Sublimations', 'Tank', 'Type'},
+           'Page', 'Rune', 'Runes', 'Sources', 'Spam', 'Sublimation', 'Sublimations', 'Tank', 'Type'},
     'es': {'%(label)s:', 'Control', 'Normal', 'Sets', 'Spam'},
     'pt': {'%(label)s:', 'Deck', 'Normal', 'Spam'},
     # The stats keep the English names of the game texts German players read

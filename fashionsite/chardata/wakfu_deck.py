@@ -15,7 +15,7 @@ come from the client, through the generated block of wakfu_sublimations.
 import collections
 
 from chardata.char_blobs import read_char_blob
-from chardata.options import set_setup_choices
+from chardata.wakfu_build_options import write_options
 from fashionistapulp import wakfu_legality, wakfu_sublimations
 
 KEY = 'wakfu_deck'
@@ -52,10 +52,32 @@ def read(char):
     return Deck(ids('actives'), ids('passives'))
 
 
-def store(char, deck):
+class StaleDeck(Exception):
+    pass
+
+
+def store(char, deck, before=None, shown=None):
     """Save the deck on the char; an empty deck removes the key."""
-    held = {'actives': list(deck.actives), 'passives': list(deck.passives)}
-    set_setup_choices(char, {KEY: held if deck.actives or deck.passives else None})
+    def check(row):
+        nonlocal deck
+        current = read(row)
+        if current == before:
+            return
+
+        def merge(old, displayed, posted, saved):
+            if set(posted) in (set(displayed), set(saved)):
+                return saved
+            if saved != old:
+                raise StaleDeck
+            return posted
+
+        deck = Deck(*(merge(*kind) for kind in zip(before, shown or before, deck, current)))
+
+    def change(options):
+        options.pop(KEY, None)
+        if deck.actives or deck.passives:
+            options[KEY] = {'actives': list(deck.actives), 'passives': list(deck.passives)}
+    write_options(char, change, check=check if before is not None else None)
 
 
 def violations(deck, class_id, level, unlocks):

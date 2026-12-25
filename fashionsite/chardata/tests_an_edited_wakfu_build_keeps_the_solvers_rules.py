@@ -130,7 +130,8 @@ class TheWorkshopPagesTests(TestCase):
         again = {name: shown['choices'][name]
                  for name in ('runes', 'sublimations', 'specials', 'aptitudes')}
         again['result'] = shown['result']
-        self.assertEqual(json.loads(json.dumps(payload(self.snap, edited))), again)
+        expected = dict(payload(self.snap, edited), result=answer.json()['result'])
+        self.assertEqual(json.loads(json.dumps(expected)), again)
 
     def test_the_preview_shows_the_totals_of_the_choices_and_saves_nothing(self):
         edited = self.edited()
@@ -177,8 +178,9 @@ class TheWorkshopPagesTests(TestCase):
 
     def test_the_way_back_drops_the_edits_and_keeps_the_other_options(self):
         set_setup_choices(self.char, {'wakfu': {'preset': 'kept'}})
-        self.assertEqual(200, self.post('save', self.edited()).status_code)
-        answer = self.client.post(self.url('reset'), '{}', content_type='application/json')
+        saved = self.post('save', self.edited())
+        self.assertEqual(200, saved.status_code)
+        answer = self.post('reset', result=saved.json()['result'])
         self.assertEqual(200, answer.status_code)
         self.assertEqual(self.choices, self.held())
         options = read_char_blob(self.char.options, {}, 'options', self.char)
@@ -199,8 +201,8 @@ class TheWorkshopPagesTests(TestCase):
         with mock.patch('chardata.wakfu_enchant_view.remove_cache_for_char') as dropped:
             self.post('preview', self.edited())
             self.assertEqual(0, dropped.call_count)
-            self.post('save', self.edited())
-            self.post('reset', {})
+            saved = self.post('save', self.edited())
+            self.post('reset', result=saved.json()['result'])
         self.assertEqual([mock.call(self.char.pk)] * 2, dropped.call_args_list)
 
     def test_damaged_edits_read_as_the_optimizers_choices(self):

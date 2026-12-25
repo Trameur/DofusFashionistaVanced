@@ -102,13 +102,22 @@ class TheStoredSpellTextsTests(SimpleTestCase):
     def words(text):
         return collections.Counter(re.findall(r'\w+', re.sub(r'\d+', '0', text or '')))
 
+    @staticmethod
+    def agreed(lost, gained):
+        """Whether each lost word is the singular of a gained one, "de" being the "d'" of
+        "d'Invocation"."""
+        singular = {'Invocations': 'Invocation', 'Invocaciones': 'Invocaci\xf3n',
+                    'Invoca\xe7\xf5es': 'Invoca\xe7\xe3o', 'd': 'de'}
+        return not lost - collections.Counter({singular.get(one, one): times
+                                               for one, times in gained.items()})
+
     def test_every_language_gains_words_and_loses_none_of_the_harvest(self):
         gained = collections.Counter()
         lost = []
         for spell, language, normal, critical, shown, shown_critical in self.rows:
             for before, after in ((normal, shown), (critical, shown_critical)):
                 want, have = self.words(before), self.words(after)
-                if want - have:
+                if not self.agreed(want - have, have - want):
                     lost.append((spell, language, sorted(want - have)))
                 gained[language] += have != want
         self.assertEqual([], lost)

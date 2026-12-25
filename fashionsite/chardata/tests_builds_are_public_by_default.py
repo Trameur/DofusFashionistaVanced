@@ -181,9 +181,9 @@ class ThePrivacyPolicySaysWhatIsPublishedTests(SimpleTestCase):
         'A build you create while logged in is published the first time it '
         'has gear: it then appears in the build gallery, on the pages of the '
         'items it wears, and under your display name on your profile, and '
-        'anyone holding its link can open it. You can turn that off for a '
-        'build at any time from the build page, and you can untick the box on '
-        'the creation page before you start. Builds made without an account '
+        'anyone holding its link can open it. You can make it private from '
+        'My builds or from the build page. You can also untick the box before '
+        'you create the build. Builds made without an account '
         'are never published on their own, and builds created before 11 '
         'September 2026 keep the visibility they already had.')
 
@@ -204,8 +204,9 @@ class ThePrivacyPolicySaysWhatIsPublishedTests(SimpleTestCase):
                                'Visible to everyone: this build is in the '
                                'gallery and anyone with the link can open it.',
                                'Show this build in the gallery once it has gear',
-                               'You can change this at any time from the '
-                               'build page.'):
+                               'Your build becomes public when it first has gear. '
+                               'You can make it private from My builds or from '
+                               'the build page.'):
                     if gettext(chaine) == chaine:
                         muettes.append((langue, chaine[:40]))
         self.assertEqual([], muettes)

@@ -1,5 +1,5 @@
 {% load i18n %}
-{% load l10n %}
+{% load l10n %}{% load wakfu_numbers %}
 {% if recipe.job %}
 <div class="encyclopedia-item-meta">{% blocktrans with job=recipe.job level=recipe.level|unlocalize %}{{ job }}, level {{ level }}{% endblocktrans %}</div>
 {% endif %}
@@ -12,7 +12,7 @@
              onerror="this.style.display='none'">
         {% endif %}
         <span>
-        {{ ingredient.quantity|unlocalize }} x
+        {{ ingredient.quantity|figure }} x
         {% if ingredient.url %}
         <a href="{{ ingredient.url }}">
             {% include "chardata/wakfu/game_text.html" with text=ingredient.name %}

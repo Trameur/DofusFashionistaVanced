@@ -886,11 +886,12 @@ def late_taken_back(castable, cast, stats, multiplier, crit=False, game_version=
     if crit:
         return _late_landed(castable, critical if castable.crit else plain,
                             stats, True, multiplier, target)[1]
-    odds = crit_chance(getattr(castable, 'crit_rate', 0), stats, game_version)
+    odds = (crit_chance(getattr(castable, 'crit_rate', 0), stats, game_version)
+            if any(critical or ()) else 0)
     late = _late_landed(castable, plain, stats, False, multiplier, target)[1]
     crit_late = (_late_landed(castable, critical, stats, True, multiplier, target)[1]
                  if odds else 0.0)
-    return late * (1 - odds) + crit_late * odds if crit_late else late
+    return late * (1 - odds) + crit_late * odds
 
 
 def cast_label(castable, cast):
@@ -2301,12 +2302,11 @@ def delayed_by_cast(stats, spells, order, crit=False, standing=None,
             if crit:
                 gained = worth(alternatives, True)[1]
             else:
-                odds = crit_chance(getattr(castable, 'crit_rate', 0), buffed,
-                                   game_version)
+                odds = (crit_chance(getattr(castable, 'crit_rate', 0), buffed,
+                                    game_version) if any(crit_alternatives or ()) else 0)
                 plain = worth(plain_alternatives, False)[1]
                 critical = (worth(crit_alternatives, True)[1] if odds else 0.0)
-                gained = (plain * (1 - odds) + critical * odds
-                          if critical else plain)
+                gained = plain * (1 - odds) + critical * odds
             gained -= late_taken_back(castable, seen.get(name, 0), buffed, multiplier,
                                       crit, game_version, target)
         out.append(gained)
@@ -2905,15 +2905,13 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                                          target)
         if crit:
             return scored(alternatives, True) + added
-        odds =crit_chance(getattr(spell, 'crit_rate', 0), buffed, game_version)
+        odds = (crit_chance(getattr(spell, 'crit_rate', 0), buffed, game_version)
+                if any(crit_alternatives) else 0)
         plain = scored(plain_alternatives, False)
         critical = scored(crit_alternatives, True) if odds else 0.0
         if struck is not None:
-            odds_of_critical = odds if critical else 0.0
-            struck.append(outcomes(plain_alternatives, False, 1 - odds_of_critical)
-                          + (outcomes(crit_alternatives, True, odds) if critical else []))
-        if not critical:
-            return plain + added
+            struck.append(outcomes(plain_alternatives, False, 1 - odds)
+                          + (outcomes(crit_alternatives, True, odds) if odds else []))
         return plain * (1 - odds) + critical * odds + added
 
     # A buff ticked below zero takes that many more casts to reach its cap, and a turn has MAX_CASTS at most
@@ -4257,7 +4255,7 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
               target=None, target_states=None, reach=MIXED):
     kept = _within_ap(spells, ap)
     key = _TurnKey()
-    key.parts.append(('best_turn', 5))
+    key.parts.append(('best_turn', 6))
     for value in (game_version, get_current_game_version(),
                   getattr(settings, 'SITE_VERSIONS', {}).get(game_version, ''),
                   ap, crit, pushback, caster_level, standing, dict(stats)):

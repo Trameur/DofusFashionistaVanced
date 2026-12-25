@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""List titles name a version that is not the main one, and a further page of a list does not repeat the first one's title."""
+"""List titles name their version, and a further page of a list does not repeat the first one's title."""
 import re
 from html import unescape
 
@@ -29,12 +29,12 @@ class ListTitlesNameTheGameAndThePageTests(TestCase):
         self.assertEqual(200, response.status_code, path)
         return _head(response.content.decode('utf-8'))
 
-    def test_the_main_version_carries_no_suffix(self):
+    def test_the_main_version_names_itself(self):
         _builds(2)
         for language in LANGUAGES:
             for page in ('/encyclopedia/sets/', '/encyclopedia/monsters/',
                          '/forgemagie/', '/sharedbuilds/cra/'):
-                self.assertNotIn('(Dofus', self._get(language + page)[0])
+                self.assertIn('Dofus 3', self._get(language + page)[0])
 
     def test_another_version_names_only_itself(self):
         for page in ('/encyclopedia/sets/', '/encyclopedia/monsters/',

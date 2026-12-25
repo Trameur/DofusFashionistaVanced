@@ -9,8 +9,11 @@
 """The turn a Wakfu spells page opens on, and what it says when it computes nothing."""
 
 import itertools
+import re
+from unittest import mock
 
-from chardata import wakfu_build_options, wakfu_deck, wakfu_page_turn, wakfu_spells_view
+from chardata import (
+    wakfu_build_options, wakfu_deck, wakfu_page_turn, wakfu_solution_page, wakfu_spells_view)
 from chardata.solution import set_minimal_solution
 from chardata.wakfu_builds import class_names
 from chardata.wakfu_solution_for_tests import ResultPageCase, make_solution
@@ -57,7 +60,27 @@ class TheTurnTheSpellsPageOpensOnTests(ResultPageCase):
                 self.assertEqual([(one['name'], one['times']) for one in turn['casts']],
                                  [(one['name'], one['count']) for one in shown['turn']])
                 header = response.content.decode('utf-8').partition('</header>')[0]
-                self.assertRegex(header, r'fm-sol-num-big">\s*<dt[^>]*>%s</dt>' % turn['goal_name'])
+                goal = r'fm-sol-num-big">\s*<dt[^>]*>%s</dt>' % turn['goal_name']
+                (self.assertNotRegex if preset == 'tank' else self.assertRegex)(header, goal)
+
+    def test_a_tank_reads_its_hp_then_its_resistances_first(self):
+        self.opened('tank', class_id=FECA, name='Feca')
+        response = self.client.get(self.path('solution'))
+        header = response.content.decode('utf-8').partition('</header>')[0]
+        tiles = [' '.join(re.sub('<[^>]*>', ' ', one).split())
+                 for one in re.findall(r'<dt class="fm-sol-num-k">(.*?)</dt>', header, re.S)]
+        self.assertEqual(['HP', 'Resistances', 'AP'], tiles[:3])
+        self.assertEqual(1, header.count('fm-sol-num-big'))
+        self.assertEqual('hp', response.context['headline'][0]['key'])
+        self.assertIn(response.context['resistance_range'], header)
+
+    def test_the_resistance_range_goes_from_the_least_to_the_greatest(self):
+        page = wakfu_solution_page._Page.__new__(wakfu_solution_page._Page)
+        for percents, text in (((83, 89, 88, 83), '83-89%'), ((50, 50, 50, 50), '50%'),
+                               ((-12, 4, 0, 3), '-12 / 4%')):
+            rows = [{'fight_percent': one} for one in percents]
+            with mock.patch.object(wakfu_solution_page._Page, 'resistances', return_value=rows):
+                self.assertEqual(text, page.resistance_range())
 
     def test_a_deck_that_changes_the_turn_of_a_healer_names_the_figure_of_the_build(self):
         opened = self.opened('heal', class_id=ENIRIPSA, name='Eniripsa')

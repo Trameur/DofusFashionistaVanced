@@ -31,7 +31,7 @@ import pickle
 logger = logging.getLogger(__name__)
 
 from chardata.aim_choice import aim_report, aim_state
-from chardata.build_card import forget_cards
+from chardata.build_card import _roll_overrides, forget_cards
 from chardata.build_name import display_name
 from chardata.gallery_visibility import sentence_for as _gallery_sentence_for
 from chardata.translation_util import localized_stat_name
@@ -89,6 +89,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from chardata.solution_result import SolutionResult
 from chardata import build_sites, dofusbook_export
+from chardata.build_saves import locks_the_build
 from chardata.util import char_belongs_to_user, set_response, get_char_or_raise, get_alias, get_char_encoded_or_raise, \
     HttpResponseText, HttpResponseJson, get_base_stats_by_attr, \
     version_reverse, get_stats_and_scrolled, remove_cache_for_char, posted_gender
@@ -706,12 +707,13 @@ def _get_shared_solution_cache_key(char):
     modified_marker = 'none'
     if char.modified_time is not None:
         modified_marker = str(int(char.modified_time.timestamp() * 1000000))
-    forge = (getattr(char, 'weapon_forge', '') or '').encode('utf-8')
+    # The rolls of an inventory folder change without the build being saved
+    forge_and_rolls = ((getattr(char, 'weapon_forge', '') or '') + _roll_overrides(char)).encode('utf-8')
     return 'shared-solution-%s-%s-%s-%s-%s' % (char.pk,
                                                modified_marker,
                                                char.gender or 0,
                                                get_supported_language(),
-                                               hashlib.sha1(forge).hexdigest()[:12])
+                                               hashlib.sha1(forge_and_rolls).hexdigest()[:12])
 
 
 def _theoretical_build(char, blob, solution, refresh_base_stats=True):
@@ -914,6 +916,7 @@ def solution_generation(request, char_id, generation_id):
     return _solution(request, char_id, False, char=char, generation=generation)
 
 
+@locks_the_build
 def restore_generation(request, char_id, generation_id):
     if request.method != 'POST':
         raise Http404
@@ -1298,6 +1301,10 @@ def gallery_refusal_sentence(char):
     return _gallery_sentence_for(char)
 
 
+# Named, not only the changed ones: a solve may publish the build while its owner hides it
+SHARING_FIELDS = ('link_shared', 'auto_publish', 'modified_time')
+
+
 @require_POST
 def get_sharing_link(request, char_id):
     """Publish a build. POST only: no CSRF check on a GET."""
@@ -1306,7 +1313,7 @@ def get_sharing_link(request, char_id):
     char.link_shared = True
     # The author chose, auto_publish no longer applies
     char.auto_publish = False
-    char.save()
+    char.save(update_fields=SHARING_FIELDS)
 
     return HttpResponseText(generate_link(request, char))
 
@@ -1318,7 +1325,7 @@ def hide_sharing_link(request, char_id):
     char.link_shared = False
     # Same here: a private build must stay private through later solves
     char.auto_publish = False
-    char.save()
+    char.save(update_fields=SHARING_FIELDS)
     forget_cards([char.pk])
 
     return HttpResponseText('hid')
@@ -1335,6 +1342,9 @@ def solution_linked(request, char_name, encoded_char_id):
         raise Http404
     # Missing or unreadable solution: 404, not 500
     try:
+        from chardata.inventory_solver import get_effective_stat_overrides
+        # This request's page, cache key and share text must see the same folder.
+        char._shared_solution_rolls = get_effective_stat_overrides(char)
         solution = get_solution(char)
         if solution is None:
             raise Http404
@@ -1376,6 +1386,12 @@ RESERVED_PATH_WORDS = frozenset((
     'solution', 'spells', 'statspost', 'unfollow', 'update_item',
     'update_set', 'votebuild', 'weightsminspost', 'wizard', 'wizardgetsliders',
     'wizardpost', 'workshop',
+    'best_combo', 'choose_compare_sets_post', 'closestset', 'compare_set_search_proj_name',
+    'continuesearch', 'edit_item_search_item', 'edit_item_search_sets', 'exclusionsreset',
+    'export', 'generationscore', 'infeasible', 'keepclosest', 'keepgeneration', 'longsearch',
+    'min_stats', 'namegeneration', 'restoregeneration', 'searchagain', 'setcharcolors',
+    'setchargender', 'setcharhidden', 'setpieceadditions', 'setweaponforge',
+    'solutiongeneration', 'stats', 'tailoring',
 ))
 
 
@@ -1388,7 +1404,7 @@ def _off_the_robots_rules(slug):
 
 def _shared_build_slug(char):
     """The build's name, or its class and level when it has none."""
-    if char.char_name:
+    if char.char_name and char.char_name not in ('.', '..'):
         return _off_the_robots_rules(char.char_name)
     parts = [str(char.char_class or '').strip(), str(char.level or '').strip()]
     slug = '-'.join(p for p in parts if p).lower().replace(' ', '-')
@@ -1496,6 +1512,7 @@ def _item_id_for_name(structure, item_name, posted_id=None):
 
 
 @require_POST
+@locks_the_build
 def set_item_locked(request, char_id):
     char = get_char_or_raise(request, char_id)
         
@@ -1539,6 +1556,7 @@ def set_char_gender(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def set_weapon_forge(request, char_id):
     char = get_char_or_raise(request, char_id)
     version = char.game_version
@@ -1565,6 +1583,7 @@ def set_weapon_forge(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def set_piece_additions(request, char_id):
     """Keeps a transcendence rune or an exo on a locked piece, or bars a piece from a kind of addition, for the next generation."""
     char = get_char_or_raise(request, char_id)
@@ -1613,6 +1632,7 @@ def set_char_hidden(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def set_item_forbidden(request, char_id):
     char = get_char_or_raise(request, char_id)
         
@@ -1633,6 +1653,7 @@ def set_item_forbidden(request, char_id):
     return HttpResponseText('ok')
 
 @require_POST
+@locks_the_build
 def set_slot_lock_empty(request, char_id):
     char = get_char_or_raise(request, char_id)
 

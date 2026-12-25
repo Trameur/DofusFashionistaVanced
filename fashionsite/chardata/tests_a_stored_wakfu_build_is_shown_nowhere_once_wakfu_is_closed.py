@@ -62,19 +62,29 @@ class AStoredWakfuBuildIsShownNowhereOnceWakfuIsClosedTests(TestCase):
         self.assertNotIn('wakfu', answer.content.decode('utf-8').lower())
         self.assertEqual(404, answer.status_code)
 
-    def test_a_queued_search_ends_without_an_error_and_keeps_the_set(self):
-        self._closed()
+    def test_a_search_claimed_before_closure_ends_without_an_error_and_keeps_the_set(self):
         now = timezone.now()
-        job = LongSearch.objects.create(
+        LongSearch.objects.create(
             char_id=self.char.id, level='standard', scale=1, visitor='user:%d' % self.owner.id,
             address='', created=now, seen=now, kind=long_search.SOLVE, args=json.dumps({}))
+        long_search.hold_lease('any')
+        with self.settings(EXPERIMENTS={'WAKFU': True}):
+            job = long_search.claim_next()
+        self._closed()
         with mock.patch.object(long_search.logger, 'exception') as mailed:
             long_search.run(job)
         self.assertFalse(mailed.called)
+        job.refresh_from_db()
+        self.assertEqual(LongSearch.CHANGED, job.state)
         self.char.refresh_from_db()
         self.assertEqual(b'kept', bytes(self.char.minimal_solution))
 
     def test_the_same_build_is_in_the_sitemap_while_wakfu_is_open(self):
+        from chardata.solution import set_minimal_solution
+        from chardata.wakfu_build_options import WakfuChoices, store
+        from chardata.wakfu_solution_for_tests import IOP, make_solution
         with wakfu_flag(True):
+            store(self.char, WakfuChoices(class_id=IOP, preset='damage_melee_single', elements=('fire',)))
+            set_minimal_solution(self.char, make_solution(self.char))
             answer = self.client.get('/sitemap-pages.xml').content.decode('utf-8')
         self.assertIn('/wakfu/s/', answer)

@@ -325,7 +325,7 @@ class TheGalleryItselfIsUnchangedTests(_Page):
     def test_title_canonical_heading_and_trail(self):
         _builds(3)
         html = self._html('/sharedbuilds/')
-        self.assertEqual('Community Dofus Builds · The Dofus Fashionista',
+        self.assertEqual('Community Dofus Builds (Dofus 3) · The Dofus Fashionista',
                          self._title(html))
         self.assertEqual(SITE + '/sharedbuilds/', self._canonical(html))
         self.assertEqual('index, follow', self._robots(html))

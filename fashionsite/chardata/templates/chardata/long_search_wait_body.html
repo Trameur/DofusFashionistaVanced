@@ -22,6 +22,7 @@
 {% else %}
 {% trans "Searches before yours: %(ahead)s. They run one at a time." as queued_text %}
 {% endif %}
+{% trans "Wait: about %(minutes)s min." as wait_text %}
 {% trans "Keep this page open: your search starts when its turn comes." as keep_text %}
 {% trans "Searching: %(elapsed)s s (at most %(budget)s s)" as searching_text %}
 {% trans "Almost done" as almost_done_text %}
@@ -44,6 +45,7 @@
     var resultUrl = box.getAttribute('data-result-url');
     var buildUrl = box.getAttribute('data-build-url');
     var queuedText = '{{ queued_text|escapejs }}';
+    var waitText = '{{ wait_text|escapejs }}';
     var keepText = '{{ keep_text|escapejs }}';
     var searchingText = '{{ searching_text|escapejs }}';
     var shorterText = '{% if shorter %}{{ shorter_text|escapejs }}{% endif %}';
@@ -110,6 +112,9 @@
             line.textContent = '';
         } else {
             text = fillIn(queuedText, {ahead: facts.ahead});
+            if (facts.wait) {
+                text += ' ' + fillIn(waitText, {minutes: Math.ceil(facts.wait / 60)});
+            }
             line.textContent = keepText;
         }
         if (fill) {

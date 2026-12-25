@@ -25,6 +25,7 @@ TOP_LEVEL = wakfu_turn.TEXT_LEVEL
 EVERY_CLASS = -2
 BRANCHES = ('fire', 'water', 'earth', 'air')
 SPELL_ICON = 'chardata/spells/wakfu/%s.webp'
+STATE_ICON = 'chardata/states/wakfu/%s.webp'
 CLASS_ICON = 'chardata/classes/wakfu/portrait80/%s0.webp'
 FIGURES_HELD = 64
 
@@ -239,6 +240,19 @@ def spell_icon(spell):
     if spell.picture is None:
         return RETRO_PLACEHOLDER, True
     return SPELL_ICON % spell.picture, False
+
+
+def state_looks(idents, language):
+    """{state id: (name, static path of its picture, whether that is the placeholder)}"""
+    looks = {}
+    with contextlib.closing(data.connect()) as conn:
+        source = wakfu_game_text.TextSource(conn, language)
+        for ident in idents:
+            row = conn.execute("SELECT picture FROM client_pictures WHERE family = 'state'"
+                               ' AND id = ?', (ident,)).fetchone()
+            looks[ident] = (clean(source.state_name(ident)),
+                            STATE_ICON % row[0] if row else RETRO_PLACEHOLDER, row is None)
+    return looks
 
 
 def cast_limits(idx):

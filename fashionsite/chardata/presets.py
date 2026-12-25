@@ -21,7 +21,7 @@ from chardata.models import Char
 from chardata.options import set_setup_choices
 from chardata.smart_build import (ASPECT_TO_NAME, get_char_aspects, get_elements,
                                   get_standard_weights, inert_aspects, level_minimums,
-                                  set_char_aspects)
+                                  set_char_aspects, vit_follows_the_level)
 from chardata.stats_weights import get_stats_weights
 from chardata.translation_util import localized_stat_name
 from chardata.version_compat import class_exists_in_version, first_class_with_data
@@ -611,10 +611,10 @@ def guard_plan(char):
     return GUARD_KIND[priority], stored_guard(char)
 
 
-def _standard_weights(char, aspects, table=True, ap_floor=True):
+def _standard_weights(char, aspects, table=True, ap_floor=True, vit_by_level=True):
     build = Char(char_class=char.char_class, level=char.level, game_version=char.game_version,
                  aspects=pickle.dumps(set(aspects)))
-    weights = get_standard_weights(build, table=table)
+    weights = get_standard_weights(build, table=table, vit_by_level=vit_by_level)
     if not ap_floor and AP_FLOOR_MARK in weights:
         weights['ap'] = weights.pop(AP_FLOOR_MARK)
     build.stats_weight = pickle.dumps(weights)
@@ -624,10 +624,25 @@ def _standard_weights(char, aspects, table=True, ap_floor=True):
 def _weight_generations(char, weights, boxes, solved):
     """(standard weights at boxes, at solved) as each generation of the engine gave them, the likeliest one of the stored weights first."""
     marked = AP_FLOOR_MARK in weights
-    for ap_floor in (marked, not marked):
-        for table in (True, False):
-            yield (_standard_weights(char, boxes, table, ap_floor),
-                   _standard_weights(char, solved, table, ap_floor))
+    for vit_by_level in ((True, False) if vit_follows_the_level(char) else (True,)):
+        for ap_floor in (marked, not marked):
+            for table in (True, False):
+                yield (_standard_weights(char, boxes, table, ap_floor, vit_by_level),
+                       _standard_weights(char, solved, table, ap_floor, vit_by_level))
+
+
+def _distance(weights, given):
+    """How many weights differ, then whether the one of HP does: no page edits it, so it tells the generation."""
+    return (sum(1 for key, value in weights.items() if value != given.get(key)),
+            weights.get('hp') != given.get('hp'))
+
+
+def weights_untouched(char):
+    """Whether the stored weights are those the build's boxes and priority gave, today or before vitality followed the level."""
+    weights = get_stats_weights(char, persist=False)
+    boxes = get_char_aspects(char)
+    solved = solved_aspects(boxes, stored_choices(char)[0])
+    return any(weights == given for _balanced, given in _weight_generations(char, weights, boxes, solved))
 
 
 def move_priority_push(char, old_priority, old_boxes):
@@ -640,7 +655,7 @@ def move_priority_push(char, old_priority, old_boxes):
         boxes = get_char_aspects(char)
         balanced, with_priority = min(
             _weight_generations(char, weights, boxes, solved_aspects(boxes, priority)),
-            key=lambda pair: sum(1 for key, value in weights.items() if value != pair[0].get(key)))
+            key=lambda pair: _distance(weights, pair[0]))
         for key, value in weights.items():
             push = with_priority.get(key, 0) - balanced.get(key, 0)
             if push and isinstance(value, (int, float)):
@@ -656,13 +671,12 @@ def balanced_weights(char, weights, priority=None, boxes=None):
         boxes = get_char_aspects(char)
     solved = solved_aspects(boxes, priority)
     variants = []
-    # A build saved before the weight table or the AP floor, or after them, still counts as untouched
+    # A build saved before the weight table, the AP floor or the vitality by level, or after them, still counts as untouched
     for balanced, with_priority in _weight_generations(char, weights, boxes, solved):
         if weights == with_priority:
             return balanced
         variants.append((balanced, with_priority))
-    balanced, with_priority = min(variants, key=lambda pair: sum(
-        1 for key, value in weights.items() if value != pair[1].get(key)))
+    balanced, with_priority = min(variants, key=lambda pair: _distance(weights, pair[1]))
     shifted = {}
     for key, value in weights.items():
         if not isinstance(value, (int, float)):

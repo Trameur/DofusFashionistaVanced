@@ -301,7 +301,7 @@ def _script_data(structure, snap, char, choices, texts, names):
         else:
             special.append([ident, name, kind])
     return {
-        'result': wakfu_enchant.fingerprint(snap),
+        'result': wakfu_enchant.revision(snap, char),
         'lang': _game_text_lang(),
         'urls': {name: reverse('wakfu:enchant_' + name, args=(char.pk,))
                  for name in ('preview', 'save', 'reset')},
@@ -381,7 +381,7 @@ def _answer(status, **payload):
     return HttpResponseJson(json.dumps(payload), status=status)
 
 
-def _read_request(request, char_id):
+def _read_request(request, char_id, parse=wakfu_enchant.parse):
     """(char, snapshot, structure, Choices or None, error response or None)."""
     char = get_char_or_raise(request, char_id)
     snap = wakfu_enchant.stored_result(char)
@@ -392,9 +392,9 @@ def _read_request(request, char_id):
         payload = json.loads(request.body)
         if not isinstance(payload, dict):
             raise ValueError('an object is expected')
-        if payload.get('result') != wakfu_enchant.fingerprint(snap):
+        if payload.get('result') != wakfu_enchant.revision(snap, char):
             return char, snap, structure, None, _answer(409, error='stale')
-        choices = wakfu_enchant.parse(structure, snap, payload)
+        choices = parse(structure, snap, payload)
     except (ValueError, RecursionError):
         return char, snap, structure, None, _answer(400, error='malformed')
     return char, snap, structure, choices, None
@@ -416,20 +416,25 @@ def enchant_save(request, char_id):
     reading = _reading(structure, snap, choices, _worn_names(structure, snap))
     if reading['problems']:
         return _answer(400, error='refused', reading=reading)
-    wakfu_enchant.save(char, snap, choices)
+    try:
+        wakfu_enchant.save(char, snap, choices)
+    except wakfu_enchant.StaleResult:
+        return _answer(409, error='stale')
     remove_cache_for_char(char.pk)
-    return _answer(200, reading=reading)
+    return _answer(200, result=wakfu_enchant.revision(snap, char), reading=reading)
 
 
 @require_POST
 def enchant_reset(request, char_id):
-    char = get_char_or_raise(request, char_id)
-    snap = wakfu_enchant.stored_result(char)
-    if snap is None:
-        raise Http404
-    wakfu_enchant.reset(char)
+    char, snap, structure, choices, error = _read_request(
+        request, char_id, lambda _structure, held, _payload: wakfu_enchant.solver_choices(held))
+    if error is not None:
+        return error
+    try:
+        wakfu_enchant.reset(char, snap)
+    except wakfu_enchant.StaleResult:
+        return _answer(409, error='stale')
     remove_cache_for_char(char.pk)
-    structure = get_structure(data.GAME_VERSION)
-    choices = wakfu_enchant.solver_choices(snap)
-    return _answer(200, choices=_choices_json(choices),
+    return _answer(200, result=wakfu_enchant.revision(snap, char),
+                   choices=_choices_json(choices),
                    reading=_reading(structure, snap, choices, _worn_names(structure, snap)))

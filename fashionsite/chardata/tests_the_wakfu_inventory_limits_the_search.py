@@ -7,12 +7,16 @@
 
 """A Wakfu search kept to a folder wears nothing else, and says so when that gives no set."""
 
+import time
+
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 
 from chardata import wakfu_build_options, wakfu_search
 from chardata.models import Char, InventoryFolder, InventoryItem
 from chardata.solution import set_minimal_solution
 from chardata.wakfu_solution_for_tests import ResultPageCase, make_char, pieces
+from fashionistapulp import wakfu_sublimations
 from fashionistapulp.structure import get_structure
 
 
@@ -62,6 +66,28 @@ class WakfuInventoryTests(ResultPageCase):
         self.client.post('/wakfu/inventory/remove/', {'id': row.id})
         self.assertFalse(InventoryItem.objects.exists())
 
+    def test_a_life_the_folder_cannot_bring_is_out_of_reach_and_the_closest_set_is_found(self):
+        structure = get_structure('wakfu')
+        keys = {stat.id: stat.key for stat in structure.get_stats_list()}
+        worn = next(item for item in structure.get_available_items_list()
+                    if item.level <= self.char.level
+                    and 'dmg_fire_percent' in {keys[row[0]] for row in item.stats}
+                    and not {'hp', 'hp_percent'} & {keys[row[0]] for row in item.stats}
+                    and not getattr(item, 'state_conditions', ())
+                    and item.id not in wakfu_sublimations.load().GEAR_STATES)
+        self.own(worn.id)
+        self.keep_to(self.folder.id)
+        wakfu_build_options.change(
+            self.char, minimums={'hp': 99999}, aptitudes=wakfu_build_options.APTITUDES_OFF,
+            runes=wakfu_build_options.OFF, sublimations=wakfu_build_options.OFF,
+            passives=wakfu_sublimations.NONE)
+        cache.clear()
+        with self.assertRaises(wakfu_search.NoSet) as none:
+            wakfu_search.Search(self.char).run(time.monotonic() + 60)
+        self.assertEqual(wakfu_search.INFEASIBLE, none.exception.cause)
+        found = wakfu_search.closest(wakfu_search.Search(self.char), time.monotonic() + 60)
+        self.assertEqual([worn.id], list(found.item_per_slot.values()))
+
     def test_a_search_kept_to_a_folder_forbids_every_other_piece_but_the_locked(self):
         worn = pieces()
         self.own(worn['HEAD'], worn['BELT'])
@@ -72,7 +98,7 @@ class WakfuInventoryTests(ResultPageCase):
         self.assertEqual({worn['HEAD'], worn['BELT'], worn['NECK']},
                          everything - set(kept.arguments['forbidden']))
         self.assertNotEqual(free.key, kept.key)
-        self.assertIn('Only my items: Pandora', self.text())
+        self.assertIn('Only items from Pandora and locked pieces', self.text())
         self.assertEqual(free.key, self.keep_to('').key)
 
     def test_the_folder_of_somebody_else_limits_nothing(self):
@@ -101,5 +127,6 @@ class WakfuInventoryTests(ResultPageCase):
                 wakfu_build_options.change(self.char, minimums=minimums)
                 answer = self.client.post(self.path('searchagain'), follow=True)
                 self.assertTemplateUsed(answer, 'chardata/wakfu/no_set.html')
-                self.assertContains(answer, 'This build only uses the pieces of Pandora')
+                self.assertContains(answer, 'The pieces in Pandora and your locked pieces cannot '
+                                    'make a set with your other choices.')
                 self.assertNotContains(answer, 'You asked for no minimum')

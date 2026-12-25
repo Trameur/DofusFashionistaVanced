@@ -147,6 +147,10 @@ class _Source:
                 for coefficients, _operator, _bound in clauses for key in coefficients}
 
 
+class StoredLanding(dict):
+    """Older imports could name an element twice on a line. It counts only once."""
+
+
 class WakfuSet(dict):
     """{position: item} of a solve."""
 
@@ -699,11 +703,12 @@ class WakfuBuild:
                     keys.add(key)
         return keys
 
-    def _stats_a_state_wants_low(self):
-        """Stat keys a state or a passive on offer asks to stay under a number or another stat."""
+    def _stats_a_state_wants(self, read):
+        """(stat keys a state or a passive on offer asks to stay under a number or another stat,
+        those it asks to reach one or turns into a stat the weights price or a row reads)."""
         rules, block = wakfu_sublimations, self._block
         if not self._fight_on:
-            return set()
+            return set(), set()
         entries = [block.STATES[state]
                    for state in (self._state_offers() if self._sublimating else ())]
         if self.passive_mode == rules.SOLVE and self.class_id is not None:
@@ -713,11 +718,16 @@ class WakfuBuild:
         for condition in (one for entry in entries for one in entry['conditions']):
             conditions += ([one for together in condition[3] for one in together]
                            if condition[0] == rules.ANY else [condition])
-        return {key for condition in conditions
-                if rules.condition_kind(condition) == rules.CLAUSES
-                for coefficients, operator, _bound in rules.condition_clauses(
-                    condition, self.level)
-                for key, number in coefficients.items() if (number > 0) == (operator == '<=')}
+        wanted = {operator: {
+            key for condition in conditions
+            if rules.condition_kind(condition) == rules.CLAUSES
+            for coefficients, asked, _bound in rules.condition_clauses(condition, self.level)
+            for key, number in coefficients.items() if (number > 0) == (operator == asked)}
+            for operator in ('<=', '>=')}
+        turned = {one[0] for entry in entries for one in entry['conversions']
+                  if one[0] != one[1] and one[4] > 0
+                  and (one[1] in read or self._plain_weight(one[1]) > 0)}
+        return wanted['<='], wanted['>='] | turned
 
     def _kept_runes(self, tiers, position, read, low=()):
         """The runes a band of this position may hold: those a row reads, and for each
@@ -746,7 +756,8 @@ class WakfuBuild:
         if not self._runes:
             return
         read = self._read_stat_keys()
-        low = self._stats_a_state_wants_low()
+        low, high = self._stats_a_state_wants(read)
+        read |= high
         by_position = collections.defaultdict(list)
         for item, position in self._placements:
             if wakfu_runes.sockets_of(item):
@@ -1750,9 +1761,11 @@ class WakfuBuild:
                     [(-value, category, name)
                      for value, category, name in total.terms])
             elif total.low < required:
-                self.problem.setup_variable(UNREACHED, key, 0, 0)
-                self.problem.restriction_lt_eq(
-                    total.low - required, [(-1, UNREACHED, key)])
+                self._unreached(key, total.low - required)
+
+    def _unreached(self, key, short):
+        self.problem.setup_variable(UNREACHED, key, 0, 0)
+        self.problem.restriction_lt_eq(short, [(-1, UNREACHED, key)])
 
     def _life_minimum(self, required, missed=()):
         """A life of `required` or more, the percent of life counted (wakfu_defense.
@@ -1762,8 +1775,6 @@ class WakfuBuild:
         neighbouring whole percents let in the sets that reach it and no other.
         """
         raw, percent = self.fight_total_expr('hp'), self.fight_total_expr(LIFE_PERCENT)
-        if not raw.terms:
-            return
         beside = raw_life(self.level, {}) - self._base.get('hp', (0, 0))[0] + raw.low
         wanted = 100 * (required + raw_life(self.level, {}) - self._base.get('hp', (0, 0))[0])
         least = max(-99, math.floor(percent.low + percent.lowest))
@@ -1773,6 +1784,10 @@ class WakfuBuild:
             return wanted / (100 + at)
 
         if least == most:
+            if not raw.terms and not missed:
+                if beside < asked(least):
+                    self._unreached('hp', beside - asked(least))
+                return
             self.problem.restriction_lt_eq(
                 beside - asked(least),
                 [(-value, category, name) for value, category, name in raw.terms] + [
@@ -2116,7 +2131,8 @@ class WakfuBuild:
 
     def _check_landing(self, worn, given):
         """Raise ValueError for a landing that names no spread line of worn, an element
-        outside the family of its line, or not as many elements as the line has."""
+        outside the family of its line, or the wrong number of elements. Only a
+        StoredLanding may repeat an element."""
         for (position, index), names in given.items():
             spread = worn[position].element_spread if position in worn else None
             if not spread or not 0 <= index < len(spread):
@@ -2126,7 +2142,8 @@ class WakfuBuild:
             if key not in SPREAD_FAMILIES:
                 raise ValueError('line at %r is not a spread line' % ((position, index),))
             family = self._element_weights(key)
-            if any(name not in family for name in names) or len(names) != elements:
+            if (any(name not in family for name in names) or len(names) != elements
+                    or not isinstance(given, StoredLanding) and len(set(names)) != elements):
                 raise ValueError('landing %r does not fit the line at %r'
                                  % (list(names), (position, index)))
 
@@ -2148,6 +2165,8 @@ class WakfuBuild:
                 names = given.get((position, index))
                 if names is None:
                     names = self._lands_on(key, value, elements)
+                elif isinstance(given, StoredLanding):
+                    names = dict.fromkeys(names)
                 for name in names:
                     landed_on[name] += value
         return landed_on

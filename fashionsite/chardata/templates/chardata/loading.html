@@ -71,6 +71,7 @@ window.addEventListener('pageshow', function(event) {
 });
 
 var language = '{{ language | safe }}';
+var game = '{{ current_game_version|default:""|escapejs }}';
 var marquee = $('div.marquee');
 
 marquee.each(function() {
@@ -78,7 +79,7 @@ marquee.each(function() {
     var indent = mar.width();
     var width = mar.width();
     
-    $(".marquee-text").text(getRandomSentence(language));
+    $(".marquee-text").text(getRandomSentence(language, game));
     var textWidth = $(".marquee-text").width();
     var middle = Math.floor(width/2 - textWidth/2);
     var i = 0;
@@ -87,7 +88,7 @@ marquee.each(function() {
         if (indent < -1 * textWidth) {
             indent = mar.width();
             mar.css('text-indent',indent);
-            $(".marquee-text").text(getRandomSentence(language));
+            $(".marquee-text").text(getRandomSentence(language, game));
             textWidth = $(".marquee-text").width();
             Math.floor(middle = width/2 - textWidth/2);
             i = 0;

@@ -20,6 +20,8 @@ HOSTS = frozenset(host for host in (SITE, 'www.' + SITE,
 
 _SCHEME = re.compile(r'^[a-z][a-z0-9+.-]*://', re.I)
 
+_BUILD_ID = re.compile(r'[0-9]{1,18}')
+
 _SHARED_PAGES = ('s', 'spells_linked')
 
 _ENCODED_ID_PAGES = ('best_combo_linked', 'best_defense_linked', 'duplicatesomeonesproject')
@@ -64,10 +66,10 @@ def parse_link(url):
         return ('shared', segments[3])
     if len(segments) >= 2 and segments[0] in _ENCODED_ID_PAGES:
         return ('shared', segments[1])
-    if len(segments) >= 2 and segments[0] in _BUILD_ID_PAGES and segments[1].isdigit():
+    if len(segments) >= 2 and segments[0] in _BUILD_ID_PAGES and _BUILD_ID.fullmatch(segments[1]):
         return ('solution', int(segments[1]))
     if (len(segments) >= 3 and segments[0] == 'export'
-            and segments[1] in ('fashionista', 'dofusbook') and segments[2].isdigit()):
+            and segments[1] in ('fashionista', 'dofusbook') and _BUILD_ID.fullmatch(segments[2])):
         return ('solution', int(segments[2]))
     if segments[:2] == ['import', 'build']:
         data = urllib.parse.parse_qs(parts.query).get('data')

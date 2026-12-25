@@ -43,6 +43,8 @@ from chardata.url_language import (build_alternate_urls,
                                    redirect_target_for_user,
                                    redirect_to_own_address)
 from chardata.stat_range import format_stat_range, get_stat_range
+from chardata.version_content import (canonical_page_version,
+                                      canonical_version as canonical_version_of)
 from chardata.weapon_header import format_weapon_header, format_weapon_hit
 from chardata.translation_util import (localized_stat_name, stat_label_for_count,
                                        LOCALIZED_ELEMENTS, LOCALIZED_WEAPON_TYPES)
@@ -2368,7 +2370,8 @@ def encyclopedia_set(request, set_id, slug=None):
         language, guessed_language)
     if moved is not None:
         return moved
-    canonical_path = get_set_link(set_id, set_name, game_version=game_version)
+    canonical_version = canonical_page_version(game_version, 'set', set_id)
+    canonical_path = get_set_link(set_id, set_name, game_version=canonical_version)
     canonical_url = 'https://dofusfashionista.gg' + (canonical_path or '/encyclopedia/sets/')
     alternate_urls = build_alternate_urls(
         lambda name: get_set_link(set_id, name, game_version=game_version),
@@ -2397,6 +2400,7 @@ def encyclopedia_set(request, set_id, slug=None):
             't': t,
             'canonical_url': canonical_url,
             'alternate_urls': alternate_urls,
+            'hreflang_urls': alternate_urls if canonical_version == game_version else {},
             'breadcrumb_jsonld': breadcrumb_jsonld,
             'set_name': set_name,
             # Read back by the quick start through get_set_by_id
@@ -2811,7 +2815,6 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         variant_items=grouped_variants)
     weapon_lines = _get_weapon_detail_lines(structure, grouped_variants, language)
 
-    from chardata.version_content import canonical_version as canonical_version_of
     canonical_version = canonical_version_of(game_version,
                                              representative_item.ankama_type,
                                              representative_item.ankama_id)
@@ -2917,6 +2920,7 @@ MONSTER_UI = {
     'en': {
         'monsters_label': 'Monsters',
         'monster_kind_label': 'Monster',
+        'monster_page_label': 'Resistances, drops',
         'stats_section_label': 'Stats per grade',
         'weakest_hint': 'Green marks the weakest element (most damage).',
         'summoner_hp_hint': "A percentage in the HP column is a share of the summoner's base HP.",
@@ -2975,6 +2979,7 @@ MONSTER_UI = {
     'fr': {
         'monsters_label': 'Monstres',
         'monster_kind_label': 'Monstre',
+        'monster_page_label': 'Résistances, drops',
         'stats_section_label': 'Caractéristiques par grade',
         'weakest_hint': "Le vert indique l'élément le plus faible (dégâts maximum).",
         'summoner_hp_hint': "Un pourcentage dans la colonne PV est une part des PV de base de l'invocateur.",
@@ -3033,6 +3038,7 @@ MONSTER_UI = {
     'es': {
         'monsters_label': 'Monstruos',
         'monster_kind_label': 'Monstruo',
+        'monster_page_label': 'Resistencias, drops',
         'stats_section_label': 'Características por grado',
         'weakest_hint': 'El verde marca el elemento más débil (más daño).',
         'summoner_hp_hint': 'Un porcentaje en la columna PdV es una parte de los PdV base del invocador.',
@@ -3091,6 +3097,7 @@ MONSTER_UI = {
     'pt': {
         'monsters_label': 'Monstros',
         'monster_kind_label': 'Monstro',
+        'monster_page_label': 'Resistências, drops',
         'stats_section_label': 'Características por grau',
         'weakest_hint': 'O verde marca o elemento mais fraco (mais dano).',
         'summoner_hp_hint': 'Uma porcentagem na coluna PV é uma parte dos PV base do invocador.',
@@ -3149,6 +3156,7 @@ MONSTER_UI = {
     'de': {
         'monsters_label': 'Monster',
         'monster_kind_label': 'Monster',
+        'monster_page_label': 'Resistenzen, Drops',
         'stats_section_label': 'Werte pro Grad',
         'weakest_hint': 'Grün markiert das schwächste Element (höchster Schaden).',
         'summoner_hp_hint': 'Ein Prozentwert in der LP-Spalte ist ein Anteil der Basis-LP des Beschwörers.',
@@ -4233,7 +4241,8 @@ def encyclopedia_monster(request, monster_id, slug=None):
 
     monster_version_links = _get_monster_version_links(
         target_monster_id, game_version, language)
-    canonical_path = get_monster_link(target_monster_id, monster_name, game_version)
+    canonical_version = canonical_page_version(game_version, 'monster', target_monster_id)
+    canonical_path = get_monster_link(target_monster_id, monster_name, canonical_version)
     canonical_url = 'https://dofusfashionista.gg' + (canonical_path or '/encyclopedia/monsters/')
     alternate_urls = build_alternate_urls(
         lambda name: get_monster_link(target_monster_id, name, game_version),
@@ -4266,6 +4275,7 @@ def encyclopedia_monster(request, monster_id, slug=None):
             'mt': mt,
             'canonical_url': canonical_url,
             'alternate_urls': alternate_urls,
+            'hreflang_urls': alternate_urls if canonical_version == game_version else {},
             'breadcrumb_jsonld': breadcrumb_jsonld,
             'monster': {
                 'id': target_monster_id,
@@ -4446,7 +4456,8 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
     if moved is not None:
         return moved
 
-    canonical_path = get_resource_link(subtype, target_ankama_id, resource_name, game_version)
+    canonical_version = canonical_page_version(game_version, 'resource', (subtype, target_ankama_id))
+    canonical_path = get_resource_link(subtype, target_ankama_id, resource_name, canonical_version)
     canonical_url = 'https://dofusfashionista.gg' + (canonical_path or '/encyclopedia/')
     alternate_urls = build_alternate_urls(
         lambda name: get_resource_link(subtype, target_ankama_id, name,
@@ -4478,6 +4489,7 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
             'drop_conditions_label': _monster_ui_text()['drop_conditions_label'],
             'canonical_url': canonical_url,
             'alternate_urls': alternate_urls,
+            'hreflang_urls': alternate_urls if canonical_version == game_version else {},
             'breadcrumb_jsonld': breadcrumb_jsonld,
             'resource': {
                 'name': resource_name,

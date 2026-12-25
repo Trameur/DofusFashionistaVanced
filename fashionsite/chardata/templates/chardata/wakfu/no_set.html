@@ -95,6 +95,9 @@
                 <button type="submit"
                         class="button-generic fm-btn-pri wakfu-main-action">{% trans "Keep this set" %}</button>
             </form>
+            {% if keep_publishes %}
+            <span class="wakfu-small">{% trans "Keeping this set will make your build public." %}</span>
+            {% endif %}
         </div>
     </section>
     {% include "chardata/wakfu/limit_note.html" with past_limit=closest.past_limit %}

@@ -3,6 +3,19 @@
     var form = document.getElementById('wakfu-form');
     if (!form) { return; }
 
+    function refreshSubmittedSetup() {
+        var baseline = form.querySelector('input[name="baseline"]');
+        if (!baseline) { return; }
+        var submitted = false;
+        form.addEventListener('submit', function () { submitted = true; });
+        window.addEventListener('pageshow', function (event) {
+            if (submitted && event.persisted) {
+                window.location.replace(baseline.dataset.setup);
+            }
+        });
+    }
+    refreshSubmittedSetup();
+
     function checked(name) {
         var one = form.querySelector('input[name="' + name + '"]:checked');
         return one ? one.value : '';
@@ -230,6 +243,8 @@
     }
 
     function close() {
+        clearTimeout(timer);
+        asked += 1;
         found.hidden = true;
         found.textContent = '';
     }
@@ -249,24 +264,24 @@
     }
 
     search.addEventListener('input', function () {
-        clearTimeout(timer);
         var text = search.value.trim();
-        var turn = ++asked;
         if (text.length < 2) { close(); return; }
+        clearTimeout(timer);
+        var turn = ++asked;
         timer = setTimeout(function () {
             var level = document.getElementById('wk-level').value;
             fetch(box.dataset.url + '?q=' + encodeURIComponent(text) +
                   '&level=' + encodeURIComponent(level))
                 .then(function (answer) { return answer.json(); })
                 .then(function (answer) { if (turn === asked) { show(answer.items); } })
-                .catch(close);
+                .catch(function () { if (turn === asked) { close(); } });
         }, 250);
     });
     search.addEventListener('keydown', function (event) {
         if (event.key === 'Enter') { event.preventDefault(); }
     });
     box.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !found.hidden) {
+        if (event.key === 'Escape' && (!found.hidden || event.target === search)) {
             close();
             search.focus();
         }

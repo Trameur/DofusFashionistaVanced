@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 from chardata.build_name import display_name
 from chardata.models import BuildComment, Char, CommentReport, UserAlias
 from chardata.moderation import validate_comment
-from chardata.rate_limit import hits, note_hit
+from chardata.rate_limit import hits, note_hit, take_hit
 from chardata.public_name import shown_name
 from chardata.served_versions import is_served
 from chardata.supporters import shows_badge, supporter_ids
@@ -105,9 +105,8 @@ def _notify_build_owner(request, build, comment):
         pass
 
     mail_key = 'comment-mail:%s:%s' % (build.id, owner.id)
-    if hits(mail_key, NOTIFY_WINDOW) >= NOTIFIES_PER_BUILD_AND_OWNER:
+    if not take_hit(mail_key, NOTIFY_WINDOW, NOTIFIES_PER_BUILD_AND_OWNER):
         return
-    note_hit(mail_key, NOTIFY_WINDOW)
 
     try:
         commenter_name = shown_name(comment.user)

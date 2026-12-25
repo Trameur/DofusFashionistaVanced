@@ -90,7 +90,8 @@ User-agent: *
 # use=reference : cite it, do not reproduce it wholesale.
 Content-Signal: search=yes,ai-train=no,use=reference
 # The public content lives at /, /guides/, /encyclopedia/, /sharedbuilds/,
-# /s/<build>/, /user/<name>/, /compare_sets/... : all crawlable.
+# /s/<build>/, /compare_sets/... : all crawlable. /user/<name>/ stays readable
+# too: it answers noindex.
 # Everything below is an action endpoint or a per-project/private page: not
 # indexable content. Crawling them only wastes crawl budget and fills Search
 # Console with 403 / soft-404 / noindex "errors". Each /path/ rule has a /*/path/
@@ -116,8 +117,8 @@ Disallow: /*/forgemagie/?
 
 # A different build every time it is asked, so there is nothing here to index
 # and nothing stable to come back to. It is not a discovery path either: the
-# 1 980 shared builds are submitted by name in sitemap-pages.xml, each with its
-# own lastmod. Crawling this only produces redirect entries in Search Console.
+# shared builds are submitted by name in sitemap-pages.xml, each with its own
+# lastmod. Crawling this only produces redirect entries in Search Console.
 Disallow: /random/
 Disallow: /*/random/
 
@@ -195,6 +196,40 @@ Disallow: /options/
 Disallow: /*/options/
 Disallow: /optionspost/
 Disallow: /*/optionspost/
+Disallow: /exclusionsreset/
+Disallow: /*/exclusionsreset/
+Disallow: /stats/
+Disallow: /*/stats/
+Disallow: /min_stats/
+Disallow: /*/min_stats/
+Disallow: /infeasible/
+Disallow: /*/infeasible/
+Disallow: /tailoring/
+Disallow: /*/tailoring/
+Disallow: /closestset/
+Disallow: /*/closestset/
+Disallow: /keepclosest/
+Disallow: /*/keepclosest/
+Disallow: /continuesearch/
+Disallow: /*/continuesearch/
+Disallow: /searchagain/
+Disallow: /*/searchagain/
+Disallow: /longsearch/
+Disallow: /*/longsearch/
+Disallow: /keepgeneration/
+Disallow: /*/keepgeneration/
+Disallow: /namegeneration/
+Disallow: /*/namegeneration/
+Disallow: /restoregeneration/
+Disallow: /*/restoregeneration/
+Disallow: /solutiongeneration/
+Disallow: /*/solutiongeneration/
+Disallow: /generationscore/
+Disallow: /*/generationscore/
+Disallow: /best_combo/
+Disallow: /*/best_combo/
+Disallow: /export/
+Disallow: /*/export/
 
 # Item / set editing and switching
 Disallow: /exchange/
@@ -211,6 +246,24 @@ Disallow: /setslotlockempty/
 Disallow: /*/setslotlockempty/
 Disallow: /setitemstatoverride/
 Disallow: /*/setitemstatoverride/
+Disallow: /setpieceadditions/
+Disallow: /*/setpieceadditions/
+Disallow: /setweaponforge/
+Disallow: /*/setweaponforge/
+Disallow: /setchargender/
+Disallow: /*/setchargender/
+Disallow: /setcharcolors/
+Disallow: /*/setcharcolors/
+Disallow: /setcharhidden/
+Disallow: /*/setcharhidden/
+Disallow: /choose_compare_sets_post/
+Disallow: /*/choose_compare_sets_post/
+Disallow: /compare_set_search_proj_name/
+Disallow: /*/compare_set_search_proj_name/
+Disallow: /edit_item_search_item/
+Disallow: /*/edit_item_search_item/
+Disallow: /edit_item_search_sets/
+Disallow: /*/edit_item_search_sets/
 Disallow: /getitemdetails/
 Disallow: /*/getitemdetails/
 Disallow: /get_item_stats_compare/

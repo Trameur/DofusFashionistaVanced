@@ -24,12 +24,13 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.forms.widgets import Textarea
 
+from chardata.build_saves import SavesWhatChanged
 from chardata.data_versions import current_data_version
 
 _CONTROL_CHARACTERS = re.compile(r'[\x00-\x1f\x7f-\x9f]')
 
 
-class Char(models.Model):
+class Char(SavesWhatChanged, models.Model):
     owner = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
     created_time = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     modified_time = models.DateTimeField(auto_now=True, blank=True, null=True)

@@ -154,7 +154,8 @@
         <p class="wakfu-deck-error" role="alert">{{ error }}</p>
         {% endfor %}
         {% if deck_changed %}<p>{% trans "Some saved spells do not fit the class or the level of the build any more, so they are left out." %}</p>{% endif %}
-        {% if owned %}<form method="post">{% csrf_token %}{% endif %}
+        {% if owned %}<form method="post">{% csrf_token %}
+        <input type="hidden" name="deck_baseline" value="{{ deck_baseline }}">{% endif %}
         {% for kind in deck.kinds %}
         <div class="wakfu-deck-kind" data-deck-kind="{{ kind.field }}">
             <h3>{{ kind.name }}</h3>
@@ -192,6 +193,20 @@
                 {% if spell.counted %}<p>{% trans "Counted:" %} {% include "chardata/wakfu/game_text.html" with text=spell.counted|join:", " %}</p>{% endif %}
                 {% if spell.condition_missed %}<p>{% trans "Not counted: its condition does not hold with these stats" %}</p>{% endif %}
                 {% for reason in spell.not_counted %}<p>{% trans "Not counted:" %} {{ reason }}</p>{% endfor %}</div></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if states %}
+        <h3>{% trans "What the sublimations gain or lose with this deck and these stats" %}</h3>
+        <ul class="wakfu-passive-effects wakfu-state-changes">
+            {% for spell in states %}
+            <li>{% include "chardata/wakfu/spells_icon.html" %}
+                <div><b>{% include "chardata/wakfu/game_text.html" with text=spell.name %}</b>
+                <p>
+                {% include "chardata/wakfu/game_text.html" with text=spell.change|join:", " %}</p>
+                {% if spell.condition_missed %}
+                <p>{% trans "Not counted: its condition does not hold with these stats" %}</p>
+                {% endif %}</div></li>
             {% endfor %}
         </ul>
         {% endif %}

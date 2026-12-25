@@ -11,6 +11,7 @@ import types
 from unittest import mock
 
 from chardata import wakfu_search
+from chardata.models import SolutionMemory
 from chardata.wakfu_search import CRASH, INFEASIBLE, SEARCH_SECONDS, TIME, NoSet
 from chardata.wakfu_solution import MEMORY
 from chardata.wakfu_solution_for_tests import ResultPageCase, make_solution
@@ -29,7 +30,7 @@ class ALongerWakfuSearchGoesOnFromItsBestSetTests(ResultPageCase):
         return make_solution(self.char, **{'value': value, 'settled': False,
                                            'totals': {'ap': value}, **facts})
 
-    def searched(self, *outcomes, seconds=None, **options):
+    def searched(self, *outcomes, seconds=None, deadline=FAR, **options):
         """search() with each run giving the next outcome, a set or the cause of having none,
         after `seconds`, or on its clock."""
         script = list(outcomes)
@@ -45,7 +46,7 @@ class ALongerWakfuSearchGoesOnFromItsBestSetTests(ResultPageCase):
         clock = types.SimpleNamespace(monotonic=lambda: self.now)
         with mock.patch.object(wakfu_search.Search, 'run', run), \
                 mock.patch.object(wakfu_search, 'time', clock):
-            found = wakfu_search.search(wakfu_search.Search(self.char), FAR, **options)
+            found = wakfu_search.search(wakfu_search.Search(self.char), deadline, **options)
         self.assertEqual([], script)
         return found
 
@@ -71,6 +72,18 @@ class ALongerWakfuSearchGoesOnFromItsBestSetTests(ResultPageCase):
         self.searched(self.found(5), seconds=1)
         self.assertEqual([(SEARCH_SECONDS, None)], self.calls)
 
+    def test_a_shorter_search_does_not_answer_for_a_standard_one(self):
+        self.assertEqual(5, self.searched(self.found(5), scale=.6).value)
+        self.assertEqual([(.6 * SEARCH_SECONDS, None)], self.calls)
+        self.assertEqual(5, self.searched(scale=.6).value)
+        self.assertEqual(5, self.searched(self.found(4)).value)
+        self.assertEqual(1, MEMORY.get(wakfu_search.Search(self.char).key).scale)
+
+    def test_a_shorter_search_without_a_set_uses_the_rest_of_the_standard_time(self):
+        self.assertEqual(5, self.searched(TIME, self.found(5), deadline=95, scale=.6).value)
+        self.assertEqual([.6 * SEARCH_SECONDS, 95 - .6 * SEARCH_SECONDS],
+                         [longest for longest, _point in self.calls])
+
     def test_a_finished_set_ends_a_longer_search(self):
         self.searched(self.found(5, settled=True), seconds=1, scale=MAX)
         self.assertEqual(1, len(self.calls))
@@ -89,6 +102,42 @@ class ALongerWakfuSearchGoesOnFromItsBestSetTests(ResultPageCase):
         found = self.searched(TIME, self.found(5), scale=MAX)
         self.assertEqual([(SEARCH_SECONDS, None), ((MAX - 1) * SEARCH_SECONDS, None)], self.calls)
         self.assertEqual(5, found.value)
+
+    def test_a_search_without_a_set_gives_back_the_remembered_one_at_its_own_scale(self):
+        key = wakfu_search.Search(self.char).key
+        for scale, fresh, script in (
+                (1, False, (TIME,)), (1, False, (CRASH,)), (1, True, (TIME,)),
+                (.6, False, (TIME, TIME)), (.6, False, (CRASH,)), (MAX, True, (TIME, TIME))):
+            with self.subTest(scale=scale, fresh=fresh, script=script):
+                SolutionMemory.objects.all().delete()
+                MEMORY.keep_better(key, self.found(5, scale=.5))
+                found = self.searched(*script, scale=scale, fresh=fresh)
+                self.assertEqual((5, .5), (found.value, found.scale))
+                self.assertEqual(.5, MEMORY.get(key).scale)
+
+    def test_a_longer_search_that_only_failed_does_not_count_as_one(self):
+        key = wakfu_search.Search(self.char).key
+        for cause in (TIME, CRASH):
+            for script, kept in (((cause,), .6), ((self.found(5), cause), 1)):
+                with self.subTest(cause=cause, remembered=len(script) == 1):
+                    SolutionMemory.objects.all().delete()
+                    if len(script) == 1:
+                        MEMORY.keep_better(key, self.found(5, scale=.6))
+                    found = self.searched(*script, scale=MAX)
+                    self.assertEqual((5, kept), (found.value, found.scale))
+                    self.assertEqual(kept, MEMORY.get(key).scale)
+                    self.assertFalse(wakfu_search.answered(self.char, MAX))
+
+    def test_a_longer_search_that_stops_after_a_better_set_counts_as_one(self):
+        found = self.searched(self.found(5), self.found(7), TIME, seconds=40, scale=MAX)
+        self.assertEqual((7, MAX), (found.value, found.scale))
+        self.assertTrue(wakfu_search.answered(self.char, MAX))
+
+    def test_a_proof_is_said_whatever_is_remembered(self):
+        MEMORY.keep_better(wakfu_search.Search(self.char).key, self.found(5))
+        with self.assertRaises(NoSet) as none:
+            self.searched(INFEASIBLE, fresh=True)
+        self.assertEqual(INFEASIBLE, none.exception.cause)
 
     def test_a_proof_that_no_set_exists_ends_a_longer_search(self):
         for cause in (INFEASIBLE, CRASH):

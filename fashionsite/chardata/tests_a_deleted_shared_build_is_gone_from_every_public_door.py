@@ -277,3 +277,63 @@ class TheHomeFeaturedBuildsDropABuildThatIsNoLongerPublicTests(_Doors):
         self.assertEqual(0, scoring.call_count)
         self.assertIn(self.live_code, html)
         self.assertNotIn(self.other_code, html)
+
+
+class TheApiForgetsABuildThatIsNoLongerPublicTests(_Doors):
+
+    LISTS = ('/api/v1/shared-builds/', '/api/v1/tier-list/')
+
+    def _ask(self, path):
+        return self.client.get(path)
+
+    def _detail(self):
+        return '/api/v1/shared-builds/%s/' % self.other_code
+
+    def _read_everything(self):
+        for path in self.LISTS + (self._detail(),):
+            self.assertIn(self.other_code, self._ask(path).content.decode('utf-8'))
+
+    def _expect_only_the_live_one(self):
+        self.assertEqual(404, self._ask(self._detail()).status_code)
+        for path in self.LISTS:
+            body = self._ask(path).content.decode('utf-8')
+            self.assertIn(self.live_code, body, path)
+            self.assertNotIn(self.other_code, body, path)
+
+    def test_a_build_deleted_after_the_answers_were_cached_leaves_them(self):
+        self._read_everything()
+        self.client.force_login(self.owner)
+        self.client.post('/deleteprojects/', {'projects': json.dumps([self.other_live.pk])})
+        self._expect_only_the_live_one()
+
+    def test_a_build_hidden_after_the_answers_were_cached_leaves_them(self):
+        self._read_everything()
+        self.client.force_login(self.owner)
+        self.client.post('/hidesharinglink/%d/' % self.other_live.pk)
+        self._expect_only_the_live_one()
+
+    def test_an_answer_is_still_kept_and_so_is_the_one_that_replaces_it(self):
+        self._read_everything()
+        for path in self.LISTS + (self._detail(),):
+            with self.assertNumQueries(1):
+                self._ask(path)
+        Char.objects.filter(pk=self.other_live.pk).update(deleted=True)
+        for path in self.LISTS:
+            self._ask(path)
+            with self.assertNumQueries(1):
+                self._ask(path)
+
+    def test_the_export_is_gone_as_soon_as_the_build_is_no_longer_public(self):
+        path = self._detail() + 'fashionista-build/'
+        wear_a_hat(self.other_live)
+        self.client.force_login(self.owner)
+        for address, fields in (
+                ('/deleteprojects/', {'projects': json.dumps([self.other_live.pk])}),
+                ('/hidesharinglink/%d/' % self.other_live.pk, {})):
+            with self.subTest(address=address):
+                Char.objects.filter(pk=self.other_live.pk).update(deleted=False, link_shared=True)
+                cache.clear()
+                self.assertEqual(200, self._ask(path).status_code)
+                self.assertEqual(200, self._ask(path).status_code)
+                self.client.post(address, fields)
+                self.assertEqual(404, self._ask(path).status_code)

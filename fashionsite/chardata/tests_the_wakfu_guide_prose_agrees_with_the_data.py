@@ -12,8 +12,9 @@ from django.test import SimpleTestCase
 
 from chardata import wakfu_guide_tables as tables
 from chardata import wakfu_guides_content
+from chardata import wakfu_solution_page
 from chardata.wakfu_flag_for_tests import wakfu_flag
-from fashionistapulp import (wakfu_aptitudes, wakfu_runes, wakfu_sublimations,
+from fashionistapulp import (wakfu_aptitudes, wakfu_presets, wakfu_runes, wakfu_sublimations,
                              wakfu_value)
 
 DISTANCE, ELEMENTAL = 27098, 27094
@@ -68,20 +69,37 @@ class TheWakfuGuideProseAgreesWithTheDataTests(SimpleTestCase):
         gains = [row[1] for row in tables.major_rows()]
         self.assertEqual(sorted(gains, reverse=True), gains)
 
-    def test_a_damage_role_gives_lock_and_dodge_no_weight(self):
+    def test_a_damage_role_gives_lock_and_dodge_no_starting_weight(self):
         shares = dict(tables.role_shares())
         self.assertFalse({'lock', 'dodge'} & set(shares['damage']))
         self.assertIn('lock', shares['tank'])
         self.assertIn('dodge', shares['placement'])
+        with wakfu_flag(True):
+            for language in LANGUAGES:
+                body = wakfu_guides_content.get_guide('wakfu-aptitudes', language)['body']
+                self.assertIn(tables.number(wakfu_presets.PVP_SHARES['dodge'], language, 2),
+                              body, language)
 
     def test_damage_counts_in_every_role_but_the_mule(self):
         for role, shares in tables.role_shares():
             self.assertEqual(role != 'mule', 'damage' in shares, role)
 
-    def test_only_the_named_roles_weigh_lock_or_dodge(self):
+    def test_only_the_named_roles_start_with_weight_on_lock_or_dodge(self):
         shares = dict(tables.role_shares())
         self.assertEqual({'tank', 'hindrance'}, {role for role in shares if 'lock' in shares[role]})
         self.assertEqual({'placement'}, {role for role in shares if 'dodge' in shares[role]})
+
+    def test_the_one_relic_rule_names_its_exception_while_the_data_has_one(self):
+        structure = tables._structure()
+        free = [item for item in structure.get_items_list()
+                if wakfu_solution_page.unlimited_kind(structure, item)]
+        words = {'en': 'leaves out of that limit', 'fr': 'ne comptent pas dans cette limite',
+                 'es': 'no cuentan en ese límite', 'pt': 'não contam nesse limite',
+                 'de': 'nicht zu dieser Grenze zählen'}
+        with wakfu_flag(True):
+            for language in LANGUAGES:
+                body = wakfu_guides_content.get_guide('wakfu-optimizer', language)['body']
+                self.assertEqual(bool(free), words[language] in body, language)
 
     def test_every_level_from_two_gives_a_characteristic_point(self):
         totals = [sum(wakfu_aptitudes.budgets(tables._structure(), level).values())

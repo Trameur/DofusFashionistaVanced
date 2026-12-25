@@ -153,17 +153,13 @@
         button.disabled = true;
         $.post('{% game_url 'get_compare_sharing_link' sets_params %}',
                {csrfmiddlewaretoken: '{{ csrf_token }}'}).done(function(text) {
-            var refused = /^Error: /.test(text);
-            failed.hidden = !refused;
-            failed.textContent = refused ? text.slice(7) : '';
-            if (!refused) {
-                document.getElementById('wakfu-compare-url').value = text;
-                document.getElementById('wakfu-compare-line').hidden = false;
-                document.getElementById('wakfu-compare-note').hidden = button.hidden = true;
-            }
-        }).fail(function() {
+            failed.hidden = true;
+            document.getElementById('wakfu-compare-url').value = text;
+            document.getElementById('wakfu-compare-line').hidden = false;
+            document.getElementById('wakfu-compare-note').hidden = button.hidden = true;
+        }).fail(function(answer) {
             failed.hidden = false;
-            failed.textContent = '{% filter escapejs %}{% trans "The link could not be changed. Reload the page and try again." %}{% endfilter %}';
+            failed.textContent = answer.status === 400 ? answer.responseText.replace(/^[^:]*:\s*/, '') : '{% filter escapejs %}{% trans "The link could not be changed. Reload the page and try again." %}{% endfilter %}';
         }).always(function() {
             button.disabled = false;
         });

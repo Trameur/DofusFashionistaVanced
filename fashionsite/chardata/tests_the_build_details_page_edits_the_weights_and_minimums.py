@@ -579,6 +579,17 @@ class TheSectionScriptPostsOnlyWhatChangedTests(TestCase):
                                    ' maximumsBefore: maximums, maximumsNow: copy(maximums),'
                                    ' recompute: false, reset: false});'))
 
+    def test_a_second_save_posts_the_fields_put_back_while_the_first_waits(self):
+        self.assertEqual([['min_ap', '11'], ['weight_vit', '40']], self.post("""
+            var now = copy(baseline);
+            now.vit.weight = '64';
+            now.ap.min = '';
+            var env = {baseline: baseline, current: now, maximumsBefore: [], maximumsNow: []};
+            env.pending = setupBlockPost(env).fields.map(function(field) { return field[0]; });
+            env.current = copy(baseline);
+            return setupBlockPost(env).fields;
+        """))
+
     def test_a_changed_maximum_posts_the_minimums_group_with_every_row(self):
         self.assertEqual({'reapply': False, 'groups': ['minimums'],
                           'fields': [['max_posted', '1'], ['max_stat', 'vit'],

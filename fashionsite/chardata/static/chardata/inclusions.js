@@ -4,16 +4,17 @@ $.ajaxSetup({
 });   
 
 function inclusionsUpdateLine(item_id, slot) {
+    var field = $("#item-id-" + slot).val(item_id);
     // apiBase ('' on dofus3, '/retro' etc.) keeps the lookup on the current
     // game version; without it the line shows the dofus3 item's name/level/image.
     $.post(apiBase + "/getitemdetails/",
            {item: item_id},
            function(data) {
+               if (field.val() !== String(item_id)) return;
                $("#" + slot + "-name").text(data.name);
                $("#item-level-" + slot).text(gettext("Lvl.") + " " + data.level);
                $("#item-picture-" + slot).attr("src", data.file);
                $("#button-remove-" + slot).show();
-               $("#item-id-"+slot).val(item_id);
                $("#button-add-" + slot).hide();
                $("#td-" + slot).attr('align', 'left');
            });

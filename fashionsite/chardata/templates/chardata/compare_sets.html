@@ -388,8 +388,8 @@ function setLinkSharing() {
         link = data;
         initLinkSharing();
         $("#link_sharing_url_text").select();
-    }).fail(function() {
-        alert('{{ _("Could not save")|escapejs }}');
+    }).fail(function(answer) {
+        alert(answer.status === 400 ? answer.responseText : '{{ _("Could not save")|escapejs }}');
     });
 }
 
@@ -1039,10 +1039,7 @@ $(document).ready(function() {
         }
     });
 
-    $("#blanket").click(function() {
-         top = $(window).scrollTop().pageYOffset + 10;
-         popupSeriously(top);
-    });
+    $("#blanket").click(closeItemStats);
     
     $("#link_add_set").click(function() {
         $("#compare_form").submit();

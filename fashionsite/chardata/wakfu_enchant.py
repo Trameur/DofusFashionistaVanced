@@ -13,11 +13,10 @@ Every rule and every total comes from the modules the solver uses.
 import collections
 import copy
 import hashlib
+import itertools
 import json
 import pickle
 import re
-
-from django.db import transaction
 
 from chardata import wakfu_build_options, wakfu_solution
 from chardata.char_blobs import read_char_blob
@@ -39,6 +38,11 @@ Choices = collections.namedtuple('Choices', 'runes sublimations specials aptitud
 # rule: a name of wakfu_legality; position, index and ident say which choice breaks it
 Problem = collections.namedtuple('Problem', 'rule position index ident', defaults=(None,) * 3)
 Reading = collections.namedtuple('Reading', 'totals states problems')
+
+
+class StaleResult(Exception):
+    """The build holds another set than the one the choices were made for."""
+
 
 _AT_POSITION = re.compile(r' in ([A-Z_0-9]+) fails ')
 
@@ -118,20 +122,32 @@ def stored_result(char):
     if isinstance(found, dict):
         whole = found.get('version') == RESULT_VERSION and RESULT_FIELDS <= set(found)
         known = whole and found['class_id'] in get_structure('wakfu').get_breed_base_values()
-        return found if known and found['worn'] else None
-    if getattr(found, 'spread', None) is not None and getattr(found, 'item_per_slot', None):
+        if not known or not found['worn']:
+            return None
+    elif getattr(found, 'spread', None) is not None and getattr(found, 'item_per_slot', None):
         try:
-            return from_solution(get_structure('wakfu'), found)
+            found = from_solution(get_structure('wakfu'), found)
         except AttributeError:
             # Pickled before one of these fields existed
             return None
-    return None
+    else:
+        return None
+    if char.stuff_time is not None:
+        found['stuff_time'] = char.stuff_time.isoformat()
+    return found
 
 
 def fingerprint(snap):
     """Names the pieces, the level and the class the choices were made for."""
     text = json.dumps([snap['level'], snap['class_id'], sorted(snap['worn'].items())])
     return hashlib.sha256(text.encode('ascii')).hexdigest()[:16]
+
+
+def revision(snap, char=None):
+    """The result the workshop displayed, including choices that can change on the same pieces."""
+    if char is not None and (held := _held(char)):
+        snap = dict(snap, manual=held)
+    return hashlib.sha256(json.dumps(snap, sort_keys=True).encode('ascii')).hexdigest()
 
 
 def solver_choices(snap):
@@ -169,14 +185,14 @@ def choices_of(char, snap):
     return _saved(char, snap) or solver_choices(snap)
 
 
-def _write(char, change):
-    with transaction.atomic():
-        row = type(char).objects.select_for_update().get(pk=char.pk)
-        options = read_char_blob(row.options, {}, 'options', row)
-        change(options)
-        row.options = pickle.dumps(options)
-        row.save(update_fields=['options', 'modified_time'])
-    char.options = row.options
+def _limits(asked):
+    if asked is None:
+        return {}
+    return {
+        'off': tuple(name for name in ('runes', 'sublimations', APTITUDES)
+                     if getattr(asked, name) == wakfu_build_options.OFF),
+        'cap': wakfu_build_options.rune_tier(get_structure('wakfu'), asked),
+    }
 
 
 def _plain(snap, choices):
@@ -190,13 +206,26 @@ def _plain(snap, choices):
     }
 
 
+def _still(char, snap):
+    """Check the set and the hand edits again on the locked row."""
+    expected = revision(snap, char)
+
+    def check(row):
+        now = stored_result(row)
+        if now is None or revision(now, row) != expected:
+            raise StaleResult
+    return check
+
+
 def save(char, snap, choices):
-    held = _plain(snap, choices)
-    _write(char, lambda options: options.update({OPTIONS_KEY: held}))
+    held = dict(_plain(snap, choices), **_limits(wakfu_build_options.read(char)))
+    wakfu_build_options.write_options(
+        char, lambda options: options.update({OPTIONS_KEY: held}), _still(char, snap))
 
 
-def reset(char):
-    _write(char, lambda options: options.pop(OPTIONS_KEY, None))
+def reset(char, snap):
+    wakfu_build_options.write_options(
+        char, lambda options: options.pop(OPTIONS_KEY, None), _still(char, snap))
 
 
 def _points_in(structure, aptitudes, category):
@@ -210,9 +239,28 @@ def _with_points(structure, choices, category, points):
     return choices._replace(aptitudes={**others, **points})
 
 
-def _with_enchantment(choices, position, enchantment):
+def _sockets(mine, solved, found, cap):
+    """Only sockets changed by hand replace those of the new search."""
+    sockets = []
+    for one, old, new in itertools.zip_longest(mine or (), solved or (), found or ()):
+        if one == old:
+            one = new
+        elif one and one[2] and cap is not None and one[2] > cap:
+            one = (one[0], one[1], cap) if cap else None
+        sockets.append(one)
+    while sockets and sockets[-1] is None:
+        sockets.pop()
+    return tuple(one or (None, None, None) for one in sockets)
+
+
+def _with_enchantment(choices, position, enchantment, solved, solves, cap):
+    """Leave the new search's choices where the player changed nothing."""
     parts = [dict(part) for part in choices[:3]]
-    for part, value in zip(parts, enchantment):
+    if solves[0]:
+        enchantment[0] = _sockets(enchantment[0], solved[0], parts[0].get(position), cap)
+    for part, value, asked in zip(parts, enchantment, solves):
+        if not asked:
+            continue
         part.pop(position, None)
         if value:
             part[position] = value
@@ -226,7 +274,7 @@ def _place_of(worn, position, ident):
     return next((place for place, held in worn.items() if held == ident), None)
 
 
-def _carried(structure, before, held, after, asked):
+def _carried(structure, before, held, after, solves, points_fit, cap):
     """(Choices, what was kept, whether something was lost): the player's changes to one set
     put on another, each kept only when it breaks no rule there and the build still asks for
     its kind. What was kept is slots, with APTITUDES for the points."""
@@ -241,21 +289,38 @@ def _carried(structure, before, held, after, asked):
             choices = tried
             kept.append(name)
 
-    points_fit = before['level'] == after['level'] and asked.aptitudes == wakfu_build_options.SOLVE
+    points_fit = points_fit and before['level'] == after['level']
     for category in sorted(structure.aptitude_categories):
         points = _points_in(structure, held.aptitudes, category)
         if points != _points_in(structure, solved.aptitudes, category):
             put(APTITUDES, _with_points(structure, choices, category, points)
                 if points_fit else None)
-    solves = [mode == wakfu_build_options.ON
-              for mode in (asked.runes, asked.sublimations, asked.sublimations)]
     for position, ident in sorted(before['worn'].items()):
         mine, solvers = ([part.get(position) for part in one[:3]] for one in (held, solved))
-        if mine != solvers:
+        changed = [one != other for one, other in zip(mine, solvers)]
+        keep = [edited and allowed for edited, allowed in zip(changed, solves)]
+        if any(keep):
             place = _place_of(after['worn'], position, ident)
-            put(place, _with_enchantment(choices, place, mine)
-                if place and all(solves) else None)
+            put(place, _with_enchantment(choices, place, mine, solvers, keep, cap)
+                if place else None)
+        lost = lost or changed != keep
     return choices, tuple(dict.fromkeys(kept)), lost
+
+
+def _asks_otherwise(before, saved, asked, cap):
+    """What setup now overrides. For older edits only the search tells us what was off."""
+    off = saved.get('off')
+    if off is None:
+        off = {name for name in ('runes', 'sublimations', APTITUDES) if not before[name]}
+        if before['specials']:
+            off.discard('sublimations')
+    runes = asked.runes == wakfu_build_options.ON or 'runes' in off
+    subs = asked.sublimations == wakfu_build_options.ON or 'sublimations' in off
+    points = (asked.aptitudes == wakfu_build_options.SOLVE
+              or asked.aptitudes == wakfu_build_options.APTITUDES_OFF and APTITUDES in off)
+    if cap is not None and saved.get('cap') is not None and cap >= saved['cap']:
+        cap = None
+    return (runes, subs, subs), points, cap
 
 
 def drop_the_story(char):
@@ -287,13 +352,29 @@ def carry(char, solution):
     structure = get_structure('wakfu')
     after = from_solution(structure, solution)
     asked = wakfu_build_options.read(char)
-    if asked is None or fingerprint(after) == fingerprint(before):
+    same = fingerprint(after) == fingerprint(before)
+    if asked is None:
         return
-    choices, kept, lost = _carried(structure, before, held, after, asked)
+    options = read_char_blob(char.options, {}, 'options', char)
+    saved = options[OPTIONS_KEY]
+    limits = _limits(asked)
+    solves, points, cap = _asks_otherwise(before, saved, asked, limits['cap'])
+    if (same and all(solves) and cap is None
+            and (points or held.aptitudes == after['aptitudes'])):
+        if any(saved.get(key) != value for key, value in limits.items()):
+            saved.update(limits)
+            char.options = pickle.dumps(options)
+        return
+    choices, kept, lost = _carried(structure, before, held, after, solves, points, cap)
     if kept:
-        options = read_char_blob(char.options, {}, 'options', char)
-        options[OPTIONS_KEY] = dict(_plain(after, choices), kept=kept, lost=lost)
-        char.options = pickle.dumps(options)
+        options[OPTIONS_KEY] = dict(_plain(after, choices), kept=kept, lost=lost, **limits)
+    elif same and lost:
+        options[OPTIONS_KEY] = dict(options[OPTIONS_KEY], result=None)
+    elif same:
+        del options[OPTIONS_KEY]
+    else:
+        return
+    char.options = pickle.dumps(options)
 
 
 def swap(char, solution):
@@ -486,7 +567,7 @@ def read(structure, snap, choices):
     kept, problems = judge(structure, snap, choices)
     build = _build(structure, snap, kept)
     worn = _worn_set(structure, snap, kept)
-    landing = _landing(snap, worn)
+    landing = wakfu_model.StoredLanding(_landing(snap, worn))
     totals = build.totals(worn, landing)
     _lines, states = build._fight_lines(worn, landing=landing)
     found = _set_problems(structure, snap, worn, build, landing)
@@ -507,12 +588,16 @@ def edited_solution(structure, char, solution):
     """The WakfuSolution of a build with the player's enchantment in place of the solver's,
     the solver's own when the player changed nothing."""
     snap = stored_result(char)
-    if snap is None or not is_edited(char, snap):
+    if snap is None:
         return solution
-    kept, _problems = judge(structure, snap, choices_of(char, snap))
+    saved = _saved(char, snap)
+    repeated = any(len(names) != len(set(names)) for *_, names in solution.spread)
+    if saved is None and not repeated:
+        return solution
+    kept, _problems = judge(structure, snap, saved or solver_choices(snap))
     build = _build(structure, snap, kept)
     worn = _worn_set(structure, snap, kept)
-    landing = _landing(snap, worn)
+    landing = wakfu_model.StoredLanding(_landing(snap, worn))
     worn.spread_landing = build.where_the_spread_lands(worn, landing)
     sheet, totals = build.sheet_totals(worn, landing), build.totals(worn, landing)
     _lines, states = build._fight_lines(worn, landing=landing)
@@ -522,7 +607,10 @@ def edited_solution(structure, char, solution):
         'sublimations': bool(kept.sublimations or kept.specials),
         'aptitudes': bool(kept.aptitudes)}
     edited = copy.copy(solution)
-    edited.enchanted = True
+    edited.enchanted = saved is not None
+    if repeated:
+        edited.spread = tuple((*line, tuple(dict.fromkeys(names)))
+                              for *line, names in solution.spread)
     edited.runes = wakfu_solution.plain_runes(worn.runes)
     edited.sublimations = {position: tuple(row[:3])
                            for position, row in worn.sublimations.items()}

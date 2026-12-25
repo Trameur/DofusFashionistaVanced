@@ -193,6 +193,11 @@
             {% for piece in matched %}
             <li class="import-line">
                 <span class="import-piece">{{ piece.name }}{% if piece.approximate %} <span class="import-approx">{% trans "closest match" %}</span>{% endif %}{% if piece.class_text %} <span class="import-approx">{{ piece.class_text }}</span>{% endif %}</span>
+                {% if piece.different_rolls %}
+                <span class="import-warn">
+                {% trans "Your rolls differ, so both copies will use the first copy’s rolls." %}
+                </span>
+                {% endif %}
                 {% if piece.rolls %}
                 <span class="import-rolls">
                     {# AP, MP or range above the item's max is an exo, not a roll #}
@@ -250,6 +255,10 @@
                 {% for line in ignored %}<li>{{ line }}</li>{% endfor %}
             </ul>
         </div>
+        {% endif %}
+
+        {% if left_out %}
+        <p class="import-missing" id="import-left-out">{% trans "No slot is left for these pieces, so they are left out:" %} {{ left_out|join:", " }}</p>
         {% endif %}
 
         {% if truncated %}

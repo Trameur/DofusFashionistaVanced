@@ -126,14 +126,14 @@ class ABetaCanonicalFollowsItsMain(SimpleTestCase):
              'touchbeta': sig})
         self.assertEqual(beta, 'touchbeta')
 
-    def test_the_icon_of_a_beta_and_of_its_main_must_match_to_repeat(self):
+    def test_a_beta_with_an_icon_of_its_own_still_repeats_its_main(self):
         sig = ('a', 'Fake Ring', 'Ring')
         own = _icon_path('items', 'Fake Ring', 'touchbeta')
         main = _icon_path('items', 'Fake Ring', 'touch')
         beta, _, repeats = self._canonical(
             {'dofus3': ('b', 'Fake Ring', 'Ring'), 'touch': sig,
              'touchbeta': sig}, existing={own, main})
-        self.assertEqual((beta, repeats), ('touchbeta', False))
+        self.assertEqual((beta, repeats), ('touch', True))
 
     def test_a_beta_without_art_repeats_a_main_that_has_art(self):
         sig = ('a', 'Fake Ring', 'Ring')

@@ -11,8 +11,11 @@ The choices live in Char.options under the key 'wakfu'; the level stays in Char.
 the class name in Char.char_class.
 
     read(char)                       WakfuChoices, or None when the char holds none
-    store(char, choices)             saves them on the char (char.save included)
-    change(char, field=value, ...)   store(replace(read(char), ...)), the new WakfuChoices
+    store(char, choices, field=value, ...)
+                                     saves them on the char, with other columns of its row
+    revise(char, change)             saves change(choices), read from the row as it is now
+    change(char, field=value, ...)   revise(char, replace(..., field=value)), the new
+                                     WakfuChoices
     check(structure, level, choices) raises WakfuChoiceError(code, detail) on a choice the
                                      solver would refuse; the codes are CODES
     problems(structure, level, choices)
@@ -39,10 +42,12 @@ those elements, two locks that need one slot): show it as a refusal, not as a cr
 import dataclasses
 import hashlib
 import json
+import pickle
+
+from django.db import transaction
 
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
-from chardata.options import set_setup_choices
 from fashionistapulp import (wakfu_companions, wakfu_criteria, wakfu_defense, wakfu_legality,
                              wakfu_presets, wakfu_runes, wakfu_sublimations, wakfu_value)
 from fashionistapulp.wakfu_model import SOLVE
@@ -148,7 +153,11 @@ _FIELDS = tuple(field.name for field in dataclasses.fields(WakfuChoices))
 
 
 def read(char):
-    held = read_char_blob(char.options, {}, 'options', char).get(KEY)
+    return _choices_in(read_char_blob(char.options, {}, 'options', char))
+
+
+def _choices_in(options):
+    held = options.get(KEY)
     if not held or not isinstance(held, dict):
         return None
     start = WakfuChoices()
@@ -165,16 +174,40 @@ def as_stored(choices):
     return {name: getattr(choices, name) for name in _FIELDS}
 
 
-def store(char, choices):
-    """The char is saved even when its choices did not move."""
-    if not set_setup_choices(char, {KEY: as_stored(choices)}):
-        char.save()
+def write_options(char, change, check=None, columns=None, **fields):
+    """Saves change(options) and those columns alone, on the row as it is now: char may have been
+    read before a search stored a set or another page saved its own options. check(row) raises
+    to save nothing. columns(row) supplies values that depend on the locked row."""
+    with transaction.atomic():
+        row = (char if char.pk is None
+               else type(char).objects.select_for_update().get(pk=char.pk))
+        if check is not None:
+            check(row)
+        if columns is not None:
+            fields.update(columns(row))
+        options = read_char_blob(row.options, {}, 'options', row)
+        change(options)
+        fields['options'] = pickle.dumps(options)
+        for name, value in fields.items():
+            setattr(row, name, value)
+        row.save(update_fields=None if row is char else [*fields, 'modified_time'])
+    for name in (*fields, 'modified_time'):
+        setattr(char, name, getattr(row, name))
+    char._note_stored([*fields, 'modified_time'])
+
+
+def store(char, choices, **fields):
+    write_options(char, lambda options: options.update({KEY: as_stored(choices)}), **fields)
+
+
+def revise(char, change, columns=None):
+    write_options(char, lambda options: options.update(
+        {KEY: as_stored(change(_choices_in(options) or WakfuChoices()))}), columns=columns)
 
 
 def change(char, **fields):
-    choices = dataclasses.replace(read(char) or WakfuChoices(), **fields)
-    store(char, choices)
-    return choices
+    revise(char, lambda choices: dataclasses.replace(choices, **fields))
+    return read(char)
 
 
 def lock(choices, item_id, position=None):

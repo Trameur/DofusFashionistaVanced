@@ -14,7 +14,11 @@
 <div class="wakfu-solution text">
     <p><a href="{% game_url 'solution' char_id %}#slot-{{ slot }}">{% trans "Back to the build" %}</a></p>
     <h1>{% blocktrans with slot=slot_name %}Pick a piece: {{ slot }}{% endblocktrans %}</h1>
+    {% if slot == 'FIRST_WEAPON' %}
+    <p class="wakfu-small">{% trans "A two-handed weapon removes your off-hand item. It may return when you switch back. Runes, sublimations, characteristic points and passives are chosen again for your new weapon." %}</p>
+    {% else %}
     <p class="wakfu-small">{% trans "The other pieces stay. Runes, sublimations, aptitudes and passives are chosen again around the new one." %}</p>
+    {% endif %}
     {% include "chardata/wakfu/limit_note.html" %}
     {% if worn_piece %}
     <h2>{% trans "Worn now" %}</h2>

@@ -30,7 +30,7 @@ class ALevelRangeHasItsOwnGalleryTests(_Page):
         self._at(199, 5)
         self._at(200, 12)
         html = self._html('/sharedbuilds/cra/level-150-199/')
-        self.assertEqual('Cra Builds, level 150-199 \u00b7 The Dofus Fashionista',
+        self.assertEqual('Cra Builds, level 150-199 (Dofus 3) \u00b7 The Dofus Fashionista',
                          self._title(html))
         listed = self._get('/sharedbuilds/cra/level-150-199/').context['builds']
         self.assertEqual([150] * 6 + [199] * 5,

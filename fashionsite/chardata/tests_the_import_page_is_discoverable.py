@@ -52,7 +52,7 @@ class ThePageDescribesWhatItReadsTests(TestCase):
     def test_the_description_names_the_screenshots_the_page_reads(self):
         page = self.client.get('/import/text/',
                                HTTP_ACCEPT_LANGUAGE='en').content.decode('utf-8')
-        self.assertEqual(DESCRIPTION, _meta(page, 'description'))
+        self.assertEqual('Dofus 3. ' + DESCRIPTION, _meta(page, 'description'))
         # The page itself keeps the promise: the screenshot field is there
         self.assertIn('shot-file', page)
 

@@ -130,7 +130,7 @@ class AWakfuCardIsDrawnOnlyForASharedBuildTests(WakfuCardCase):
             self.char, life=2718, item_per_slot=pieces(positions=('HEAD', 'NECK'))))
         for size, answer in answers().items():
             self.assertEqual(200, answer.status_code, size)
-            self.assertEqual(build_card_view.A_WHILE, answer['Cache-Control'], size)
+            self.assertEqual('public, no-cache', answer['Cache-Control'], size)
             self.assertNotEqual(first[size], b''.join(answer), size)
         found = bytes(self.char.minimal_solution)
         lost = ({'minimal_solution': b''}, {'link_shared': False}, {'deleted': True})
@@ -175,13 +175,14 @@ class AWakfuCardSaysWhatThePageSaysTests(WakfuCardCase):
         self.assertEqual(['dmg_water_percent', 'melee_dmg'],
                          [one['key'] for one in facts['masteries']])
 
-    def test_a_healer_shows_its_healing_and_a_mule_no_figure(self):
+    def test_a_healer_shows_its_healing_and_a_mule_or_a_tank_no_figure(self):
         found = mock.Mock(goal='heal')
         with mock.patch('chardata.wakfu_page_turn.turn_of_set', return_value=found), \
                 mock.patch('chardata.wakfu_page_turn.whole', return_value=777):
             self.assertEqual(('Best turn', 777), self._turn(preset='damage_melee_single'))
             self.assertEqual(('Healing done', 777), self._turn(preset='heal'))
             self.assertEqual(('', None), self._turn(preset='mule'))
+            self.assertEqual(('', None), self._turn(preset='tank'))
 
     def _turn(self, **fields):
         facts = self.facts(**fields)

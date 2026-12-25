@@ -9,6 +9,7 @@
 with the same spells, critical values and cast limits."""
 
 import collections
+import itertools
 import types
 
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
@@ -64,9 +65,19 @@ def shows_figure(preset):
     return shows_damage(preset) or preset in GOAL_OF_PRESET
 
 
+def comes_first(preset):
+    """Whether that figure is the first of a page or a card: a tank reads its HP first."""
+    return shows_figure(preset) and preset != 'tank'
+
+
 def whole(found):
     """The damage, heal or armor of a turn as the pages write it."""
     return int(round(found.turn.damage))
+
+
+def in_a_row(casts):
+    """[(spell id, casts in a row)] of a turn, in the order its class resource asks for."""
+    return [(ident, len(list(same))) for ident, same in itertools.groupby(casts)]
 
 
 def resource_name(key, most):

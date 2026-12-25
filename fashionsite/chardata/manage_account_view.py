@@ -18,6 +18,7 @@
 
 import json
 import logging
+import time
 
 from django.contrib.auth import authenticate, logout, update_session_auth_hash
 from django.contrib.auth.models import User
@@ -41,7 +42,7 @@ from chardata.login_view import (_get_from_email, _get_non_social_users_for_emai
                                  clear_login_failures, login_is_throttled,
                                  note_login_failure)
 from chardata.models import Char, UserAlias
-from chardata.rate_limit import clear_hits, hits, note_hit
+from chardata.rate_limit import clear_hits, hits, note_hit, window_start
 from chardata.public_name import (clean_public_name, default_public_name,
                                   looks_like_an_address, public_name_is_taken)
 from chardata.util import get_alias, json_for_script, set_response
@@ -70,16 +71,20 @@ def _applied_key(user):
     return 'email-change-applied:%d' % user.pk
 
 
-def _account_fingerprint(user):
-    applied = hits(_applied_key(user), EMAIL_CHANGE_MAX_AGE)
+def _account_fingerprint(user, applied=0):
     return salted_hmac(EMAIL_CHANGE_SALT,
                        '%s|%s|%d' % (user.email or '', user.password, applied),
                        algorithm='sha1').hexdigest()
 
 
+def _changed_since(user, moment):
+    changed = window_start(_deletion_hold_key(user))
+    return changed is not None and changed.timestamp() >= moment
+
+
 def _email_change_token(user, new_address):
     # A new password or an applied change ends the link, even once the address is back
-    return signing.dumps({'user': user.pk, 'new': new_address,
+    return signing.dumps({'user': user.pk, 'new': new_address, 'at': time.time(),
                           'current': _account_fingerprint(user)},
                          salt=EMAIL_CHANGE_SALT)
 
@@ -135,6 +140,16 @@ def _email_change_outcome(outcome):
     return HttpResponseRedirect(reverse('email_change_result', args=(outcome,)))
 
 
+def _link_still_holds(user, change, token):
+    moment, counts = change.get('at'), (0,)
+    if moment is None:
+        # Mailed before 'at' was in it, with a count of the changes instead: can go after 2027-01-31
+        moment, counts = signing.b62_decode(token.split(':')[-2]), range(10)
+    return (any(constant_time_compare(change['current'], _account_fingerprint(user, applied))
+                for applied in counts)
+            and not _changed_since(user, moment))
+
+
 def confirm_email_change(request, token):
     try:
         change = signing.loads(token, salt=EMAIL_CHANGE_SALT,
@@ -142,7 +157,7 @@ def confirm_email_change(request, token):
         user = User.objects.get(pk=change['user'])
     except (signing.BadSignature, User.DoesNotExist):
         return _email_change_outcome('invalid')
-    if not constant_time_compare(change['current'], _account_fingerprint(user)):
+    if not _link_still_holds(user, change, token):
         return _email_change_outcome('invalid')
     if any(other.pk != user.pk for other in _get_non_social_users_for_email(change['new'])):
         return _email_change_outcome('taken')
@@ -152,10 +167,13 @@ def confirm_email_change(request, token):
                             {'request': request,
                              'new_address': change['new'],
                              'account': user.username})
-    former_address = user.email
-    user.email = change['new']
     # The address, its counter and the deletion hold stand or fall together
     with transaction.atomic():
+        user = User.objects.select_for_update().filter(pk=user.pk).first()
+        if user is None or not _link_still_holds(user, change, token):
+            return _email_change_outcome('invalid')
+        former_address = user.email
+        user.email = change['new']
         user.save(update_fields=['email'])
         note_hit(_applied_key(user), EMAIL_CHANGE_MAX_AGE)
         _start_deletion_hold(user)

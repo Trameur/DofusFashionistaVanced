@@ -292,6 +292,8 @@ class _Page:
                 conditions=[one.text for one in data._conditions(self.source, piece.criteria)
                             if one.text] if piece.criteria else [],
                 runes=self.runes(solution.runes.get(position, ())),
+                sockets=[RUNE_COLOURS.get(one[1], RUNE_COLOURS[0])[0]
+                         for one in solution.runes.get(position, ())],
                 enchantments=[
                     dict(self.state(row[1], None if row[2] in ('relic', 'epic') else row[2]),
                          kind=row[2])
@@ -310,8 +312,7 @@ class _Page:
             css, name = RUNE_COLOURS.get(colour, RUNE_COLOURS[0])
             held = self.structure.shards.get(rune) if rune is not None else None
             out.append({
-                'count': count, 'each': range(count), 'colour': css,
-                'colour_name': str(name), 'tier': tier,
+                'count': count, 'colour': css, 'colour_name': str(name), 'tier': tier,
                 'name': self.text('shard_names', 'shard', rune) if held else '',
                 'value': _whole(value) if held else None, 'doubled': bool(doubled),
                 'empty': held is None})
@@ -380,8 +381,8 @@ class _Page:
                       if any(taken & asked or read & lost for lost, asked in held.values()))
 
     def turn(self, found):
-        counts = collections.Counter(found.turn.casts if found else ())
-        return [dict(self.spell(ident), count=count) for ident, count in counts.items()]
+        return [dict(self.spell(ident), count=count) for ident, count in
+                wakfu_page_turn.in_a_row(found.turn.casts if found else ())]
 
     def number(self, key, fight):
         solution = self.solution
@@ -422,6 +423,14 @@ class _Page:
                 row[column + '_percent'] = int(wakfu_defense.resistance_percent(raw))
             rows.append(row)
         return rows
+
+    def resistance_range(self):
+        """The least and the greatest resistance percent of a fight, as one text."""
+        shares = [row['fight_percent'] for row in self.resistances()]
+        least, most = min(shares), max(shares)
+        if least == most:
+            return '%d%%' % most
+        return ('%d-%d%%' if least >= 0 else '%d / %d%%') % (least, most)
 
     def stats(self):
         """The stats in groups; a resistance and a mastery of one element holds the part every
@@ -589,6 +598,8 @@ def build(structure, solution, language, locked=()):
                            'value': wakfu_page_turn.whole(turn)}
                           if turn and turn.turn.casts
                           and solution.preset in wakfu_page_turn.GOAL_OF_PRESET else None),
+            'turn_comes_first': wakfu_page_turn.comes_first(solution.preset),
+            'resistance_range': page.resistance_range(),
             'headline': page.headline(), 'stat_groups': page.stats(),
             'left_out': left_out,
             'unlocks': page.unlocks(), 'unlock_count': solution.unlock_count,

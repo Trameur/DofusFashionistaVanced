@@ -447,15 +447,15 @@ class TheCardUrlTests(TestCase):
         self.assertEqual(1, len(after))
         self.assertNotEqual(before, after)
 
-    def test_a_card_is_cached_for_a_day_and_a_stale_url_for_ten_minutes(self):
+    def test_current_and_stale_cards_both_require_revalidation(self):
         from chardata import build_card_view
         char = self._char()
         author, supporter = build_card_view.card_facts_for(char)
         token = build_card.card_token(char, author, supporter)
         current = self.client.get(self._url(char, 'mini') + '?v=' + token)
-        self.assertEqual('public, max-age=86400, s-maxage=86400', current['Cache-Control'])
+        self.assertEqual('public, no-cache', current['Cache-Control'])
         for url in (self._url(char, 'mini') + '?v=0000', self._url(char, 'mini')):
-            self.assertEqual('public, max-age=600, s-maxage=600',
+            self.assertEqual('public, no-cache',
                              self.client.get(url)['Cache-Control'])
 
     def test_the_token_follows_the_builds_data_version_the_code_and_its_rolls(self):
@@ -474,6 +474,8 @@ class TheCardUrlTests(TestCase):
                         return_value={12: {'vit': 400}}):
             self.assertNotEqual(token, build_card.card_token(char))
         self.assertEqual(token, build_card.card_token(char))
+        char.weapon_forge = '{"damage": 1}'
+        self.assertNotEqual(token, build_card.card_token(char))
 
     def test_the_code_stamp_reads_the_deployed_sources(self):
         build_card.code_stamp.cache_clear()

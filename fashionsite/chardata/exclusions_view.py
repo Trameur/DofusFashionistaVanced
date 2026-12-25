@@ -35,6 +35,7 @@ from chardata.lock_forbid import (_every_row_of, _item_id_to_local_or_name, add_
 from chardata.options import DOFUS_OPTIONS, get_available_options
 from chardata.setup_options import edit_options_state
 from chardata.translation_util import localized_stat_name
+from chardata.build_saves import locks_the_build
 from chardata.util import (get_char_or_raise, HttpResponseJson, redirect_to_build_section,
                            remove_cache_for_char)
 from fashionistapulp.dofus_constants import TYPE_NAMES, type_names_for
@@ -312,6 +313,7 @@ def exclusions(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def exclusions_post(request, char_id):
     char = get_char_or_raise(request, char_id)
     
@@ -353,6 +355,7 @@ def exclusions_post(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def exclusions_reset(request, char_id):
     """Sets the build's forbidden items back to the list a new build of its version gets; resources stay."""
     char = get_char_or_raise(request, char_id)

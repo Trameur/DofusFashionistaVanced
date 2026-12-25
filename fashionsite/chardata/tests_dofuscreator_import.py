@@ -96,6 +96,11 @@ class ThePageIsReadTests(TestCase):
                          projet['points'])
         self.assertEqual(100, projet['scrolls']['agilidade'])
 
+    def test_the_words_of_the_description_are_not_read_as_fields(self):
+        page = PAGE.replace('descricao : ""', 'descricao : "level: 100, distribuidos: \\"300\\""')
+        self.assertNotEqual(PAGE, page)
+        self.assertEqual(dofuscreator_import.parse_project(PAGE), dofuscreator_import.parse_project(page))
+
     def test_a_page_without_the_script_is_not_found(self):
         with self.assertRaises(ImportError_) as arret:
             dofuscreator_import.parse_project(PAGE_VIDE)

@@ -57,7 +57,6 @@ var statOverrides = {{ stat_overrides_json | safe }};
 var charId = {{ char_id }};
 
 function lockItem(itemId, slot, char_id) {
-    $("#item-id-" + slot).val(itemId);
     inclusionsUpdateLine(itemId, slot);
     $("#item-id-" + slot).change();
     $("#blanket").click();
@@ -215,6 +214,7 @@ function setupStatOverrideForSlot(slot, itemId) {
             section.hide();
         } else {
             $.post("{% game_url 'get_item_details' %}", {item: itemId}, function(data) {
+                if ($("#item-id-" + slot).val() !== String(itemId)) return;
                 renderStatOverrideSection(slot, itemId, data.stats || []);
                 section.data('item', itemId).show();
             });

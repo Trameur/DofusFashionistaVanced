@@ -15,6 +15,9 @@ same merged overrides must be used when rendering the solution, so the
 displayed items carry the rolls the solver optimized with."""
 
 import pickle
+from collections import Counter
+
+from chardata.build_import import _can_be_worn_twice
 from chardata.char_blobs import read_char_blob
 
 from chardata.lock_forbid import get_inclusions_dict, get_stat_overrides
@@ -72,6 +75,27 @@ def apply_inventory_restriction(char, exclusions, folder):
     return list(excluded)
 
 
+def rings_by_copies(char, folder):
+    """(ids of the doublable rings the build may wear once, ids of those it may wear twice) from the folder, a lock counting as a copy owned."""
+    from chardata.models import InventoryItem
+    structure = get_structure()
+    owned = Counter(structure.current_item_id(item_id) for item_id
+                    in InventoryItem.objects.filter(folder=folder).values_list('item_id', flat=True))
+    locked = Counter(get_inclusions_dict(char).values())
+    groups = {}
+    for item in structure.get_concatenated_items_lists():
+        if _can_be_worn_twice(structure, item, structure.get_type_name_by_id(item.type),
+                              structure.game_version):
+            groups.setdefault((item.dofus_touch, item.or_name), []).append(item.id)
+    once, twice = [], []
+    for ids in groups.values():
+        copies = max(sum(owned[item_id] for item_id in ids),
+                     sum(locked[item_id] for item_id in ids))
+        if copies:
+            (once if copies == 1 else twice).extend(ids)
+    return sorted(once), sorted(twice)
+
+
 def _with_or_siblings(items, kept_ids):
     """The kept ids, plus every row that shares an OR name with one of them.
 
@@ -97,13 +121,12 @@ def get_inventory_stat_overrides(folder):
     from chardata.inventory_view import parse_custom_stats
     structure = get_structure()
     overrides = {}
-    for row in folder.items.order_by('added_time'):
-        custom = parse_custom_stats(row.custom_stats, structure)
-        if not custom:
-            continue
+    for row in folder.items.order_by('added_time', 'id'):
+        custom = parse_custom_stats(row.custom_stats, structure) or {}
         item = structure.get_item_by_id(row.item_id)
         if item is None:
             continue
+        overrides.pop(item.id, None)
         per_item = {}
         for key, value in custom.items():
             stat = structure.get_stat_by_key(key)
@@ -118,6 +141,8 @@ def get_effective_stat_overrides(char):
     """The overrides the solver runs with and the solution must display:
     inventory rolls (when an inventory mode is active) with the project's
     manual per-item overrides applied on top."""
+    if hasattr(char, '_shared_solution_rolls'):
+        return char._shared_solution_rolls
     stat_overrides = get_stat_overrides(char)
     _mode, folder = get_inventory_solver_settings(char)
     if folder is None:

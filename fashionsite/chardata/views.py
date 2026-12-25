@@ -32,6 +32,7 @@ from chardata.build_name import display_name
 from chardata.closest_set import failure_context
 from chardata.data_versions import is_listed
 from chardata.expired_page_view import from_a_script, page_of_the_form
+from chardata.inventory_changes import last_changes
 from chardata.just_deleted import builds_just_deleted
 from chardata.middleware import called_by_other_programs, looks_like_a_robot
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
@@ -94,7 +95,8 @@ def load_projects_error(request, error):
         has_projects = True
 
     running = _running_searches(request, chars)
-    wrapped = [WrappedChar(char) for char in chars]
+    changes = last_changes(game_version)
+    wrapped = [WrappedChar(char, changes) for char in chars]
     for one in wrapped:
         one.search_url = running.get(one.char.pk)
     return set_response(request, 

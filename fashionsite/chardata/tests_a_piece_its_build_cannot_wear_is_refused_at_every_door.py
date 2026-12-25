@@ -226,7 +226,7 @@ class TheItemSaysWhyInEveryLanguageTests(_Build):
         'es': ('Objeto no equipable', 'Tener nivel 5 o menor',
                "No llevar equipado el objeto '%s'"),
         'pt': ('Item que não pode ser equipado', 'Estar no nível 5 ou abaixo',
-               "Não ser equipado do item '%s'"),
+               "Não ter o item '%s' equipado"),
         'de': ('Nicht ausrüstbarer Gegenstand', 'Maximal Stufe 5',
                'Nicht mit dem Objekt „%s“ ausgestattet.'),
     }

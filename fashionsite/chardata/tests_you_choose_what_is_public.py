@@ -121,6 +121,30 @@ class YourProjectsSayWhichOnesArePublicTests(TestCase):
         self.assertIn('data-visibility-state="public"', page)
         self.assertIn('data-visibility-state="private"', page)
 
+    def test_publishing_an_empty_build_uses_its_gallery_refusal(self):
+        from chardata.gallery_visibility import refusal_sentence
+        from chardata.tests_the_setup_page_draws_the_live_weights_panel import _Page
+        from chardata.wakfu_flag_for_tests import wakfu_flag
+        from chardata.wakfu_solution_for_tests import make_char, make_solution
+
+        with wakfu_flag(True):
+            empty = make_char(self.auteur)
+            dressed = make_char(self.auteur)
+            dressed.minimal_solution = pickle.dumps(make_solution(dressed))
+            dressed.save()
+            for path, bare, worn in (('/wakfu/loadprojects/', empty, dressed),
+                                     ('/loadprojects/', un_build(self.auteur, minimal_solution=b''),
+                                      un_build(self.auteur, minimal_solution=pickle.dumps(1)))):
+                with self.subTest(path=path):
+                    html = self.client.get(path, HTTP_ACCEPT_LANGUAGE='en').content.decode()
+                    page = _Page(html)
+                    [(cell, _)] = page.find('td', data_visibility_build=str(bare.pk))
+                    self.assertEqual(refusal_sentence('no_solution'), cell.get('data-publish-refusal'))
+                    [(other, _)] = page.find('td', data_visibility_build=str(worn.pk))
+                    self.assertNotIn('data-publish-refusal', other)
+                    self.assertRegex(html, r"etat\.textContent\s*=\s*publier\s*\?\s*\("
+                                     r"cell\.getAttribute\('data-publish-refusal'\)\s*\|\|")
+
     def test_a_guest_sees_no_switch(self):
         self.client.logout()
         page = self._page()

@@ -21,7 +21,7 @@ _PAGE_STUB = r"""
 var calls = {confirm: 0, clicks: [], posts: [], tailored: 0, alerts: 0};
 var present = {};
 var handlers = {};
-var pendingPost = null;
+var pendingPost = null, pendingTimeout = null;
 var window = {location: null};
 function gettext(text) { return text; }
 function confirm() { calls.confirm += 1; return true; }
@@ -44,10 +44,13 @@ function $(selector) {
         }
     };
 }
-$.post = function(url, data, success) {
-    calls.posts.push(url);
-    pendingPost = success;
-    return {fail: function() { return this; }};
+$.post = function(request) {
+    calls.posts.push(request.url);
+    var reject;
+    return {fail: function(fn) { reject = fn; return this; }, always: function(next) {
+        pendingPost = function(data) { request.success(data); next(); };
+        pendingTimeout = request.timeout > 0 ? function() { reject({}); next(); } : null;
+    }};
 };
 """
 

@@ -926,6 +926,25 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
                     if not one['prune']:
                         self.assertNotIn('ferocity', one['minimums'])
 
+    def test_the_ferocity_a_probe_keeps_holds_the_base_the_model_counts(self):
+        capped = mock.patch.object(wakfu_value.DamageFloor, 'damage',
+                                   lambda floor, totals: totals['damage'] - 50 * max(
+                                       0, 97 - totals['ferocity']))
+        self.given(V=(900, 5.0), D=(1000, 4.0), P=(990, 4.9))
+        self.extra = {name: {'ferocity': 120} for name in ('V', 'D', 'P')}
+        self.own = {'D': {'ferocity': 120}}
+        with capped, mock.patch.object(wakfu_value, 'base_values',
+                                       lambda *args: {'ferocity': (3, 3)}):
+            self.plain(['V', 'D', 'P'])
+            self.assertEqual(100, self.probes()[0]['minimums'].get('ferocity'))
+            for asked in (97, 98, 99, 100, 110):
+                with self.subTest(asked=asked):
+                    self.builds = []
+                    self.role.minimums = lambda base, asked=asked: {'ferocity': asked}
+                    self.plain(['V', 'D', 'P'])
+                    self.assertEqual(max(100, asked),
+                                     self.probes()[0]['minimums'].get('ferocity'))
+
     def test_a_floored_solve_reports_its_pre_floor_final_set(self):
         self.given(V=(960, 5.0), D=(1000, 4.0), P=(990, 4.9))
         solved = self.plain(['V', 'D', 'P'])

@@ -3,10 +3,12 @@
 from unittest import mock
 
 from bs4 import BeautifulSoup
+from django.db import connection
 from django.http import HttpResponse
 from django.test import TestCase
 
-from chardata.lock_forbid import get_inclusions_dict, set_inclusions_dict_and_check_exclusions
+from chardata.lock_forbid import (get_inclusions_dict, set_inclusions_dict_and_check_exclusions,
+                                  the_build_can_wear)
 from chardata.tests_a_build_with_no_set_is_shown_its_closest_set import (_BuildMixin, _Clock,
                                                                          _ElasticModel)
 from fashionistapulp.structure import get_structure
@@ -41,20 +43,44 @@ class TheFailurePageActsInOneClickTests(_BuildMixin, TestCase):
     def test_the_button_takes_off_that_lock_only_and_searches(self):
         char = self.locked_build()
         self.assertEqual(self.locks, self.kept(char))
-        searched = self.again(char, unlock='hat')
+        searched = self.again(char, unlock='hat', item_id=self.hat.id)
         self.assertNotIn('seed', searched.call_args.kwargs)
         self.assertEqual({'ring1': self.locks['ring1']}, self.kept(char))
 
+    def test_the_unlock_reads_the_other_lock_and_releases_the_row_before_searching(self):
+        char = self.locked_build()
+        boots = next(item for item in get_structure('dofus3').get_unique_items_by_type_and_level('Boots', 200)
+                     if the_build_can_wear(char, item, self.locks.values()))
+        rows = type(char).objects
+        lock = rows.select_for_update
+        depth = len(connection.savepoint_ids)
+
+        def meanwhile():
+            set_inclusions_dict_and_check_exclusions(char, dict(self.locks, boots=boots.id))
+            return lock()
+
+        def search(request, char_id):
+            self.assertEqual(depth, len(connection.savepoint_ids))
+            return HttpResponse('')
+
+        with mock.patch.object(rows, 'select_for_update', side_effect=meanwhile), \
+                mock.patch('chardata.fashion_action.fashion', side_effect=search) as searched:
+            self.client.post('/searchagain/%d/' % char.pk, {'unlock': 'hat', 'item_id': self.hat.id})
+        self.assertEqual(1, searched.call_count)
+        self.assertEqual({'ring1': self.locks['ring1'], 'boots': boots.id}, self.kept(char))
+
     def test_an_unknown_slot_takes_nothing_off(self):
         char = self.locked_build()
-        self.again(char, unlock='nowhere')
+        with mock.patch('chardata.fashion_action.fashion') as searched:
+            self.client.post('/searchagain/%d/' % char.pk, {'unlock': 'nowhere', 'item_id': self.hat.id})
+        searched.assert_not_called()
         self.assertEqual(self.locks, self.kept(char))
 
     def test_somebody_else_cannot_take_a_lock_off(self):
         char = self.locked_build()
         self.client.logout()
         with mock.patch('chardata.fashion_action.fashion') as searched:
-            self.client.post('/searchagain/%d/' % char.pk, {'unlock': 'hat'})
+            self.client.post('/searchagain/%d/' % char.pk, {'unlock': 'hat', 'item_id': self.hat.id})
         self.assertFalse(searched.called)
         self.assertEqual(self.locks, self.kept(char))
 

@@ -81,8 +81,8 @@ def codes(char):
     payload = wakfu_build_file.export_build(char)
     if payload is None:
         return None
-    deck = payload.get('deck', {})
+    deck = payload.get('deck') or {'passives': payload.get('set', {}).get('passives', ())}
     actives = tuple(deck.get('actives', ()))
-    passives = tuple(deck.get('passives', ()) or payload.get('set', {}).get('passives', ()))
+    passives = tuple(deck.get('passives', ()))
     return (_forge(get_structure(GAME), payload, actives, passives),
             _deck(payload['choices']['class_id'], actives, passives))

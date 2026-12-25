@@ -9,6 +9,7 @@ from chardata.min_stats import set_min_stats
 from chardata.solution import get_solution
 from chardata.tests_the_swap_list_is_in_the_order_of_the_build_score import _ASwapList
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE
+from fashionistapulp.game_versions import get_game_version
 from fashionistapulp.structure import get_structure, set_current_game_version
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
@@ -68,17 +69,18 @@ class TheRefusedPiecesComeLastTests(_AFullSwapList):
                             if SLOT_NAME_TO_TYPE[one.slot] == 'Dofus' and not one.item_added)
                 self.assert_refused_last(char, free, [strongest.id])
 
-    def test_a_set_ring_worn_on_the_other_hand_is_last_and_a_ring_without_a_set_is_not(self):
+    def test_a_ring_worn_on_the_other_hand_is_last_unless_the_version_doubles_a_ring_without_a_set(self):
         for version in VERSIONS:
             for of_a_set in (True, False):
                 with self.subTest(version=version, of_a_set=of_a_set):
                     char = self.build(version, 60, vit=1, str=1)
                     ring = max(self.catalogue(version, 'Ring', 60, lambda item: bool(item.set) is of_a_set),
                                key=lambda item: item_exchange._rate(get_structure(version), item, {'vit': 1, 'str': 1}))
+                    doubles = not of_a_set and get_game_version(version).rings_can_double
                     self.wear(char, ring.id)
                     free = next(one.slot for one in get_solution(char).item_list
                                 if SLOT_NAME_TO_TYPE[one.slot] == 'Ring' and not one.item_added)
-                    self.assert_refused_last(char, free, [ring.id] if of_a_set else [])
+                    self.assert_refused_last(char, free, [] if doubles else [ring.id])
 
     def test_a_touch_emblem_worn_in_the_other_slot_is_last(self):
         char = self.build('touch', 200, vit=1, str=1)

@@ -188,6 +188,32 @@ class TheActionsOfTheWakfuResultPageTests(ResultPageCase):
         self.assertEqual(near.item_per_slot, self.held().item_per_slot)
         self.assertIn('This is the closest one found', self.text())
 
+    def test_keeping_a_set_warns_only_the_owner_about_to_publish(self):
+        self.char = make_char(self.owner, minimums={'ap': 16})
+        near = make_solution(self.char, origin=CLOSEST, shortfalls=(('ap', 16, 11),))
+        MEMORY.keep_better(near.key, near, CLOSEST)
+        warning = 'Keeping this set will make your build public.'
+        with mock.patch.object(wakfu_solution_view, '_failure', return_value=wakfu_search.INFEASIBLE):
+            for auto, shared, expected in ((False, False, 0), (True, True, 0), (True, False, 1)):
+                with self.subTest(auto=auto, shared=shared):
+                    self.char.auto_publish, self.char.link_shared = auto, shared
+                    self.char.save()
+                    page = self.text(self.path('infeasible'))
+                    self.assertIn('Keep this set', page)
+                    self.assertEqual(expected, page.count(warning))
+            visitor = get_user_model().objects.create_user('plume', is_superuser=True)
+            self.client.force_login(visitor)
+            page = self.text(self.path('infeasible'))
+            self.assertIn('Keep this set', page)
+            self.assertNotIn(warning, page)
+            self.client.logout()
+            self.char.owner = None
+            self.char.save()
+            with mock.patch('chardata.anon_projects.owns_anon_char', return_value=True):
+                page = self.text(self.path('infeasible'))
+                self.assertIn('Keep this set', page)
+                self.assertNotIn(warning, page)
+
     def test_the_answer_of_a_piece_is_said_in_its_own_slot(self):
         page = self.client.get(self.path('solution') + '?done=removed&slot=NECK')
         text = page.content.decode('utf-8')

@@ -217,6 +217,11 @@ function popupSwitch(top) {
     windowname = 'popUpDiv';
     width = window_pos(top, 'blanket');
     toggleDiv(windowname);
+    if (document.getElementById(windowname).style.display === 'none') {
+        $("#pages").empty();
+        populateSwitchDiv.current = null;
+        pageFocusPending = false;
+    }
     setPopUpDivSize(windowname, top, width);
     blanket_size(windowname, top, 'blanket');
     toggleDiv('blanket');
@@ -496,11 +501,14 @@ function sayListNotLoaded(xhr, retry) {
 }
 
 function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat = true) {
+    var request = {};
+    populateSwitchDiv.current = request;
     var statFiltersPayload = JSON.stringify(getStatFiltersPayload());
     if (itemNames) {
         $.post(apiBase + "/itemexchange/" + char_id + "/",
                {slot: key.toString(), equip: itemNames[key], page: page, search_term: searchTerm, order_by_stat: orderByStat, stat_filters_json: statFiltersPayload, inventory_only: popupInventoryOnly, source_filter: popupSourceFilter, dracorune_variants: popupDracoruneVariantsOn(key.toString(), orderByStat), set_bonuses: popupSetBonusesOn(key.toString(), orderByStat)},
                function(data) {
+                   if (populateSwitchDiv.current !== request) return;
                    var response = data;
                    populateItems(response.items, response.violations, char_id, searchTerm, key.toString(), response.differences, callBack, showComparison, response.weapon_info);
                    setPage(response.page, response.max_page, key, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat);
@@ -514,6 +522,7 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
                         }
                     });
                }).fail(function(xhr) {
+                   if (populateSwitchDiv.current !== request) return;
                    sayListNotLoaded(xhr, function() {
                        populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat);
                    });
@@ -529,6 +538,7 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
         $.post(apiBase + "/itemadd/" + char_id + "/",
                addQuery,
                function(data) {
+                   if (populateSwitchDiv.current !== request) return;
                    var response = data;
                    populateItems(response.items, response.violations, char_id, searchTerm, key.toString(), response.differences, callBack, showComparison, 0);
                    setPage(response.page, response.max_page, key, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat);
@@ -542,6 +552,7 @@ function populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, 
                         }
                     });
                }).fail(function(xhr) {
+                   if (populateSwitchDiv.current !== request) return;
                    sayListNotLoaded(xhr, function() {
                        populateSwitchDiv(key, page, itemNames, char_id, searchTerm, callBack, showComparison, orderByStat);
                    });

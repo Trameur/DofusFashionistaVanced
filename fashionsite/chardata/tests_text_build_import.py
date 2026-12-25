@@ -362,6 +362,8 @@ class ThePythonRollParserAgreesWithTheBrowserOneTests(TestCase):
         '12 Sagesse',
         '1.000 Vitalite',
         '-1 000 Vitalite',
+        '\u221220 Force',
+        '\u2212 20 Force',
     ]
 
     def _js(self):
@@ -406,6 +408,7 @@ class ThePythonRollParserAgreesWithTheBrowserOneTests(TestCase):
         self.assertEqual({'key': 'vit', 'value': 1234567},
                          lu['1 234 567 Vitalite'])
         self.assertEqual({'key': 'str', 'value': -20}, lu['-20 Force'])
+        self.assertEqual({'key': 'str', 'value': -20}, lu['\u221220 Force'])
         self.assertIsNone(lu['0 Force'], 'a zero roll is not a roll')
         self.assertIsNone(lu['Force'], 'a bare label is not a roll')
 

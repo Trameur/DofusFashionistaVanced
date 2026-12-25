@@ -21,6 +21,7 @@ from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.utils.translation import get_language
 from django.views.decorators.http import require_http_methods, require_POST
+import copy
 import json
 import pickle
 
@@ -35,13 +36,14 @@ from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
 from chardata.guest_replace import guest_replace_asked
 from chardata.just_deleted import builds_just_deleted, forget_deleted, remember_deleted
-from chardata.models import CharBaseStats, Char
+from chardata.models import Char
 from chardata.rate_limit import hits, note_hit
 from chardata.served_versions import is_served
 from chardata.solution_view import shared_build_path
 from chardata.util import get_char_or_raise, HttpResponseText, safe_int, version_reverse
-from chardata.version_copy import (copy_build, copy_publishes, crosses_games,
-                                   guest_holds_a_build_there, version_path)
+from chardata.version_copy import (copy_build, copy_publishes, copy_source, crosses_games,
+                                   guest_holds_a_build_there, rolls_to_carry,
+                                   version_path)
 from fashionistapulp.game_versions import DEFAULT_VERSION, sibling_versions
 
 GUEST_COPY_WINDOW = 60 * 60
@@ -166,7 +168,7 @@ def duplicate_someones_project(request, encoded_char_id):
     if asked is not None:
         return asked
 
-    copy = _unchecked_duplicate_project(request, char_id)
+    copy = _unchecked_duplicate_project(request, char_id, char.game_version)
     if copy:
         if signed_out:
             _note_guest_copy(request)
@@ -181,23 +183,20 @@ def _drop_the_aim(char):
         char.options = pickle.dumps(kept)
 
 
-def _unchecked_duplicate_project(request, proj_id_to_copy):
+def _unchecked_duplicate_project(request, proj_id_to_copy, game_version=None):
     signed_out = (request.user is None or request.user.is_anonymous)
-    
-    char_to_copy = get_object_or_404(Char, pk=proj_id_to_copy)
-    if not signed_out:
-        # The project cap is per game version.
-        if project_cap_reached(request.user, char_to_copy.game_version):
-            return None
-    
-    # Refetched: the copy is made by clearing the pk of this instance.
-    char_to_duplicate = get_object_or_404(Char, pk=proj_id_to_copy)
-    new_char = char_to_duplicate;
+    if game_version is None:
+        game_version = getattr(request, 'game_version', DEFAULT_VERSION)
+    if not signed_out and project_cap_reached(request.user, game_version):
+        return None
+
+    char_to_copy, stats = copy_source(request, proj_id_to_copy, game_version)
+    new_char = copy.copy(char_to_copy)
     new_char.owner = None if signed_out else request.user
-    new_char.pk = None;
+    new_char.pk = None
     suffix = COPY_SUFFIXES.get((get_language() or 'en')[:2], COPY_SUFFIXES['en'])
     name_limit = Char._meta.get_field('name').max_length
-    new_char.name = char_to_duplicate.name[:name_limit - len(suffix)] + suffix
+    new_char.name = char_to_copy.name[:name_limit - len(suffix)] + suffix
     new_char.link_shared = False
     new_char.auto_publish = copy_publishes(request, char_to_copy)
     new_char.view_count = 0
@@ -205,15 +204,14 @@ def _unchecked_duplicate_project(request, proj_id_to_copy):
         _drop_the_aim(new_char)
         if new_char.game_version == 'wakfu':
             wakfu_enchant.drop_the_story(new_char)
+        else:
+            new_char.stat_overrides = pickle.dumps(rolls_to_carry(char_to_copy))
     new_char.save()
     
-    stats = CharBaseStats.objects.filter(char_id__exact=proj_id_to_copy)
-    if len(stats) > 0:
-        for stat in stats:
-            new_stat = stat;
-            new_stat.pk = None;
-            new_stat.char = new_char;
-            new_stat.save()
+    for stat in stats:
+        stat.pk = None
+        stat.char = new_char
+        stat.save()
     
     if signed_out:
         remember_anon_char(request, new_char)

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The HTML minifier writes byte for byte what django-htmlmin wrote, so pages and the tests reading them see no change."""
+"""The HTML minifier writes byte for byte what django-htmlmin wrote, narrow no-break spaces aside, so pages and the tests reading them see no change."""
 import unittest
 
 from django.http import HttpResponse, JsonResponse
@@ -20,7 +20,7 @@ SNIPPETS = [
     '<table><tr><td>1</td></tr></table><table><thead><tr><th>h</th></tr></thead><tr><td>2</td></tr></table>',
     '<p>a<div>b</div><ul><li>1<li>2</ul><dl><dt>t<dd>d</dl><select><option>a<option>b</select>',
     '<textarea>\n  a < b </textarea><pre>\n  x  <b> y </b></pre><pre><!-- kept --></pre>',
-    '<p>a &amp; b &nbsp; &lt; \u202f c &#39; &eacute;</p><input value="a&quot;b" title="it\'s" disabled>',
+    '<p>a &amp; b &nbsp; &lt; c &#39; &eacute;</p><input value="a&quot;b" title="it\'s" disabled>',
     '<input value="both &quot; and \'">',
     '<svg viewBox="0 0 1 1" class="i"><path d="M0"/><linearGradient id=g></linearGradient>'
     '<use xlink:href="#g"/></svg>',
@@ -52,6 +52,12 @@ class AWholePageComesOutTheSameTests(TestCase):
                 raw = self.client.get(path, follow=True).content.decode('utf-8')
                 self.assertGreater(len(raw), 5000)
                 self.assertEqual(html_minify(raw), minify(raw))
+
+
+class ANumberStaysOnOneLineTests(SimpleTestCase):
+
+    def test_the_narrow_space_between_thousands_is_kept(self):
+        self.assertIn('<p>1\u202f400 x</p>', minify('<p>1\u202f400   x</p>'))
 
 
 class TheMiddlewareMinifiesOnlyWhatHtmlminDidTests(SimpleTestCase):

@@ -121,7 +121,7 @@ def user_profile(request, alias):
         'profile_display_name': shown_name(target),
         'supporter_since': badge_since(target),
         'canonical_url': canonique,
-        'noindex': bool(canonique),
+        'noindex': True,
         'builds': builds,
         'total_likes_received': total_likes_received,
         'total_favorites_received': total_favorites_received,

@@ -12,15 +12,17 @@ from chardata.build_name import display_name
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import build_patch_info
 from chardata.util import shared_build_path
+from django.core.cache import cache
 from django.db.models.functions import Least
 from django.http import HttpResponse, JsonResponse
+from django.utils.cache import get_cache_key, patch_cache_control
 from django.views.decorators.cache import cache_page
 from functools import wraps
 
 from chardata.encoded_char_id import encode_char_id, decode_char_id
 from chardata.models import BuildComment, BuildTag, Char, blobs_a_list_skips
 from chardata.public_name import shown_names
-from chardata.served_versions import closed_versions
+from chardata.served_versions import served_versions
 from chardata.shared_builds_view import count_votes
 from chardata.url_language import SITE_URL
 
@@ -53,6 +55,30 @@ def _api_endpoint(view):
             return refus
         return view(request, *args, **kwargs)
     return enveloppe
+
+
+def _kept_while_public(view):
+    """Keeps an answer for a minute, or until a build named in its build_ids is no longer public."""
+    @wraps(view)
+    def computed(request, *args, **kwargs):
+        request.just_computed = True
+        return view(request, *args, **kwargs)
+
+    @wraps(view)
+    def answered(request, *args, **kwargs):
+        versions = served_versions()
+        prefix = 'builds:' + ','.join(versions)
+        kept = cache_page(60, key_prefix=prefix)(computed)
+        response = kept(request, *args, **kwargs)
+        build_ids = getattr(response, 'build_ids', ())
+        if build_ids and not getattr(request, 'just_computed', False) and len(build_ids) > Char.objects.filter(
+                id__in=build_ids, link_shared=True, deleted=False, game_version__in=versions).count():
+            keys = [get_cache_key(request, key_prefix=prefix, method=method) for method in ('GET', 'HEAD')]
+            cache.delete_many([key for key in keys if key])
+            response = kept(request, *args, **kwargs)
+        patch_cache_control(response, no_cache=True)
+        return response
+    return answered
 
 
 def _absent(quoi):
@@ -122,7 +148,7 @@ MAX_PAGE = 100000
 
 
 @_api_endpoint
-@cache_page(60)
+@_kept_while_public
 def api_shared_builds(request):
     game_version = request.GET.get('game_version', 'dofus3')
     try:
@@ -138,7 +164,7 @@ def api_shared_builds(request):
     # No stored solution means no /s/ page
     qs = (Char.objects
           .filter(link_shared=True, deleted=False, game_version=game_version)
-          .exclude(game_version__in=closed_versions())
+          .filter(game_version__in=served_versions())
           .exclude(minimal_solution=b''))
 
     total = qs.count()
@@ -146,7 +172,7 @@ def api_shared_builds(request):
     ids = (list(qs.order_by('-modified_time', '-created_time', '-id')
                 .values_list('id', flat=True)[start:start + page_size])
            if start < total else [])
-    rows = list(Char.objects.filter(id__in=ids).select_related('owner')
+    rows = list(qs.filter(id__in=ids).select_related('owner')
                 .defer(*blobs_a_list_skips(game_version)))
     rows.sort(key=lambda row: ids.index(row.id))
     count_votes(rows)
@@ -158,16 +184,18 @@ def api_shared_builds(request):
         for t in BuildTag.objects.filter(char_id__in=[r.id for r in rows]).order_by('created_time'):
             tags_by_char.setdefault(t.char_id, []).append({'display_name': t.display_name})
 
-    return _json({
+    response = _json({
         'page': page,
         'page_size': page_size,
         'total': total,
         'results': [_build_payload(r, names, tags_by_char, has_solution=True) for r in rows],
     })
+    response.build_ids = [row.id for row in rows]
+    return response
 
 
 @_api_endpoint
-@cache_page(60)
+@_kept_while_public
 def api_shared_build_detail(request, encoded_id):
     try:
         char_id = decode_char_id(encoded_id)
@@ -182,7 +210,7 @@ def api_shared_build_detail(request, encoded_id):
                     favorite_count=Count(Case(When(buildvote__vote_type='favorite', then=1),
                                               output_field=IntegerField())),
                 )
-                .exclude(game_version__in=closed_versions())
+                .filter(game_version__in=served_versions())
                 .get(id=char_id, link_shared=True, deleted=False))
     except Char.DoesNotExist:
         return _absent('shared build')
@@ -201,11 +229,13 @@ def api_shared_build_detail(request, encoded_id):
         'seconds': None if seconds is None else round(seconds, 1),
         'time_limit_seconds': TIME_LIMIT_SECONDS,
     }
-    return _json(payload)
+    response = _json(payload)
+    response.build_ids = [char.id]
+    return response
 
 
 @_api_endpoint
-@cache_page(60)
+@_kept_while_public
 def api_tier_list(request):
     game_version = request.GET.get('game_version', 'dofus3')
     char_class = request.GET.get('char_class')
@@ -217,7 +247,7 @@ def api_tier_list(request):
     # No stored solution means no /s/ page
     qs = (Char.objects
           .filter(link_shared=True, deleted=False, game_version=game_version)
-          .exclude(game_version__in=closed_versions())
+          .filter(game_version__in=served_versions())
           .exclude(minimal_solution=b'')
           .select_related('owner')
           .annotate(
@@ -270,4 +300,6 @@ def api_tier_list(request):
                          'top': top})
     sections.sort(key=lambda s: s['count'], reverse=True)
 
-    return _json({'game_version': game_version, 'sections': sections})
+    response = _json({'game_version': game_version, 'sections': sections})
+    response.build_ids = [row.id for rows in picked.values() for row in rows]
+    return response

@@ -18,6 +18,7 @@
 
 from datetime import datetime, time, timezone
 
+from chardata.served_versions import is_served
 from chardata.util import set_response, version_reverse
 from chardata.build_name import fallback_name, is_placeholder
 from chardata.data_versions import (build_patch_info, current_data_version, patch_key,
@@ -98,18 +99,20 @@ def quick_start_elements():
     return choices
 
 
-def _still_public(rows):
+def _still_public(rows, game_version):
     """The cached rows whose build is still shared and not deleted."""
     if not rows:
         return rows
     wanted = {decode_char_id(row['encoded_char_id']) for row in rows}
-    public = set(Char.objects.filter(pk__in=wanted, link_shared=True, deleted=False)
+    public = set(Char.objects.filter(pk__in=wanted, game_version=game_version, link_shared=True, deleted=False)
                  .values_list('pk', flat=True))
     return [row for row in rows if decode_char_id(row['encoded_char_id']) in public]
 
 
 def get_featured_builds(request, game_version):
     """Links and the anonymous name are built per request, never cached; a build deleted or unshared since is dropped."""
+    if not is_served(game_version):
+        return []
     cache_key = 'home_featured_builds:7:%s:%s' % (
         game_version, patch_of(current_data_version(game_version)))
     cached = cache.get(cache_key)
@@ -125,7 +128,7 @@ def get_featured_builds(request, game_version):
                  link=version_reverse(request, 'solution_linked',
                                       build['char_name'],
                                       build['encoded_char_id']))
-            for build in _still_public(cached)]
+            for build in _still_public(cached, game_version)]
 
 
 def _featured_versions(shared, game_version):
@@ -293,16 +296,17 @@ def home(request, char_id=0):
 
 def random_build(request):
     """Redirect to a random shared build of the current game version."""
+    from chardata.shared_builds_view import _shared_chars, readable_build
+    from chardata.solution_view import _shared_build_slug
     game_version = getattr(request, 'game_version', 'dofus3')
-    char = (Char.objects
-            .filter(link_shared=True, deleted=False, game_version=game_version)
-            .order_by('?').first())
-    if char is None:
-        return HttpResponseRedirect(version_reverse(request, 'shared_builds'))
-    encoded = encode_char_id(int(char.id))
-    char_name = char.char_name or 'shared'
-    return HttpResponseRedirect(
-        version_reverse(request, 'solution_linked', char_name, encoded))
+    builds = _shared_chars(game_version)
+    ids = builds.order_by('?').values_list('pk', flat=True)
+    for pk in ids.iterator(chunk_size=100):
+        char = builds.filter(pk=pk).first()
+        if char and readable_build(char):
+            return HttpResponseRedirect(version_reverse(
+                request, 'solution_linked', _shared_build_slug(char), encode_char_id(char.pk)))
+    return HttpResponseRedirect(version_reverse(request, 'shared_builds'))
 
 
 def get_button_pos(buttons):

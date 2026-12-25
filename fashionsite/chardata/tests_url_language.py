@@ -1061,8 +1061,10 @@ class RepeatedVersionVariantTest(TestCase):
         pair =self._pair('beta') or self._pair('dofus2')
         self.assertIsNotNone(pair, 'no variant judged a copy to check')
         variant, live = pair
+        shown = self._picture(self.client.get(variant).content.decode('utf-8'))
+        self.assertTrue(shown, variant)
         self.assertEqual(
-            self._picture(self.client.get(variant).content.decode('utf-8')),
+            shown.replace('/items/beta/', '/items/'),
             self._picture(self.client.get(live).content.decode('utf-8')),
             '%s is called a copy of %s but shows another picture'
             % (variant, live))

@@ -30,6 +30,7 @@ from chardata.wear_conditions import (not_locked_text,
                                       reasons_the_build_cannot_wear,
                                       retired_lock_text,
                                       still_locked_text, unlocked_text)
+from chardata.build_saves import locks_the_build
 from chardata.util import (get_char_or_raise, HttpResponseJson, HttpResponseText,
                            redirect_to_build_section)
 from django.http import JsonResponse
@@ -154,6 +155,7 @@ def _unknown_item(structure, value):
 
 
 @require_POST
+@locks_the_build
 def inclusions_post(request, char_id):
     char = get_char_or_raise(request, char_id)
 
@@ -196,6 +198,7 @@ def store_stat_override(char, item_id, stat_id, value):
 
 
 @require_POST
+@locks_the_build
 def set_item_stat_override_view(request, char_id):
     char = get_char_or_raise(request, char_id)
 

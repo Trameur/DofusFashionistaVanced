@@ -21,7 +21,7 @@
   "name": "{% trans 'Guides & tips' %}",
   "itemListElement": [
     {% for g in guides %}
-    {"@type": "ListItem", "position": {{ forloop.counter }}, "name": "{{ g.title|escapejs }}", "url": "https://dofusfashionista.gg{% url 'guide' g.slug %}"}{% if not forloop.last %},{% endif %}
+    {"@type": "ListItem", "position": {{ forloop.counter }}, "name": "{{ g.title|escapejs }}", "url": "{{ g.canonical_url|escapejs }}"}{% if not forloop.last %},{% endif %}
     {% endfor %}
   ]
 }
@@ -40,7 +40,6 @@
 
     <div class="fm-guides-grid">
         {% for g in guides %}
-        {# A card keeps the reader in the version they browse; the ItemList stays on the canonical global urls #}
         <a class="fm-guide-card" href="{% game_url 'guide' g.slug %}">
             <span class="fm-guide-card-body">
                 <span class="fm-guide-card-title">{{ g.title }}</span>

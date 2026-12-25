@@ -24,6 +24,7 @@ from chardata.models import CharBaseStats
 from chardata.options import get_options, set_options, DOFUS_OPTIONS
 from chardata.options_view import parse_options_post, parse_inventory_options
 from chardata.presets import default_build_weights, reapply_build_weights
+from chardata.build_saves import locks_the_build
 from chardata.util import (safe_int, get_char_or_raise, HttpResponseJson, version_reverse,
                            redirect_to_build_section)
 from chardata.weights_minimums import MINIMUM_LIMIT, merge_minimum_fields, temporix_lifted_keys
@@ -46,6 +47,7 @@ def get_resetted_sliders(request, char_id):
     return HttpResponseJson(all_sliders_json)
 
 @require_POST
+@locks_the_build
 def wizard_post(request, char_id):
     char = get_char_or_raise(request, char_id)
 

@@ -164,8 +164,9 @@ def _faces(spell):
     faces = [(1 - spell.crit, False, [row for row in hits if row.critical != CRITICAL_ONLY])]
     if spell.crit:
         # Natural Attack can crit and lists no critical hit: its plain one stands in
-        critical = [row for row in hits if row.critical != NORMAL_ONLY]
-        faces.append((spell.crit, True, critical or faces[0][2]))
+        listed = any(row.critical != NORMAL_ONLY for row in spell.rows)
+        faces.append((spell.crit, True, [row for row in hits if row.critical != NORMAL_ONLY]
+                      if listed else faces[0][2]))
     return faces
 
 
@@ -185,7 +186,12 @@ def one_cast(spell, stats, target, rules, cell=None):
                     apart[row.when] = apart.get(row.when, 0.0) + mean
         best = max(best, (now, sum(apart.values()), apart, distance), key=lambda each: each[:2])
     landing = [row for _mean, row in means if row.when is None]
-    kills = bool(target.hp) and any(row.low >= target.hp and row.chance == 1 for row in landing)
+    kills = bool(target.hp) and best[3] is not None and all(
+        any(row.low >= target.hp and row.chance == 1 and row.when is None
+            and distances(row.zone)[0] <= best[3] <= distances(row.zone)[1]
+            and mean_hit(stats, row._replace(high=row.low), critical, target, rules) >= target.hp
+            for row in rows)
+        for odds, critical, rows in _faces(spell) if odds)
     return Cast(spell._replace(limit=1) if kills else spell, best[0],
                 {when: mean for when, mean in best[2].items() if mean}, kills,
                 any(row.chance < 1 for row in landing), best[3])

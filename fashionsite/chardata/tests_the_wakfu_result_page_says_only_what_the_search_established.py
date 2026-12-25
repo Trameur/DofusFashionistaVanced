@@ -100,6 +100,22 @@ class TheWakfuResultPageTests(ResultPageCase):
                 text = self.text()
                 self.assertEqual(shown, [one in text for one in said])
 
+    def test_points_left_by_hand_are_not_called_useless(self):
+        ability, (category, *_rest) = next(iter(get_structure('wakfu').aptitude_abilities.items()))
+        manual = 'You left these points unspent in your manual allocation.'
+        for points in ({}, {ability: 1}):
+            for origin in (SEARCH, CLOSEST):
+                with self.subTest(points=points, origin=origin):
+                    wakfu_build_options.change(self.char, aptitudes=points)
+                    self.store(aptitudes=points, unspent={category: 10}, origin=origin)
+                    page = self.text()
+                    self.assertIn(manual, page)
+                    self.assertNotIn('from the points left', page)
+        wakfu_build_options.change(self.char, aptitudes=wakfu_build_options.SOLVE)
+        page = self.text()
+        self.assertNotIn(manual, page)
+        self.assertNotIn('from the points left', page)
+
     def test_only_a_finished_or_closest_set_does_not_promise_a_better_one(self):
         sentences = wakfu_solution_page.SEARCH_SENTENCES
         self.assertEqual(BETTER_MAY_EXIST, {state for state, sentence in sentences.items()

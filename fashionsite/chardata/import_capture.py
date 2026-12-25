@@ -9,7 +9,7 @@ import secrets
 import urllib.parse
 
 from django.conf import settings
-from django.db import Error as DatabaseErrors
+from django.db import Error as DatabaseErrors, transaction
 from django.db.models import Count, Sum
 from django.utils import timezone
 
@@ -26,6 +26,7 @@ LINE_CAP = 300
 CONTENT_DAYS = 90
 IMAGE_DAYS = 30
 HASH_HOURS = 1
+PURGE_PER_IMPORT = 50
 
 MAX_IMAGES = 3
 MAX_IMAGE_UPLOAD = 2 * 1024 * 1024
@@ -103,15 +104,29 @@ def recent(paste_hash, seconds):
             .order_by('-created').first())
 
 
+def _drop_the_expired():
+    """Deletes a few rows past their retention: each new import pays for its share. Never raises."""
+    plan = purge_plan()
+    # An attempt takes its screenshots with it: those still waiting for their turn keep it
+    plan['attempts'] = plan['attempts'].filter(images__isnull=True)
+    try:
+        plan['hashes'].update(paste_hash='')
+        for name, model in (('images', ImportAttemptImage), ('attempts', ImportAttempt)):
+            with transaction.atomic():
+                old = list(plan[name].order_by('created').values_list('pk', flat=True)[:PURGE_PER_IMPORT])
+                if old:
+                    model.objects.filter(pk__in=old).delete()
+    except DatabaseErrors:
+        logger.warning('expired imports not dropped', exc_info=True)
+
+
 def start(request, paste_hash, source, page_version, build_version, text='',
           link='', ocr_language=''):
     """A new attempt row, with its nonce."""
     from fashionistapulp.translation import get_supported_language
     contenu = keeps_content()
     user = getattr(request, 'user', None)
-    ImportAttempt.objects.filter(
-        created__lt=timezone.now() - datetime.timedelta(hours=HASH_HOURS)).exclude(
-            paste_hash='').update(paste_hash='')
+    _drop_the_expired()
     return ImportAttempt.objects.create(
         nonce=secrets.token_hex(8), paste_hash=paste_hash,
         source=source[0][:20], host=(source[1] or '')[:190],
@@ -230,6 +245,9 @@ def store_images(attempt_id, uploads):
     """(how many sent screenshots the attempt kept, True when the site's daily share stopped them)."""
     if not attempt_id or ImportAttemptImage.objects.filter(attempt_id=attempt_id).exists():
         return 0, False
+    # Its build is made: nothing would take a screenshot away before its retention
+    if not ImportAttempt.objects.filter(pk=attempt_id, confirmed_at__isnull=True).exists():
+        return 0, False
     images, size = _day_so_far()
     if images >= settings.IMPORT_SHOTS_PER_DAY:
         return 0, True
@@ -241,9 +259,14 @@ def store_images(attempt_id, uploads):
         if (images + 1 > settings.IMPORT_SHOTS_PER_DAY
                 or size + len(png[0]) > settings.IMPORT_SHOT_BYTES_PER_DAY):
             return kept, True
-        ImportAttemptImage.objects.create(attempt_id=attempt_id, image=png[0],
-                                          size=len(png[0]), width=png[1],
-                                          height=png[2])
+        with transaction.atomic():
+            # Another tab may have made the build while this one was encoding
+            if ImportAttempt.objects.select_for_update().filter(
+                    pk=attempt_id, confirmed_at__isnull=True).first() is None:
+                return kept, False
+            ImportAttemptImage.objects.create(attempt_id=attempt_id, image=png[0],
+                                              size=len(png[0]), width=png[1],
+                                              height=png[2])
         images += 1
         size += len(png[0])
         kept += 1

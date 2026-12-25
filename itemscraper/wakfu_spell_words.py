@@ -48,8 +48,9 @@ def shown_text(conn, source, spell, kind, text):
     """(the text a page shows, what found no place) for one harvested text of a spell."""
     if not text:
         return text, []
-    return completed(text, client_text(conn, source, spell, kind),
-                     synonyms_of(conn, source, spell), source.language == 'fr')
+    shown, left = completed(text, client_text(conn, source, spell, kind),
+                            synonyms_of(conn, source, spell), source.language == 'fr')
+    return wakfu_game_text.summons_agreed(shown, source.language), left
 
 
 def _tokens(text):

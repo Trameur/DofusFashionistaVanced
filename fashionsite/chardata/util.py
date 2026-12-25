@@ -58,13 +58,8 @@ def version_free_canonical(url_name):
 
 def shared_build_path(build):
     """Public path of a shared build, prefixed with the build's version, not the request's."""
-    from urllib.parse import quote
-    from chardata.encoded_char_id import encode_char_id
-    version = getattr(build, 'game_version', None) or 'dofus3'
-    prefixe = '' if version == 'dofus3' else '/' + version
-    return '%s/s/%s/%s/' % (prefixe,
-                            quote(build.char_name or 'shared', safe=''),
-                            encode_char_id(int(build.id)))
+    from chardata.solution_view import shared_build_path as canonical_path
+    return canonical_path(build)
 
 
 def recaptcha_ok(request):

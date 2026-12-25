@@ -83,3 +83,11 @@ class AnInventoryStaysInItsVersionTests(_Inventory):
         self.assertEqual(1, self.folder.items.count())
         self.post(self.owner, '/retro/inventory/folder/delete/', folder_id=self.folder.id)
         self.assertTrue(InventoryFolder.objects.filter(pk=self.folder.pk).exists())
+
+    def test_a_piece_is_not_removed_nor_changed_from_another_version(self):
+        self.post(self.owner, '/retro/inventory/remove/', id=self.piece.id)
+        self.assertTrue(InventoryItem.objects.filter(pk=self.piece.pk).exists())
+        answer = self.post(self.owner, '/retro/inventory/update/', id=self.piece.id,
+                           stats=json.dumps({'vit': 9}))
+        self.assertEqual(400, answer.status_code)
+        self.assertEqual({'vit': 7}, self.rolls())

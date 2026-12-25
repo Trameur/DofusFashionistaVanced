@@ -43,10 +43,10 @@ def _own_points(char):
                   .values_list('stat', column))
 
 
-def settings_key(char):
-    """The build's settings a search answers, as one short key."""
+def settings_key(char, copies=True):
+    """The build's settings a search answers, as one short key; copies off gives the key of a search that ignored how many copies of a ring the player owns."""
     from chardata.inventory_solver import (apply_inventory_restriction, get_effective_stat_overrides,
-                                           get_inventory_solver_settings)
+                                           get_inventory_solver_settings, rings_by_copies)
     from chardata.lock_forbid import get_all_exclusions_ids
     parts = [char.game_version, char.level, char.char_class, char.gender or 0,
              bool(char.allow_points_distribution),
@@ -58,18 +58,26 @@ def settings_key(char):
     if mode == 'only':
         parts.append(_ordered(set(apply_inventory_restriction(
             char, get_all_exclusions_ids(char), folder))))
+        _once, twice = rings_by_copies(char, folder)
+        if twice and copies:
+            parts.append(['two copies', twice])
     return hashlib.sha1(repr(parts).encode('utf-8')).hexdigest()
 
 
 def _since_the_search(char, minimal):
+    from chardata.solver_rules import rules_are_current, rules_widened, set_may_be_refused
+    current = rules_are_current(minimal)
     version = getattr(minimal, 'data_version', None)
     if version is not None and version != current_data_version(char.game_version):
         return CHANGED
     key = getattr(minimal, 'settings_key', None)
     if key is not None:
-        return None if key == settings_key(char) else CHANGED
-    if (version is None or char.solved_time is None or char.modified_time is None
+        if key != settings_key(char, copies=current):
+            return CHANGED
+    elif (version is None or char.solved_time is None or char.modified_time is None
             or char.modified_time > char.solved_time + SAME_SAVE):
+        return UNKNOWN
+    if not current and (rules_widened(char) or set_may_be_refused(char, minimal)):
         return UNKNOWN
     return None
 

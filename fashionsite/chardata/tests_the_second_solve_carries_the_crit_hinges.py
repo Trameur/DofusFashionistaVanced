@@ -10,7 +10,7 @@ from django.test import SimpleTestCase
 from chardata.crit_curve import CritReading, crit_hinges
 from chardata.fashion_action import _bind_search, _new_search, continuation_input, solve_with_weapon_hits
 from fashionistapulp.dofus_constants import STAT_KEY_TO_NAME, STATS_NAMES
-from fashionistapulp.model import ModelInput
+from fashionistapulp.model import SOLVER_RULES_REVISION, ModelInput
 from fashionistapulp.modelresult import ModelResultMinimal, model_result_from_minimal
 from fashionistapulp.structure import set_current_game_version
 
@@ -239,6 +239,7 @@ class AStoppedSearchCarriesTheHingesTests(SimpleTestCase):
         minimal = ModelResultMinimal({'weapon': MINOTOT_SCEPTRE}, {}, {})
         minimal.proven = False
         minimal.data_version = '3.7'
+        minimal.rules = SOLVER_RULES_REVISION
         minimal.search = _new_search(self.STATE, solve_input, 90)
         _bind_search(minimal, self.plain(), self.PLAN)
         return pickle.loads(pickle.dumps(minimal))

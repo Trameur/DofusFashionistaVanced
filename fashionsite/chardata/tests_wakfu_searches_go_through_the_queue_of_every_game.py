@@ -18,12 +18,13 @@ from django.test import SimpleTestCase
 
 from chardata import (fashion_action, long_search, solver_slots, wakfu_build_options,
                       wakfu_search, wakfu_solution)
+from chardata.anon_projects import SESSION_KEY
 from chardata.encoded_char_id import encode_char_id
 from chardata.models import Char, LongSearch, LongSearchLease
 from chardata.search_effort import EFFORT_LEVELS, EFFORT_STORAGE_KEY
 from chardata.solution import set_minimal_solution
 from chardata.wakfu_solution import CLOSEST, EDITED, MEMORY
-from chardata.wakfu_solution_for_tests import ResultPageCase, make_solution, pieces
+from chardata.wakfu_solution_for_tests import ResultPageCase, make_char, make_solution, pieces
 from fashionistapulp import lpproblem, wakfu_solve, wakfu_value
 from fashionistapulp.fashionista_config import get_fashionista_path
 from fashionistapulp.wakfu_model import INFEASIBLE, TIME_LIMIT
@@ -34,7 +35,7 @@ SHORTER_WAIT = 'a Standard search runs instead'
 SHORTER_RESULT = 'This result comes from a Standard search'
 
 
-class WakfuSearchesGoThroughTheQueueTests(ResultPageCase):
+class _QueueCase(ResultPageCase):
     def setUp(self):
         super().setUp()
         long_search.hold_lease('any', ANY_LANE)
@@ -62,16 +63,18 @@ class WakfuSearchesGoThroughTheQueueTests(ResultPageCase):
         return LongSearch.objects.filter(char=self.char).latest('id')
 
     def queued(self, response, kind, **args):
-        self.assertEqual(self.path('longsearch')[:-1] + '/wait/', response['Location'])
         job = self.job()
+        self.assertEqual(self.path('longsearch')[:-1] + '/wait/' + (
+            '?search=%d' % job.pk if kind == long_search.CHANGE else ''), response['Location'])
         self.assertEqual((kind, LongSearch.QUEUED), (job.kind, job.state))
         held = long_search.job_args(job)
         self.assertEqual(args, {name: held.get(name) for name in args})
         return job
 
     def work(self, job, lane=STANDARD_LANE):
-        self.assertEqual(job.pk, long_search.claim_next(lane).pk)
-        long_search.run(job)
+        held = long_search.claim_next(lane)
+        self.assertEqual(job.pk, held.pk)
+        long_search.run(held)
         job.refresh_from_db()
         return job
 
@@ -85,6 +88,8 @@ class WakfuSearchesGoThroughTheQueueTests(ResultPageCase):
     def better(self, **facts):
         return make_solution(self.char, **{'value': 20.0, **facts})
 
+
+class WakfuSearchesGoThroughTheQueueTests(_QueueCase):
     def test_every_action_that_solves_is_queued_and_none_solves_in_the_request(self):
         for name, values, kind, args in (
                 ('fashion', None, long_search.SOLVE, {'seed': None}),
@@ -295,6 +300,24 @@ class WakfuSearchesGoThroughTheQueueTests(ResultPageCase):
                          re.findall(r'setup-power-step[^>]*data-power="?(\w+)', text))
         self.assertIn('up to %d s' % fashion_action.GUARD_BUDGET_SECONDS, text)
         self.assertIn('search_effort', text)
+
+    def test_a_guest_who_signs_in_while_a_search_waits_runs_one_at_a_time(self):
+        visitor = self.client_class()
+        guest = make_char(None)
+        session = visitor.session
+        session[SESSION_KEY] = {'wakfu': guest.pk}
+        session.save()
+        visitor.get(self.path('fashion', guest))
+        visitor.force_login(self.owner)
+        visitor.post('/saveprojecttouser/')
+        guest.refresh_from_db()
+        self.assertEqual(self.owner, guest.owner)
+        visitor.post(self.path('remove'), {'slot': 'HEAD'})
+        self.assertEqual(2, LongSearch.objects.values('visitor').distinct().count())
+        running = [long_search.claim_next(lane) for lane in (ANY_LANE, STANDARD_LANE)]
+        self.assertEqual([self.char.pk, None], [job and job.char_id for job in running])
+        long_search._finish(running[0], LongSearch.FOUND)
+        self.assertEqual(guest.pk, long_search.claim_next(STANDARD_LANE).char_id)
 
     def test_a_visitor_over_the_hourly_ceiling_is_refused_before_the_queue(self):
         with mock.patch.object(solver_slots, 'SOLVES_PER_CLIENT', 1):

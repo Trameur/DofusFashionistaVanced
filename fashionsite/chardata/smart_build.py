@@ -45,6 +45,7 @@ ALL_ASPECTS_LIST = ['str', 'int', 'cha', 'agi',
 VERSION_WEIGHT_TUNING = {
     'dofus3': {
         'ap_per_char': {1: 184, 2: 371, 3: 570, 4: 581},
+        'vit_share_by_level': ((50, 1), (60, 1.5), (80, 1.5), (100, 1.25), (150, 1.25), (170, 1)),
     },
     'beta': {
         'ap_per_char': {1: 184, 2: 371, 3: 570, 4: 581},
@@ -1080,11 +1081,18 @@ def _wakfu_standard_weights(char):
         getattr(char, 'wakfu_content', None) or 'pvm')
 
 
-def get_standard_weights(char, table=True):
+def vit_follows_the_level(char):
+    """Whether the version weighs vitality by level at the level of the build, which it did not always do."""
+    points = VERSION_WEIGHT_TUNING.get(char.game_version, {}).get('vit_share_by_level')
+    return bool(points) and _share_at(char.level, points) != 1
+
+
+def get_standard_weights(char, table=True, vit_by_level=True):
     known = GAME_VERSIONS.get(getattr(char, 'game_version', None))
     if known is not None and not known.dofus:
         return _wakfu_standard_weights(char)
-    w = _set_weights(char, get_char_aspects(char), apply=False, table=table)
+    w = _set_weights(char, get_char_aspects(char), apply=False, table=table,
+                     vit_by_level=vit_by_level)
     return w
 
 def _dodge_lock_floors(w, tuning, keys=None):
@@ -1108,7 +1116,7 @@ def _characteristic_floors(w, tuning, keys):
     _dodge_lock_floors(w, tuning, keys)
     _prospecting_floor(w, tuning, keys)
 
-def _set_weights(char, aspects, apply=True, table=True):
+def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
     race = char.char_class
     level = char.level
     level_pct = level / 200.0
@@ -1159,6 +1167,8 @@ def _set_weights(char, aspects, apply=True, table=True):
     else:
         w['vit'] = (pfb(race, elements, 'vit_importance', 'float_avg')
                     + params['vit_offset']) * b
+    if elements and vit_by_level and 'vit_share_by_level' in tuning:
+        w['vit'] *= _share_at(level, tuning['vit_share_by_level'])
     w['hp'] = w['vit']
 
     w['wis'] = (params['wis_box'] if 'wis' in aspects
@@ -1345,6 +1355,13 @@ def _set_weights(char, aspects, apply=True, table=True):
 
 def _lerp(a, b, t):
     return a * (1.0 - t) + b * t
+
+def _share_at(level, points):
+    """The share at `level`: a straight line between the (level, share) points around it, flat past both ends."""
+    for (low, first), (high, last) in zip(points, points[1:]):
+        if level <= high:
+            return _lerp(first, last, max(0.0, (level - low) / float(high - low)))
+    return points[-1][1]
 
 def _apply_aspects(char, aspects, set_minimums):
     if set_minimums:

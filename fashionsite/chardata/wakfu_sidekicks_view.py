@@ -14,6 +14,7 @@ from django.utils.translation import gettext, gettext_lazy as _
 
 from chardata import wakfu_catalogue_data as catalogue_data
 from chardata import wakfu_catalogue_view as catalogue_view
+from chardata import wakfu_encyclopedia_view as items_view
 from chardata import wakfu_official_links
 from chardata import wakfu_sidekicks_data as sidekicks_data
 from chardata import wakfu_spells_view as spells_view
@@ -89,7 +90,8 @@ def sidekick(request, sidekick_id, slug=None):
     one = sidekicks_data.sidekick(int(sidekick_id), language)
     if one is None:
         raise Http404('no such sidekick')
-    moved = catalogue_view._moved(request, 'encyclopedia_sidekick', one.id, one.name, slug)
+    urls = catalogue_view._detail_urls('encyclopedia_sidekick', one.id)
+    moved = items_view._moved(request, urls)
     if moved:
         return moved
     level = safe_int(request.GET.get('level'), None)
@@ -111,7 +113,7 @@ def sidekick(request, sidekick_id, slug=None):
         return shown
     image_url, is_placeholder = _picture(PORTRAIT, one)
     context = catalogue_view._detail_context(
-        'encyclopedia_sidekick', 'encyclopedia_sidekicks', one.id, one.name)
+        request, 'encyclopedia_sidekick', 'encyclopedia_sidekicks', urls, one.name)
     context.update({
         'sidekick': one,
         'description': detail.description,

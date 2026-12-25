@@ -42,6 +42,7 @@ from chardata.item_sources import attach_acquisition, get_source_ankama_ids, sou
 from chardata.solution_result import evolve_result_item, AttributeLine
 from chardata.spell_combo import crit_chance
 from static_s3.templatetags.static_s3 import static
+from chardata.build_saves import locks_the_build
 from chardata.util import get_char_or_raise, HttpResponseText, HttpResponseJson,\
     get_picker_cache_key, posted_gender, remove_cache_for_char, safe_int
 from fashionistapulp.dofus_constants import STAT_ORDER, SLOT_NAME_TO_TYPE, calculate_damage,\
@@ -765,6 +766,7 @@ def _dracorune_rows(char, structure, entry, runes, owned_ids, inventory_only, ov
     return rows
 
 @require_POST
+@locks_the_build
 def switch_item(request, char_id):
     char = get_char_or_raise(request, char_id)
     item_name = request.POST.get('itemName', None)
@@ -809,6 +811,7 @@ def switch_item(request, char_id):
     return HttpResponseText('ok')
 
 @require_POST
+@locks_the_build
 def remove_item(request, char_id):
     char = get_char_or_raise(request, char_id)
     slot = request.POST.get('slot', None)

@@ -420,6 +420,7 @@
         var currentInvId = null;
         var rows = [];
         var searchTimer = null;
+        var searchNumber = 0;
 
         function localDecimal(value) {
             var language = document.documentElement.lang || 'en';
@@ -619,6 +620,7 @@
         }
 
         function searchItems(query) {
+            var request = searchNumber;
             var url = config.searchUrl + '?q=' + encodeURIComponent(query);
             if (searchingInventory()) {
                 url += '&inventory=1';
@@ -628,9 +630,9 @@
             }).then(function(response) {
                 return response.json();
             }).then(function(data) {
-                renderSearchResults(data.items || []);
+                if (request === searchNumber) renderSearchResults(data.items || []);
             }).catch(function() {
-                renderSearchResults([]);
+                if (request === searchNumber) renderSearchResults([]);
             });
         }
 
@@ -666,6 +668,8 @@
         }
 
         function hideSearchResults() {
+            clearTimeout(searchTimer);
+            searchNumber++;
             searchResults.style.display = 'none';
         }
 
@@ -3075,13 +3079,12 @@
 
         searchInput.addEventListener('input', function() {
             var query = searchInput.value.trim();
-            if (searchTimer) {
-                clearTimeout(searchTimer);
-            }
             if (!searchingInventory() && query.length < 2) {
                 hideSearchResults();
                 return;
             }
+            clearTimeout(searchTimer);
+            searchNumber++;
             searchTimer = setTimeout(function() {
                 searchItems(query);
             }, 250);
@@ -3089,6 +3092,7 @@
 
         if (searchInventoryBox) {
             searchInventoryBox.addEventListener('change', function() {
+                hideSearchResults();
                 searchItems(searchInput.value.trim());
             });
         }

@@ -38,11 +38,12 @@ from chardata.build_name import display_name
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashion_action import GUARD_BUDGET_SECONDS, deadline_in, fashion
 from chardata.long_search import (ACTIVE, CHANGE, CLOSEST, CONTINUE, expire, hand_failure_to,
-                                  latest, without_set)
-from chardata.long_search_view import queued_or
+                                  job_args, latest, without_set)
+from chardata.long_search_view import changed_page, queued_or
 from chardata.pagination import pagination_items
 from chardata.search_effort import EFFORT_BY_KEY, chosen_level
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
+from chardata.solution import wears_something
 from chardata.wakfu_encyclopedia_view import SITE_ORIGIN
 from chardata.util import (get_char_encoded_or_raise, get_char_or_raise, remove_cache_for_char,
                            safe_int, set_response, shared_build_path)
@@ -80,6 +81,8 @@ NOTES = {
                                 'with this change.'),
     'change_moved': gettext_lazy('Nothing was changed: another search stored a set for this '
                                  'build in the meantime.'),
+    'change_waits': gettext_lazy('Nothing was changed: another search is running for this build. '
+                                 'Wait for it to end, then make your change again.'),
     'choices': gettext_lazy('One of your choices is missing, no longer exists in the game or '
                             'conflicts with another one. Go through them again.'),
     'crash': gettext_lazy('Something went wrong on our side. Your choices are safe: '
@@ -149,11 +152,12 @@ def _failure(request, char, key):
     return held['cause'] if held and held['key'] == key else None
 
 
-def _keep(char, found, store, replacing=None):
-    """Stores a set, through the search queue's own store when it runs the solve."""
+def _keep(char, found, store, key, replacing=None, answer=None):
+    """Stores a set, through the search queue's own store when it runs the solve, with the
+    redirect that will say so."""
     if store is not None:
-        return store(char, None, found, replacing)
-    return wakfu_search.keep(char, found, replacing)
+        return store(char, None, found, replacing, answer)
+    return wakfu_search.keep(char, found, replacing, key=key)
 
 
 def solve(request, char, deadline, fresh=False, scale=1, store=None):
@@ -163,7 +167,9 @@ def solve(request, char, deadline, fresh=False, scale=1, store=None):
         asked = wakfu_search.Search(char)
         key = asked.key
         try:
-            _keep(char, wakfu_search.search(asked, deadline, fresh, scale), store)
+            found = wakfu_search.search(asked, deadline, fresh, scale)
+            if not _keep(char, found, store, key) and store is None:
+                return changed_page(request, char)
         except wakfu_search.NoSet as none:
             if (none.cause == wakfu_search.INFEASIBLE and asked.arguments['minimums']
                     and deadline - time.monotonic() > wakfu_search.CLOSEST_LEAST_SECONDS):
@@ -171,6 +177,8 @@ def solve(request, char, deadline, fresh=False, scale=1, store=None):
                     wakfu_search.closest(asked, deadline)
             raise
     except wakfu_search.NoSet as none:
+        if store is None and key is not None and not wakfu_search.still_asked(char, key):
+            return changed_page(request, char)
         _remember_failure(request, char, none.cause, key)
         return _to('infeasible', char)
     _forget_failure(request, char)
@@ -192,15 +200,17 @@ def _continue(char, _args, deadline, store):
     if not _can_continue(char, stored):
         return _to('solution', char)
     try:
-        found, better = wakfu_search.search_on(wakfu_search.Search(char), stored, deadline)
+        asked = wakfu_search.Search(char)
+        found, better = wakfu_search.search_on(asked, stored, deadline)
     except wakfu_search.NoSet as none:
         return _to('solution', char, 'crash' if none.cause == wakfu_search.CRASH
                    else 'no_better')
+    done = _to('solution', char, 'better' if better else 'no_better')
     if found is not stored:
-        if not _keep(char, found, store, bytes(char.minimal_solution)):
+        if not _keep(char, found, store, asked.key, bytes(char.minimal_solution), done):
             return _to('solution', char)
         remove_cache_for_char(char.id)
-    return _to('solution', char, 'better' if better else 'no_better')
+    return done
 
 
 def _closest(char, _args, deadline, _store):
@@ -231,10 +241,11 @@ def _change(char, args, deadline, store):
     except wakfu_search.NoSet as none:
         return _to('solution', char, CHANGE_NOTES.get(none.cause, 'change_infeasible'),
                    args['slot'])
-    if not _keep(char, found, store, bytes(char.minimal_solution)):
+    done = _to('solution', char, note, args['slot'])
+    if not _keep(char, found, store, asked.key, bytes(char.minimal_solution), done):
         return _to('solution', char, 'change_moved', args['slot'])
     remove_cache_for_char(char.id)
-    return _to('solution', char, note, args['slot'])
+    return done
 
 
 RUNS = {CONTINUE: _continue, CLOSEST: _closest, CHANGE: _change}
@@ -285,10 +296,12 @@ def find_closest_set(request, char_id):
 @require_POST
 def keep_closest_set(request, char_id):
     char = get_char_or_raise(request, char_id)
-    held = _closest_held(char, wakfu_search.key_now(char))
+    key = wakfu_search.key_now(char)
+    held = _closest_held(char, key)
     if held is None:
         return _to('infeasible', char)
-    wakfu_search.keep(char, held)
+    if not wakfu_search.keep(char, held, key=key):
+        return changed_page(request, char)
     _forget_failure(request, char)
     remove_cache_for_char(char.id)
     return _to('solution', char, 'kept')
@@ -320,6 +333,8 @@ def infeasible(request, char_id):
         'no_spell': (cause == wakfu_search.CHOICES and choices is not None and not choices.locked
                      and not wakfu_build_options.problems(structure, char.level, choices)),
         'closest': wakfu_solution_page.build(structure, held, language) if held else None,
+        'keep_publishes': (request.user.is_authenticated and char.owner_id == request.user.pk
+                           and char.auto_publish and not char.link_shared and wears_something(held)),
         'enchanted': _is_enchanted(char),
         'min_item_level': choices.min_item_level if choices is not None else 0,
         'note': (NOTES['shorter'] if cause == wakfu_search.TIME
@@ -450,6 +465,7 @@ def solution(request, char_id):
                                  and not context['enchanted']),
         'other_deck': _other_deck(char, stored),
         'points_left': any(group['left'] for group in context['aptitude_groups']),
+        'manual_points': choices is not None and isinstance(choices.aptitudes, dict),
         'share_url': (SITE_ORIGIN + shared_build_path(char)
                       if char.link_shared else ''),
     })
@@ -480,6 +496,7 @@ def solution_linked(request, char_name, encoded_char_id):
     context.update(_card(char, context))
     context.update({'is_owner': False, 'char_id': 0, 'noindex': False, 'shows_piece_source': False,
                     'spells_url': wakfu_builds.shared_page(char, 'spells_linked'),
+                    'hreflang_urls': {},
                     'canonical_path': shared_build_path(char)})
     return set_response(request, 'chardata/wakfu/solution.html', context)
 
@@ -523,10 +540,11 @@ def set_item_locked(request, char_id):
         item = _posted_item(request)
         position = _slot_of(request.POST)
         _check_fits(item, position)
-        choices = wakfu_build_options.lock(choices, item.id, position)
+        wakfu_build_options.revise(
+            char, lambda held: wakfu_build_options.lock(held, item.id, position))
     else:
-        choices = wakfu_build_options.unlock(choices, ident)
-    wakfu_build_options.store(char, choices)
+        wakfu_build_options.revise(
+            char, lambda held: wakfu_build_options.unlock(held, ident))
     return _to('solution', char, 'locked' if locking else 'unlocked', _worn_at(char, ident))
 
 
@@ -539,7 +557,7 @@ def set_item_forbidden(request, char_id):
     forbidding = request.POST.get('forbidden') == 'true'
     ident = _posted_id(request, () if forbidding else choices.forbidden)
     change = wakfu_build_options.forbid if forbidding else wakfu_build_options.allow
-    wakfu_build_options.store(char, change(choices, ident))
+    wakfu_build_options.revise(char, lambda held: change(held, ident))
     return _to('solution', char, 'forbidden' if forbidding else 'allowed',
                _worn_at(char, ident))
 
@@ -571,7 +589,13 @@ def _start_change(request, char, position, item_id):
         raise Http404
     if wakfu_search.key_now(char) is None:
         return _to('solution', char, 'choices')
-    return _queued(request, char, CHANGE, {'slot': position, 'item': item_id})
+    args = {'slot': position, 'item': item_id}
+    response = _queued(request, char, CHANGE, args)
+    # The queue answers with the active search of the build, whatever it does
+    job = getattr(response, 'search', None)
+    if job is not None and (job.kind != CHANGE or not args.items() <= job_args(job).items()):
+        return _to('solution', char, 'change_waits', position)
+    return response
 
 
 @require_POST

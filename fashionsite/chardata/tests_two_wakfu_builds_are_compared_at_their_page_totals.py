@@ -45,7 +45,7 @@ var $ = {post: function () {
 ticked = {value: 'sheet'};
 if (heard.pageshow) { heard.pageshow({}); }
 heard.click();
-if (wire.fail) { wire.fail(); }
+if (wire.fail) { wire.fail(%s); }
 wire.always();
 var failed = nodes['wakfu-compare-error'];
 console.log(JSON.stringify({figures: page.dataset.figures, hidden: failed.hidden,
@@ -110,14 +110,14 @@ class CompareWakfuTests(ResultPageCase):
             self.assertTrue(link.startswith('/fr/wakfu/s/'), link)
             self.assertEqual(200, self.client.get(link).status_code)
 
-    def after_back_and_a_failed_share(self, language):
+    def after_back_and_a_failed_share(self, language, answer={'status': 0}):
         node = shutil.which('node')
         if node is None:
             self.skipTest('node is not installed')
         page = self.text('/%s%s' % (language, self.both))
         script = next(one for one in re.findall(r'(?s)<script[^>]*>(.*?)</script>', page)
                       if 'wakfu-compare-share' in one)
-        run = subprocess.run([node, '-e', HARNESS % script], capture_output=True, text=True,
+        run = subprocess.run([node, '-e', HARNESS % (script, json.dumps(answer))], capture_output=True, text=True,
                              encoding='utf-8', timeout=60)
         self.assertEqual('', run.stderr)
         return json.loads(run.stdout)
@@ -129,6 +129,13 @@ class CompareWakfuTests(ResultPageCase):
             self.assertFalse(after['hidden'], language)
             self.assertIn(text, after['said'])
             self.assertFalse(after['disabled'])
+
+    def test_a_refused_share_is_told_in_the_language_of_the_page(self):
+        path = '/fr/wakfu/get_compare_sharing_link/%d/g1' % self.char.id
+        refusal = self.client.post(path)
+        after = self.after_back_and_a_failed_share(
+            'fr', {'status': refusal.status_code, 'responseText': refusal.content.decode()})
+        self.assertEqual('Les solutions enregistrées ne peuvent pas être partagées directement.', after['said'])
 
     def test_back_on_the_page_the_table_shows_the_figures_ticked(self):
         self.assertEqual('sheet', self.after_back_and_a_failed_share('fr')['figures'])

@@ -12,6 +12,7 @@ import dataclasses
 import functools
 import pickle
 
+from django.core import signing
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import NoReverseMatch, reverse
 from django.utils.translation import gettext, gettext_lazy, pgettext, pgettext_lazy
@@ -44,6 +45,8 @@ GAME = 'wakfu'
 BY_HAND = 'hand'
 MOVEMENTS = (0, 25, 50, 75, 100)
 FOUND_ITEMS = 12
+BASELINE_LIMIT = 65536
+STATE_FIELDS = ('wakfu_gauge', 'stasis_gauge', 'nation', 'company_rank')
 
 ELEMENTS = (('fire', gettext_lazy('Fire')), ('water', gettext_lazy('Water')),
             ('earth', gettext_lazy('Earth')), ('air', gettext_lazy('Air')))
@@ -119,9 +122,16 @@ def _ids(post, name, known):
     return found
 
 
-def _posted(request, structure, base, old_level=None):
+def _problems(structure, level, choices):
+    refused = {problem.code for problem in options.problems(structure, level, choices)}
+    if options.LEVEL not in refused and choices.min_item_level > level:
+        refused.add(options.LOWEST_LEVEL)
+    return refused
+
+
+def _posted(request, structure, base, old_level=None, merging=False):
     """(level, WakfuChoices, set of refusal codes) of the form; base keeps what the form does
-    not show. old_level: the level of the stored build base comes from."""
+    not show. old_level: the level shown with those choices."""
     post = request.POST
     refused = set()
 
@@ -150,8 +160,7 @@ def _posted(request, structure, base, old_level=None):
     elif aptitudes not in (SOLVE, options.APTITUDES_OFF):
         aptitudes = base.aptitudes
 
-    state = {name: number(name, options.STATE)
-             for name in ('wakfu_gauge', 'stasis_gauge', 'nation', 'company_rank')}
+    state = {name: number(name, options.STATE) for name in STATE_FIELDS}
     state = {name: value for name, value in state.items() if value}
     citizenship = number('citizenship', options.STATE)
     if citizenship:
@@ -186,9 +195,10 @@ def _posted(request, structure, base, old_level=None):
         sublimations=options.ON if post.get('sublimations') else options.OFF,
         passives=SOLVE if post.get('passives') else options.OFF,
         state=state)
-    refused |= {problem.code for problem in options.problems(structure, level, choices)}
-    if options.LEVEL not in refused and choices.min_item_level > level:
-        refused.add(options.LOWEST_LEVEL)
+    # A stale lock or minimum item level can be gone by the time we check the merged build.
+    if (not merging or refused or choices.class_id not in structure.get_breed_names()
+            or not 1 <= (level or 0) <= options.top_level(structure)):
+        refused |= _problems(structure, level, choices)
     if options.REACH in refused:
         refused.discard(options.ROLE)
     if old_level is not None and options.LEVEL not in refused:
@@ -229,7 +239,7 @@ def _budget_rows(structure, chosen):
         return options.budget_rune_tier(structure, budget) or options.top_rune_tier(structure)
     rows = (
         (options.ACCESSIBLE, gettext('Accessible'),
-         gettext('No relic, no epic, runes up to level %(tier)d.')),
+         gettext('No relics or epics unless you lock them. Runes up to level %(tier)d.')),
         (options.REALISTIC, gettext('Realistic'),
          gettext('Relic and epic allowed, runes up to level %(tier)d.')),
         (options.MAXIMUM, pgettext('wakfu', 'Maximum'),
@@ -270,7 +280,7 @@ def _stat_names(_stamp, language):
         return wakfu_encyclopedia_data.stat_labels(conn, language)
 
 
-def _form(structure, name, char_name, level, choices):
+def _form(structure, name, char_name, level, choices, post=None):
     language = get_supported_language()
     index = wakfu_encyclopedia_data.index(language)
     rarity_names = dict(index.rarities)
@@ -287,13 +297,16 @@ def _form(structure, name, char_name, level, choices):
     top = options.top_level(structure)
     shown_level = level if level and 1 <= level <= top else top
     damage = choices.role == 'damage'
+    target = choices.target if damage else 'single'
+    if post and post.get('role') == 'damage' and post.get('target') in dict(TARGETS):
+        target = post['target']
     return {
         'name': name, 'char_name': char_name, 'level': level, 'top_level': top,
         'classes': classes,
         'elements': element_pills(choices.elements),
         'roles': _pills(ROLES, choices.role or 'damage'),
         'reaches': _pills(REACHES, choices.reach if damage else None),
-        'targets': _pills(TARGETS, choices.target if damage else 'single'),
+        'targets': _pills(TARGETS, target),
         'contents': _pills(CONTENTS, choices.content),
         'movements': [{'key': share, 'checked': share == round(100 * (choices.movement or 0))}
                       for share in MOVEMENTS],
@@ -333,7 +346,7 @@ def _page(request, template, form, refused, structure, **more):
     params = {'form': form, 'refusals': refusals, 'refusal_list': list(refusals.values()),
               'game_text_lang': (GAME_TEXT_LANGUAGE
                                  if get_supported_language() in ENGLISH_ONLY_LANGUAGES else ''),
-              'effort': effort_context(GUARD_BUDGET_SECONDS)}
+              'effort': effort_context(GUARD_BUDGET_SECONDS, wakfu=True)}
     params.update(more)
     response = set_response(request, template, params)
     if refused:
@@ -393,12 +406,164 @@ def _text(request, field):
     return (request.POST.get(field) or '').strip()[:Char._meta.get_field('name').max_length]
 
 
-def _write(char, name, char_name, level, choices):
-    char.char_class = _class_name(choices.class_id)
-    char.level = level
-    char.name = renamed(name, char.char_class, level)
-    char.char_name = char_name
-    options.store(char, choices)
+@dataclasses.dataclass
+class _Setup:
+    name: str
+    char_name: str
+    level: int
+    choices: options.WakfuChoices
+
+    def signed(self, char, form):
+        fields = options.as_stored(self.choices)
+        del fields['item_levels']
+        fields['locked'] = [item['id'] for item in form['locked']]
+        fields['forbidden'] = [item['id'] for item in form['forbidden']]
+        fields['state'] = {key: value for key, value in self.choices.state.items()
+                           if key in STATE_FIELDS and value}
+        fields['citizenship'] = form['citizenship']
+        share = next((one['key'] for one in form['movements'] if one['checked']), 0)
+        fields['movement'] = share / 100 if share else None
+        fields['passives'] = SOLVE if form['passives'] else options.OFF
+        return _signer(char).sign_object([self.name.strip(), self.char_name.strip(),
+                                          self.level, fields])
+
+
+def _signer(char):
+    return signing.Signer(salt='wakfu.setup.%s' % char.pk)
+
+
+def _baseline(request, structure, char):
+    token = request.POST.get('baseline', '')
+    if token and len(token) <= BASELINE_LIMIT and token.isascii():
+        try:
+            name, char_name, level, fields = _signer(char).unsign_object(token)
+            for key in ('elements', 'rarities_out', 'proposed', 'forbidden'):
+                fields[key] = tuple(fields[key])
+            fields['locked'] = tuple((ident, None) for ident in fields['locked'])
+            if isinstance(fields['aptitudes'], dict):
+                fields['aptitudes'] = {int(k): v for k, v in fields['aptitudes'].items()}
+            points = fields.pop('citizenship')
+            if points:
+                state = fields['state']
+                state['citizenship'] = {state.get('nation', 0): points}
+            return _Setup(name, char_name, level, options.WakfuChoices(**fields)), token
+        except (signing.BadSignature, KeyError, TypeError, ValueError):
+            # A page drawn before a deploy can hold other fields
+            pass
+
+    return _stored_setup(structure, char), None
+
+
+def _stored_setup(structure, char):
+    return _Setup(renamed(char.name, char.char_class, char.level), char.char_name,
+                  char.level, _held_choices(structure, char))
+
+
+def _edited(current, before, level, choices):
+    held = before.choices
+    changes = {name: value for name, value in options.as_stored(choices).items()
+               if name not in ('locked', 'forbidden', 'proposed')
+               and value != getattr(held, name)}
+    if current.class_id is None:
+        changes['class_id'] = choices.class_id
+    if 'preset' in changes and all(one.role == 'damage' for one in (held, current, choices)):
+        changes['preset'] = options.preset_of(
+            'damage', choices.reach if choices.reach != held.reach else current.reach,
+            choices.target if choices.target != held.target else current.target)
+    for name in ('minimums', 'state', 'aptitudes'):
+        if name == 'aptitudes' and not all(isinstance(one.aptitudes, dict)
+                                           for one in (held, choices, current)):
+            continue
+        old, posted = getattr(held, name), getattr(choices, name)
+        touched = {key for key in old.keys() | posted.keys()
+                   if old.get(key) != posted.get(key)}
+        if name == 'minimums':
+            touched |= set(held.proposed) ^ set(choices.proposed)
+            if level != before.level:
+                followed = options.followed_minimums(before.level, held)
+                touched |= set(current.proposed).intersection(followed)
+        if not touched:
+            continue
+        merged = dict(getattr(current, name))
+        for key in touched:
+            if key in posted:
+                merged[key] = posted[key]
+            else:
+                merged.pop(key, None)
+        if name == 'state' and touched.intersection(('nation', 'citizenship')):
+            points = next(iter(posted.get('citizenship', {}).values()), 0)
+            if points == next(iter(old.get('citizenship', {}).values()), 0):
+                points = next(iter(current.state.get('citizenship', {}).values()), 0)
+            if points:
+                merged['citizenship'] = {merged.get('nation', 0): points}
+            else:
+                merged.pop('citizenship', None)
+        changes[name] = merged
+        if name == 'minimums':
+            changes['proposed'] = tuple(sorted(
+                (set(current.proposed) - touched) | (set(choices.proposed) & touched)))
+    for name in ('rarities_out', 'elements'):
+        if name in changes:
+            old, posted = set(getattr(held, name)), set(changes[name])
+            if old == posted:
+                del changes[name]
+                continue
+            kept = (set(getattr(current, name)) - (old - posted)) | (posted - old)
+            changes[name] = (tuple(sorted(kept)) if name == 'rarities_out' else
+                             tuple(key for key, _label in ELEMENTS if key in kept))
+    old_locks, posted_locks = dict(held.locked), dict(choices.locked)
+    for ident in old_locks.keys() - posted_locks.keys():
+        current = options.unlock(current, ident)
+    for ident in set(held.forbidden) - set(choices.forbidden):
+        current = options.allow(current, ident)
+    locked = dict(current.locked)
+    for ident in posted_locks:
+        if ident not in old_locks and ident not in locked:
+            current = options.lock(current, ident)
+    for ident in set(choices.forbidden) - set(held.forbidden):
+        current = options.forbid(current, ident)
+    return dataclasses.replace(current, **changes)
+
+
+class _Refused(Exception):
+    pass
+
+
+def _write(char, name, char_name, level, choices, before=None):
+    char_class = _class_name(choices.class_id)
+    if before is None:
+        options.store(char, choices, char_class=char_class, level=level,
+                      name=renamed(name, char_class, level), char_name=char_name)
+        return
+
+    saved_level = level
+
+    def columns(row):
+        nonlocal saved_level
+        changed = {}
+        if choices.class_id != before.choices.class_id:
+            changed['char_class'] = char_class
+        if level != before.level:
+            changed['level'] = level
+        else:
+            saved_level = row.level
+        if char_name != before.char_name:
+            changed['char_name'] = char_name
+        typed = name != before.name
+        new_name = renamed(name if typed else row.name, changed.get('char_class', row.char_class),
+                           saved_level)
+        if new_name != row.name:
+            changed['name'] = new_name
+        return changed
+
+    def merge(current):
+        merged = _edited(current, before, level, choices)
+        refused = _problems(get_structure(GAME), saved_level, merged)
+        if refused:
+            raise _Refused(refused)
+        return merged
+
+    options.revise(char, merge, columns)
 
 
 @require_POST
@@ -412,7 +577,7 @@ def create_project(request):
     too_many_creations = guest_create_refused(request) is not None
     if refused or too_many_creations:
         response = _creation_page(
-            request, structure, _form(structure, name, char_name, level, choices), refused,
+            request, structure, _form(structure, name, char_name, level, choices, request.POST), refused,
             too_many_creations)
         if too_many_creations:
             response.status_code = 429
@@ -425,7 +590,7 @@ def create_project(request):
     return HttpResponseRedirect(solution_url(char.pk) or _setup_url(char.pk) + '?created=1')
 
 
-def new_build(request, name, char_name, level, choices, private=False):
+def new_build(request, name, char_name, level, choices, private=False, finish=None):
     """The stored Char of choices already checked; the caller refuses the creations over a limit."""
     char = Char(game_version=GAME, link_shared=False,
                 auto_publish=not private and wants_to_publish(request))
@@ -435,6 +600,8 @@ def new_build(request, name, char_name, level, choices, private=False):
     char.stats_weight = pickle.dumps({})
     char.options = pickle.dumps({})
     _write(char, name, char_name, level, choices)
+    if finish is not None:
+        finish(char)
     if request.user.is_anonymous:
         remember_anon_char(request, char)
         note_guest_create(request)
@@ -449,18 +616,19 @@ def _minimums_text(choices, written):
                      if key in choices.minimums and (key in choices.proposed) == written)
 
 
-def _settings_page(request, structure, char, form, refused=()):
-    held = _held_choices(structure, char)
-    form['followed_minimums'] = ' '.join(options.followed_minimums(char.level, held))
+def _settings_page(request, structure, char, form, before, token, refused=()):
+    held = before.choices
+    form['baseline'] = token
+    form['followed_minimums'] = ' '.join(options.followed_minimums(before.level, held))
     form['minimums_level'] = form['level'] if options.LEVEL not in refused else safe_int(
-        request.POST.get('minimums_level'), char.level)
+        request.POST.get('minimums_level'), before.level)
     if form['followed_minimums']:
         form['starting_minimums'] = json_for_script(options.STARTING_MINIMUMS)
     return _page(request, 'chardata/wakfu/setup.html', form, refused, structure,
                  char=char, char_id=char.pk,
                  build=char, solution_url=solution_url(char.pk),
                  created='created' in request.GET, saved='saved' in request.GET,
-                 stored_level=char.level, minimums_moved='minimums' in request.GET,
+                 stored_level=before.level, minimums_moved='minimums' in request.GET,
                  written_minimums=_minimums_text(held, True),
                  typed_minimums=_minimums_text(held, False))
 
@@ -474,26 +642,31 @@ def _held_choices(structure, char):
 def project_setup(request, char_id):
     char = get_char_or_raise(request, char_id)
     structure = get_structure(GAME)
-    return _settings_page(request, structure, char, _form(
-        structure, renamed(char.name, char.char_class, char.level), char.char_name, char.level,
-        _held_choices(structure, char)))
+    before = _stored_setup(structure, char)
+    form = _form(structure, before.name, before.char_name, before.level, before.choices)
+    return _settings_page(request, structure, char, form, before, before.signed(char, form))
 
 
 @require_POST
 def save_project(request, char_id):
     char = get_char_or_raise(request, char_id)
     structure = get_structure(GAME)
-    held = _held_choices(structure, char)
-    level, choices, refused = _posted(request, structure, held, char.level)
+    before, token = _baseline(request, structure, char)
+    held = before.choices
+    level, choices, refused = _posted(request, structure, held, before.level, merging=bool(token))
     name, char_name = _text(request, 'project'), _text(request, 'charname')
+    if not refused:
+        try:
+            _write(char, name, char_name, level, choices, before)
+        except _Refused as error:
+            refused = error.args[0]
     if refused:
-        return _settings_page(request, structure, char,
-                              _form(structure, name, char_name, level, choices), refused)
+        form = _form(structure, name, char_name, level, choices, request.POST)
+        return _settings_page(request, structure, char, form, before, token, refused)
     page = options.starting_minimums(level, choices.preset)
-    moved = level != char.level and any(
+    moved = level != before.level and any(
         held.minimums.get(key) != choices.minimums.get(key) == page.get(key)
-        for key in options.followed_minimums(char.level, held))
-    _write(char, name, char_name, level, choices)
+        for key in options.followed_minimums(before.level, held))
     remove_cache_for_char(char.pk)
     if request.POST.get('see') and solution_url(char.pk):
         return HttpResponseRedirect(solution_url(char.pk))

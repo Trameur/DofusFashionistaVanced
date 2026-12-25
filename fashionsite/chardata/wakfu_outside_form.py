@@ -34,8 +34,13 @@ class OutsideError(FormatError):
         self.left = left
 
 
+def _other_build(post, build):
+    """Whether the player picked another build of the file than the one the form was about."""
+    return post.get('answered') == '1' and safe_int(post.get('shown_build'), 0) != build
+
+
 def _answers(post, draft):
-    if post.get('answered') != '1':
+    if post.get('answered') != '1' or _other_build(post, draft.build):
         return wakfu_outside_build.Answers()
     preset = None
     if post.get('role'):
@@ -90,9 +95,11 @@ def context(outcome, post):
         'elements': wakfu_create_view.element_pills(choices.elements),
         'builds': [{'key': at, 'label': name or '%d' % (at + 1), 'checked': at == outcome.build}
                    for at, name in enumerate(outcome.builds)],
+        'build': outcome.build,
         'picks': outcome.picks, 'rows': outcome.rows, 'aptitudes': outcome.aptitudes,
         'points_title': outcome.points_title, 'sublimations': outcome.sublimations,
         'actives': outcome.actives, 'passives': outcome.passives, 'left': outcome.left,
         'notes': outcome.notes, 'seen': seen(outcome),
+        'other_build': _other_build(post, outcome.build),
         'moved': post.get('confirm') == '1' and post.get('seen') != seen(outcome),
     }

@@ -38,6 +38,9 @@
             <p class="small-explain">{{ t.folders_none }}</p>
             {% endfor %}
             <hr>
+            {% if folders_full %}
+            <p class="small-explain">{{ t.folders_full }}</p>
+            {% else %}
             <form class="inv-folder-form" method="post"
                   action="{% game_url 'inventory_folder_add' %}">{% csrf_token %}
                 <input class="pretty-input" type="text" name="name" maxlength="50" required
@@ -47,6 +50,7 @@
                     <button class="button-thin" type="submit">{{ t.folder_create }}</button>
                 </div>
             </form>
+            {% endif %}
             {% if selected_folder %}
             <form method="post" action="{% game_url 'inventory_folder_delete' %}"
                   onsubmit="return confirm('{{ t.folder_delete_confirm|escapejs }}');"

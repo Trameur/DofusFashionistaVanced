@@ -1825,13 +1825,17 @@
             return;
         }
         var timer = null;
+        var searchNumber = 0;
 
         function hideResults() {
+            clearTimeout(timer);
+            searchNumber++;
             results.hidden = true;
             results.innerHTML = '';
         }
 
         function addSearchResult(item) {
+            hideResults();
             postForm(cfg.addUrl, {item_id: item.id, quantity: 1}).then(function (resp) {
                 if (resp && resp.success) {
                     window.location.reload();
@@ -1883,21 +1887,33 @@
 
         input.addEventListener('input', function () {
             var query = input.value.trim();
-            clearTimeout(timer);
             if (query.length < 2) {
                 hideResults();
                 return;
             }
+            clearTimeout(timer);
+            var request = ++searchNumber;
             timer = setTimeout(function () {
                 fetch(cfg.searchUrl + '?q=' + encodeURIComponent(query) + '&all_types=1&with_recipe=1', {
                     headers: {'X-Requested-With': 'XMLHttpRequest'}
                 }).then(function (response) {
                     return response.json();
                 }).then(function (data) {
-                    renderResults(data.items || []);
-                }).catch(hideResults);
+                    if (request === searchNumber) renderResults(data.items || []);
+                }).catch(function () {
+                    if (request === searchNumber) hideResults();
+                });
             }, 250);
         });
+
+        function onEscape(e) {
+            if (e.key === 'Escape') {
+                hideResults();
+                input.focus();
+            }
+        }
+        input.addEventListener('keydown', onEscape);
+        results.addEventListener('keydown', onEscape);
 
         document.addEventListener('click', function (e) {
             if (!results.contains(e.target) && e.target !== input) {

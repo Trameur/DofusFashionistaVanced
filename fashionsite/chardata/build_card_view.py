@@ -12,9 +12,7 @@ from chardata import build_card
 
 logger = logging.getLogger(__name__)
 
-A_DAY = 'public, max-age=86400, s-maxage=86400'
-A_WHILE = 'public, max-age=600, s-maxage=600'
-A_MINUTE = 'public, max-age=60, s-maxage=60'
+CARD_CACHE = 'public, no-cache'
 LANGUAGE_CODES = frozenset(code for code, _ in settings.LANGUAGES)
 
 
@@ -84,7 +82,6 @@ def build_card_image(request, char_name, encoded_char_id, size, language):
     author, supporter = card_facts_for(char)
     token = build_card.card_token(char, author, supporter)
     path = build_card.card_path(char, size, language, token)
-    lifetime = A_DAY if request.GET.get('v') == token else A_WHILE
     try:
         handle = open(path, 'rb')
     except OSError:
@@ -92,7 +89,7 @@ def build_card_image(request, char_name, encoded_char_id, size, language):
     if handle is not None:
         build_card.mark_read(path)
         response = FileResponse(handle, content_type='image/png')
-        response['Cache-Control'] = lifetime
+        response['Cache-Control'] = CARD_CACHE
         return response
     if cache.get(_broken_key(char, token)):
         raise Http404
@@ -123,10 +120,8 @@ def build_card_image(request, char_name, encoded_char_id, size, language):
         logger.warning('card %s cannot be drawn', char.id, exc_info=True)
         cache.set(_broken_key(char, token), True, build_card.BROKEN_SECONDS)
         raise Http404
-    if unfinished:
-        lifetime = A_MINUTE
-    else:
+    if not unfinished:
         build_card.store(path, data, token)
     response = HttpResponse(data, content_type='image/png')
-    response['Cache-Control'] = lifetime
+    response['Cache-Control'] = CARD_CACHE
     return response

@@ -48,6 +48,9 @@
             <p class="small-explain">{{ t.folders_none }}</p>
             {% endif %}
             <hr>
+            {% if folders_full %}
+            <p class="small-explain">{{ t.folders_full }}</p>
+            {% else %}
             <form class="inv-folder-form" method="post" action="{% game_url 'inventory_folder_add' %}">
                 {% csrf_token %}
                 <input class="pretty-input" type="text" name="name" maxlength="50"
@@ -56,6 +59,7 @@
                     <button class="button-thin" type="submit">{{ t.folder_create }}</button>
                 </div>
             </form>
+            {% endif %}
             {% if selected_folder %}
             <form method="post" action="{% game_url 'inventory_folder_delete' %}"
                   onsubmit="return confirm('{{ t.folder_delete_confirm|escapejs }}');"
@@ -564,8 +568,11 @@
         var searchResults = document.getElementById('inv-search-results');
         var feedback = document.getElementById('inv-add-feedback');
         var timer = null;
+        var searchNumber = 0;
 
         function hideResults() {
+            clearTimeout(timer);
+            searchNumber++;
             searchResults.style.display = 'none';
         }
 
@@ -630,20 +637,21 @@
 
         searchInput.addEventListener('input', function() {
             var query = searchInput.value.trim();
-            if (timer) {
-                clearTimeout(timer);
-            }
             if (query.length < 2) {
                 hideResults();
                 return;
             }
+            clearTimeout(timer);
+            var request = ++searchNumber;
             timer = setTimeout(function() {
                 fetch(searchUrl + '?q=' + encodeURIComponent(query) + SEARCH_POOL, {
                     headers: {'X-Requested-With': 'XMLHttpRequest'}
                 }).then(function(response) {
                     return response.json();
                 }).then(function(data) {
-                    renderResults(data.items || []);
+                    if (request === searchNumber) renderResults(data.items || []);
+                }).catch(function() {
+                    if (request === searchNumber) hideResults();
                 });
             }, 250);
         });
@@ -737,6 +745,7 @@
         // lines ("57 à 76 Force") are skipped. The leading junk class eats
         // whatever the OCR made of the stat icon before the number.
         function parseStatLine(line, lexicon) {
+            line = line.replace(/\u2212/g, '-');
             if (/\d\s*(?:a|à|to|bis)\s*\d/i.test(line)) {
                 return null;
             }

@@ -327,9 +327,17 @@ function setupBlockPost(env) {
     var fields = [];
     var weights = false;
     var minimums = false;
-    var maximums = env.recompute || !setupSameMaximums(env.maximumsBefore, env.maximumsNow);
+    var pending = env.pending || [];
+    var maximums = env.recompute || pending.indexOf('max_posted') >= 0
+        || !setupSameMaximums(env.maximumsBefore, env.maximumsNow);
     var edited = env.recompute ? setupAllFields(env.current)
         : setupTouchedFields(setupEdits(env.baseline, env.current));
+    if (pending.length && !env.recompute) {
+        var names = edited.map(function(field) { return field[0]; });
+        edited = edited.concat(setupAllFields(env.current).filter(function(field) {
+            return pending.indexOf(field[0]) >= 0 && names.indexOf(field[0]) < 0;
+        }));
+    }
     if (env.minimums && !env.recompute) {
         edited = setupWeightFields(edited).concat(setupAllFields(env.current).filter(function(field) {
             return field[0].indexOf('min_') === 0;
@@ -1018,15 +1026,13 @@ function setupMoreChanged(groups, defaults, current) {
     return changed;
 }
 
-function setupMoreDofusChanges(keys, before, after) {
+function setupMoreDofusChanges(keys, before, after, pending) {
     var changes = {add: [], remove: []};
     for (var i = 0; i < keys.length; i++) {
         var was = before[keys[i]] !== null && before[keys[i]] !== undefined;
         var now = after[keys[i]] !== null && after[keys[i]] !== undefined;
-        if (was && !now) {
-            changes.add.push(keys[i]);
-        } else if (!was && now) {
-            changes.remove.push(keys[i]);
+        if (was !== now || (pending && pending.has(keys[i]))) {
+            (now ? changes.remove : changes.add).push(keys[i]);
         }
     }
     return changes;
@@ -1910,6 +1916,7 @@ $(document).ready(function() {
     var previews = {};
     var defaultsByQuery = {};
     var sent = null;
+    var sentFields = [];
     var timer = null;
     var failedQuery = null;
     var pendingSave = null;
@@ -1963,7 +1970,7 @@ $(document).ready(function() {
             return;
         }
         var text = wmBlockSummary(setupBlockCounts(setupBlockRows($block),
-                                                   setupBlockMaximums($block), defaults));
+                                                   setupBlockMaximums($block), untouched() ? {} : defaults));
         $badge.text(text).prop('hidden', !text).removeClass('setup-asking');
     }
 
@@ -2193,9 +2200,11 @@ $(document).ready(function() {
         var current = setupBlockRows($block);
         var maximums = setupBlockMaximums($block);
         var post = setupBlockPost({baseline: baseline, current: current,
+                                   pending: (window.savesStateEngine || []).length ? sentFields : [],
                                    maximumsBefore: storedMaximums, maximumsNow: maximums,
                                    minimums: !!previews[query()] && query() !== savedQuery,
                                    recompute: sendsRecompute(), reset: $(resetField()).val() === '1'});
+        sentFields = post.fields.map(function(field) { return field[0]; });
         var fields = post.fields.slice();
         $.each(post.groups, function(i, group) {
             fields.unshift(['setup_weights', group]);
@@ -2638,6 +2647,8 @@ $(document).ready(function() {
     var shownLevel = Number($section.attr('data-level'));
     var baseline = null;
     var sent = null;
+    var pendingDofus = new Set();
+    var markedDofus = [];
     var kept = {};
     var touched = {};
     var $wisdom = $(document.getElementById('check_wis'));
@@ -2724,7 +2735,11 @@ $(document).ready(function() {
     }
 
     function changedGroups() {
-        return setupMoreChanged(table.groups, baseline || setupMoreDefaults(table, shownLevel), read());
+        var groups = setupMoreChanged(table.groups, baseline || setupMoreDefaults(table, shownLevel), read());
+        if (pendingDofus.size && groups.indexOf('dofus') < 0) {
+            groups.push('dofus');
+        }
+        return groups;
     }
 
     function showChanges() {
@@ -2738,7 +2753,8 @@ $(document).ready(function() {
             var dofusKeys = Object.keys(table.levels).filter(function(key) {
                 return (table.passives || []).indexOf(key) < 0;
             });
-            var changes = setupMoreDofusChanges(dofusKeys, baseline, read());
+            var changes = setupMoreDofusChanges(dofusKeys, baseline, read(), pendingDofus);
+            markedDofus = changes.add.concat(changes.remove);
             $.each([['dofus_add', changes.add], ['dofus_remove', changes.remove]], function(i, field) {
                 $.each(field[1], function(j, key) {
                     $('<input type="hidden" class="setup-more-group">').attr({name: field[0], value: key})
@@ -2794,9 +2810,11 @@ $(document).ready(function() {
     if (editing) {
         baseline = read();
         window.setupMoreSending = function() {
+            pendingDofus = new Set(markedDofus);
             sent = read();
         };
         window.setupMoreDofusRestore = function(saved) {
+            pendingDofus.clear();
             var shown = shownValues(saved.values);
             var dofus = {};
             $.each(table.levels, function(key) {
@@ -2811,6 +2829,7 @@ $(document).ready(function() {
             showChanges();
         };
         window.setupMoreRestore = function(saved, afterSave) {
+            pendingDofus.clear();
             var editedMeanwhile = afterSave && sent !== null && setupMoreDiffers(names, sent, read());
             sent = null;
             shownLevel = saved.level;
@@ -3062,9 +3081,9 @@ $(document).ready(function() {
     followCreation();
 });
 
-function lockSlotChanges(baseline, current) {
+function lockSlotChanges(baseline, current, pending) {
     return Object.keys(current).filter(function(slot) {
-        return String(baseline[slot] || '') !== String(current[slot] || '');
+        return (pending && pending.has(slot)) || String(baseline[slot] || '') !== String(current[slot] || '');
     });
 }
 
@@ -3173,6 +3192,7 @@ function lockSection(data, view) {
     var pieces = {};
     var baseline = {};
     var sent = null;
+    var pendingSlots = new Set();
     var stored = lockOverrideCopy(data.state.overrides);
     var edits = {};
     var sentEdits = null;
@@ -3195,7 +3215,8 @@ function lockSection(data, view) {
 
     function marked() {
         var now = ids();
-        return {slots: lockSlotChanges(baseline, now).map(function(slot) { return [slot, now[slot]]; }),
+        var changed = lockSlotChanges(baseline, now, pendingSlots);
+        return {slots: changed.map(function(slot) { return [slot, now[slot]]; }),
                 overrides: lockOverrideLines(edits)};
     }
 
@@ -3261,6 +3282,7 @@ function lockSection(data, view) {
         },
         sending: function() {
             sent = ids();
+            lockSlotChanges(baseline, sent).forEach(function(slot) { pendingSlots.add(slot); });
             sentEdits = lockOverrideCopy(edits);
             storedThen = lockOverrideCopy(stored);
         },
@@ -3269,6 +3291,7 @@ function lockSection(data, view) {
             var editsDuring = afterSave && sentEdits !== null
                 ? lockOverridesDuringSave(storedThen, sentEdits, edits) : {};
             sent = null;
+            pendingSlots.clear();
             sentEdits = null;
             storedThen = null;
             var notes = {};
@@ -3331,6 +3354,7 @@ $(document).ready(function() {
     var data = JSON.parse(source.textContent);
     var charId = root.getAttribute('data-char');
     var detailsUrl = root.getAttribute('data-details-url');
+    var pendingPicks = {};
     if (typeof window.apiBase === 'undefined') {
         window.apiBase = root.getAttribute('data-api-base') || '';
     }
@@ -3494,8 +3518,10 @@ $(document).ready(function() {
             clearSwitchDiv('', loaderImage());
             populateSwitchDivInitial(slot, 1, null, charId, "", function(itemId, pickedSlot, pickedChar, dracorune, row) {
                 closePicker();
+                var pick = {};
+                pendingPicks[slot] = pick;
                 $.post(detailsUrl, {item: itemId}, function(info) {
-                    if (info && info.id !== undefined) {
+                    if (pendingPicks[slot] === pick && info && info.id !== undefined) {
                         section.pick(slot, {id: info.id, name: info.name, level: info.level, file: info.file,
                                             dracorune: dracorune || null,
                                             plain_copy: !dracorune && popupDracoruneVariantsOn(slot, true),
@@ -3506,6 +3532,7 @@ $(document).ready(function() {
             popupSwitch(window.pageYOffset + 10);
         });
         byId('button-remove-' + slot).on('click', function() {
+            delete pendingPicks[slot];
             section.unlock(slot);
         });
         byId('stat-override-link-' + slot).on('click', function(event) {
@@ -3561,6 +3588,9 @@ $(document).ready(function() {
         sex.sending();
     };
     window.setupLocksRestore = function(saved, afterSave) {
+        if (!afterSave) {
+            pendingPicks = {};
+        }
         section.restore(saved, afterSave);
         if (afterSave && lockRefused(saved)) {
             root.open = true;
@@ -3572,11 +3602,13 @@ $(document).ready(function() {
     };
 });
 
-function forbidChanges(baseline, current, boxed) {
-    return {
-        add: current.filter(function(id) { return baseline.indexOf(id) < 0 && !boxed(id); }),
-        remove: baseline.filter(function(id) { return current.indexOf(id) < 0 && !boxed(id); })
-    };
+function forbidChanges(baseline, current, boxed, pending) {
+    pending = pending || new Set();
+    var before = new Set(baseline);
+    var after = new Set(current);
+    var add = current.filter(function(id) { return (!before.has(id) || pending.has(id)) && !boxed(id); });
+    pending.forEach(function(id) { before.add(id); });
+    return {add: add, remove: Array.from(before).filter(function(id) { return !after.has(id) && !boxed(id); })};
 }
 
 function forbidBoxOwns(box) {
@@ -3607,6 +3639,9 @@ function forbidSection(data, view) {
     var items = [];
     var resources = [];
     var baseline = {items: [], resources: []};
+    var pendingItems = new Set();
+    var pendingResources = new Set();
+    var markers;
     var sent = null;
 
     function ids(list, field) {
@@ -3618,13 +3653,15 @@ function forbidSection(data, view) {
     }
 
     function marked() {
-        var pieces = forbidChanges(baseline.items, ids(items, 'id'), boxed);
-        var bans = forbidChanges(baseline.resources, ids(resources, 'key'), function() { return false; });
+        var pieces = forbidChanges(baseline.items, ids(items, 'id'), boxed, pendingItems);
+        var bans = forbidChanges(baseline.resources, ids(resources, 'key'), function() { return false; },
+                                 pendingResources);
         return {add: pieces.add, remove: pieces.remove, resourceAdd: bans.add, resourceRemove: bans.remove};
     }
 
     function show() {
         var now = marked();
+        markers = now;
         view.markers(now);
         view.badge(now.add.length + now.remove.length + now.resourceAdd.length + now.resourceRemove.length);
         return now;
@@ -3748,6 +3785,8 @@ function forbidSection(data, view) {
             return true;
         },
         sending: function() {
+            pendingItems = new Set(markers.add.concat(markers.remove));
+            pendingResources = new Set(markers.resourceAdd.concat(markers.resourceRemove));
             sent = {items: forbidCopy(items), resources: forbidCopy(resources)};
         },
         restore: function(saved, afterSave) {
@@ -3755,6 +3794,8 @@ function forbidSection(data, view) {
                 ? {items: forbidEdits(sent.items, items, 'id'), resources: forbidEdits(sent.resources, resources, 'key')}
                 : null;
             sent = null;
+            pendingItems.clear();
+            pendingResources.clear();
             load(saved);
             if (during) {
                 during.items.added.forEach(function(entry) {

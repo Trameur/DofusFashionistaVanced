@@ -29,9 +29,9 @@ GUIDES = {
 <ol>
 <li><strong>Your character.</strong> The class decides which spells your damage comes from. The level decides which items, runes, passives and characteristic points you can use.</li>
 <li><strong>Role.</strong> Damage, tank, healing, support, positioning, hindrance or mule. For damage, also say where you hit from (melee, distance or both ranges) and what you hit (a single target or an area).</li>
-<li><strong>Elements,</strong> one to four, none for a mule. There is no default: the optimizer never guesses an element for you. If you pick several, it assumes you cast each of them as often.</li>
+<li><strong>Elements,</strong> one to four, none for a mule. There is no default: the optimizer never guesses an element for you. It looks for the strongest turn using damage spells from your chosen elements. It may favour just one.</li>
 <li><strong>Your fights.</strong> Monsters or players, and the MP you spend walking each turn.</li>
-<li><strong>Budget.</strong> "Accessible" leaves out relic and epic items and keeps the runes low. "Realistic" allows both and stops below the dearest runes. "Maximum" sets no limit.</li>
+<li><strong>Budget.</strong> "Accessible" leaves out relic and epic items unless you lock them, and keeps the runes low. "Realistic" allows both and stops below the dearest runes. "Maximum" sets no limit.</li>
 <li><strong>The rest is optional.</strong> "Equipment" lets you choose the rarities and lock or forbid an item. "Minimums" holds the values you refuse to go under. "More options" covers runes, sublimations, passives, pet, mount and characteristic points.</li>
 </ol>
 <p>If you are new, start simple: a damage role, the range your class usually plays at, one element and the budget closest to yours. Press "Create my build". You can change all of it later.</p>
@@ -40,7 +40,7 @@ GUIDES = {
 <p>A full set of gear, pet and mount included, the runes for its sockets, the sublimations, the characteristic points and the passives. They are chosen together, because they depend on each other: a point of critical hit is not worth the same on two different sets.</p>
 <p>Some rules are never broken, whatever it would earn you:</p>
 <ul>
-<li>one [[rarity:5]] item and one [[rarity:7]] item at most, and nothing in the second hand with a two-handed weapon;</li>
+<li>one [[rarity:5]] item and one [[rarity:7]] item at most, apart from the few pieces the game's data leaves out of that limit, and nothing in the second hand with a two-handed weapon;</li>
 <li>every item condition, class and level is respected;</li>
 <li>out of combat, AP stop at [[cap:AP]], MP at [[cap:MP]] and WP at [[cap:WP]];</li>
 <li>gear never takes your MP or WP below those of a bare character, and a distance build never ends with negative range;</li>
@@ -102,9 +102,9 @@ GUIDES = {
 <ol>
 <li><strong>Ton personnage.</strong> La classe décide des sorts d'où viennent tes dégâts. Le niveau décide des objets, des runes, des passifs et des points d'aptitudes auxquels tu as droit.</li>
 <li><strong>Rôle.</strong> Dégâts, tank, soins, soutien, placement, entrave ou mule. Pour les dégâts, dis aussi d'où tu tapes (mêlée, distance ou les deux) et ce que tu tapes (monocible ou zone).</li>
-<li><strong>Éléments,</strong> d'un à quatre, aucun pour une mule. Il n'y a pas de choix par défaut : l'optimiseur ne devine jamais ton élément. Si tu en donnes plusieurs, il considère que tu les joues aussi souvent les uns que les autres.</li>
+<li><strong>Éléments,</strong> d'un à quatre, aucun pour une mule. Il n'y a pas de choix par défaut : l'optimiseur ne devine jamais ton élément. Il cherche le tour le plus puissant avec les sorts de dégâts de tes éléments. Il peut en privilégier un seul.</li>
 <li><strong>Tes combats.</strong> Monstres ou joueurs, et les PM que tu dépenses en marchant à chaque tour.</li>
-<li><strong>Budget.</strong> "Accessible" se passe de relique et d'épique et garde des runes basses. "Réaliste" permet les deux et s'arrête avant les runes les plus chères. "Maximum" ne met aucune limite.</li>
+<li><strong>Budget.</strong> "Accessible" écarte les reliques et les épiques sauf si tu les verrouilles, et garde des runes basses. "Réaliste" permet les deux et s'arrête avant les runes les plus chères. "Maximum" ne met aucune limite.</li>
 <li><strong>Le reste est facultatif.</strong> "Équipement" te laisse choisir les raretés et verrouiller ou interdire un objet. "Minimums" sert à fixer les valeurs sous lesquelles tu refuses de descendre. "Plus d'options" regroupe les runes, les sublimations, les passifs, le familier, la monture et tes points d'aptitudes.</li>
 </ol>
 <p>Si tu débutes, fais simple : un rôle de dégâts, la distance à laquelle ta classe joue d'habitude, un seul élément et le budget le plus proche du tien. Clique sur "Créer mon build". Tu pourras tout changer plus tard.</p>
@@ -113,7 +113,7 @@ GUIDES = {
 <p>Un équipement complet, familier et monture compris, les runes à mettre dans les châsses, les sublimations, les points d'aptitudes et les passifs. Tout est choisi en même temps, parce que tout se tient : un point de coup critique n'a pas la même valeur sur deux sets différents.</p>
 <p>Certaines règles ne sont jamais enfreintes, même si ça rapporterait gros :</p>
 <ul>
-<li>un seul objet [[rarity:5]] et un seul objet [[rarity:7]], et rien en seconde main avec une arme à deux mains ;</li>
+<li>un seul objet [[rarity:5]] et un seul objet [[rarity:7]], sauf les quelques pièces que les données du jeu ne comptent pas dans cette limite, et rien en seconde main avec une arme à deux mains ;</li>
 <li>les conditions, la classe et le niveau de chaque objet sont respectés ;</li>
 <li>hors combat, les PA s'arrêtent à [[cap:AP]], les PM à [[cap:MP]] et les PW à [[cap:WP]] ;</li>
 <li>l'équipement ne fait jamais passer tes PM ou tes PW sous ceux d'un personnage nu, et un build à distance ne finit jamais avec une portée négative ;</li>
@@ -175,9 +175,9 @@ GUIDES = {
 <ol>
 <li><strong>Tu personaje.</strong> La clase decide de qué hechizos salen tus daños. El nivel decide qué objetos, runas, pasivos y puntos de características puedes usar.</li>
 <li><strong>Rol.</strong> Daños, tanque, curas, apoyo, posicionamiento, traba o mula. Si es de daños, di también desde dónde pegas (melé, distancia o ambas) y a qué pegas (monobjetivo o zona).</li>
-<li><strong>Elementos,</strong> de uno a cuatro, y ninguno para una mula. No hay ninguno por defecto: el optimizador nunca adivina tu elemento. Si pones varios, da por hecho que los usas todos por igual.</li>
+<li><strong>Elementos,</strong> de uno a cuatro, y ninguno para una mula. No hay ninguno por defecto: el optimizador nunca adivina tu elemento. Busca el turno más potente con los hechizos de daños de tus elementos. Puede dar prioridad a uno solo.</li>
 <li><strong>Tus combates.</strong> Monstruos o jugadores, y los PM que gastas andando cada turno.</li>
-<li><strong>Presupuesto.</strong> "Accesible" prescinde de reliquia y épico y se queda en runas bajas. "Realista" permite los dos y se para antes de las runas más caras. "Máximo" no pone límite.</li>
+<li><strong>Presupuesto.</strong> "Accesible" descarta reliquias y épicos salvo que los bloquees, y se queda en runas bajas. "Realista" permite los dos y se para antes de las runas más caras. "Máximo" no pone límite.</li>
 <li><strong>Lo demás es opcional.</strong> En "Equipo" eliges las rarezas y bloqueas o prohíbes un objeto. En "Mínimos" pones los valores de los que no quieres bajar. "Más opciones" reúne las runas, las sublimaciones, los pasivos, la mascota, la montura y los puntos de características.</li>
 </ol>
 <p>Si acabas de empezar, ve a lo sencillo: un rol de daños, la distancia a la que suele jugar tu clase, un solo elemento y el presupuesto más parecido al tuyo. Pulsa "Crear mi build". Podrás cambiarlo todo más tarde.</p>
@@ -186,7 +186,7 @@ GUIDES = {
 <p>Un equipo completo, con mascota y montura, las runas para los engarces, las sublimaciones, los puntos de características y los pasivos. Se elige todo a la vez porque todo está relacionado: un punto de golpe crítico no vale lo mismo en dos sets distintos.</p>
 <p>Hay reglas que no se salta nunca, por mucho que compensara:</p>
 <ul>
-<li>un objeto [[rarity:5]] y un objeto [[rarity:7]] como mucho, y nada en la segunda mano con un arma a dos manos;</li>
+<li>un objeto [[rarity:5]] y un objeto [[rarity:7]] como mucho, salvo las pocas piezas que los datos del juego no cuentan en ese límite, y nada en la segunda mano con un arma a dos manos;</li>
 <li>se respetan las condiciones, la clase y el nivel de cada objeto;</li>
 <li>fuera de combate, los PA se quedan en [[cap:AP]], los PM en [[cap:MP]] y los PW en [[cap:WP]];</li>
 <li>el equipo nunca deja tus PM o tus PW por debajo de los de un personaje desnudo, y un build a distancia nunca acaba con alcance negativo;</li>
@@ -248,9 +248,9 @@ GUIDES = {
 <ol>
 <li><strong>Seu personagem.</strong> A classe decide de quais feitiços vêm os seus danos. O nível decide quais itens, runas, passivos e pontos de habilidades você pode usar.</li>
 <li><strong>Função.</strong> Danos, tanque, curas, apoio, posicionamento, entrave ou mula. Para danos, diga também de onde você bate (curta distância, distância ou ambas) e em quem você bate (alvo único ou área).</li>
-<li><strong>Elementos,</strong> de um a quatro, e nenhum para uma mula. Não existe um padrão: o otimizador nunca adivinha o seu elemento. Se você escolher vários, ele supõe que você usa todos com a mesma frequência.</li>
+<li><strong>Elementos,</strong> de um a quatro, e nenhum para uma mula. Não existe um padrão: o otimizador nunca adivinha o seu elemento. Ele busca o turno mais forte com os feitiços de dano dos elementos que você escolheu. Pode dar preferência a um só.</li>
 <li><strong>Seus combates.</strong> Monstros ou jogadores, e os PM que você gasta andando a cada turno.</li>
-<li><strong>Orçamento.</strong> "Acessível" dispensa relíquia e épico e fica nas runas baixas. "Realista" permite os dois e para antes das runas mais caras. "Máximo" não põe limite.</li>
+<li><strong>Orçamento.</strong> "Acessível" exclui relíquias e épicos, a menos que você os trave, e fica nas runas baixas. "Realista" permite os dois e para antes das runas mais caras. "Máximo" não põe limite.</li>
 <li><strong>O resto é opcional.</strong> Em "Equipamento" você escolhe as raridades e trava ou proíbe um item. Em "Mínimos" ficam os valores abaixo dos quais você não aceita descer. "Mais opções" reúne as runas, as sublimações, os passivos, o mascote, a montaria e os pontos de habilidades.</li>
 </ol>
 <p>Se você está começando, vá pelo simples: uma função de danos, a distância em que a sua classe costuma jogar, um só elemento e o orçamento mais próximo do seu. Clique em "Criar meu build". Você poderá mudar tudo depois.</p>
@@ -259,7 +259,7 @@ GUIDES = {
 <p>Um equipamento completo, com mascote e montaria, as runas para os engastes, as sublimações, os pontos de habilidades e os passivos. Tudo é escolhido junto, porque uma coisa depende da outra: um ponto de golpe crítico não vale o mesmo em dois sets diferentes.</p>
 <p>Algumas regras nunca são quebradas, mesmo quando compensaria:</p>
 <ul>
-<li>no máximo um item de raridade [[rarity:5]] e um item [[rarity:7]], e nada na segunda mão com uma arma de duas mãos;</li>
+<li>no máximo um item de raridade [[rarity:5]] e um item [[rarity:7]], fora as poucas peças que os dados do jogo não contam nesse limite, e nada na segunda mão com uma arma de duas mãos;</li>
 <li>as condições, a classe e o nível de cada item são respeitados;</li>
 <li>fora de combate, os PA param em [[cap:AP]], os PM em [[cap:MP]] e os PW em [[cap:WP]];</li>
 <li>o equipamento nunca deixa seus PM ou PW abaixo dos de um personagem sem nada, e um build de distância nunca termina com alcance negativo;</li>
@@ -321,9 +321,9 @@ GUIDES = {
 <ol>
 <li><strong>Dein Charakter.</strong> Die Klasse bestimmt, aus welchen Zaubern dein Schaden kommt. Die Stufe bestimmt, welche Gegenstände, Runen, passiven Zauber und Eigenschaftspunkte du nutzen kannst.</li>
 <li><strong>Rolle.</strong> Schaden, Tank, Heilung, Unterstützung, Positionierung, Behinderung oder Mule. Beim Schaden sagst du auch, von wo du zuschlägst (Nahkampf, Fernkampf oder beides) und was du triffst (Einzelziel oder Fläche).</li>
-<li><strong>Elemente,</strong> eins bis vier, bei der Mule keins. Eine Voreinstellung gibt es nicht: Der Optimierer rät dein Element nie. Wählst du mehrere, geht er davon aus, dass du alle gleich oft spielst.</li>
+<li><strong>Elemente,</strong> eins bis vier, bei der Mule keins. Eine Voreinstellung gibt es nicht: Der Optimierer rät dein Element nie. Er sucht mit den Schadenszaubern deiner Elemente die stärkste Runde. Dabei kann er ein einziges Element bevorzugen.</li>
 <li><strong>Deine Kämpfe.</strong> Monster oder Spieler, und die MP, die du pro Runde fürs Laufen ausgibst.</li>
-<li><strong>Budget.</strong> "Erschwinglich" kommt ohne Relikt und episches Teil aus und bleibt bei niedrigen Runen. "Realistisch" erlaubt beides und hört vor den teuersten Runen auf. "Höchstwert" setzt keine Grenze.</li>
+<li><strong>Budget.</strong> "Erschwinglich" lässt Relikte und epische Teile weg, außer du legst sie fest. Die Runen bleiben niedrig. "Realistisch" erlaubt beides und hört vor den teuersten Runen auf. "Maximum" setzt keine Grenze.</li>
 <li><strong>Der Rest ist freiwillig.</strong> Unter "Ausrüstung" wählst du die Seltenheiten und kannst einen Gegenstand festlegen oder verbieten. Unter "Mindestwerte" stehen die Werte, die du nicht unterschreiten willst. "Weitere Optionen" sammelt Runen, Sublimationen, passive Zauber, Vertrauten, Reittier und Eigenschaftspunkte.</li>
 </ol>
 <p>Wenn du neu anfängst, halte es einfach: eine Schadensrolle, die Entfernung, auf der deine Klasse meistens spielt, ein Element und das Budget, das am besten zu dir passt. Klick auf "Meinen Build erstellen". Du kannst später alles ändern.</p>
@@ -333,7 +333,7 @@ GUIDES = {
 <p>Eine komplette Ausrüstung samt Vertrautem und Reittier, die Runen für die Sockel, die Sublimationen, die Eigenschaftspunkte und die passiven Zauber. Alles wird gemeinsam gewählt, weil alles zusammenhängt: Ein Punkt Critical Hit ist auf zwei verschiedenen Sets nicht gleich viel wert.</p>
 <p>Einige Regeln werden nie gebrochen, auch wenn es sich lohnen würde:</p>
 <ul>
-<li>höchstens ein Gegenstand der Seltenheit [[rarity:5]] und einer der Seltenheit [[rarity:7]], und nichts in der zweiten Hand bei einer zweihändigen Waffe;</li>
+<li>höchstens ein Gegenstand der Seltenheit [[rarity:5]] und einer der Seltenheit [[rarity:7]], bis auf die wenigen Teile, die in den Spieldaten nicht zu dieser Grenze zählen, und nichts in der zweiten Hand bei einer zweihändigen Waffe;</li>
 <li>Bedingungen, Klasse und Stufe jedes Gegenstands werden eingehalten;</li>
 <li>außerhalb des Kampfes ist bei [[cap:AP]] AP, [[cap:MP]] MP und [[cap:WP]] WP Schluss;</li>
 <li>die Ausrüstung drückt deine MP und WP nie unter die eines nackten Charakters, und ein Fernkampf-Build endet nie mit negativer Reichweite;</li>
@@ -444,7 +444,7 @@ GUIDES = {
 <p>The table shows what the site can read as a stat. If the description in game says more, trust the game.</p>
 
 <h2>Relic and epic sublimations</h2>
-<p>These do not ask for colors, and they come on top of a three-color one. A [[rarity:5]] item can take one relic sublimation and an [[rarity:7]] item one epic sublimation. You wear at most one of each, so choose these two for the whole build.</p>
+<p>These do not ask for colors, and they come on top of a three-color one. A [[rarity:5]] item can take one relic sublimation and an [[rarity:7]] item one epic sublimation. You get one of each at most, so choose these two sublimations for the whole build.</p>
 
 <h2>What the site counts</h2>
 <p>The data holds [[sublimations:normal]] three-color sublimations, [[sublimations:relic]] relic ones and [[sublimations:epic]] epic ones. The optimizer puts a number on those that change your stats, with or without a condition on the build: [[sublimations:normal:counted]], [[sublimations:relic:counted]] and [[sublimations:epic:counted]] of them. The others depend on the fight or change something that is not a stat, so it has no honest number for them. It leaves them out, which does not make them bad.</p>
@@ -508,7 +508,7 @@ GUIDES = {
 <p>Le tableau montre ce que le site sait lire comme caractéristique. Si la description en jeu en dit plus, c'est elle qui a raison.</p>
 
 <h2>Sublimations reliques et épiques</h2>
-<p>Celles-là ne demandent pas de couleurs, et elles s'ajoutent à une sublimation à trois couleurs. Un objet [[rarity:5]] peut porter une sublimation relique, et un objet [[rarity:7]] une sublimation épique. Tu portes au plus un objet de chaque, alors choisis ces deux-là pour tout le build.</p>
+<p>Celles-là ne demandent pas de couleurs, et elles s'ajoutent à une sublimation à trois couleurs. Un objet [[rarity:5]] peut porter une sublimation relique, et un objet [[rarity:7]] une sublimation épique. Tu as droit à une seule sublimation de chaque, alors choisis ces deux-là pour tout le build.</p>
 
 <h2>Ce que le site compte</h2>
 <p>Les données contiennent [[sublimations:normal]] sublimations à trois couleurs, [[sublimations:relic]] reliques et [[sublimations:epic]] épiques. L'optimiseur chiffre celles qui changent tes caractéristiques, avec ou sans condition sur le build : [[sublimations:normal:counted]], [[sublimations:relic:counted]] et [[sublimations:epic:counted]] d'entre elles. Les autres dépendent du combat ou changent autre chose qu'une caractéristique : il n'a pas de chiffre honnête à leur donner. Il les laisse de côté, ce qui ne veut pas dire qu'elles sont mauvaises.</p>
@@ -572,7 +572,7 @@ GUIDES = {
 <p>La tabla muestra lo que el sitio sabe leer como característica. Si la descripción del juego dice algo más, manda el juego.</p>
 
 <h2>Sublimaciones reliquia y épicas</h2>
-<p>Estas no piden colores y se suman a la de tres colores. Un objeto [[rarity:5]] admite una sublimación reliquia, y un objeto [[rarity:7]] una sublimación épica. Llevas uno de cada como mucho, así que elige esas dos pensando en todo el build.</p>
+<p>Estas no piden colores y se suman a la de tres colores. Un objeto [[rarity:5]] admite una sublimación reliquia, y un objeto [[rarity:7]] una sublimación épica. Puedes llevar una sublimación de cada tipo como mucho, así que elige esas dos pensando en todo el build.</p>
 
 <h2>Lo que cuenta el sitio</h2>
 <p>En los datos hay [[sublimations:normal]] sublimaciones de tres colores, [[sublimations:relic]] reliquia y [[sublimations:epic]] épicas. El optimizador pone número a las que cambian tus características, con o sin condición sobre el build: [[sublimations:normal:counted]], [[sublimations:relic:counted]] y [[sublimations:epic:counted]] respectivamente. Las demás dependen del combate o cambian algo que no es una característica, y no tiene un número honesto que darles. Las deja fuera, y eso no quiere decir que sean malas.</p>
@@ -636,7 +636,7 @@ GUIDES = {
 <p>A tabela mostra o que o site consegue ler como característica. Se a descrição no jogo disser algo a mais, vale o que diz o jogo.</p>
 
 <h2>Sublimações relíquia e épicas</h2>
-<p>Essas não pedem cores e se somam à de três cores. Um item de raridade [[rarity:5]] aceita uma sublimação relíquia, e um item [[rarity:7]] aceita uma sublimação épica. Você usa no máximo um de cada, então escolha essas duas pensando no build inteiro.</p>
+<p>Essas não pedem cores e se somam à de três cores. Um item de raridade [[rarity:5]] aceita uma sublimação relíquia, e um item [[rarity:7]] aceita uma sublimação épica. Você usa no máximo uma sublimação de cada, então escolha essas duas pensando no build inteiro.</p>
 
 <h2>O que o site conta</h2>
 <p>Os dados têm [[sublimations:normal]] sublimações de três cores, [[sublimations:relic]] relíquias e [[sublimations:epic]] épicas. O otimizador dá um número às que mudam as suas características, com ou sem condição sobre o build: [[sublimations:normal:counted]], [[sublimations:relic:counted]] e [[sublimations:epic:counted]], nessa ordem. As outras dependem do combate ou mudam algo que não é uma característica, e ele não tem um número honesto para elas. Elas ficam de fora, o que não quer dizer que sejam ruins.</p>
@@ -701,7 +701,7 @@ GUIDES = {
 <p>Die Tabelle zeigt, was die Seite als Wert lesen kann. Steht in der Beschreibung im Spiel noch mehr, gilt das Spiel.</p>
 
 <h2>Relikt- und epische Sublimationen</h2>
-<p>Die verlangen keine Farben und kommen zu einer Sublimation mit drei Farben dazu. Ein Gegenstand der Seltenheit [[rarity:5]] nimmt eine Relikt-Sublimation, einer der Seltenheit [[rarity:7]] eine epische. Du trägst von beiden höchstens einen, such diese zwei also für den ganzen Build aus.</p>
+<p>Die verlangen keine Farben und kommen zu einer Sublimation mit drei Farben dazu. Ein Gegenstand der Seltenheit [[rarity:5]] nimmt eine Relikt-Sublimation, einer der Seltenheit [[rarity:7]] eine epische. Du trägst von beiden Arten höchstens eine Sublimation, such diese zwei also für den ganzen Build aus.</p>
 
 <h2>Was die Seite zählt</h2>
 <p>In den Daten stehen [[sublimations:normal]] Sublimationen mit drei Farben, [[sublimations:relic]] Relikt-Sublimationen und [[sublimations:epic]] epische. Der Optimierer rechnet mit denen, die deine Werte ändern, ob mit oder ohne Bedingung an den Build: [[sublimations:normal:counted]], [[sublimations:relic:counted]] und [[sublimations:epic:counted]] davon. Die übrigen hängen vom Kampf ab oder ändern etwas, das kein Wert ist, und eine ehrliche Zahl hat er für sie nicht. Er lässt sie weg, was nicht heißt, dass sie schlecht sind.</p>
@@ -741,7 +741,7 @@ GUIDES = {
 <p>Stay with the elemental one if you keep switching between melee and distance. Points in [[ability:31]] add life and no damage: with the whole category in there, a bare level [[top]] character goes from [[life]] to [[life:flat]] HP.</p>
 
 <h2>[[category:4]]: the one you decide yourself</h2>
-<p>Lock is there to hold an enemy next to you, dodge to get away from one. The data we read does not give the exact rule, so no figure here tells you how often you get stuck. Neither adds damage. The optimizer gives lock a small weight for tanks and hindrance, dodge a small weight for positioning, and none to either in a damage role. If you play damage, choose by what annoys you most in your fights.</p>
+<p>Lock is there to hold an enemy next to you, dodge to get away from one. The data we read does not give the exact rule, so no figure here tells you how often you get stuck. Neither adds damage. By default, lock counts a little for tanks and hindrance, dodge for positioning, and neither for a damage role. In PvP, dodge gets an extra weight of [[pvp_dodge]] in every role. If you play damage, choose by what annoys you most in your fights.</p>
 
 <h2>[[category:5]]: critical hits before critical mastery</h2>
 <p>Take a character with [[example:mastery]] mastery, [[example:critical_mastery]] critical mastery and [[example_chance]] critical hit chance. What does an average hit gain?</p>
@@ -790,7 +790,7 @@ GUIDES = {
 <p>Reste sur l'élémentaire si tu passes ton temps à alterner entre mêlée et distance. Mettre tes points en [[ability:31]] donne de la vie et aucun dégât : avec toute la catégorie dedans, un personnage nu de niveau [[top]] passe de [[life]] à [[life:flat]] PV.</p>
 
 <h2>[[category:4]] : c'est toi qui décides</h2>
-<p>Le tacle sert à garder un ennemi à côté de toi, l'esquive à lui échapper. Les données qu'on lit ne donnent pas la règle exacte, donc aucun chiffre ici ne te dira combien de fois tu restes bloqué. Aucun des deux n'ajoute de dégâts. L'optimiseur donne un petit poids au tacle pour le tank et l'entrave, un petit poids à l'esquive pour le placement, et rien aux deux dans un rôle de dégâts. Si tu joues dégâts, choisis selon ce qui t'agace le plus en combat.</p>
+<p>Le tacle sert à garder un ennemi à côté de toi, l'esquive à lui échapper. Les données qu'on lit ne donnent pas la règle exacte, donc aucun chiffre ici ne te dira combien de fois tu restes bloqué. Aucun des deux n'ajoute de dégâts. Au départ, le tacle compte un peu pour le tank et l'entrave, l'esquive pour le placement, et aucun des deux dans un rôle de dégâts. En JcJ, le poids de l'esquive augmente de [[pvp_dodge]] pour tous les rôles. Si tu joues dégâts, choisis selon ce qui t'agace le plus en combat.</p>
 
 <h2>[[category:5]] : le coup critique avant la maîtrise critique</h2>
 <p>Prends un personnage à [[example:mastery]] de maîtrise, [[example:critical_mastery]] de maîtrise critique et [[example_chance]] de coup critique. Que gagne un coup moyen ?</p>
@@ -839,7 +839,7 @@ GUIDES = {
 <p>Quédate con el elemental si vas cambiando todo el rato entre melé y distancia. Poner puntos en [[ability:31]] da vida y nada de daños: con la categoría entera ahí, un personaje desnudo de nivel [[top]] pasa de [[life]] a [[life:flat]] PdV.</p>
 
 <h2>[[category:4]]: aquí decides tú</h2>
-<p>El placaje sirve para retener a un enemigo a tu lado, y la esquiva para escaparte de él. Los datos que leemos no dan la regla exacta, así que aquí ningún número te dirá cuántas veces te quedas atrapado. Ninguno de los dos suma daños. El optimizador da un peso pequeño al placaje para el tanque y la traba, un peso pequeño a la esquiva para el posicionamiento, y ninguno en un rol de daños. Si juegas a daños, elige según lo que más rabia te dé en combate.</p>
+<p>El placaje sirve para retener a un enemigo a tu lado, y la esquiva para escaparte de él. Los datos que leemos no dan la regla exacta, así que aquí ningún número te dirá cuántas veces te quedas atrapado. Ninguno de los dos suma daños. De entrada, el placaje cuenta un poco para el tanque y la traba, la esquiva para el posicionamiento y ninguno para el rol de daños. En JcJ, la esquiva suma un peso de [[pvp_dodge]] en todos los roles. Si juegas a daños, elige según lo que más rabia te dé en combate.</p>
 
 <h2>[[category:5]]: golpe crítico antes que dominio crítico</h2>
 <p>Imagina un personaje con [[example:mastery]] de dominio, [[example:critical_mastery]] de dominio crítico y un [[example_chance]] de golpe crítico. ¿Cuánto gana un golpe medio?</p>
@@ -888,7 +888,7 @@ GUIDES = {
 <p>Fique com o elementar se você vive alternando entre perto e longe. Colocar pontos em [[ability:31]] dá vida e nenhum dano: com a categoria inteira ali, um personagem sem equipamento de nível [[top]] vai de [[life]] a [[life:flat]] PV.</p>
 
 <h2>[[category:4]]: aqui quem decide é você</h2>
-<p>O bloqueio serve para segurar um inimigo ao seu lado, e a esquiva para escapar dele. Os dados que lemos não trazem a regra exata, então nenhum número aqui vai dizer quantas vezes você fica preso. Nenhum dos dois soma danos. O otimizador dá um peso pequeno ao bloqueio para tanque e entrave, um peso pequeno à esquiva para posicionamento, e nenhum em uma função de danos. Se você joga de dano, escolha pelo que mais incomoda nos seus combates.</p>
+<p>O bloqueio serve para segurar um inimigo ao seu lado, e a esquiva para escapar dele. Os dados que lemos não trazem a regra exata, então nenhum número aqui vai dizer quantas vezes você fica preso. Nenhum dos dois soma danos. De início, o bloqueio conta um pouco para tanque e entrave, a esquiva para posicionamento e nenhum dos dois para a função de danos. No PvP, a esquiva ganha um peso extra de [[pvp_dodge]] em todas as funções. Se você joga de dano, escolha pelo que mais incomoda nos seus combates.</p>
 
 <h2>[[category:5]]: golpe crítico antes de domínio de crítico</h2>
 <p>Imagine um personagem com [[example:mastery]] de domínio, [[example:critical_mastery]] de domínio de crítico e [[example_chance]] de golpe crítico. Quanto ganha um golpe médio?</p>
@@ -938,7 +938,7 @@ GUIDES = {
 <p>Bleib bei Elemental Mastery, wenn du ständig zwischen Nah- und Fernkampf wechselst. Punkte in [[ability:31]] bringen Leben und keinen Schaden: Steckt die ganze Kategorie darin, kommt ein nackter Charakter der Stufe [[top]] von [[life]] auf [[life:flat]] HP.</p>
 
 <h2>[[category:4]]: hier entscheidest du</h2>
-<p>Mit Lock hältst du einen Gegner neben dir fest, mit Dodge entkommst du ihm. Die genaue Regel steht nicht in den Daten, die wir lesen, also sagt dir hier keine Zahl, wie oft du festhängst. Schaden bringt beides nicht. Der Optimierer gibt Lock ein kleines Gewicht bei Tank und Behinderung, Dodge ein kleines bei der Positionierung, und beiden gar keins in einer Schadensrolle. Spielst du Schaden, dann entscheide danach, was dich im Kampf am meisten nervt.</p>
+<p>Mit Lock hältst du einen Gegner neben dir fest, mit Dodge entkommst du ihm. Die genaue Regel steht nicht in den Daten, die wir lesen, also sagt dir hier keine Zahl, wie oft du festhängst. Schaden bringt beides nicht. Anfangs zählt Lock ein wenig bei Tank und Behinderung, Dodge bei der Positionierung und beides nicht in der Schadensrolle. Im PvP steigt das Gewicht von Dodge in jeder Rolle um [[pvp_dodge]]. Spielst du Schaden, dann entscheide danach, was dich im Kampf am meisten nervt.</p>
 
 <h2>[[category:5]]: Critical Hit vor Critical Mastery</h2>
 <p>Nimm einen Charakter mit [[example:mastery]] Mastery, [[example:critical_mastery]] Critical Mastery und [[example_chance]] kritischer Trefferchance. Was gewinnt ein durchschnittlicher Treffer?</p>

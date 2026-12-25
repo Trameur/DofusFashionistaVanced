@@ -748,7 +748,7 @@ class ThePageSendsTheForgemagieItShowsTests(TestCase):
         self.assertIn('counts as +1', page)
         self.assertNotIn('travel as exos', page)
         francaise = self._page(char, entrees, langue='fr').content.decode('utf-8')
-        self.assertIn("ne permet pas d'exporter la forgemagie", francaise)
+        self.assertIn("ne peut pas recevoir la forgemagie", francaise)
 
 
 class AShinyPieceTravelsAsForgemagieTests(TestCase):

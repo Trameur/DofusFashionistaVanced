@@ -66,7 +66,7 @@ class GameVersion:
 GAME_VERSIONS = {
     version.key: version for version in (
         GameVersion('dofus3', 'Dofus 3', 'items.db', 'item_db_dumped.dump',
-                    prefix='', seo_word='',
+                    prefix='', seo_word='3',
                     weapon_element_rate=1.0, element_potion_heals=False,
                     family='dofus3'),
         GameVersion('beta', 'Beta', 'items_beta.db',

@@ -95,6 +95,18 @@ class AWakfuSolveNeverReadsADofusMemoryRowTests(ResultPageCase):
                 self.assertEqual(b'dofus input', bytes(kept.input))
                 self.assertEqual(pickle.dumps(stored), bytes(kept.stored))
 
+    def test_a_new_solver_searches_again_and_leaves_the_saved_set_alone(self):
+        MEMORY.keep_better(self.asked.key, self.stored)
+        self.assertIsNotNone(MEMORY.get(self.asked.key))
+        with mock.patch.object(wakfu_solution, 'SOLVER_REVISION',
+                               wakfu_solution.SOLVER_REVISION + 1):
+            self.assertIsNone(MEMORY.get(self.asked.key))
+            with self.solving(self.stored) as run:
+                wakfu_search.search(self.asked, 0)
+            run.assert_called_once()
+            self.assertEqual(self.stored.item_per_slot, self.held().item_per_slot)
+            self.assertNotIn('The game has changed since', self.text())
+
     def test_a_closest_set_is_never_served_as_a_search_result(self):
         MEMORY.keep_better(self.asked.key, self.stored, CLOSEST)
         self.assertIsNone(MEMORY.get(self.asked.key))

@@ -72,11 +72,14 @@ DRACORUNE_PREFIX = 'draco'
 DRACORUNE_TOTAL = 'draco_total'
 DRACORUNE_LOCKS = 'dracorune_locks'
 TRANSCENDENCE_OPTION = 'transcendence'
+# Goes up when a search stored in a build may no longer hold under the rows below, see solver_rules
+SOLVER_RULES_REVISION = 1
 TRANSCENDENCE_KEY_REVISION = 1
 EXO_PLACEMENT_KEY_REVISION = 1
 TRANSCENDENCE_PREFIX = 'trans'
 TRANSCENDENCE_TOTAL = 'trans_total'
 EXO_PLACEMENT_PREFIX = 'exoon'
+EXO_SHOWN_PREFIX = 'exoshown'
 TRANSCENDENCE_LOCKS = 'transcendence_locks'
 EXO_LOCKS = 'exo_locks'
 ADDITION_BANS = 'addition_bans'
@@ -254,7 +257,7 @@ class Model:
                         item_id).stats if self.structure.get_item_by_id(
                             item_id) else ():
                     if other_id == stat_id:
-                        catalogue = value
+                        catalogue += value
                 if recorded <= catalogue:
                     continue
                 if stat.key in self._EXO_STAT_KEYS:
@@ -269,7 +272,10 @@ class Model:
                 item = deepcopy(item)
                 new_stats = []
                 seen_stat_ids = set()
+                catalogue = Counter()
                 for stat_id, value in item.stats:
+                    catalogue[stat_id] += value
+                for stat_id, value in catalogue.items():
                     if stat_id in item_overrides:
                         stat = self.structure.get_stat_by_id(stat_id)
                         if stat and stat.key in self._EXO_STAT_KEYS:
@@ -383,10 +389,13 @@ class Model:
     def create_item_number_variables(self):
         # Dofus 2/3 allow two copies of a setless ring; Retro 1.29 never allows the same ring twice.
         rings_can_double = get_game_version(self.structure.game_version).rings_can_double
+        self._doublable_rings = set()
         for item in self.items_list:
             doublable = (rings_can_double
                          and self.structure.get_type_name_by_id(item.type) == 'Ring'
                          and item.set is None)
+            if doublable:
+                self._doublable_rings.add(item.id)
             max_number = 2 if doublable else 1
             self.problem.setup_variable('x', item.id, 0, max_number)
     
@@ -405,6 +414,9 @@ class Model:
             self.problem.setup_variable('s', item_set.id, 0, self._max_set_pieces + 1)
             for slot_number in range(0, self._max_set_pieces + 2):
                 self.problem.setup_variable('ss', '%d_%d' % (item_set.id, slot_number), 0, 1)    
+
+    # More points than worn gear can give above a set's cap: 33 summons are the most in the item data
+    _OVERAGE_ROOM = 100
 
     def create_stat_total_variables(self):
         self.stat_count = len(self.stats_list)
@@ -437,7 +449,7 @@ class Model:
         for stat_id in self._capped_stat_ids:
             stat = self.structure.get_stat_by_id(stat_id)
             if stat and stat.name in self.stat_maximum:
-                self.problem.setup_variable('overage', stat_id, 0, self.stat_maximum[stat.name])
+                self.problem.setup_variable('overage', stat_id, 0, self._OVERAGE_ROOM)
 
         # One exo point per stat for the whole build, or one per forgeable piece
         exo_bound = None if self._exo_per_item else 1
@@ -840,6 +852,7 @@ class Model:
         self._add_dracorune_terms(count, model_input, for_minimums)
         self._add_transcendence_terms(model_input)
         self._add_exo_placement_terms(model_input)
+        self._add_exo_shown_rows(model_input.options or {})
         self._place_maximum_big_m_rows()
 
     def _add_dracorune_terms(self, count, model_input, for_minimums=False):
@@ -1151,7 +1164,7 @@ class Model:
             self._add_transcendence_pieces_row(columns, exos, wearable)
 
     def _add_transcendence_pieces_row(self, columns, exos, wearable):
-        """Runes and counted exos fit on the free forgeable copies worn, a worn exo carrier holding its own exo."""
+        """Runes and the exos worn pieces bring fit on the free forgeable copies worn, a carrier holding its own exo."""
         carriers = getattr(self, '_exo_carriers', None) or {}
         overed = getattr(self, '_overed_items', None) or set()
         holding = set().union(*carriers.values()) if carriers else set()
@@ -1162,7 +1175,8 @@ class Model:
             restriction = self.restrictions.exo_constraints.get(key)
             holders = [self._presence(item_id) for item_id in sorted(carriers.get(key, ()))
                        if item_id in worn_ids]
-            if restriction is None or (-restriction.constant <= 0 and not holders):
+            # A global point sits on no piece
+            if restriction is None or -restriction.constant > 0 or not holders:
                 continue
             counted.append(exos[key])
             if holders:
@@ -1324,6 +1338,29 @@ class Model:
                 self._exo_placement_terms.append((row, column))
             self._add_exo_placement_row(pulp.lpSum(placed[key]) <= 1,
                                         '%s_once_%s' % (EXO_PLACEMENT_PREFIX, key))
+
+    def _add_exo_shown_rows(self, options):
+        """The solve counts the point the sheet always shows, as an exo or as the rune that point replaces."""
+        if self._exo_per_item:
+            return
+        carriers = getattr(self, '_exo_carriers', None) or {}
+        runes = {rune['id']: rune['stat_key'] for group in (self.transcendence_runes or {}).values()
+                 for rune in group}
+        for stat in self.stats_list:
+            if stat.key not in self._EXO_STAT_KEYS:
+                continue
+            point = self.problem.pulp_vars['exo_%s' % stat.id] + pulp.lpSum(
+                self.problem.pulp_vars[name]
+                for name, (_number, rune_id) in sorted(self.transcendence_columns.items())
+                if runes[rune_id] == stat.key)
+            if options.get('%s_exo' % stat.key) is True and not self._exos_placed:
+                self._add_exo_placement_row(point >= 1, '%s_%s' % (EXO_SHOWN_PREFIX, stat.key))
+                continue
+            for item in self.items_list:
+                if item.id in carriers.get(stat.key, ()):
+                    self._add_exo_placement_row(
+                        point - self._presence(item.id) >= 0,
+                        '%s_%s_%s' % (EXO_SHOWN_PREFIX, stat.key, str(item.id).replace('-', '_')))
 
     def _force_exo_column(self, column, key):
         """A locked exo is placed, counted, and no worn piece carries one of its stat beside it."""
@@ -1627,8 +1664,9 @@ class Model:
                                             model_input.char_level)
         self.modify_maximum_stats(getattr(model_input, 'maximum_stats', None),
                                   model_input.char_level, model_input.objective_values,
-                                  model_input.options, getattr(model_input, 'crit_hinges', None))
+                                  getattr(model_input, 'crit_hinges', None))
         self.modify_locked_equip_constraints(locked_equips)
+        self.modify_single_copies(getattr(model_input, 'single_copies', None))
         self.modify_not_worn_together_constraints(locked_equips)
         self.modify_required_passives(required_passives(model_input.options))
         self.modify_forbidden_items_constraints(model_input.forbidden_equips,
@@ -1885,6 +1923,18 @@ class Model:
                 [(1, 'x', item.id) for item in members])
             self.restrictions.or_item_count_constraints[first.id] = restriction
 
+    def modify_single_copies(self, single_copies):
+        """A ring owned once is worn once; the others keep the two copies the game allows."""
+        single = set(single_copies or ())
+        for item_id in self._doublable_rings:
+            copies = 1 if item_id in single else 2
+            variable = self.problem.pulp_vars.get('x_%s' % str(item_id).replace('-', '_'))
+            if variable is not None:
+                variable.upBound = copies
+            restriction = self.restrictions.or_item_count_constraints.get(item_id)
+            if restriction is not None:
+                restriction.changeRHS(copies)
+
     def create_locked_equip_constraints(self):
         for item in self.items_list:
             restriction = self.problem.restriction_lt_eq(-1, [(-1, 'x', item.id)])
@@ -1996,10 +2046,9 @@ class Model:
             stat = self.structure.get_stat_by_id(stat_id)
             if not stat or stat.name not in self.stat_maximum:
                 continue
-            global_max = self.stat_maximum[stat.name]
             overage_matrix = [(1, 'overage', stat_id)]
             for family, key in keys:
-                overage_matrix.append((-global_max, family, key))
+                overage_matrix.append((-self._OVERAGE_ROOM, family, key))
             self.problem.restriction_lt_eq(0, overage_matrix)
 
     def create_light_set_constraints(self):
@@ -2478,10 +2527,10 @@ class Model:
         variables = self.problem.pulp_vars
         shown = variables['stat_%s' % stat.id]
         overage = variables['overage_%s' % stat.id]
-        global_max = self.stat_maximum[stat.name]
+        room = self._OVERAGE_ROOM
         prefix = MAXIMUM_CONSTRAINT % stat.id
         uncapped = self._maximum_binary('%s_sheet_%s' % (TRUNCATED_PREFIX, stat.id))
-        self._add_maximum_row(prefix + '_uncapped', overage + global_max * uncapped <= global_max)
+        self._add_maximum_row(prefix + '_uncapped', overage + room * uncapped <= room)
         picks = [uncapped]
         for number, (worn, cap) in enumerate(self._cap_tiers(stat)):
             pick = self._maximum_binary('%s_tier_%s_%d' % (TRUNCATED_PREFIX, stat.id, number))
@@ -2521,26 +2570,7 @@ class Model:
                 lambda low, _high: scored - max(0, cap - low) * at_cap >= cap - max(0, cap - low)))
         self._truncated_stats[stat.id] = scored
 
-    def _exo_shown_on_the_sheet(self, stat, options):
-        """[(name, constraint)] that count the exo point the sheet shows, so an absolute maximum sees it."""
-        if stat.key not in self._EXO_STAT_KEYS or getattr(self, '_exo_per_item', False):
-            return []
-        exo = self.problem.pulp_vars.get('exo_%s' % stat.id)
-        if exo is None:
-            return []
-        counted = []
-        if (options or {}).get('%s_exo' % stat.key) is True and not self._exos_placed:
-            counted.append(exo >= 1)
-        carriers = (getattr(self, '_exo_carriers', None) or {}).get(stat.key, ())
-        for item_id in sorted(carriers):
-            worn = self.problem.pulp_vars.get('p_%s' % str(item_id).replace('-', '_'))
-            if worn is not None:
-                counted.append(exo - worn >= 0)
-        return [('%s_exo_%d' % (MAXIMUM_CONSTRAINT % stat.id, number), constraint)
-                for number, constraint in enumerate(counted)]
-
-    def modify_maximum_stats(self, maximum_stats, level, objective_values=None, options=None,
-                             crit_hinges=None):
+    def modify_maximum_stats(self, maximum_stats, level, objective_values=None, crit_hinges=None):
         """maximum_stats is {stat name: (value, mode)}: absolute keeps the stat at most value, truncate stops scoring it above value; crit_hinges are the tiers modify_crit_hinges sets next."""
         lp = self.problem.pulp_lp
         for name in getattr(self, '_maximum_constraints', ()):
@@ -2576,13 +2606,14 @@ class Model:
             bound = _minimum_bound(version, stat.name, value, level)
             if mode == MAXIMUM_ABSOLUTE:
                 terms = self._maximum_expression(stat, dependencies)
+                # Counted in tenths, so that the fraction the sheet drops stays under the bound
+                parts = round(1 / min(rate for rate, _variable in terms))
+                terms = [(round(rate * parts), variable) for rate, variable in terms]
+                bound = bound * parts + parts - 1
                 name = MAXIMUM_CONSTRAINT % stat.id
                 lp.addConstraint(pulp.lpSum(c * v for c, v in terms) <= bound, name)
                 self._maximum_constraints.append(name)
                 self._maximum_rows.append((stat.name, value, bound, terms, name))
-                for exo_name, constraint in self._exo_shown_on_the_sheet(stat, options):
-                    lp.addConstraint(constraint, exo_name)
-                    self._maximum_constraints.append(exo_name)
                 if (stat.id in self._capped_stat_ids and stat.name in self.stat_maximum
                         and bound < self.stat_maximum[stat.name]):
                     self._add_sheet_value_rows(stat)
@@ -2603,11 +2634,24 @@ class Model:
                 lp.modifiedConstraints = [c for c in lp.modifiedConstraints
                                           if c is not constraint]
             excess = pulp.LpVariable('excess_%d' % number, 0)
-            lp.addConstraint(pulp.lpSum(c * v for c, v in terms) - excess <= bound,
+            parts = terms[0][0]
+            lp.addConstraint(pulp.lpSum(c * v for c, v in terms) - parts * excess <= bound,
                              'elastic_max_%d' % number)
             excesses.append((name, excess, asked, 1.0 / max(abs(asked), 1)))
         self._maximum_rows = []
         return excesses
+
+    def whole_excesses(self, excesses):
+        """Rounds the excesses of the last solution up to whole points, as the sheet does; True when one was in between, and they stay whole in the next runs."""
+        between = False
+        for _name, variable, _asked, _weight in excesses:
+            reached = variable.varValue or 0
+            variable.varValue = math.ceil(reached - 0.01)
+            between = between or variable.varValue - reached > 0.01
+        if between:
+            for _name, variable, _asked, _weight in excesses:
+                variable.cat = pulp.LpInteger
+        return between
 
     def add_elastic_minimums(self, minimum_stats, level):
         """The minimums turned into ones a shortfall can make up, as [(name, shortfall, asked, 1 / asked)]; never on a pooled model, ValueError when a minimum has no variable."""
@@ -2958,7 +3002,8 @@ class ModelInput(object):
                  stat_points_to_distribute, empty_slot_types=None, stat_overrides=None,
                  modifier_values=None, modifier_overlaps=None, gender=None,
                  char_name=None, item_terms=None, crit_hinges=None, gap=0,
-                 maximum_stats=None, range_hinges=None, point_caps=None, aim=None):
+                 maximum_stats=None, range_hinges=None, point_caps=None, aim=None,
+                 single_copies=None):
         self.char_level = char_level
         self.base_stats_by_attr = base_stats_by_attr
         self.minimum_stats = minimum_stats
@@ -2990,6 +3035,8 @@ class ModelInput(object):
                            if cap is not None}
         # What the weights are aimed at, with its key_parts(); the model reads only the weights
         self.aim = aim
+        # Ids of the rings the build may wear once although the game allows two copies
+        self.single_copies = tuple(sorted(single_copies or ()))
 
     def _point_cap_items(self):
         return tuple(sorted((getattr(self, 'point_caps', None) or {}).items()))
@@ -3105,6 +3152,9 @@ class ModelInput(object):
         aim = getattr(self, 'aim', None)
         if aim is not None:
             parts.append(['aim', aim.key_parts()])
+        single_copies = getattr(self, 'single_copies', None)
+        if single_copies:
+            parts.append(['single copies', single_copies])
         parts.extend(rune_parts)
         return _stable_digest(parts)
 
@@ -3158,6 +3208,9 @@ class ModelInput(object):
         aim = getattr(self, 'aim', None)
         if aim is not None:
             key += (('aim', aim.key_parts()),)
+        single_copies = getattr(self, 'single_copies', None)
+        if single_copies:
+            key += (('single copies', single_copies),)
         for part in rune_parts:
             if part[0] == 'dracorunes':
                 key += (('dracorunes', part[1], tuple(part[2]))

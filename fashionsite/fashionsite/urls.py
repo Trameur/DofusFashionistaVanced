@@ -35,7 +35,6 @@ from chardata import home_view, login_view, views, projects_view, base_stats_vie
     coaching_view, workshop_view, profile_view, tag_view, api_view, nl_build_view, dofusbook_view, dofusbook_export_view, text_build_view, csp_report_view, kofi_view, forgemagie_view, \
     inventory_view, guides_view, admin_tools_view, character_assets, fashionista_build_view, \
     page_seen_view, admin_import_failures, long_search_view, user_settings_view, build_card_view
-from chardata.models import Char
 from chardata.encoded_char_id import encode_char_id
 admin.autodiscover()
 
@@ -82,7 +81,7 @@ def manifest_view(request):
 def service_worker_view(request):
     """Offline-first service worker; served at root so its scope covers the site."""
     sw = """
-const CACHE = 'fashionista-v3';
+const CACHE = 'fashionista-v4';
 const OFFLINE_URL = '/offline/';
 function keep(req, resp) {
     if (!resp.ok) return;
@@ -104,6 +103,10 @@ self.addEventListener('fetch', function(e) {
     if (req.method !== 'GET') return;
     var url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
+    if (/\\/s\\/.*\\/[^/]+\\/card-[a-z]+-[a-z]{2}\\.png$/.test(url.pathname)) {
+        e.respondWith(fetch(req, {cache: 'no-cache'}));
+        return;
+    }
     if (req.mode === 'navigate') {
         e.respondWith(fetch(req).catch(function() { return caches.match(OFFLINE_URL); }));
         return;
@@ -272,6 +275,7 @@ def _sitemap_encyclopedia_sets(base_url, language='en'):
         from chardata import encyclopedia_view
         from chardata.official_site import get_set_link
         from chardata.data_versions import catalogue_versions
+        from chardata.version_content import canonical_page_version
         from fashionistapulp.game_versions import reader_dofus_versions
         rows = []
         seen = set()
@@ -279,6 +283,8 @@ def _sitemap_encyclopedia_sets(base_url, language='en'):
             structure = encyclopedia_view.get_structure(game_version)
             for set_id, item_set in structure.sets_dict.items():
                 if not structure.get_available_set_items(item_set):
+                    continue
+                if canonical_page_version(game_version, 'set', set_id) != game_version:
                     continue
                 set_name = (item_set.localized_names.get(language)
                             or item_set.localized_names.get('en')
@@ -319,6 +325,7 @@ def _sitemap_encyclopedia_resources(base_url, language='en'):
         from chardata.official_site import get_resource_link
         from fashionistapulp.fashionista_config import get_items_db_path
         from chardata.data_versions import catalogue_versions
+        from chardata.version_content import canonical_page_version
         from fashionistapulp.game_versions import reader_dofus_versions
         rows = []
         seen = set()
@@ -383,6 +390,9 @@ def _sitemap_encyclopedia_resources(base_url, language='en'):
                             (res_id, res_subtype), {})[lang] = localised
 
                 for ankama_id, subtype, name, english in rows_resources:
+                    if canonical_page_version(game_version, 'resource',
+                                              (subtype, ankama_id)) != game_version:
+                        continue
                     names = dict(names_by_resource.get((ankama_id, subtype)) or {})
                     if english:
                         names['en'] = english
@@ -419,6 +429,7 @@ def _sitemap_encyclopedia_monsters(base_url, language='en'):
         from chardata.official_site import get_monster_link
         from fashionistapulp.fashionista_config import get_items_db_path
         from chardata.data_versions import catalogue_versions
+        from chardata.version_content import canonical_page_version
         from fashionistapulp.game_versions import reader_dofus_versions
         rows = []
         seen = set()
@@ -491,6 +502,8 @@ def _sitemap_encyclopedia_monsters(base_url, language='en'):
                         names_by_monster.setdefault(monster_id, {})[lang] = localised
 
                 for monster_id, name, english in rows_monsters:
+                    if canonical_page_version(game_version, 'monster', monster_id) != game_version:
+                        continue
                     if not has_display_name({'en': name}):
                         continue
                     names = dict(names_by_monster.get(monster_id) or {})
@@ -663,14 +676,7 @@ def _sitemap_pages(base_url):
         pass
 
     try:
-        from urllib.parse import quote
-        from chardata.served_versions import is_served
-        unserved = [key for key in GAME_VERSIONS if not is_served(key)]
-        # A /s/ URL whose build has no stored solution 404s.
-        shared_chars = (Char.objects
-                        .filter(link_shared=True, deleted=False)
-                        .exclude(minimal_solution=b'')
-                        .exclude(game_version__in=unserved)
+        shared_chars = (shared_builds_view._shared_chars()
                         .only('char_name', 'char_class', 'level', 'game_version', 'modified_time')
                         .order_by('-view_count', '-modified_time')[:5000])
         for char in shared_chars:

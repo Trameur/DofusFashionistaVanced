@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest import mock
 
@@ -100,10 +101,10 @@ class ASolveIsQueuedInsteadOfRunInTheRequestTests(_QueueMixin, TestCase):
 
     def test_the_worker_runs_a_continued_search_and_lands_on_the_set(self):
         char = self.build()
-        job = LongSearch.objects.create(char=char, level='standard', scale=1, visitor='v',
-                                        created=timezone.now(), seen=timezone.now(),
-                                        kind=long_search.CONTINUE)
-        long_search.claim_next(STANDARD_LANE)
+        LongSearch.objects.create(char=char, level='standard', scale=1, visitor='v',
+                                  created=timezone.now(), seen=timezone.now(),
+                                  kind=long_search.CONTINUE)
+        job = long_search.claim_next(STANDARD_LANE)
         with mock.patch('chardata.fashion_action.continue_stored_search') as searched:
             long_search.run(job)
         job.refresh_from_db()
@@ -238,7 +239,8 @@ class TheLanesBoundHowManySearchesRunTests(_QueueMixin, TestCase):
 
     def test_past_the_client_ceiling_the_tailor_link_answers_too_many(self):
         char = self.build()
-        with mock.patch('chardata.rate_limit.hits', return_value=10 ** 6):
+        with mock.patch('chardata.solver_slots.SOLVES_PER_CLIENT', 0), \
+                mock.patch('chardata.solver_slots.SOLVES_PER_ADDRESS', 0):
             with self.solving(_SeededModel(_Clock(), 30), _ElasticModel(_Clock(), [], [])):
                 response = self.client.get('/fashion/%d/' % char.pk)
         self.assertEqual(429, response.status_code)
@@ -260,6 +262,18 @@ class ACrashedSearchIsRetriedOrFailedNeverLostTests(_QueueMixin, TestCase):
         self.assertEqual(0, long_search.ahead_of(first))
         self.assertEqual(first.pk, long_search.claim_next(STANDARD_LANE).pk)
         self.assertEqual(second.pk, long_search.claim_next(0).pk)
+
+    def test_a_long_search_waits_for_the_worker_that_replaces_a_dead_one(self):
+        job = self.standard(self.build())
+        LongSearch.objects.filter(pk=job.pk).update(scale=4)
+        long_search.claim_next(0)
+        self.die(job)
+        for dead_for, state in ((1, LongSearch.QUEUED), (2, LongSearch.FAILED)):
+            long_search.LongSearchLease.objects.filter(pk=long_search._lease_id(0)).update(
+                beat=timezone.now() - timedelta(seconds=dead_for * long_search.DEAD_SECONDS + 5))
+            long_search.expire()
+            job.refresh_from_db()
+            self.assertEqual(state, job.state)
 
     def test_a_search_that_kills_its_worker_twice_is_failed(self):
         job = self.standard(self.build())
@@ -289,8 +303,8 @@ class ACrashedSearchIsRetriedOrFailedNeverLostTests(_QueueMixin, TestCase):
         self.assertEqual(before, bytes(char.minimal_solution or b''))
 
     def test_a_search_that_raises_is_failed_at_once(self):
-        job = self.standard(self.build())
-        long_search.claim_next(0)
+        self.standard(self.build())
+        job = long_search.claim_next(0)
         with mock.patch('chardata.long_search._solve', side_effect=RuntimeError('boom')):
             long_search.run(job)
         job.refresh_from_db()

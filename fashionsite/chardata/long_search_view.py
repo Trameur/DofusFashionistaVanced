@@ -37,16 +37,34 @@ def _page(request, char, template, context):
     return _no_store(set_response(request, 'chardata/' + template, context, char))
 
 
-def _to_wait(request, char):
-    return _no_store(HttpResponseRedirect(version_reverse(request, 'long_search_wait', char.id)))
+def _numbered(url, number):
+    return '%s?search=%d' % (url, number) if number else url
+
+
+def _followed(request, char):
+    """(the build's search whose number the address carries, that number), else (its latest one, None)."""
+    number = request.GET.get('search', '')
+    if number.isdecimal():
+        job = LongSearch.objects.filter(char=char, pk=number).first()
+        if job is not None:
+            return job, job.pk
+    return latest(char), None
+
+
+def _to_wait(request, char, number=None):
+    return _no_store(HttpResponseRedirect(_numbered(
+        version_reverse(request, 'long_search_wait', char.id), number)))
 
 
 def _queued(request, char, level, scale, kind, args, in_request):
-    """The wait page of the search queued now; in_request() when the queue is closed, 429 when it refuses."""
+    """The wait page of the search the queue answers with, held by the response as search; in_request() when the queue is closed, 429 when it refuses."""
     from chardata.solver_slots import refused_response
     job, refused = queue(request, char, level, scale, kind, args)
     if job is not None:
-        return _to_wait(request, char)
+        # A piece change says what it did, so its page follows it and not a later search
+        response = _to_wait(request, char, job.pk if job.kind == CHANGE else None)
+        response.search = job
+        return response
     if refused == CLOSED:
         return in_request()
     return refused_response(request, char, refused)
@@ -67,6 +85,15 @@ def _long_start(request, char, level):
                   'start_url': version_reverse(request, 'long_search_start', char.id)})
 
 
+def changed_page(request, char):
+    """What a solve in the request answers when the build changed during it."""
+    return _page(request, char, 'long_search_wait.html',
+                 {'request': request, 'user': request.user, 'char_id': char.id, 'noindex': True,
+                  'state': LongSearch.CHANGED, 'level': DEFAULT_EFFORT,
+                  'start_url': version_reverse(request, 'long_search_start', char.id),
+                  'build_url': build_section_url(request, char.id)})
+
+
 def _solve_at(request, char, level, scale, spells=False, seed=None):
     """A remembered answer at once, else the wait page of a queued search; the solve runs in the request without a queue."""
     from chardata.fashion_action import SearchNeeded, _fashion, memory_only, solve_now
@@ -80,7 +107,7 @@ def _solve_at(request, char, level, scale, spells=False, seed=None):
     if job is not None and job.state in ACTIVE:
         return _to_wait(request, char)
     try:
-        with memory_only():
+        with memory_only(scale):
             return _fashion(request, char.id, char, spells, seed)
     except SearchNeeded:
         pass
@@ -128,15 +155,15 @@ def start_long_search(request, char_id):
 @require_GET
 def long_search_wait(request, char_id):
     char = get_char_or_raise(request, char_id)
-    job = latest(char)
+    job, number = _followed(request, char)
     if job is None:
         return HttpResponseRedirect(build_section_url(request, char.id))
     expire()
     job.refresh_from_db()
     touch(job)
     if job.state not in ACTIVE and job.state not in ENDED:
-        return _no_store(HttpResponseRedirect(version_reverse(request, 'long_search_result',
-                                                              char.id)))
+        return _no_store(HttpResponseRedirect(_numbered(
+            version_reverse(request, 'long_search_result', char.id), number)))
     retry = {CONTINUE: 'continue_search', CLOSEST: 'find_closest_set'}.get(job.kind,
                                                                          'long_search_start')
     context = {'request': request, 'user': request.user, 'char_id': char.id, 'noindex': True,
@@ -148,8 +175,10 @@ def long_search_wait(request, char_id):
                'fast': job.scale <= 1, 'shorter': job_args(job).get('shorter', False),
                'start_url': (version_reverse(request, retry, char.id)
                              if job.kind != CHANGE else None),
-               'state_url': version_reverse(request, 'long_search_state', char.id),
-               'result_url': version_reverse(request, 'long_search_result', char.id),
+               'state_url': _numbered(version_reverse(request, 'long_search_state', char.id),
+                                      number),
+               'result_url': _numbered(version_reverse(request, 'long_search_result', char.id),
+                                       number),
                'build_url': build_section_url(request, char.id)}
     return _page(request, char, 'long_search_wait.html', context)
 
@@ -157,7 +186,7 @@ def long_search_wait(request, char_id):
 @require_GET
 def long_search_state(request, char_id):
     char = get_char_or_raise(request, char_id)
-    job = latest(char)
+    job, _number = _followed(request, char)
     if job is None:
         return _no_store(JsonResponse({'state': 'failed', 'ahead': 0, 'elapsed': 0, 'budget': 0}))
     return _no_store(JsonResponse(state_of(job, _budget(char, job))))
@@ -166,13 +195,12 @@ def long_search_state(request, char_id):
 @require_GET
 def long_search_result(request, char_id):
     char = get_char_or_raise(request, char_id)
-    job = latest(char)
+    job, number = _followed(request, char)
     if job is None:
         return HttpResponseRedirect(build_section_url(request, char.id))
     touch(job)
     if job.state in ACTIVE or job.state in ENDED:
-        return _no_store(HttpResponseRedirect(version_reverse(request, 'long_search_wait',
-                                                              char.id)))
+        return _to_wait(request, char, number)
     remove_cache_for_char(char.id)
     args = job_args(job)
     note = args.get('note') or (

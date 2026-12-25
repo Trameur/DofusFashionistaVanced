@@ -16,6 +16,7 @@
 
 """The page that reads a Wakfu build back from our JSON file, and the export of that file."""
 
+from django.db import transaction
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 from django.utils.translation import gettext
@@ -23,8 +24,9 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_safe
 
 from chardata import (export_count, fashionista_build, import_capture, text_build_view,
-                      visitor_throttle, wakfu_build_file, wakfu_builds, wakfu_create_view, wakfu_items,
-                      wakfu_outside_codes, wakfu_outside_form, wakfu_own_link, wakfu_text_build)
+                      visitor_throttle, wakfu_build_file, wakfu_builds, wakfu_create_view,
+                      wakfu_enchant, wakfu_items, wakfu_outside_codes, wakfu_outside_form,
+                      wakfu_own_link, wakfu_text_build)
 from chardata.anon_projects import get_anon_char_id
 from chardata.create_project_view import (guest_create_refused, has_too_many_projects,
                                           is_anon_cant_create)
@@ -141,7 +143,8 @@ def _shown(request, text, create=False):
     token, attempt_id, new = _attempt(request, text)
     if new and not reading.problems:
         request.sent_attempt = 'read'
-    if (not create or reading.problems or outside and outside['moved']
+    if (not create or reading.problems
+            or outside and (outside['moved'] or outside['other_build'])
             or has_too_many_projects(request)):
         _note_preview(attempt_id, reading)
         return _page(request, text, preview=_preview(reading), outside=outside)
@@ -152,9 +155,14 @@ def _shown(request, text, create=False):
     if asked is not None:
         _note_preview(attempt_id, reading)
         return asked
-    char = wakfu_create_view.new_build(request, reading.name, reading.char_name, reading.level,
-                                       reading.choices, private=private)
-    wakfu_build_file.write(char, reading)
+    try:
+        with transaction.atomic():
+            char = wakfu_create_view.new_build(
+                request, reading.name, reading.char_name, reading.level, reading.choices,
+                private=private, finish=lambda build: wakfu_build_file.write(build, reading))
+    except wakfu_enchant.StaleResult:
+        return _page(request, text, 409,
+                     error=gettext('This build has a new result. Reload the page.'))
     if token:
         text_build_view._count_confirmed(token)
         if reading.warnings:

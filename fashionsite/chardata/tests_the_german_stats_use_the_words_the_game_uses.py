@@ -30,7 +30,7 @@ MOTS_DU_JEU = {
     'MP Reduction': ('BP-Entzug', 'MP-Reduzierung'),
     'Resists': ('Resistenzen', 'Widersteht'),
     'Summons': ('Beschwörungen', 'Ladung'),
-    'Leeching': ('Leveln', 'Blutegel'),
+    'Leeching': ('Mitziehen lassen', 'Blutegel'),
 }
 
 # Our msgid -> Ankama's English term, when it differs

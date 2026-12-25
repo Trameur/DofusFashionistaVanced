@@ -18,7 +18,7 @@
 
     {% if error_message %}<p class='text'><strong>{{ error_message }}</strong></p>{% endif %}
     <span id='login-error-top' class='error-message'>{% if error_msg == 'too_many' %}{% trans "You have reached the maximum number of builds. Please delete some old builds and try again." %}{% elif error_msg == 'copy_limit' %}{% trans "You have copied too many builds for now. Please try again later or log in." %}{% elif error_msg == 'create_limit' %}{% trans "You have created too many builds for now. Please try again later or log in." %}{% endif %}</span>
-    {% if error_msg == 'other_game' %}
+    {% if error_msg == 'other_game' and experiments.WAKFU %}
     <p class='text'>{% trans "Dofus and Wakfu are two different games: a build cannot be copied from one to the other. Create a new build in the other game instead." %}</p>
     {% endif %}
     {% if error_msg == 'guest_has_one' %}
@@ -72,6 +72,7 @@
             {# Three states: private, public, and public once dressed #}
                       <td class="load-project-cell visibility-cell"
                           data-visibility-build="{{ wrapped_char.char.id }}"
+                          {% if not wrapped_char.char.minimal_solution %}data-publish-refusal="{% trans 'Not shown in the gallery: this build has no saved gear yet.' %}"{% endif %}
                           data-visibility-state="{% if wrapped_char.char.link_shared %}public{% elif wrapped_char.char.auto_publish %}pending{% else %}private{% endif %}">
                           <div style="width: 170px;">
             {# The gallery's refusal reason replaces a promise #}
@@ -175,7 +176,11 @@ function deleteProj() {
            }).fail(sayNotSaved);
 }
 
+var duplicating = false;
 function duplicateProj() {
+    if (duplicating) return;
+    duplicating = true;
+    updateButtonStates();
     var checkboxesList = new Array();
     $(".project-checkbox:checkbox:checked").each(function(){
         checkboxesList.push($(this).val());
@@ -187,12 +192,20 @@ function duplicateProj() {
                 if (data === 'ok') {
                     $("#login-error").empty();
                     location.reload();
-                } else if (data === 'too_many') {
+                    return;
+                }
+                duplicating = false;
+                updateButtonStates();
+                if (data === 'too_many') {
                     $("#login-error").text('{% trans "You have reached the maximum number of builds. Please delete some old builds and try again." %}');
                 } else if (data === 'error') {
                     $("#login-error").text("{% trans 'An error has occurred' %}");
                 }
-           }).fail(sayNotSaved);
+           }).fail(function() {
+               duplicating = false;
+               updateButtonStates();
+               sayNotSaved();
+           });
 }
 
 {% if experiments.COMPARE_SETS %}
@@ -229,7 +242,7 @@ function updateButtonStates() {
     {% endif %}
     
     $("#button-duplicate-project").prop('disabled',
-        numberCheckboxesChecked !== 1);
+        duplicating || numberCheckboxesChecked !== 1);
     $(".button-copy-to-version").prop('disabled',
         numberCheckboxesChecked !== 1);
 }
@@ -285,7 +298,7 @@ $(document).ready(function() {
                         cell.setAttribute('data-visibility-state',
                                           publier ? 'public' : 'private');
                         etat.textContent = publier
-                            ? '{{ msg_in_gallery|escapejs }}'
+                            ? (cell.getAttribute('data-publish-refusal') || '{{ msg_in_gallery|escapejs }}')
                             : '{{ msg_private|escapejs }}';
                         bouton.textContent = publier
                             ? '{{ msg_make_private|escapejs }}'

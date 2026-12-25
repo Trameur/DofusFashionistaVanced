@@ -21,6 +21,14 @@ class ThePiecesOfASlotTests(ResultPageCase):
         self.assertEqual(200, response.status_code)
         return response
 
+    def test_only_the_main_weapon_picker_warns_about_the_off_hand(self):
+        for slot in ('FIRST_WEAPON', 'SECOND_WEAPON', 'HEAD'):
+            with self.subTest(slot=slot):
+                page = self.page(slot=slot).content.decode('utf-8')
+                self.assertEqual(slot == 'FIRST_WEAPON', 'A two-handed weapon removes your '
+                                 'off-hand item. It may return when you switch back.' in page)
+                self.assertEqual(slot != 'FIRST_WEAPON', 'The other pieces stay.' in page)
+
     def test_the_piece_worn_is_shown_with_its_lines_and_cannot_be_picked(self):
         worn = get_structure('wakfu').get_item_by_id(self.stored.item_per_slot['HEAD'])
         response = self.page('&q=zzzz')

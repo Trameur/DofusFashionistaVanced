@@ -61,6 +61,19 @@ class AWakfuRecipeListsItsIngredientsAndJobTests(TestCase):
             self.assertEqual([quantity for _id, _subtype, quantity in rows], quantities,
                              language)
 
+    def test_a_quantity_over_a_thousand_has_the_separator_of_the_language(self):
+        found = self.conn.execute(
+            'SELECT r.item, r.quantity FROM item_recipes r JOIN items i ON i.id = r.item'
+            " AND i.removed = 0 WHERE r.quantity > 999"
+            ' ORDER BY r.item LIMIT 1').fetchone()
+        if found is None:
+            self.skipTest('no quantity over a thousand')
+        self.item, quantity = found
+        for language, separator in (('en', ','), ('fr', '\u202f'), ('de', '.')):
+            with self.subTest(language=language):
+                section = self.section(self.page(language))
+                self.assertIn('{:,}'.format(quantity).replace(',', separator) + ' x', section)
+
     def test_each_ingredient_is_named_in_the_page_language(self):
         rows = self.conn.execute(
             'SELECT ingredient_ankama_id, ingredient_subtype FROM item_recipes WHERE item = ?',

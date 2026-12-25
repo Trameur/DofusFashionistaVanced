@@ -59,3 +59,12 @@ class AGuestHoldsSeveralBuildsTests(TestCase):
         self.client.post('/saveprojecttouser/')
         self.assertEqual({self.main.pk, self.retro.pk},
                          set(Char.objects.filter(owner=user).values_list('pk', flat=True)))
+
+    def test_signing_in_claims_the_others_when_one_is_gone(self):
+        user = User.objects.create_user('newcomer', 'newcomer@example.test', 'pw')
+        Char.objects.filter(pk=self.main.pk).delete()
+        self.client.force_login(user)
+        self.assertEqual(200, self.client.post('/saveprojecttouser/').status_code)
+        self.assertEqual([self.retro.pk],
+                         list(Char.objects.filter(owner=user).values_list('pk', flat=True)))
+        self.assertNotIn('char_ids', self.client.session)

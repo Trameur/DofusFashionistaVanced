@@ -67,8 +67,10 @@ def version_switch_href(context, version_key):
     version_prefix = '' if version_key == 'dofus3' else '/' + version_key
     base_path = context.get('version_switch_base_path', '/') or '/'
     current = context.get('current_game_version', 'dofus3')
-    if version_key == current:
-        return prefix + version_prefix + base_path
+    # The login page says Wakfu to a reader who comes from it, with no address under /wakfu/
+    here = prefix + version_prefix + base_path
+    if version_key == current and (current != 'wakfu' or is_routed(here)):
+        return here
     if not context.get('version_switch_is_entity'):
         if 'wakfu' in (version_key, current) and base_path.startswith('/guides/'):
             # Any slug resolves, but no guide is shared between the two games

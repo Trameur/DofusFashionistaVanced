@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """A new address on an account takes effect only from the page behind the link mailed to it."""
+import datetime
 import re
 from unittest import mock
 
 from django.contrib.auth.models import User
-from django.core import mail
+from django.core import mail, signing
 from django.test import Client, TestCase
+from django.utils.crypto import salted_hmac
 from social_django.models import UserSocialAuth
 
 from chardata import manage_account_view
+from chardata.models import RateCounter
 
 FORMER = 'former@test.local'
 NEW = 'new@test.local'
@@ -186,6 +189,69 @@ class OpeningTheLink(_AnAccount):
         response = self.client.post(unused)
         self.assertRedirects(response, '/email_change/invalid/')
         self.assertEqual(self.stored_address(), FORMER)
+
+    def let_time_pass(self, **time):
+        for counter in RateCounter.objects.all():
+            counter.window_start -= datetime.timedelta(**time)
+            counter.save()
+
+    def test_a_link_outlives_the_day_that_followed_the_former_change(self):
+        self.save_address(NEW)
+        self.client.post(self.mailed_link())
+        self.let_time_pass(hours=23, minutes=59)
+        self.save_address('third@test.local')
+        link = self.mailed_link()
+        self.let_time_pass(minutes=2)
+        self.client.post(link)
+        self.assertEqual(self.stored_address(), 'third@test.local')
+
+    def test_the_link_is_checked_again_when_the_change_is_written(self):
+        self.save_address(NEW)
+        older = self.mailed_link()
+        self.save_address('third@test.local')
+        newer = self.mailed_link()
+        real = manage_account_view._get_non_social_users_for_email
+        opened = []
+
+        def look(address):
+            if not opened:
+                opened.append(address)
+                self.client.post(newer)
+            return real(address)
+
+        with mock.patch.object(manage_account_view, '_get_non_social_users_for_email', look):
+            response = self.client.post(older)
+        self.assertRedirects(response, '/email_change/invalid/')
+        self.assertEqual(self.stored_address(), 'third@test.local')
+
+    def link_mailed_before_the_moment_was_in_it(self, new_address, applied):
+        self.user.refresh_from_db()
+        current = salted_hmac(
+            manage_account_view.EMAIL_CHANGE_SALT,
+            '%s|%s|%d' % (self.user.email, self.user.password, applied), algorithm='sha1').hexdigest()
+        return '/confirm_email_change/%s/' % signing.dumps(
+            {'user': self.user.pk, 'new': new_address, 'current': current},
+            salt=manage_account_view.EMAIL_CHANGE_SALT)
+
+    def test_a_link_mailed_before_the_moment_was_in_it_still_works(self):
+        self.save_address(NEW)
+        self.client.post(self.mailed_link())
+        self.let_time_pass(hours=1)
+        link = self.link_mailed_before_the_moment_was_in_it('third@test.local', 1)
+        self.client.post(link)
+        self.assertEqual(self.stored_address(), 'third@test.local')
+
+    def test_a_link_mailed_before_the_moment_was_in_it_ends_with_a_later_change(self):
+        for applied in (0, 1):
+            with self.subTest(applied=applied):
+                User.objects.filter(pk=self.user.pk).update(email=FORMER)
+                RateCounter.objects.all().delete()
+                link = self.link_mailed_before_the_moment_was_in_it('third@test.local', applied)
+                for address in (NEW, FORMER):
+                    self.save_address(address)
+                    self.client.post(self.mailed_link())
+                self.assertEqual(self.stored_address(), FORMER)
+                self.assertRedirects(self.client.post(link), '/email_change/invalid/')
 
     def test_a_password_change_ends_the_link(self):
         self.save_address(NEW)

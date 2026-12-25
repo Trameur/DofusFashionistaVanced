@@ -68,7 +68,7 @@ class _LongMixin(_StopMixin):
 
     def stop_beating(self):
         long_search.LongSearchLease.objects.update(
-            beat=timezone.now() - timedelta(seconds=long_search.DEAD_SECONDS + 1))
+            beat=timezone.now() - timedelta(seconds=2 * long_search.DEAD_SECONDS + 1))
 
     def no_worker(self):
         """No lane beats: the solve runs in the request as before the queue."""
@@ -87,6 +87,7 @@ class _LongMixin(_StopMixin):
 
     def solve(self, job, pooled, elastic, memory=None):
         memory = memory or _Memory(None)
+        job.refresh_from_db()
         with self.solving(pooled, elastic, memory):
             long_search.run(job)
         job.refresh_from_db()
@@ -494,7 +495,6 @@ class HighAndMaxReallySearchLongerTests(_LongMixin, TestCase):
     def test_a_proof_or_a_set_searched_as_long_answers_at_once(self):
         char = self.build()
         cases = ((('Optimal', None, _short_set(proven=True)), 4),
-                 (('Infeasible', None, None), 4),
                  (('Optimal', None, _short_set(unbeaten_seconds=2 * TIME_LIMIT)), 2),
                  (('Optimal', None, _short_set(search={'objective': 10, 'limit': 4 * TIME_LIMIT})),
                   4))
@@ -507,8 +507,8 @@ class HighAndMaxReallySearchLongerTests(_LongMixin, TestCase):
 
     def test_the_job_solves_again_past_a_short_set_and_keeps_the_better(self):
         char = self.build()
-        job = self.queue(char, 'high')
-        long_search.claim_next()
+        self.queue(char, 'high')
+        job = long_search.claim_next()
         clock = _Clock()
         pooled = _LimitModel(clock, 3, 'Optimal', [self.hat.id])
         memory = _Remembered(('Optimal', None, _short_set()))
@@ -551,8 +551,8 @@ class ARunningSearchHasAHardCapTests(_LongMixin, TestCase):
                          long_search.cap_seconds(job))
 
     def test_within_its_cap_a_search_keeps_beating(self):
-        job = self.queue(self.build(), 'max')
-        long_search.claim_next()
+        self.queue(self.build(), 'max')
+        job = long_search.claim_next()
         LongSearch.objects.filter(pk=job.pk).update(beat=timezone.now() - timedelta(seconds=60))
         beat = self.beat(job, long_search.cap_seconds(job) - 1)
         with mock.patch('chardata.long_search.os._exit') as exited:

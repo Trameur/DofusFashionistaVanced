@@ -113,8 +113,12 @@
             {% endfor %}
         </ul>
         {% endfor %}
-        {% if nothing_more_to_take and points_left %}
+        {% if nothing_more_to_take and points_left and not choices_moved %}
+        {% if manual_points %}
+        <p class="wakfu-small">{% trans "You left these points unspent in your manual allocation." %}</p>
+        {% else %}
         <p class="wakfu-small">{% trans "The search found nothing to gain from the points left: place them as you like." %}</p>
+        {% endif %}
         {% endif %}
     </section>
     {% endif %}

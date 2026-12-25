@@ -175,6 +175,29 @@ class AWakfuBuildFileBringsBackEveryField(ResultPageCase):
         self.assertIn('This set was imported:', page)
         self.assertNotIn('/wakfu/continuesearch/', page)
 
+    def test_a_refused_set_leaves_no_build_or_guest_session_pointing_to_it(self):
+        payload = self.exported()
+        self.client.logout()
+        before = Char.objects.count()
+        with mock.patch.object(wakfu_search, 'keep', return_value=False) as keep:
+            answer = self.post(payload)
+        keep.assert_called_once()
+        self.assertEqual(409, answer.status_code)
+        self.assertEqual(before, Char.objects.count())
+        self.assertNotIn('wakfu', self.client.session.get('char_ids', {}))
+
+    def test_a_stale_enchantment_rolls_back_the_whole_import(self):
+        payload = self.exported()
+        payload['enchantment'] = {name: payload['set'][name]
+                                  for name in ('runes', 'sublimations', 'specials', 'aptitudes')}
+        before = Char.objects.count()
+        with mock.patch.object(wakfu_enchant, 'save',
+                               side_effect=wakfu_enchant.StaleResult) as save:
+            answer = self.post(payload)
+        save.assert_called_once()
+        self.assertContains(answer, 'This build has a new result.', status_code=409)
+        self.assertEqual(before, Char.objects.count())
+
     def test_the_preview_creates_nothing(self):
         before = Char.objects.count()
         response = self.post(self.exported(), confirm=False)
@@ -184,6 +207,40 @@ class AWakfuBuildFileBringsBackEveryField(ResultPageCase):
     def test_only_the_owner_exports(self):
         self.client.force_login(User.objects.create_user('someone_else'))
         self.assertNotEqual(self.client.get(self.file).status_code, 200)
+
+    def test_an_old_set_that_names_one_element_twice_counts_it_once(self):
+        old = copy.deepcopy(self.solved)
+        old.origin = wakfu_solution.IMPORTED
+        lines = list(old.spread)
+        index = next(i for i, line in enumerate(lines) if len(line[-1]) > 1 and line[3])
+        position, item, key, value, names = lines[index]
+        first, second = names[:2]
+        lines[index] = (position, item, key, value, (first, first, *names[2:]))
+        old.spread = tuple(lines)
+        self.assertTrue(wakfu_search.keep(self.char, old))
+        self.char.refresh_from_db()
+        snap = wakfu_enchant.stored_result(self.char)
+        self.assertIn('data-wakfu-enchant', self.text(self.path('enchant')))
+        for edited in (False, True):
+            with self.subTest(edited=edited):
+                if edited:
+                    wakfu_enchant.save(self.char, snap, wakfu_enchant.solver_choices(snap))
+                shown = wakfu_enchant.edited_solution(get_structure('wakfu'), self.char, old)
+                self.assertEqual(edited, shown.enchanted)
+                self.assertEqual((first, *names[2:]), shown.spread[index][-1])
+                self.assertEqual(old.sheet_totals.get(first, 0), shown.sheet_totals.get(first, 0))
+                self.assertEqual(old.sheet_totals.get(second, 0) - value,
+                                 shown.sheet_totals.get(second, 0))
+                self.text()
+
+    def test_a_set_whose_line_counts_one_element_twice_is_left_out(self):
+        payload = self.exported()
+        lines = next(line for rows in payload['set']['spread'].values()
+                     for line in rows if len(line) > 1)
+        lines[1] = lines[0]
+        reading = wakfu_build_file.read(json.dumps(payload))
+        self.assertIsNone(reading.solution)
+        self.assertEqual(['set'], reading.warnings)
 
     def test_a_set_that_breaks_a_rule_is_left_out_and_the_choices_kept(self):
         payload = self.exported()

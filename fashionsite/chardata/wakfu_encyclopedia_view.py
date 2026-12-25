@@ -10,6 +10,7 @@
 import contextlib
 import json
 import threading
+from urllib.parse import unquote
 
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponsePermanentRedirect
@@ -25,6 +26,7 @@ from chardata.encyclopedia_filters import is_filter_key, parse_order_rows, parse
 from chardata.image_store import RETRO_PLACEHOLDER, get_image_url
 from chardata.official_site import _slugify_name
 from chardata.pagination import pagination_items
+from chardata.url_language import split_language_prefix
 from chardata.util import safe_int, set_response
 from chardata.wakfu_encyclopedia_links import detail_path, families, linked_lines
 from fashionistapulp.translation import SUPPORTED_LANGUAGES, get_supported_language
@@ -122,6 +124,20 @@ def _breadcrumb_jsonld(crumbs):
     return payload.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
 
 
+def _url_language(request):
+    prefix, _rest = split_language_prefix(request.path_info)
+    return prefix.lstrip('/') or 'en'
+
+
+def _moved(request, urls):
+    target = urls[_url_language(request)][len(SITE_ORIGIN):]
+    if request.path == unquote(target):
+        return None
+    if request.META.get('QUERY_STRING'):
+        target = '%s?%s' % (target, request.META['QUERY_STRING'])
+    return HttpResponsePermanentRedirect(target)
+
+
 def _list_canonical(request, url, page, filter_keys=EXTRA_FILTER_KEYS):
     """Canonical of a list page: filtered views point at the plain list."""
     filtered = any(
@@ -200,7 +216,7 @@ def encyclopedia(request):
         page_query_prefix += '&'
 
     alternates = _list_urls()
-    canonical_url = _list_canonical(request, alternates[language], page)
+    canonical_url = _list_canonical(request, alternates[_url_language(request)], page)
     stat_options = [{'key': key, 'name': name} for key, name in idx.stats]
     context = {
         'families': families('encyclopedia'),
@@ -227,7 +243,7 @@ def encyclopedia(request):
         'game_text_lang': GAME_TEXT_LANGUAGE if language in ENGLISH_ONLY_LANGUAGES else '',
         'canonical_url': canonical_url,
         'alternate_urls': alternates,
-        'hreflang_urls': alternates,
+        'hreflang_urls': alternates if page.number == 1 else {},
         'breadcrumb_jsonld': _breadcrumb_jsonld([
             ('Dofus Fashionista', SITE_ORIGIN + '/'),
             (gettext('Wakfu Encyclopedia'), canonical_url),
@@ -246,12 +262,11 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         raise Http404('no such item')
     item = detail.item
     name = item.name
-    if slug != _slugify_name(name, ''):
-        target = _item_path(item.id, name)
-        if request.META.get('QUERY_STRING'):
-            target = '%s?%s' % (target, request.META['QUERY_STRING'])
-        return HttpResponsePermanentRedirect(target)
     alternates = _alternate_urls(item.id)
+    moved = _moved(request, alternates)
+    if moved:
+        return moved
+    url_language = _url_language(request)
     image_url, is_placeholder = _picture(name, item.gfx)
     named = catalogue_data.links().by_item.get(item.id, ())
     sockets = catalogue_data.sockets(item)
@@ -280,13 +295,13 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         'official_url': wakfu_official_links.item_link(
             item.id, item.type, language, _weapon_types()),
         'game_text_lang': GAME_TEXT_LANGUAGE if language in ENGLISH_ONLY_LANGUAGES else '',
-        'canonical_url': alternates[language],
+        'canonical_url': alternates[url_language],
         'alternate_urls': alternates,
         'hreflang_urls': alternates,
         'breadcrumb_jsonld': _breadcrumb_jsonld([
             ('Dofus Fashionista', SITE_ORIGIN + '/'),
-            (gettext('Wakfu Encyclopedia'), _list_urls()[language]),
-            (name, alternates[language]),
+            (gettext('Wakfu Encyclopedia'), _list_urls()[url_language]),
+            (name, alternates[url_language]),
         ]),
     }
     return set_response(request, 'chardata/wakfu/encyclopedia_item.html', context)

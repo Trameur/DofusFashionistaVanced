@@ -42,6 +42,12 @@ def hits(key, window):
     return row.count
 
 
+def window_start(key):
+    """When the count of this key began, None without a count."""
+    from chardata.models import RateCounter
+    return RateCounter.objects.filter(key=key[:190]).values_list('window_start', flat=True).first()
+
+
 def note_hit(key, window, amount=1):
     """Count one more, or amount more, and answer the count including it."""
     from chardata.models import RateCounter
@@ -65,6 +71,21 @@ def note_hit(key, window, amount=1):
         return amount
     RateCounter.objects.filter(pk=row.pk).update(count=F('count') + amount)
     return row.count + amount
+
+
+def take_hit(key, window, ceiling):
+    """Count one more unless ceiling is reached, and tell whether it was counted: of two requests at once, one gets the last place."""
+    from chardata.models import RateCounter
+    key = key[:190]
+    now = timezone.now()
+    RateCounter.objects.filter(key=key, window_start__lte=now - datetime.timedelta(seconds=window)).delete()
+    try:
+        with transaction.atomic():
+            RateCounter.objects.create(key=key, window_start=now, count=1)
+    except IntegrityError:
+        return bool(RateCounter.objects.filter(key=key, count__lt=ceiling).update(count=F('count') + 1))
+    _prune()
+    return True
 
 
 def clear_hits(key):

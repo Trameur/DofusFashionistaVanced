@@ -154,6 +154,28 @@ class AWakfuPiecePutBackGivesTheSameSetTests(ResultPageCase):
             self.assertIsNone(found.earlier)
 
 
+class AnOffHandAboveTheLevelStaysOutTests(ResultPageCase):
+    def test_the_two_handed_weapon_still_comes_off(self):
+        structure = get_structure('wakfu')
+        fits = structure.get_type_positions()
+        by_level = sorted((item for item in structure.get_available_items_list()
+                           if not getattr(item, 'state_conditions', ())),
+                          key=lambda one: (one.level, one.id))
+        weapon = next(item for item in by_level if (item.type, 'FIRST_WEAPON') in fits
+                      and TWO_HANDED_FLAG in (item.flags or ()))
+        helmet = next(item for item in by_level if (item.type, 'HEAD') in fits)
+        shield = next(item for item in by_level if (item.type, BLOCKED_BY_TWO_HANDED) in fits
+                      and item.level > max(weapon.level, helmet.level, 20))
+        self.char.level = shield.level - 1
+        self.char.save()
+        set_minimal_solution(self.char, make_solution(
+            self.char, level=shield.level, pushed_out=shield.id,
+            item_per_slot={'HEAD': helmet.id, 'FIRST_WEAPON': weapon.id}))
+        answer = self.client.post(self.path('remove'), {'slot': 'FIRST_WEAPON'})
+        self.assertIn('removed', answer['Location'])
+        self.assertEqual({'HEAD': helmet.id}, self.held().item_per_slot)
+
+
 class ASwapKeepsTheMinimumsTests(ResultPageCase):
     MINIMUMS = {'ap': 9, 'mp': 5}
 

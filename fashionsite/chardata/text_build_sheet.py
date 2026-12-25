@@ -26,8 +26,9 @@ _AROUND_EVERY = frozenset(
 _BETWEEN = re.compile(r'\s*[/;|]\s*|\s*,(?!\d)\s*')
 _NAME = r'[A-Za-zÀ-ɏ]+(?: +[A-Za-zÀ-ɏ]+)*'
 # Match, not search: search backtracks from every position
-_NAME_AND_VALUE = re.compile(r'(%s)\s+(\d{1,4})(?!\d)' % _NAME)
-_VALUE_AND_NAME = re.compile(r'(\d{1,4})\s+(%s)' % _NAME)
+_VALUE = r'(\d[.,]\d{3}|\d{1,4})'
+_NAME_AND_VALUE = re.compile(r'(%s)\s+%s(?!\d)' % (_NAME, _VALUE))
+_VALUE_AND_NAME = re.compile(r'%s\s+(%s)' % (_VALUE, _NAME))
 _TOTAL_VALUE = re.compile(r'-?\d{1,6}')
 _DAMAGE = re.compile(r'\d[\d.,\s]{0,14}(?:[^\W\d_]+\s?){0,3}')
 
@@ -80,7 +81,7 @@ def characteristics(rest, names):
         if known is None:
             complete = False
         else:
-            found[known] = int(value)
+            found[known] = int(re.sub(r'\D', '', value))
     return found, complete
 
 

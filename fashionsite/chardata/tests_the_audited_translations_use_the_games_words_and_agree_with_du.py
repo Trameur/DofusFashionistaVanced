@@ -40,7 +40,7 @@ class AGermanEntryUsesTheWordAnkamaUsesTests(SimpleTestCase):
 
     def test_a_dungeon_is_a_dungeon_and_not_a_prison_cell(self):
         text = entry('de', "Declare items that cannot be used on your character's set").msgstr
-        self.assertIn('ein Dungeon erforderlich', text)
+        self.assertIn('einen Dungeon abschließen', text)
         self.assertNotIn('Verlies', text)
 
     def test_a_hint_that_says_to_check_a_box_asks_the_player_to_tick_it(self):

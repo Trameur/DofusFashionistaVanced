@@ -37,3 +37,14 @@ class TheLoadingLinesUseTheNamesOfTheGameTests(SimpleTestCase):
                 said = '\n'.join(lines(language))
                 self.assertIn(mount.localized_names.get(language, MOUNT), said)
                 self.assertIn(re.sub(r'\bRun[ea]\b', '', _rune_shown_name('dofus3', 'Vi', 'Ra', language)).strip(), said)
+
+    def test_a_wakfu_search_shows_no_line_about_a_thing_of_dofus(self):
+        with open(SCRIPT, encoding='utf-8') as handle:
+            source = re.search(r'const DOFUS_ONLY = /(.+)/i;', handle.read()).group(1)
+        dofus_only = re.compile(source, re.I)
+        things = r'Dofus|Kits[ou]|Kramkram|Karmeleon|Chamcham|[Ll][eé]opardo|Feuerfuxe|Kral|Kolo|1/2|12 (?:AP|PA)'
+        for language in ('en', 'fr', 'es', 'pt', 'de'):
+            with self.subTest(language=language):
+                kept = [line for line in lines(language) if not dofus_only.search(line)]
+                self.assertEqual([], [line for line in kept if re.search(things, line)])
+                self.assertGreater(len(kept), 90)

@@ -27,8 +27,10 @@ import math
 import os
 import tempfile
 import time
+from datetime import timedelta
 
 from django.conf import settings
+from django.utils import timezone
 
 logger = logging.getLogger(__name__)
 
@@ -138,11 +140,30 @@ def _client_ceilings(request, kind='solve', per_client=None, per_address=None):
     return ceilings
 
 
+def solve_ceilings(request, char):
+    return _client_ceilings(request, 'wakfu-solve' if char.game_version == 'wakfu' else 'solve')
+
+
+def over_solve_limit(ceilings):
+    """Count both games together while Wakfu is open, keeping its hits separate for closure."""
+    from chardata.models import RateCounter
+    from chardata.served_versions import closed_versions
+    limits = {key.removeprefix('wakfu-'): cap for key, cap in ceilings}
+    keys = list(limits)
+    if 'wakfu' not in closed_versions():
+        keys.extend('wakfu-' + key for key in limits)
+    since = timezone.now() - timedelta(seconds=CLIENT_WINDOW)
+    counts = dict(RateCounter.objects.filter(key__in=keys, window_start__gt=since)
+                  .values_list('key', 'count'))
+    return any(counts.get(key, 0) + counts.get('wakfu-' + key, 0) >= cap
+               for key, cap in limits.items())
+
+
 def solver_turn(request, char):
     """Holds a solver slot for the length of the block; blocks must not nest."""
     slots = slot_count()
     # A Wakfu solve needs over a gigabyte: only the last slot takes one, so two never run together
-    return _turn(slots, 'solver', _client_ceilings(request),
+    return _turn(slots, 'solver', solve_ceilings(request, char),
                  first=slots - 1 if char.game_version == 'wakfu' else 0)
 
 
@@ -190,7 +211,9 @@ def _turn(slots, kind, ceilings, count_cpu=False, first=0):
         yield
         return
     from chardata.rate_limit import hits, note_hit
-    if any(hits(key, CLIENT_WINDOW) >= ceiling for key, ceiling in ceilings):
+    over = (over_solve_limit(ceilings) if kind == 'solver' else
+            any(hits(key, CLIENT_WINDOW) >= ceiling for key, ceiling in ceilings))
+    if over:
         raise SolverRefused(TOO_MANY)
     try:
         descriptor = _take_slot(slots, kind, first)

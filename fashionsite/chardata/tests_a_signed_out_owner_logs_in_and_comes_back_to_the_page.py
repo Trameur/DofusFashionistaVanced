@@ -74,8 +74,14 @@ class SignedOutOwnerTests(TestCase):
         self.assertEqual(['why', 'The changes could not be saved. Try again.'], Engine.run_script(self, """
             var said = [], refuse = null;
             alert = function(text) { said.push(text); };
-            $.post = function() { return {fail: function(run) { refuse = run; }}; };
+            $.post = function() {
+                var reject;
+                return {fail: function(run) { reject = run; return this; }, always: function(next) {
+                    refuse = function(answer) { reject(answer); next(); };
+                }};
+            };
             saveStateEngine('/optionspost/7/', function() { return 'a=1'; });
             refuse({responseJSON: {message: 'why'}});
+            saveStateEngine('/optionspost/7/', function() { return 'a=2'; });
             refuse({});
             return said;"""))

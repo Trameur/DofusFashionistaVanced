@@ -36,14 +36,7 @@ function resolveAndAppend(section, t, data) {
     return resolved;
 }
 
-function toggle(div_id) {
-    var el = document.getElementById(div_id);
-    if ( el.style.display == 'none' ) {	
-        el.style.display = 'block';
-    } else {
-        el.style.display = 'none';
-    }
-}
+var itemStatsRequest = 0;
 
 function blanketSizeSeriously(popUpDivVar, top) {
     if (typeof window.innerWidth != 'undefined') {
@@ -76,11 +69,6 @@ function windowPosSeriously(popUpDivVar, top) {
     var blanket3 = document.getElementById('blanket');
     blanket3.style.width = Math.max(viewportwidth, root.scrollWidth) + 'px';
     var popUpDiv = document.getElementById(popUpDivVar);
-    // popupSeriously is also how the popup closes, and a hidden box measures
-    // zero.
-    if (!popUpDiv.getBoundingClientRect().width) {
-        return;
-    }
     popUpDiv.style.top = top + 'px';
     popUpDiv.style.left = '0px';
     var box = popUpDiv.getBoundingClientRect();
@@ -88,19 +76,18 @@ function windowPosSeriously(popUpDivVar, top) {
     popUpDiv.style.left = Math.round(wanted - box.left) + 'px';
 }
 
-function popupSeriously(top) {
-    windowname = 'popUpDiv';
-    toggle(windowname);
-    windowPosSeriously(windowname, top);
-    blanketSizeSeriously(windowname, top);
-    toggle('blanket');
+function closeItemStats() {
+    itemStatsRequest++;
+    document.getElementById('popUpDiv').style.display = 'none';
+    document.getElementById('blanket').style.display = 'none';
 }
 
 function getItemStats(itemId) {
+    var request = ++itemStatsRequest;
     $.post(window.compareItemStatsUrl || "/get_item_stats_compare/",
            {itemId: itemId},
            function(data) {
-               populatePopUp(data);
+               if (request === itemStatsRequest && data) populatePopUp(data);
            });
 }
 
@@ -148,10 +135,10 @@ function populatePopUp(data) {
         var container = $(".item-stats");
         container.empty();
         var resolved = resolveAndAppend(container, itemTemplate, dict);
-        $("#compare-button-close").click(function() {
-             top = $(window).scrollTop().pageYOffset + 10;
-             popupSeriously(top);
-         });
-        top = $(window).scrollTop();
-        popupSeriously(top.pageYOffset + 150);
+        $("#compare-button-close").click(closeItemStats);
+        var top = window.pageYOffset + 150;
+        document.getElementById('popUpDiv').style.display = 'block';
+        windowPosSeriously('popUpDiv', top);
+        blanketSizeSeriously('popUpDiv', top);
+        document.getElementById('blanket').style.display = 'block';
 }

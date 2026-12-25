@@ -17,11 +17,11 @@ class ThePrivacyPageKeepsOneRegisterPerLanguageTests(TestCase):
         page = self.client.get('/%s/privacy/' % langue).content.decode('utf-8')
         return _bullet(page, 'DofusBook'), _bullet(page, 'DofusCreator')
 
-    def test_german_uses_sie_in_both_bullets(self):
+    def test_german_uses_du_in_both_bullets(self):
         dofusbook, dofuscreator = self._bullets('de')
         for segment in (dofusbook, dofuscreator):
-            self.assertIn('Sie', segment)
-            self.assertIsNone(re.search(r'\bdu\b|\bdein', segment))
+            self.assertRegex(segment, r'\bdu\b')
+            self.assertNotRegex(segment, r'\b(?:Sie|Ihnen|Ihr\w*)\b')
 
     def test_spanish_uses_tu_in_both_bullets(self):
         dofusbook, dofuscreator = self._bullets('es')

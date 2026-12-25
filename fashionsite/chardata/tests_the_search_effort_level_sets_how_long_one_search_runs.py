@@ -34,13 +34,15 @@ from fashionistapulp.structure import set_current_game_version
 
 SCRIPT = os.path.join(os.path.dirname(__file__), 'static', 'chardata', 'search_effort.js')
 
+STANDARD_TEXT = ('Up to %(seconds)s seconds. If nobody is waiting, the search may run for up to '
+                 '%(extra)s more seconds.')
 HIGH_TEXT = ('One search of up to %(minutes)s min. These searches run one at a time, so yours '
              'may wait for its turn.')
 MAX_TEXT = ('One search of up to %(minutes)s min, run one at a time. Often ends on the same set '
             'as a shorter search: meant for builds whose minimums are very hard to reach.')
 EFFORT_STRINGS = (
     'Search effort', 'Standard', 'High', 'Max', 'Your choice is kept on this device.',
-    'One search of up to %(seconds)s s. Enough for most builds.', HIGH_TEXT, MAX_TEXT,
+    STANDARD_TEXT, 'One search of up to %(seconds)s s. Enough for most builds.', HIGH_TEXT, MAX_TEXT,
     'Searches before yours: %%(ahead)s. They run one at a time.',
     'Keep this page open: your search starts when its turn comes.',
     'This search stopped before it ended. You can try again.',
@@ -88,7 +90,10 @@ class TheLevelsAndTheirScalesTests(SimpleTestCase):
                 self.assertEqual(level, chosen_level(request))
 
     def test_the_texts_derive_their_duration_from_the_solver_limit(self):
+        from chardata.search_extension import EXTENSION_SECONDS
         with translation.override('en'):
+            self.assertEqual(STANDARD_TEXT % {'seconds': TIME_LIMIT_SECONDS, 'extra': EXTENSION_SECONDS},
+                             level_text(EFFORT_BY_KEY['standard']))
             for key, msgid in (('high', HIGH_TEXT), ('max', MAX_TEXT)):
                 minutes = int(math.ceil(TIME_LIMIT_SECONDS * EFFORT_BY_KEY[key].scale / 60.0))
                 self.assertEqual(msgid % {'minutes': minutes}, level_text(EFFORT_BY_KEY[key]))

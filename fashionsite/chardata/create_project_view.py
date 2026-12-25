@@ -18,7 +18,6 @@ import logging
 import pickle
 from django.http import HttpResponseRedirect
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
 from django.utils.html import strip_tags
 from django.utils.translation import get_language, gettext
 from django.views.decorators.http import require_POST
@@ -41,6 +40,7 @@ from chardata.anon_projects import (forget_anon_char, get_anon_char_id,
                                     get_anon_char_ids, remember_anon_char)
 from chardata.build_name import cleaned_at_creation, named_by_the_site
 from chardata.guest_replace import guest_replace_asked
+from chardata.just_deleted import claim_deleted
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
 from chardata.search_effort import effort_context
@@ -68,6 +68,7 @@ from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   ASPECT_TO_NAME)
 from chardata.supporters import is_supporter
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES, localized_stat_name
+from chardata.build_saves import locks_the_build
 from chardata.util import (build_section_url, json_for_script, on_off_to_bool, posted_gender, set_response, safe_int,
                            get_char_or_raise, TESTER_USERS, HttpResponseText,
                            remove_cache_for_char, version_reverse)
@@ -261,6 +262,7 @@ def _get_class_to_name():
     return _memoized_class_to_name[language]
 
 @require_POST
+@locks_the_build
 def save_project(request, char_id=0):
     char_id = int(char_id)
     char = get_char_or_raise(request, char_id)
@@ -559,11 +561,11 @@ def save_project_to_user(request, char_id=None):
         return HttpResponseText('ok')
     # A signed-out visitor holds one project per version; signing in claims them all.
     char_ids = [char_id] if char_id else list(get_anon_char_ids(request).values())
-    for pk in char_ids:
-        char = get_object_or_404(Char, pk=pk)
+    for char in Char.objects.filter(pk__in=char_ids):
         # Claimed even at the cap: the visitor would lose the build otherwise.
         char.owner = request.user
-        logger.debug('saving char %s to user %s', pk, request.user)
+        logger.debug('saving char %s to user %s', char.pk, request.user)
         char.save()
+    claim_deleted(request)
     forget_anon_char(request)
     return HttpResponseText('ok')

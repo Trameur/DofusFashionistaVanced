@@ -22,6 +22,7 @@ from django.views.decorators.http import require_POST
 
 from chardata.forgemagie_view import name_with_its_branch
 from chardata.image_store import get_image_url
+from chardata.inventory_changes import note_change
 from chardata.models import InventoryFolder, InventoryItem
 from chardata.roll_limits import encyclopedia_ranges, rolls_out_of_reach
 # Languages the screenshot reader supports, with their Tesseract model names.
@@ -51,6 +52,7 @@ LOCALIZED_UI = {
         'folder_delete': 'Delete folder',
         'folder_delete_confirm': 'Delete this folder and all the items in it?',
         'folders_none': 'No folder yet. Create the first one - use your server name or any custom label.',
+        'folders_full': 'Limit of %d folders reached. Delete one to create another.',
         'items_title': 'Items',
         'add_item_label': 'Add an item',
         'add_item_placeholder': 'Type an item name (example: Gelano)',
@@ -96,6 +98,7 @@ LOCALIZED_UI = {
         'folder_delete': 'Supprimer le dossier',
         'folder_delete_confirm': 'Supprimer ce dossier et tous les objets qu’il contient ?',
         'folders_none': 'Aucun dossier pour l’instant. Crée le premier - utilise le nom de ton serveur ou un nom personnalisé.',
+        'folders_full': 'Limite de %d dossiers atteinte. Supprimes-en un pour en créer un autre.',
         'items_title': 'Objets',
         'add_item_label': 'Ajouter un objet',
         'add_item_placeholder': 'Tape un nom d’objet (exemple : Gelano)',
@@ -141,6 +144,7 @@ LOCALIZED_UI = {
         'folder_delete': 'Eliminar carpeta',
         'folder_delete_confirm': '¿Eliminar esta carpeta y todos los objetos que contiene?',
         'folders_none': 'Todavía no hay carpetas. Crea la primera - usa el nombre de tu servidor o un nombre personalizado.',
+        'folders_full': 'Has llegado al límite de %d carpetas. Elimina una para crear otra.',
         'items_title': 'Objetos',
         'add_item_label': 'Añadir un objeto',
         'add_item_placeholder': 'Escribe el nombre de un objeto (ejemplo: Gelanillo)',
@@ -186,6 +190,7 @@ LOCALIZED_UI = {
         'folder_delete': 'Excluir pasta',
         'folder_delete_confirm': 'Excluir esta pasta e todos os itens dela?',
         'folders_none': 'Nenhuma pasta ainda. Crie a primeira - use o nome do seu servidor ou um nome personalizado.',
+        'folders_full': 'Limite de %d pastas atingido. Exclua uma para criar outra.',
         'items_title': 'Itens',
         'add_item_label': 'Adicionar um item',
         'add_item_placeholder': 'Digite o nome de um item (exemplo: Gelanel)',
@@ -231,6 +236,7 @@ LOCALIZED_UI = {
         'folder_delete': 'Ordner löschen',
         'folder_delete_confirm': 'Diesen Ordner und alle Gegenstände darin löschen?',
         'folders_none': 'Noch kein Ordner. Erstelle den ersten - mit deinem Servernamen oder einem eigenen Namen.',
+        'folders_full': 'Grenze von %d Ordnern erreicht. Lösche einen, um einen neuen zu erstellen.',
         'items_title': 'Gegenstände',
         'add_item_label': 'Gegenstand hinzufügen',
         'add_item_placeholder': 'Gegenstandsname eingeben (Beispiel: Gelano)',
@@ -274,7 +280,8 @@ def _ui_text():
     if language not in LOCALIZED_UI:
         language = 'en'
     text = LOCALIZED_UI[language]
-    return dict(text, solver_hint=text['solver_hint'] % {'option': _('Only items from my inventory')})
+    return dict(text, solver_hint=text['solver_hint'] % {'option': _('Only items from my inventory')},
+                folders_full=text['folders_full'] % MAX_FOLDERS_PER_VERSION)
 
 
 def _localized_label(label, language):
@@ -547,6 +554,7 @@ def inventory(request):
                      'count': folder.item_count,
                      'selected': selected is not None and folder.id == selected.id}
                     for folder in folders],
+        'folders_full': len(folders) >= MAX_FOLDERS_PER_VERSION,
         'selected_folder': selected,
         'inventory_items': items,
         'items_count': len(items),
@@ -608,6 +616,7 @@ def inventory_folder_delete(request):
     if folder_id is not None:
         InventoryFolder.objects.filter(
             id=folder_id, user=request.user, game_version=game_version).delete()
+        note_change(request.user, game_version)
     return redirect(version_reverse(request, 'inventory'))
 
 
@@ -647,6 +656,7 @@ def inventory_add(request):
         folder=folder,
         item_id=item.id,
         custom_stats=json.dumps(custom_stats) if custom_stats else '')
+    note_change(request.user, game_version)
 
     return JsonResponse({'ok': True, 'folder_id': folder.id,
                          'count': folder.items.count()})
@@ -658,7 +668,8 @@ def inventory_update(request):
     """Replace an owned item's saved rolls with the posted snapshot."""
     inv_id = safe_int(request.POST.get('id'), None)
     row = (InventoryItem.objects
-           .filter(id=inv_id, folder__user=request.user)
+           .filter(id=inv_id, folder__user=request.user,
+                   folder__game_version=getattr(request, 'game_version', 'dofus3'))
            .select_related('folder').first())
     if row is None:
         return JsonResponse({'ok': False}, status=400)
@@ -671,6 +682,7 @@ def inventory_update(request):
         return _refused_rolls(structure, out_of_reach)
     row.custom_stats = json.dumps(custom_stats) if custom_stats else ''
     row.save()
+    note_change(request.user, row.folder.game_version)
     return JsonResponse({'ok': True})
 
 
@@ -680,5 +692,7 @@ def inventory_remove(request):
     inv_id = safe_int(request.POST.get('id'), None)
     if inv_id is not None:
         InventoryItem.objects.filter(
-            id=inv_id, folder__user=request.user).delete()
+            id=inv_id, folder__user=request.user,
+            folder__game_version=getattr(request, 'game_version', 'dofus3')).delete()
+        note_change(request.user, getattr(request, 'game_version', 'dofus3'))
     return JsonResponse({'ok': True})

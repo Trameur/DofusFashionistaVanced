@@ -5,8 +5,10 @@ import pickle
 import re
 
 from django.contrib.auth.models import User
+from django.template.loader import get_template
 from django.test import TestCase
 
+from chardata.encoded_char_id import encode_char_id
 from chardata.models import Char, CharBaseStats
 from fashionistapulp.modelresult import ModelResultMinimal
 
@@ -104,6 +106,27 @@ class TheCompareSharingLinkPublishesOnlyOnAPostTests(TestCase):
         self.assertEqual(200, response.status_code)
         self.assertIn('/compare_sets/', response.content.decode('utf-8'))
         self.assertEqual([True, True], self._shared())
+
+    def test_a_refused_comparison_publishes_none_of_its_builds(self):
+        beta = _a_build(self.owner, name='CompareBeta')
+        Char.objects.filter(pk=beta.pk).update(game_version='beta')
+        hidden = _a_build(User.objects.create_user('hider', 'hd@x.test', 'pw-42-solid'), name='CompareHidden')
+        refused = (('g1', 400, 'Saved solutions cannot be shared directly.'),
+                   (str(beta.pk), 400, 'is not in this game version.'),
+                   ('s%s' % encode_char_id(hidden.pk), 400, 'is not shared.'),
+                   (str(hidden.pk), 403, ''), ('999999', 404, ''))
+        for other, status, said in refused:
+            with self.subTest(other=other):
+                response = self.client.post('/get_compare_sharing_link/%d/%s/' % (self.first.pk, other))
+                self.assertEqual(status, response.status_code)
+                self.assertIn(said, response.content.decode('utf-8'))
+                self.assertEqual([False, False], self._shared())
+
+    def test_the_compare_page_tells_why_the_link_is_refused(self):
+        source = get_template('chardata/compare_sets.html').template.source
+        handler = source[source.index('function setLinkSharing()'):]
+        failure = handler[handler.index('.fail('):handler.index('var allCharIds')]
+        self.assertIn('answer.status === 400 ? answer.responseText', failure)
 
     def test_the_compare_page_asks_for_its_link_with_a_post(self):
         page = self.client.get('/compare_sets/%d/%d/' % (self.first.pk, self.second.pk))

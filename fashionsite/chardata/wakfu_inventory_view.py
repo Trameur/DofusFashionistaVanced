@@ -21,11 +21,10 @@ from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from chardata import wakfu_items
+from chardata import wakfu_build_options, wakfu_items
 from chardata import wakfu_encyclopedia_data as data
-from chardata.inventory_view import _counted_folders, _ui_text
+from chardata.inventory_view import MAX_FOLDERS_PER_VERSION, _counted_folders, _ui_text
 from chardata.models import InventoryFolder
-from chardata.options import set_setup_choices
 from chardata.util import get_char_or_raise, safe_int, set_response
 from fashionistapulp.structure import get_structure
 
@@ -42,6 +41,7 @@ def inventory(request):
         'request': request, 'char_id': 0, 't': _ui_text(), 'noindex': True,
         'folders': [{'id': one.id, 'name': one.name, 'count': one.item_count,
                      'selected': one == selected} for one in folders],
+        'folders_full': len(folders) >= MAX_FOLDERS_PER_VERSION,
         'selected_folder': selected,
         'inventory_items': [{'row_id': row.id, 'item_id': row.item_id,
                              'card': cards.get(current(row.item_id))} for row in rows],
@@ -62,6 +62,11 @@ def piece_source(request, char_id):
         folder = InventoryFolder.objects.filter(
             id=safe_int(request.POST.get('folder'), None), user=request.user,
             game_version=data.GAME_VERSION).first()
-    set_setup_choices(char, {'inventory_mode': 'only' if folder else None,
-                             'inventory_folder': folder.id if folder else None})
+
+    def change(options):
+        for name in ('inventory_mode', 'inventory_folder'):
+            options.pop(name, None)
+        if folder:
+            options.update(inventory_mode='only', inventory_folder=folder.id)
+    wakfu_build_options.write_options(char, change)
     return HttpResponseRedirect(reverse('wakfu:solution', args=(char.id,)))

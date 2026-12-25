@@ -81,7 +81,7 @@ LOCALIZED_UI = {
         'total_balance': 'Balance',
         'verdict_ok': 'Your plan fits in the item’s sink: with patience it can pass without overmage.',
         'verdict_over': 'Overmage: your plan needs %s more weight than the item’s sink. Expect many attempts and sacrificed stats.',
-        'verdict_cap': 'Impossible: %s exceeds the cap of 101 over/exo weight on a single stat.',
+        'verdict_cap': 'Impossible for %s. A stat’s final weight is capped at 101. If its natural maximum weighs more, that maximum is the limit.',
         'exo_one_percent': "A line 30 weight past the item's own roll only lands "
                            'on a critical success (~1%% per rune): %(stats)s.',
         'diff_safe': 'very likely',
@@ -96,7 +96,7 @@ LOCALIZED_UI = {
         'how_sn': 'Neutral success - the bonus is added, but the item loses an equivalent weight in other stats (taken from the sink first).',
         'how_ec': 'Critical failure - no bonus, and the item loses stats worth the rune’s weight.',
         'how_sink': 'The sink (reliquat): when a lost stat weighs more than the rune you threw, the difference is stored invisibly on the item and absorbs future losses. The available sink is estimated as the weight gap between your rolls and the item’s best rolls.',
-        'how_over': 'Overmage: pushing a stat above its best roll, or adding a stat the item does not have (an exo), costs sink. The total over/exo weight on one stat can never exceed 101.',
+        'how_over': 'Overmage: pushing a stat above its best roll, or adding a stat the item does not have (an exo), costs sink. A stat’s final weight is capped at 101. If its natural maximum weighs more, that maximum is the limit.',
         'how_exo': "A line that stands 30 weight or more past the item's own "
                    'roll only passes on a critical success, commonly '
                    'estimated at 1%% per attempt: %(stats)s. Lighter exos pass '
@@ -234,7 +234,7 @@ LOCALIZED_UI = {
         'total_balance': 'Bilan',
         'verdict_ok': 'Ton plan tient dans le puits de l’objet : avec de la patience, il peut passer sans overmage.',
         'verdict_over': 'Overmage : ton plan demande %s de poids de plus que le puits de l’objet. Attends-toi à de nombreux essais et des stats sacrifiées.',
-        'verdict_cap': 'Impossible : %s dépasse le plafond de 101 de poids en over/exo sur une même caractéristique.',
+        'verdict_cap': 'Impossible pour %s. Le poids final d’une stat est limité à 101. Si son jet naturel maximal pèse plus, ce jet est la limite.',
         'exo_one_percent': "Une ligne à 30 de poids au-delà du jet de l'objet "
                            'ne passe que sur un succès critique (~1 %% par '
                            'rune) : %(stats)s.',
@@ -250,7 +250,7 @@ LOCALIZED_UI = {
         'how_sn': 'Succès neutre - le bonus est ajouté, mais l’objet perd un poids équivalent dans d’autres stats (pris d’abord dans le puits).',
         'how_ec': 'Échec critique - pas de bonus, et l’objet perd des stats à hauteur du poids de la rune.',
         'how_sink': 'Le puits (reliquat) : quand une stat perdue pèse plus lourd que la rune lancée, la différence est stockée invisiblement sur l’objet et absorbe les pertes suivantes. Le puits disponible est estimé comme l’écart de poids entre tes jets et les jets parfaits.',
-        'how_over': 'Overmage : monter une stat au-dessus de son jet parfait, ou ajouter une stat absente de l’objet (un exo), consomme du puits. Le poids total en over/exo sur une stat ne peut jamais dépasser 101.',
+        'how_over': 'Overmage : monter une stat au-dessus de son jet parfait, ou ajouter une stat absente de l’objet (un exo), consomme du puits. Le poids final d’une stat est limité à 101. Si son jet naturel maximal pèse plus, ce jet est la limite.',
         'how_exo': "Une ligne qui dépasse de 30 de poids ou plus le jet de l'objet "
                    'ne passe que sur un succès critique, estimé à 1 %% par '
                    'essai : %(stats)s. Les exos plus légers passent comme des '
@@ -388,7 +388,7 @@ LOCALIZED_UI = {
         'total_balance': 'Balance',
         'verdict_ok': 'Tu plan cabe en el pozo del objeto: con paciencia puede pasar sin overmage.',
         'verdict_over': 'Overmage: tu plan necesita %s de peso más que el pozo del objeto. Espera muchos intentos y características sacrificadas.',
-        'verdict_cap': 'Imposible: %s supera el límite de 101 de peso en over/exo sobre una misma característica.',
+        'verdict_cap': 'Imposible para %s. El peso final de una característica se limita a 101. Si su tirada máxima natural pesa más, esa tirada es el límite.',
         'exo_one_percent': 'Una línea con 30 de peso por encima de la tirada del '
                            'objeto solo pasa con un éxito crítico (~1 %% por '
                            'runa): %(stats)s.',
@@ -404,7 +404,7 @@ LOCALIZED_UI = {
         'how_sn': 'Éxito neutro - el bonus se añade, pero el objeto pierde un peso equivalente en otras características (tomado primero del pozo).',
         'how_ec': 'Fallo crítico - no hay bonus y el objeto pierde características por el peso de la runa.',
         'how_sink': 'El pozo: cuando una característica perdida pesa más que la runa lanzada, la diferencia se guarda de forma invisible en el objeto y absorbe pérdidas futuras. El pozo disponible se estima como la diferencia de peso entre tus tiradas y las tiradas perfectas.',
-        'how_over': 'Overmage: subir una característica por encima de su tirada perfecta, o añadir una que el objeto no tiene (un exo), consume pozo. El peso total en over/exo sobre una característica nunca puede superar 101.',
+        'how_over': 'Overmage: subir una característica por encima de su tirada perfecta, o añadir una que el objeto no tiene (un exo), consume pozo. El peso final de una característica se limita a 101. Si su tirada máxima natural pesa más, esa tirada es el límite.',
         'how_exo': 'Una línea que supera en 30 de peso o más la tirada del objeto '
                    'solo pasa con un éxito crítico, estimado en un 1 %% por '
                    'intento: %(stats)s. Los exos más ligeros pasan como runas '
@@ -542,7 +542,7 @@ LOCALIZED_UI = {
         'total_balance': 'Saldo',
         'verdict_ok': 'Seu plano cabe no poço do item: com paciência ele pode passar sem overmage.',
         'verdict_over': 'Overmage: seu plano precisa de %s de peso a mais do que o poço do item. Espere muitas tentativas e atributos sacrificados.',
-        'verdict_cap': 'Impossível: %s ultrapassa o limite de 101 de peso em over/exo em um mesmo atributo.',
+        'verdict_cap': 'Impossível para %s. O peso final de um atributo é limitado a 101. Se a rolagem natural máxima pesar mais, ela é o limite.',
         'exo_one_percent': 'Uma linha com 30 de peso além da rolagem do item só '
                            'passa com um sucesso crítico (~1%% por runa): '
                            '%(stats)s.',
@@ -558,7 +558,7 @@ LOCALIZED_UI = {
         'how_sn': 'Sucesso neutro - o bônus é adicionado, mas o item perde um peso equivalente em outros atributos (tirado primeiro do poço).',
         'how_ec': 'Falha crítica - nenhum bônus, e o item perde atributos no valor do peso da runa.',
         'how_sink': 'O poço (resíduo): quando um atributo perdido pesa mais que a runa lançada, a diferença fica armazenada de forma invisível no item e absorve perdas futuras. O poço disponível é estimado como a diferença de peso entre suas rolagens e as rolagens perfeitas.',
-        'how_over': 'Overmage: subir um atributo acima da rolagem perfeita, ou adicionar um atributo que o item não tem (um exo), consome poço. O peso total em over/exo em um atributo nunca pode passar de 101.',
+        'how_over': 'Overmage: subir um atributo acima da rolagem perfeita, ou adicionar um atributo que o item não tem (um exo), consome poço. O peso final de um atributo é limitado a 101. Se a rolagem natural máxima pesar mais, ela é o limite.',
         'how_exo': 'Uma linha que ultrapassa em 30 de peso ou mais a rolagem do '
                    'item só passa com um sucesso crítico, estimado em 1%% por '
                    'tentativa: %(stats)s. Os exos mais leves passam como runas '
@@ -696,7 +696,7 @@ LOCALIZED_UI = {
         'total_balance': 'Bilanz',
         'verdict_ok': 'Dein Plan passt in die Senke des Gegenstands: Mit Geduld kann er ohne Overmage gelingen.',
         'verdict_over': 'Overmage: Dein Plan braucht %s Gewicht mehr, als die Senke des Gegenstands hergibt. Rechne mit vielen Versuchen und geopferten Werten.',
-        'verdict_cap': 'Unmöglich: %s überschreitet die Grenze von 101 Over/Exo-Gewicht auf einem einzelnen Wert.',
+        'verdict_cap': 'Für %s nicht möglich. Das Gesamtgewicht eines Werts darf höchstens 101 betragen. Wiegt sein natürlicher Höchstwert mehr, gilt dieser als Grenze.',
         'exo_one_percent': 'Eine Zeile mit 30 Gewicht über dem eigenen Wurf des '
                            'Gegenstands gelingt nur mit einem kritischen '
                            'Erfolg (~1%% pro Rune): %(stats)s.',
@@ -712,7 +712,7 @@ LOCALIZED_UI = {
         'how_sn': 'Neutraler Erfolg - der Bonus wird hinzugefügt, aber der Gegenstand verliert ein gleichwertiges Gewicht an anderen Werten (zuerst aus der Senke).',
         'how_ec': 'Kritischer Fehlschlag - kein Bonus, und der Gegenstand verliert Werte im Umfang des Runengewichts.',
         'how_sink': 'Die Senke (Reliquat): Wenn ein verlorener Wert mehr wiegt als die geworfene Rune, wird die Differenz unsichtbar auf dem Gegenstand gespeichert und fängt spätere Verluste ab. Die verfügbare Senke wird als Gewichtsabstand zwischen deinen Würfen und den perfekten Würfen geschätzt.',
-        'how_over': 'Overmage: Einen Wert über seinen perfekten Wurf zu heben oder einen neuen Wert hinzuzufügen (ein Exo) kostet Senke. Das gesamte Over/Exo-Gewicht auf einem Wert kann nie 101 überschreiten.',
+        'how_over': 'Overmage: Einen Wert über seinen perfekten Wurf zu heben oder einen neuen Wert hinzuzufügen (ein Exo) kostet Senke. Das Gesamtgewicht eines Werts darf höchstens 101 betragen. Wiegt sein natürlicher Höchstwert mehr, gilt dieser als Grenze.',
         'how_exo': 'Eine Zeile, die 30 Gewicht oder mehr über dem eigenen Wurf '
                    'des Gegenstands liegt, gelingt nur mit einem kritischen '
                    'Erfolg, geschätzt 1%% pro Versuch: %(stats)s. Leichtere '

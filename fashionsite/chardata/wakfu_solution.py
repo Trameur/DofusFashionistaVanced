@@ -241,6 +241,10 @@ def _rules_stamp():
         return hashlib.sha256(source.read()).hexdigest()[:16]
 
 
+#: Add one when a corrected search has to answer again for the choices it already answered
+SOLVER_REVISION = 1
+
+
 class WakfuMemory:
     """SolutionMemory rows of Wakfu. The rows of the Dofus games share the table, so each
     row carries its own name and a row without it is a miss."""
@@ -252,7 +256,7 @@ class WakfuMemory:
 
     @staticmethod
     def name(key, kind=SEARCH):
-        return '%s %s %s %s' % (KIND, kind, key, _rules_stamp())
+        return '%s %s %s %s %s' % (KIND, kind, key, _rules_stamp(), SOLVER_REVISION)
 
     def _read(self, row, name):
         held = read_char_blob(row.stored, None, 'memoized solution') if row else None

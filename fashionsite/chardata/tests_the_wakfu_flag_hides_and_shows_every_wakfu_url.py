@@ -23,7 +23,7 @@ from fashionistapulp.game_versions import GAME_VERSIONS
 HOST = 'https://dofusfashionista.gg'
 LANGUAGES = ('', 'fr', 'es', 'pt', 'de')
 LANDINGS = ['/%swakfu/' % (language + '/' if language else '') for language in LANGUAGES]
-OFF_PAGES = ('/', '/fr/', '/encyclopedia/')
+OFF_PAGES = ('/', '/fr/', '/encyclopedia/', '/loadprojectserror/other_game/')
 SITEMAP_WAKFU_URL = re.compile(
     r'  <url>\n    <loc>[^<]*/wakfu/[^<]*</loc>\n(?:    <lastmod>[^<]*</lastmod>\n)?'
     r'    <changefreq>[^<]*</changefreq>\n'

@@ -78,6 +78,10 @@ def guides(request, char_id=0):
     prefixe, _reste = split_language_prefix(request.path_info)
     canonical_url = _absolute_versioned_url(
         '/guides/', game_version, language=prefixe.lstrip('/'))
+    cards = guides_content.list_guides(language, game_version)
+    for card in cards:
+        version = guides_content.guide_canonical_version(card['key'], game_version)
+        card['canonical_url'] = SITE_URL + _guide_url(version, card['slug'])
     return set_response(
         request,
         'chardata/guides.html',
@@ -85,7 +89,7 @@ def guides(request, char_id=0):
          'user': request.user,
          'char_id': char_id,
          'canonical_url': canonical_url,
-         'guides': guides_content.list_guides(language, game_version)})
+         'guides': cards})
 
 
 def guide(request, slug, char_id=0):

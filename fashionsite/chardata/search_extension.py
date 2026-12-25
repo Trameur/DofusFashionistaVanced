@@ -3,7 +3,7 @@
 import logging
 
 from chardata.char_blobs import read_char_blob
-from chardata.models import Char, LongSearch
+from chardata.models import Char
 from chardata.util import remove_cache_for_char
 
 logger = logging.getLogger(__name__)
@@ -27,18 +27,15 @@ def worth_extending(result):
 
 
 def lane_is_calm(lane):
-    """No queued search the lane could run instead."""
-    from chardata.long_search import STANDARD, lane_kinds
-    waiting = LongSearch.objects.filter(state=LongSearch.QUEUED)
-    kinds = lane_kinds()
-    if lane is not None and lane < len(kinds) and kinds[lane] == STANDARD:
-        waiting = waiting.filter(scale__lte=1)
-    return not waiting.exists()
+    """No queued search the lane could start instead."""
+    from chardata.long_search import startable
+    return not startable(lane or 0)
 
 
 def extend(job, request, char):
     """Searches on once from the set the job just stored, keeping the better set; True when it did."""
     from chardata import fashion_action
+    from chardata.long_search import mark_stored, this_run
     current = Char.objects.filter(pk=char.pk).first()
     if current is None or not current.minimal_solution:
         return False
@@ -53,10 +50,11 @@ def extend(job, request, char):
         return False
     if not lane_is_calm(job.lane):
         return False
-    if not LongSearch.objects.filter(pk=job.pk, state=LongSearch.RUNNING).update(extended=True):
+    if not this_run(job).update(extended=True):
         return False
     minimal.extended = True
     fashion_action._continue_search(request, current, blob, minimal, solve_input,
-                                    fashion_action.deadline_in(EXTENSION_SECONDS))
+                                    fashion_action.deadline_in(EXTENSION_SECONDS),
+                                    lambda: mark_stored(job))
     remove_cache_for_char(char.id)
     return True

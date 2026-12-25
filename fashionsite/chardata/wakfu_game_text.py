@@ -70,8 +70,29 @@ _FIGHTER_WORD = re.compile(r'\[(%s)\]' % _WORDS)
 #: {language: the words after which the word of an icon is plural}
 _PLURAL_AFTER = {language: re.compile(r'\b(?:%s) $' % words, re.IGNORECASE) for language, words in {
     'fr': 'les|des|aux|ses|tes|autres', 'es': 'los|las|sus|tus|otros|otras',
-    'pt': 'os|as|dos|das|aos|nos|nas|seus|suas|outros|outras'}.items()}
+    'pt': 'os|as|dos|das|aos|às|nos|nas|pelos|pelas|seus|suas|outros|outras'}.items()}
 _PLAIN_PLURAL = re.compile(r'\w+[aeioét]')
+_BEFORE_A_PLURAL = re.compile(r' *exclu(?:es|idas|ídas)\b')
+_OTHER_PLURALS = {'Tonneau': 'Tonneaux', 'Tonel': 'Toneles', 'filón': 'filones',
+                  'Barril': 'Barris'}
+_NEXT_WORDS = re.compile(r' *([^\W\d_]+)(?: ([^\W\d_]+))?')
+#: Stands for an icon that adds no word, to be removed with the space before it
+_NO_WORD = '\ue104'
+_SPACED_NO_WORD = re.compile(r' *%s(?=[:,.)])|%s' % (_NO_WORD, _NO_WORD))
+_LAST_WORD = re.compile(r'([^\W\d_]+) *\Z')
+#: The label of the paw, "On a Summons", is a tooltip: its article and its noun instead
+PAW = {'fr': ('une', 'Invocation'), 'en': ('a', 'Summons'), 'es': ('una', 'Invocación'),
+       'pt': ('uma', 'Invocação')}
+_PAW_DETERMINED = {'fr': 'son sa de des les', 'en': 'their its the no', 'es': 'su la las hay',
+                   'pt': 'sua a pela as das nenhuma'}
+PAW['de'], _PAW_DETERMINED['de'] = PAW['en'], _PAW_DETERMINED['en']
+_PAW_AGAIN = re.compile(r" *(?:l'|la |the )?(?:invocation|summons|invocación|invocação)\b")
+_PAW_MANY = re.compile(r'(?: *Summons)? +(?:are|have)\b')
+#: The state the paw stands beside is always named in the singular
+_SUMMONS_AGREE = {'fr': ((re.compile(r'\b([LlDd]es) +Invocation\b'), r'\1 Invocations'),
+                         (re.compile(r'\bde +Invocation\b'), "d'Invocation")),
+                  'es': ((re.compile(r'\b([Ll]as) +Invocación\b'), r'\1 Invocaciones'),),
+                  'pt': ((re.compile(r'\b([Aa]s|das) +Invocação\b'), r'\1 Invocações'),)}
 _STATE_TAG = re.compile(r'\[st(\d+)\]')
 _TWO_MINUSES = re.compile(r'--(?=\d)')
 _AREA_TAG = re.compile(r'\[ar(\d+)\]')
@@ -186,6 +207,12 @@ class TextSource:
         raw = self._text('breed', 'SELECT name FROM client_breed_names WHERE breed = ?'
                          ' AND language = ?', breed)
         return None if raw is None else format_text(raw, [])
+
+    def class_names(self):
+        if 'class_names' not in self._cache:
+            self._cache['class_names'] = {(self.breed_name(breed) or '').lower() for breed, in
+                                          self.conn.execute('SELECT id FROM breeds').fetchall()}
+        return self._cache['class_names']
 
     def label(self, key):
         return self._text('label', 'SELECT text FROM criteria_labels WHERE key = ?'
@@ -467,9 +494,10 @@ def render_effect(source, effect, level, depth=0, simplified=False):
         shown = shown.rstrip() + ' ' + level_label
     if odds < 100 and not odds_named and not simplified:
         shown = '%s (%d%%)' % (shown.rstrip(), odds)
-    shown = _FIGHTER_WORD.sub(lambda found: _fighter_word(source, found), shown)
     shown = _AREA_TAG.sub(lambda found: _spaced_word(
         source, found, source.label('content.6.' + found.group(1)) or ''), shown)
+    shown = _FIGHTER_WORD.sub(lambda found: _fighter_word(source, found), shown)
+    shown = summons_agreed(_SPACED_NO_WORD.sub('', shown), source.language)
     shown = _TWO_MINUSES.sub('-', html.unescape(shown))
     return _drop_unknown_tokens(source, shown, effect.id)
 
@@ -480,20 +508,65 @@ def _of_a_spell(conn, effect):
                         (effect, 'SPELL')).fetchone() is not None
 
 
+def summons_agreed(text, language):
+    for pattern, agreed in _SUMMONS_AGREE.get(language, ()):
+        text = pattern.sub(agreed, text)
+    return text
+
+
 def _fighter_word(source, found):
+    before = _MARKUP.sub('', found.string[:found.start()])
+    after = _MARKUP.sub('', found.string[found.end():])
+    if found.group(1) == 'paw':
+        word = _paw_word(source.language, before, after)
+        return _spaced_word(source, found, word) if word else _NO_WORD
     word = '' if found.group(1) in SENTENCE_ICONS else source.label(found.group(1)) or ''
+    if source.marked_at is None and _said_beside(source, found.group(1), word, before, after):
+        return _NO_WORD
     plural = _PLURAL_AFTER.get(source.language)
-    if (plural is not None and _PLAIN_PLURAL.fullmatch(word)
-            and plural.search(found.string[:found.start()])):
-        word += 's'
+    if plural is not None and (plural.search(before) or _BEFORE_A_PLURAL.match(after)):
+        if word in _OTHER_PLURALS:
+            word = _OTHER_PLURALS[word]
+        elif _PLAIN_PLURAL.fullmatch(word):
+            word += 's'
     return _spaced_word(source, found, word)
+
+
+def _paw_word(language, before, after):
+    article, noun = PAW[language]
+    last = _LAST_WORD.search(before)
+    last = last.group(1).lower() if last else ''
+    if last == noun.lower() or _PAW_AGAIN.match(after):
+        return ''
+    named = _NEXT_WORDS.match(after)
+    named = named is not None and named.group(1) == noun
+    if not last:
+        return '' if named else noun
+    if last in _PAW_DETERMINED[language].split() or _PAW_MANY.match(after):
+        return '' if named else noun.lower()
+    return article if named else '%s %s' % (article, noun.lower())
+
+
+def _said_beside(source, icon, word, before, after):
+    """Whether the text already says the word of an icon right beside it; a caster is also
+    said by the name of a class."""
+    if icon.startswith('rune'):
+        return False
+    names = {one.lower() for one in re.findall(r'\w+', word) if len(one) >= 4}
+    if icon == 'caster':
+        names |= source.class_names()
+    following, last = _NEXT_WORDS.match(after), _LAST_WORD.search(before)
+    beside = [last.group(1)] if last else []
+    if following is not None:
+        beside += [one for one in following.groups()[:2 if ' ' in word else 1] if one]
+    return any(one.lower() in names or one.lower().rstrip('s') in names for one in beside)
 
 
 def _spaced_word(source, found, word):
     if word and source.marked_at is not None:
         word = word.join(WORD_MARKS)
     before = found.string[found.start() - 1:found.start()] if found.start() else ''
-    if word and before and not before.isspace():
+    if word and before and not before.isspace() and before not in "('":
         word = ' ' + word
     if word and found.string[found.end():found.end() + 1].isalnum():
         word += ' '

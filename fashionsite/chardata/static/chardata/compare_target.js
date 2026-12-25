@@ -174,25 +174,17 @@
     function runSearch() {
         searchTimer = null;
         var query = search.value.trim();
-        if (query === lastQuery) {
+        if (!query || query === lastQuery) {
             return;
         }
         lastQuery = query;
-        if (searchController) {
-            searchController.abort();
-        }
-        if (!query) {
-            clearList(results);
-            gradeBox.setAttribute('hidden', 'hidden');
-            searchStatus.textContent = '';
-            return;
-        }
         searchStatus.textContent = text('searching');
         var controller = new AbortController();
         searchController = controller;
         fetch(text('search-url') + '?q=' + encodeURIComponent(query),
               {signal: controller.signal, credentials: 'same-origin'})
             .then(function (response) {
+                if (!response.ok) throw new Error(response.status);
                 return response.json();
             })
             .then(function (data) {
@@ -201,7 +193,8 @@
                 }
             })
             .catch(function (error) {
-                if (!error || error.name !== 'AbortError') {
+                if (searchController === controller && (!error || error.name !== 'AbortError')) {
+                    lastQuery = null;
                     searchStatus.textContent = text('load-error');
                 }
             });
@@ -313,6 +306,18 @@
     search.addEventListener('input', function () {
         if (searchTimer) {
             clearTimeout(searchTimer);
+        }
+        var query = search.value.trim();
+        if (query !== lastQuery) {
+            if (searchController) searchController.abort();
+            searchController = null;
+            lastQuery = '';
+        }
+        if (!query) {
+            clearList(results);
+            gradeBox.setAttribute('hidden', 'hidden');
+            searchStatus.textContent = '';
+            return;
         }
         searchTimer = setTimeout(runSearch, 250);
     });

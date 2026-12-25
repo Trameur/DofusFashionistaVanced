@@ -14,7 +14,8 @@ from chardata.data_versions import current_data_version
 from chardata.models import Char
 from chardata.presets import (DEFAULT_PLAY_MODE, DEFAULT_PRIORITY, GUARD_KIND, PRIORITY_BY_KEY,
                               followed_minimums, play_modes, recomputed_setup, setup_boxes,
-                              solved_aspects, stored_choices, with_mode_boxes, within_focus_limit)
+                              solved_aspects, stored_choices, weights_untouched, with_mode_boxes,
+                              within_focus_limit)
 from chardata.smart_build import (ALL_ASPECTS, get_char_aspects, get_standard_weights, inert_aspects,
                                   level_minimums)
 from chardata.temporix_mode import char_uses_temporix
@@ -85,11 +86,11 @@ def build_preview_state(char, char_class, level, aspects, priority=DEFAULT_PRIOR
 
 
 def weights_as_the_preset(char):
-    """Whether a recompute gives the stored weights today."""
+    """Whether the stored weights are the ones the site gave, a recompute today or an earlier one."""
     preset = build_preview_state(char, char.char_class, char.level, frozenset(get_char_aspects(char)),
                                  *stored_choices(char))
     with _in_version(char.game_version or 'dofus3'):
-        return page_state(char)['weights'] == preset['weights']
+        return page_state(char)['weights'] == preset['weights'] or weights_untouched(char)
 
 
 def edit_state(char):

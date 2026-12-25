@@ -4,7 +4,10 @@ import contextlib
 import copy
 import pickle
 
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.http import Http404
+from django.shortcuts import get_object_or_404
 from django.urls import NoReverseMatch, reverse
 
 from chardata.anon_projects import get_anon_char_id, remember_anon_char
@@ -14,7 +17,7 @@ from chardata.data_versions import listed_versions
 from chardata.fight_value import AIM_OPTION
 from chardata.forgemagie_transcendance import rune_name
 from chardata.models import Char, CharBaseStats
-from chardata.served_versions import served_versions
+from chardata.served_versions import is_served, served_versions
 from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE, slots_for
 from fashionistapulp.game_versions import (DEFAULT_VERSION, GAME_VERSIONS, get_game_version,
                                            sibling_versions)
@@ -196,6 +199,24 @@ def translated_overrides(pieces, overrides):
     return kept
 
 
+def rolls_to_carry(char):
+    """The rolls stored on a build, with those its inventory folder gives the worn pieces: a copy may not read that folder."""
+    from chardata.inventory_solver import get_effective_stat_overrides
+    from chardata.legacy_ids import repair_minimal_solution
+    from chardata.lock_forbid import get_stat_overrides
+    with in_version(char.game_version):
+        stored = get_stat_overrides(char)
+        if not isinstance(stored, dict):
+            return {}
+        minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+        repair_minimal_solution(char, minimal)
+        current_id = get_structure().current_item_id
+        worn = {current_id(item_id) for item_id in (getattr(minimal, 'item_per_slot', None) or {}).values()
+                if item_id is not None}
+        return {**stored, **{item_id: rolls for item_id, rolls in get_effective_stat_overrides(char).items()
+                             if item_id in worn}}
+
+
 def _without_source_options(options):
     if not isinstance(options, dict):
         return options
@@ -292,6 +313,19 @@ def _dedupe(missing):
     return kept
 
 
+def copy_source(request, pk, game_version):
+    from chardata.util import char_belongs_to_user
+    stored = get_object_or_404(Char, pk=pk, game_version=game_version)
+    stats = CharBaseStats.objects.filter(char_id=pk)
+    if request.user is None or not char_belongs_to_user(request, stored):
+        if not stored.link_shared or stored.deleted:
+            raise PermissionDenied
+        if not is_served(stored.game_version):
+            raise Http404
+        stats = stats.filter(char__link_shared=True, char__deleted=False, char__game_version=game_version)
+    return stored, stats
+
+
 def copy_build(request, source, target_version):
     """(the new build, [(slot, source item id)] the target lacks); (None, []) when refused.
 
@@ -308,7 +342,7 @@ def copy_build(request, source, target_version):
     pieces = pieces_between(source.game_version, target_version)
     target_slots = slots_for(target_version)
 
-    stored = Char.objects.get(pk=source.pk)
+    stored, stats = copy_source(request, source.pk, source.game_version)
     minimal = read_char_blob(stored.minimal_solution, None, 'minimal_solution', stored)
     missing = []
     item_per_slot = None
@@ -328,8 +362,7 @@ def copy_build(request, source, target_version):
             pieces, source.game_version, target_version):
         if item_id not in exclusions and item_id not in inclusions.values():
             exclusions.append(item_id)
-    overrides = translated_overrides(
-        pieces, read_char_blob(stored.stat_overrides, {}, 'stat_overrides', stored))
+    overrides = translated_overrides(pieces, rolls_to_carry(stored))
     empty_slots = [slot for slot in read_char_blob(
         stored.empty_slots, [], 'empty_slots', stored) if slot in target_slots]
     source_options = read_char_blob(stored.options, {}, 'options', stored)
@@ -338,7 +371,7 @@ def copy_build(request, source, target_version):
                 in runes_left_out(minimal, source_options, target_version)]
 
     with transaction.atomic():
-        new_char = _save_the_copy(request, stored, target_version, inclusions,
+        new_char = _save_the_copy(request, stored, stats, target_version, inclusions,
                                   exclusions, overrides, empty_slots, options)
         if item_per_slot is not None:
             _store_the_set(new_char, minimal, item_per_slot, pieces, inclusions)
@@ -358,9 +391,8 @@ def copy_publishes(request, original):
     return wants_to_publish(request)
 
 
-def _save_the_copy(request, stored, target_version, inclusions, exclusions,
+def _save_the_copy(request, stored, stats, target_version, inclusions, exclusions,
                    overrides, empty_slots, options):
-    source_pk = stored.pk
     signed_out = request.user is None or request.user.is_anonymous
     auto_publish = copy_publishes(request, stored)
     new_char = stored
@@ -385,7 +417,7 @@ def _save_the_copy(request, stored, target_version, inclusions, exclusions,
     new_char.options = pickle.dumps(options)
     new_char.save()
 
-    for row in CharBaseStats.objects.filter(char_id=source_pk):
+    for row in stats:
         CharBaseStats.objects.create(char=new_char, stat=row.stat,
                                      total_value=row.total_value,
                                      scrolled_value=row.scrolled_value)

@@ -417,9 +417,10 @@ def payload(refresh=False):
     Only a complete answer is cached: a missing snapshot or a failed read must not
     keep saying so after the cause is gone, and each worker has its own cache.
     """
+    shown = _shown_metrics()
     if not refresh:
         cached = cache.get(PAYLOAD_KEY)
-        if cached:
+        if cached and cached['live'] == shown + ['visits']:
             return cached
     now = timezone.now()
     snapshot = load(True)
@@ -432,12 +433,11 @@ def payload(refresh=False):
             logger.warning('the live figures could not be added to the history', exc_info=True)
             series = copy.deepcopy(snapshot['series'])
             complete = False
-    shown = _shown_metrics()
     data = {
         'loaded': snapshot is not None,
         'as_of': snapshot['as_of'] if snapshot else None,
         'now_month': _month(now),
-        'live': [metric for metric in LIVE_METRICS if metric in shown] + ['visits'],
+        'live': shown + ['visits'],
         'series': {metric: rows for metric, rows in series.items()
                    if metric in shown or metric not in LIVE_METRICS},
         'eras': snapshot['eras'] if snapshot else [],

@@ -11,6 +11,7 @@ its best turn. Every figure is computed by wakfu_turn."""
 import collections
 import types
 
+from django.core import signing
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponsePermanentRedirect, HttpResponseRedirect, QueryDict
 from django.urls import reverse
@@ -213,7 +214,7 @@ class Sheet:
         shown = [(side, tuple(_whole(one * wakfu_defense.armor_gain(self.totals, side))
                               for one in (row.base, row.critical)))
                  for side in ('allies', 'caster')
-                 if side in sides or side == 'caster' and sides != {'allies'}]
+                 if side in sides or side == 'caster' and 'allies' not in sides]
         if len(shown) == 2 and shown[0][1] == shown[1][1]:
             return [(_('Armor for the caster and allies'), shown[0][1])]
         return [(ARMOR_FOR[side], figures) for side, figures in shown]
@@ -472,10 +473,39 @@ def sheet_totals(worn, class_id):
         return wakfu_value.bare_totals(
             wakfu_criteria.base_values(get_structure('wakfu'), class_id))
     totals = collections.Counter(worn.sheet_totals)
+    totals.update(_state_lines(worn))
+    return totals
+
+
+def _state_lines(worn):
+    """{stat key: value} the states of a set gave with the passives of the search."""
+    found = collections.Counter()
     for (kind, _ident), _summed, _counted, _cap, _condition, lines in worn.states:
         if kind == 'state':
-            totals.update(lines)
-    return totals
+            found.update(lines)
+    return found
+
+
+def _fight_reports(passives, totals, level, class_id, worn):
+    """The reports of the passives and, with a set, of its states beside them, read on totals,
+    which hold what the states of the set gave."""
+    choices = [(wakfu_sublimations.PASSIVE, ident) for ident in passives]
+    block = wakfu_sublimations.load()
+    if worn is None or block is None:
+        return wakfu_sublimations.fight_lines(choices, totals, level, class_id)[1]
+    choices += [(wakfu_sublimations.SUBLIMATION, row[0])
+                for given in (worn.sublimations, worn.specials) for row in given.values()]
+    choices += [(wakfu_sublimations.GEAR, ident) for ident in worn.item_per_slot.values()
+                if ident in block.GEAR_STATES]
+    reading = collections.Counter(totals)
+    reading.subtract(_state_lines(worn))
+    reading.update(worn.base)
+    weapons = [get_structure('wakfu').get_item_by_id(ident)
+               for position, ident in worn.item_per_slot.items()
+               if position in wakfu_legality.WEAPON_POSITIONS]
+    return wakfu_sublimations.fight_lines(
+        choices, reading, level, class_id,
+        weapon_types={item.type for item in weapons if item is not None})[1]
 
 
 def _stat_name(key, idx):
@@ -487,10 +517,17 @@ def _stat_text(key, value, idx):
     return '%s%s %s' % (number, '%' if key in PERCENT_STATS else '', _stat_name(key, idx))
 
 
-def passive_effects(passives, totals, level, class_id, idx):
-    """({stat key: value} the passives add, [context of each passive])."""
+def passive_effects(passives, totals, level, class_id, idx, worn=None):
+    """({stat key: value} the passives add, [context of each passive]). With a set, the first
+    holds too what its states give more, or less, than the totals hold of them."""
+    reports = _fight_reports(passives, totals, level, class_id, worn)
+    added = collections.Counter()
+    for report in reports.values():
+        added.update(report.lines)
+    if worn is not None and wakfu_sublimations.load() is not None:
+        added.subtract(_state_lines(worn))
+    added = {key: value for key, value in added.items() if value}
     choices = [(wakfu_sublimations.PASSIVE, ident) for ident in passives]
-    added, reports = wakfu_sublimations.fight_lines(choices, totals, level, class_id)
     block = wakfu_sublimations.load()
     shown = []
     for key in choices:
@@ -509,6 +546,28 @@ def passive_effects(passives, totals, level, class_id, idx):
                 entry, idx.spells[key[1]].lines) == wakfu_counted.PART))
         shown.append(context)
     return added, shown
+
+
+def state_changes(passives, totals, level, class_id, idx, worn):
+    """[context of each state of a set whose lines the passives or the totals change]"""
+    if worn is None or wakfu_sublimations.load() is None:
+        return []
+    held = {ident: lines for (kind, ident), *_counts, lines in worn.states if kind == 'state'}
+    now = {key: report.lines for key, report in _fight_reports(
+        passives, totals, level, class_id, worn).items() if not isinstance(key, tuple)}
+    moved = {}
+    for ident in sorted(set(held) | set(now)):
+        change = collections.Counter(now.get(ident, {}))
+        change.subtract(held.get(ident, {}))
+        if any(change.values()):
+            moved[ident] = change
+    looks = data.state_looks(moved, idx.language)
+    return [{'name': looks[ident][0], 'icon_url': static(looks[ident][1]),
+             'icon_is_placeholder': looks[ident][2],
+             'change': [_stat_text(stat, value, idx)
+                        for stat, value in sorted(change.items()) if value],
+             'condition_missed': not any(now.get(ident, {}).values())}
+            for ident, change in moved.items()]
 
 
 def _asked(query, totals, made_for, class_id, has_deck):
@@ -572,7 +631,7 @@ def _turn_context(found, asked, level, idx, limits):
     if found is None:
         return None
     turn, worths = found.turn, found.worths
-    casts = collections.Counter(turn.casts)
+    casts = wakfu_page_turn.in_a_row(turn.casts)
     settings = turn.settings
     assumed = [key for key in settings['conditions'] if key not in wakfu_turn.DEFAULT_CONDITIONS]
     return {
@@ -583,7 +642,7 @@ def _turn_context(found, asked, level, idx, limits):
         'not_computed': asked.goal != DAMAGE and not casts and bool(turn.unmodelled),
         'casts': [dict(_spell_context(idx.spells[ident], level, idx), times=times,
                        each=_whole(worths[ident]), total=_whole(worths[ident] * times))
-                  for ident, times in casts.items()],
+                  for ident, times in casts],
         'elements': [{'key': key, 'name': str(DAMAGE_NAMES[key]), 'value': _whole(value)}
                      for key, value in sorted(turn.elements.items(), key=lambda one: -one[1])
                      if asked.goal == DAMAGE and value],
@@ -680,7 +739,10 @@ def _build_page(request, char, owned):
         return set_response(request, 'chardata/wakfu/spells_build.html', context, shown)
 
     unlocks = data.active_unlocks(idx, class_id)
-    stored = wakfu_deck.read(char)
+    before = stored = wakfu_deck.read(char)
+    signer = signing.Signer(salt='wakfu.deck.%s' % char.pk)
+    baseline = request.POST.get('deck_baseline')
+    stale = False
     errors = []
     if request.method == 'POST':
         if not owned:
@@ -688,20 +750,34 @@ def _build_page(request, char, owned):
         stored = _posted_deck(request)
         broken = wakfu_deck.violations(stored, class_id, level, unlocks)
         if not broken:
-            wakfu_deck.store(char, stored)
-            return HttpResponseRedirect(request.get_full_path() + '#deck')
-        errors = list(dict.fromkeys(str(REFUSALS[rule]) for rule, _text in broken))
+            try:
+                original, visible = ((before, before) if baseline is None
+                                     else signer.unsign_object(baseline))
+                wakfu_deck.store(char, stored, wakfu_deck.Deck(*map(tuple, original)),
+                                 wakfu_deck.Deck(*map(tuple, visible)))
+                return HttpResponseRedirect(request.get_full_path() + '#deck')
+            except (signing.BadSignature, wakfu_deck.StaleDeck):
+                stale = True
+                errors = [gettext('This build has a new result. Reload the page.')]
+        else:
+            errors = list(dict.fromkeys(str(REFUSALS[rule]) for rule, _text in broken))
     saved = wakfu_deck.playable(stored, class_id, level, unlocks)
     no_deck = stored == wakfu_deck.Deck()
     deck = _without_a_deck(worn, class_id, level, unlocks) if no_deck else saved
 
+    if owned:
+        context['deck_baseline'] = (baseline if baseline is not None else
+                                    signer.sign_object([before, before if errors else deck]))
+
     totals, made_for = sheet_totals(worn, class_id), worn or choices
     asked = _asked(request.GET, totals, made_for, class_id, bool(deck.actives))
     usual = _asked(QueryDict(), totals, made_for, class_id, bool(deck.actives))
-    added, passives = passive_effects(deck.passives, asked.totals, level, class_id, idx)
+    added, passives = passive_effects(
+        deck.passives, asked.totals, level, class_id, idx, worn)
     if worn is not None and asked.totals == totals and set(deck.passives) == set(worn.passives):
-        in_fight = collections.Counter(worn.totals)
+        in_fight, states = collections.Counter(worn.totals), []
     else:
+        states = state_changes(deck.passives, asked.totals, level, class_id, idx, worn)
         in_fight = collections.Counter(asked.totals)
         in_fight.update(added)
     limits = data.cast_limits(idx)
@@ -718,6 +794,7 @@ def _build_page(request, char, owned):
         'sections': _sections(class_id, level, sheet, idx),
         'turn': _turn_context(found, asked, level, idx, limits),
         'passives': passives,
+        'states': states,
         'set_passives': [one['name'] for one in passives] if no_deck else [],
         'set_turn': set_turn,
         'saved_deck': not no_deck and not errors,
@@ -741,7 +818,10 @@ def _build_page(request, char, owned):
                   for key, name in ORIENTATIONS.items()],
         'berserk': asked.berserk,
     })
-    return set_response(request, 'chardata/wakfu/spells_build.html', context, shown)
+    response = set_response(request, 'chardata/wakfu/spells_build.html', context, shown)
+    if stale:
+        response.status_code = 409
+    return response
 
 
 def spells(request, char_id):

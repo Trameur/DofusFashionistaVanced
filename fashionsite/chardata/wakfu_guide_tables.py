@@ -900,6 +900,7 @@ TOKENS = {
     'major_levels': _token_major_levels, 'unweighed': _token_unweighed,
     'per_point': _token_per_point, 'most': _token_most, 'spread': _token_spread,
     'life': _token_life,
+    'pvp_dodge': lambda language: number(wakfu_presets.PVP_SHARES['dodge'], language, 2),
 }
 
 

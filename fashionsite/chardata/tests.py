@@ -36,6 +36,7 @@ import tempfile
 import unicodedata
 import urllib.error
 import unittest
+from html import unescape
 from chardata.solver_guard import pulp_solver_available as _pulp_solver_available, pulp_solver_required
 
 
@@ -978,6 +979,7 @@ class PublicRouteSmokeTests(TestCase):
                 self.assertNotIn('class="loading"', body)
 
     def test_brand_name_localized_in_title(self):
+        from chardata.templatetags.head_title import TITLE_LIMIT
         cases ={'en': 'The Dofus Fashionista:', 'fr': 'Dofus Fashionista :',
                  'de': 'Dofus Fashionista:'}
         for path in ('/faq/', '/encyclopedia/', '/guides/'):
@@ -987,11 +989,11 @@ class PublicRouteSmokeTests(TestCase):
                     self.assertEqual(resp.status_code, 200)
                     title = re.search(r'<title>([^<]*)</title>',
                                       resp.content.decode('utf-8')).group(1)
-                    if lang == 'en':
-                        self.assertIn('The Dofus Fashionista', title)
-                    else:
+                    if lang != 'en':
                         self.assertNotIn('The Dofus Fashionista', title)
-                        self.assertIn('Dofus Fashionista', title)
+                    brand = 'The Dofus Fashionista' if lang == 'en' else 'Dofus Fashionista'
+                    if brand not in title:
+                        self.assertGreater(len('%s \u00b7 %s' % (unescape(title), brand)), TITLE_LIMIT)
 
     def test_smart_build_understands_a_german_query(self):
         # Halsabschneider is German for Rogue
@@ -8703,7 +8705,7 @@ class VersionInPageMetaTests(TestCase):
                 desc.group(1).strip() if desc else '')
 
     def test_each_version_names_itself_on_an_item_page(self):
-        expected = {'': None, 'retro/': 'Dofus Retro', 'touch/': 'Dofus Touch',
+        expected = {'': 'Dofus 3', 'retro/': 'Dofus Retro', 'touch/': 'Dofus Touch',
                     'beta/': 'Dofus 3 Beta', 'dofus2/': 'Dofus 2'}
         seen = set()
         for prefix, label in expected.items():
@@ -8711,12 +8713,8 @@ class VersionInPageMetaTests(TestCase):
             title, desc = self._meta(url)
             with self.subTest(version=prefix or 'dofus3'):
                 self.assertIn('Kaiser', title)
-                if label is None:
-                    # The default version carries no version suffix.
-                    self.assertNotIn('(Dofus', title)
-                else:
-                    self.assertIn('(%s)' % label, title)
-                    self.assertTrue(desc.startswith(label + '.'), desc[:40])
+                self.assertIn('(%s)' % label, title)
+                self.assertTrue(desc.startswith(label + '.'), desc[:40])
                 self.assertNotIn(title, seen)
                 seen.add(title)
         self.assertEqual(5, len(seen))
@@ -14468,7 +14466,7 @@ class EncyclopediaMonsterPageTests(TestCase):
                                HTTP_ACCEPT_LANGUAGE='fr')
         self.assertEqual(resp.status_code, 200)
         body = resp.content.decode('utf-8')
-        self.assertIn('Niveau %s - Monstre' % span, body)
+        self.assertIn('Résistances, drops - Niveau %s' % span, body)
         # The minifier reorders attributes, so match the content only.
         self.assertRegex(body, r'content="Dofus Touch\. Bouftou[^".]*, niveau %s\. ' % span)
 
@@ -14485,7 +14483,7 @@ class EncyclopediaMonsterPageTests(TestCase):
         resp = self.client.get('/dofus2/encyclopedia/monster/101-bouftou/',
                                HTTP_ACCEPT_LANGUAGE='fr')
         self.assertEqual(resp.status_code, 200)
-        self.assertIn('Niveau %s - Monstre' % d2_span, resp.content.decode('utf-8'))
+        self.assertIn('Résistances, drops - Niveau %s' % d2_span, resp.content.decode('utf-8'))
 
     def test_retro_monster_page_lists_its_subareas(self):
         import sqlite3
@@ -16071,7 +16069,8 @@ class AdminDashboardFilterTests(TestCase):
         self.assertEqual(cache.get(canary), 'keep me')
         # Presets stay cached, one key per preset and version.
         admin_stats.dashboard(period_key='30d')
-        self.assertIsNotNone(cache.get('%s:30d:all' % admin_stats.CACHE_KEY))
+        self.assertIsNotNone(cache.get('%s:30d:all:%s' % (
+            admin_stats.CACHE_KEY, ','.join(admin_stats.counted_versions()))))
 
     def test_the_bucket_follows_how_long_the_range_is(self):
         from chardata import admin_stats
@@ -16201,12 +16200,13 @@ class NoLanguageLeftInEnglishTests(SimpleTestCase):
     # Words that read the same in the target language
     IDENTICAL_IN_LANGUAGE = {
         'es': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Error', 'No', 'Neutral', 'General', 'Roles', '%(name)s: %(value)s',
-               '%(label)s:', 'Control',
+               '%(label)s:', 'Control', 'Set %(n)s',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
         'pt': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', '%(name)s: %(value)s', '%(label)s:', 'Drops: %(drops)s.',
+               'Set %(n)s', 'Status',
                '%(item)s: %(changes)s', '%(item)s: %(element)s, %(rate)d%%', '%(item)s (%(element)s, %(rate)d%%)'},
         'de': {'Set', 'Sets', 'sets', 'AP', 'MP', 'Emote', 'Name', 'Neutral', 'Monster', '%(name)s: %(value)s', '%(label)s:',
-               SMITHMAGIC_MARK,
+               SMITHMAGIC_MARK, 'Set %(n)s', 'Status',
                'Hammer', 'Ring', 'optional', 'E', 'W', 'Details', 'Drops: %(drops)s.',
                'April', 'August', 'September', 'November',
                'April 2023', 'April 2026', 'August 2026', 'September 2026',
@@ -26227,7 +26227,7 @@ class AnEmptyProfileVariantDoesNotClaimToBeItsOwnPageTests(TestCase):
     def test_the_unprefixed_profile_stays_its_own(self):
         self._build('dofus3')
         robots, canonique = self._tete('/user/batisseur/')
-        self.assertEqual('index, follow', robots)
+        self.assertEqual('noindex, follow', robots)
         self.assertTrue(canonique.endswith('/user/batisseur/'), canonique)
 
     def test_a_versioned_variant_with_builds_is_left_alone(self):
@@ -26239,7 +26239,7 @@ class AnEmptyProfileVariantDoesNotClaimToBeItsOwnPageTests(TestCase):
         self._build('dofus3')
         self._build('retro')
         robots, canonique = self._tete('/retro/user/batisseur/')
-        self.assertEqual('index, follow', robots)
+        self.assertEqual('noindex, follow', robots)
         self.assertIn('/retro/', canonique)
 
 

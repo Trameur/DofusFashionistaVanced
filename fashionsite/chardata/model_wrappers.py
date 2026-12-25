@@ -106,13 +106,14 @@ def class_label(char_class, game_version=None):
 
 class WrappedChar(object):
 
-    def __init__(self, char):
+    def __init__(self, char, inventory_changes=None):
         self.char = char
+        self.inventory_changes = inventory_changes
 
     def gallery_refusal(self):
         """Why the gallery hides this build, or an empty string."""
         from chardata.gallery_visibility import sentence_for
-        return sentence_for(self.char)
+        return sentence_for(self.char, self.inventory_changes)
 
     def class_string(self):
         if self.char.game_version == 'wakfu':

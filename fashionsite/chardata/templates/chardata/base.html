@@ -718,6 +718,18 @@
 {% block fresh_token %}<script src="{% static 'chardata/fresh_token.js' %}"></script>{% endblock %}
 <script>
 
+    var copyForms = $(".build-duplicate-form, .build-copy-form, .version-copy-form, #copy-build-form, #copy-to-version-form");
+    copyForms.on("submit", function(e) {
+        if ($(this).data("copying")) {
+            e.preventDefault();
+            return;
+        }
+        $(this).data("copying", true);
+    });
+    $(window).on("pageshow", function() {
+        copyForms.removeData("copying");
+    });
+
     var ajaxloader = {{ajaxloader|default:"{}"|safe}};
     var images = {{themeimages|default:"{}"|safe}};
 

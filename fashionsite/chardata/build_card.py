@@ -634,9 +634,9 @@ def card_token(char, author='', supporter=False):
     from chardata.data_versions import current_data_version
     stamp = char.modified_time.timestamp() if char.modified_time else 0
     data_version = current_data_version(char.game_version or 'dofus3')
-    parts = '%d|%d|%s|%s|%s|%s|%s|%d' % (
+    parts = '%d|%d|%s|%s|%s|%s|%s|%s|%d' % (
         char.pk, int(stamp * 1000000), author or '', int(bool(supporter)), data_version,
-        code_stamp(), _roll_overrides(char), CARD_FORMAT)
+        code_stamp(), _roll_overrides(char), char.weapon_forge or '', CARD_FORMAT)
     return hashlib.sha1(parts.encode('utf-8')).hexdigest()[:12]
 
 

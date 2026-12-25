@@ -78,12 +78,14 @@ class TheGuidesStateWhatTheSolverUsesTests(SimpleTestCase):
                         self.assertRegex(_page(slug, version, language), r'\b7\b[^.]{0,30}\b100\b|\b100\b[^.]{0,8}\b7\b')
 
     def test_the_search_time_is_the_standard_efforts(self):
+        from chardata.search_extension import EXTENSION_SECONDS
+        from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
         words = {'en': ('Standard', 'High', 'Max'), 'fr': ('Standard', 'Élevée', 'Max'),
                  'es': ('Estándar', 'Alta', 'Máx'), 'pt': ('Padrão', 'Alta', 'Máx'),
                  'de': ('Standard', 'Hoch', 'Max')}
         for language in LANGUAGES:
             page = _page('how-it-works', 'dofus3', language)
-            for word in words[language]:
+            for word in (*words[language], str(TIME_LIMIT_SECONDS), str(EXTENSION_SECONDS)):
                 with self.subTest(language=language, word=word):
                     self.assertIn(word, page)
 

@@ -854,9 +854,10 @@ def _process_link(l):
 def get_sharing_link(request, sets_params):
     char_strs = _process_parameters(sets_params)
     char_ids = []
+    to_publish = []
     for char_str in char_strs:
         if char_str.startswith('g'):
-            return _get_text_error_response(_('Saved solutions cannot be shared directly.'))
+            return _get_text_error_response(_('Saved solutions cannot be shared directly.'), 400)
         try:
             char_id, was_encoded = get_char_id_possibly_encoded(char_str)
         except ValueError:
@@ -866,12 +867,10 @@ def get_sharing_link(request, sets_params):
         char = get_object_or_404(Char, pk=char_id)
         if char.game_version != getattr(request, 'game_version', 'dofus3'):
             return _get_text_error_response(
-                _('Build %s is not in this game version.') % char_str[:120])
+                _('Build %s is not in this game version.') % char_str[:120], 400)
         if char_belongs_to_user(request, char):
-            # Share it, if still not shared.
             if not char.link_shared:
-                char.link_shared = True
-                char.save()
+                to_publish.append(char)
         else:
             # Verify it had a signature and was shared.
             if not was_encoded:
@@ -880,9 +879,13 @@ def get_sharing_link(request, sets_params):
                 raise Http404
             if not char.link_shared:
                 return _get_text_error_response(
-                    _('Build %s is not shared.') % char_str[:120])
+                    _('Build %s is not shared.') % char_str[:120], 400)
         char_ids.append(char_id)
 
+    # Only now: a refused comparison publishes nothing
+    for char in to_publish:
+        char.link_shared = True
+        char.save()
     return HttpResponseText(_generate_share_compare_link(
         request, char_ids, _compare_share_query_string(request)))
 
@@ -958,10 +961,10 @@ def compare_set_search_proj_name(request):
         char_list = []
     return JsonResponse(char_list, safe=False)
 
-def _get_text_error_response(cause):
+def _get_text_error_response(cause, status=200):
     # text/plain, printed with .text(), so nothing here is escaped for html
     colon = '\u00a0:' if get_language() == 'fr' else ':'
-    return HttpResponse('%s%s %s' % (_('Error'), colon, cause),
+    return HttpResponse('%s%s %s' % (_('Error'), colon, cause), status=status,
                         content_type='text/plain; charset=utf-8')
 
 

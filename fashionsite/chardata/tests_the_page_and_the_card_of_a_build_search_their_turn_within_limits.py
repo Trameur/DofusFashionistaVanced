@@ -176,14 +176,14 @@ class TheCardOfABuildTests(_ATurn):
         b''.join(card)
         return card
 
-    def test_a_card_without_its_figure_is_kept_a_minute_and_drawn_again(self):
+    def test_a_card_without_its_figure_is_revalidated_and_drawn_again(self):
         self.seconds = 5
         held = solver_slots._take_slot(1, 'fight')
         card = self.card()
         self.assertEqual([None], self.drawn)
-        self.assertEqual('public, max-age=60, s-maxage=60', card['Cache-Control'])
+        self.assertEqual('public, no-cache', card['Cache-Control'])
         solver_slots._release_slot(held)
-        self.assertNotIn('max-age=60,', self.card()['Cache-Control'])
+        self.assertEqual('public, no-cache', self.card()['Cache-Control'])
         self.assertGreater(self.drawn[1], 0)
         self.card()
         self.assertEqual(2, len(self.drawn))

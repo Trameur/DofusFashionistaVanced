@@ -1200,7 +1200,12 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
             build = WakfuBuild(structure, level, weights, start=_start_of(nearest),
                                prune_locked_positions=True, **common, **extras,
                                **{**options, 'locked': pinned})
-            build.minimums.update(_knees(guard, one.totals, build.totals(one.worn), minimums))
+            given = {key: base.get(key, (0, 0))[0] for key in FLAT_KNEES}
+            floors = {key: max(0, low - given.get(key, 0)) for key, low in minimums.items()}
+            knees = _knees(guard, one.totals, build.totals(one.worn), floors)
+            for key in set(given) & set(knees):
+                knees[key] += given[key]
+            build.minimums.update(knees)
             worn = build.build().solve(limit)
         except pulp.PulpSolverError as error:
             return None, ((len(done) + 1, str(error)),)

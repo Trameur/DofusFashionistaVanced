@@ -2893,19 +2893,10 @@
         function runSearch() {
             searchTimer = null;
             var query = $.trim(search.val());
-            if (query === lastQuery) {
+            if (!query || query === lastQuery) {
                 return;
             }
             lastQuery = query;
-            if (searchRequest) {
-                searchRequest.abort();
-            }
-            if (!query) {
-                results.empty();
-                gradeBox.attr('hidden', 'hidden');
-                status.text('');
-                return;
-            }
             status.text(panel.data('searching'));
             var request = $.getJSON(panel.data('search-url'), {q: query});
             searchRequest = request;
@@ -2914,7 +2905,8 @@
                     showResults((data && data.monsters) || []);
                 }
             }).fail(function(xhr, reason) {
-                if (reason !== 'abort') {
+                if (searchRequest === request && reason !== 'abort') {
+                    lastQuery = null;
                     status.text(panel.data('load-error'));
                 }
             });
@@ -2996,6 +2988,18 @@
         search.on('input', function() {
             if (searchTimer) {
                 clearTimeout(searchTimer);
+            }
+            var query = $.trim(search.val());
+            if (query !== lastQuery) {
+                if (searchRequest) searchRequest.abort();
+                searchRequest = null;
+                lastQuery = '';
+            }
+            if (!query) {
+                results.empty();
+                gradeBox.attr('hidden', 'hidden');
+                status.text('');
+                return;
             }
             searchTimer = setTimeout(runSearch, 250);
         });

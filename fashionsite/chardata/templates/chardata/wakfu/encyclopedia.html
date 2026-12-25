@@ -4,9 +4,9 @@
 {% load l10n %}{% load wakfu_numbers %}
 {% load version_url %}
 
-{% block title %}{% trans "Wakfu Items: Equipment Encyclopedia" %} - Dofus Fashionista{% endblock %}
+{% block title %}{% trans "Wakfu Items: Equipment Encyclopedia" %}{% if items_page.number > 1 %} - {% trans "Page" %} {{ items_page.number }}{% endif %} - Dofus Fashionista{% endblock %}
 
-{% block meta_description %}{% trans "Search Wakfu equipment by name, type, rarity, level and stats, then read each item with its bonuses and its set." %}{% endblock %}
+{% block meta_description %}{% if items_page.number > 1 %}{% trans "Page" %} {{ items_page.number }}. {% endif %}{% trans "Search Wakfu equipment by name, type, rarity, level and stats, then read each item with its bonuses and its set." %}{% endblock %}
 
 {% block canonical %}
 <link rel="canonical" href="{{ canonical_url }}">

@@ -89,7 +89,8 @@ def _worn(blob):
     minimal = read_char_blob(blob, None, 'minimal_solution')
     items = getattr(minimal, 'item_per_slot', None) or {}
     return ({slot: item for slot, item in items.items() if item is not None},
-            getattr(minimal, 'stats', None) or {})
+            *(getattr(minimal, field, None) or {}
+              for field in ('stats', 'dracorunes', 'transcendences', 'placed_exos')))
 
 
 def keep_worn_set(char, spare=None):

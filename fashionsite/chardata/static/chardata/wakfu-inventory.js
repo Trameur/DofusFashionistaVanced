@@ -30,6 +30,12 @@
             });
     }
 
+    function hideResults() {
+        clearTimeout(timer);
+        asked += 1;
+        results.style.display = 'none';
+    }
+
     function show(items) {
         results.textContent = '';
         items.forEach(function (item) {
@@ -44,6 +50,7 @@
                 + ' ' + item.level + ')';
             row.append(picture, text);
             row.addEventListener('click', function () {
+                hideResults();
                 post(box.dataset.add, {folder_id: box.dataset.folder, item_id: item.id});
             });
             results.appendChild(row);
@@ -56,13 +63,12 @@
 
     input.addEventListener('input', function () {
         var text = input.value.trim();
-        clearTimeout(timer);
-        asked += 1;
         if (text.length < 2) {
-            results.style.display = 'none';
+            hideResults();
             return;
         }
-        var mine = asked;
+        clearTimeout(timer);
+        var mine = ++asked;
         timer = setTimeout(function () {
             fetch(box.dataset.search + '?q=' + encodeURIComponent(text))
                 .then(function (response) { return response.json(); })
@@ -70,13 +76,21 @@
                     if (mine === asked) {
                         show(answer.items);
                     }
+                }).catch(function () {
+                    if (mine === asked) { hideResults(); }
                 });
         }, 250);
     });
 
+    box.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            hideResults();
+            input.focus();
+        }
+    });
     document.addEventListener('click', function (event) {
         if (!box.contains(event.target)) {
-            results.style.display = 'none';
+            hideResults();
         }
         var row = event.target.closest('[data-wakfu-remove]');
         if (row) {

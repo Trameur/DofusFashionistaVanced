@@ -252,6 +252,7 @@ html.fm-modern .wakfu-slot-actions .button-generic {
     white-space: nowrap;
 }
 .wakfu-with-share .wakfu-percent-of {
+    display: block;
     font-size: .8em;
 }
 .wakfu-table thead th,

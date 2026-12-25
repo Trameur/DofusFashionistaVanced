@@ -4,9 +4,9 @@
 {% load l10n %}{% load wakfu_numbers %}
 {% load version_url %}
 
-{% block title %}{% if list_title %}{{ list_title }} - Dofus Fashionista{% else %}{{ family_name }} - {% trans "Wakfu Encyclopedia" %} · {% trans "The Dofus Fashionista" %}{% endif %}{% endblock %}
+{% block title %}{% if list_title %}{{ list_title }}{% else %}{{ family_name }} - {% trans "Wakfu Encyclopedia" %}{% endif %}{% if items_page.number > 1 %} - {% trans "Page" %} {{ items_page.number }}{% endif %}{% if list_title %} - Dofus Fashionista{% else %} · {% trans "The Dofus Fashionista" %}{% endif %}{% endblock %}
 
-{% block meta_description %}{{ list_description }}{% endblock %}
+{% block meta_description %}{% if items_page.number > 1 %}{% trans "Page" %} {{ items_page.number }}. {% endif %}{{ list_description }}{% endblock %}
 
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 {% block structured_data %}

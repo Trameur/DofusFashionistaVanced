@@ -10,6 +10,7 @@
 import json
 import logging
 import math
+from collections import Counter
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
@@ -534,24 +535,18 @@ def workshop_set_stock(request):
     return JsonResponse({'success': True, 'stock': result})
 
 
-def _solution_item_ids(char):
-    """Unique item ids of a solved Char, or None when it has no solution yet."""
+def _solution_item_counts(char):
+    """How many copies of each item a solved Char wears, or None when it has no solution yet."""
     if not is_dofus(char.game_version):
         from chardata.wakfu_builds import worn_ids
-        return worn_ids(char) or None
+        return Counter(worn_ids(char)) or None
     from chardata.solution import get_solution
     sol = get_solution(char)
     if sol is None:
         return None
-    item_ids = []
-    seen = set()
-    for item_info in getattr(sol, 'item_list', []) or []:
-        item_id = getattr(item_info, 'item_id', None) or getattr(item_info, 'id', None)
-        if item_id is None or item_id in seen:
-            continue
-        seen.add(item_id)
-        item_ids.append(item_id)
-    return item_ids
+    worn = (getattr(item_info, 'item_id', None) or getattr(item_info, 'id', None)
+            for item_info in getattr(sol, 'item_list', []) or [])
+    return Counter(item_id for item_id in worn if item_id is not None)
 
 
 def _readable_char(request, char_id):
@@ -574,17 +569,16 @@ def _readable_char(request, char_id):
 def add_solution_to_workshop(request, char_id):
     """Bulk-add every equipped item of a solved Char to the user's workshop.
 
-    mode=increment (default, today's behaviour): +1 on every item, creating
-    it at quantity 1 when absent. mode=missing: only items absent from the
-    workshop are added, at quantity 1; an already-listed item is untouched.
+    mode=increment (default): adds the copies worn of every item. mode=missing: adds
+    only the items absent from the workshop, an already-listed item is untouched.
     """
     char = _readable_char(request, char_id)
     if char is None:
         return JsonResponse({'error': _('Build not found')}, status=404)
 
     game_version = char.game_version or 'dofus3'
-    item_ids = _solution_item_ids(char)
-    if item_ids is None:
+    item_counts = _solution_item_counts(char)
+    if item_counts is None:
         return JsonResponse({'error': _('Build has no solution yet')}, status=400)
 
     mode = request.POST.get('mode')
@@ -592,30 +586,31 @@ def add_solution_to_workshop(request, char_id):
         mode = 'increment'
 
     existing = set(WorkshopItem.objects.filter(
-        user=request.user, item_id__in=item_ids, game_version=game_version
+        user=request.user, item_id__in=item_counts, game_version=game_version
     ).values_list('item_id', flat=True))
 
     added = 0
     limited = False
     count = _card_count(request.user, game_version)
-    for item_id in item_ids:
+    for item_id, worn in item_counts.items():
         if item_id in existing:
             if mode == 'missing':
                 continue
             obj = WorkshopItem.objects.get(
                 user=request.user, item_id=item_id, game_version=game_version)
-            obj.quantity = min(MAX_QUANTITY, obj.quantity + 1)
-            obj.save(update_fields=['quantity'])
-            added += 1
+            quantity = min(MAX_QUANTITY, obj.quantity + worn)
+            if quantity > obj.quantity:
+                added += quantity - obj.quantity
+                obj.quantity = quantity
+                obj.save(update_fields=['quantity'])
             continue
         if count >= MAX_CARDS_PER_VERSION:
             limited = True
-            break
+            continue
         WorkshopItem.objects.create(
-            user=request.user, item_id=item_id, game_version=game_version, quantity=1)
-        existing.add(item_id)
+            user=request.user, item_id=item_id, game_version=game_version, quantity=worn)
         count += 1
-        added += 1
+        added += worn
 
     response = {'success': True, 'added': added, 'mode': mode}
     if limited:
@@ -850,18 +845,18 @@ def workshop_reset_stock(request):
 
 @login_required
 def solution_ingredients(request, char_id):
-    """JSON ingredient list for a build's solution, one of each item."""
+    """JSON ingredient list for every piece a build wears."""
     char = _readable_char(request, char_id)
     if char is None:
         return JsonResponse({'error': _('Build not found')}, status=404)
 
     game_version = char.game_version or 'dofus3'
-    item_ids = _solution_item_ids(char)
-    if item_ids is None:
+    item_counts = _solution_item_counts(char)
+    if item_counts is None:
         return JsonResponse({'error': _('Build has no solution yet')}, status=400)
 
     recipe = aggregate_ingredients(
-        ((item_id, 1) for item_id in item_ids),
+        item_counts.items(),
         get_supported_language(), game_version,
         unknown_label=_('Unknown ingredient'))
     return JsonResponse(_ingredients_payload(recipe, get_supported_language()))

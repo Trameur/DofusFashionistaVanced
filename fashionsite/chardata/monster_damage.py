@@ -1,7 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """What a monster's spells hit for: the game's own dice, and those dice with a grade's characteristics."""
 
-from fashionistapulp.combat.target_masks import reaches_a_player
+from fashionistapulp.combat.target_masks import reaches_a_player, why_it_misses_a_player
 from fashionistapulp.dofus_constants import raised_by_percent
 
 BEST_ELEMENT = -1
@@ -43,19 +43,28 @@ def attack_stats(cursor, monster_id, columns=ATTACK_STATS):
 
 
 def _rows_by_spell_grade(cursor, spell_ids):
+    from chardata.attackers import TRIGGER, when_it_lands
     rows = {}
-    for spell_id, grade, kind, element, low, high, mask, chance in cursor.execute(
+    zones = {}
+    for (spell_id, grade, kind, element, low, high, mask, chance, triggers, delay,
+         zone) in cursor.execute(
             """
             SELECT spell_ankama_id, grade, kind, element, dice_num, dice_side, target_mask,
-                   random
+                   random, triggers, delay, zone
             FROM monster_spell_damage
             WHERE kind != 'other' AND critical != ? AND spell_ankama_id IN (%s)
             ORDER BY spell_ankama_id, grade, position
             """ % ','.join('?' * len(spell_ids)), [CRITICAL_ONLY] + list(spell_ids)):
         hit = (kind, element, low, max(low, high), chance > 0)
         hits = rows.setdefault((spell_id, grade), [])
-        if reaches_a_player(mask) and hit not in hits:
+        if not reaches_a_player(mask):
+            continue
+        sure = not chance and not why_it_misses_a_player(mask) and when_it_lands(triggers, delay) != TRIGGER
+        landed = zones.setdefault((spell_id, grade, hit), set())
+        if hit not in hits or sure and zone in landed:
             hits.append(hit)
+        if sure:
+            landed.add(zone)
     return rows
 
 

@@ -524,7 +524,7 @@ class ThePrivacyPageSaysWhatTheExportsCountTests(TestCase):
         'de': ('/de/privacy/', (
             'zählen wir pro Tag und Spielversion, wohin jeder Export geht',
             'Wir speichern weder, um welchen Build es ging, noch irgendetwas, '
-            'das Sie identifiziert.')),
+            'das dich identifiziert.')),
     }
 
     def test_each_language_carries_the_sentence(self):

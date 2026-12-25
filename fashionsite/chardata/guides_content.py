@@ -1490,7 +1490,7 @@ GUIDES = {
 <h2>It's an optimization problem, not a list</h2>
 <p>When you set your sliders, you're handing the tool a <strong>score</strong> for every stat. It then looks for the highest-scoring set that still obeys the hard rules of the game. That's a genuine mathematical optimization, the same family of math used for scheduling planes or packing trucks, just pointed at your Iop instead.</p>
 <p>The size of that question is worth a moment. A character has sixteen slots to fill. On Dofus 3 the catalogue offers well over a hundred candidates for every single one of them, and those sixteen slots can be filled in <strong>more than 10 to the power of 37</strong> different ways, a 1 followed by thirty-seven zeros. Touch and Dofus 2 are a little narrower, past 10 to the power of 36; Retro, whose catalogue is smaller, still passes 10 to the power of 28. Nothing could try those one at a time, and this doesn't try: it works out which set wins without visiting them, the way you can prove the shortest route across a city without walking every street.</p>
-<p>At the Standard search effort it gets ninety seconds, and High and Max give it longer. Most builds are settled well inside that; a tangled one comes back with the best set found in the time rather than a proof, which is why the wording here is always <em>the best it can find</em>.</p>
+<p>A Standard search lasts up to 90 seconds. If nobody is waiting, it may run for up to 60 more seconds. High and Max give it longer. Most builds are settled well inside that; a tangled one comes back with the best set found in the time rather than a proof, which is why the wording here is always <em>the best it can find</em>.</p>
 
 <h2>Why weighting beats raw stats</h2>
 <p>Say intelligence is worth 1 point to you and vitality 0.2. An item with +40 int and +100 vita scores 40 + 20 = 60. An item with +60 int and +30 vita scores 60 + 6 = 66, so it wins, even though it has less vita. Multiply that across sixteen slots, set bonuses and dofus, and you get combinations no human bothers to check by hand. That's the whole point: you set the priorities, it does the boring part.</p>
@@ -1541,7 +1541,7 @@ GUIDES = {
 <h2>C'est un problème d'optimisation, pas une liste</h2>
 <p>Quand tu règles tes curseurs, tu donnes en fait un <strong>score</strong> à chaque carac. Il cherche ensuite le stuff au plus gros score total qui respecte quand même les règles dures du jeu. C'est de la vraie optimisation mathématique, la même famille de maths qui sert à planifier des avions ou à remplir des camions, juste braquée sur ton Iop.</p>
 <p>La taille de la question mérite qu'on s'y arrête. Un personnage a seize emplacements à remplir. Sur Dofus 3, le catalogue propose bien plus d'une centaine de candidats pour chacun d'eux, et ces seize emplacements peuvent être remplis de <strong>plus de 10 puissance 37</strong> façons différentes, un 1 suivi de trente-sept zéros. Touch et Dofus 2 sont un peu plus étroits, au-delà de 10 puissance 36 ; Retro, dont le catalogue est plus petit, dépasse encore 10 puissance 28. Rien ne pourrait les essayer une par une, et lui n'essaie pas : il détermine quel stuff gagne sans les visiter, comme on peut prouver le plus court chemin dans une ville sans parcourir chaque rue.</p>
-<p>En intensité de recherche Standard, il a quatre-vingt-dix secondes ; Élevée et Max lui en donnent plus. La plupart des builds sont réglés bien avant ; un build emmêlé rend le meilleur stuff trouvé dans le temps imparti plutôt qu'une preuve, et c'est pour ça que la formulation ici est toujours <em>la meilleure qu'il puisse trouver</em>.</p>
+<p>Une recherche Standard dure jusqu'à 90 secondes. Si personne n'attend, elle peut continuer jusqu'à 60 secondes de plus. Élevée et Max lui donnent plus de temps. La plupart des builds sont réglés bien avant ; un build emmêlé rend le meilleur stuff trouvé dans le temps imparti plutôt qu'une preuve, et c'est pour ça que la formulation ici est toujours <em>la meilleure qu'il puisse trouver</em>.</p>
 
 <h2>Pourquoi pondérer bat les stats brutes</h2>
 <p>Mettons que l'intelligence vaut 1 point pour toi et la vita 0,2. Un item +40 intel et +100 vita marque 40 + 20 = 60. Un item +60 intel et +30 vita marque 60 + 6 = 66, donc il gagne, alors qu'il a moins de vita. Multiplie ça sur seize emplacements, les bonus de panoplie et les dofus, et tu obtiens des combinaisons que personne ne s'amuse à vérifier à la main. C'est tout l'intérêt : tu poses les priorités, lui fait la partie chiante.</p>
@@ -1592,7 +1592,7 @@ GUIDES = {
 <h2>Es un problema de optimización, no una lista</h2>
 <p>Cuando ajustas los deslizadores, en realidad le das una <strong>puntuación</strong> a cada característica. Luego busca el set con la puntuación más alta que siga respetando las reglas duras del juego. Es optimización matemática de verdad, la misma familia de mates que sirve para planificar aviones o llenar camiones, solo que apuntando a tu Yopuka.</p>
 <p>Vale la pena detenerse en el tamaño de la pregunta. Un personaje tiene dieciséis ranuras que llenar. En Dofus 3 el catálogo ofrece bastante más de cien candidatos para cada una, y esas dieciséis ranuras se pueden llenar de <strong>más de 10 elevado a 37</strong> maneras distintas, un 1 seguido de treinta y siete ceros. Touch y Dofus 2 son algo más estrechos, por encima de 10 elevado a 36; Retro, con un catálogo más pequeño, todavía supera 10 elevado a 28. Nada podría probarlas una a una, y esto no lo intenta: averigua qué set gana sin visitarlas, igual que se puede demostrar el camino más corto por una ciudad sin recorrer cada calle.</p>
-<p>Con la intensidad de búsqueda Estándar tiene noventa segundos; Alta y Máx le dan más. La mayoría de los builds se resuelven mucho antes; uno enredado devuelve el mejor set encontrado en ese tiempo en vez de una demostración, y por eso aquí siempre se dice <em>la mejor que sea capaz de encontrar</em>.</p>
+<p>Una búsqueda Estándar dura hasta 90 segundos. Si nadie espera, puede seguir hasta 60 segundos más. Alta y Máx le dan más tiempo. La mayoría de los builds se resuelven mucho antes; uno enredado devuelve el mejor set encontrado en ese tiempo en vez de una demostración, y por eso aquí siempre se dice <em>la mejor que sea capaz de encontrar</em>.</p>
 
 <h2>Por qué ponderar gana a las características en bruto</h2>
 <p>Pongamos que la inteligencia vale 1 punto para ti y la vitalidad 0,2. Un objeto con +40 inteligencia y +100 vita puntúa 40 + 20 = 60. Uno con +60 inteligencia y +30 vita puntúa 60 + 6 = 66, así que gana, aunque tenga menos vita. Multiplica eso por dieciséis ranuras, bonus de set y dofus, y salen combinaciones que nadie se pone a comprobar a mano. Esa es la gracia: tú pones las prioridades, el sitio hace lo aburrido.</p>
@@ -1643,7 +1643,7 @@ GUIDES = {
 <h2>É um problema de otimização, não uma lista</h2>
 <p>Quando você ajusta os controles, na real você dá uma <strong>pontuação</strong> pra cada atributo. Depois ela procura o conjunto de maior pontuação que ainda respeita as regras duras do jogo. É otimização matemática de verdade, a mesma família de matemática que serve pra planejar voos ou encher caminhões, só que apontada pro seu Iop.</p>
 <p>Vale parar um instante no tamanho da pergunta. Um personagem tem dezesseis slots pra preencher. No Dofus 3 o catálogo oferece bem mais de cem candidatos pra cada um, e esses dezesseis slots podem ser preenchidos de <strong>mais de 10 elevado a 37</strong> maneiras diferentes, um 1 seguido de trinta e sete zeros. Touch e Dofus 2 são um pouco mais estreitos, acima de 10 elevado a 36; o Retro, com um catálogo menor, ainda passa de 10 elevado a 28. Nada conseguiria testar isso um por um, e ela nem tenta: descobre qual conjunto vence sem visitar todos, do mesmo jeito que dá pra provar o caminho mais curto por uma cidade sem andar por cada rua.</p>
-<p>Na intensidade da busca Padrão ela tem noventa segundos; Alta e Máx dão mais. A maioria dos builds se resolve bem antes; um build embolado devolve o melhor conjunto achado nesse tempo em vez de uma prova, e por isso aqui se diz sempre <em>a melhor que ela conseguir encontrar</em>.</p>
+<p>Uma busca Padrão dura até 90 segundos. Se ninguém estiver esperando, ela pode continuar por até mais 60 segundos. Alta e Máx dão mais tempo. A maioria dos builds se resolve bem antes; um build embolado devolve o melhor conjunto achado nesse tempo em vez de uma prova, e por isso aqui se diz sempre <em>a melhor que ela conseguir encontrar</em>.</p>
 
 <h2>Por que ponderar ganha dos atributos crus</h2>
 <p>Digamos que inteligência vale 1 ponto pra você e vitalidade 0,2. Um item com +40 inteligência e +100 vita pontua 40 + 20 = 60. Um com +60 inteligência e +30 vita pontua 60 + 6 = 66, então ganha, mesmo tendo menos vita. Multiplica isso por dezesseis slots, bônus de conjunto e dofus, e saem combinações que ninguém fica conferindo na mão. É essa a sacada: você define as prioridades, ela faz a parte chata.</p>
@@ -1694,7 +1694,7 @@ GUIDES = {
 <h2>Es ist ein Optimierungsproblem, keine Liste</h2>
 <p>Wenn du deine Regler einstellst, gibst du dem Tool im Grunde eine <strong>Punktzahl</strong> für jeden Wert. Dann sucht es das Set mit der höchsten Punktzahl, das sich trotzdem an die harten Regeln des Spiels hält. Das ist echte mathematische Optimierung, dieselbe Sorte Mathe, mit der man Flüge plant oder Lkw belädt, nur eben auf deinen Iop gerichtet.</p>
 <p>Die Größe dieser Frage ist einen Moment wert. Eine Figur hat sechzehn Plätze zu füllen. Auf Dofus 3 bietet der Katalog für jeden einzelnen davon weit über hundert Kandidaten, und diese sechzehn Plätze lassen sich auf <strong>mehr als 10 hoch 37</strong> verschiedene Arten füllen, eine 1 mit siebenunddreißig Nullen. Touch und Dofus 2 sind etwas enger, jenseits von 10 hoch 36; Retro, dessen Katalog kleiner ist, kommt immer noch über 10 hoch 28. Nichts könnte die einzeln durchprobieren, und das versucht es auch nicht: Es ermittelt, welches Set gewinnt, ohne sie zu besuchen, so wie man den kürzesten Weg durch eine Stadt beweisen kann, ohne jede Straße abzulaufen.</p>
-<p>Mit der Suchintensität Standard bekommt es neunzig Sekunden, mit Hoch und Max mehr. Die meisten Builds sind lange vorher fertig; ein verhedderter liefert das beste in der Zeit gefundene Set statt eines Beweises, und deshalb heißt es hier immer <em>die beste, die es finden kann</em>.</p>
+<p>Eine Suche auf Standard dauert bis zu 90 Sekunden. Wenn niemand wartet, kann sie bis zu 60 Sekunden länger laufen. Hoch und Max geben ihr mehr Zeit. Die meisten Builds sind lange vorher fertig; ein verhedderter liefert das beste in der Zeit gefundene Set statt eines Beweises, und deshalb heißt es hier immer <em>die beste, die es finden kann</em>.</p>
 
 <h2>Warum Gewichten besser ist als rohe Werte</h2>
 <p>Sagen wir, Intelligenz ist dir 1 Punkt wert und Vitalität 0,2. Ein Item mit +40 Int und +100 Vita kommt auf 40 + 20 = 60. Eins mit +60 Int und +30 Vita kommt auf 60 + 6 = 66, also gewinnt es, obwohl es weniger Vita hat. Rechne das über sechzehn Plätze, Set-Boni und Dofus hoch, und du bekommst Kombinationen, die kein Mensch von Hand durchprobiert. Genau das ist der Punkt: Du setzt die Prioritäten, es macht den langweiligen Teil.</p>
@@ -2991,7 +2991,7 @@ GUIDES = {
 <p>Every stat you push above the item's natural roll costs weight, and the item only has so much room. The simulator tracks that budget for you: a plan that fits reads as safe, a tight one reads as risky, and an impossible one is called out in red. No more discovering the hard way that your dream line never fit.</p>
 
 <h2>The two rules that kill plans</h2>
-<p>First, the <strong>101 cap</strong>: the total over/exo weight on a single stat can never exceed 101, and the simulator flags any stat where your target crosses it. Second, a line that ends up <strong>30 weight or more past the item's own roll</strong> only lands on a critical success, commonly estimated around 1% per rune: AP, MP, range, a summon, and % spell damage from its second point. In Dofus Retro the critical hit rune weighs 30 instead of 10, so a crit pushed past the item's roll is a 1% line there as well. The tool marks those lines so you budget them as a long grind, not a quick job.</p>
+<p>First, a stat’s final weight is capped at <strong>101</strong>. If its natural maximum weighs more, that maximum is the limit. Second, a line that ends up <strong>30 weight or more past the item's own roll</strong> only lands on a critical success, commonly estimated around 1% per rune: AP, MP, range, a summon, and % spell damage from its second point. In Dofus Retro the critical hit rune weighs 30 instead of 10, so a crit pushed past the item's roll is a 1% line there as well. The tool marks those lines so you budget them as a long grind, not a quick job.</p>
 
 <h2>Small runes first</h2>
 <p>Every rune that lands makes the item heavier, and a heavier item makes the next throw harder. So approach the line you want with the small runes and finish it with the big one: the same two runes are worth more in that order. The simulator suggests them that way, and the rune list reads in throw order.</p>
@@ -3017,7 +3017,7 @@ GUIDES = {
 <p>Chaque stat que tu montes au-dessus du jet naturel de l'objet coûte du poids, et l'objet n'a qu'une marge limitée. Le simulateur suit ce budget pour toi : un plan qui rentre s'affiche comme sûr, un plan serré comme risqué, et un plan impossible est signalé en rouge. Fini de découvrir à tes dépens que ta ligne de rêve ne rentrait pas.</p>
 
 <h2>Les deux règles qui tuent les plans</h2>
-<p>D'abord, le <strong>plafond de 101</strong> : le poids total en over/exo sur une même stat ne peut jamais dépasser 101, et le simulateur signale toute stat où ta cible le franchit. Ensuite, une ligne qui finit <strong>à 30 de poids ou plus au-delà du roll de l'objet</strong> ne passe que sur un succès critique, estimé autour de 1 % par rune : PA, PM, PO, une invocation, et les % dommages aux sorts à partir du deuxième point. En Dofus Retro la rune Cri pèse 30 au lieu de 10, donc un coup critique poussé au-delà du roll de l'objet y est aussi une ligne à 1 %. L'outil marque ces lignes pour que tu les budgètes comme un long grind, pas comme une affaire vite pliée.</p>
+<p>D'abord, le poids final d’une stat est limité à <strong>101</strong>. Si son jet naturel maximal pèse plus, ce jet est la limite. Ensuite, une ligne qui finit <strong>à 30 de poids ou plus au-delà du roll de l'objet</strong> ne passe que sur un succès critique, estimé autour de 1% par rune : PA, PM, PO, une invocation, et les % dommages aux sorts à partir du deuxième point. En Dofus Retro la rune Cri pèse 30 au lieu de 10, donc un coup critique poussé au-delà du roll de l'objet y est aussi une ligne à 1%. L'outil marque ces lignes pour que tu les budgètes comme un long grind, pas comme une affaire vite pliée.</p>
 
 <h2>Les petites runes d'abord</h2>
 <p>Chaque rune qui passe alourdit l'objet, et un objet plus lourd rend le jet suivant plus dur. Approche donc la ligne visée avec les petites runes et termine avec la grosse : les deux mêmes runes valent plus dans cet ordre. Le simulateur les conseille ainsi, et la liste des runes se lit dans l'ordre des jets.</p>
@@ -3043,7 +3043,7 @@ GUIDES = {
 <p>Cada característica que subes por encima de la tirada natural del objeto cuesta peso, y el objeto solo tiene un margen limitado. El simulador lleva ese presupuesto por ti: un plan que cabe se muestra seguro, uno justo se muestra arriesgado, y uno imposible se marca en rojo. Se acabó descubrir por las malas que tu línea soñada nunca cabía.</p>
 
 <h2>Las dos reglas que matan planes</h2>
-<p>Primero, el <strong>límite de 101</strong>: el peso total en over/exo sobre una misma característica nunca puede superar 101, y el simulador marca cualquier característica donde tu objetivo lo cruce. Segundo, una línea que acaba <strong>30 de peso o más por encima de la tirada del objeto</strong> solo pasa con un éxito crítico, estimado en torno al 1% por runa: PA, PM, alcance, una invocación y los % daños de hechizos a partir del segundo punto. En Dofus Retro la runa de golpe crítico pesa 30 en vez de 10, así que un crítico empujado por encima de la tirada del objeto también es una línea del 1 % allí. La herramienta señala esas líneas para que las presupuestes como un grind largo, no como algo rápido.</p>
+<p>Primero, el peso final de una característica se limita a <strong>101</strong>. Si su tirada máxima natural pesa más, esa tirada es el límite. Segundo, una línea que acaba <strong>30 de peso o más por encima de la tirada del objeto</strong> solo pasa con un éxito crítico, estimado en torno al 1% por runa: PA, PM, alcance, una invocación y los % daños de hechizos a partir del segundo punto. En Dofus Retro la runa de golpe crítico pesa 30 en vez de 10, así que un crítico empujado por encima de la tirada del objeto también es una línea del 1% allí. La herramienta señala esas líneas para que las presupuestes como un grind largo, no como algo rápido.</p>
 
 <h2>Primero las runas pequeñas</h2>
 <p>Cada runa que pasa hace el objeto más pesado, y un objeto más pesado vuelve más difícil el siguiente lanzamiento. Acerca la línea que quieres con las runas pequeñas y termínala con la grande: las mismas dos runas valen más en ese orden. El simulador las aconseja así, y la lista de runas se lee en orden de lanzamiento.</p>
@@ -3069,7 +3069,7 @@ GUIDES = {
 <p>Cada atributo que você sobe acima do jet natural do item custa peso, e o item só tem uma margem limitada. O simulador acompanha esse orçamento por você: um plano que cabe aparece como seguro, um apertado como arriscado, e um impossível é marcado em vermelho. Chega de descobrir do jeito difícil que a sua linha dos sonhos nunca coube.</p>
 
 <h2>As duas regras que matam planos</h2>
-<p>Primeiro, o <strong>teto de 101</strong>: o peso total em over/exo em um mesmo atributo nunca pode passar de 101, e o simulador sinaliza qualquer atributo em que a sua meta o ultrapasse. Segundo, uma linha que termina <strong>30 de peso ou mais acima da rolagem do item</strong> só passa com um sucesso crítico, estimado em torno de 1% por runa: PA, PM, alcance, uma invocação e os % de danos de feitiços a partir do segundo ponto. No Dofus Retro a runa de golpe crítico pesa 30 em vez de 10, então um crítico empurrado acima da rolagem do item também é uma linha de 1% lá. A ferramenta marca essas linhas para você orçá-las como um grind longo, não como serviço rápido.</p>
+<p>Primeiro, o peso final de um atributo é limitado a <strong>101</strong>. Se a rolagem natural máxima pesar mais, ela é o limite. Segundo, uma linha que termina <strong>30 de peso ou mais acima da rolagem do item</strong> só passa com um sucesso crítico, estimado em torno de 1% por runa: PA, PM, alcance, uma invocação e os % de danos de feitiços a partir do segundo ponto. No Dofus Retro a runa de golpe crítico pesa 30 em vez de 10, então um crítico empurrado acima da rolagem do item também é uma linha de 1% lá. A ferramenta marca essas linhas para você orçá-las como um grind longo, não como serviço rápido.</p>
 
 <h2>Primeiro as runas pequenas</h2>
 <p>Cada runa que passa deixa o item mais pesado, e um item mais pesado torna o lançamento seguinte mais difícil. Aproxime a linha que você quer com as runas pequenas e termine com a grande: as mesmas duas runas valem mais nessa ordem. O simulador as sugere assim, e a lista de runas se lê na ordem dos lançamentos.</p>
@@ -3095,7 +3095,7 @@ GUIDES = {
 <p>Jeder Wert, den du über den natürlichen Wurf des Items hinaus treibst, kostet Gewicht, und das Item hat nur begrenzten Spielraum. Der Simulator führt dieses Budget für dich: ein Plan, der passt, gilt als sicher, ein knapper als riskant, und ein unmöglicher wird rot markiert. Nie wieder auf die harte Tour lernen, dass die Traumzeile nie gepasst hätte.</p>
 
 <h2>Die zwei Regeln, die Pläne killen</h2>
-<p>Erstens die <strong>101-Grenze</strong>: das gesamte Over/Exo-Gewicht auf einem einzelnen Wert kann nie über 101 gehen, und der Simulator markiert jeden Wert, bei dem dein Ziel sie reißt. Zweitens gelingt eine Zeile, die am Ende <strong>30 Gewicht oder mehr über dem eigenen Wurf des Gegenstands</strong> liegt, nur bei einem kritischen Erfolg, üblicherweise um 1% pro Rune geschätzt: AP, BP, Reichweite, eine Beschwörung und % Zauberschaden ab dem zweiten Punkt. In Dofus Retro wiegt die Kritisch-Rune 30 statt 10, also ist ein über den Wurf des Gegenstands gedrückter Kritischer dort ebenfalls eine 1%-Zeile. Das Tool kennzeichnet diese Zeilen, damit du sie als langen Grind einplanst, nicht als schnelle Nummer.</p>
+<p>Erstens darf das Gesamtgewicht eines Werts höchstens <strong>101</strong> betragen. Wiegt sein natürlicher Höchstwert mehr, gilt dieser als Grenze. Zweitens gelingt eine Zeile, die am Ende <strong>30 Gewicht oder mehr über dem eigenen Wurf des Gegenstands</strong> liegt, nur bei einem kritischen Erfolg, üblicherweise um 1% pro Rune geschätzt: AP, BP, Reichweite, eine Beschwörung und % Zauberschaden ab dem zweiten Punkt. In Dofus Retro wiegt die Kritisch-Rune 30 statt 10, also ist ein über den Wurf des Gegenstands gedrückter Kritischer dort ebenfalls eine 1%-Zeile. Das Tool kennzeichnet diese Zeilen, damit du sie als langen Grind einplanst, nicht als schnelle Nummer.</p>
 
 <h2>Kleine Runen zuerst</h2>
 <p>Jede Rune, die gelingt, macht den Gegenstand schwerer, und ein schwererer Gegenstand macht den nächsten Wurf härter. Nähere dich der gewünschten Zeile also mit den kleinen Runen und beende sie mit der großen: dieselben zwei Runen sind in dieser Reihenfolge mehr wert. Der Simulator schlägt sie so vor, und die Runenliste steht in Wurfreihenfolge.</p>
@@ -4767,7 +4767,7 @@ GUIDES = {
 </ul>
 
 <h2>Two details worth knowing</h2>
-<p>An item you locked stays allowed even in the restricted mode, so a piece you are set on is never dropped just because you have not entered it. And if you own several copies of the same item, the one you added last is the one used.</p>
+<p>An item you locked stays allowed even in the restricted mode, so a piece you are set on is never dropped just because you have not entered it. If you have several copies, the rolls come from the last one you added with saved rolls.</p>
 
 <h2>What it cannot do</h2>
 <p>It only knows what you type in. There is no game connection and no import, so an inventory is worth exactly the care you put into it. The upside is that the solution you get back is displayed with the same rolls it was optimized with, so what you read is what the solver actually used.</p>
@@ -4795,7 +4795,7 @@ GUIDES = {
 </ul>
 
 <h2>Deux détails à connaître</h2>
-<p>Un objet que tu as verrouillé reste autorisé même en mode restreint : une pièce sur laquelle tu es décidé n'est jamais écartée parce que tu ne l'as pas saisie. Et si tu possèdes plusieurs exemplaires du même objet, c'est le dernier ajouté qui sert.</p>
+<p>Un objet que tu as verrouillé reste autorisé même en mode restreint : une pièce sur laquelle tu es décidé n'est jamais écartée parce que tu ne l'as pas saisie. Si tu as plusieurs exemplaires, on prend les jets du dernier que tu as ajouté avec des jets enregistrés.</p>
 
 <h2>Ce qu'il ne sait pas faire</h2>
 <p>Il ne connaît que ce que tu tapes. Il n'y a aucune connexion au jeu et aucun import : un inventaire vaut exactement le soin que tu y mets. En échange, la solution qu'on te rend est affichée avec les jets qui ont servi à l'optimiser, donc ce que tu lis est bien ce que le solveur a utilisé.</p>
@@ -4823,7 +4823,7 @@ GUIDES = {
 </ul>
 
 <h2>Dos detalles que conviene saber</h2>
-<p>Un objeto que has asegurado sigue permitido incluso en el modo restringido: una pieza que tienes decidida nunca se descarta por no haberla introducido. Y si tienes varias copias del mismo objeto, se usa la última que añadiste.</p>
+<p>Un objeto que has asegurado sigue permitido incluso en el modo restringido: una pieza que tienes decidida nunca se descarta por no haberla introducido. Si tienes varias copias con tiradas guardadas, se usan las tiradas de la última que añadiste.</p>
 
 <h2>Qué no puede hacer</h2>
 <p>Solo sabe lo que escribes. No hay conexión con el juego ni importación: un inventario vale exactamente el cuidado que le pongas. A cambio, la solución que recibes se muestra con las mismas tiradas con las que se optimizó, así que lo que lees es lo que el solver usó.</p>
@@ -4851,7 +4851,7 @@ GUIDES = {
 </ul>
 
 <h2>Dois detalhes a saber</h2>
-<p>Um item que você travou continua permitido mesmo no modo restrito: uma peça que você já decidiu nunca é posta de lado só porque não foi cadastrada. E se você tem várias cópias do mesmo item, vale a última que acrescentou.</p>
+<p>Um item que você travou continua permitido mesmo no modo restrito: uma peça que você já decidiu nunca é posta de lado só porque não foi cadastrada. Se você tem várias cópias com valores salvos, valem os valores da última que você adicionou.</p>
 
 <h2>O que ele não consegue fazer</h2>
 <p>Ele só sabe o que você escreve. Não há ligação com o jogo nem importação: um inventário vale exatamente o cuidado que você der a ele. Em troca, a solução que você recebe é mostrada com os mesmos valores com que foi otimizada, então o que você lê é o que o solver usou.</p>
@@ -4879,7 +4879,7 @@ GUIDES = {
 </ul>
 
 <h2>Zwei Details, die man kennen sollte</h2>
-<p>Ein Item, das du festgelegt hast, bleibt auch im eingeschränkten Modus erlaubt: Ein Teil, auf das du dich festgelegt hast, fliegt nie raus, nur weil du es nicht eingetragen hast. Und besitzt du mehrere Exemplare desselben Items, zählt das zuletzt hinzugefügte.</p>
+<p>Ein Item, das du festgelegt hast, bleibt auch im eingeschränkten Modus erlaubt: Ein Teil, auf das du dich festgelegt hast, fliegt nie raus, nur weil du es nicht eingetragen hast. Hast du mehrere Exemplare mit gespeicherten Werten, zählen die Werte des zuletzt hinzugefügten.</p>
 
 <h2>Was es nicht kann</h2>
 <p>Es kennt nur, was du einträgst. Es gibt keine Verbindung zum Spiel und keinen Import: Ein Inventar ist genau so viel wert wie die Sorgfalt, die du hineinsteckst. Dafür wird die Lösung mit denselben Werten angezeigt, mit denen sie optimiert wurde, du liest also genau das, womit der Solver gerechnet hat.</p>

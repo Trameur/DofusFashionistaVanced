@@ -19,6 +19,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.debug import sensitive_post_parameters
 
 from chardata import fashionista_link_import, import_capture
+from chardata.build_import import _can_be_worn_twice
 from chardata.coaching_view import create_build
 from chardata.create_project_view import (is_anon_cant_create, project_cap_refused,
                                           wants_to_publish)
@@ -45,7 +46,7 @@ from chardata import visitor_throttle, worn_additions
 from chardata.weapon_forge_text import conversion_line
 from chardata.wear_conditions import (class_condition_text, left_out_text,
                                       reasons_not_worn)
-from fashionistapulp.dofus_constants import (CHARACTER_CLASSES, STATS_NAMES,
+from fashionistapulp.dofus_constants import (STATS_NAMES,
                                              max_scroll_for_version)
 from fashionistapulp import weapon_forge
 from fashionistapulp.exo_options import exo_count, exo_per_item
@@ -689,6 +690,19 @@ def _lis_le_lien(request, url):
     return read_build(url)
 
 
+def _second_rings(from_text, item_ids, version):
+    """The rings the text gives twice and the build once, to place last so none takes the slot of another ring."""
+    structure = get_structure(version)
+    second = []
+    for item_id in dict.fromkeys(from_text):
+        if from_text.count(item_id) < 2 or item_ids.count(item_id) > 1:
+            continue
+        item = structure.get_item_by_id(item_id)
+        if _can_be_worn_twice(structure, item, structure.get_type_name_by_id(item.type), version):
+            second.append(item_id)
+    return second
+
+
 def _resume(lu, item_ids, laissees, build, lien_a_nous_laisse):
     """What the reader made of a paste, in counts: what the failures page shows next to it."""
     resume = {
@@ -823,6 +837,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
     for item_id in lu['item_ids']:
         if item_id not in item_ids:
             item_ids.append(item_id)
+    item_ids += _second_rings(lu['item_ids'], item_ids, version)
     laissees = list(lu['ignored']) + liens_en_plus
     if item_ids and tentative:
         request.sent_attempt = 'read'
@@ -856,11 +871,12 @@ def _lis(request, texte, version_page, formulaire, action=None):
         }, formulaire)
 
     # Class and level from the text when it has them (our export's header)
+    offered = [key for key, _name in _classes_for(version)]
     char_class = formulaire.get('char_class') or ''
-    if not char_class and lu['char_class'] in CHARACTER_CLASSES:
+    if not char_class and lu['char_class'] in offered:
         char_class = lu['char_class']
     # A link's class, when it names exactly one
-    if not char_class and build and build.get('char_class') in CHARACTER_CLASSES:
+    if not char_class and build and build.get('char_class') in offered:
         char_class = build['char_class']
     niveau_lu = lu['char_level'] or (build['level'] if build else None)
     niveau = safe_int(formulaire.get('level'), niveau_lu or NIVEAU_PAR_DEFAUT)
@@ -936,7 +952,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
         for item_id, par_piece in source.items():
             overrides.setdefault(item_id, {}).update(par_piece)
     refuses = refuses_du_lien + lu['refused_rolls']
-    class_ok = char_class in CHARACTER_CLASSES
+    class_ok = char_class in offered
     for piece, item_id in zip(lu['matched'], lu['item_ids']):
         piece.setdefault('id', item_id)
     structure = get_structure(version)
@@ -984,7 +1000,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
             'ignored': laissees[:12],
             'ignored_total': len(laissees),
             'unreadable_links': illisibles[:12],
-            'truncated': lu['truncated'],
+            'truncated': lu['lines_cut'],
+            'left_out': lu['left_out'],
             'second_build': lu['second_build'],
             'max_lines': MAX_LIGNES,
             'refused_rolls': [roll for roll in refuses if not roll['too_large']][:12],
