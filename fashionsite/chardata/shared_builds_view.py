@@ -40,10 +40,10 @@ from chardata.models import BuildComment, BuildTag, BuildVote, Char, CHAR_BLOBS
 from chardata.official_site import _slugify_name
 from chardata.version_compat import class_exists_in_version
 from chardata.pagination import pagination_items
-from chardata.proof import shown_proof
+from chardata.proof import stated_proof
 from chardata.solution import gap_percent
 from chardata.url_language import SITE_URL, split_language_prefix
-from chardata.util import safe_int, set_response, version_reverse
+from chardata.util import read_solution_stats, safe_int, set_response, version_reverse
 from chardata.encoded_char_id import encode_char_id
 from chardata.model_wrappers import (char_build_label, class_label,
                                      translate_build_name)
@@ -99,7 +99,7 @@ def _meta_cache_key(pk, modified_time, game_version='dofus3', gender=0, owner_id
     parts = (pk, game_version, modified_time, gender, owner_id, inventory_time, forge,
              solution_stamp, revision or gallery_filters.data_revision(game_version),
              get_supported_language())
-    return 'shared-build-meta-v8-' + hashlib.sha256(repr(parts).encode()).hexdigest()
+    return 'shared-build-meta-v9-' + hashlib.sha256(repr(parts).encode()).hexdigest()
 
 
 def _get_shared_build_meta_cache_key(char, changes=None, revision=None):
@@ -166,8 +166,12 @@ def _tolerance_shown(build_meta):
 
 
 def _get_shared_build_meta(char, changes=None, page=None, revision=None):
-    cache_key = _get_shared_build_meta_cache_key(char, changes, revision)
-    cached_meta = cache.get(cache_key)
+    prepared = vars(char).pop('_project_card', None)
+    if prepared is not None:
+        cache_key, cached_meta = prepared
+    else:
+        cache_key = _get_shared_build_meta_cache_key(char, changes, revision)
+        cached_meta = cache.get(cache_key)
     if cached_meta is not None:
         return cached_meta
     meta = _open_build(char, page=page)
@@ -193,6 +197,7 @@ def _open_build(char, card=True, page=None):
         # True proven optimum, False not proven, None unknown
         'solver_proven': None,
         'solver_tolerance': None,
+        'solver_above_zero': False,
         'preview_items': [],
         'compact_stats': [],
         'acquisition_summary': '',
@@ -213,7 +218,8 @@ def _open_build(char, card=True, page=None):
         structure = get_structure(game_version)
 
         try:
-            minimal_solution = pickle.loads(char.minimal_solution) if page is None else copy.copy(page[0])
+            saved = pickle.loads(char.minimal_solution) if page is None else page[0]
+            minimal_solution = copy.copy(saved)
             # Same repair as the build page
             repaired = repair_minimal_solution(char, minimal_solution)
         except Exception:
@@ -228,8 +234,8 @@ def _open_build(char, card=True, page=None):
         solved_options = solved_input.get('options') or {}
         meta['temporix'] = bool(solved_options.get('temporix'))
         if card:
-            meta['solver_proven'], meta['solver_tolerance'] = (
-                shown_proof(char, minimal_solution) if page is None or repaired else page[2])
+            meta['solver_proven'], meta['solver_tolerance'], meta['solver_above_zero'] = (
+                stated_proof(char, minimal_solution) if page is None or repaired else page[2])
             meta['preview_items'] = _get_preview_items(
                 minimal_solution, structure, game_version)
         acquisition_entries = []
@@ -254,7 +260,7 @@ def _open_build(char, card=True, page=None):
                 counts['craftable'], counts['drop_only'], counts['unknown'])
 
         try:
-            solution = get_solution(char) if page is None else page[1]
+            solution = get_solution(char, saved) if page is None else page[1]
         except Exception:
             solution = None
 
@@ -556,6 +562,21 @@ def shared_builds_for_class(request, class_slug, level_range=None):
     return _gallery(request, forced_class=char_class, forced_levels=levels)
 
 
+def prepare_project_cards(chars, changes):
+    shared = [char for char in chars if char.link_shared and not char.deleted and char.minimal_solution]
+    if not shared:
+        return
+    revision = gallery_filters.data_revision(shared[0].game_version)
+    keys = [_get_shared_build_meta_cache_key(char, changes, revision) for char in shared]
+    cached = cache.get_many(keys)
+    missing = []
+    for char, key in zip(shared, keys):
+        char._project_card = key, cached.get(key)
+        if key not in cached:
+            missing.append(char)
+    read_solution_stats(missing)
+
+
 def _page_cards(page_ids, game_version, changes, revision):
     rows = _shared_chars(game_version).filter(id__in=page_ids).select_related('owner')
     # A continuation can change the proof without touching modified_time. HEX gives SQLite text too.
@@ -565,7 +586,10 @@ def _page_cards(page_ids, game_version, changes, revision):
             for pk, char in chars.items()}
     cached = cache.get_many(keys.values())
     meta = {pk: cached[key] for pk, key in keys.items() if key in cached}
-    for char in rows.filter(id__in=chars.keys() - meta.keys()):
+    missing = list(rows.filter(id__in=chars.keys() - meta.keys()))
+    if game_version != 'wakfu':
+        read_solution_stats(missing)
+    for char in missing:
         chars[char.pk] = char
         meta[char.pk] = _get_shared_build_meta(char, changes, revision=revision)
     return [chars[pk] for pk in page_ids if pk in meta], meta
@@ -803,6 +827,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
             # .get: older cached metas don't have this key
             'solver_proven': build_meta.get('solver_proven'),
             'solver_tolerance': _tolerance_shown(build_meta),
+            'solver_above_zero': build_meta.get('solver_above_zero', False),
             'temporix': build_meta.get('temporix', False),
             'patch': build_patch_info(char, has_solution=True),
             'preview_items': build_meta['preview_items'],

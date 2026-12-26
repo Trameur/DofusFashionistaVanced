@@ -55,6 +55,7 @@ msgid "Choose"
 msgstr "Elegir"
 
 #: .\admin\js\SelectFilter2.js:69
+#: chardata/static/chardata/setup.js
 msgid "Remove"
 msgstr "Eliminar"
 
@@ -381,8 +382,8 @@ msgstr ""
 msgid ""
 "You can equip this item, but some build minimums will not be respected."
 msgstr ""
-"Puedes equiparte este objeto, pero las preferencias mínimas elegidas para el"
-" build no serán respetadas."
+"Puedes equipar este objeto, pero el build dejará"
+" de cumplir algunos de tus mínimos."
 
 #: .\chardata\static\chardata\solution_popup.js:503
 #, javascript-format

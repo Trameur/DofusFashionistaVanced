@@ -73,7 +73,7 @@ DRACORUNE_TOTAL = 'draco_total'
 DRACORUNE_LOCKS = 'dracorune_locks'
 TRANSCENDENCE_OPTION = 'transcendence'
 # Goes up when a search stored in a build may no longer hold under the rows below, see solver_rules
-SOLVER_RULES_REVISION = 1
+SOLVER_RULES_REVISION = 2
 #: What each missing point of a minimum the closest set gives up last weighs; another minimum missed whole weighs 1
 GIVEN_UP_LAST = {'AP': 0.5, 'MP': 0.5}
 TRANSCENDENCE_KEY_REVISION = 1
@@ -385,7 +385,7 @@ class Model:
                 for stat_name in stat['stats']:
                     stat_obj = self.structure.get_stat_by_name(stat_name)
                     var_id = f"capped_{stat_obj.key}"
-                    self.problem.setup_variable('capped_resist', var_id, 0,
+                    self.problem.setup_variable('capped_resist', var_id, None,
                                                 percent_resist_cap(self.structure.game_version))
     
     def create_item_number_variables(self):
@@ -1096,7 +1096,6 @@ class Model:
         rows = self.restrictions.stat_total_constraints
         pinned = {stat.key for stat in map(self.structure.get_stat_by_id, context.lower)
                   if stat is not None}
-        pinned |= self._floored_resist_keys()
         free = {}
         bounded = {}
         for stat_id, weight in context.weights.items():
@@ -1108,15 +1107,6 @@ class Model:
             elif stat_id not in context.lower:
                 bounded[stat.key] = weight
         return pinned, free, bounded
-
-    def _floored_resist_keys(self):
-        """Keys of the % resists a capped_resist row floors at 0, whatever the minimums asked."""
-        found = set()
-        for adv in self.structure.get_adv_mins():
-            if all(name.strip().startswith('%') and name.strip().endswith('Resist') for name in adv['stats']):
-                found.update(stat.key for stat in map(self.structure.get_stat_by_name, adv['stats'])
-                             if stat is not None)
-        return found
 
     def _exo_gelano_id(self):
         """Id of Gelano (#1), whose MP line is the build's MP exo, None without it."""
@@ -1342,7 +1332,7 @@ class Model:
                                         '%s_once_%s' % (EXO_PLACEMENT_PREFIX, key))
 
     def _add_exo_shown_rows(self, options):
-        """The solve counts the point the sheet always shows, as an exo or as the rune that point replaces."""
+        """The solve counts the point the sheet always shows, as an exo, as the rune that point replaces or as the MP of the exo Gelano."""
         if self._exo_per_item:
             return
         carriers = getattr(self, '_exo_carriers', None) or {}
@@ -1358,11 +1348,16 @@ class Model:
             if options.get('%s_exo' % stat.key) is True and not self._exos_placed:
                 self._add_exo_placement_row(point >= 1, '%s_%s' % (EXO_SHOWN_PREFIX, stat.key))
                 continue
-            for item in self.items_list:
-                if item.id in carriers.get(stat.key, ()):
-                    self._add_exo_placement_row(
-                        point - self._presence(item.id) >= 0,
-                        '%s_%s_%s' % (EXO_SHOWN_PREFIX, stat.key, str(item.id).replace('-', '_')))
+            holders = [item for item in self.items_list if item.id in carriers.get(stat.key, ())]
+            if stat.key == 'mp' and holders and options.get('mp_exo') == 'gelano':
+                gelano = self._exo_gelano_id()
+                if any(item.id == gelano for item in self.items_list):
+                    point = point + self._presence(gelano)
+                    self._add_exo_placement_row(point <= 1, '%s_mp_gelano' % EXO_SHOWN_PREFIX)
+            for item in holders:
+                self._add_exo_placement_row(
+                    point - self._presence(item.id) >= 0,
+                    '%s_%s_%s' % (EXO_SHOWN_PREFIX, stat.key, str(item.id).replace('-', '_')))
 
     def _force_exo_column(self, column, key):
         """A locked exo is placed, counted, and no worn piece carries one of its stat beside it."""
@@ -1476,6 +1471,9 @@ class Model:
                 values[total] = total.varValue + change
                 values[variables['stat_%s' % stat.id]] = min(cap, values[total])
                 values[variables['capped_%s' % stat.id]] = 1 if values[total] > cap else 0
+                counted = variables.get('capped_resist_capped_%s' % stat.key)
+                if counted is not None:
+                    values[counted] = min(counted.upBound, values[variables['stat_%s' % stat.id]])
             else:
                 head = variables['stat_%s' % stat.id]
                 values[head] = head.varValue + change
@@ -2592,14 +2590,19 @@ class Model:
         self._maximum_rows = []
         self._maximum_big_m = []
         self._truncated_stats = {}
-        if not maximum_stats:
+        weights = objective_values or {}
+        lowered = {stat.id for stat in self.stats_list
+                   if (stat.id in self._capped_stat_ids and stat.name in self.stat_maximum
+                       and (weights.get(stat.key) or 0) < 0)}
+        if not maximum_stats and not lowered:
             return
 
         version = getattr(getattr(self, 'structure', None), 'game_version', 'dofus3')
         dependencies = _minimum_dependencies(version)
-        weights = objective_values or {}
         for stat in self.stats_list:
-            entry = maximum_stats.get(stat.name)
+            if stat.id in lowered:
+                self._add_sheet_value_rows(stat)
+            entry = (maximum_stats or {}).get(stat.name)
             if not entry:
                 continue
             value, mode = entry
@@ -2617,7 +2620,7 @@ class Model:
                 self._maximum_constraints.append(name)
                 self._maximum_rows.append((stat.name, value, bound, terms, name))
                 if (stat.id in self._capped_stat_ids and stat.name in self.stat_maximum
-                        and bound < self.stat_maximum[stat.name]):
+                        and stat.id not in lowered and bound < self.stat_maximum[stat.name]):
                     self._add_sheet_value_rows(stat)
                 continue
             if (weights.get(stat.key) or 0) <= 0:
@@ -3154,6 +3157,8 @@ class ModelInput(object):
                      'origin': 'generated'}
         if getattr(self, 'maximum_stats', None):
             old_input['maximum_stats'] = dict(self.maximum_stats)
+        if getattr(self, 'empty_slot_types', None):
+            old_input['empty_slots'] = list(self.empty_slot_types)
         return old_input
 
     def cache_key(self):

@@ -401,7 +401,7 @@ def change_password(request):
     username = request.POST.get('username', None)
     password = request.POST.get('password', None)
     new_password = request.POST.get('newPassword', None)
-    if not new_password:
+    if not new_password or new_password == _prehash_password(''):
         return HttpResponseText('invalid')
     if login_is_throttled(request, username):
         return HttpResponseText('too-many')

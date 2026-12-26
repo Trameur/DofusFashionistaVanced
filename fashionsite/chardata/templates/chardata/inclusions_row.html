@@ -12,7 +12,10 @@
             <input id="item-id-{{select_name}}" class='change-modifies-state' type="hidden"{% if not unnamed %} name="{{select_name}}"{% endif %}>
             <span id="item-level-{{select_name}}" class="item-level"></span>
             <div class="solution-item-icons">
-            <img alt="" src='{% static "chardata/cross-icon.png" %}' class='click-modifies-state button-remove inclusion-remove-icon' id="button-remove-{{select_name}}">
+                <button type="button" class="click-modifies-state cross-button" id="button-remove-{{select_name}}"
+                        aria-label="{% trans 'Unlock' %}" aria-describedby="{{select_name}}-name">
+                    <img alt="" src='{% static "chardata/cross-icon.png" %}' class="button-remove inclusion-remove-icon">
+                </button>
             </div>
             <div id="stat-override-toggle-{{select_name}}" style="display:none;margin-top:6px;">
                 <button type="button" id="stat-override-link-{{select_name}}" class="button-generic inclusion-customize-button">{% trans "Customize stats" %}</button>

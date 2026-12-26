@@ -252,8 +252,11 @@ def card_lines(item_ids, language):
     with contextlib.closing(connect()) as conn:
         source = wakfu_game_text.TextSource(conn, language)
         effects = wakfu_game_text.worn_effects_by_item(conn, missing)
+        caps = dict(conn.execute(
+            'SELECT item, MAX(cap) FROM item_level_caps WHERE item IN (%s) GROUP BY item'
+            % ','.join('?' * len(missing)), missing))
         for item_id in missing:
-            shown_level = display_level(conn, item_id, idx.by_id[item_id].level)
+            shown_level = _shown_level(item_id, idx.by_id[item_id].level, caps.get(item_id))
             lines[item_id] = _cached_lines(stamp, item_id, language, lambda: tuple(
                 wakfu_game_text.item_lines(source, item_id, shown_level,
                                            effects.get(item_id, []))))
@@ -301,8 +304,11 @@ def display_levels(conn):
 def display_level(conn, item_id, level):
     row = conn.execute('SELECT MAX(cap) FROM item_level_caps WHERE item = ?',
                        (item_id,)).fetchone()
-    return max(level or 0, (row[0] or 0) if row else 0,
-               wakfu_db.OFFICIAL_LEVEL_CAPS.get(item_id, 0))
+    return _shown_level(item_id, level, row[0] if row else None)
+
+
+def _shown_level(item_id, level, cap):
+    return max(level or 0, cap or 0, wakfu_db.OFFICIAL_LEVEL_CAPS.get(item_id, 0))
 
 
 def _conditions(source, criteria):

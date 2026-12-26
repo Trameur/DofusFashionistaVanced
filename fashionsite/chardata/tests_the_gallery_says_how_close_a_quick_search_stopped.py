@@ -10,6 +10,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
 from chardata.proof import settings_key
 from chardata.tests_the_gallery_shows_the_proof import LIMITE, PROUVE, _build_partage, _carte
+from fashionistapulp.model import SOLVER_RULES_REVISION
 
 QUICK = 'Within 3% of the best, not a proof'
 
@@ -19,6 +20,7 @@ def _stopped_within(char, tolerance):
     minimal.proven = False
     minimal.data_version = current_data_version(char.game_version)
     minimal.settings_key = settings_key(char)
+    minimal.rules = SOLVER_RULES_REVISION
     if tolerance is not None:
         minimal.tolerance = tolerance
     char.minimal_solution = pickle.dumps(minimal)

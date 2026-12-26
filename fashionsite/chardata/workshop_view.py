@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import F, Q
 from django.db.models.functions import Least
 from django.http import JsonResponse
@@ -532,30 +532,50 @@ def workshop_set_stock(request):
     if not wanted:
         return JsonResponse({'error': _('Invalid request')}, status=400)
 
-    existing_keys = set(WorkshopStock.objects.filter(
-        user=request.user, game_version=game_version
-    ).values_list('ingredient_ankama_id', 'ingredient_subtype'))
-    new_key_count = sum(1 for key, owned in wanted.items()
-                        if owned and key not in existing_keys)
-    if len(existing_keys) + new_key_count > MAX_STOCK_ROWS_PER_VERSION:
-        return JsonResponse(
-            {'error': _('Too many stocked resources for this version')},
-            status=400)
+    count = WorkshopStock.objects.filter(user=request.user, game_version=game_version).count()
+    positive = {key for key, owned in wanted.items() if owned}
+    if count + len(positive) > MAX_STOCK_ROWS_PER_VERSION:
+        existing = _stock_rows_for_keys(request.user, game_version, positive).values_list(
+            'ingredient_ankama_id', 'ingredient_subtype')
+        if count + len(positive.difference(existing)) > MAX_STOCK_ROWS_PER_VERSION:
+            return JsonResponse(
+                {'error': _('Too many stocked resources for this version')},
+                status=400)
+
+    unique_fields = None
+    if connection.features.supports_update_conflicts_with_target:
+        unique_fields = ['user', 'game_version', 'ingredient_ankama_id', 'ingredient_subtype']
 
     result = {}
+    batches = [([], [])]
+    last_write = {}
+    for (ankama_id, subtype), owned in sorted(wanted.items(), key=lambda entry: entry[0][0]):
+        result[_stock_key(ankama_id, subtype)] = owned
+        batch = 0
+        if connection.vendor == 'mysql':
+            # Different subtypes of one ID can compare equal under the database collation.
+            batch, was_positive = last_write.get(ankama_id, (0, False))
+            if was_positive and not owned:
+                batch += 1
+            last_write[ankama_id] = (batch, bool(owned))
+        if batch == len(batches):
+            batches.append(([], []))
+        deletes, writes = batches[batch]
+        if owned:
+            writes.append(WorkshopStock(
+                user=request.user, game_version=game_version,
+                ingredient_ankama_id=ankama_id, ingredient_subtype=subtype, owned=owned))
+        else:
+            deletes.append((ankama_id, subtype))
+
     with transaction.atomic():
-        for (ankama_id, subtype), owned in wanted.items():
-            if owned == 0:
-                WorkshopStock.objects.filter(
-                    user=request.user, game_version=game_version,
-                    ingredient_ankama_id=ankama_id,
-                    ingredient_subtype=subtype).delete()
-            else:
-                WorkshopStock.objects.update_or_create(
-                    user=request.user, game_version=game_version,
-                    ingredient_ankama_id=ankama_id, ingredient_subtype=subtype,
-                    defaults={'owned': owned})
-            result[_stock_key(ankama_id, subtype)] = owned
+        for deletes, writes in batches:
+            if deletes:
+                _stock_rows_for_keys(request.user, game_version, deletes).delete()
+            if writes:
+                WorkshopStock.objects.bulk_create(
+                    writes, update_conflicts=True, unique_fields=unique_fields,
+                    update_fields=['owned', 'updated_time'])
 
     return JsonResponse({'success': True, 'stock': result})
 

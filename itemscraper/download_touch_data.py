@@ -28,6 +28,8 @@ DEFAULT_CLASSES = [
     'ShieldModelsLevels', 'Documents',
 ]
 
+NAME_TABLES = ('Items', 'ItemSets', 'ItemTypes', 'Monsters', 'Recipes')
+
 # Languages this scraper knows how to ask for. Which of them Touch still
 # SERVES is read from the live config at run time, never assumed: see
 # served_languages below.
@@ -76,6 +78,12 @@ def fetch_table(data_url: str, cls: str, lang: str) -> dict:
     return resp.json()
 
 
+def write_table(path, cls, table):
+    if (cls in NAME_TABLES or cls == 'ShieldModelsLevels') and not table:
+        raise ValueError(f"{path}: empty table")
+    path.write_text(json.dumps(table, ensure_ascii=False), encoding='utf-8')
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -103,7 +111,7 @@ def main(argv=None):
         try:
             table = fetch_table(data_url, cls, args.lang)
             out = dest_dir / f"{cls}_{args.lang}.json"
-            out.write_text(json.dumps(table, ensure_ascii=False), encoding='utf-8')
+            write_table(out, cls, table)
             print(f"  ok {cls}_{args.lang}.json -> {len(table)} records "
                   f"({out.stat().st_size} bytes)")
         except Exception as exc:
@@ -113,8 +121,7 @@ def main(argv=None):
     # Other languages: only the name-bearing tables (Recipes carries the
     # localized jobName).
     if args.all_langs:
-        name_tables = [c for c in ('Items', 'ItemSets', 'ItemTypes', 'Monsters', 'Recipes')
-                       if c in args.classes]
+        name_tables = [c for c in NAME_TABLES if c in args.classes]
         served = served_languages(args.lang, args.channel)
         for lang in ALL_LANGS:
             if lang == args.lang:
@@ -130,7 +137,7 @@ def main(argv=None):
                 try:
                     table = fetch_table(data_url, cls, lang)
                     out = dest_dir / f"{cls}_{lang}.json"
-                    out.write_text(json.dumps(table, ensure_ascii=False), encoding='utf-8')
+                    write_table(out, cls, table)
                     print(f"  ok {cls}_{lang}.json -> {len(table)} records")
                 except Exception as exc:
                     print(f"  FAILED {cls} ({lang}): {exc}", file=sys.stderr)

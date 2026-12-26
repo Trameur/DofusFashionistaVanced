@@ -28,6 +28,16 @@ function login(username, password, then) {
 }
 
 function changePassword(username, password, newPassword){
+    $("#change-succesful").empty();
+    if (newPassword.length < minPasswordLength()) {
+        $("#password-error").text(shortPasswordMessage());
+        return;
+    }
+    if (newPassword !== $("#password-confirm").val()) {
+        $("#password-error").text(gettext("The passwords don't match. Please try again."));
+        return;
+    }
+    $("#password-error").empty();
     var hashPass = hashPassword(password);
     var hashNewPass = hashPassword(newPassword);
     $.post("/change_password/",

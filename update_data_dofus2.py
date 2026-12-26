@@ -219,7 +219,7 @@ def main() -> None:
     failed_steps: list[str] = []
 
     if args.version:
-        version = set_dofus2_version(args.version)
+        version = args.version
     else:
         version = get_current_dofus2_version()
         print(f"[version] dofus2 {version}")
@@ -330,7 +330,7 @@ def main() -> None:
         ])
         step("spells/constants", [
             PY, "-m", "itemscraper.generate_damage_spells",
-            "--game-version", "dofus2",
+            "--game-version", "dofus2", "--tag", version,
             "--class-json", "itemscraper/transformed_class_spells_dofus2.json",
             "--spells-json", "itemscraper/transformed_spells_dofus2.json",
             "--constants", "fashionistapulp/fashionistapulp/dofus_constants_dofus2.py",
@@ -341,7 +341,7 @@ def main() -> None:
         ])
         step("spells/reference", [
             PY, "itemscraper/store_spell_reference.py",
-            "--game-version", "dofus2",
+            "--game-version", "dofus2", "--tag", version,
         ])
         # Tooltip for the spells an item names; reads the spell text, no spell level needed
         step("spells/tooltips", [
@@ -459,6 +459,8 @@ def main() -> None:
 
     if failed_steps:
         sys.exit(1)
+    if do_data and args.version:
+        set_dofus2_version(version)
 
 
 if __name__ == "__main__":

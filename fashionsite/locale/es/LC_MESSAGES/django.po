@@ -3492,7 +3492,7 @@ msgstr "Vista previa de daños de hechizos"
 
 #: .\chardata\templates\chardata\compare_sets.html:226
 msgid "Spell class"
-msgstr "Clase de hechizos"
+msgstr "Clase del personaje"
 
 #: .\chardata\templates\chardata\compare_sets.html:237
 msgid "Spell"
@@ -4630,7 +4630,7 @@ msgstr "No"
 
 #: .\chardata\templates\chardata\options.html:45
 msgid "Allow Range Exo"
-msgstr "Permitir Exo Alcance"
+msgstr "Permitir un exo de alcance"
 
 #: .\chardata\templates\chardata\options.html:61
 #: .\chardata\templates\chardata\wizard_options.html:18
@@ -5095,7 +5095,7 @@ msgstr "Cambios sin guardar"
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Settings changed since this set"
-msgstr "Configuración cambiada desde este set"
+msgstr "La configuración cambió desde que se calculó este set"
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Restore your unsaved changes?"
@@ -5518,7 +5518,7 @@ msgstr "Tipo de build"
 
 #: .\chardata\templates\chardata\shared_builds.html:72
 msgid "Focus"
-msgstr "Focalización"
+msgstr "Enfoques"
 
 #: .\chardata\templates\chardata\shared_builds.html:72
 msgid "up to 2"
@@ -5551,11 +5551,11 @@ msgstr "Más Vistos"
 
 #: .\chardata\templates\chardata\shared_builds.html:110
 msgid "Most Liked"
-msgstr "Más gustados"
+msgstr "Con más «Me gusta»"
 
 #: .\chardata\templates\chardata\shared_builds.html:113
 msgid "Most Favorited"
-msgstr "Más favoritos"
+msgstr "Más guardados como favoritos"
 
 #: .\chardata\templates\chardata\shared_builds.html:124
 msgid "Show only my liked builds"
@@ -5978,7 +5978,7 @@ msgstr "Expandir todo"
 
 #: .\chardata\templates\chardata\solution.html:319
 msgid "Collapse All"
-msgstr "Reducir todo"
+msgstr "Contraer todo"
 
 #: .\chardata\templates\chardata\solution.html:322
 #, python-format
@@ -6039,8 +6039,8 @@ msgstr "+%(damage)s en un turno posterior"
 #, python-format
 msgid "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
 msgid_plural "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
-msgstr[0] "daño medio sobre un objetivo, %(used)s PA de %(available)s, de los cuales %(back)s devuelto por los hechizos"
-msgstr[1] "daño medio sobre un objetivo, %(used)s PA de %(available)s, de los cuales %(back)s devueltos por los hechizos"
+msgstr[0] "daño medio sobre un objetivo, %(used)s PA de %(available)s. Los hechizos devolvieron %(back)s PA"
+msgstr[1] "daño medio sobre un objetivo, %(used)s PA de %(available)s. Los hechizos devolvieron %(back)s PA"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
@@ -6446,8 +6446,8 @@ msgstr "%(ap)s PA"
 #, python-format
 msgid "%(used)s of %(available)s AP used, %(back)s given back by spells."
 msgid_plural "%(used)s of %(available)s AP used, %(back)s given back by spells."
-msgstr[0] "%(used)s PA usados de %(available)s, de los cuales %(back)s devuelto por los hechizos."
-msgstr[1] "%(used)s PA usados de %(available)s, de los cuales %(back)s devueltos por los hechizos."
+msgstr[0] "%(used)s PA usados de %(available)s. Los hechizos devolvieron %(back)s PA."
+msgstr[1] "%(used)s PA usados de %(available)s. Los hechizos devolvieron %(back)s PA."
 
 #: .\chardata\templates\chardata\spells.html:46
 #, python-format
@@ -6460,7 +6460,7 @@ msgstr "Un solo turno sobre un objetivo: daño medio, con los buffs propios y la
 
 #: .\chardata\templates\chardata\spells.html:57
 msgid "Fully Buff"
-msgstr "Todos los buffs"
+msgstr "Aplicar todos los buffs"
 
 #: .\chardata\templates\chardata\spells.html:58
 msgid "Clean Buffs"
@@ -7562,7 +7562,7 @@ msgid "Drawn at random"
 msgstr "Elegido al azar"
 
 msgid "Through a portal"
-msgstr "Proyectado a un portal"
+msgstr "A través de un portal"
 
 msgid "%(count)s MP used this turn"
 msgstr "%(count)s PM usados este turno"
@@ -7637,7 +7637,7 @@ msgstr "Una nueva guía sobre las ranuras de mascota, montura y escudo, y los en
 
 #: .\chardata\templates\chardata\changelog_content.html:0
 msgid "Only items from my inventory works again, and the item list refreshes after you switch a piece."
-msgstr "Solo objetos de mi inventario vuelve a funcionar, y la lista de objetos se actualiza tras cambiar una pieza."
+msgstr "La opción «Solo objetos de mi inventario» vuelve a funcionar y la lista de objetos se actualiza tras cambiar una pieza."
 
 #: .\chardata\weapon_header.py:0
 msgid "CH: 1/%(crit_chance)d (+%(crit_bonus)d)"
@@ -8747,7 +8747,7 @@ msgstr "Importar un build"
 
 #: .\chardata\templates\chardata\text_build.html:78
 msgid "outside %(low)s to %(high)s, check it"
-msgstr "fuera de %(low)s a %(high)s, compruébalo"
+msgstr "fuera del intervalo de %(low)s a %(high)s, compruébalo"
 
 #: .\chardata\templates\chardata\text_build.html:78
 msgid "These rolls were left out, because the item does not carry that stat:"
@@ -9127,7 +9127,7 @@ msgid "Shares a grimoire slot with"
 msgstr "Comparte una casilla de grimorio con"
 
 msgid "A fight arms one of the two, so a turn holds one or the other."
-msgstr "Un combate equipa uno de los dos, así que un turno lleva uno u otro."
+msgstr "En combate solo puedes usar uno de los dos hechizos."
 
 msgid "Not shown in the gallery: some of its items are no longer in the game. Replace them and it comes back."
 msgstr "No se muestra en la galería: algunos de sus objetos ya no existen en el juego. Reemplázalos y vuelve a aparecer."
@@ -9152,10 +9152,10 @@ msgid "only after attacking both in close combat and at range in the same turn"
 msgstr "solo tras atacar cuerpo a cuerpo y a distancia en el mismo turno"
 
 msgid "no damage of its own, it raises the casts that follow"
-msgstr "sin daño propio, aumenta los lanzamientos que siguen"
+msgstr "no inflige daño por sí solo, pero potencia los lanzamientos siguientes"
 
 msgid "no damage now, its own lands later and is counted apart"
-msgstr "sin daño ahora, el suyo cae más tarde y se cuenta aparte"
+msgstr "no inflige daño ahora: lo inflige más tarde y se cuenta aparte"
 
 msgid "its poison and its steal are both counted, but the steal only lands on a target standing in the Bellaura"
 msgstr "su veneno y su robo se cuentan ambos, pero el robo solo alcanza a un objetivo situado en la belaura"
@@ -9274,7 +9274,7 @@ msgid "Special effects of worn items, such as final damage, are not counted here
 msgstr "Los efectos especiales de los objetos equipados, como el daño final, no se cuentan aquí: %(items)s."
 
 msgid "at the most one turn on one target allows"
-msgstr "en el máximo que un turno permite sobre un objetivo"
+msgstr "límite de lanzamientos por objetivo en un turno alcanzado"
 
 msgid "Critical failure is not counted; it only exists in Dofus Retro."
 msgstr "El fallo crítico no se cuenta; solo existe en Dofus Retro."
@@ -9634,12 +9634,12 @@ msgstr "Creador y optimizador de sets de Dofus %(version)s"
 
 #: chardata/templates/chardata/home.html
 msgid "Free Dofus set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Optimizador de sets de Dofus gratuito: indica tu clase, tu nivel y tus objetivos, y busca el mejor set para ti. Luego crea, compara y prueba tu daño."
+msgstr "Optimizador de sets de Dofus gratuito: indica tu clase, tu nivel y tus objetivos, y busca el mejor set. Luego crea, compara, prueba tu daño y comparte."
 
 #: chardata/templates/chardata/home.html
 #, python-format
 msgid "Free Dofus %(version)s set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Optimizador de sets de Dofus %(version)s gratuito: indica tu clase, tu nivel y tus objetivos, y busca el mejor set para ti. Luego crea, compara y prueba tu daño."
+msgstr "Optimizador de sets de Dofus %(version)s gratuito: indica tu clase, tu nivel y tus objetivos, y busca el mejor set. Luego crea, compara, prueba tu daño y comparte."
 
 #: chardata/templates/chardata/home.html
 msgid "Build and optimize your Dofus sets"
@@ -10660,7 +10660,7 @@ msgstr "Ubicación de los exos"
 #: chardata/templates/chardata/options.html
 #: chardata/templates/chardata/setup_more_options.html
 msgid "On a precise piece"
-msgstr "En una pieza precisa"
+msgstr "En una pieza concreta"
 
 #: chardata/setup_options.py
 #: chardata/templates/chardata/options.html
@@ -10979,6 +10979,31 @@ msgstr "Si la desmarcas, los colocas tú: Optimizar ahora y el asistente abren p
 #, python-format
 msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best on your criteria. A better set may exist, so this is not a proof."
 msgstr "Búsqueda rápida: el solver se detuvo en cuanto supo que este set queda como mucho a un %(gap)s%% del mejor según tus criterios. Puede que exista uno mejor, así que no es una demostración."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Proven optimum among sets without a negative %% resistance: the solver checked that none of them scores higher on your criteria."
+msgstr "Óptimo demostrado entre los sets sin resistencia en %% negativa: el solver comprobó que ninguno de ellos puntúa más según tus criterios."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This search left out sets with a negative %% resistance. Tailor a new set to compare them too."
+msgstr "Esta búsqueda dejó fuera los sets con una resistencia en %% negativa. Confecciona un nuevo set para compararlos también."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best one without a negative %% resistance on your criteria. A better set may exist, so this is not a proof."
+msgstr "Búsqueda rápida: el solver se detuvo en cuanto supo que este set queda como mucho a un %(gap)s%% del mejor sin resistencia en %% negativa según tus criterios. Puede que exista uno mejor, así que no es una demostración."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This limit only counts sets without a negative %% resistance."
+msgstr "Este límite solo cuenta los sets sin resistencia en %% negativa."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Within %(gap)s%% of the best without a negative %% resistance, not a proof"
+msgstr "Como mucho a un %(gap)s%% del mejor sin resistencia en %% negativa, no una prueba"
 
 #: chardata/solution_view.py
 #, python-format
@@ -12140,7 +12165,7 @@ msgstr "Reliquia y épico permitidos, runas hasta el nivel %(tier)d, el más alt
 
 #: chardata/wakfu_create_view.py
 msgid "Chosen for you"
-msgstr "Elegidas para ti"
+msgstr "Reparto automático"
 
 #: chardata/wakfu_create_view.py
 msgid "By hand"
@@ -12148,7 +12173,7 @@ msgstr "A mano"
 
 #: chardata/wakfu_create_view.py
 msgid "Left out"
-msgstr "Sin ellas"
+msgstr "Sin repartir"
 
 msgid "The optimizer and the totals of a build do not count this effect."
 msgstr "El optimizador y los totales de un build no cuentan este efecto."
@@ -12873,7 +12898,7 @@ msgstr "Distancia al objetivo"
 
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 msgid "Side hit"
-msgstr "Lado golpeado"
+msgstr "Desde dónde atacas"
 
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 msgid "Spells used"
@@ -13021,7 +13046,7 @@ msgstr "Mostrar"
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 #, python-format
 msgid "Deck at this level: %(actives)s active spells and %(passives)s passives"
-msgstr "Mazo a este nivel: %(actives)s hechizos activos y %(passives)s pasivos"
+msgstr "Ranuras del mazo a este nivel: %(actives)s para hechizos activos y %(passives)s para pasivos"
 
 #: chardata/wakfu_spells_view.py chardata/templates/chardata/wakfu/spells_build.html
 #, python-format
@@ -13884,7 +13909,7 @@ msgstr "El juego no te deja llevar este objeto dos veces."
 
 #: chardata/wakfu_outside_build.py
 msgid "A two-handed weapon leaves no room for a second hand."
-msgstr "Un arma a dos manos no deja sitio para una segunda mano."
+msgstr "Un arma de dos manos impide equipar un objeto en la segunda mano."
 
 #: chardata/wakfu_outside_build.py
 msgid "A build wears only one relic."
@@ -14488,12 +14513,12 @@ msgstr "Los PA y los PM que el sitio escribe para tu nivel lo siguen cuando lo c
 #: chardata/templates/chardata/wakfu/no_set.html
 #, python-format
 msgid "Out of reach with your other choices, and written by the creation page from your level: %(proposed)s. Lower it or empty it, then search again."
-msgstr "Fuera de alcance con tus otras elecciones, y escrito por la página de creación según tu nivel: %(proposed)s. Baja ese valor o vacíalo y vuelve a buscar."
+msgstr "Con tus otras elecciones, no se alcanzan los siguientes mínimos que la página de creación propuso según tu nivel: %(proposed)s. Reduce o borra los que necesites y vuelve a buscar."
 
 #: chardata/templates/chardata/wakfu/no_set.html
 #, python-format
 msgid "Written by the creation page from your level: %(proposed)s. Lower it or empty it first, then search again."
-msgstr "Escrito por la página de creación según tu nivel: %(proposed)s. Empieza por bajar o vaciar ese valor y vuelve a buscar."
+msgstr "La página de creación propuso estos mínimos según tu nivel: %(proposed)s. Reduce o borra los que necesites y vuelve a buscar."
 
 #: chardata/templates/chardata/wakfu/base.html chardata/templates/chardata/wakfu/home.html
 msgid "Wakfu Builder and Build Optimizer"
@@ -14525,7 +14550,7 @@ msgstr "Elige una clase, un nivel, un rol y tus elementos. Lo demás es opcional
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Wakfu Builds by Class, Level and Role"
-msgstr "Builds de Wakfu por clase y nivel"
+msgstr "Builds de Wakfu por clase, nivel y rol"
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Wakfu builds shared by players, filtered by class, level and role. Open one to see its equipment, runes and sublimations, then copy it and change it."
@@ -14733,10 +14758,10 @@ msgid "counted with the target standing in the Bellaura"
 msgstr "contado con el objetivo situado en la belaura"
 
 msgid "counted as cast through a portal"
-msgstr "contado como proyectado a un portal"
+msgstr "contado como lanzado a través de un portal"
 
 msgid "counted with the casts that follow going through a portal"
-msgstr "contado con los lanzamientos que siguen proyectados a un portal"
+msgstr "contado cuando los lanzamientos siguientes pasan por un portal"
 
 msgid "can only be cast once a Telefrag has been consumed"
 msgstr "solo se puede lanzar una vez consumido un Telefrag"
@@ -14818,7 +14843,7 @@ msgid "Not counted, the AP a spell gives when it makes a Telefrag."
 msgstr "No se cuentan los PA que un hechizo da cuando hace un Telefrag."
 
 msgid "Damage taken from its best turn"
-msgstr "Daños recibidos en su mejor turno"
+msgstr "Daños recibidos en el mejor turno del objetivo"
 
 msgid "Turns to defeat it"
 msgstr "Turnos para vencerlo"

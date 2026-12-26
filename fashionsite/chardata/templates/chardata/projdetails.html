@@ -454,6 +454,7 @@ function showAimNote() {
 }
 
 function showSavedOptions(state, afterSave) {
+    var before = afterSave && window.setupDraft ? window.setupDraft.snapshot() : null;
     function restoreDetails(edited) {
         showDetails(state, edited);
         if (state["more"] && typeof setupMoreRestore === 'function') {
@@ -489,6 +490,9 @@ function showSavedOptions(state, afterSave) {
     }
     if (state["checks"] && typeof setupChecksRestore === 'function') {
         setupChecksRestore(state["checks"], afterSave);
+    }
+    if (window.setupDraft) {
+        window.setupDraft.restored(before, state);
     }
 }
 
@@ -808,6 +812,9 @@ function saveButtonClicked() {
     }
     if (typeof setupLocksSending === 'function') {
         setupLocksSending();
+    }
+    if (window.setupDraft) {
+        window.setupDraft.sending();
     }
     var fields = typeof detailTracker !== 'undefined' && detailTracker ? detailTracker.sending(ourProjectName) : '';
     return $('#main_form').serialize() + (baseFields || '') + fields;

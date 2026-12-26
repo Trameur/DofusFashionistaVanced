@@ -125,7 +125,7 @@ class WastedTranscendenceRunesLeaveTheResultTests(BetaModelTestCase):
                 pieces = [held, boots]
                 if misfit:
                     pieces.append(piece('Hat', {FIRE: 10}, 1))
-                weights = {FIRE: 1, 'pow': 1} if misfit else {FIRE: 1}
+                weights = {FIRE: 100, 'pow': 1} if misfit else {FIRE: 1}
                 model = self.forced(pieces, weights, column_of=lambda found: self.fire_column(found, held))
                 lp = model.problem.pulp_lp
                 self.assertEqual(misfit, any(name.startswith('trans_fit_') for name in lp.constraints))

@@ -54,6 +54,7 @@ msgid "Choose"
 msgstr "Choose"
 
 #: .\admin\js\SelectFilter2.js:69
+#: chardata/static/chardata/setup.js
 msgid "Remove"
 msgstr "Retirer "
 
@@ -346,7 +347,7 @@ msgstr "Trier par dommages"
 
 #: .\chardata\static\chardata\solution_popup.js:410
 msgid "This item no longer exists"
-msgstr "Cet item n'existe plus"
+msgstr "Cet objet n'existe plus"
 
 #: .\chardata\static\chardata\solution_popup.js:414
 #: .\chardata\static\chardata\solution_popup.js:423
@@ -356,7 +357,7 @@ msgstr "Cet item n'existe plus"
 #: .\chardata\static\chardata\solution_popup.js:467
 #: .\chardata\static\chardata\solution_popup.js:476
 msgid "Violates %(item)s's condition:"
-msgstr "Va à l'encontre des conditions de %(item)s :"
+msgstr "Condition non remplie (%(item)s) :"
 
 #: .\chardata\static\chardata\solution_popup.js:450
 msgid "%(item)s is already equipped"
@@ -364,7 +365,7 @@ msgstr "%(item)s est déjà équipé"
 
 #: .\chardata\static\chardata\solution_popup.js:491
 msgid "You cannot equip this item."
-msgstr "Tu ne peux pas équiper cet item."
+msgstr "Tu ne peux pas équiper cet objet."
 
 #: .\chardata\static\chardata\solution_popup.js:493
 #, javascript-format
@@ -389,7 +390,7 @@ msgstr "Il n'y a pas de différences."
 
 #: .\chardata\static\chardata\solution_popup.js:580
 msgid "No items found containing"
-msgstr "Aucun item trouvé contenant"
+msgstr "Aucun objet dont le nom contient"
 
 #: .\chardata\static\chardata\solution_popup.js:587
 msgid "In my inventory"
@@ -417,7 +418,7 @@ msgstr "Les dégâts moyens/PA de l’arme seront de"
 
 #: .\chardata\static\chardata\solution_popup.js:661
 msgid "With the current set this weapon would hit "
-msgstr "Avec cet équipement, l’arme va frapper "
+msgstr "Avec cet équipement, les dégâts de l’arme iraient "
 
 #: .\chardata\static\chardata\solution_popup.js:663
 msgid ""
@@ -895,7 +896,7 @@ msgid "Your password must have at least %(count)s characters."
 msgstr "Ton mot de passe doit contenir au moins %(count)s caractères."
 
 msgid "The item list could not be loaded. Try again in a moment."
-msgstr "La liste des items n'a pas pu être chargée. Réessaie dans un instant."
+msgstr "La liste des objets n'a pas pu être chargée. Réessaie dans un instant."
 
 msgid "Try again"
 msgstr "Réessayer"

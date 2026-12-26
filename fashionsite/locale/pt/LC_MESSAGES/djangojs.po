@@ -55,6 +55,7 @@ msgid "Choose"
 msgstr "Escolher"
 
 #: .\admin\js\SelectFilter2.js:69
+#: chardata/static/chardata/setup.js
 msgid "Remove"
 msgstr "Remover"
 
@@ -194,7 +195,7 @@ msgstr "Nív."
 
 #: .\chardata\static\chardata\login.js:13
 msgid "The username and password entered do not match."
-msgstr "O seu nome de usuário ou senha estão incorretos."
+msgstr "O nome de usuário e a senha não conferem."
 
 #: .\chardata\static\chardata\login.js:15
 msgid "Confirm your email to log in."
@@ -779,8 +780,8 @@ msgstr "A sua última escolha não alterou nenhum peso nem mínimo."
 #, javascript-format
 msgid "%s changed"
 msgid_plural "%s changed"
-msgstr[0] "%s alterado"
-msgstr[1] "%s alterados"
+msgstr[0] "%s alteração"
+msgstr[1] "%s alterações"
 
 #: chardata/static/chardata/setup.js
 #, javascript-format

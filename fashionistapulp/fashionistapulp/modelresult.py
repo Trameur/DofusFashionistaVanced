@@ -125,7 +125,8 @@ class ModelResultMinimal():
                     break
         
         item_per_slot = {}
-        open_slots = set(slots_for(get_current_game_version()))
+        kept_empty = set(input_.get('empty_slots') or ()) - set(locked_slots)
+        open_slots = set(slots_for(get_current_game_version())) - kept_empty
         for item_id in item_id_list:
             item = structure.get_item_by_id(item_id)
             if item is None:
@@ -433,6 +434,7 @@ class ModelResult():
         self.open_slots = set(slots_for(get_current_game_version()))
         
         self.sets = []
+        self.one_piece_sets = []
         
         self.stats = stats
                 
@@ -504,6 +506,7 @@ class ModelResult():
     def add_all_sets(self, built=None):
         """Reads the sets worn; built keeps the ones already read, by set and number of pieces."""
         self.sets = []
+        self.one_piece_sets = []
         structure = get_structure()
         items_of_set = Counter()
         for item in self.item_list:
@@ -518,6 +521,10 @@ class ModelResult():
                 self._add_set(structure.get_set_by_id(set_number), number_of_items)
                 if built is not None:
                     built[set_number, number_of_items] = self.sets[-1]
+            elif set_number:
+                item_set = structure.get_set_by_id(set_number)
+                if item_set is not None and item_set.bonus_per_num_items.get(1):
+                    self.one_piece_sets.append(ModelResultSet(item_set, 1))
         
     def get_stats(self):
         return self.stats        
@@ -542,7 +549,7 @@ class ModelResult():
                 if result_item.item_added:
                     for stat_key, stat_value in result_item.stats.items():
                         self.stats_gear[stat_key] += stat_value
-            for result_set in self.sets:
+            for result_set in self.sets + self.one_piece_sets:
                 for stat_key, stat_value in result_set.get_bonus().items():
                     self.stats_gear[stat_key] += stat_value
             if exo_per_item(get_current_game_version()):
@@ -556,10 +563,19 @@ class ModelResult():
                     worn_exos.update(getattr(result_item, 'exo_overrides', {}))
                     if self.exos_are_placed and result_item.assumed_exo:
                         worn_exos.add(result_item.assumed_exo)
-            for key in (worn_exos if self.exos_are_placed
-                        else exo_points_shown(self.input['options'], worn_exos)):
+            shown = (worn_exos if self.exos_are_placed
+                     else exo_points_shown(self.input['options'], worn_exos))
+            for key in shown - ({'mp'} if self.wears_the_exo_gelano() else set()):
                 self.stats_gear[key] += 1
         return self.stats_gear
+
+    def wears_the_exo_gelano(self):
+        """Whether the build takes its one MP exo from Gelano (#1) and wears it."""
+        if (self.input.get('options') or {}).get('mp_exo') != 'gelano':
+            return False
+        gelano = get_structure().get_item_by_name('Gelano (#1)')
+        return gelano is not None and any(item.item_added and item.id == gelano.id
+                                          for item in self.item_list)
 
     def _count_exos_per_piece(self):
         """One point per exo a worn piece holds, owned or assumed."""

@@ -19,6 +19,7 @@ from chardata.presets import WEIGHTS_ONLY_OPTION
 from chardata.solution import get_solution
 from chardata.solution_memory import DatabaseSolutionMemory
 from chardata.tests_a_search_aims_at_one_monster_grade import _ABuild
+from fashionistapulp.model import SOLVER_RULES_REVISION
 from fashionistapulp.modelresult import ModelResultMinimal
 from fashionistapulp.structure import get_structure
 
@@ -55,6 +56,7 @@ class _AnAimedBuild(_ABuild):
         result.proven, result.solve_seconds = proven, 4.0
         result.candidate_pool, result.data_version = {'hat': 12}, fashion_action.current_data_version('dofus3')
         result.settings_key = fashion_action.settings_key(self.char)
+        result.rules = SOLVER_RULES_REVISION
         self.char.minimal_solution = pickle.dumps(result)
         self.char.save()
         if not aim:

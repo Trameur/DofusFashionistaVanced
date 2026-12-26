@@ -38,7 +38,7 @@ from chardata.dracorune_locks import KEY as LOCKS_KEY, valid_locks
 from chardata import piece_additions
 from chardata.fight_value import ROUNDS, aimed_input, best_fight, read_aim
 from chardata.lock_forbid import (get_inclusions_dict, get_all_exclusions_ids,
-                                  get_empty_slots, set_item_included)
+                                  get_empty_slots, repeats_ring, set_item_included)
 from chardata.inventory_solver import (get_inventory_solver_settings,
     apply_inventory_restriction, get_effective_stat_overrides, rings_by_copies)
 from chardata.min_stats import get_min_stats_digested, solver_maximums
@@ -55,7 +55,8 @@ from chardata.presets import (WEIGHTS_ONLY_OPTION, balanced_weights, counts_dama
                               guarded_stats, plays_an_element, short_of_floors, stat_floors,
                               weights_only)
 from chardata.smart_build import get_char_aspects
-from chardata.solver_rules import rules_are_current, rules_widened, set_may_be_refused
+from chardata.solver_rules import (rules_are_current, rules_of, rules_widened,
+                                   set_may_be_refused)
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
 from chardata.solution_history import keep_worn_set, record_solution_generation
@@ -243,13 +244,13 @@ def _options_for(char):
     model_options.update(transcendence_model_option(
         options, char.game_version, additions.get(piece_additions.TRANSCENDENCE_LOCKS)))
     model_options.update(additions)
-    model_options.update(required_passives_model_option(options))
+    model_options.update(required_passives_model_option(options, char.level))
     return model_options
 
 
-def required_passives_model_option(options):
+def required_passives_model_option(options, level=None):
     """The passives the build requires, only when it requires some this version can give."""
-    required = known_required_passives(options)
+    required = known_required_passives(options, level=level)
     return {REQUIRED_PASSIVES_OPTION: required} if required else {}
 
 
@@ -286,6 +287,8 @@ def _model_input(request, char, weights, base_rows=None):
     model_options = get_options(request, char.id) if base_rows is None else _options_for(char)
 
     inclusions_dic = get_inclusions_dict(char)
+    if repeats_ring(char, 'ring2', inclusions_dic.get('ring2'), inclusions_dic):
+        del inclusions_dic['ring2']
     exclusions = get_all_exclusions_ids(char)
     inv_mode, inv_folder = get_inventory_solver_settings(char)
     single_copies = None
@@ -1145,7 +1148,7 @@ def settings_changed_since_the_set(request, char, base_rows=None):
 
 def _key_as_searched(model_input, minimal):
     """The key of the input, without the copies owned of each ring for a set searched before they counted."""
-    if not rules_are_current(minimal):
+    if rules_of(minimal) < 1:
         model_input = copy.copy(model_input)
         model_input.single_copies = ()
     return model_input.cache_key()
@@ -1331,7 +1334,7 @@ def find_closest_set(request, char_id):
 def _bring_to_the_rules(char, minimal, model_input):
     """Marks a stored search with today's solver rules, without the bound they may beat."""
     search = dict(minimal.search, key=model_input.cache_key())
-    if rules_widened(char):
+    if rules_widened(char, rules_of(minimal)):
         search['bound'] = None
     minimal.search = search
     if getattr(minimal, 'settings_key', None) is not None:
@@ -1373,7 +1376,8 @@ def _continue_search(request, char, blob, minimal, solve_input, deadline, still_
     if before is None:
         before = search['objective']
     after = state['objective']
-    tolerance = 1e-6 * max(1.0, abs(before))
+    # Scores reach millions while two sets can differ by one point
+    tolerance = max(1e-6, 1e-9 * abs(before))
     if after is None or after < before - tolerance:
         logger.warning('the search continued for char %s reached %s under the stored %s; '
                        'the stored set stays', char.id, after, before)

@@ -148,7 +148,7 @@ class TheSpellPageSaysItTests(TestCase):
                                HTTP_ACCEPT_LANGUAGE='fr'
                                ).content.decode('utf-8')
         self.assertIn('Partage une place de grimoire avec', page)
-        self.assertIn('un tour porte l', page)
+        self.assertIn('Tu ne peux donc pas lancer les deux au même tour.', page)
 
     def test_a_card_without_a_damage_table_names_its_partner(self):
         import json

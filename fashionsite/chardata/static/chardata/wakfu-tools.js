@@ -157,15 +157,19 @@
 
     function copy(button) {
         var input = button.parentNode.querySelector('input');
-        var text = button.textContent;
+        var text = button.copyLabel || button.textContent;
+        button.copyLabel = text;
+        button.textContent = text;
         function done() {
             button.textContent = button.getAttribute('data-wt-copy');
             window.setTimeout(function () { button.textContent = text; }, 2000);
         }
         function fallback() {
+            input.focus();
             input.select();
-            document.execCommand('copy');
-            done();
+            try {
+                if (document.execCommand('copy')) done();
+            } catch (e) {}
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(input.value).then(done, fallback);

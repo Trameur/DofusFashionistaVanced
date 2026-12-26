@@ -225,8 +225,8 @@ class TheViewHandsTheBannerToTheBuildPageTests(BetaModelTestCase):
         with mock.patch.object(solution_view.cache, 'get', return_value=None), \
                 mock.patch.object(solution_view.cache, 'set'), \
                 mock.patch.object(solution_view, '_get_shared_solution_cache_key', return_value='k'), \
-                mock.patch.object(solution_view, 'get_all_inclusions_en_names', return_value=[]), \
-                mock.patch.object(solution_view, 'get_all_exclusions_en_names', return_value=[]), \
+                mock.patch.object(solution_view, 'get_inclusions_dict', return_value={}), \
+                mock.patch.object(solution_view, 'get_every_excluded_row', return_value=[]), \
                 mock.patch.object(solution_view, 'get_stats_weights', return_value={}), \
                 mock.patch.object(solution_view, 'get_solution', return_value=solution), \
                 mock.patch.object(solution_view, 'SolutionResult') as result, \

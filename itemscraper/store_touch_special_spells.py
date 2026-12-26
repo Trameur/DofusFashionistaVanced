@@ -132,6 +132,7 @@ def special_spell_lines(items, spells, effects):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     touch_channels.add_channel_argument(parser)
+    parser.add_argument('--touch-counts')
     args = parser.parse_args(argv)
     game_version = touch_channels.game_version(args.channel)
     raw_dir = touch_channels.raw_dir(args.channel)
@@ -161,6 +162,7 @@ def main(argv=None):
     ranks_stored = store_spell_rank_conditions(
         cursor, spell_rank_conditions(items, spells['fr'], spell_levels))
 
+    touch_channels.check_count(cursor, args.channel, args.touch_counts, 'extra_lines')
     conn.commit()
     conn.close()
     _save_db_to_dump(get_items_db_path(game_version), game_version)

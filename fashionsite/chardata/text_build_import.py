@@ -790,12 +790,17 @@ def _proof_sentences():
     phrases = _mots_traduits([
         'Proven optimum. The solver checked that no other legal combination scores higher on '
         'your criteria.',
+        'Proven optimum among sets without a negative %% resistance: the solver checked that none '
+        'of them scores higher on your criteria.',
+        'Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the '
+        'best one without a negative %% resistance on your criteria. A better set may exist, so '
+        'this is not a proof.',
         'Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the '
         'best on your criteria. A better set may exist, so this is not a proof.',
         'Best set found in %(limit)s seconds. The solver ran out of time before it could prove '
         'that nothing beats it, so this is the best it reached, not a proof.'])
     return re.compile('(?:%s)$' % '|'.join(
-        re.escape(' '.join((phrase % {'gap': 0, 'limit': 0} if '%(' in phrase else phrase).split()))
+        re.escape(' '.join((phrase % {'gap': 0, 'limit': 0} if '%' in phrase else phrase).split()))
         .replace('0', r'[\d.,]{1,9}') for phrase in phrases))
 
 

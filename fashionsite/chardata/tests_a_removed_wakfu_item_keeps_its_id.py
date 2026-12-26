@@ -86,10 +86,12 @@ class ARemovedWakfuItemKeepsItsIdTests(TestCase):
                 def fake(label, cmd, cwd=None, ran=ran):
                     ran[label] = cmd
                     return True, []
-                module.run_step = fake
-                with contextlib.redirect_stdout(io.StringIO()):
+                from chardata.tests_a_wakfu_update_keeps_the_installed_data_until_every_store_succeeds import staged_steps
+                with staged_steps(module, fake), contextlib.redirect_stdout(io.StringIO()):
                     module.main(['--skip-client', '--skip-images'] + options)
-                self.assertEqual(['itemscraper/build_wakfu_db.py'] + options, ran['items/build-db'][1:])
+                build = ran['items/build-db']
+                self.assertEqual(['itemscraper/build_wakfu_db.py', '--db'], build[1:3])
+                self.assertEqual(options, build[4:])
                 self.assertEqual(options, [part for cmd in ran.values() for part in cmd if part == '--first-build'])
 
     def test_a_removed_item_stays_kept_through_later_builds_and_comes_back_live(self):

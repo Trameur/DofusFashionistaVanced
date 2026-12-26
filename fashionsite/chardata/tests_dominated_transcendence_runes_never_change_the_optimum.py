@@ -10,7 +10,8 @@ from fashionistapulp.dofus_constants import STATS_NAMES
 from fashionistapulp.transcendence_terms import (ROW_BOUND_STATS, blocking_kinds,
                                                  class_runes, copy_runes)
 
-from chardata.dracorune_fixtures import BetaModelTestCase, SmallModel, element_move, piece
+from chardata.dracorune_fixtures import (BetaModelTestCase, SmallModel, element_move, piece,
+                                         stat_value)
 from chardata.transcendence_fixtures import beta_rune, exo_input, plain_piece, stat_runes
 
 STAT_NAME = {key: name for name, key in STATS_NAMES}
@@ -105,13 +106,16 @@ class DominatedRunesNeverChangeTheOptimumTests(BetaModelTestCase):
             with self.subTest(weights=weights, runes=runes, dracorunes=dracorunes):
                 self.same_optimum(weights, runes, dracorunes, **exos)
 
-    def test_a_negative_percent_resist_piece_keeps_the_resist_rune_that_floors_it(self):
-        self.pieces = [plain_piece('Weapon', {'fireresper': -2, 'str': 300}), piece('Hat', {}),
+    def test_a_piece_below_zero_resist_needs_no_resist_rune(self):
+        self.pieces = [plain_piece('Weapon', {'fireresper': -2, 'vit': 300}), piece('Hat', {}),
                        piece('Cloak', {}), piece('Amulet', {}), piece('Belt', {}),
                        piece('Boots', {})]
-        cut, full = self.same_optimum({'str': 3, 'fireresper': 1}, 3)
-        self.assertTrue(stat_runes(cut, 'fireresper'))
+        weights = {'str': 3, 'vit': 1, 'fireresper': 1}
+        cut, full = self.same_optimum(weights, 3)
+        self.assertFalse(stat_runes(cut, 'fireresper'))
         self.assertTrue(stat_runes(full, 'fireresper'))
+        self.assertEqual(-2, stat_value(cut, 'fireresper'))
+        self.same_optimum(weights, 3, minimums={'adv_mins': {'Sum of all % Resists': 1}})
 
     def test_pruning_cuts_columns(self):
         cut, full = self.same_optimum({'str': 3, 'int': 2, 'agi': 1, 'cha': 1, 'vit': 0.1}, 4)

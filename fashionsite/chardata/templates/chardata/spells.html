@@ -2078,10 +2078,10 @@
                 if (panel.hasClass('is-waiting')) {
                     fillTurnInPlace('best-combo', function() {
                         panel.removeClass('is-waiting');
-                        showCombo(panel, data);
+                        showCombo(panel, data, payload.target || '');
                     });
                 } else {
-                    showCombo(panel, data);
+                    showCombo(panel, data, payload.target || '');
                 }
             }, function() {
                 settle();
@@ -2090,7 +2090,8 @@
             });
     }
 
-    function showCombo(panel, data) {
+    function showCombo(panel, data, target) {
+                if (data && data.target_refused && target !== comboTarget) return;
                 showTurnUnfinished(panel, '');
                 showSaved(data && data.their_turn && data.their_turn.saved);
                 if (!data || !data.best_combo) {

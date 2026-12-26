@@ -16,8 +16,8 @@ LEVEL = 200
 PORTAL_SPELLS = {'dofus3': (CABAL, 'Cabal'), 'beta': (CABAL, 'Cabal'), 'dofus2': (FOCUS, 'Focus')}
 VERSIONS = tuple(PORTAL_SPELLS)
 LABELS = {'en': 'Through a portal', 'fr': 'Projeté dans un portail',
-          'es': 'Proyectado a un portal', 'pt': 'Projetado em um portal',
-          'de': 'In einem Portal gewirkt'}
+          'es': 'A través de un portal', 'pt': 'Projetado em um portal',
+          'de': 'Durch ein Portal gewirkt'}
 
 
 def _portal_spell(version):

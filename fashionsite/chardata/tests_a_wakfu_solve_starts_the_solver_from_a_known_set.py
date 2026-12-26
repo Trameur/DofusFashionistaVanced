@@ -94,4 +94,4 @@ class AnotherRoundStartsFromTheBestSetSoFarTests(FloorCase):
         self.run_solve({'plain': PLAIN, 'joint': [limited(outfit(2, ap=-1))],
                         'first_step': [outfit(1, ap=9)],
                         'locked': [valued(outfit(1, ap=9), **floor), outfit(1, ap=9)]})
-        self.assertEqual([floor], self.starts('first_step'))
+        self.assertEqual([floor] * 2, self.starts('first_step'))

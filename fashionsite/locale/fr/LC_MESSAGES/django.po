@@ -5645,7 +5645,7 @@ msgstr "Plus Ajoutés aux Favoris"
 
 #: .\chardata\templates\chardata\shared_builds.html:124
 msgid "Show only my liked builds"
-msgstr "Afficher uniquement mes builds aimés"
+msgstr "Afficher uniquement les builds que j'ai aimés"
 
 #: .\chardata\templates\chardata\shared_builds.html:130
 msgid "Show only my favorited builds"
@@ -5936,7 +5936,7 @@ msgstr "Vérification du build"
 #: .\chardata\templates\chardata\solution.html:131
 msgid "Some items may have stronger options for your build:"
 msgstr ""
-"Certains objets pourraient avoir de meilleures options pour ton build :"
+"Tu pourrais remplacer ces objets par de meilleures pièces pour ton build :"
 
 #: .\chardata\templates\chardata\solution.html:149
 msgid "This is a saved solution. Restore it to edit it, or compare it with your current build."
@@ -6514,7 +6514,7 @@ msgstr "Les sorts de classe ne sont pas encore disponibles pour cette classe."
 
 #: .\chardata\templates\chardata\spells.html:31
 msgid "Best combo this turn"
-msgstr "Meilleur combo ce tour"
+msgstr "Meilleur tour"
 
 #: .\chardata\templates\chardata\spells.html:32
 msgid "damage"
@@ -7098,7 +7098,7 @@ msgstr "Max"
 
 #: .\chardata\templates\chardata\workshop.html:114
 msgid "Shared with other items: {total} needed in all, {missing} missing"
-msgstr "Partagé avec d'autres objets : {total} nécessaires en tout, {missing} manquants"
+msgstr "Partagé avec d'autres objets : il en faut {total} en tout, il en manque {missing}"
 
 #: .\chardata\templates\chardata\workshop.html:115
 msgid "Saved"
@@ -8050,8 +8050,8 @@ msgstr "Le vol de vie n'est pas compté : on ne sait pas combien il soigne dans 
 #, python-format
 msgid "%(counter)s HP restored or shielded"
 msgid_plural "%(counter)s HP restored or shielded"
-msgstr[0] "%(counter)s PV soigné ou en bouclier"
-msgstr[1] "%(counter)s PV soignés ou en bouclier"
+msgstr[0] "Total soins et boucliers : %(counter)s"
+msgstr[1] "Total soins et boucliers : %(counter)s"
 
 #: .\chardata\spells_view.py:449
 msgid "if the whole push lands against an obstacle"
@@ -9228,7 +9228,7 @@ msgid "Shares a grimoire slot with"
 msgstr "Partage une place de grimoire avec"
 
 msgid "A fight arms one of the two, so a turn holds one or the other."
-msgstr "Un combat en équipe un des deux, donc un tour porte l’un ou l’autre."
+msgstr "Tu n’équipes qu’un des deux sorts pour le combat. Tu ne peux donc pas lancer les deux au même tour."
 
 msgid "Not shown in the gallery: some of its items are no longer in the game. Replace them and it comes back."
 msgstr "Pas montré dans la galerie : certains de ses objets n’existent plus dans le jeu. Remplace-les et il revient."
@@ -9735,12 +9735,12 @@ msgstr "Créateur et optimiseur de stuff Dofus %(version)s"
 
 #: chardata/templates/chardata/home.html
 msgid "Free Dofus set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Optimiseur de stuff Dofus gratuit : donne ta classe, ton niveau et tes objectifs, il cherche le meilleur stuff. Puis crée, compare et teste tes dégâts."
+msgstr "Optimiseur de stuff Dofus gratuit : donne ta classe, ton niveau et tes objectifs, il cherche le meilleur stuff. Crée, compare, teste et partage."
 
 #: chardata/templates/chardata/home.html
 #, python-format
 msgid "Free Dofus %(version)s set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Optimiseur de stuff Dofus %(version)s gratuit : donne ta classe, ton niveau et tes objectifs, il cherche le meilleur stuff. Puis crée, compare et teste tes dégâts."
+msgstr "Optimiseur de stuff Dofus %(version)s gratuit : donne ta classe, ton niveau et tes objectifs, il cherche le meilleur stuff. Crée, compare, teste et partage."
 
 #: chardata/templates/chardata/home.html
 msgid "Build and optimize your Dofus sets"
@@ -10678,7 +10678,7 @@ msgstr "Une pièce verrouillée garde sa Dracorune, et la page du build montre c
 
 #: chardata/templates/chardata/changelog_content.html
 msgid "The new Bellaphone class is here, with its spells, its best combo and its own avatars."
-msgstr "La nouvelle classe Bellaphone est là, avec ses sorts, son meilleur combo et ses propres avatars."
+msgstr "La nouvelle classe Bellaphone est là, avec ses sorts, son meilleur tour et ses propres avatars."
 
 #: chardata/templates/chardata/changelog_content.html
 msgid "Stronger builds, and a new way to start them"
@@ -11080,6 +11080,31 @@ msgstr "Si tu décoches cette case, tu les places toi-même : Optimiser maintena
 #, python-format
 msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best on your criteria. A better set may exist, so this is not a proof."
 msgstr "Recherche rapide : le solveur s’est arrêté dès qu’il a su que cet équipement ne s’écarte pas de plus de %(gap)s %% du meilleur selon tes critères. Un meilleur équipement existe peut-être, ce n’est donc pas une preuve."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Proven optimum among sets without a negative %% resistance: the solver checked that none of them scores higher on your criteria."
+msgstr "Optimum démontré parmi les équipements sans résistance en %% négative : le solveur a vérifié qu’aucun d’eux ne marque plus selon tes critères."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This search left out sets with a negative %% resistance. Tailor a new set to compare them too."
+msgstr "Cette recherche a laissé de côté les équipements avec une résistance en %% négative. Crée un nouvel équipement pour les comparer aussi."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best one without a negative %% resistance on your criteria. A better set may exist, so this is not a proof."
+msgstr "Recherche rapide : le solveur s’est arrêté dès qu’il a su que cet équipement ne s’écarte pas de plus de %(gap)s %% du meilleur sans résistance en %% négative selon tes critères. Un meilleur équipement existe peut-être, ce n’est donc pas une preuve."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This limit only counts sets without a negative %% resistance."
+msgstr "Cette limite ne compte que les équipements sans résistance en %% négative."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Within %(gap)s%% of the best without a negative %% resistance, not a proof"
+msgstr "À %(gap)s %% au plus du meilleur sans résistance en %% négative, pas une preuve"
 
 #: chardata/solution_view.py
 #, python-format
@@ -13710,7 +13735,7 @@ msgstr "Pièces écartées par les conditions de ton personnage"
 msgid "%(number)s piece asks for something your choices do not give, such as a nation or a rank."
 msgid_plural "%(number)s pieces ask for something your choices do not give, such as a nation or a rank. The highest ones:"
 msgstr[0] "%(number)s pièce demande quelque chose que tes choix ne donnent pas, comme une nation ou un rang."
-msgstr[1] "%(number)s pièces demandent quelque chose que tes choix ne donnent pas, comme une nation ou un rang. Les plus hautes :"
+msgstr[1] "%(number)s pièces demandent quelque chose que tes choix ne donnent pas, comme une nation ou un rang. Les pièces de plus haut niveau :"
 
 msgid "Sources"
 msgstr "Sources"
@@ -13957,7 +13982,7 @@ msgstr "Rien ici ne dit quel rôle tu joues : vérifie celui choisi plus bas."
 
 #: chardata/wakfu_outside_build.py
 msgid "No level is written: we take the one of your highest item."
-msgstr "Aucun niveau n'est écrit : on prend celui de ton objet le plus haut."
+msgstr "Aucun niveau de personnage n'est indiqué : on retient le niveau le plus élevé parmi tes objets."
 
 #: chardata/wakfu_outside_build.py
 msgid "Its item is left out."
@@ -14626,7 +14651,7 @@ msgstr "Choisis une classe, un niveau, un rôle et tes éléments. Le reste est 
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Wakfu Builds by Class, Level and Role"
-msgstr "Builds Wakfu par classe et niveau"
+msgstr "Builds Wakfu par classe, niveau et rôle"
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Wakfu builds shared by players, filtered by class, level and role. Open one to see its equipment, runes and sublimations, then copy it and change it."

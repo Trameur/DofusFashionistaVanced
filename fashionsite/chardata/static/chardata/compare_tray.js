@@ -73,7 +73,10 @@
     function save(arr) {
         try {
             localStorage.setItem(storageKey(), JSON.stringify(arr));
-        } catch (e) {}
+            return true;
+        } catch (e) {
+            return false;
+        }
     }
 
     function has(arr, id) {
@@ -100,7 +103,10 @@
         }
         build.base = buildBase(build);
         arr.push(build);
-        save(arr);
+        if (!save(arr)) {
+            flash(t.failed || 'Could not save');
+            return;
+        }
         render();
         flash(t.added || 'Added to comparison');
     }

@@ -22,7 +22,7 @@ from chardata.dracorune_locks import lock_rune, locked_runes, rune_slots
 from chardata.piece_additions import locked_additions
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.inventory_view import refused_roll_template, refused_rolls_text
-from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict,
+from chardata.lock_forbid import (get_all_exclusions_ids, get_inclusions_dict, repeats_ring,
     set_inclusions_dict_and_check_exclusions,
     get_stat_overrides, set_item_stat_override, remove_item_stat_override)
 from chardata.roll_limits import rolls_out_of_reach, smithmagic_limits
@@ -103,6 +103,9 @@ def _lock_notes(char, structure, stored, posted=None):
         if item is None:
             continue
         kept = locked.get(slot) == item_id
+        if not kept and repeats_ring(char, slot, item_id, locked):
+            notes[slot] = {'text': _('The game does not let you wear this item twice.'), 'locked': False}
+            continue
         if kept and item.removed:
             notes[slot] = {'text': retired_lock_text(), 'locked': True}
             continue

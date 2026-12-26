@@ -171,10 +171,11 @@ class AJointRoundThatRunsOutOfTimeSwitchesToStepsTests(SublimationModelCase):
         from fashionistapulp.wakfu_model import STEPWISE, TIME_LIMIT
         result = self.solve_on_the_clock()
         statuses = [one.worn.status for one in result.rounds]
-        self.assertEqual(STEPWISE, statuses[0])
-        self.assertEqual(TIME_LIMIT, statuses[1])
-        self.assertGreater(len(statuses), 2)
-        self.assertEqual({STEPWISE}, set(statuses[2:]))
+        joint = statuses.index(TIME_LIMIT)
+        self.assertGreater(joint, 1)
+        self.assertEqual({STEPWISE}, set(statuses[:joint]))
+        self.assertGreater(len(statuses), joint + 1)
+        self.assertEqual({STEPWISE}, set(statuses[joint + 1:]))
 
     def test_a_stepwise_round_still_places_and_prices_a_sublimation(self):
         result = self.solve_on_the_clock()

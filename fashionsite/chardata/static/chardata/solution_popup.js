@@ -624,7 +624,7 @@ function setItemViolations(item, violations, char_id) {
                 };
                 violationsString += interpolate(transViolationString, d, true);
                 addLink = false;
-            } else if (violation.condition_type === "weird_light_set") {
+            } else if (violation.condition_type === "weird_light_set" || violation.condition_type === "or") {
                 removedOnly = false;
                 transViolationString = gettext("Violates %(item)s's condition:") + " %(condition_text)s";
                 d = {

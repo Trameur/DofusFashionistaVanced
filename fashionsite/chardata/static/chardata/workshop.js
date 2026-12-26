@@ -12,6 +12,9 @@
 
     function clampOwned(raw, max) {
         var limit = max || MAX_OWNED_DEFAULT;
+        if (typeof raw === 'string' && /^\d{1,3}(?:[ \u00a0\u202f]\d{3})+$/.test(raw.trim())) {
+            raw = raw.replace(/[ \u00a0\u202f]/g, '');
+        }
         var n = parseInt(raw, 10);
         if (!isFinite(n) || isNaN(n) || n < 0) {
             return 0;
@@ -310,6 +313,7 @@
     var saveTimer = null;
     var saving = false;
     var waitingForSaves = [];
+    var reloadAfterAdd = false;
     var removedIds = {};
     var currentFilter = 'all';
     var currentSort = 'added';
@@ -645,16 +649,27 @@
             addBtn.className = 'ws-mini-btn ws-subrecipe-add';
             addBtn.textContent = i18n.addAsOwnCard || '';
             addBtn.addEventListener('click', function () {
-                postForm(cfg.addUrl, {item_id: meta.craftable_item_id, quantity: 1})
-                    .then(function (resp) {
-                        if (resp && resp.success) {
-                            announce(format(i18n.addedAsCard || '', {name: meta.name}));
-                        } else {
-                            announce((resp && resp.error) || i18n.saveError || '');
-                        }
-                    }).catch(function () {
-                        announce(i18n.saveError || '');
-                    });
+                if (addBtn.disabled) {
+                    return;
+                }
+                addBtn.disabled = true;
+                afterSaves(function () {
+                    return postForm(cfg.addUrl, {item_id: meta.craftable_item_id, quantity: 1})
+                        .then(function (resp) {
+                            if (resp && resp.success) {
+                                announce(format(i18n.addedAsCard || '', {name: meta.name}));
+                                reloadAfterAdd = true;
+                            } else {
+                                addBtn.disabled = false;
+                                announce((resp && resp.error) || i18n.saveError || '');
+                            }
+                        }).catch(function () {
+                            addBtn.disabled = false;
+                            announce(i18n.saveError || '');
+                        });
+                }, function () {
+                    addBtn.disabled = false;
+                });
             });
             panel.appendChild(addBtn);
         }
@@ -1052,7 +1067,7 @@
             if (state === 'done') {
                 readyCards++;
             }
-            card.hidden = !cardMatchesFilter(state, currentFilter);
+            card.hidden = !cardMatchesFilter(state, currentFilter) && !card.contains(document.activeElement);
         });
 
         var missingResources = 0;
@@ -1185,7 +1200,13 @@
     }
 
     function runWaiting() {
-        if (saving || nextBatch() || !waitingForSaves.length) {
+        if (saving || nextBatch()) {
+            return;
+        }
+        if (!waitingForSaves.length) {
+            if (reloadAfterAdd && !hasUnsavedEdits()) {
+                window.location.reload();
+            }
             return;
         }
         saving = true;
@@ -1352,6 +1373,11 @@
         document.querySelectorAll('.ws-card').forEach(function (card) {
             var itemId = card.dataset.itemId;
             cardsById[itemId] = card;
+            card.addEventListener('focusout', function (event) {
+                if (currentFilter !== 'all' && !card.contains(event.relatedTarget)) {
+                    setTimeout(refreshSummary, 0);
+                }
+            });
             var qtyInput = card.querySelector('.ws-qty-input');
             multipliers[itemId] = clampQuantity(qtyInput ? qtyInput.value : 1);
             if (qtyInput) {
@@ -1772,20 +1798,25 @@
             btn.addEventListener('click', function () {
                 var workshopId = btn.getAttribute('data-workshop-id');
                 var itemId = btn.getAttribute('data-item-id');
-                btn.disabled = true;
+                var card = cardsById[itemId];
+                var qtyInput = card ? card.querySelector('.ws-qty-input') : null;
+                function setBusy(busy) {
+                    btn.disabled = busy;
+                    if (qtyInput) {
+                        qtyInput.disabled = busy;
+                    }
+                }
+                setBusy(true);
                 afterSaves(function () {
                     return postForm(cfg.craftUrlBase + workshopId + '/').then(function (resp) {
-                        btn.disabled = false;
                         if (resp && resp.success) {
                             mergeStockResult(resp.stock);
-                            var card = cardsById[itemId];
                             delete pendingQty[itemId];
                             if (resp.removed) {
                                 removedIds[itemId] = true;
                                 multipliers[itemId] = 0;
                             } else {
                                 multipliers[itemId] = resp.quantity;
-                                var qtyInput = card ? card.querySelector('.ws-qty-input') : null;
                                 if (qtyInput) {
                                     qtyInput.value = String(resp.quantity);
                                 }
@@ -1801,11 +1832,12 @@
                             announce((resp && resp.error) || i18n.saveError || '');
                         }
                     }).catch(function () {
-                        btn.disabled = false;
                         announce(i18n.saveError || '');
+                    }).finally(function () {
+                        setBusy(false);
                     });
                 }, function () {
-                    btn.disabled = false;
+                    setBusy(false);
                 });
             });
         });

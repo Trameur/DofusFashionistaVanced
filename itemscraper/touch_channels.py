@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -72,6 +73,16 @@ def dump_path(channel=DEFAULT_CHANNEL):
     """The channel's item database dump."""
     return os.path.join(ROOT, 'fashionistapulp', 'fashionistapulp',
                         'item_db_dumped_%s.dump' % game_version(channel))
+
+
+def check_count(cursor, channel, counts_path, table):
+    if not counts_path:
+        return
+    with open(counts_path, encoding='utf-8') as handle:
+        before = json.load(handle)[table]
+    after = cursor.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0]
+    if after * 10 < before * 9:
+        raise ValueError(f"warning: {dump_path(channel)}: {table} fell from {before} rows to {after}")
 
 
 def static_subdir(channel=DEFAULT_CHANNEL):

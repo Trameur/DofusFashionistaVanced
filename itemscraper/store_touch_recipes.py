@@ -53,6 +53,10 @@ def _load_recipes(raw_dir=None):
         result_id = record.get('resultId')
         ingredient_ids = record.get('ingredientIds') or []
         quantities = record.get('quantities') or []
+        if len(ingredient_ids) != len(quantities):
+            path = os.path.join(raw_dir or RAW_DIR, 'Recipes_fr.json')
+            raise ValueError(f"{path}: recipe {result_id} has {len(ingredient_ids)} ingredientIds "
+                             f"and {len(quantities)} quantities")
         if not result_id or not ingredient_ids:
             continue
         pairs = [(int(q), int(i)) for i, q in zip(ingredient_ids, quantities)]

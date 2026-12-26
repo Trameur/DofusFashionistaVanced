@@ -1,7 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """When a player last changed an inventory: the rolls of a folder reach builds that were not saved again."""
 from chardata.models import RateCounter
-from chardata.rate_limit import STALE_AFTER, clear_hits, note_hit
+from chardata.rate_limit import STALE_AFTER, clear_hits, note_hit, window_start
 
 
 def _prefix(game_version):
@@ -12,6 +12,11 @@ def note_change(user, game_version):
     key = _prefix(game_version) + str(user.pk)
     clear_hits(key)
     note_hit(key, STALE_AFTER.total_seconds())
+
+
+def last_change(game_version, owner_id):
+    if owner_id is not None:
+        return window_start(_prefix(game_version) + str(owner_id))
 
 
 def last_changes(game_version):

@@ -381,6 +381,9 @@
             {% else %}
             <span class="solver-search-gap">{% blocktrans with gap=search_gap %}A better set may exist, at most {{ gap }}% better on your criteria.{% endblocktrans %}</span>
             {% endif %}
+            {% if solver_above_zero %}
+            <span class="solver-search-gap">{% trans "This limit only counts sets without a negative % resistance." %}</span>
+            {% endif %}
             {% endif %}
         </div>
         <div class="solution-history-notice-actions">
@@ -540,8 +543,12 @@
         <p class="solver-why-line solver-finished solver-swapped">{% trans "After the search, single items were replaced where that raised the build score without lowering the best turn. The solver did not compare this set with every other one, so it is not a proof." %}</p>
         {% elif solver_scope == 'holds' %}
         <p class="solver-why-line">{% trans "Proven optimum. The solver checked that no other legal combination scores higher on your criteria." %}</p>
+        {% elif solver_scope == 'above_zero' %}
+        <p class="solver-why-line solver-above-zero">{% trans "Proven optimum among sets without a negative % resistance: the solver checked that none of them scores higher on your criteria." %} {% trans "This search left out sets with a negative % resistance. Tailor a new set to compare them too." %}</p>
         {% elif not solver_proven and not solver_unsaid and not solver_swapped %}
-        {% if solver_tolerance %}
+        {% if solver_tolerance and solver_above_zero %}
+        <p class="solver-why-line solver-tolerance solver-above-zero">{% blocktrans with gap=solver_tolerance %}Quick search: the solver stopped as soon as it knew this set is within {{ gap }}% of the best one without a negative % resistance on your criteria. A better set may exist, so this is not a proof.{% endblocktrans %} {% trans "This search left out sets with a negative % resistance. Tailor a new set to compare them too." %}</p>
+        {% elif solver_tolerance %}
         <p class="solver-why-line solver-tolerance">{% blocktrans with gap=solver_tolerance %}Quick search: the solver stopped as soon as it knew this set is within {{ gap }}% of the best on your criteria. A better set may exist, so this is not a proof.{% endblocktrans %}</p>
         {% else %}
         <p class="solver-why-line">{% blocktrans with limit=solver_time_limit %}Best set found in {{ limit }} seconds. The solver ran out of time before it could prove that nothing beats it, so this is the best it reached, not a proof.{% endblocktrans %}</p>
@@ -551,6 +558,9 @@
         <p class="solver-why-line solver-search-gap">{% blocktrans with gap=search_gap %}Nearly optimal set: a better one may exist, at most {{ gap }}% better on your criteria.{% endblocktrans %}</p>
         {% else %}
         <p class="solver-why-line solver-search-gap">{% blocktrans with gap=search_gap %}A better set may exist, at most {{ gap }}% better on your criteria.{% endblocktrans %}</p>
+        {% endif %}
+        {% if solver_above_zero %}
+        <p class="solver-why-line solver-search-gap">{% trans "This limit only counts sets without a negative % resistance." %}</p>
         {% endif %}
         {% endif %}
         {% if continue_search_url %}
@@ -1578,7 +1588,7 @@
         }
 
         var overridesToSend = {};
-        var lastOverride = {};
+        var savingOverrides = {};
         var notSavedTimer = null;
 
         // Without overrides left to send, the page has already put the control back.
@@ -1599,13 +1609,25 @@
         function saveOverride(posted, done) {
             var key = posted.item_id + ':' + posted.stat_id;
             delete overridesToSend[key];
-            lastOverride[key] = posted;
-            $.post(apiBase + "/setitemstatoverride/{{char_id}}/", posted, done).done(function() {
+            if (savingOverrides[key]) {
+                savingOverrides[key].next = [posted, done];
+                return;
+            }
+            savingOverrides[key] = {};
+            function finish() {
+                var next = savingOverrides[key].next;
+                delete savingOverrides[key];
+                if (next) saveOverride(next[0], next[1]);
+                return !next;
+            }
+            $.post(apiBase + "/setitemstatoverride/{{char_id}}/", posted).done(function(answer) {
+                if (!finish()) return;
+                if (done) done(answer);
                 if (!Object.keys(overridesToSend).length) {
                     document.getElementById('solution-not-saved').hidden = true;
                 }
             }).fail(function(xhr) {
-                if (lastOverride[key] !== posted) return;
+                if (!finish()) return;
                 overridesToSend[key] = [posted, done];
                 sayNotSaved(xhr);
             });
@@ -1616,6 +1638,19 @@
             overridesToSend = {};
             Object.keys(waiting).forEach(function(key) {
                 saveOverride(waiting[key][0], waiting[key][1]);
+            });
+        });
+
+        window.addEventListener('pagehide', function() {
+            Object.keys(savingOverrides).forEach(function(key) {
+                var next = savingOverrides[key].next;
+                if (!next) return;
+                delete savingOverrides[key].next;
+                fetch(apiBase + "/setitemstatoverride/{{char_id}}/", {
+                    method: 'POST',
+                    body: new URLSearchParams($.extend({csrfmiddlewaretoken: '{{ csrf_token }}'}, next[0])),
+                    keepalive: true
+                }).catch(function() {});
             });
         });
 
@@ -2564,6 +2599,12 @@
                 queueSlotChange($("#item-container-" + card.data('slot')), function() {
                     return postSlotChange("/setpieceadditions/{{char_id}}/", change, function() {
                         box.data('saved', barred);
+                        if (barred && change.bar === 'transcendence') {
+                            $('.solution-additions[data-item="' + change.item_id + '"] select[data-field="transcendence"]').each(function() {
+                                var select = $(this).val('').data('kept', '');
+                                showAddition(select);
+                            });
+                        }
                     }).fail(function(xhr) {
                         if (box.data('pending') === change) box.prop('checked', box.data('saved'));
                         sayNotSaved(xhr);
@@ -2628,7 +2669,8 @@
             var $form = $('#comment_form');
             var $textarea = $('#comment_content');
             var $error = $('#comment_error');
-            var content = ($textarea.val() || '').trim();
+            var draft = $textarea.val() || '';
+            var content = draft.trim();
             $error.text('');
             if (!content) {
                 $error.text("{% trans 'Comment is empty' %}");
@@ -2645,7 +2687,7 @@
                 success: function(response) {
                     if (response.success) {
                         appendComment(response.comment);
-                        $textarea.val('');
+                        if ($textarea.val() === draft) $textarea.val('');
                         var count = parseInt($('#comments_count').text(), 10) || 0;
                         $('#comments_count').text(count + 1);
                         $('#comments_empty').hide();
@@ -2757,7 +2799,7 @@
             }
         });
 
-        function addBuildTag(name) {
+        function addBuildTag(name, draft) {
             $.ajax({
                 url: apiBase + '/addtag/{{ char_id }}/',
                 type: 'POST',
@@ -2773,7 +2815,7 @@
                             .attr('data-tag-id', resp.tag.id).text('×');
                         $chip.append(' ').append($btn);
                         $('#char_tags_box .build-tag-add').before($chip);
-                        $('#char_tag_input').val('');
+                        if ($('#char_tag_input').val() === draft) $('#char_tag_input').val('');
                     }
                 },
                 error: function(xhr) {
@@ -2788,7 +2830,7 @@
             if (e.key === 'Enter') {
                 e.preventDefault();
                 var v = $(this).val().trim();
-                if (v) addBuildTag(v);
+                if (v) addBuildTag(v, $(this).val());
             }
         });
 
@@ -2815,13 +2857,23 @@
             var ta = document.getElementById('build_share_text');
             if (!ta) return;
             var txt = ta.value;
+            $('#copy_text_feedback').text('');
             function done() { $('#copy_text_feedback').text("{% trans 'Copied!' %}"); }
+            function fallback() {
+                ta.select();
+                try {
+                    if (document.execCommand('copy')) return done();
+                } catch (e) {}
+                ta.removeAttribute('style');
+                ta.removeAttribute('aria-hidden');
+                ta.removeAttribute('tabindex');
+                ta.focus();
+                ta.select();
+            }
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(txt).then(done, function() {
-                    ta.select(); document.execCommand('copy'); done();
-                });
+                navigator.clipboard.writeText(txt).then(done, fallback);
             } else {
-                ta.select(); document.execCommand('copy'); done();
+                fallback();
             }
         }
 

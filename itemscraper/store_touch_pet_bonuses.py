@@ -193,7 +193,7 @@ def _drop_own_legacy_rows(cursor, registry):
                        [(old_id,) for old_id in registry])
 
 
-def main(channel=touch_channels.DEFAULT_CHANNEL):
+def main(channel=touch_channels.DEFAULT_CHANNEL, counts_path=None):
     game_version = touch_channels.game_version(channel)
     with open(BONUSES_PATH, encoding='utf-8') as in_file:
         bonuses = json.load(in_file)
@@ -310,6 +310,7 @@ def main(channel=touch_channels.DEFAULT_CHANNEL):
                        sorted(targets.items()))
     lost = sorted(set(registry) - set(written) - set(targets))
 
+    touch_channels.check_count(cursor, channel, counts_path, 'legacy_item_ids')
     conn.commit()
     conn.close()
     _save_db_to_dump(get_items_db_path(game_version), game_version)
@@ -330,4 +331,6 @@ def main(channel=touch_channels.DEFAULT_CHANNEL):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     touch_channels.add_channel_argument(parser)
-    main(parser.parse_args().channel)
+    parser.add_argument('--touch-counts')
+    args = parser.parse_args()
+    main(args.channel, args.touch_counts)

@@ -263,7 +263,8 @@ def _objective_lines(solution, model_input):
 
     pieces = [piece for piece in solution.item_list if piece.item_added]
     worn = [(_named(piece), 'item', piece.stats or {}) for piece in pieces]
-    worn += [(_named(one), 'set', one.get_bonus()) for one in solution.sets]
+    worn += [(_named(one), 'set', one.get_bonus())
+             for one in solution.sets + solution.one_piece_sets]
     linear = Counter()
     for _label, _kind, values in worn:
         linear.update(values)

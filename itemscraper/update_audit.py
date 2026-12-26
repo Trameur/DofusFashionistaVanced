@@ -106,6 +106,7 @@ def version_files(version):
             files.add(DATA / directory / (version + '.json'))
     if version == 'wakfu':
         files.add(ROOT / 'itemscraper/transformed_wakfu.json')
+        files.add(DATA / 'wakfu_special_items.py')
     else:
         files.add(DATA / 'weapon_conversions' / (version + '.json'))
         files.add(DATA / 'dracorunes' / (version + '.json'))

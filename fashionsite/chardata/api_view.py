@@ -218,14 +218,15 @@ def api_shared_build_detail(request, encoded_id):
     names = shown_names([char.owner] if char.owner else [])
     payload = _build_payload(char, names)
     payload['comment_count'] = BuildComment.objects.filter(build=char, deleted=False).count()
-    # proven is None when nothing can be said of the score shown
-    from chardata.proof import shown_proof
+    # proven is None when nothing can be said of the score shown, or only among some sets
+    from chardata.proof import stated_proof
     from chardata.solution import get_solver_facts
     from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
     _proven, seconds, _pool = get_solver_facts(char.minimal_solution)
     minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+    proven, _tolerance, above_zero = stated_proof(char, minimal)
     payload['solver'] = {
-        'proven': shown_proof(char, minimal)[0],
+        'proven': None if proven and above_zero else proven,
         'seconds': None if seconds is None else round(seconds, 1),
         'time_limit_seconds': TIME_LIMIT_SECONDS,
     }

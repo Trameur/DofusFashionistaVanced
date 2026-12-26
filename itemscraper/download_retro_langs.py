@@ -148,12 +148,9 @@ def download_swf(category: str, lang: str, version: str, dest_dir: Path,
     dest_dir.mkdir(parents=True, exist_ok=True)
     (dest_dir / f"{category}_{lang}.swfdata").write_bytes(raw)
     # Parse the AS2 data into structured JSON (the real payload).
-    try:
-        globals_ = parse_lang_swf(data)
-        (dest_dir / f"{category}_{lang}.json").write_text(
-            json.dumps(globals_, ensure_ascii=False), encoding='utf-8')
-    except Exception as exc:
-        print(f"    (parse skipped for {category}: {exc})", file=sys.stderr)
+    globals_ = parse_lang_swf(data)
+    (dest_dir / f"{category}_{lang}.json").write_text(
+        json.dumps(globals_, ensure_ascii=False), encoding='utf-8')
     return raw
 
 
@@ -175,22 +172,25 @@ def main(argv=None):
     print(f"Fetching Retro lang manifest ({args.lang}) from {root}...")
     versions = fetch_manifest(args.lang, root)
     if not versions:
-        print("No versions parsed from manifest", file=sys.stderr)
+        print(f"versions_{args.lang}.txt: no versions parsed from manifest", file=sys.stderr)
         return 1
     print(f"  {len(versions)} categories available")
 
+    failed = False
     for cat in args.categories:
         ver = versions.get(cat)
         if ver is None:
-            print(f"  warning: category '{cat}' not in manifest, skipping")
+            print(f"  warning: category '{cat}' not in manifest, skipping ({cat}_{args.lang}.json)")
+            failed = True
             continue
         try:
             raw = download_swf(cat, args.lang, ver, dest_dir, root)
             print(f"  ok {cat}_{args.lang}_{ver}.swf -> {len(raw)} bytes decompressed")
         except Exception as exc:
-            print(f"  FAILED {cat}: {exc}", file=sys.stderr)
+            print(f"  FAILED {cat}_{args.lang}_{ver}.swf: {exc}", file=sys.stderr)
+            failed = True
     print(f"Done. Decompressed .swfdata + parsed .json in {dest_dir}/")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':

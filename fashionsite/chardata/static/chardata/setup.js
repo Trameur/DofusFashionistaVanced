@@ -920,7 +920,7 @@ function setupShareParse(fragment, allowed) {
 }
 
 function setupSharedEdits(touched) {
-    var edits = {};
+    var edits = Object.create(null);
     for (var i = 0; i < touched.length; i++) {
         var weight = touched[i][0].indexOf('weight_') === 0;
         var key = touched[i][0].substring(weight ? 'weight_'.length : 'min_'.length);
@@ -935,6 +935,13 @@ function setupSharedEdits(touched) {
         edits[key] = edit;
     }
     return edits;
+}
+
+function setupPanelEdits(pending, edits) {
+    if (!pending) {
+        return edits;
+    }
+    return setupSharedEdits(setupTouchedFields(pending).concat(setupTouchedFields(edits)));
 }
 
 function setupSavedRead(storage, game) {
@@ -1124,6 +1131,12 @@ function setupMoreChanged(groups, defaults, current) {
         }
     }
     return changed;
+}
+
+function setupMoreDofusKeys(table) {
+    return Object.keys(table.levels).filter(function(key) {
+        return (table.passives || []).indexOf(key) < 0;
+    });
 }
 
 function setupMoreDofusChanges(keys, before, after, pending) {
@@ -1831,7 +1844,7 @@ $(document).ready(function() {
         syncTemporixNote();
         baselineState = state;
         baseline = readFields();
-        restoreEdits(pendingEdits || kept);
+        restoreEdits(setupPanelEdits(pendingEdits, kept));
         pendingEdits = null;
         if (before) {
             showChanges(before);
@@ -1889,7 +1902,7 @@ $(document).ready(function() {
 
     function applyPending() {
         if (pendingEdits && hasBaseline) {
-            restoreEdits(pendingEdits);
+            restoreEdits(setupPanelEdits(pendingEdits, currentEdits()));
             pendingEdits = null;
             markEdits();
         }
@@ -1909,7 +1922,7 @@ $(document).ready(function() {
             $body.attr('aria-busy', 'false');
         },
         clearTouched: function() { $form.find('input.setup-touched').remove(); },
-        edits: currentEdits,
+        edits: function() { return setupPanelEdits(pendingEdits, currentEdits()); },
         edited: function() { return setupTouchedFields(currentEdits()).length; },
         attach: function(fields) {
             $.each(fields, function(i, field) {
@@ -2896,10 +2909,7 @@ $(document).ready(function() {
                 .appendTo($section);
         });
         if (editing && baseline) {
-            var dofusKeys = Object.keys(table.levels).filter(function(key) {
-                return (table.passives || []).indexOf(key) < 0;
-            });
-            var changes = setupMoreDofusChanges(dofusKeys, baseline, values, pendingDofus);
+            var changes = setupMoreDofusChanges(setupMoreDofusKeys(table), baseline, values, pendingDofus);
             markedDofus = changes.add.concat(changes.remove);
             $.each([['dofus_add', changes.add], ['dofus_remove', changes.remove]], function(i, field) {
                 $.each(field[1], function(j, key) {
@@ -2965,7 +2975,7 @@ $(document).ready(function() {
             pendingGroups = pendingGroups.filter(function(group) { return group !== 'dofus'; });
             var shown = shownValues(saved.values);
             var dofus = {};
-            $.each(table.levels, function(key) {
+            setupMoreDofusKeys(table).forEach(function(key) {
                 dofus[key] = shown[key];
             });
             write(dofus);
@@ -3140,7 +3150,10 @@ $(document).ready(function() {
         return kind === 'hundred' ? Math.min(data.hundred, cap()) : (kind === 'clean' ? 0 : cap());
     }
 
-    function followCreation() {
+    function followCreation(event) {
+        if (event && event.target.name === 'scrolling') {
+            scrollsTyped = false;
+        }
         if (!scrollsTyped) {
             write(baseStatsScrolled(read(), 'fully', creationScroll(), data.hundred));
         }
@@ -3703,8 +3716,10 @@ $(document).ready(function() {
             popupSwitch(window.pageYOffset + 10);
         });
         byId('button-remove-' + slot).on('click', function() {
+            var focused = document.activeElement === this;
             delete pendingPicks[slot];
             section.unlock(slot);
+            if (focused) byId('button-add-' + slot).trigger('focus');
         });
         byId('stat-override-link-' + slot).on('click', function(event) {
             event.preventDefault();
@@ -4058,13 +4073,21 @@ $(document).ready(function() {
         header.css('border-radius', open ? '10px 10px 0px 0px' : '10px');
     }
 
-    function crossFor(remove) {
-        return $("<img class='button-unforbid'>").attr({alt: '', src: cross}).on('click', remove);
+    function crossFor(item) {
+        var icon = $("<img class='button-unforbid'>").attr({alt: '', src: cross});
+        return $("<button type='button' class='cross-button'></button>").attr('aria-label', gettext('Remove') + ' ' + item.name)
+            .append(icon).on('click', function() {
+                var table = this.closest('table');
+                var index = this.closest('tr').rowIndex;
+                section.unforbid(item.id);
+                var buttons = table.querySelectorAll('button');
+                (buttons[index] || buttons[index - 1] || document.getElementById('input-item-to-forbid')).focus();
+            });
     }
 
     function itemRow(item) {
         var row = $('<tr></tr>');
-        row.append($('<td></td>').append(crossFor(function() { section.unforbid(item.id); })));
+        row.append($('<td></td>').append(crossFor(item)));
         row.append($("<td class='forbidden-item'></td>").text(' ' + item.name));
         return row;
     }
@@ -4384,6 +4407,9 @@ $(document).ready(function() {
                 window.initialStateStateEngine.forbids = saved.forbids;
             }
             window.setupForbidsRestore(saved.forbids, false, reset);
+            if (window.setupDraft) {
+                window.setupDraft.record();
+            }
         }).fail(function() {
             view.notes([button.getAttribute('data-failed')]);
         }).always(function() {
@@ -4620,6 +4646,7 @@ function setupChecksRestore(checks, afterSave) {
 
 function setupDraftSession(env) {
     var held = setupDraftRead(env.storage, env.key);
+    var sent = null;
     var baseline = {};
     var order = [];
     var ready = false;
@@ -4672,8 +4699,21 @@ function setupDraftSession(env) {
             env.question(false, true);
             setupDraftWrite(env.storage, env.key, null);
         },
-        rebaseline: function() {
+        sending: function() {
+            sent = env.snapshot();
+        },
+        rebaseline: function(before, saved) {
             baseline = env.snapshot();
+            if (sent && before) {
+                var names = {'input-proj-name': 'proj_name', 'input-char-name': 'char_name',
+                             'input-char-level': 'char_level'};
+                setupChangedFields(sent, before).forEach(function(key) {
+                    if (baseline[key] === before[key]) {
+                        baseline[key] = names[key] ? String(saved[names[key]]) : sent[key];
+                    }
+                });
+            }
+            sent = null;
             order = [];
             session.record(false);
         }
@@ -4822,10 +4862,19 @@ $(document).ready(function() {
         }, 60);
     }
 
-    function rebaseline() {
-        window.clearTimeout(timer);
-        window.setTimeout(function() { session.rebaseline(); }, 0);
-    }
+    window.setupDraft = {
+        sending: session.sending,
+        snapshot: snapshot,
+        record: function() { record(false); },
+        restored: function(before, saved) {
+            if (session.ready()) {
+                window.clearTimeout(timer);
+                byPlayer = false;
+                session.settled();
+                session.rebaseline(before, saved);
+            }
+        }
+    };
 
     function open(name, jump, focus) {
         var el = document.getElementById(SETUP_SECTIONS[name]);
@@ -4883,9 +4932,6 @@ $(document).ready(function() {
             shown(on);
             if (on) {
                 record(true);
-            } else if (session.ready()) {
-                session.settled();
-                rebaseline();
             }
         };
     }

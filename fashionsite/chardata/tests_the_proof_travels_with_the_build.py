@@ -10,6 +10,7 @@ from chardata.data_versions import current_data_version
 from chardata.proof import settings_key
 
 from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
+from fashionistapulp.model import SOLVER_RULES_REVISION
 
 PROUVE = ('Proven optimum. The solver checked that no other legal '
           'combination scores higher on your criteria.')
@@ -48,6 +49,7 @@ def _pose_le_fait(char, proven, seconds=3.2):
         minimal.proven = proven
         minimal.data_version = current_data_version(char.game_version)
         minimal.settings_key = settings_key(char)
+        minimal.rules = SOLVER_RULES_REVISION
         minimal.solve_seconds = seconds
     char.minimal_solution = pickle.dumps(minimal)
     char.save()

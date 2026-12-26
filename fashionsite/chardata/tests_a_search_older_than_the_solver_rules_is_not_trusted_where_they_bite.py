@@ -10,9 +10,10 @@ from chardata import long_search
 from chardata.closest_set import (SESSION_KEY, current_input, input_mark, read_failure,
                                   remember_failure)
 from chardata.fashion_action import settings_changed_since_the_set
-from chardata.min_stats import set_max_stats
+from chardata.min_stats import set_max_stats, set_min_stats
 from chardata.models import InventoryFolder, InventoryItem, LongSearch
 from chardata.options import get_options, set_options
+from chardata.presets import PERCENT_RESIST_KEYS
 from chardata.proof import HOLDS, UNKNOWN, proof_scope, settings_key
 from chardata.solver_rules import rules_are_current, rules_widened, set_may_be_refused
 from chardata.stats_weights import get_stats_weights, set_stats_weights
@@ -24,8 +25,15 @@ from fashionistapulp.structure import get_structure
 
 
 class _OldSearch(_FlowMixin):
+    """Builds that ask for no % resistance below 0, which the later rules leave alone."""
     version = 'dofus2'
     prefix = '/dofus2'
+
+    def build(self, priority=None):
+        char = super().build(priority)
+        structure = get_structure(self.version)
+        set_min_stats(char, {structure.get_stat_by_key(key).name: 0 for key in PERCENT_RESIST_KEYS})
+        return char
 
     def owning(self, copies):
         """A build choosing from a folder with that many copies of self.ring."""

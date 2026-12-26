@@ -17,6 +17,7 @@
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
+from django.db.models import Prefetch, prefetch_related_objects
 from django.http import Http404
 from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -126,11 +127,19 @@ def base_stats_by_attr_for(char, rows=None):
         base_stats_by_attr[name] = scrolled if char.allow_points_distribution else total
     return base_stats_by_attr
 
+
+def read_solution_stats(chars):
+    prefetch_related_objects(chars, Prefetch('charbasestats_set', to_attr='_solution_base_stats'))
+
+
 def get_stats_and_scrolled(char):
     """(spent points, scrolled values), in one query."""
     spent = {element_name: 0 for element_name, _ in STATS_NAMES}
     scrolled = {element_name: 0 for element_name, _ in STATS_NAMES}
-    for bs in CharBaseStats.objects.filter(char=char):
+    rows = getattr(char, '_solution_base_stats', None)
+    if rows is None:
+        rows = CharBaseStats.objects.filter(char=char)
+    for bs in rows:
         if bs.stat in spent:
             spent[bs.stat] = bs.total_value - bs.scrolled_value
             scrolled[bs.stat] = bs.scrolled_value

@@ -261,7 +261,7 @@ def main() -> None:
     failed_steps: list[str] = []
 
     if args.version:
-        version = set_version(args.version)
+        version = args.version
     else:
         version = get_current_version()
         print(f"[version] {version}")
@@ -296,6 +296,7 @@ def main() -> None:
             "--tag", version,
             "--filter", "items.json",
             "--filter", "item_sets.json",
+            "--filter", "characteristics.json",
             "--filter", "mounts.json",
             "--filter", "breeds.json",
             "--filter", "en.json",
@@ -312,7 +313,8 @@ def main() -> None:
         step("items/transform",  [PY, "get_equipments2.py",
                                   "--raw-dir", str(ITEMSCRAPER / "raw" / version),
                                   "--game-version", "dofus3"], cwd=ITEMSCRAPER)
-        step("items/dump",       [PY, "get_equipments3.py"], cwd=ITEMSCRAPER)
+        step("items/dump",       [PY, "get_equipments3.py",
+                                  "--raw-dir", str(ITEMSCRAPER / "raw" / version)], cwd=ITEMSCRAPER)
         step("items/load-db",    [PY, "load_item_db.py"])
         # After load-db, which rebuilds items.db from the dump
         # Retro recipes: itemscraper/store_retro_recipes.py
@@ -523,6 +525,8 @@ def main() -> None:
 
     if failed_steps:
         sys.exit(1)
+    if do_data and args.version:
+        set_version(version)
 
 
 if __name__ == "__main__":

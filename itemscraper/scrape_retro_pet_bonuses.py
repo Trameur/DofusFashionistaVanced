@@ -217,10 +217,7 @@ def _db_feedable_en_names(db_path=None):
 
 
 def client_bonuses(items, en_by_id, feedable, current):
-    """(bonuses of each feedable pet from the items lang, names kept as the current file has them).
-
-    A pet that had none goes to the end: the variants are numbered in the order of the file, and builds keep the number.
-    """
+    """Bonuses of each feedable pet from the items lang, names kept as the current file has them."""
     found = {}
     for key, item in items.items():
         name = en_by_id.get(int(key))

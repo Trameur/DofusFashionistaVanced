@@ -38,7 +38,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 from chardata.account_deletion import (destroy_account, forget_the_names,
                                        may_be_deleted, purge_detached_builds)
 from chardata.character_look import PREVIEW_SIZES, preview_is_on
-from chardata.login_view import (_get_from_email, _get_non_social_users_for_email,
+from chardata.login_view import (MIN_PASSWORD_LENGTH, _get_from_email,
+                                 _get_non_social_users_for_email,
                                  clear_login_failures, login_is_throttled,
                                  note_login_failure)
 from chardata.models import Char, UserAlias
@@ -415,6 +416,7 @@ def manage_account(request):
                          'notify_comments_json': json.dumps(notify_comments),
                          'email_language_json': json.dumps(email_language),
                          'preview_size_json': json.dumps(preview_size),
+                         'min_password_length': MIN_PASSWORD_LENGTH,
                          'preview_is_on': preview_is_on(),
                          'deletion_refused': deletion_refused,
                          'deletion_with_password': deletion_with_password})

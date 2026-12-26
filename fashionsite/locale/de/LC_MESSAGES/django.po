@@ -1237,7 +1237,7 @@ msgstr "%(min)d bis %(max)d LP-Diebstahl (%(element)s)"
 #: .\chardata\encyclopedia_view.py:466 .\chardata\solution_result.py:244
 #, python-format
 msgid "%(min)d to %(max)d %(element)s heals"
-msgstr "%(min)d bis %(max)d %(element)s Heilung"
+msgstr "%(min)d bis %(max)d LP Heilung (%(element)s)"
 
 #: .\chardata\encyclopedia_view.py:472 .\chardata\solution_result.py:283
 #, python-format
@@ -3311,7 +3311,7 @@ msgstr "Weiter zum Assistenten"
 
 #: .\chardata\templates\chardata\chardata.html:55
 msgid "Soft Caps"
-msgstr "Weiche Kappen"
+msgstr "Kostenschwellen"
 
 #: .\chardata\templates\chardata\chardata.html:190
 #, python-format
@@ -3516,7 +3516,7 @@ msgstr "Zauberschaden-Vorschau"
 
 #: .\chardata\templates\chardata\compare_sets.html:226
 msgid "Spell class"
-msgstr "Zauberklasse"
+msgstr "Charakterklasse"
 
 #: .\chardata\templates\chardata\compare_sets.html:237
 msgid "Spell"
@@ -4787,7 +4787,7 @@ msgstr "Glänzend"
 
 #: .\chardata\templates\chardata\solution_item.html
 msgid "Shiny: on the TemporiX servers this piece drops with every value times 1.5. In the game it keeps its name and shows a golden frame."
-msgstr "Glänzend: Auf den TemporiX-Servern fällt dieses Teil mit jedem Wert mal 1,5. Im Spiel behält es seinen Namen und erscheint in einem goldenen Rahmen."
+msgstr "Glänzend: Auf den TemporiX-Servern kann dieses Teil mit dem 1,5-Fachen seiner Werte als Beute droppen. Im Spiel behält es seinen Namen und erscheint in einem goldenen Rahmen."
 
 #: .\chardata\templates\chardata\solution_item.html
 msgid "Smithmagic: the rolls recorded on this piece differ from its encyclopedia values."
@@ -5213,7 +5213,7 @@ msgid ""
 "Focus on, sacrificing other stats <span id='aspect_limit_text'>(up to 2)</"
 "span>"
 msgstr ""
-"Fokussieren auf, wobei andere Stats geopfert werden <span "
+"Fokus zulasten anderer Werte <span "
 "id='aspect_limit_text'>(bis zu 2)</span>"
 
 msgid ""
@@ -5237,7 +5237,7 @@ msgid ""
 "focus column above."
 msgstr ""
 "Prospektion, Weisheit, AP- oder BP-Entzug, Beschwörungen und alles Weitere "
-"werden weiter oben in der Spalte „Fokussieren auf“ gewählt."
+"werden weiter oben in der Spalte „Fokus“ gewählt."
 
 #: chardata/templates/chardata/projdetails.html
 msgid "Do not count the best turn's damage"
@@ -5615,7 +5615,7 @@ msgstr "Meist angesehen"
 
 #: .\chardata\templates\chardata\shared_builds.html:110
 msgid "Most Liked"
-msgstr "Beliebteste"
+msgstr "Meiste Likes"
 
 #: .\chardata\templates\chardata\shared_builds.html:113
 msgid "Most Favorited"
@@ -6029,7 +6029,7 @@ msgstr "Mit aktuellem vergleichen"
 
 #: .\chardata\templates\chardata\solution.html:318
 msgid "Expand All"
-msgstr "Alles erweitern"
+msgstr "Alles ausklappen"
 
 #: .\chardata\templates\chardata\solution.html:319
 msgid "Collapse All"
@@ -6094,8 +6094,8 @@ msgstr "+%(damage)s in einer späteren Runde"
 #, python-format
 msgid "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
 msgid_plural "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
-msgstr[0] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP von %(available)s, davon %(back)s von Zaubern zurückgegeben"
-msgstr[1] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP von %(available)s, davon %(back)s von Zaubern zurückgegeben"
+msgstr[0] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten"
+msgstr[1] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
@@ -6497,8 +6497,8 @@ msgstr "%(ap)s AP"
 #, python-format
 msgid "%(used)s of %(available)s AP used, %(back)s given back by spells."
 msgid_plural "%(used)s of %(available)s AP used, %(back)s given back by spells."
-msgstr[0] "%(used)s von %(available)s AP verbraucht, davon %(back)s von Zaubern zurückgegeben."
-msgstr[1] "%(used)s von %(available)s AP verbraucht, davon %(back)s von Zaubern zurückgegeben."
+msgstr[0] "%(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten."
+msgstr[1] "%(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten."
 
 #: .\chardata\templates\chardata\spells.html:46
 #, python-format
@@ -7622,7 +7622,7 @@ msgid "Drawn at random"
 msgstr "Zufällig gezogen"
 
 msgid "Through a portal"
-msgstr "In einem Portal gewirkt"
+msgstr "Durch ein Portal gewirkt"
 
 msgid "%(count)s MP used this turn"
 msgstr "%(count)s BP in dieser Runde verbraucht"
@@ -7969,7 +7969,7 @@ msgstr "Diese Version hat keine Schildpunkte: Ihre Schutzeffekte wirken auf jede
 
 #: chardata/templates/chardata/spells.html
 msgid "No heal or shield lands on you this turn."
-msgstr "In dieser Runde trifft dich keine Heilung und kein Schild."
+msgstr "In dieser Runde erhältst du weder Heilung noch Schildpunkte."
 
 #: chardata/templates/chardata/spells.html
 #, python-format
@@ -8009,16 +8009,16 @@ msgstr "Lebensraub wird nicht gezählt: wie viel er heilt, ist für diese Versio
 #, python-format
 msgid "%(counter)s HP restored or shielded"
 msgid_plural "%(counter)s HP restored or shielded"
-msgstr[0] "%(counter)s LP geheilt oder abgeschirmt"
-msgstr[1] "%(counter)s LP geheilt oder abgeschirmt"
+msgstr[0] "Heilung und Schildpunkte gesamt: %(counter)s"
+msgstr[1] "Heilung und Schildpunkte gesamt: %(counter)s"
 
 #: .\chardata\spells_view.py:449
 msgid "if the whole push lands against an obstacle"
-msgstr "wenn der ganze Schub gegen ein Hindernis endet"
+msgstr "wenn ein Hindernis die gesamte Schubdistanz blockiert"
 
 #: .\chardata\spells_view.py:449
 msgid "if the whole push lands against an obstacle, and only at the state the spell needs"
-msgstr "wenn der ganze Schub gegen ein Hindernis endet, und nur in dem Zustand, den der Zauber verlangt"
+msgstr "wenn ein Hindernis die gesamte Schubdistanz blockiert und das Ziel sich im erforderlichen Zustand befindet"
 
 #: .\chardata\templates\chardata\spells.html:66
 msgid "Count pushback damage, assuming half of each push is stopped"
@@ -8369,7 +8369,7 @@ msgstr "LP (optional)"
 #: chardata/templates/chardata/spells.html
 #, python-format
 msgid "Player: percent stops at %(cap)s%%"
-msgstr "Spieler: Prozent enden bei %(cap)s%%"
+msgstr "Spieler: Prozentuale Resistenzen zählen bis höchstens %(cap)s %%"
 
 #: chardata/templates/chardata/spells.html
 msgid "Use this target"
@@ -8813,7 +8813,7 @@ msgstr "außerhalb von %(low)s bis %(high)s, bitte prüfen"
 
 #: .\chardata\templates\chardata\text_build.html:78
 msgid "These rolls were left out, because the item does not carry that stat:"
-msgstr "Diese Werte wurden ausgelassen, weil der Gegenstand diesen Wert nicht trägt:"
+msgstr "Diese Werte wurden ausgelassen, weil der Gegenstand die jeweilige Eigenschaft nicht hat:"
 
 #: .\chardata\templates\chardata\text_build.html:104
 msgid "%(n)s scrolled"
@@ -8850,7 +8850,7 @@ msgid "DofusBook does not have these in its catalogue, so they stay here:"
 msgstr "DofusBook hat diese Gegenstände nicht im Katalog, sie bleiben hier:"
 
 msgid "DofusBook stores a scroll as 100 or nothing, so these do not travel in full:"
-msgstr "DofusBook speichert eine Schriftrolle als 100 oder gar nicht, diese kommen also nicht vollständig mit:"
+msgstr "DofusBook speichert Schriftrollenpunkte pro Eigenschaft nur als 100 oder 0. Diese Zwischenwerte werden daher nicht vollständig übernommen:"
 
 msgid "Open on DofusBook"
 msgstr "Auf DofusBook öffnen"
@@ -8888,7 +8888,7 @@ msgid "Reading"
 msgstr "Wird gelesen"
 
 msgid "Screenshots read. Check the text below, then read it."
-msgstr "Screenshots gelesen. Prüfe den Text unten und lies ihn dann ein."
+msgstr "Screenshots ausgewertet. Prüfe den Text unten und klicke dann auf „Einlesen“."
 
 msgid "That image could not be read."
 msgstr "Dieses Bild konnte nicht gelesen werden."
@@ -8972,7 +8972,7 @@ msgid "One item name per line"
 msgstr "Ein Gegenstandsname pro Zeile"
 
 msgid "Read this"
-msgstr "Das lesen"
+msgstr "Einlesen"
 
 msgid "Read from the link: %(name)s (%(version)s)."
 msgstr "Aus dem Link gelesen: %(name)s (%(version)s)."
@@ -9189,7 +9189,7 @@ msgid "Shares a grimoire slot with"
 msgstr "Teilt sich einen Zauberbuch-Platz mit"
 
 msgid "A fight arms one of the two, so a turn holds one or the other."
-msgstr "Ein Kampf rüstet einen der beiden aus, eine Runde trägt also den einen oder den anderen."
+msgstr "Pro Kampf kannst du nur einen der beiden Zauber ausrüsten. Deshalb zählt in der Runde nur einer von beiden."
 
 msgid "Not shown in the gallery: some of its items are no longer in the game. Replace them and it comes back."
 msgstr "Nicht in der Galerie: einige seiner Items gibt es im Spiel nicht mehr. Ersetze sie, und er kommt zurück."
@@ -9220,7 +9220,7 @@ msgid "no damage now, its own lands later and is counted apart"
 msgstr "jetzt kein Schaden, der eigene folgt später und wird getrennt gezählt"
 
 msgid "its poison and its steal are both counted, but the steal only lands on a target standing in the Bellaura"
-msgstr "sein Gift und sein Diebstahl werden beide gezählt, aber der Diebstahl trifft nur ein Ziel in der Bellaura"
+msgstr "Gift und LP-Diebstahl zählen beide, aber der LP-Diebstahl trifft nur ein Ziel in der Bellaura"
 
 msgid "What the character has without gear: scrolls and spent points."
 msgstr "Was der Charakter ohne Ausrüstung hat: Schriftrollen und verteilte Punkte."
@@ -9916,7 +9916,7 @@ msgstr "Dieses Spiel bietet dieses Waffenelement nicht an: Das beste Element wir
 
 #: chardata/fashionista_build.py
 msgid "A scroll above what this game allows is lowered to its cap."
-msgstr "Eine Schriftrolle über dem, was dieses Spiel erlaubt, wird auf die Obergrenze gesenkt."
+msgstr "Schriftrollenpunkte oberhalb der Obergrenze dieser Spielversion werden gekürzt."
 
 #: chardata/fashionista_build.py
 #, python-format
@@ -10007,7 +10007,7 @@ msgstr "Der Wert, den jede Eigenschaft aus investierten Punkten bekommt, ohne Sc
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "Scroll points, with the same six keys. Without this field, every characteristic is fully scrolled, as a new build here starts."
-msgstr "Schriftrollen-Punkte, mit denselben sechs Schlüsseln. Ohne dieses Feld ist jede Eigenschaft voll mit Schriftrollen gesteigert, wie bei einem neuen Build hier."
+msgstr "Schriftrollenpunkte, mit denselben sechs Schlüsseln. Ohne dieses Feld ist jede Eigenschaft voll mit Schriftrollen gesteigert, wie bei einem neuen Build hier."
 
 #: chardata/templates/chardata/send_a_build.html
 msgid "the exos of the whole build, each true or false. On Dofus Retro, a number per characteristic: how many pieces carry that exo. A missing field or key means no exo."
@@ -10326,12 +10326,12 @@ msgstr "Deine Wahl wird auf diesem Gerät gespeichert."
 #: chardata/templates/chardata/long_search_wait.html
 #, python-format
 msgid "Searches before yours: %%(ahead)s."
-msgstr "Suchen vor deiner: %%(ahead)s."
+msgstr "Suchläufe vor deinem: %%(ahead)s."
 
 #: chardata/templates/chardata/long_search_wait.html
 #, python-format
 msgid "Searches before yours: %%(ahead)s. They run one at a time."
-msgstr "Suchen vor deiner: %%(ahead)s. Sie laufen nacheinander."
+msgstr "Suchläufe vor deinem: %%(ahead)s. Sie laufen nacheinander."
 
 #: chardata/templates/chardata/long_search_wait_body.html
 #, python-format
@@ -10369,7 +10369,7 @@ msgstr "Dieses Set erreicht alle Mindestwerte, die du verlangt hast."
 
 #: chardata/templates/chardata/infeasible.html
 msgid "This is the set that comes closest to your minimums, with every locked item, forbidden item and item condition kept."
-msgstr "Dies ist das Set, das deinen Mindestwerten am nächsten kommt, unter Einhaltung aller gesperrten und verbotenen Gegenstände und aller Gegenstandsbedingungen."
+msgstr "Dies ist das Set, das deinen Mindestwerten am nächsten kommt. Das Set enthält alle gesperrten Gegenstände, lässt alle verbotenen weg und erfüllt sämtliche Gegenstandsbedingungen."
 
 #: chardata/templates/chardata/infeasible.html
 #, python-format
@@ -10478,7 +10478,7 @@ msgstr "Die längere Suche, die du wolltest, kann jetzt nicht starten: Stattdess
 #: chardata/templates/chardata/infeasible.html
 #, python-format
 msgid "This is the closest set to your minimums the solver found in %(seconds)s seconds, with every locked item, forbidden item and item condition kept. It ran out of time before it could prove that no set comes closer."
-msgstr "Dies ist das Set, das deinen Mindestwerten am nächsten kommt, soweit der Solver es in %(seconds)s Sekunden finden konnte; alle gesperrten und verbotenen Gegenstände und alle Gegenstandsbedingungen sind eingehalten. Ihm ging die Zeit aus, bevor er beweisen konnte, dass kein Set näher herankommt."
+msgstr "Dies ist das Set, das deinen Mindestwerten am nächsten kommt, soweit der Solver es in %(seconds)s Sekunden finden konnte; das Set enthält alle gesperrten Gegenstände, lässt alle verbotenen weg und erfüllt sämtliche Gegenstandsbedingungen. Ihm ging die Zeit aus, bevor er beweisen konnte, dass kein Set näher herankommt."
 
 #: chardata/templates/chardata/solution.html
 msgid "This set was kept from the search for the set closest to your minimums, and it meets all of them now. Tailor a new set to weigh it against every other set on your criteria."
@@ -10797,7 +10797,7 @@ msgstr "%(item)s: %(element)s, %(rate)d%%"
 #: chardata/weapon_forge_text.py
 #, python-format
 msgid "%(item)s: %(element)s, %(rate)d%% (assumed, the game does not publish this rate)"
-msgstr "%(item)s: %(element)s, %(rate)d%% (angenommen, das Spiel veröffentlicht diesen Satz nicht)"
+msgstr "%(item)s: %(element)s, %(rate)d%% (angenommen, das Spiel veröffentlicht diese Umwandlungsrate nicht)"
 
 #: chardata/weapon_forge_text.py
 #, python-format
@@ -10823,7 +10823,7 @@ msgstr "Auto: bestes Element für diesen Build"
 #: chardata/weapon_forge_text.py
 #, python-format
 msgid "The game does not publish this rate: the site assumes %(rate)d%%."
-msgstr "Das Spiel veröffentlicht diesen Satz nicht: Die Seite nimmt %(rate)d%% an."
+msgstr "Das Spiel veröffentlicht diese Umwandlungsrate nicht. Die Seite rechnet mit %(rate)d%%."
 
 #: chardata/templates/chardata/solution_item.html
 msgid "Weapon element"
@@ -11041,6 +11041,31 @@ msgstr "Ohne Haken verteilst du sie selbst: Jetzt optimieren und der Assistent �
 #, python-format
 msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best on your criteria. A better set may exist, so this is not a proof."
 msgstr "Schnelle Suche: Der Solver hat gestoppt, sobald er wusste, dass dieses Set höchstens %(gap)s %% vom besten nach deinen Kriterien entfernt ist. Ein besseres Set könnte existieren, das ist also kein Beweis."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Proven optimum among sets without a negative %% resistance: the solver checked that none of them scores higher on your criteria."
+msgstr "Bewiesenes Optimum unter den Sets ohne negative %%-Resistenz: Der Solver hat geprüft, dass keines von ihnen nach deinen Kriterien besser abschneidet."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This search left out sets with a negative %% resistance. Tailor a new set to compare them too."
+msgstr "Diese Suche hat Sets mit einer negativen %%-Resistenz ausgelassen. Stelle ein neues Set zusammen, um auch sie zu vergleichen."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best one without a negative %% resistance on your criteria. A better set may exist, so this is not a proof."
+msgstr "Schnelle Suche: Der Solver hat gestoppt, sobald er wusste, dass dieses Set höchstens %(gap)s %% vom besten ohne negative %%-Resistenz nach deinen Kriterien entfernt ist. Ein besseres Set könnte existieren, das ist also kein Beweis."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This limit only counts sets without a negative %% resistance."
+msgstr "Diese Grenze zählt nur Sets ohne negative %%-Resistenz."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Within %(gap)s%% of the best without a negative %% resistance, not a proof"
+msgstr "Höchstens %(gap)s %% vom besten ohne negative %%-Resistenz entfernt, kein Beweis"
 
 #: chardata/solution_view.py
 #, python-format
@@ -11482,12 +11507,12 @@ msgstr "Dieses Set hält alle Grenzen ein, die du gesetzt hast."
 
 #: chardata/templates/chardata/infeasible.html
 msgid "This is the set that comes closest to your limits, with every locked item, forbidden item and item condition kept."
-msgstr "Dies ist das Set, das deinen Grenzen am nächsten kommt, unter Einhaltung aller gesperrten und verbotenen Gegenstände und aller Gegenstandsbedingungen."
+msgstr "Dies ist das Set, das deinen Grenzen am nächsten kommt. Das Set enthält alle gesperrten Gegenstände, lässt alle verbotenen weg und erfüllt sämtliche Gegenstandsbedingungen."
 
 #: chardata/templates/chardata/infeasible.html
 #, python-format
 msgid "This is the closest set to your limits the solver found in %(seconds)s seconds, with every locked item, forbidden item and item condition kept. It ran out of time before it could prove that no set comes closer."
-msgstr "Dies ist das Set, das deinen Grenzen am nächsten kommt, soweit der Solver es in %(seconds)s Sekunden finden konnte; alle gesperrten und verbotenen Gegenstände und alle Gegenstandsbedingungen sind eingehalten. Ihm ging die Zeit aus, bevor er beweisen konnte, dass kein Set näher herankommt."
+msgstr "Dies ist das Set, das deinen Grenzen am nächsten kommt, soweit der Solver es in %(seconds)s Sekunden finden konnte; das Set enthält alle gesperrten Gegenstände, lässt alle verbotenen weg und erfüllt sämtliche Gegenstandsbedingungen. Ihm ging die Zeit aus, bevor er beweisen konnte, dass kein Set näher herankommt."
 
 #: chardata/templates/chardata/solution.html
 msgid "This set was kept from the search for the set closest to your limits, and it meets all of them now. Tailor a new set to weigh it against every other set on your criteria."
@@ -12237,7 +12262,7 @@ msgid "Never proposed by the optimizer"
 msgstr "Vom Optimierer nie vorgeschlagen"
 
 msgid "The totals count this effect as on the first turn only."
-msgstr "Die Summen zählen diesen Effekt nur wie in der ersten Runde."
+msgstr "Für die Gesamtwerte zählt dieser Effekt so, wie er in der ersten Runde wirkt."
 
 msgid "Only part of it is in the totals."
 msgstr "Nur ein Teil davon ist in den Summen."
@@ -14146,7 +14171,7 @@ msgstr "Diese Zeile ist zu lang: Schreib einen Gegenstand pro Zeile."
 
 #: chardata/wakfu_outside_build.py
 msgid "The game does not let this build wear it: one of its conditions is not met (%(conditions)s)."
-msgstr "Das Spiel lässt diesen Build ihn nicht tragen: Eine seiner Bedingungen ist nicht erfüllt (%(conditions)s)."
+msgstr "Dieser Gegenstand kann nicht angelegt werden: Eine Ausrüstungsbedingung ist nicht erfüllt (%(conditions)s)."
 
 #: chardata/wakfu_build_file_view.py
 msgid "This WakForge file holds no build."
@@ -14795,10 +14820,10 @@ msgid "counted with the target standing in the Bellaura"
 msgstr "mit dem Ziel in der Bellaura gewertet"
 
 msgid "counted as cast through a portal"
-msgstr "als in einem Portal gewirkt gewertet"
+msgstr "als durch ein Portal gewirkt gewertet"
 
 msgid "counted with the casts that follow going through a portal"
-msgstr "mit den folgenden Zaubern in einem Portal gewirkt gewertet"
+msgstr "unter der Annahme gewertet, dass die folgenden Zauber durch ein Portal gewirkt werden"
 
 msgid "can only be cast once a Telefrag has been consumed"
 msgstr "erst wirkbar, nachdem ein Telefrag verbraucht wurde"

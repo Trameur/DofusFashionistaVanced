@@ -9,6 +9,7 @@ from django.test import TestCase
 
 from chardata.data_versions import current_data_version
 from chardata.proof import settings_key
+from fashionistapulp.model import SOLVER_RULES_REVISION
 
 PROUVE = 'Proven optimum'
 LIMITE = 'Best found at the time limit, not a proof'
@@ -44,6 +45,7 @@ def _pose_le_fait(char, proven):
         minimal.proven = proven
         minimal.data_version = current_data_version(char.game_version)
         minimal.settings_key = settings_key(char)
+        minimal.rules = SOLVER_RULES_REVISION
     char.minimal_solution = pickle.dumps(minimal)
     char.save()
     # The card meta is cached: a test reading another's cache would see the old verdict

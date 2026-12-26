@@ -18763,6 +18763,7 @@ class TheWakfuPipelineSaysWhatItOwnsTests(SimpleTestCase):
     def test_a_client_failure_reports_every_later_step_as_skipped(self):
         import contextlib
         import types
+        from chardata.tests_a_wakfu_update_keeps_the_installed_data_until_every_store_succeeds import staged_steps
         module = self._orchestrator()
         for flags in ([], ['--skip-images', '--skip-spells'],
                       ['--skip-mirror', '--skip-sets']):
@@ -18777,9 +18778,8 @@ class TheWakfuPipelineSaysWhatItOwnsTests(SimpleTestCase):
                     def fake(label, cmd, cwd=None, ran=ran, broken=broken):
                         ran.append(label)
                         return label not in broken, []
-                    module.run_step = fake
                     out = io.StringIO()
-                    with contextlib.redirect_stdout(out):
+                    with staged_steps(module, fake), contextlib.redirect_stdout(out):
                         code = module.main(flags)
                     if broken:
                         self.assertEqual((1, ['data/client']), (code, ran))

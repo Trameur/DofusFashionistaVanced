@@ -185,6 +185,17 @@ class Release:
         }
 
 
+def _recipe(recipe, path):
+    ids = item_effect_texts._array(recipe['ingredientIds'], {})
+    quantities = item_effect_texts._array(recipe['quantities'], {})
+    if len(ids) != len(quantities):
+        raise ValueError(f"{path}: recipe {recipe['resultId']} has {len(ids)} ingredientIds "
+                         f"and {len(quantities)} quantities")
+    return {'result_id': recipe['resultId'],
+            'entries': [{'item_id': item_id, 'quantity': quantity}
+                        for item_id, quantity in zip(ids, quantities)]}
+
+
 def map_release(raw_dir):
     """{file name: rows} of MAPPED_ITEMS, MAPPED_SETS and MAPPED_RECIPES.json, plus MAPPED_MOUNTS.json on Dofus 2."""
     release = Release(raw_dir)
@@ -198,10 +209,5 @@ def map_release(raw_dir):
         **mounts,
         'MAPPED_ITEMS.json': list(items.values()),
         'MAPPED_SETS.json': [release.item_set(item_set, items) for item_set in release.sets.values()],
-        'MAPPED_RECIPES.json': [
-            {'result_id': recipe['resultId'],
-             'entries': [{'item_id': item_id, 'quantity': quantity} for item_id, quantity
-                         in zip(item_effect_texts._array(recipe['ingredientIds'], {}),
-                                item_effect_texts._array(recipe['quantities'], {}))]}
-            for recipe in release.recipes.values()],
+        'MAPPED_RECIPES.json': [_recipe(recipe, raw_dir / 'recipes.json') for recipe in release.recipes.values()],
     }

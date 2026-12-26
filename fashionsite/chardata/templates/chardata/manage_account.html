@@ -109,7 +109,7 @@
             <td align="right" class='input-stat-name' style="vertical-align: top;"> {% trans "New Password" %}:
             </td>
             <td align="left">
-            <input type="password" name="password" id="password" class="pretty-input" autocomplete="new-password" aria-label="{% trans "New Password" %}"/>
+            <input type="password" name="password" id="password" class="pretty-input" autocomplete="new-password" data-min-length="{{ min_password_length }}" aria-label="{% trans "New Password" %}"/>
             </td>
             </tr>
             <tr>

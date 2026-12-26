@@ -49,8 +49,8 @@ class TheWakfuClientImagesAreAPipelineStepAfterTheItemImagesTests(SimpleTestCase
                 ran.append((label, cmd))
                 return True, []
 
-            module.run_step = fake
-            with contextlib.redirect_stdout(io.StringIO()):
+            from chardata.tests_a_wakfu_update_keeps_the_installed_data_until_every_store_succeeds import staged_steps
+            with staged_steps(module, fake), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(0, module.main(flags))
             labels = [label for label, _cmd in ran]
             self.assertEqual(expected, 'client-images' in labels, flags)

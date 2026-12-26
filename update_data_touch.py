@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -171,42 +170,41 @@ def main() -> None:
             sys.exit(1)
         return
 
-    step("items/dump", [
-        PY, "get_equipments3.py",
-        "--input-dir", work_dir, "--dump-output", dump,
-    ], cwd=ITEMSCRAPER)
+    with tempfile.TemporaryDirectory(prefix=f"{key}_items_") as folder:
+        snapshot = Path(folder) / "items_before.db"
+        counts = ["--touch-counts", str(Path(folder) / "counts.json")]
+        step("items/dump", [
+            PY, "get_equipments3.py",
+            "--input-dir", work_dir, "--dump-output", dump, *counts,
+        ], cwd=ITEMSCRAPER)
 
-    snapshot = Path(tempfile.mkdtemp(prefix=f"{key}_items_")) / "items_before.db"
-    try:
         step("items/keep-save", [PY, "keep_db_tables.py", "--game-version", key,
                                  "--save", str(snapshot)], cwd=ITEMSCRAPER)
         step("items/load-db", [PY, "load_item_db.py", "--game-version", key])
         step("items/keep-retired", [PY, "keep_db_tables.py", "--game-version", key,
                                     "--retire", str(snapshot)], cwd=ITEMSCRAPER)
-    finally:
-        shutil.rmtree(snapshot.parent, ignore_errors=True)
 
-    # The dump has no recipes, added after load-db
-    step("items/recipes", with_channel([PY, "store_touch_recipes.py"], channel), cwd=ITEMSCRAPER)
+        # The dump has no recipes, added after load-db
+        step("items/recipes", with_channel([PY, "store_touch_recipes.py"], channel), cwd=ITEMSCRAPER)
 
-    # "Casts spell at start of combat" tooltip lines (Dofus/shields) -> extra_lines.
-    step("items/special-spells", with_channel([PY, "store_touch_special_spells.py"], channel),
-         cwd=ITEMSCRAPER)
+        # "Casts spell at start of combat" tooltip lines (Dofus/shields) -> extra_lines.
+        step("items/special-spells", with_channel([PY, "store_touch_special_spells.py", *counts], channel),
+             cwd=ITEMSCRAPER)
 
-    # What those spells do, for their tooltip
-    step("spells/tooltips", [
-        PY, "-m", "itemscraper.store_spell_tooltips", "--game-version", key,
-    ])
-    step("spells/modifiers", [
-        PY, "-m", "itemscraper.store_spell_modifiers", "--game-version", key,
-    ])
+        # What those spells do, for their tooltip
+        step("spells/tooltips", [
+            PY, "-m", "itemscraper.store_spell_tooltips", "--game-version", key,
+        ])
+        step("spells/modifiers", [
+            PY, "-m", "itemscraper.store_spell_modifiers", "--game-version", key,
+        ])
 
-    # Pet bonuses from the encyclopedia; before drops/store or the variants get no drops
-    step("pets/scrape-bonuses", [PY, "scrape_touch_pet_bonuses.py"], cwd=ITEMSCRAPER,
-         early_skip="the official encyclopedia only describes the live game; the login "
-                    "bonuses are used")
-    step("pets/store-bonuses", with_channel([PY, "store_touch_pet_bonuses.py"], channel),
-         cwd=ITEMSCRAPER)
+        # Pet bonuses from the encyclopedia; before drops/store or the variants get no drops
+        step("pets/scrape-bonuses", [PY, "scrape_touch_pet_bonuses.py"], cwd=ITEMSCRAPER,
+             early_skip="the official encyclopedia only describes the live game; the login "
+                        "bonuses are used")
+        step("pets/store-bonuses", with_channel([PY, "store_touch_pet_bonuses.py", *counts], channel),
+             cwd=ITEMSCRAPER)
 
     # Monster drops -> item_drops / monster_names
     drops_file = "transformed_drops_%s.json" % key

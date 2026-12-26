@@ -103,14 +103,14 @@ def main(release=retro_release.MAIN):
             % (release, len(bonuses), os.path.basename(BONUSES_PATH), len(feedable), GAME_VERSION,
                (': ' + ', '.join(feedable[:20])) if feedable else ''))
 
-    cursor.execute("DELETE FROM stats_of_item WHERE item >= ?", (VARIANT_ID_BASE,))
-    cursor.execute("DELETE FROM item_names WHERE item >= ?", (VARIANT_ID_BASE,))
-    cursor.execute("DELETE FROM items WHERE id >= ?", (VARIANT_ID_BASE,))
+    previous = {(pet, stat): number for number, pet, stat in cursor.execute(
+        """SELECT i.id, i.ankama_id, s.name FROM items i
+           JOIN stats_of_item b ON b.item = i.id JOIN stats s ON s.id = b.stat
+           WHERE i.type = ? AND i.id >= ?""", (pet_type, VARIANT_ID_BASE))}
+    cursor.execute("UPDATE items SET removed = 1 WHERE type = ? AND id >= ?", (pet_type, VARIANT_ID_BASE))
     shared = _shared_columns(cursor)
-    for table in shared:
-        cursor.execute('DELETE FROM %s WHERE item >= ?' % table, (VARIANT_ID_BASE,))
-
     reserved = reserved_item_ids(cursor, GAME_VERSION)
+    reserved.update(number for (number,) in cursor.execute("SELECT id FROM items WHERE id >= ?", (VARIANT_ID_BASE,)))
     next_id = VARIANT_ID_BASE
     created = 0
     pets_done = 0
@@ -118,7 +118,8 @@ def main(release=retro_release.MAIN):
         if not entries:
             continue
         rows = cursor.execute(
-            "SELECT id, ankama_id, name, level FROM items WHERE type = ? AND id < ? AND name = ?",
+            """SELECT id, ankama_id, name, level FROM items
+               WHERE type = ? AND id < ? AND name = ? AND NOT COALESCE(removed, 0)""",
             (pet_type, VARIANT_ID_BASE, pet_name)).fetchall()
         if not rows:
             print('  ! pet not found in DB, skipping: %s' % pet_name)
@@ -137,10 +138,16 @@ def main(release=retro_release.MAIN):
                     print('  ! unknown stat %r for %s, skipping' % (stat_name, pet_name))
                     continue
                 is_percent = stat_name.strip().startswith('%')
-                while next_id in reserved:
+                variant_id = previous.pop((ankama_id, stat_name), None)
+                if variant_id is None:
+                    while next_id in reserved:
+                        next_id += 1
+                    variant_id = next_id
                     next_id += 1
-                variant_id = next_id
-                next_id += 1
+                else:
+                    for table in ('stats_of_item', 'item_names', *shared):
+                        cursor.execute('DELETE FROM %s WHERE item = ?' % table, (variant_id,))
+                    cursor.execute("DELETE FROM items WHERE id = ?", (variant_id,))
                 cursor.execute(
                     """INSERT INTO items(id, name, level, type, item_set, ankama_id,
                                          ankama_type, removed, dofustouch)

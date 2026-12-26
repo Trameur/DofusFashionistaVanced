@@ -41,10 +41,11 @@ def offered_passives(structure=None):
     return offered
 
 
-def known_required_passives(options, structure=None):
+def known_required_passives(options, structure=None, level=None):
     """The required passives of the stored options this version can still give with its available items."""
     structure = structure or get_structure()
-    offered = {spell_id for spell_id, _level, _items, _sets in offered_passives(structure)}
+    offered = {spell_id for spell_id, needed, _items, _sets in offered_passives(structure)
+               if level is None or needed <= level}
     return tuple(spell_id for spell_id in required_passives(options) if spell_id in offered)
 
 

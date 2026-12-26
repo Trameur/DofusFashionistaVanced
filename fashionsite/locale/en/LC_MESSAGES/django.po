@@ -10033,6 +10033,31 @@ msgstr ""
 
 #: chardata/solution_view.py
 #, python-format
+msgid "Proven optimum among sets without a negative %% resistance: the solver checked that none of them scores higher on your criteria."
+msgstr ""
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This search left out sets with a negative %% resistance. Tailor a new set to compare them too."
+msgstr ""
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best one without a negative %% resistance on your criteria. A better set may exist, so this is not a proof."
+msgstr ""
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This limit only counts sets without a negative %% resistance."
+msgstr ""
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Within %(gap)s%% of the best without a negative %% resistance, not a proof"
+msgstr ""
+
+#: chardata/solution_view.py
+#, python-format
 msgid "Within %(gap)s%% of the best, not a proof"
 msgstr ""
 

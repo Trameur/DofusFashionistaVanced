@@ -8653,7 +8653,7 @@ msgstr "Eles podem formar mais de 10 elevado a %(exponent)s equipamentos diferen
 
 #: .\chardata\dofusbook_view.py
 msgid "Bring this build in"
-msgstr "Trazer este build"
+msgstr "Importar este build"
 
 #: .\chardata\dofusbook_view.py
 msgid "Your gear comes in exactly as it is. Nothing is re-optimized unless you ask for it afterwards."
@@ -8808,7 +8808,7 @@ msgid "Reading"
 msgstr "Lendo"
 
 msgid "Screenshots read. Check the text below, then read it."
-msgstr "Capturas lidas. Verifique o texto abaixo e depois leia-o."
+msgstr "Capturas lidas. Confira o texto abaixo e clique em “Ler isto”."
 
 msgid "That image could not be read."
 msgstr "Não foi possível ler essa imagem."
@@ -8844,7 +8844,7 @@ msgid "Your build, in and out"
 msgstr "Seu build, de ida e volta"
 
 msgid "Bring your build in"
-msgstr "Traga seu build"
+msgstr "Importe seu build"
 
 msgid "and %(count)d more"
 msgstr "e mais %(count)d"
@@ -8950,7 +8950,7 @@ msgid "Choose a class"
 msgstr "Escolha uma classe"
 
 msgid "Choose a class before bringing this build in."
-msgstr "Escolha uma classe antes de trazer este build."
+msgstr "Escolha uma classe antes de importar este build."
 
 msgid "The forgemagie on these pieces does not travel yet and is left out:"
 msgstr "A forjamagia destas peças ainda não viaja e fica de fora:"
@@ -9616,12 +9616,12 @@ msgstr "Criador e otimizador de sets de Dofus %(version)s"
 
 #: chardata/templates/chardata/home.html
 msgid "Free Dofus set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Otimizador de sets de Dofus grátis: informe sua classe, seu nível e seus objetivos, e ele busca o melhor set. Depois crie, compare e teste seu dano."
+msgstr "Otimizador de sets de Dofus grátis: informe classe, nível e objetivos, e ele busca o melhor set. Depois crie, compare, teste seu dano e compartilhe."
 
 #: chardata/templates/chardata/home.html
 #, python-format
 msgid "Free Dofus %(version)s set optimizer: give your class, level and goals, it computes the best set it can find. Then build, compare, test your damage and share."
-msgstr "Otimizador de sets de Dofus %(version)s grátis: informe sua classe, seu nível e seus objetivos, e ele busca o melhor set. Depois crie, compare e teste seu dano."
+msgstr "Otimizador de sets de Dofus %(version)s grátis: informe classe, nível e objetivos, e ele busca o melhor set. Depois crie, compare, teste seu dano e compartilhe."
 
 #: chardata/templates/chardata/home.html
 msgid "Build and optimize your Dofus sets"
@@ -10964,6 +10964,31 @@ msgstr "Busca rápida: o solver parou assim que soube que este conjunto fica no 
 
 #: chardata/solution_view.py
 #, python-format
+msgid "Proven optimum among sets without a negative %% resistance: the solver checked that none of them scores higher on your criteria."
+msgstr "Ótimo demonstrado entre os sets sem resistência em %% negativa: o solver verificou que nenhum deles pontua mais segundo os seus critérios."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This search left out sets with a negative %% resistance. Tailor a new set to compare them too."
+msgstr "Esta busca deixou de fora os sets com uma resistência em %% negativa. Crie um set novo para compará-los também."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Quick search: the solver stopped as soon as it knew this set is within %(gap)s%% of the best one without a negative %% resistance on your criteria. A better set may exist, so this is not a proof."
+msgstr "Busca rápida: o solver parou assim que soube que este set fica no máximo a %(gap)s%% do melhor sem resistência em %% negativa segundo os seus critérios. Pode existir um melhor, então isto não é uma prova."
+
+#: chardata/templates/chardata/solution.html
+#, python-format
+msgid "This limit only counts sets without a negative %% resistance."
+msgstr "Este limite só conta os sets sem resistência em %% negativa."
+
+#: chardata/solution_view.py
+#, python-format
+msgid "Within %(gap)s%% of the best without a negative %% resistance, not a proof"
+msgstr "No máximo a %(gap)s%% do melhor sem resistência em %% negativa, não uma prova"
+
+#: chardata/solution_view.py
+#, python-format
 msgid "Within %(gap)s%% of the best, not a proof"
 msgstr "No máximo a %(gap)s%% do melhor, não uma prova"
 
@@ -11583,11 +11608,11 @@ msgstr "Alcance do melhor turno"
 
 #: chardata/templates/chardata/options.html
 msgid "The casts the best turn counts, and so the weapon the search favours; your buffs always count."
-msgstr "Os lançamentos que o melhor turno conta e, portanto, a arma que a busca favorece; os seus buffs contam sempre."
+msgstr "Esta opção define quais lançamentos entram no melhor turno e, portanto, a arma que a busca favorece; os seus buffs contam sempre."
 
 #: chardata/templates/chardata/turn_reach_option.html
 msgid "The casts the best turn counts; your buffs always count. On this version the search does not pick the weapon by reach yet."
-msgstr "Os lançamentos que o melhor turno conta; os seus buffs contam sempre. Nesta versão, a busca ainda não escolhe a arma pelo alcance."
+msgstr "Esta opção define quais lançamentos entram no melhor turno; os seus buffs contam sempre. Nesta versão, a busca ainda não escolhe a arma pelo alcance."
 
 #: chardata/spells_view.py
 msgid "Ranged turn: spells with a range of 1 or less and melee weapons are left out, only their buffs on you count."
@@ -11831,7 +11856,7 @@ msgstr "Antes é preciso corrigir alguns pontos:"
 
 #: chardata/templates/chardata/wakfu/setup_fields.html
 msgid "Class and level when left empty"
-msgstr "Classe e nível se deixar vazio"
+msgstr "Classe e nível se o nome ficar em branco"
 
 #: chardata/templates/chardata/wakfu/setup_fields.html
 msgid "Role"
@@ -12385,7 +12410,7 @@ msgstr "Sublimação épica"
 
 #: chardata/templates/chardata/wakfu/enchant_editor.html
 msgid "Hold Shift with a button or an arrow key to move ten points at once."
-msgstr "Segure Shift com um botão ou uma seta do teclado para mover dez pontos de uma vez."
+msgstr "Para alterar dez pontos de uma vez, mantenha Shift pressionado ao clicar em + ou − ou ao usar ↑ ou ↓ no campo."
 
 #: chardata/templates/chardata/wakfu/enchant_editor.html
 #, python-format
@@ -12407,7 +12432,7 @@ msgstr "Otimizador"
 
 #: chardata/templates/chardata/wakfu/enchant_editor.html
 msgid "Yours"
-msgstr "Você"
+msgstr "Seus valores"
 
 #: chardata/templates/chardata/wakfu/enchant_editor.html
 msgid "Changes to your totals"
@@ -13489,7 +13514,7 @@ msgid "Values in a fight: sublimations and passives counted at its start."
 msgstr "Valores em combate: sublimações e passivos contados no início."
 
 msgid "The search found nothing to gain from the free slots among the passives whose effect it can count: fill them as you like."
-msgstr "A busca não encontrou nada a ganhar nos espaços livres entre os passivos cujo efeito ela sabe contar: preencha-os como quiser."
+msgstr "Nenhum dos passivos que o otimizador consegue avaliar traria vantagem nesses espaços livres. Preencha-os como quiser."
 
 msgid "The deck you saved on the spells page has other passives. It counts on that page only: here you see those of the set."
 msgstr "O deck que você salvou na página de feitiços tem outros passivos. Ele só conta naquela página: aqui você vê os do set."
@@ -13591,7 +13616,7 @@ msgstr "Peças que as condições do seu personagem deixam de fora"
 msgid "%(number)s piece asks for something your choices do not give, such as a nation or a rank."
 msgid_plural "%(number)s pieces ask for something your choices do not give, such as a nation or a rank. The highest ones:"
 msgstr[0] "%(number)s peça pede algo que suas escolhas não dão, como uma nação ou um posto."
-msgstr[1] "%(number)s peças pedem algo que suas escolhas não dão, como uma nação ou um posto. As mais altas:"
+msgstr[1] "%(number)s peças pedem algo que suas escolhas não dão, como uma nação ou um posto. As de nível mais alto:"
 
 msgid "Sources"
 msgstr "Fontes"
@@ -13838,7 +13863,7 @@ msgstr "Nada aqui diz qual função você joga: confira a escolhida abaixo."
 
 #: chardata/wakfu_outside_build.py
 msgid "No level is written: we take the one of your highest item."
-msgstr "Nenhum nível está escrito: usamos o do seu item mais alto."
+msgstr "Como você não informou o nível, usamos o do item de maior nível."
 
 #: chardata/wakfu_outside_build.py
 msgid "Its item is left out."
@@ -14137,10 +14162,10 @@ msgstr "Um item por linha, com as runas e a sublimação"
 
 #: chardata/templates/chardata/wakfu/import_outside.html
 msgid "With your changes, the lines left out are not the same: check them, then bring the build in."
-msgstr "Com suas mudanças, as linhas deixadas de fora não são as mesmas: confira e depois traga o build."
+msgstr "Com suas mudanças, as linhas deixadas de fora não são as mesmas: confira e depois importe o build."
 
 msgid "This is another build of your file: check it, then bring it in."
-msgstr "Este é outro build do seu arquivo: confira e depois traga-o."
+msgstr "Este é outro build do seu arquivo: confira e depois importe-o."
 
 #: chardata/templates/chardata/wakfu/import_outside.html
 msgid "Build of this file"

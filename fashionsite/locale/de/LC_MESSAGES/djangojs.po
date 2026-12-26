@@ -56,6 +56,7 @@ msgid "Choose"
 msgstr "Auswählen"
 
 #: .\admin\js\SelectFilter2.js:69
+#: chardata/static/chardata/setup.js
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -400,7 +401,7 @@ msgstr "Es gibt keine Unterschiede."
 
 #: .\chardata\static\chardata\solution_popup.js:580
 msgid "No items found containing"
-msgstr "Keine Gegenstände gefunden mit"
+msgstr "Keine Treffer für"
 
 #: .\chardata\static\chardata\solution_popup.js:587
 msgid "In my inventory"

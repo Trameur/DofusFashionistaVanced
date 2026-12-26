@@ -74,7 +74,7 @@ GUIDES = {
                     'lead': 'Le tacle retient un ennemi contre toi, la fuite te fait sortir. Ce sont deux lignes ordinaires sur de l\'équipement ordinaire, et le catalogue est bien moins généreux qu\'on ne le croit.',
                     'body': '''
 <h2>Ce que le jeu compare vraiment</h2>
-<p>Quand tu quittes une case adjacente à un ennemi, le jeu oppose ta <strong>fuite</strong> à son <strong>tacle</strong>. Si tu rates, sortir te coûte des points de mouvement, puis des points d'action une fois les PM épuisés. Personne n'est jamais totalement tacle ni totalement libre : c'est une comparaison entre deux nombres, donc un point de tacle ne vaut que ce que les gens d'en face mettent en fuite.</p>
+<p>Quand tu quittes une case adjacente à un ennemi, le jeu oppose ta <strong>fuite</strong> à son <strong>tacle</strong>. Si tu rates, sortir te coûte des points de mouvement, puis des points d'action une fois les PM épuisés. Personne n'est jamais totalement taclé ni totalement libre : c'est une comparaison entre deux nombres, donc un point de tacle ne vaut que ce que les gens d'en face mettent en fuite.</p>
 <p>C'est pour ça que les deux stats tiennent dans le même guide. Monter du tacle sans savoir ce que la fuite peut atteindre, c'est se préparer contre un chiffre qu'on n'a jamais regardé.</p>
 
 <h2>Ce que le catalogue donne, compté</h2>
@@ -638,7 +638,7 @@ GUIDES = {
 
 <h2>Nichts über Stufe 50</h2>
 <p>Alle [[pieces:pvp]] Gegenstände liegen zwischen Stufe 1 und Stufe 50, und die größte Einzelzeile, die wir gefunden haben, beträgt 55. Über Stufe 50 wird der Wert schlicht nicht mehr vergeben, ein Charakter auf hoher Stufe kann also gar nicht darauf bauen.</p>
-<p>In der Praxis ist das eine Sache der niedrigen Stufen. Wer in den frühen Klassen kämpft, dem ist ein Schildplatz dafür etwas wert; wer darüber hinaus levelt, dem verlässt der Wert leise den Build und kommt nicht zurück.</p>
+<p>In den niedrigen Stufenbereichen kann sich dafür ein Schildplatz lohnen. Auf höheren Stufen spielt der Wert für deinen Build keine Rolle mehr.</p>
 
 <h2>Sie im eigenen Build sehen</h2>
 <p>Unsere Vergleichsseite kann PvP-Resistenz in die Resistenzzeilen einrechnen, wenn die verglichenen Builds tatsächlich welche tragen, damit du siehst, was ein PvP-Schild gegenüber einem gewöhnlichen wirklich bringt. Die Option erscheint nur, wenn mindestens einer der verglichenen Builds den Wert hat, in Retro also einen dieser [[pieces:pvp]] Gegenstände trägt.</p>
@@ -723,8 +723,8 @@ GUIDES = {
 <h2>A Agilidade não mexe na sua taxa de crítico</h2>
 <p>Essa é a grande diferença em relação ao jogo antigo: no Dofus moderno, <strong>a Agilidade não tem nenhum efeito sobre os golpes críticos</strong>. Sua taxa vem só da base do feitiço e dos +Golpes Críticos do seu equipamento. Subir Agilidade para os críticos é um hábito de Retro que aqui não serve para nada.</p>
 
-<h2>Até onde vai, e o dano crítico</h2>
-<p>Não existe mais teto de 50 %. Desde a reformulação dos críticos, a atualização 2.29 no Dofus e a mesma revisão no Touch, os dois números simplesmente se somam, e <strong>dá para chegar a 100 %</strong> se a base do feitiço mais o seu equipamento te levarem lá: todo golpe sai crítico. Do outro lado existe um piso, <strong>1 %</strong>: um ataque que pode critar nunca cai abaixo de uma chance em cem, por mais resistência a críticos que joguem em você. À parte disso, o atributo Dano Crítico (o “+X no crítico” dos itens) faz seus críticos baterem mais forte mas <em>não</em> muda a frequência deles. Chance e dano são dois atributos diferentes.</p>
+<h2>Até onde vai, e os danos críticos</h2>
+<p>Não existe mais teto de 50 %. Desde a reformulação dos críticos, a atualização 2.29 no Dofus e a mesma revisão no Touch, os dois números simplesmente se somam, e <strong>dá para chegar a 100 %</strong> se a base do feitiço mais o seu equipamento te levarem lá: todo golpe sai crítico. Do outro lado existe um piso, <strong>1 %</strong>: um ataque que pode critar nunca cai abaixo de uma chance em cem, por mais resistência a críticos que joguem em você. À parte disso, o atributo Danos Críticos (o “+X no crítico” dos itens) faz seus críticos baterem mais forte mas <em>não</em> muda a frequência deles. Chance e dano são dois atributos diferentes.</p>
 
 <h2>Quando construir para críticos</h2>
 <p>Os críticos valem a pena quando a linha crítica do feitiço adiciona um bônus real e você consegue subir a taxa alto o bastante para contar com ela. Um feitiço que ganha pouco no crítico, ou um build preso numa taxa baixa, costuma ser melhor servido por dano fixo ou Potência. No Fashionista, pondere os Golpes Críticos quando seus feitiços principais recompensarem, e confira o feitiço antes de se comprometer.</p>
@@ -1015,7 +1015,7 @@ GUIDES = {
                 'lead': "Cada tasa de drop de la enciclopedia se mide a 100 de prospección. Aquí tienes cómo cambia tus probabilidades reales, de dónde sale, y cuándo subirla.",
                 'body': '''
 <h2>Qué hace de verdad la prospección</h2>
-<p>La prospección (PP) es la característica que decide tu probabilidad de soltar un objeto o recurso de un monstruo. Cada personaje empieza con <strong>100 de prospección</strong> (120 para los Anutrofs en Dofus Retro), y esa es la base a la que se dan todas las tasas de drop. Cuando la <a href="/encyclopedia/">enciclopedia</a> dice que un objeto cae al 1%, esa es la probabilidad a 100 PP. La prospección también sube los Kamas que sueltan los monstruos, así que se rentabiliza mientras farmeas.</p>
+<p>La prospección (PP) es la característica que decide tu probabilidad de obtener un objeto o recurso al derrotar a un monstruo. Cada personaje empieza con <strong>100 de prospección</strong> (120 para los Anutrofs en Dofus Retro), y esa es la base a la que se dan todas las tasas de drop. Cuando la <a href="/encyclopedia/">enciclopedia</a> dice que un objeto cae al 1%, esa es la probabilidad a 100 PP. La prospección también sube los Kamas que sueltan los monstruos, así que se rentabiliza mientras farmeas.</p>
 
 <h2>Cómo cambia tus probabilidades reales</h2>
 <p>La probabilidad de drop es lineal con la prospección: <strong>tu probabilidad = la tasa base por tu PP dividida entre 100</strong>. Así que 200 PP duplica todas las tasas de la página, 300 PP las triplica, y así. Un objeto al 1% pasa al 2% con 200 PP. Por eso los farmeros dedicados acumulan prospección: multiplica todos los drops del combate a la vez, no solo uno.</p>
@@ -1064,7 +1064,7 @@ GUIDES = {
 <p>Zu dieser Basis kommt in Dofus 3, Dofus 3 Beta, Dofus 2 und Dofus Retro 1 Prospektion pro 10 Glück hinzu. Dofus Touch ist die Ausnahme: Dort bringt Glück nichts, dafür bekommst du ein Drittel deiner Stufe obendrauf. Der Rest kommt von der Ausrüstung: Ringe, Umhänge, manche Sets und Dofus tragen Prospektion, und ein gezieltes Farm-Set kann deutlich über 1000 PP kommen. Im Fashionista ist Prospektion ein Wert, den du wie jeden anderen gewichtest: dreh ihn hoch für einen Farm-Build, und lass ihn bei null, wenn du zum Kämpfen baust, damit der Optimierer diese Plätze in Schaden oder Überleben steckt.</p>
 
 <h2>Die Fallstricke, die du kennen solltest</h2>
-<p>Ein paar Regeln bestimmen, wie viel Prospektion bringt. Im modernen Dofus zählt Prospektion nicht mehr, wenn du und das Monster mehr als 50 Stufen auseinander liegt, also wirft starkes Überleveln einer Zone deinen Farm-Vorteil weg. In einer Gruppe verteilen sich die Drops auf das Team, also hilft es, mindestens einen starken Prospektor dabeizuhaben. Zeitweise Boni wie der Almanax, Herausforderungen und saisonale Events vervielfachen deine Basisrate zusätzlich zur Prospektion. Dofus Retro behält das klassische Verhalten, ohne die moderne Stufen-Abstands-Regel. Egal welche Version, die Rate der Enzyklopädie ist dein Startpunkt, und deine Prospektion macht den Rest.</p>
+<p>Ein paar Regeln bestimmen, wie viel Prospektion bringt. Im modernen Dofus zählt Prospektion nicht mehr, wenn zwischen dir und dem Monster mehr als 50 Stufen liegen, also wirft starkes Überleveln einer Zone deinen Farm-Vorteil weg. In einer Gruppe verteilen sich die Drops auf das Team, also hilft es, mindestens einen starken Prospektor dabeizuhaben. Zeitweise Boni wie der Almanax, Herausforderungen und saisonale Events vervielfachen deine Basisrate zusätzlich zur Prospektion. Dofus Retro behält das klassische Verhalten, ohne die moderne Stufen-Abstands-Regel. Egal welche Version, die Rate der Enzyklopädie ist dein Startpunkt, und deine Prospektion macht den Rest.</p>
 
 <p><em>Baust du einen Farmer? <a href="/setup/">Gewichte hier die Prospektion.</a></em></p>
 ''',
@@ -1154,7 +1154,7 @@ GUIDES = {
 <p>Um conjunto é um grupo de itens pensados para serem usados juntos. Equipe duas peças ou mais do mesmo conjunto e o jogo te dá <strong>atributos extras além dos próprios itens</strong>. Esses bônus são valor de graça: você os tem só por usar peças que já ocupam seus espaços. É por isso que os conjuntos são a espinha dorsal da maioria dos builds.</p>
 
 <h2>Mais peças, mais bônus, menos liberdade</h2>
-<p>O bônus de conjunto cresce com o número de peças que você usa: dois itens dão um bônus pequeno, e ele sobe em três, quatro, cinco e além, geralmente com um grande salto na última peça ou duas. A pegadinha é o compromisso. Cada espaço que você reserva para um conjunto é um espaço que não pode preencher com um item avulso melhor. Um conjunto completo pode ser incrível, ou te forçar peças fracas só para chegar ao último degrau. O ponto ideal costuma ser um <strong>conjunto parcial</strong>: peças suficientes para um bônus que importe, e o resto dos seus espaços livre para o melhor item de cada espaço.</p>
+<p>O bônus de conjunto cresce com o número de peças que você usa: dois itens dão um bônus pequeno, e ele sobe em três, quatro, cinco e além, geralmente com um grande salto na última peça ou duas. A pegadinha é o compromisso. Cada espaço que você reserva para um conjunto é um espaço que não pode preencher com um item avulso melhor. Um conjunto completo pode ser incrível, ou forçar você a usar peças fracas só para chegar ao último degrau. O ponto ideal costuma ser um <strong>conjunto parcial</strong>: peças suficientes para um bônus que importe, e o resto dos seus espaços livre para o melhor item de cada espaço.</p>
 
 <h2>Cada versão tem seus próprios conjuntos</h2>
 <p>Os conjuntos e seus bônus não são iguais de uma versão de Dofus para outra. [[versions:sets]] têm cada um seus conjuntos, seus números de peças e seus valores de bônus, porque cada um é na prática seu próprio jogo. O Fashionista carrega os dados de conjunto certos para a versão que você escolheu, então um build Retro é avaliado com conjuntos Retro, não modernos.</p>
@@ -1423,7 +1423,7 @@ GUIDES = {
 <p>É aqui que a maioria complica à toa. O assistente te dá controles deslizantes: PA, PM, alcance, o elemento com que você bate, vitalidade e por aí vai. Você não coloca os itens um por um, você diz pra ferramenta quanto cada atributo <strong>vale pra você</strong>. Quer um build de vidro? Aumenta dano e elemento, deixa a vita lá embaixo. Joga PvP competitivo? Sobe a resistência e trava seus PA/PM. Dá sempre pra voltar e mexer num controle depois.</p>
 
 <h2>3. Leia a sugestão (e discorde dela)</h2>
-<p>A ferramenta solta um set completo: arma, conjunto, anéis, capa, dofus, tudo. Nem sempre vai ser o que você imaginou, e tudo bem. Três coisas que você vai usar o tempo todo:</p>
+<p>A ferramenta solta um set completo: arma, armadura, anéis, capa, dofus, tudo. Nem sempre vai ser o que você imaginou, e tudo bem. Três coisas que você vai usar o tempo todo:</p>
 <ul>
 <li><strong>Proibir</strong> um item que você não pode pagar ou não tem, ela acha o próximo melhor.</li>
 <li><strong>Travar</strong> um item que você já tem pra montar o build em volta dele.</li>
@@ -1456,7 +1456,7 @@ GUIDES = {
 <ul>
 <li>Ein Item <strong>verbieten</strong>, das du dir nicht leisten kannst oder nicht hast, es findet das nächstbeste.</li>
 <li>Ein Item <strong>sperren</strong>, das du schon besitzt, damit der Build drumherum gebaut wird.</li>
-<li><strong>Neues Set schneidern</strong> nach jeder Änderung, um neu zu optimieren.</li>
+<li>Klicke nach jeder Änderung auf <strong>Stelle ein neues Set zusammen</strong>, um neu zu optimieren.</li>
 </ul>
 
 <h2>4. Speichern, teilen, vergleichen</h2>
@@ -1912,7 +1912,7 @@ GUIDES = {
 <p>Les stats des items, les recettes et les sorts changent d'une version à l'autre. Un build parfait sur la live peut être n'importe quoi sur Retro, où la moitié des items n'existe pas et où les règles sont à l'ancienne. Donc le premier truc à caler, c'est : tu joues à quelle version, vraiment ? Choisis-la en créant ton build, ou change quand tu veux avec le sélecteur de version en haut de la page.</p>
 
 <h2>Dofus 3 (live)</h2>
-<p>Le jeu actuel. C'est le défaut, tenu à jour avec le dernier patch et les derniers items. Si tu joues juste à Dofus sur un serveur classique, c'est toi.</p>
+<p>Le jeu actuel. C'est la version sélectionnée par défaut, tenue à jour avec le dernier patch et les derniers items. Si tu joues juste à Dofus sur un serveur classique, c'est toi.</p>
 
 <h2>Beta</h2>
 <p>Le serveur de test, là où Ankama essaie les changements à venir avant qu'ils passent en live. Pratique pour préparer un build autour de ce qui arrive. Garde juste en tête que la donnée bouge et peut changer du jour au lendemain : c'est un aperçu, pas parole d'évangile.</p>
@@ -1994,7 +1994,7 @@ GUIDES = {
 <p>Dofus Touch, a versão mobile, com seu próprio balanceamento e lista de itens (alguns troféus, por exemplo, limitam os bônus de conjunto de outro jeito). Também com seu próprio conjunto de dados, pra seus builds de celular saírem certos.</p>
 
 [[if-readable:touchbeta]]<h2>Touch Beta</h2>
-<p>O canal de testes do Dofus Touch, onde a Ankama experimenta conteúdo novo antes de ele chegar às lojas, como a classe Bellaphone. Tem seu próprio conjunto de dados, então você pode planejar um build de Touch em torno do que está chegando. O mesmo aviso de qualquer beta: os dados mudam e podem variar de um dia pro outro.</p>
+<p>O canal de testes do Dofus Touch, onde a Ankama experimenta conteúdo novo antes de ele chegar às lojas, como a classe Beléfone. Tem seu próprio conjunto de dados, então você pode planejar um build de Touch em torno do que está chegando. O mesmo aviso de qualquer beta: os dados mudam e podem variar de um dia pro outro.</p>
 
 [[/if-readable]]<p><em>Na versão certa? <a href="/setup/">Crie seu build</a> e a ferramenta só mostra o que existe ali.</em></p>
 ''',
@@ -2136,7 +2136,7 @@ GUIDES = {
             'de': {
                 'title': "Builds für PvM, PvP und Kolosseum",
                 'desc': "Derselbe Charakter braucht je nach Modus einen anderen Build: Dungeons farmen, Duelle oder Kolosseum. So gewichtest du jeden Modus, ohne neu zu bauen.",
-                'lead': "Derselbe Charakter braucht je nachdem einen anderen Build, ob du Dungeons farmst, duellierst oder Kolosseum grindest. Gleiche Items, andere Prioritäten: so gewichtest du jeden Modus.",
+                'lead': "Derselbe Charakter braucht einen anderen Build, je nachdem, ob du Dungeons farmst, dich duellierst oder im Kolosseum kämpfst. Gleiche Items, andere Prioritäten: so gewichtest du jeden Modus.",
                 'body': '''
 <h2>Warum ein Build nicht reicht</h2>
 <p>Deine Ausrüstung ändert sich nicht, aber was du von ihr verlangst, schon. Ein PvM-Farmset will Monster löschen, bevor sie zählen; ein Kolosseum-Set will in Runde zehn noch stehen. Steck dieselben Items in beide und du bist überall mittelmäßig. Der Trick ist nicht, drei Sets zu besitzen, sondern dem Optimierer zu sagen, wofür <strong>dieses</strong> Set ist, und es als eigenen Build zu speichern.</p>
@@ -2145,7 +2145,7 @@ GUIDES = {
 <p>Gegen Monster kennst du den Kampf meist, also kannst du auf Angriff setzen. Gewichte dein Element und Schlagkraft hoch, drück fixen und prozentualen Schaden, und behalte nur so viel Vita und Resistenz, wie du für den Dungeon brauchst, den du wirklich läufst. Niemand liest gegenüber deinen Build, also ist es oft richtig, Defensive für rohen Schaden zu opfern. Fixier deine AP, BP und Reichweite für deine Kombo, und lass das Tool alles andere in Schaden stecken.</p>
 
 <h2>PvP und Kolosseum: Resistenz gewinnt Partien</h2>
-<p>Jetzt versucht jemand aktiv, dir die Runde zu ruinieren. Fixe und prozentuale Resistenz springen an die Spitze deiner Gewichte: einen Burst zu überleben ist mehr wert als ein etwas größerer Treffer, den du vielleicht nicht landest. Weisheit zählt auch: Sie senkt, wie viel AP und BP ein Gegner dir abziehen kann, und aus dem eigenen Kit gesperrt zu werden, verliert Kämpfe. Behalte dein Schadenselement, aber wäge es gegen Überleben ab, und schätze Reichweite und BP fürs Positionsspiel.</p>
+<p>Jetzt versucht jemand aktiv, dir die Runde zu ruinieren. Fixe und prozentuale Resistenz springen an die Spitze deiner Gewichte: einen Burst zu überleben ist mehr wert als ein etwas größerer Treffer, den du vielleicht nicht landest. Weisheit zählt auch: Sie senkt, wie viel AP und BP ein Gegner dir abziehen kann, denn wenn dir dadurch deine wichtigsten Zauber fehlen, kann dich das den Kampf kosten. Behalte dein Schadenselement, aber wäge es gegen Überleben ab, und schätze Reichweite und BP fürs Positionsspiel.</p>
 
 <h2>Die drei, die du immer fixierst</h2>
 <p>Egal welcher Modus, AP, BP und Reichweite sind Ziele, keine Regler. Leg die Schwellen fest, die deine Zauber brauchen (sagen wir 11 AP, 6 BP, 4 Reichweite) und fixier sie. Der Optimierer gibt dann jeden übrigen Statpunkt für das aus, was sich zwischen den Modi ändert, statt Ausrüstung zu verschwenden, um eine AP-Zahl zu treffen, die du nie verlangt hast.</p>
@@ -2253,7 +2253,7 @@ GUIDES = {
                 'de': {
                     'title': "Builds für PvM und PvP",
                     'desc': "Derselbe Charakter braucht je nach Modus einen anderen Build: Dungeons farmen oder gegen Spieler kämpfen. So gewichtest du jeden Modus, ohne neu zu bauen.",
-                    'lead': "Derselbe Charakter braucht je nachdem einen anderen Build, ob du Dungeons farmst oder gegen andere Spieler kämpfst. Gleiche Items, andere Prioritäten: so gewichtest du jeden Modus.",
+                    'lead': "Derselbe Charakter braucht einen anderen Build, je nachdem, ob du Dungeons farmst oder gegen andere Spieler kämpfst. Gleiche Items, andere Prioritäten: so gewichtest du jeden Modus.",
                     'body': '''
 <h2>Warum ein Build nicht reicht</h2>
 <p>Deine Ausrüstung ändert sich nicht, aber was du von ihr verlangst, schon. Ein PvM-Farmset will Monster löschen, bevor sie zählen; ein PvP-Set will in Runde zehn noch stehen. Steck dieselben Items in beide und du bist überall mittelmäßig. Der Trick ist nicht, mehrere Sets zu besitzen, sondern dem Optimierer zu sagen, wofür <strong>dieses</strong> Set ist, und es als eigenen Build zu speichern.</p>
@@ -2262,7 +2262,7 @@ GUIDES = {
 <p>Gegen Monster kennst du den Kampf meist, also kannst du auf Angriff setzen. Gewichte dein Element und % Schaden hoch, drück fixen Schaden, und behalte nur so viel Vita und Resistenz, wie du für den Dungeon brauchst, den du wirklich läufst. Niemand liest gegenüber deinen Build, also ist es oft richtig, Defensive für rohen Schaden zu opfern. Fixier deine AP, BP und Reichweite für deine Kombo, und lass das Tool alles andere in Schaden stecken.</p>
 
 <h2>PvP: Resistenz gewinnt Partien</h2>
-<p>Jetzt versucht jemand aktiv, dir die Runde zu ruinieren. Fixe und prozentuale Resistenz springen an die Spitze deiner Gewichte: einen Burst zu überleben ist mehr wert als ein etwas größerer Treffer, den du vielleicht nicht landest. Weisheit zählt auch: Sie senkt, wie viel AP und BP ein Gegner dir abziehen kann, und aus dem eigenen Kit gesperrt zu werden, verliert Kämpfe. Behalte dein Schadenselement, aber wäge es gegen Überleben ab, und schätze Reichweite und BP fürs Positionsspiel.</p>
+<p>Jetzt versucht jemand aktiv, dir die Runde zu ruinieren. Fixe und prozentuale Resistenz springen an die Spitze deiner Gewichte: einen Burst zu überleben ist mehr wert als ein etwas größerer Treffer, den du vielleicht nicht landest. Weisheit zählt auch: Sie senkt, wie viel AP und BP ein Gegner dir abziehen kann, denn wenn dir dadurch deine wichtigsten Zauber fehlen, kann dich das den Kampf kosten. Behalte dein Schadenselement, aber wäge es gegen Überleben ab, und schätze Reichweite und BP fürs Positionsspiel.</p>
 
 <h2>Die drei, die du immer fixierst</h2>
 <p>Egal welcher Modus, AP, BP und Reichweite sind Ziele, keine Regler. Leg die Schwellen fest, die deine Zauber brauchen (sagen wir 11 AP, 6 BP, 4 Reichweite) und fixier sie. Der Optimierer gibt dann jeden übrigen Statpunkt für das aus, was sich zwischen den Modi ändert, statt Ausrüstung zu verschwenden, um eine AP-Zahl zu treffen, die du nie verlangt hast.</p>
@@ -2612,7 +2612,7 @@ GUIDES = {
             'pt': {
                 'title': "Você tem o build: e agora, como conseguir o equipamento?",
                 'desc': "O otimizador te dá um set perfeito, e aí bate a realidade: você não tem uma peça. Como conseguir cada item (dropar, fabricar ou comprar) e por onde começar.",
-                'lead': "O otimizador te dá um set perfeito, e aí bate a realidade: você não tem uma peça sequer. Veja como conseguir o equipamento de verdade, sem quebrar.",
+                'lead': "O otimizador te dá um set perfeito, e aí bate a realidade: você não tem uma peça sequer. Veja como conseguir o equipamento de verdade, sem gastar todos os seus kamas.",
                 'body': '''
 <h2>Três jeitos de conseguir qualquer item</h2>
 <p>Cada peça do seu build vem de um de três lugares: um monstro dropa, alguém fabrica, ou você compra no mercado. A maioria dos itens dá pra conseguir de mais de um jeito, e a rota mais barata muda de servidor pra servidor. O truque é saber qual luta fazer, qual profissão subir, ou quando simplesmente pagar.</p>
@@ -2626,7 +2626,7 @@ GUIDES = {
 <h2>Só comprar</h2>
 <p>Às vezes seu tempo vale mais que os kamas. O mercado (HDV) é a via rápida: procura o item, compara preços e compra. Os preços oscilam com a oferta, então uma peça caríssima hoje pode estar barata semana que vem. Se uma peça do build está sangrando sua bolsa, proíba ela na ferramenta e rode de novo: o próximo item costuma custar uma fração pelo quase mesmo resultado.</p>
 
-<h2>Priorize, não quebre</h2>
+<h2>Priorize as peças sem gastar todos os seus kamas</h2>
 <p>Você não precisa do set completo no primeiro dia. Coloque as peças baratas primeiro, trave as que você tem, e deixe o otimizador preencher o resto com o que dá pra pagar agora. Melhore peça por peça conforme seus kamas sobem. Um set "bom o bastante" que você realmente usa ganha de um perfeito que você não pode pagar.</p>
 
 <p><em>Veja as estatísticas e a receita de um item: <a href="/encyclopedia/">explore a enciclopédia.</a></em></p>
@@ -2714,7 +2714,7 @@ GUIDES = {
 <p>En cualquier página de solución (la tuya o un build compartido), dale a <strong>Añadir a la comparación</strong>. Hazlo en un segundo build (o un tercero, o un cuarto) y abre el <a href="/choose_compare_sets/">comparador</a>. También puedes pegar enlaces de builds compartidos directamente. Tu carrito se queda mientras navegas, así que reúnes candidatos y los comparas todos de golpe.</p>
 
 <h2>Leer el resultado</h2>
-<p>Cada build tiene su columna; con exactamente dos, tienes además una columna <em>diff</em> que detalla la diferencia en cada característica. Los objetos compartidos entre sets se alinean, así que ves al instante qué piezas difieren de verdad y cuáles se repiten. Ahí suele estar la decisión real, no en los totales, sino en las dos o tres ranuras que no son iguales.</p>
+<p>Cada build tiene su columna; con exactamente dos, tienes además una columna <em>Dif.</em> que detalla la diferencia en cada característica. Los objetos compartidos entre sets se alinean, así que ves al instante qué piezas difieren de verdad y cuáles se repiten. Ahí suele estar la decisión real, no en los totales, sino en las dos o tres ranuras que no son iguales.</p>
 
 <h2>Qué comparar</h2>
 <p>El uso obvio es "mi set actual vs. la sugerencia del optimizador". Pero va igual de bien para "variante PvM vs. PvP", "versión barata vs. cara", o zanjar una discusión de gremio metiendo dos builds compartidos juntos. Cuando dudes entre dos direcciones, compáralas en vez de debatirlas.</p>
@@ -2734,7 +2734,7 @@ GUIDES = {
 <p>Em qualquer página de solução (a sua ou um build compartilhado), clique em <strong>Adicionar à comparação</strong>. Faça isso num segundo build (ou num terceiro, ou quarto) e abra o <a href="/choose_compare_sets/">comparador</a>. Você também pode colar links de builds compartilhados direto. Seu carrinho fica enquanto você navega, então você junta candidatos e compara todos de uma vez.</p>
 
 <h2>Ler o resultado</h2>
-<p>Cada build ganha uma coluna; com exatamente dois, você ainda ganha uma coluna <em>diff</em> que detalha a diferença em cada atributo. Os itens compartilhados entre os sets se alinham, então você vê na hora quais peças realmente diferem e quais se repetem. Geralmente é aí que mora a decisão de verdade, não nos totais, mas nos dois ou três slots que não são iguais.</p>
+<p>Cada build ganha uma coluna; com exatamente dois, você ainda ganha uma coluna <em>Dif.</em> que detalha a diferença em cada atributo. Os itens compartilhados entre os sets se alinham, então você vê na hora quais peças realmente diferem e quais se repetem. Geralmente é aí que mora a decisão de verdade, não nos totais, mas nos dois ou três slots que não são iguais.</p>
 
 <h2>O que comparar</h2>
 <p>O uso óbvio é "meu set atual vs. a sugestão do otimizador". Mas serve igual pra "variante PvM vs. PvP", "versão barata vs. cara", ou encerrar uma discussão de guilda colocando dois builds compartilhados juntos. Sempre que estiver dividido entre duas direções, compare em vez de debater.</p>
@@ -2906,7 +2906,7 @@ GUIDES = {
 <p>Les questions de l'assistant (élément, style de jeu, niveau) génèrent un profil de départ raisonnable, et le <a href="/smartbuild/">build intelligent</a> fait pareil depuis une description texte. Pars de là. Puis ouvre la page des poids et ajuste : monte les résistances pour un feeling tanky, monte le critique pour un build crit, mets la prospection à zéro si tu ne farmes jamais. Retoucher un bon preset bat l'écriture de vingt chiffres à partir de rien.</p>
 
 <h2>Les poids sont des souhaits ; les minimums sont des règles</h2>
-<p>Si quelque chose est non négociable (12 PA, 6 PM, un plancher de vitalité), ne gonfle pas son poids : mets un <strong>minimum</strong> à la place. Un minimum est une contrainte dure que le solveur doit satisfaire ; un poids est une préférence qu'il arbitre contre tout le reste. Surponder les PA «&nbsp;par sécurité&nbsp;» est l'erreur classique : le solveur court après des PA que le stuff a déjà et néglige les stats que tu voulais vraiment.</p>
+<p>Si quelque chose est non négociable (12 PA, 6 PM, un plancher de vitalité), ne gonfle pas son poids : mets un <strong>minimum</strong> à la place. Un minimum est une contrainte dure que le solveur doit satisfaire ; un poids est une préférence qu'il arbitre contre tout le reste. Surpondérer les PA «&nbsp;par sécurité&nbsp;» est l'erreur classique : le solveur court après des PA que le stuff a déjà et néglige les stats que tu voulais vraiment.</p>
 
 <h2>Quand le résultat semble bizarre</h2>
 <p>Une solution étrange, c'est presque toujours les poids qui parlent. Trop de vitalité et pas de dégâts ? Ton poids vitalité domine. Un emplacement vide ? Aucun item n'y apporte de valeur positive avec tes poids. Itère : change un chiffre, relance, compare. Le <a href="/choose_compare_sets/">comparateur</a> montre exactement ce que ta retouche t'a acheté.</p>
@@ -3297,7 +3297,7 @@ GUIDES = {
 <p>Dentro de una clase, la bifurcación real es la vía elemental: un build de fuego y uno de aire de la misma clase se equipan de forma totalmente distinta y a menudo también se juegan distinto. Quedarse mono elemento o repartirse es un tema aparte, tratado en <a href="/guides/mono-vs-multi-element/">mono o multi elemento</a>. Ante la duda, elige la vía que el equipo de tu versión realmente sostiene a tu nivel: esa suele ser la restricción que decide.</p>
 
 <h2>Deja que el optimizador absorba la decisión</h2>
-<p>Aquí es donde la herramienta hace el trabajo pesado: cuando <a href="/setup/">creas un build</a>, Dofus Fashionista pondera las características para tu clase, tu elemento y tu versión exacta del juego, porque una característica que gana combates en una versión puede ser peso muerto en otra. Los estilos predefinidos (glass cannon, tanque, equilibrado) inclinan esos pesos hacia tu forma de jugar, y <a href="/guides/tuning-your-weights/">todo se puede reajustar</a> cuando conozcas tus prioridades.</p>
+<p>Aquí es donde la herramienta hace el trabajo pesado: cuando <a href="/setup/">creas un build</a>, Dofus Fashionista pondera las características para tu clase, tu elemento y tu versión exacta del juego, porque una característica que gana combates en una versión puede ser peso muerto en otra. Los estilos predefinidos (cañón de cristal, tanque, equilibrado) inclinan esos pesos hacia tu forma de jugar, y <a href="/guides/tuning-your-weights/">todo se puede reajustar</a> cuando conozcas tus prioridades.</p>
 
 <h2>Haz una audición a tu lista corta</h2>
 <p>Los builds son gratis y toman un minuto. Preselecciona dos o tres clases, genera un build para cada una al nivel que realmente juegas y <a href="/guides/comparing-builds/">compara los resultados lado a lado</a>. Ver lo que cada clase lleva y alcanza de verdad a tu nivel responde mejor la pregunta que cualquier ranking escrito para la versión de otro.</p>
@@ -3480,7 +3480,7 @@ GUIDES = {
 <p>Um build novo assume suas características totalmente pergaminhadas, 100 em cada. Se o seu personagem não está, a ferramenta otimiza um personagem um pouco mais rico que o seu: os totais, as condições de itens que você cumpre e a melhor distribuição dos seus pontos mudam. Abra a página de características do seu build e coloque seu estado real de pergaminhos, leva dez segundos e todas as sugestões seguintes vão servir no seu personagem de verdade.</p>
 
 <h2>Com o que você não precisa se preocupar</h2>
-<p>As regras chatas do jogo já são aplicadas por você: as condições dos itens são verificadas antes de qualquer sugestão, os bônus de conjunto são contados direito e os tetos por versão, como os limites de troféus, são respeitados. O seu trabalho é gosto e honestidade sobre como você joga. A aritmética está coberta. E se ainda quiser ler a ficha de um item como um pro, comece por <a href="/guides/reading-an-item/">lendo um item</a>.</p>
+<p>A ferramenta já aplica as regras do jogo por você: as condições dos itens são verificadas antes de qualquer sugestão, os bônus de conjunto são contados direito e os tetos por versão, como os limites de troféus, são respeitados. O seu trabalho é gosto e honestidade sobre como você joga. A aritmética está coberta. E se ainda quiser ler a ficha de um item como um pro, comece por <a href="/guides/reading-an-item/">lendo um item</a>.</p>
 
 <p><em>Se reconheceu em alguma dessas armadilhas? <a href="/quickstart/">Refaça seu build em dois minutos</a> e veja o que muda.</em></p>
 ''',
@@ -3731,7 +3731,7 @@ GUIDES = {
 <p>A resistência elemental em porcentagem tem <strong>teto de 50%</strong> para os jogadores no Dofus 3, no beta, no Dofus 2 e no Dofus Retro (1.29). O Dofus Touch é a exceção: desde a atualização 1.59 (junho de 2023), o teto lá é de <strong>35%</strong> por elemento, tanto no PvM quanto no PvP. Quando um elemento chega ao teto, mais porcentagem nesse elemento não faz nada contra o dano normal. Então um equipamento que mostra +65% de resistência de Fogo só usa 50 de verdade, ou 35 no Touch. O otimizador sabe disso e não desperdiça seu build atrás de porcentagem além do teto útil: é por isso que às vezes ele para de adicionar equipamento de resistência que parece que deveria ajudar. Essa também é a resposta à pergunta mais comum sobre resistência: <strong>100% é inalcançável</strong>, e nenhuma porcentagem deixa você imune a um elemento.</p>
 
 <h2>Quando o excedente ainda ajuda</h2>
-<p>Há uma situação em que passar do teto compensa: a <strong>vulnerabilidade</strong>. No PvP, e com algumas mecânicas de monstros, suas resistências são reduzidas por debuffs. Uma margem acima do teto te mantém nele mesmo depois de uma vulnerabilidade de -10%, então no PvP competitivo os jogadores sobrecarregam de propósito um ou dois elementos. A resistência fixa, por outro lado, não tem teto: cada ponto sempre faz algo, principalmente contra o dano que corrói e feitiços de vários golpes.</p>
+<p>Há uma situação em que passar do teto compensa: a <strong>vulnerabilidade</strong>. No PvP, e com algumas mecânicas de monstros, suas resistências são reduzidas por debuffs. Uma margem acima do teto te mantém nele mesmo depois de uma vulnerabilidade de -10%, então no PvP competitivo os jogadores sobrecarregam de propósito um ou dois elementos. A resistência fixa, por outro lado, não tem teto: cada ponto sempre faz algo, principalmente contra golpes leves e feitiços de vários golpes.</p>
 
 <h2>Como ponderar na ferramenta</h2>
 <p>No PvM, dê peso à porcentagem de resistência dos elementos que de fato te ameaçam e pare de se preocupar quando o build atinge o teto. No PvP, aumente de propósito pela margem de vulnerabilidade, e dê algum peso também à resistência fixa. Você não insere alvos item a item: você diz à ferramenta quanto a resistência vale para você nos <a href="/guides/tuning-your-weights/">pesos</a>, do mesmo jeito que <a href="/guides/stats-explained/">avaliaria qualquer outro atributo</a>, e ela encontra o set que encaixa.</p>
@@ -3866,7 +3866,7 @@ GUIDES = {
 <p>Wenn die Monster, die du farmst, eine Schwäche teilen, die deine Klasse treffen kann, zieh es durch: gewichte dieses Element und seinen Wert (Stärke für Erde, Intelligenz für Feuer, Flinkheit für Luft, Glück für Wasser) im Optimierer hoch und lass ihn die Ausrüstung suchen, die das Element pusht. Ein <a href="/guides/mono-vs-multi-element/">fokussierter Build</a> multipliziert, was die Schwäche dir schon schenkt. So entstehen Farm-Builds: nicht für alles gemacht, sondern für den Dungeon, den du zwanzigmal läufst.</p>
 
 <h2>Wenn du die Schwäche nicht treffen kannst</h2>
-<p>Du rüstest nicht für jeden Kampf um, und manche Klassen sind auf ihr Element festgelegt. Die gute Nachricht: der größte Gewinn liegt schon darin, die stärkste Resistenz des Monsters zu meiden. Sein zweitbestes Element zu treffen ist meist völlig in Ordnung; deinen Schaden in das Element zu stecken, das es wegstecken soll, das kostet. Im Team überlass das schwache Element dem, der es ohnehin trifft, und denk an die umgekehrte Logik: die Elemente, mit denen Monster angreifen, entscheiden, welche <a href="/guides/resistance-explained/">deiner eigenen Resistenzen</a> zählen.</p>
+<p>Du rüstest nicht für jeden Kampf um, und manche Klassen sind auf ihr Element festgelegt. Die gute Nachricht: der größte Gewinn liegt schon darin, die stärkste Resistenz des Monsters zu meiden. Das Element mit seiner zweitniedrigsten Resistenz zu wählen, reicht meist aus; deinen Schaden in das Element zu stecken, das es wegstecken soll, das kostet. Im Team überlass das schwache Element dem, der es ohnehin trifft, und denk an die umgekehrte Logik: die Elemente, mit denen Monster angreifen, entscheiden, welche <a href="/guides/resistance-explained/">deiner eigenen Resistenzen</a> zählen.</p>
 
 <p><em>Such dir einen Dungeon, den du ständig läufst, schau seine Monster im <a href="/encyclopedia/monsters/">Bestiarium</a> nach und <a href="/quickstart/">bau ein Set</a>, das ihre Schwäche voll ausnutzt.</em></p>
 ''',
@@ -3924,7 +3924,7 @@ GUIDES = {
 [[if:7115]]<li>un [[name:7115]] donne [[lines:7115]] ;</li>
 [[/if]]<li>un [[name:7043]] donne [[lines:7043]].</li>
 </ul>
-<p>Ce sont les récompenses de très longues quêtes, et c'est exactement cette largeur qui justifie un emplacement.[[if:22018:lines]] Les Prysmaradites reviennent au troc : un [[name:22018]], niveau [[level:22018]], donne <strong>[[lines:22018]]</strong>. Cette perte n'est pas un détail, donc une Prysmaradite doit mériter sa place face à un Dofus qui, lui, ne coûte rien.[[/if]][[if:22018:nolines]] Sur [[slot-version]], les Prysmaradites ne portent aucune ligne de caractéristique : chacune donne plutôt un effet pendant le combat, [[name:22018]] (niveau [[level:22018]]) par exemple. L'optimiseur compte les caractéristiques, donc ces effets restent hors de ses calculs, et c'est à toi de juger si l'une d'elles vaut un emplacement.[[/if]]</p>
+<p>Ce sont les récompenses de très longues quêtes, et c'est exactement cette largeur qui justifie un emplacement.[[if:22018:lines]] Les Prysmaradites, elles, donnent un bonus en échange d'un malus : un [[name:22018]], niveau [[level:22018]], donne <strong>[[lines:22018]]</strong>. Cette perte n'est pas un détail, donc une Prysmaradite doit mériter sa place face à un Dofus qui, lui, ne coûte rien.[[/if]][[if:22018:nolines]] Sur [[slot-version]], les Prysmaradites ne portent aucune ligne de caractéristique : chacune donne plutôt un effet pendant le combat, [[name:22018]] (niveau [[level:22018]]) par exemple. L'optimiseur compte les caractéristiques, donc ces effets restent hors de ses calculs, et c'est à toi de juger si l'une d'elles vaut un emplacement.[[/if]]</p>
 
 <h2>Dofus Retro joue à un jeu bien plus simple</h2>
 <p>Retro n'a <strong>ni trophées ni Prysmaradites</strong>. Ses six emplacements se remplissent parmi dix-sept objets, dont douze sont les Dofus classiques de niveau 6 : Émeraude, Turquoise, Pourpre, Vulbis, Ocre, Ivoire, Cawotte, Ébène, Kaliptus et les autres. Pas d'échelle de paliers, pas de famille à contrepartie à peser. Si tu as appris le jeu des trophées sur le moderne, rien de ce raisonnement ne se transpose sur Retro, et l'inverse est tout aussi vrai.</p>
@@ -3937,11 +3937,11 @@ GUIDES = {
             },
             'es': {
                 'title': 'Dofus y trofeos: cómo llenar tus seis ranuras',
-                'desc': "Seis ranuras y hasta tres familias que se los disputan: trofeos, Dofus y Prysmaradites. Qué va en cada uno y qué te cuesta.",
-                'lead': "Todo personaje tiene seis de estas ranuras y, en el juego moderno, son la decisión más disputada de tu build. Esto es lo que puede ir en ellos y cómo elegir.",
+                'desc': "Seis ranuras y hasta tres familias que se las disputan: trofeos, Dofus y Prysmaradites. Qué va en cada una y qué te cuesta.",
+                'lead': "Todo personaje tiene seis de estas ranuras y, en el juego moderno, son la decisión más disputada de tu build. Esto es lo que puede ir en ellas y cómo elegir.",
                 'body': '''
 <h2>Seis ranuras, tres familias</h2>
-<p>Tu personaje lleva <strong>seis</strong> de estas ranuras en todas las versiones del juego. Lo que puedes meter en ellos es donde las versiones se separan. En Dofus 3, la beta y Dofus 2 hay más de trescientos candidatos, repartidos en tres familias: <strong>trofeos</strong>, <strong>Dofus</strong> propiamente dichos y <strong>Prysmaradites</strong>. Dofus Touch tiene los trofeos y los Dofus, con su propio catálogo, y ningún Prysmaradite.</p>
+<p>Tu personaje lleva <strong>seis</strong> de estas ranuras en todas las versiones del juego. Lo que puedes meter en ellas es donde las versiones se separan. En Dofus 3, la beta y Dofus 2 hay más de trescientos candidatos, repartidos en tres familias: <strong>trofeos</strong>, <strong>Dofus</strong> propiamente dichos y <strong>Prysmaradites</strong>. Dofus Touch tiene los trofeos y los Dofus, con su propio catálogo, y ningún Prysmaradite.</p>
 
 <h2>Los trofeos: unos gratis, otros con factura</h2>
 <p>En [[slot-version]], los trofeos llegan por escalones, y muchos no cuestan nada: un [[name:12712]] (nivel [[level:12712]]) da [[lines:12712]] y un [[name:12713]] (nivel [[level:12713]]) da [[lines:12713]], sin quitarte nada a cambio. Otros cobran desde el primer escalón, y ahí es donde pican los jugadores: un [[name:13748]] da <strong>[[lines:13748]]</strong>, y un [[name:13829]] da <strong>[[lines:13829]]</strong>. Cuanto más alto el escalón, más pide a cambio ese tipo de trofeo.[[if:34612]] Los invocadores tienen el suyo: un [[name:34612]] (nivel [[level:34612]]) da [[lines:34612]].[[/if]][[if:34613]] Un [[name:34613]] (nivel [[level:34613]]) da [[lines:34613]].[[/if]][[if:34616]] Una [[name:34616]] (nivel [[level:34616]]) da [[lines:34616]], un trofeo para cargar y farmear más que para pegar.[[/if]][[trophy-condition]]</p>
@@ -3965,25 +3965,25 @@ GUIDES = {
             },
             'pt': {
                 'title': 'Dofus e troféus: como preencher seus seis espaços',
-                'desc': "Seis espaços e até três famílias disputando: troféus, Dofus e Prysmaradites. O que vai em cada um e quanto custa.",
+                'desc': "Seis espaços e até três famílias disputando: troféus, Dofus e Prismaraditas. O que vai em cada um e quanto custa.",
                 'lead': "Todo personagem tem seis desses espaços e, no jogo moderno, são a decisão mais disputada do seu build. Aqui está o que pode entrar neles e como escolher.",
                 'body': '''
 <h2>Seis espaços, três famílias</h2>
-<p>Seu personagem carrega <strong>seis</strong> desses espaços, em todas as versões do jogo. O que dá para colocar neles é onde as versões se separam. No Dofus 3, no beta e no Dofus 2 há mais de trezentos candidatos, divididos em três famílias: <strong>troféus</strong>, <strong>Dofus</strong> propriamente ditos e <strong>Prysmaradites</strong>. O Dofus Touch tem os troféus e os Dofus, com o catálogo dele, e nenhum Prysmaradite.</p>
+<p>Seu personagem carrega <strong>seis</strong> desses espaços, em todas as versões do jogo. O que dá para colocar neles é onde as versões se separam. No Dofus 3, no beta e no Dofus 2 há mais de trezentos candidatos, divididos em três famílias: <strong>troféus</strong>, <strong>Dofus</strong> propriamente ditos e <strong>Prismaraditas</strong>. O Dofus Touch tem os troféus e os Dofus, com o catálogo dele, e nenhuma Prismaradita.</p>
 
 <h2>Troféus: uns de graça, outros com conta</h2>
 <p>No [[slot-version]], os troféus vêm em degraus, e muitos não custam nada: um [[name:12712]] (nível [[level:12712]]) dá [[lines:12712]] e um [[name:12713]] (nível [[level:12713]]) dá [[lines:12713]], sem tirar nada de volta. Outros cobram desde o primeiro degrau, e é aí que os jogadores se dão mal: um [[name:13748]] dá <strong>[[lines:13748]]</strong>, e um [[name:13829]] dá <strong>[[lines:13829]]</strong>. Quanto mais alto o degrau, mais esse tipo de troféu cobra de volta.[[if:34612]] Os invocadores têm o deles: um [[name:34612]] (nível [[level:34612]]) dá [[lines:34612]].[[/if]][[if:34613]] Um [[name:34613]] (nível [[level:34613]]) dá [[lines:34613]].[[/if]][[if:34616]] Uma [[name:34616]] (nível [[level:34616]]) dá [[lines:34616]], um troféu para carregar e farmar mais do que para bater.[[/if]][[trophy-condition]]</p>
 
-<h2>Dofus[[if:22018]] e Prysmaradites[[/if]]: a ponta cara</h2>
+<h2>Dofus[[if:22018]] e Prismaraditas[[/if]]: a ponta cara</h2>
 <p>No [[slot-version]], os Dofus são largos em vez de afiados:</p>
 <ul>
 [[if:7115]]<li>um [[name:7115]] dá [[lines:7115]];</li>
 [[/if]]<li>um [[name:7043]] dá [[lines:7043]].</li>
 </ul>
-<p>São a recompensa de cadeias de missões longuíssimas, e é exatamente essa largura que justifica um espaço.[[if:22018:lines]] Os Prysmaradites voltam à troca: um [[name:22018]], de nível [[level:22018]], dá <strong>[[lines:22018]]</strong>. Essa perda não é detalhe, então um Prysmaradite precisa merecer o espaço diante de um Dofus que não custa nada.[[/if]][[if:22018:nolines]] No [[slot-version]], os Prysmaradites não têm nenhuma linha de característica: cada um dá um efeito durante o combate, por exemplo [[name:22018]] (nível [[level:22018]]). O otimizador conta características, então esses efeitos ficam fora das contas dele, e decidir se um merece um espaço é com você.[[/if]]</p>
+<p>São a recompensa de cadeias de missões longuíssimas, e é exatamente essa largura que justifica um espaço.[[if:22018:lines]] As Prismaraditas voltam à troca: uma [[name:22018]], de nível [[level:22018]], dá <strong>[[lines:22018]]</strong>. Essa perda não é detalhe, então uma Prismaradita precisa merecer o espaço diante de um Dofus que não custa nada.[[/if]][[if:22018:nolines]] No [[slot-version]], as Prismaraditas não têm nenhuma linha de característica: cada uma dá um efeito durante o combate, por exemplo [[name:22018]] (nível [[level:22018]]). O otimizador conta características, então esses efeitos ficam fora das contas dele, e decidir se uma merece um espaço é com você.[[/if]]</p>
 
 <h2>O Dofus Retro joga um jogo bem mais simples</h2>
-<p>O Retro não tem <strong>troféus nem Prysmaradites</strong>. Seus seis espaços são preenchidos entre dezessete itens, e doze deles são os Dofus clássicos de nível 6: Esmeralda, Turquesa, Carmesim, Vulbis, Ocre, Marfim, Cenouwa, Ébano, Kaliptus e companhia. Não há escada de degraus nem família com contrapartida para pesar. Se você aprendeu o jogo dos troféus no moderno, nada desse raciocínio se transfere para o Retro, e o contrário também não.</p>
+<p>O Retro não tem <strong>troféus nem Prismaraditas</strong>. Seus seis espaços são preenchidos entre dezessete itens, e doze deles são os Dofus clássicos de nível 6: Esmeralda, Turquesa, Carmesim, Vulbis, Ocre, Marfim, Cenouwa, Ébano, Kaliptus e companhia. Não há escada de degraus nem família com contrapartida para pesar. Se você aprendeu o jogo dos troféus no moderno, nada desse raciocínio se transfere para o Retro, e o contrário também não.</p>
 
 <h2>Deixe o otimizador pesar a troca</h2>
 <p>É um espaço em que a conta na mão desanda rápido, porque as contrapartidas não estão na mesma moeda que os ganhos: um PA vale o PM que ele custa? O bloqueio vale a fuga que ele tira? O otimizador já conhece cada candidato e cada penalidade colada nele, e os pesa pelas suas prioridades em vez de por uma tier list. Ajuste o que importa para você, rode e veja o que ele colocou nesses seis espaços.</p>
@@ -4472,12 +4472,12 @@ GUIDES = {
 ''',
                 },
                 'fr': {
-                    'title': 'Meilleur combo ce tour : ce que le chiffre compte vraiment',
+                    'title': 'Meilleur tour : ce que le chiffre compte vraiment',
                     'desc': "La page des sorts calcule le tour le plus violent que ton build peut sortir. Voici ce qui entre dans ce chiffre, et ce qu'il laisse volontairement de côté.",
                     'lead': "Sur la page des sorts d'un build, Dofus Fashionista cherche le tour le plus violent que tu pourrais lancer et en affiche le total. C'est un chiffre utile, à condition de savoir ce qu'il compte et ce qu'il ne compte pas.",
                     'body': '''
 <h2>Ce que le site cherche</h2>
-<p>Le panneau prend tes PA du tour et essaie toutes les combinaisons de tes sorts de dégâts, jusqu'à huit lancers de profondeur, en gardant celle qui tape le plus fort. C'est une vraie recherche, pas une règle de pouce : elle trouvera sans problème qu'enchaîner trois fois un petit sort bat un lancer de ton sort signature.</p>
+<p>Le panneau prend tes PA du tour et essaie toutes les combinaisons de tes sorts de dégâts, jusqu'à huit lancers de profondeur, en gardant celle qui tape le plus fort. C'est une vraie recherche, pas une estimation à la louche : elle trouvera sans problème qu'enchaîner trois fois un petit sort bat un lancer de ton sort signature.</p>
 
 <h2>Les PA de départ</h2>
 <p>Un personnage commence son tour avec <strong>6 PA</strong>, 7 à partir du niveau 100, et ton stuff s'ajoute. Le total est plafonné à <strong>12</strong> : dès que ton build y est, le panneau n'a plus rien de plus à dépenser, quoi que tu empiles derrière. Si ton combo a besoin d'un palier, verrouille les PA au lieu de les pondérer, voir <a href="/guides/ap-mp-range-caps/">le guide des plafonds</a>.</p>
@@ -4673,7 +4673,7 @@ GUIDES = {
 ''',
                 },
                 'fr': {
-                    'title': 'Meilleur combo sur Dofus Retro : pas de plafond PA, et moins de sorts',
+                    'title': 'Meilleur tour Dofus Retro : PA sans plafond, moins de sorts',
                     'desc': "Retro lit le panneau du meilleur tour autrement : la 1.29 n'a jamais eu la limitation PA, donc le tour ne s'arrête pas à 12 PA.",
                     'lead': "Le panneau du meilleur tour tourne sur Dofus Retro, mais deux choses propres à la 1.29 changent la lecture : il n'y a pas de plafond de PA, et le livre de sorts est bien plus court.",
                     'body': '''
@@ -4698,7 +4698,7 @@ GUIDES = {
 <p>Un personaje de Retro empieza con <strong>6 PA</strong>, 7 a partir del nivel 100, como todos, y el equipo se suma. La diferencia es que la 1.29 nunca recibió la limitación de PA, PM y alcance que introdujo el juego moderno, así que nada detiene el total en 12. Apila +10 PA a partir del nivel 100 y el panel busca de verdad un turno de 17 PA.</p>
 
 <h2>Un libro de hechizos más corto</h2>
-<p>Las clases de Retro tienen muchos menos hechizos de daño que las modernas: un Iop de nivel 200 lee aquí [[spells:Iop]] hechizos utilizables, frente a [[spells:Iop:dofus3]] en Dofus 3. Menos opciones significan una búsqueda más corta y una respuesta más tajante, y hacen que los umbrales de PA pesen más, porque hay menos con que llenar un turno.</p>
+<p>Las clases de Retro tienen muchos menos hechizos de daño que las modernas: un Yopuka de nivel 200 dispone aquí de [[spells:Iop]] hechizos utilizables, frente a [[spells:Iop:dofus3]] en Dofus 3. Menos opciones significan una búsqueda más corta y una respuesta más tajante, y hacen que los umbrales de PA pesen más, porque hay menos con que llenar un turno.</p>
 
 <h2>Qué cambia al equiparte</h2>
 <p>Como los PA no están limitados, siguen rindiendo en Retro mucho después del punto en que se desperdiciarían en otras versiones. Conviene recordarlo al ponderar: la costumbre moderna de parar en 12 PA viene de una regla que la 1.29 no tiene.</p>
@@ -4875,7 +4875,7 @@ GUIDES = {
 <p>Jeder Build entscheidet in den Optionen, wie es das Inventar nutzt:</p>
 <ul>
 <li><strong>Nur Enzyklopädie-Gegenstände</strong>: Das Inventar wird ignoriert. Gut, um einen Build zu planen, den du noch nicht gefarmt hast.</li>
-<li><strong>Enzyklopädie-Gegenstände und mein Inventar</strong>: Der ganze Katalog bleibt verfügbar, aber ein Item, das du besitzt, wird mit deinen Werten bewertet. Das ist die ehrliche Mitte: Es darf dir weiter vorschlagen, was du nicht hast, und lügt nicht über das, was du hast.</li>
+<li><strong>Enzyklopädie-Gegenstände + mein Inventar</strong>: Der ganze Katalog bleibt verfügbar, aber ein Item, das du besitzt, wird mit deinen Werten bewertet. Das ist die ehrliche Mitte: Es darf dir weiter vorschlagen, was du nicht hast, und lügt nicht über das, was du hast.</li>
 <li><strong>Nur Gegenstände aus meinem Inventar</strong>: Die Auswahl schrumpft auf diesen Ordner. Das beantwortet eine andere Frage, nämlich den besten Build, den du <em>heute Abend</em> anlegen kannst, ohne einzukaufen.</li>
 </ul>
 
@@ -5284,21 +5284,21 @@ GUIDES = {
             },
             'fr': {
                 'title': "Stuff de soigneur : ce qui augmente vraiment tes soins",
-                'desc': "Un soin suit la caractéristique de son élément et prend le stat Soins en plat. La Puissance et les Dommages n'y font rien. Comment stuffer un soigneur.",
+                'desc': "Un soin suit la caractéristique de son élément et reçoit un bonus fixe de Soins. La Puissance et les Dommages n'y font rien. Comment stuffer un soigneur.",
                 'lead': "Soigner n'est pas taper, et les stats qui augmentent les soins ne sont pas celles qui augmentent les dégâts. Voici de quoi dépend vraiment ton soin, et comment le peser.",
                 'body': '''
 <h2>De quoi un soin est fait</h2>
-<p>Un sort de soin a une <strong>base</strong>, les nombres écrits sur le sort. Deux choses la modifient. La caractéristique de l'élément du sort multiplie cette base, exactement comme elle multiplie les dégâts : un soin de feu suit l'Intelligence, un soin d'eau suit la Chance, et ainsi de suite. Ensuite le stat <strong>Soins</strong> de ton stuff s'ajoute par-dessus, en plat, une fois par soin.</p>
-<p>C'est pour cela que les deux stats ne servent pas les mêmes sorts. Un sort à grosse base profite surtout de la caractéristique, parce que le pourcentage s'applique à un grand nombre. Un petit soin lancé plusieurs fois par tour profite surtout des Soins, parce que le bonus plat tombe à chaque lancer.</p>
+<p>Un sort de soin a une <strong>base</strong>, les nombres écrits sur le sort. Deux choses la modifient. La caractéristique de l'élément du sort multiplie cette base, exactement comme elle multiplie les dégâts : un soin de feu suit l'Intelligence, un soin d'eau suit la Chance, et ainsi de suite. Ensuite la caractéristique <strong>Soins</strong> de ton stuff s'ajoute sous forme de bonus fixe, une fois par soin.</p>
+<p>C'est pour cela que les deux stats ne servent pas les mêmes sorts. Un sort à grosse base profite surtout de la caractéristique, parce que le pourcentage s'applique à un grand nombre. Un petit soin lancé plusieurs fois par tour profite surtout des Soins, parce que le bonus fixe tombe à chaque lancer.</p>
 
 <h2>Ce qui ne fait absolument rien</h2>
-<p>La Puissance, que Retro nomme % de dommages, les Dommages plats et les Dommages critiques sont des stats de dégâts. Ils ne touchent pas un soin, et les Dommages dans l'élément de ton soin non plus. Un soigneur en stuff de dégâts porte des statistiques qui ne se déclenchent jamais, et c'est la façon la plus courante de rater ce build.</p>
+<p>La Puissance, que Retro nomme % de dommages, les Dommages fixes et les Dommages critiques sont des stats de dégâts. Ils ne touchent pas un soin, et les Dommages dans l'élément de ton soin non plus. Un soigneur en stuff de dégâts porte des statistiques qui ne se déclenchent jamais, et c'est la façon la plus courante de rater ce build.</p>
 
 <h2>Les soins critiques</h2>
 <p>Un soin peut être critique, et sa ligne critique est simplement une base plus haute. Les coups critiques valent donc le détour sur un soigneur exactement quand le soin critique du sort est nettement plus gros que le soin normal, et ne valent rien quand il ne l'est pas. La page du sort affiche les deux lignes côte à côte.</p>
 
 <h2>Les soins écrits en pourcentage de vie</h2>
-<p>Certains sorts rendent un pourcentage de la vie de la cible au lieu d'un nombre de points. Ceux-là ne lisent ni tes caractéristiques ni ton stat Soins : il n'y a rien à stuffer pour eux. Si ton jeu repose sur ce genre de sort, mets le stuff là où il sert à autre chose.</p>
+<p>Certains sorts rendent un pourcentage de la vie de la cible au lieu d'un nombre de points. Ceux-là ne lisent ni tes caractéristiques ni ta caractéristique Soins : il n'y a rien à stuffer pour eux. Si ton jeu repose sur ce genre de sort, mets le stuff là où il sert à autre chose.</p>
 
 <h2>Un soigneur mort ne soigne pas</h2>
 <p>La Vitalité et les résistances ne sont pas une distraction sur un build de support, elles font partie du travail. Les PA aussi : un lancer de plus par tour vaut mieux que quelques points de Soins, et contrairement aux Soins il t'achète la liberté de bouger et d'agir quand même.</p>
@@ -5436,7 +5436,7 @@ GUIDES = {
 <p>Quand la donnée existe, la ligne indique le taux de drop le plus rare de toute la panoplie. Ce chiffre décide du plan plus que n'importe quel autre : une panoplie dont la pire pièce tombe à 5 %, c'est un week-end ; à 0,1 %, c'est un chantier. Si un build repose sur un seul objet très rare, regarde ce que coûte le deuxième meilleur avant de t'engager sur le premier.</p>
 
 <h2>Optimiser à partir de ce que tu as</h2>
-<p>L'outil peut construire depuis ton propre inventaire plutôt que depuis tout le jeu. Remplis un dossier d'inventaire, puis choisis un mode dans les options du build : tout ce que le jeu propose, seulement ce que tu possèdes, ou un mélange qui comble les trous que tu laisses ouverts. "Seulement ce que je possède" répond à une autre question, souvent plus utile : quel est le meilleur stuff que je peux porter <em>ce soir</em>.</p>
+<p>L'outil peut construire depuis ton propre inventaire plutôt que depuis tout le jeu. Remplis un dossier d'inventaire, puis choisis un mode dans les options du build : tout ce que le jeu propose, uniquement les objets de ton inventaire, ou un mélange qui comble les trous que tu laisses ouverts. "Uniquement les objets de mon inventaire" répond à une autre question, souvent plus utile : quel est le meilleur stuff que je peux porter <em>ce soir</em>.</p>
 
 <h2>Verrouille ce que tu as, exclus ce que tu ne chasseras pas</h2>
 <p>Deux réglages font l'essentiel. Verrouille une pièce que tu possèdes déjà et l'optimiseur construit autour au lieu de te proposer quelque chose à acheter. Exclus un objet que tu ne farmeras jamais et il cesse de revenir dans chaque solution. Un build que tu assembles vaut mieux qu'un meilleur build que tu ne portes jamais.</p>
@@ -5449,28 +5449,28 @@ GUIDES = {
             },
             'es': {
                 'title': 'Construir con presupuesto: fabricar, farmear o dejarlo',
-                'desc': 'La herramienta dice cómo se consigue cada pieza y puede optimizar con lo que ya tienes. Cómo sacar un equipo que puedas montar de verdad.',
-                'lead': 'Un equipo vale lo que puedas llevar de verdad. Esto es lo que la herramienta te dice sobre conseguir las piezas, y cómo hacer que planifique con lo que ya tienes.',
+                'desc': 'La herramienta dice cómo se consigue cada pieza y puede optimizar con lo que ya tienes. Cómo sacar un build que puedas montar de verdad.',
+                'lead': 'Un build vale lo que puedas llevar de verdad. Esto es lo que la herramienta te dice sobre conseguir las piezas, y cómo hacer que planifique con lo que ya tienes.',
                 'body': '''
-<h2>La línea debajo de tu equipo</h2>
-<p>Debajo de cada solución, Dofus Fashionista escribe una línea sobre cómo conseguirlo, del tipo "4 piezas fabricables, 3 piezas solo por drop, la más rara al 0,35 %". Es lo primero que hay que leer después de las características. Dos equipos pueden puntuar igual y costar un mes de diferencia.</p>
+<h2>La línea debajo de tu build</h2>
+<p>Debajo de cada solución, Dofus Fashionista escribe una línea sobre cómo conseguirlo, del tipo "4 piezas fabricables, 3 piezas solo por drop, la más rara al 0,35 %". Es lo primero que hay que leer después de las características. Dos builds pueden puntuar igual y costar un mes de diferencia.</p>
 
 <h2>Fabricable no quiere decir barato</h2>
 <p>Una pieza fabricable significa que la receta existe y la página la muestra. Aun así hacen falta los ingredientes, y algunos son drops raros. Lo que la fabricación te compra de verdad es <strong>certeza</strong>: puedes planificar, farmear los ingredientes en el orden que quieras, y tendrás el objeto. Un drop es un billete de lotería pagado con tus tardes.</p>
 
 <h2>El porcentaje más raro es el precio real</h2>
-<p>Cuando el dato existe, la línea nombra el drop más raro de todo el set. Ese número decide el plan más que ningún otro: un set cuya peor pieza cae al 5 % es un fin de semana; al 0,1 % es toda una odisea. Si un equipo depende de un único objeto rarísimo, mira cuánto cuesta el segundo mejor antes de comprometerte con el primero.</p>
+<p>Cuando el dato existe, la línea nombra el drop más raro de todo el build. Ese número decide el plan más que ningún otro: un build cuya peor pieza cae al 5 % es un fin de semana; al 0,1 % es toda una odisea. Si un build depende de un único objeto rarísimo, compara el coste de los dos mejores builds antes de decidirte por el primero.</p>
 
 <h2>Optimizar con lo que ya tienes</h2>
-<p>La herramienta puede construir desde tu inventario en lugar de desde todo el juego. Rellena una carpeta de inventario y elige un modo en las opciones del build: todo lo que hay en el juego, solo lo que posees, o una mezcla que rellene las ranuras que dejes abiertos. "Solo lo que poseo" responde a otra pregunta, a menudo más útil: cuál es el mejor equipo que puedo llevar <em>esta noche</em>.</p>
+<p>La herramienta puede construir desde tu inventario en lugar de desde todo el juego. Rellena una carpeta de inventario y elige un modo en las opciones del build: todo lo que hay en el juego, solo lo que posees, o una mezcla que rellene las ranuras que dejes abiertas. "Solo lo que poseo" responde a otra pregunta, a menudo más útil: cuál es el mejor build que puedo llevar <em>esta noche</em>.</p>
 
 <h2>Asegura lo que tienes, excluye lo que no vas a perseguir</h2>
-<p>Dos ajustes hacen casi todo. Asegura una pieza que ya tienes y el optimizador construye a su alrededor en vez de proponerte algo que habría que comprar. Excluye un objeto que nunca vas a farmear y dejará de volver en cada solución. Un equipo que montas vale más que uno mejor que nunca llevas.</p>
+<p>Dos ajustes hacen casi todo. Asegura una pieza que ya tienes y el optimizador construye a su alrededor en vez de proponerte algo que habría que comprar. Excluye un objeto que nunca vas a farmear y dejará de volver en cada solución. Un build que montas vale más que uno mejor que nunca llevas.</p>
 
 <h2>Compara antes de decidir</h2>
-<p>Con dos candidatos, ponlos lado a lado: la comparación muestra qué gana y qué pierde el segundo frente al primero, característica por característica. Ahí descubres si el set caro vale un 3 % más de daño, o un 30 %.</p>
+<p>Con dos candidatos, ponlos lado a lado: la comparación muestra qué gana y qué pierde el segundo frente al primero, característica por característica. Ahí descubres si el build caro vale un 3 % más de daño, o un 30 %.</p>
 
-<p><em>¿Quieres un equipo que puedas montar de verdad? <a href="/setup/">Empieza aquí.</a></em></p>
+<p><em>¿Quieres un build que puedas montar de verdad? <a href="/setup/">Empieza aquí.</a></em></p>
 ''',
             },
             'pt': {
@@ -5479,22 +5479,22 @@ GUIDES = {
                 'lead': 'Um build vale o que você consegue mesmo vestir. Veja o que a ferramenta diz sobre conseguir as peças, e como fazê-la planejar com o que você já tem.',
                 'body': '''
 <h2>A linha embaixo do seu build</h2>
-<p>Embaixo de cada solução, o Fashionista escreve uma linha sobre como consegui-la, do tipo "4 peças fabricáveis, 3 peças só por drop, a mais rara a 0,35%". É a primeira coisa a ler depois dos atributos. Duas builds podem pontuar igual e custar um mês de diferença.</p>
+<p>Embaixo de cada solução, o Fashionista escreve uma linha sobre como consegui-la, do tipo "4 peças fabricáveis, 3 peças só por drop, a mais rara a 0,35%". É a primeira coisa a ler depois dos atributos. Dois builds podem pontuar igual e custar um mês de diferença.</p>
 
 <h2>Fabricável não quer dizer barato</h2>
 <p>Uma peça fabricável quer dizer que a receita existe e a página mostra. Ainda faltam os ingredientes, e alguns são drops raros. O que a fabricação compra de verdade é <strong>certeza</strong>: dá para planejar, farmar os ingredientes na ordem que quiser, e o item vem. Um drop é um bilhete de loteria pago com suas noites.</p>
 
 <h2>A taxa mais rara é o preço real</h2>
-<p>Quando o dado existe, a linha aponta o drop mais raro do conjunto inteiro. Esse número decide o plano mais que qualquer outro: um conjunto cuja pior peça cai a 5% é um fim de semana; a 0,1% é uma empreitada. Se um build depende de um único item raríssimo, veja quanto custa a segunda melhor antes de se comprometer com a primeira.</p>
+<p>Quando o dado existe, a linha aponta o drop mais raro do conjunto inteiro. Esse número decide o plano mais que qualquer outro: um conjunto cuja pior peça cai a 5% é um fim de semana; a 0,1% é uma empreitada. Se um build depende de um único item raríssimo, veja quanto custa o segundo melhor build antes de se comprometer com o primeiro.</p>
 
 <h2>Otimizar com o que você tem</h2>
-<p>A ferramenta pode montar a partir do seu inventário em vez do jogo inteiro. Preencha uma pasta de inventário e escolha um modo nas opções do build: tudo o que o jogo tem, só o que você possui, ou uma mistura que preenche as lacunas que você deixar abertas. "Só o que eu tenho" responde a outra pergunta, muitas vezes mais útil: qual a melhor build que consigo vestir <em>hoje à noite</em>.</p>
+<p>A ferramenta pode montar a partir do seu inventário em vez do jogo inteiro. Preencha uma pasta de inventário e escolha um modo nas opções do build: tudo o que o jogo tem, só o que você possui, ou uma mistura que preenche as lacunas que você deixar abertas. "Só o que eu tenho" responde a outra pergunta, muitas vezes mais útil: qual é o melhor build que consigo vestir <em>hoje à noite</em>.</p>
 
 <h2>Trave o que você tem, exclua o que não vai caçar</h2>
-<p>Dois ajustes fazem quase tudo. Trave uma peça que já tem e o otimizador constrói em volta dela em vez de propor algo para comprar. Exclua um item que nunca vai farmar e ele para de voltar em toda solução. Um build que você monta vale mais que uma melhor que nunca veste.</p>
+<p>Dois ajustes fazem quase tudo. Trave uma peça que já tem e o otimizador constrói em volta dela em vez de propor algo para comprar. Exclua um item que nunca vai farmar e ele para de voltar em toda solução. Um build que você monta vale mais que um melhor que você nunca equipa.</p>
 
 <h2>Compare antes de decidir</h2>
-<p>Com dois candidatos, coloque-os lado a lado: a comparação mostra o que a segunda ganha e perde em relação à primeira, atributo por atributo. É ali que se descobre se o conjunto caro vale 3% a mais de dano, ou 30%.</p>
+<p>Com dois candidatos, coloque-os lado a lado: a comparação mostra o que o segundo ganha e perde em relação ao primeiro, atributo por atributo. É ali que se descobre se o conjunto caro vale 3% a mais de dano, ou 30%.</p>
 
 <p><em>Quer um build que dá para montar? <a href="/setup/">Comece aqui.</a></em></p>
 ''',

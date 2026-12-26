@@ -13,6 +13,7 @@ import os
 import shutil
 import sqlite3
 import sys
+import tempfile
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(CURRENT_DIR)
@@ -50,15 +51,17 @@ def keep_missing_tables(previous, current):
     return kept
 
 
-def keep_retired_items(previous, current):
+def keep_retired_items(previous, current, pet_base=None):
     """Copies into current, hidden, every item of previous whose id current lacks, with its rows; returns their ids."""
     if not os.path.exists(previous):
         return []
     conn = sqlite3.connect(current)
     try:
         conn.execute('ATTACH DATABASE ? AS previous', (previous,))
-        retired = [item for (item,) in conn.execute(
-            'SELECT id FROM previous.items WHERE id NOT IN (SELECT id FROM main.items) ORDER BY id')]
+        query = 'SELECT id FROM previous.items WHERE id NOT IN (SELECT id FROM main.items)'
+        if pet_base is not None:
+            query += " AND id >= ? AND type = (SELECT id FROM previous.item_types WHERE name = 'Pet')"
+        retired = [item for (item,) in conn.execute(query + ' ORDER BY id', () if pet_base is None else (pet_base,))]
         if retired:
             marks = ','.join('?' * len(retired))
             old = tables(conn, 'previous')
@@ -83,6 +86,23 @@ def keep_retired_items(previous, current):
     return retired
 
 
+def save_retro_pets(version, snapshot, have_database):
+    from store_item_obtainment import get_items_dump_path, _load_db_from_dump, item_ids
+    dump = get_items_dump_path(version)
+    if not os.path.isfile(dump):
+        return
+    try:
+        if not have_database:
+            _load_db_from_dump(os.path.abspath(snapshot), version)
+            return
+        with tempfile.TemporaryDirectory() as folder:
+            previous = os.path.join(folder, 'items.db')
+            _load_db_from_dump(previous, version)
+            keep_retired_items(previous, snapshot, item_ids.PET_VARIANT_ID_BASE[version])
+    except sqlite3.Error as exc:
+        raise RuntimeError('%s: %s' % (dump, exc)) from exc
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game-version', required=True)
@@ -93,11 +113,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     database = get_items_db_path(args.game_version)
     if args.save:
-        if not os.path.exists(database):
+        have_database = os.path.exists(database)
+        if have_database:
+            shutil.copyfile(database, args.save)
+        if args.game_version in ('retro', 'retrobeta'):
+            save_retro_pets(args.game_version, args.save, have_database)
+        if os.path.exists(args.save):
+            print('%s: saved to %s' % (args.game_version, args.save))
+        else:
             print('%s: no database to save yet' % args.game_version)
-            return 0
-        shutil.copyfile(database, args.save)
-        print('%s: saved to %s' % (args.game_version, args.save))
         return 0
     if args.retire:
         retired = keep_retired_items(args.retire, database)

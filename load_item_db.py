@@ -61,16 +61,9 @@ def _build_db_file(target_path, dumped_db_path):
             conn.executescript(sql_script)
             conn.commit()
     else:
-        # One big transaction with fsync disabled while building the private
-        # temp file. The dump carries no BEGIN/COMMIT, so the bare CLI used
-        # to run every INSERT in its own autocommit with an fsync each
-        # (~76k fsyncs once the monster grades landed): minutes of boot on
-        # VPS disks, which kept production in maintenance on 2026-07-20.
-        # Crash-safety is not needed here: the temp file is discarded on
-        # failure and os.replace provides the atomicity.
+        # The dump carries its own transaction; a crash only loses the private temp file, so no fsync is needed.
         return_code = os.system(
-            '{ echo "PRAGMA synchronous=OFF; PRAGMA journal_mode=MEMORY; '
-            'BEGIN TRANSACTION;"; cat %s; echo "COMMIT;"; } | sqlite3 %s'
+            '{ echo "PRAGMA synchronous=OFF; PRAGMA journal_mode=MEMORY;"; cat %s; } | sqlite3 %s'
             % (dumped_db_path, target_path))
         if return_code != 0:
             raise RuntimeError('sqlite3 import failed (exit %d)' % return_code)

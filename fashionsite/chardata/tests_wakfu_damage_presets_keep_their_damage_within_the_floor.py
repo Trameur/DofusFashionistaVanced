@@ -533,10 +533,12 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
         damage, worth = given(least_damage) if callable(given) else given
         return kept._replace(totals=self.totals(kept.worn.name, damage, worth), value=worth)
 
-    def stage(self, structure, level, role, shared, deadline, extras, common, high):
+    def stage(self, structure, level, role, shared, deadline, extras, common, high,
+              locked_sets=None):
         """The value stage on the role itself, the damage stage on the role at the least weight
         of its life from a point in one round; any other call fails."""
         if role is self.role and 'point' not in shared:
+            locked_sets += [self.round_of(name) for name in self.stages.get('locked', ())]
             return self.stages['value']
         if (getattr(role, 't', None) == self.least() and shared.get('point') is not None
                 and shared['rounds'] == 1):
@@ -578,13 +580,16 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
     def probes(self):
         return [one for one in self.builds if one['prune']]
 
-    def picking(self, floor, stage, joint, seeded=None, rounds=1, probe='P', **options):
+    def picking(self, floor, stage, joint, seeded=None, rounds=1, probe='P', locked=(),
+                **options):
+        """A solve whose stepwise round gives no set, then its joint rounds."""
         self.script = [probe] + list(joint)
         self.stages = {'value': (self.round_of(floor), self.round_of(seeded), self.totals(floor),
                                  ()),
-                       'damage': (self.round_of(stage), None, None, ())}
-        return wakfu_value.solve(None, LEVEL, self.role, rounds=rounds,
-                                 sublimations='optimistic', damage_floor=0.05, **options)
+                       'damage': (self.round_of(stage), None, None, ()), 'locked': locked}
+        with mock.patch.object(wakfu_value, '_in_steps', lambda *args: (None, None, 0.0)):
+            return wakfu_value.solve(None, LEVEL, self.role, rounds=rounds,
+                                     sublimations='optimistic', damage_floor=0.05, **options)
 
     def plain(self, script, rounds=1, **options):
         self.script = list(script)
@@ -627,6 +632,11 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
         self.assertEqual(5.4, solved.best.value)
         self.assertTrue(any(bound is not None and abs(bound - 950) < 1e-6
                             for bound in self.relandings))
+
+    def test_a_locked_set_that_keeps_the_floor_is_judged_though_a_better_one_breaks_it(self):
+        self.given(F=(900, 5.0), L=(960, 4.8), S=(1000, 4.0), J=(500, 1.0))
+        solved = self.picking('F', 'S', ['J'], locked=('F', 'L'))
+        self.assertEqual({'L'}, solved.best.ids)
 
     def test_the_weight_search_never_runs_when_a_pre_floor_set_keeps_the_floor(self):
         self.given(V=(960, 5.0), D=(1000, 4.0), P=(990, 4.9))
@@ -1091,8 +1101,9 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
         self.builds, self.deadlines = [], []
         self.script = ['J1', 'J2']
         self.stages = {'value': (self.round_of('J1'), None, self.totals('J1'), ())}
-        wakfu_value.solve(None, LEVEL, self.role, rounds=2, sublimations='optimistic',
-                          deadline=1100.0)
+        with mock.patch.object(wakfu_value, '_in_steps', lambda *args: (None, None, 0.0)):
+            wakfu_value.solve(None, LEVEL, self.role, rounds=2, sublimations='optimistic',
+                              deadline=1100.0)
         calls.extend(self.recorded('picking', 1100.0))
         return calls
 

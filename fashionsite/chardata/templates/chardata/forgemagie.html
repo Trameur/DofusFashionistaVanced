@@ -418,6 +418,7 @@
 
         var currentItem = null;
         var currentInvId = null;
+        var savedRolls = {};
         var rows = [];
         var searchTimer = null;
         var searchNumber = 0;
@@ -723,6 +724,7 @@
             showTransHint();
             currentItem = item;
             currentInvId = invId || null;
+            savedRolls = Object.assign({}, currentRolls);
             hideSearchResults();
             searchInput.value = item.name;
 
@@ -867,6 +869,7 @@
                         removeButton.className = 'button-thin fm-remove-btn';
                         removeButton.textContent = t.wb_remove;
                         removeButton.onclick = function() {
+                            delete savedRolls[row.key];
                             rows.splice(index, 1);
                             renderRows();
                         };
@@ -2723,10 +2726,15 @@
                 update: document.getElementById('fm-inv-update'),
                 feedback: document.getElementById('fm-inv-feedback'),
                 stats: function() {
-                    var stats = {};
+                    var stats = Object.assign({}, savedRolls);
                     rows.forEach(function(row) {
-                        if (row.editable && !row.exo && row.current > 0) {
+                        if (!row.editable || row.current === savedRolls[row.key]) {
+                            return;
+                        }
+                        if (row.current > 0) {
                             stats[row.key] = row.current;
+                        } else {
+                            delete stats[row.key];
                         }
                     });
                     return stats;
@@ -2742,7 +2750,12 @@
                     if (!session) {
                         return null;
                     }
-                    var stats = {};
+                    var stats = Object.assign({}, savedRolls);
+                    rows.forEach(function(row) {
+                        if (row.editable) {
+                            delete stats[row.key];
+                        }
+                    });
                     session.rows.forEach(function(row) {
                         if (row.value > 0) {
                             stats[row.key] = row.value;

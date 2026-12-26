@@ -94,7 +94,7 @@ GUIDES = {
             'fr': {
                 'slug': 'optimiseur-wakfu-fonctionnement',
                 'title': "Comment fonctionne l'optimiseur Wakfu",
-                'desc': "Ce que l'optimiseur Wakfu attend de toi, comment il compte un coup, ce que pèse chaque rôle et ce qu'il laisse de côté. Tous les chiffres sont calculés par le site.",
+                'desc': "Ce que l'optimiseur Wakfu attend de toi, comment il compte un coup, le poids que chaque rôle accorde à la vie ou aux soins et ce qu'il laisse de côté. Tous les chiffres sont calculés par le site.",
                 'lead': "Tu donnes une classe, un niveau, tes éléments et un rôle, et l'optimiseur choisit l'équipement. Voilà ce qu'il compte, chiffres à l'appui, pour savoir quand lui faire confiance et quand changer ta demande.",
                 'body': '''
 <h2>Ce que tu lui dis</h2>
@@ -293,7 +293,7 @@ GUIDES = {
 <li>um feitiço é lançado quantas vezes o jogo permitir por turno e por alvo, uma só vez se tiver recarga, e um turno que dá para repetir gasta [[rule:wp_spent_per_turn]] PW;</li>
 <li>um feitiço de área acerta [[rule:area_targets]] alvos em uma função de área;</li>
 <li>contra monstros, [[percent:received_rear_share:pvm]] dos golpes que você recebe vêm pelas costas e [[percent:received_side_share]] de lado;</li>
-<li>o seu alvo não tem nenhuma resistência ou vontade especial: não temos as características dos monstros, então nenhum build é ajustado para um chefe específico;</li>
+<li>o cálculo não usa resistências específicas do alvo e considera que ele tem zero pontos de vontade: não temos as características dos monstros, então nenhum build é ajustado para um chefe específico;</li>
 <li>cada item tem todos os engastes que pode ter, na cor certa e com as runas mais altas que o nível dele e o seu orçamento permitem.</li>
 </ul>
 <p>O último ponto é o mais importante. O resultado é um set para mirar, não os danos que você vai causar na noite em que comprar o equipamento.</p>
@@ -348,7 +348,7 @@ GUIDES = {
 <h2>Mastery, Critical Hit oder Critical Mastery?</h2>
 <p>Die Frage stellt sich bei jedem Gegenstand neu. Derselbe Zauber, dieselben [[example:mastery]] Mastery und dazu [[example:critical_mastery]] Critical Mastery. Die letzten drei Spalten zeigen, was ein durchschnittlicher Treffer gewinnt, wenn du von jedem etwas drauflegst:</p>
 [[table:critical]]
-<p>Such links deine kritische Trefferchance und lies die Zeile. Critical Mastery holt die normale Mastery erst ein, wenn jeder Treffer kritisch ist, und auf einem Build, der selten kritisch trifft, bringt sie fast nichts. Interessant wird sie, wenn deine Trefferchance schon hoch ist.</p>
+<p>Such links deine kritische Trefferchance und lies die Zeile. Critical Mastery holt die normale Mastery erst ein, wenn jeder Treffer kritisch ist, und auf einem Build, der selten kritisch trifft, bringt sie fast nichts. Interessant wird sie, wenn deine kritische Trefferchance schon hoch ist.</p>
 
 <h2>Erst der Schaden, dann das Leben</h2>
 <p>In einer Schadensrolle zählt Leben [[percent:defense_weight]] von dem, was Schaden zählt. Anders gesagt: Der Optimierer gibt 1 % Schaden her, wenn er dafür mindestens [[inverse:defense_weight]] Leben bekommt. Dazu kommt eine Grenze: Der Schaden einer Runde bleibt höchstens [[percent:damage_floor:pvm]] unter dem stärksten Set, das die Suche gesehen hat.</p>
@@ -487,7 +487,7 @@ GUIDES = {
 <li>Sacrifier un objet identique donne [[charges]] charges. Une charge change le nombre de châsses, leurs couleurs ou leur ordre. Tu peux aussi échanger cet objet contre une châsse de plus, garantie, de n'importe quelle couleur.</li>
 <li>Le nombre de châsses ne baisse jamais.</li>
 <li>Dès qu'une châsse a été enchantée avec des éclats, tu ne peux plus relancer les couleurs. L'ordre, si.</li>
-<li>Une châsse vide peut changer de couleur toute seule, mais elle ne devient jamais blanche comme ça. Et quand tu relances toutes les couleurs, le blanc est la couleur la plus rare.</li>
+<li>Tu peux relancer la couleur d'une seule châsse vide, mais elle ne devient jamais blanche comme ça. Et quand tu relances toutes les couleurs, le blanc est la couleur la plus rare.</li>
 <li>Baisser le niveau d'une rune rend [[refund]] de ses éclats, et la remplacer par une autre ne coûte rien.</li>
 </ul>
 <p>L'ordre du travail est donc toujours le même : d'abord le nombre de châsses, puis les couleurs, puis leur ordre. Les éclats et la sublimation viennent à la fin, quand tout ça est réglé.</p>
@@ -614,7 +614,7 @@ GUIDES = {
 <ul>
 <li>Sacrificar um item idêntico dá [[charges]] cargas. Uma carga muda a quantidade de engastes, as cores ou a ordem. Você também pode trocar esse item por um engaste extra, garantido, de qualquer cor.</li>
 <li>A quantidade de engastes nunca diminui.</li>
-<li>Depois que um engaste foi encantado com fragmentos, não dá mais para sortear as cores. A ordem ainda muda.</li>
+<li>Depois que um engaste foi encantado com fragmentos, não dá mais para sortear as cores. Ainda dá para mudar a ordem.</li>
 <li>Um engaste vazio pode mudar de cor sozinho, mas assim ele nunca fica branco. E, quando você sorteia todas as cores, o branco é a cor mais rara.</li>
 <li>Baixar o nível de uma runa devolve [[refund]] dos fragmentos, e trocá-la por outra não custa nada.</li>
 </ul>
@@ -934,7 +934,7 @@ GUIDES = {
 <p>Hast du wenig % HP, nimm Leben. Hast du schon viel davon, ziehen die Punkte in Resistance vorbei. Davon gibt es nur [[most:16]], am Ende nimmst du also wahrscheinlich beides.</p>
 
 <h2>[[category:3]]: die Mastery für deine Entfernung</h2>
-<p>[[ability:26]] und [[ability:30]] bringen [[per_point:30]] pro Punkt, [[ability:23]] nur [[per_point:23]]. Dafür ist bei [[most:30]] Punkten Schluss, und sie zählen nur auf ihrer Entfernung. Triffst du immer aus der Ferne, füllst diese zuerst und steckst den Rest in Elemental Mastery, kommst du auf Stufe [[top]] auf [[spread:distance]] Mastery. Alles in Elemental Mastery ergibt [[spread:elemental]].</p>
+<p>[[ability:26]] und [[ability:30]] bringen [[per_point:30]] pro Punkt, [[ability:23]] nur [[per_point:23]]. Dafür ist bei [[most:30]] Punkten Schluss, und sie zählen nur auf ihrer Entfernung. Wenn du immer aus der Ferne angreifst, steigere zuerst Distance Mastery bis zum Maximum und steck die übrigen Punkte in Elemental Mastery. So erreichst du auf Stufe [[top]] insgesamt [[spread:distance]] Mastery. Alles in Elemental Mastery ergibt [[spread:elemental]].</p>
 <p>Bleib bei Elemental Mastery, wenn du ständig zwischen Nah- und Fernkampf wechselst. Punkte in [[ability:31]] bringen Leben und keinen Schaden: Steckt die ganze Kategorie darin, kommt ein nackter Charakter der Stufe [[top]] von [[life]] auf [[life:flat]] HP.</p>
 
 <h2>[[category:4]]: hier entscheidest du</h2>

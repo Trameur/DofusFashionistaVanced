@@ -217,7 +217,7 @@ class TheTextImportPageSpeaksEveryLanguageTests(TestCase):
                'Un nombre de objeto por línea, o un enlace de build'),
         'pt': ('Importar um build', 'Ler isto',
                'Um nome de item por linha, ou um link de build'),
-        'de': ('Build importieren', 'Das lesen',
+        'de': ('Build importieren', 'Einlesen',
                'Ein Gegenstandsname pro Zeile, oder ein Build-Link'),
     }
 

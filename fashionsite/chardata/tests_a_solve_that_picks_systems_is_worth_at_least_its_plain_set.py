@@ -136,7 +136,7 @@ class ASolveThatPicksSystemsIsWorthItsPlainSetTests(FloorCase):
         result = self.run_solve({'plain': PLAIN,
                                  'locked': [outfit(1, ap=9), outfit(4, ap=-3)],
                                  'joint': [outfit(2, ap=10), limited(outfit(3, ap=-1))],
-                                 'first_step': [outfit(4, ap=-3)]})
+                                 'first_step': [None, outfit(4, ap=-3)]})
         self.assertIsNone(result.settled_by)
         self.assertFalse(result.converged)
         self.assertEqual(TIME_LIMIT, result.rounds[2].worn.status)
@@ -146,7 +146,7 @@ class ASolveThatPicksSystemsIsWorthItsPlainSetTests(FloorCase):
     def test_a_stepwise_round_settles_nothing(self):
         from fashionistapulp.wakfu_model import STEPWISE
         result = self.run_solve({'plain': PLAIN, 'joint': [limited(outfit(2, ap=-1))],
-                                 'first_step': [outfit(1, ap=9)],
+                                 'first_step': [None, outfit(1, ap=9)],
                                  'locked': [outfit(1, ap=9), outfit(1, ap=9)]})
         self.assertEqual(3, len(result.rounds))
         self.assertEqual(STEPWISE, result.rounds[2].worn.status)
@@ -167,6 +167,36 @@ class ASolveThatPicksSystemsIsWorthItsPlainSetTests(FloorCase):
         self.assertEqual('key', result.settled_by)
         self.assertEqual(0.0, result.gap)
         self.assertEqual(result.rounds[1].worn.status, result.best.worn.status)
+
+    def test_the_stepwise_rounds_run_before_the_joint_round(self):
+        result = self.run_solve({'plain': PLAIN,
+                                 'locked': [outfit(1, ap=9), outfit(2, ap=12), outfit(3, ap=1),
+                                            outfit(3, ap=1)],
+                                 'first_step': [outfit(2, ap=12), outfit(3, ap=1),
+                                                outfit(3, ap=1)],
+                                 'joint': [outfit(4, ap=2)]})
+        first = self.kinds().index('first_step')
+        self.assertEqual(['first_step', 'locked'] * 3 + ['joint'], self.kinds()[first:first + 7])
+        self.assertEqual([15, 18], [build.weights['point_ap'] for build in self.solved
+                                    if build.kind == 'first_step'][:2])
+        self.assertEqual(9, self.joint_points()[0])
+        self.assertEqual(frozenset({2}), result.best.ids)
+
+    def test_the_joint_rounds_climb_as_they_do_without_the_stepwise_rounds(self):
+        joint = [outfit(4, ap=10), outfit(5, ap=14), outfit(5, ap=14)]
+        alone = self.run_solve({'plain': PLAIN, 'locked': [outfit(1, ap=9)],
+                                'first_step': [None], 'joint': list(joint)})
+        points = self.joint_points()
+        both = self.run_solve({'plain': PLAIN,
+                               'locked': [outfit(1, ap=9), outfit(2, ap=12), outfit(3, ap=1),
+                                          outfit(3, ap=1)],
+                               'first_step': [outfit(2, ap=12), outfit(3, ap=1),
+                                              outfit(3, ap=1)],
+                               'joint': list(joint)})
+        self.assertEqual(points, self.joint_points())
+        self.assertGreater(len(points), 2)
+        self.assertEqual([frozenset({5})] * 2, [alone.best.ids, both.best.ids])
+        self.assertTrue(both.converged)
 
     def joint_points(self):
         return [build.weights['point_ap'] for build in self.solved if build.kind == 'joint']
@@ -236,6 +266,15 @@ class TheFloorIsRoundOneTests(FloorCase):
                         'joint': [outfit(2, ap=-1)]})
         joint = next(build for build in self.solved if build.kind == 'joint')
         self.assertEqual(9, joint.weights['point_ap'])
+
+    def test_steps_that_find_the_incumbents_totals_again_are_not_solved_twice(self):
+        for again in (outfit(1, ap=9), outfit(2, ap=9)):
+            with self.subTest(pieces=[item.id for item in again.values()]):
+                self.run_solve({'plain': PLAIN, 'locked': [outfit(1, ap=9), again],
+                                'first_step': [again] * 3, 'joint': [outfit(3, ap=-1)]})
+                kinds = self.kinds()
+                self.assertEqual(['first_step', 'locked', 'joint'],
+                                 kinds[kinds.index('first_step'):][:3])
 
     def test_the_floor_is_the_incumbent_the_gap_is_read_against(self):
         result = self.run_solve({'plain': PLAIN, 'locked': [outfit(1, ap=9)],

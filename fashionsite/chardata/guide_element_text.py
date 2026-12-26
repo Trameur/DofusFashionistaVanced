@@ -55,13 +55,13 @@ _TEXT = {
     },
     'fr': {
         'title': 'Quel élément pour ma classe ?',
-        'desc': "Sur [[version]], le deuxième élément est à 10 % ou moins du premier pour [[element:close]] classes sur [[element:classes]] au niveau 200. Le tableau par classe.",
+        'desc': "Sur [[version]], le deuxième élément frappe au plus 10 % moins fort que le premier pour [[element:close]] classes sur [[element:classes]] au niveau 200.",
         'lead': "Souvent, la réponse honnête est : celui qui te plaît. Voici l'écart réel entre les quatre éléments pour chaque classe, et à partir de quand il vaut la peine d'être suivi.",
         'table': '''
 <h2>Le tableau pour [[version]]</h2>
 <p>Pour chaque classe : en gras, l'élément qui donne le meilleur tour à ce niveau. En dessous, le deuxième et son retard sur le premier.</p>
 [[element:table]]
-<p>Au niveau 200, le deuxième élément est à 10 % ou moins du premier pour [[element:close]] classes sur [[element:classes]]. Et pour [[element:changes]] classes sur [[element:classes]], le meilleur élément n'est pas le même aux quatre niveaux : une réponse trouvée au niveau 50 ne vaut pas forcément au niveau 200.</p>
+<p>Au niveau 200, le deuxième élément inflige au plus 10 % de dégâts de moins que le premier pour [[element:close]] classes sur [[element:classes]]. Et pour [[element:changes]] classes sur [[element:classes]], le meilleur élément n'est pas le même aux quatre niveaux : une réponse trouvée au niveau 50 ne vaut pas forcément au niveau 200.</p>
 
 <h2>Comment lire un écart</h2>
 <ul>
@@ -97,7 +97,7 @@ _TEXT = {
 ''',
         'retro': '''
 <h2>Sur Dofus Retro, l'élément compte davantage</h2>
-<p>À 10 % ou moins au niveau 200 : [[element:close]] classes sur [[element:classes]] ici, [[element:close:dofus3]] sur [[element:classes:dofus3]] sur Dofus 3. Regarde ta classe avant de dépenser tes points.</p>
+<p>Avec un écart de dégâts d'au plus 10 % au niveau 200 : [[element:close]] classes sur [[element:classes]] ici, [[element:close:dofus3]] sur [[element:classes:dofus3]] sur Dofus 3. Regarde ta classe avant de dépenser tes points.</p>
 <p>Tes caractéristiques jouent aussi : sur Dofus Retro, le coût d'un point dépend de ta classe et de la caractéristique que tu montes. Le tableau tient compte de ce coût.</p>
 <p>Un cas qu'il ne peut pas trancher : les soins d'un Eniripsa augmentent avec l'Intelligence. Si tu joues pour soigner, reste feu, quoi que disent les dégâts.</p>
 ''',

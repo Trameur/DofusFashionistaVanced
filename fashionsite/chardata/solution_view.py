@@ -38,7 +38,8 @@ from chardata.translation_util import localized_stat_name
 from chardata.min_stats import (counts_up_to_offered, get_max_stats,
                                 get_min_stats_digested_by_key)
 from chardata.presets import choices_line, guard_facts, guard_line
-from chardata.proof import CHANGED, HOLDS, gap_holds, proof_scope, shown_proof
+from chardata.proof import (ABOVE_ZERO, CHANGED, STATED, proof_scope, scope_if_finished,
+                            stated_proof)
 from chardata.character_look import (CLASS_TO_BREED, DEFAULT_COLORS,
                                      MOUNT_SLOT, PREVIEW_SIZES, SLOT_TO_NODE,
                                      UNDRAWN_SLOTS, breed_colors,
@@ -48,7 +49,7 @@ from chardata.character_look import (CLASS_TO_BREED, DEFAULT_COLORS,
 from chardata.character_assets import asset_formats, asset_token, preload_links
 from chardata.char_blobs import read_char_blob
 from chardata.gallery_filters import data_revision
-from chardata.inventory_changes import last_changes
+from chardata.inventory_changes import last_change
 from chardata.inventory_solver import read_solution_rolls
 from chardata.closest_set import closest_set_facts
 from chardata.dracorune_locks import rune_slots
@@ -59,8 +60,7 @@ from chardata.fashion_action import (continuation_input, fashion, get_options, s
 from chardata.fashionista_build import MAX_STAT_VALUE
 from chardata.lock_forbid import (set_excluded,
                                   set_item_included,
-                                  get_all_inclusions_en_names,
-                                  get_all_exclusions_en_names,
+                                  get_every_excluded_row, repeats_ring,
                                   get_empty_slots, get_inclusions_dict,
                                   set_empty_slot)
 from chardata.wear_conditions import not_locked_text, reasons_the_build_cannot_wear
@@ -95,7 +95,7 @@ from chardata import build_sites, dofusbook_export
 from chardata.build_saves import locks_the_build
 from chardata.util import char_belongs_to_user, set_response, get_char_or_raise, get_alias, get_char_encoded_or_raise, \
     HttpResponseText, HttpResponseJson, get_base_stats_by_attr, \
-    version_reverse, get_stats_and_scrolled, remove_cache_for_char, posted_gender
+    version_reverse, get_stats_and_scrolled, read_solution_stats, remove_cache_for_char, posted_gender
 from fashionistapulp.dofus_constants import (percent_resist_cap, STAT_ORDER, STATS_NAMES,
                                              TYPE_NAME_TO_SLOT,
                                              TYPE_NAME_TO_SLOT_NUMBER,
@@ -501,9 +501,14 @@ def _share_base_stats(char, snapshot):
     return None
 
 
+def _proven_above_zero():
+    return _('Proven optimum among sets without a negative %% resistance: the solver checked '
+             'that none of them scores higher on your criteria.') % {}
+
+
 def _build_share_text(request, char, solution, facts=None, time_limit=None, tolerance=None,
-                      include_link=True, snapshot=None):
-    """Plain-text summary for Discord / forums; facts is (proven, seconds), time_limit a shortened solve's limit and tolerance a quick search's percent, if known."""
+                      include_link=True, snapshot=None, above_zero=False):
+    """Plain-text summary for Discord / forums; facts is (proven, seconds), time_limit a shortened solve's limit, tolerance a quick search's percent and above_zero as in proof.stated_proof, if known."""
     classe = LOCALIZED_CHARACTER_CLASSES.get(char.char_class,
                                              char.char_class or '')
     title = char.char_name or display_name(char) or classe or 'Build'
@@ -581,14 +586,21 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
         if facts is not None:
             proven = facts[0]
         else:
-            proven, tolerance = shown_proof(char, read_char_blob(
+            proven, tolerance, above_zero = stated_proof(char, read_char_blob(
                 char.minimal_solution, None, 'minimal_solution', char))
             tolerance = gap_percent(tolerance) if tolerance else None
             time_limit = (guard_facts(char.minimal_solution) or {}).get('time_limit')
-        if proven is True:
+        if proven is True and above_zero:
+            lines += ['', _proven_above_zero()]
+        elif proven is True:
             lines += ['', _('Proven optimum. The solver checked that no '
                             'other legal combination scores higher on '
                             'your criteria.')]
+        elif proven is False and tolerance and above_zero:
+            lines += ['', _('Quick search: the solver stopped as soon as it knew this set is '
+                            'within %(gap)s%% of the best one without a negative %% resistance '
+                            'on your criteria. A better set may exist, so this is not a proof.')
+                      % {'gap': tolerance}]
         elif proven is False and tolerance:
             lines += ['', _('Quick search: the solver stopped as soon as it knew this set '
                             'is within %(gap)s%% of the best on your criteria. A better set '
@@ -612,8 +624,8 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
 _OG_PIECES_MAX_CHARS = 200
 
 
-def _build_og_description(char, solution, proven, tolerance=None):
-    """Class, level, version, pieces and the solver's verdict; tolerance is a quick search's percent."""
+def _build_og_description(char, solution, proven, tolerance=None, above_zero=False):
+    """Class, level, version, pieces and the solver's verdict; tolerance is a quick search's percent, above_zero as in proof.stated_proof."""
     names = []
     for slot in _SHARE_SLOT_ORDER:
         for item in solution.items.get(slot, []):
@@ -634,8 +646,13 @@ def _build_og_description(char, solution, proven, tolerance=None):
     if len(kept) < len(names):
         kept.append(_('and %(count)d more') % {'count': len(names) - len(kept)})
     sentence = head + (': ' + ', '.join(kept) if kept else '') + '.'
-    if proven is True:
+    if proven is True and above_zero:
+        sentence += ' ' + _proven_above_zero()
+    elif proven is True:
         sentence += ' ' + _('Proven optimum') + '.'
+    elif proven is False and tolerance and above_zero:
+        sentence += ' ' + _('Within %(gap)s%% of the best without a negative %% resistance, '
+                            'not a proof') % {'gap': tolerance} + '.'
     elif proven is False and tolerance:
         sentence += ' ' + _('Within %(gap)s%% of the best, not a proof') % {'gap': tolerance} + '.'
     elif proven is False:
@@ -731,8 +748,8 @@ def _get_shared_solution_params(char, solution=None, minimal=None):
     if cached_params is not None:
         return cached_params
 
-    inclusions = get_all_inclusions_en_names(char)
-    exclusions = get_all_exclusions_en_names(char)
+    inclusions = get_inclusions_dict(char)
+    exclusions = get_every_excluded_row(char)
     if solution is None:
         solution = get_solution(char)
     solution_result = SolutionResult(solution,
@@ -782,7 +799,7 @@ def _get_live_vote_data(request, char):
 def _read_page_rolls(char):
     if char.link_shared and not char.deleted:
         # Never cache a card drawn with these rolls under a later inventory change.
-        char._solution_changes = {char.owner_id: last_changes(char.game_version).get(char.owner_id)}
+        char._solution_changes = {char.owner_id: last_change(char.game_version, char.owner_id)}
     read_solution_rolls(char)
 
 
@@ -793,6 +810,7 @@ def _page_solution(char):
     if not minimal:
         return None, None
     _read_page_rolls(char)
+    read_solution_stats([char])
     return minimal, get_solution(char, minimal)
 
 
@@ -969,7 +987,6 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     if char is None:
         char = get_object_or_404(Char, pk=char_id)
 
-    # Each build reads the base stats again: one per request
     built = [live_solution]
 
     def current_solution(char=char):
@@ -992,11 +1009,14 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     stopped = solved_minimal if solver_proven is False else None
     solver_scope = (proof_scope(char, solved_minimal)
                     if solver_proven is True or getattr(solved_minimal, 'swapped', False) else None)
-    holds = gap_holds(char, stopped) if stopped is not None else solver_scope == HOLDS
-    shown_proven, shown_tolerance = shown_proof(char, solved_minimal, holds)
-    page = None if is_generation_snapshot else (
-        solved_minimal, live_solution, (shown_proven, shown_tolerance))
-    gallery_refusal = gallery_refusal_sentence(char, page)
+    reach = scope_if_finished(char, stopped) if stopped is not None else solver_scope
+    holds, above_zero = reach in STATED, reach == ABOVE_ZERO
+    shown = stated_proof(char, solved_minimal, reach)
+    shown_proven, shown_tolerance = shown[:2]
+    gallery_refusal = ''
+    if not is_guest and not is_generation_snapshot:
+        page = solved_minimal, live_solution, shown
+        gallery_refusal = gallery_refusal_sentence(char, page)
 
     solver_constraints = []
     solver_maximums = []
@@ -1004,8 +1024,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     if is_guest and char.link_shared and generation is None:
         solution_params = _get_shared_solution_params(char, live_solution, solved_minimal)
     else:
-        inclusions = get_all_inclusions_en_names(char)
-        exclusions = get_all_exclusions_en_names(char)
+        inclusions = get_inclusions_dict(char)
+        exclusions = get_every_excluded_row(char)
         empty_slots = get_empty_slots(char)
         solution = snapshot_solution if snapshot_solution is not None else current_solution()
         solution_result = SolutionResult(solution,
@@ -1082,11 +1102,12 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                 facts=(shown_proven, solver_seconds),
                 time_limit=solver_time_limit, tolerance=solver_tolerance,
                 include_link=not is_generation_snapshot,
-                snapshot=solved_minimal if is_generation_snapshot else None)
+                snapshot=solved_minimal if is_generation_snapshot else None,
+                above_zero=above_zero)
             if char.link_shared:
                 try:
                     og_description = _build_og_description(
-                        char, _sol_for_text, shown_proven, solver_tolerance)
+                        char, _sol_for_text, shown_proven, solver_tolerance, above_zero)
                 except Exception:
                     logger.exception('Failed to build the og description '
                                      '(char %s)', char.id)
@@ -1250,6 +1271,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'disable_solution_item_actions': is_generation_snapshot,
               'solver_proven': solver_proven,
               'solver_scope': solver_scope,
+              'solver_above_zero': above_zero,
               'solver_swapped': bool(getattr(solved_minimal, 'swapped', False)),
               'solver_unsaid': solver_proven is False and shown_proven is None,
               'solver_aimed': bool(solver_aim.get('kept')),
@@ -1560,7 +1582,11 @@ def set_item_locked(request, char_id):
         return HttpResponseBadRequest('unknown item')
     if locked == 'true':
         if not set_item_included(char, item_id, slot, True):
-            beside = {other for other_slot, other in get_inclusions_dict(char).items()
+            locks = get_inclusions_dict(char)
+            if repeats_ring(char, slot, item_id, locks):
+                return HttpResponseBadRequest(_('The game does not let you wear this item twice.'),
+                                              content_type='text/plain; charset=utf-8')
+            beside = {other for other_slot, other in locks.items()
                       if other_slot != slot and other != ''}
             reasons = reasons_the_build_cannot_wear(
                 char, structure.get_item_by_id(item_id), beside)

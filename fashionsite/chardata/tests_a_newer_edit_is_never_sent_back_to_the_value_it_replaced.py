@@ -11,7 +11,13 @@ from django.test import SimpleTestCase
 PAGE = """
 var requests = [], box = {hidden: true}, retry = {hidden: true}, click = null, apiBase = '';
 var document = {getElementById: function(id) { return id === 'solution-not-saved' ? box : retry; }};
+var leave = null, left = [], window = {addEventListener: function(name, run) { leave = run; }};
+function fetch(url, sent) {
+    if (sent.keepalive) left.push(sent.body.get('value'));
+    return {catch: function() {}};
+}
 function $() { return {on: function(name, target, run) { click = run; }}; }
+$.extend = Object.assign;
 $.post = function(url, posted) {
     var request = {value: posted.value, yes: [], no: []};
     requests.push(request);
@@ -41,8 +47,8 @@ class LastValueTests(SimpleTestCase):
         self.assertEqual(0, done.returncode, done.stderr[-800:])
         return json.loads(done.stdout)
 
-    def test_an_older_failure_after_a_newer_success_keeps_nothing_to_send(self):
-        self.assertEqual([[50, 60], True], self._run("type(50); type(60); answer(1, true); answer(0, false); click();"))
+    def test_an_older_failure_starts_the_waiting_save_and_only_its_success_counts(self):
+        self.assertEqual([[50, 60], True], self._run("type(50); type(60); answer(0, false); answer(1, true); click();"))
 
     def test_an_older_failure_before_a_newer_answer_keeps_nothing_to_send(self):
         self.assertEqual([[50, 60], True], self._run("type(50); type(60); answer(0, false); click(); answer(1, true);"))

@@ -704,6 +704,13 @@ img.button-remove.inclusion-remove-icon {
     vertical-align: middle;
 }
 
+button.cross-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
 button.button-generic.inclusion-customize-button {
     font-size: 0.8em;
     padding: 2px 8px;

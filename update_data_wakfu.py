@@ -97,10 +97,14 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
+
+from data_file_ops import replace_file
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -240,34 +244,44 @@ def main(argv=None):
             step('data/spells %s' % language,
                  [PY, 'itemscraper/get_spells_wakfu.py', '--lang', language])
 
-    # Everything below writes into items_wakfu.db, and this step replaces it
-    # first. Nothing that fills a table may move above this line.
-    built = step('items/build-db', [PY, 'itemscraper/build_wakfu_db.py']
-                 + (['--first-build'] if args.first_build else []))
-    if built and not step('items/special',
-                          [PY, 'itemscraper/generate_wakfu_special_items.py']):
-        print('\n  skipped: the special items block could not be written; the '
-              'previous block stays')
-        rest = ['items/recipes', 'items/sublimations', 'items/spells']
-        if not args.skip_images:
-            rest.extend(['item-images', 'client-images'])
-        rest.append('items/dump')
-        failed.extend('%s (skipped)' % label for label in rest)
-        print('  FAILED: %s' % ', '.join(failed))
-        return 1
-    if built:
-        step('items/recipes', [PY, 'itemscraper/build_wakfu_recipes.py'])
-        step('items/sublimations', [PY, 'itemscraper/build_wakfu_sublimations.py'])
-        step('items/spells', [PY, 'itemscraper/build_wakfu_spells.py'])
+    data = ROOT / 'fashionistapulp' / 'fashionistapulp'
+    database = data / 'items_wakfu.db'
+    block = data / 'wakfu_special_items.py'
+    with tempfile.TemporaryDirectory(dir=data) as folder:
+        candidate = Path(folder) / database.name
+        special = Path(folder) / block.name
+        if database.exists():
+            shutil.copyfile(database, candidate)
+        db_args = ['--db', str(candidate)]
+        built = step('items/build-db', [PY, 'itemscraper/build_wakfu_db.py', *db_args]
+                     + (['--first-build'] if args.first_build else []))
+        if built and not step('items/special',
+                              [PY, 'itemscraper/generate_wakfu_special_items.py', '--out', str(special)]):
+            print('\n  skipped: the special items block could not be written; the '
+                  'previous block stays')
+            rest = ['items/recipes', 'items/sublimations', 'items/spells']
+            if not args.skip_images:
+                rest.extend(['item-images', 'client-images'])
+            rest.append('items/dump')
+            failed.extend('%s (skipped)' % label for label in rest)
+            print('  FAILED: %s' % ', '.join(failed))
+            return 1
+        ready = built and all([
+            step('items/recipes', [PY, 'itemscraper/build_wakfu_recipes.py', *db_args]),
+            step('items/sublimations', [PY, 'itemscraper/build_wakfu_sublimations.py', *db_args]),
+            step('items/spells', [PY, 'itemscraper/build_wakfu_spells.py', *db_args])])
+        if ready:
+            replace_file(candidate, database)
+            replace_file(special, block)
 
     if not args.skip_images:
         step('item-images', [PY, 'itemscraper/get_item_images_wakfu.py'])
         step('client-images', [PY, 'itemscraper/get_wakfu_images.py'])
 
-    if built:
+    if ready:
         step('items/dump', [PY, 'dump_item_db.py', '--game-version', 'wakfu'])
     else:
-        print('\n[items/dump] skipped: the database was not built, and dumping'
+        print('\n[items/dump] skipped: the database was not replaced, and dumping'
               ' a stale one would publish it as if it were fresh')
         failed.append('items/dump (skipped)')
 

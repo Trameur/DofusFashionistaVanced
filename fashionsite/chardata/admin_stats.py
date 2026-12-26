@@ -383,17 +383,20 @@ def community(period, version):
     shared = _for_version(Char.objects.filter(link_shared=True, deleted=False,
                                               game_version__in=counted_versions()), version)
 
+    leaders = list(shared.only('name', 'char_name', 'char_class', 'level', 'game_version',
+                               'view_count').order_by('-view_count')[:ROW_CAP])
+    total = shared.count() if len(leaders) == ROW_CAP else len(leaders)
+    ids = shared.values('pk')
+    comment_counts = _build_counts(BuildComment.objects.filter(deleted=False), ids) if total else {}
+    vote_counts = _build_counts(BuildVote.objects.all(), ids) if total else {}
     top = []
-    counted = shared.annotate(
-        n_comments=Count('buildcomment', filter=Q(buildcomment__deleted=False), distinct=True),
-        n_votes=Count('buildvote', distinct=True))
-    for build in counted.order_by('-view_count')[:ROW_CAP]:
+    for build in leaders:
         top.append({
             'name': build.name or build.char_name or '-',
             'version': VERSION_LABELS.get(build.game_version, build.game_version),
             'views': build.view_count,
-            'comments': build.n_comments,
-            'votes': build.n_votes,
+            'comments': comment_counts.get(build.pk, 0),
+            'votes': vote_counts.get(build.pk, 0),
             'url': shared_build_path(build),
         })
     return {
@@ -402,7 +405,7 @@ def community(period, version):
         'votes': period.series(_by_bucket(_within(votes, 'created_time', period),
                                           'created_time', period)),
         'top_builds': top,
-        'engagement': _engagement(shared),
+        'engagement': _engagement(total, comment_counts, vote_counts),
         'real_browsers_since': REAL_BROWSERS_SINCE,
     }
 
@@ -410,22 +413,20 @@ def community(period, version):
 ENGAGEMENT_BANDS = (('0', 0, 0), ('1-2', 1, 2), ('3-5', 3, 5), ('6-10', 6, 10), ('11+', 11, 10 ** 9))
 
 
-def _engagement(shared):
+def _build_counts(rows, ids):
+    return dict(rows.filter(build_id__in=ids).values('build_id')
+                .annotate(n=Count('id')).values_list('build_id', 'n'))
+
+
+def _engagement(total, comments, votes):
     """Shared builds bucketed by how many comments and votes they got."""
-    ids = list(shared.values_list('id', flat=True))
-    if not ids:
+    if not total:
         return []
-    counts = Counter()
-    for row in (BuildComment.objects.filter(deleted=False, build_id__in=ids)
-                .values('build_id').annotate(n=Count('id'))):
-        counts[row['build_id']] += row['n']
-    for row in (BuildVote.objects.filter(build_id__in=ids)
-                .values('build_id').annotate(n=Count('id'))):
-        counts[row['build_id']] += row['n']
-    bands = []
-    for label, low, high in ENGAGEMENT_BANDS:
-        bands.append((label, sum(1 for b in ids if low <= counts.get(b, 0) <= high)))
-    return bands
+    counts = Counter(comments)
+    counts.update(votes)
+    return [(label, total - len(counts) if high == 0 else
+             sum(low <= n <= high for n in counts.values()))
+            for label, low, high in ENGAGEMENT_BANDS]
 
 
 #: The day pages started counting once a browser shows them. Older page reads and

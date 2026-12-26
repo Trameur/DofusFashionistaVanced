@@ -289,7 +289,7 @@ def main() -> None:
     failed_steps: list[str] = []
 
     if args.version:
-        version = set_beta_version(args.version)
+        version = args.version
     else:
         version = get_current_beta_version()
         print(f"[version] beta {version}")
@@ -453,7 +453,7 @@ def main() -> None:
         ])
         step("spells/constants", [
             PY, "-m", "itemscraper.generate_damage_spells",
-            "--game-version", "beta",
+            "--game-version", "beta", "--tag", version,
             "--class-json", "itemscraper/transformed_class_spells_beta.json",
             "--spells-json", "itemscraper/transformed_spells_beta.json",
             "--constants", "fashionistapulp/fashionistapulp/dofus_constants_beta.py",
@@ -603,6 +603,8 @@ def main() -> None:
 
     if failed_steps:
         sys.exit(1)
+    if do_data and args.version:
+        set_beta_version(version)
 
 
 if __name__ == "__main__":

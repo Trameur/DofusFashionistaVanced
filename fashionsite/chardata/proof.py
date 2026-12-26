@@ -12,6 +12,8 @@ from fashionistapulp.structure import get_structure
 logger = logging.getLogger(__name__)
 
 HOLDS = 'holds'
+#: Finished among the sets with no % resistance below 0, the only ones its solver allowed
+ABOVE_ZERO = 'above_zero'
 #: The search counted hits and prices read on a first set, the score reads them on the worn one
 FIRST_SET = 'first_set'
 SAFEGUARD = 'safeguard'
@@ -20,6 +22,7 @@ CHANGED = 'changed'
 SWAPPED = 'swapped'
 #: A set stored before it kept its settings, on a build saved since
 UNKNOWN = 'unknown'
+STATED = (HOLDS, ABOVE_ZERO)
 
 #: A set stored before it kept its settings was changed when its build was saved later than this
 SAME_SAVE = timedelta(seconds=5)
@@ -42,6 +45,9 @@ def _own_points(char):
     """The characteristics the player set: the scrolls alone when the solver spends the points."""
     from chardata.models import CharBaseStats
     column = 'scrolled_value' if char.allow_points_distribution else 'total_value'
+    rows = getattr(char, '_solution_base_stats', None)
+    if rows is not None:
+        return sorted((row.stat, getattr(row, column)) for row in rows if getattr(row, column))
     return sorted(CharBaseStats.objects.filter(char=char).exclude(**{column: 0})
                   .values_list('stat', column))
 
@@ -78,27 +84,28 @@ def settings_key(char, copies=True):
 
 
 def _since_the_search(char, minimal):
-    from chardata.solver_rules import rules_are_current, rules_widened, set_may_be_refused
-    current = rules_are_current(minimal)
+    from chardata.solver_rules import _widened_by_the_first_rules, rules_of, set_may_be_refused
+    rules = rules_of(minimal)
     version = getattr(minimal, 'data_version', None)
     if version is not None and version != current_data_version(char.game_version):
         return CHANGED
     key = getattr(minimal, 'settings_key', None)
     if key is not None:
-        if key != settings_key(char, copies=current):
+        if key != settings_key(char, copies=rules >= 1):
             return CHANGED
     elif (version is None or char.solved_time is None or char.modified_time is None
             or char.modified_time > char.solved_time + SAME_SAVE):
         return UNKNOWN
-    if not current and (rules_widened(char) or set_may_be_refused(char, minimal)):
+    if (rules < 1 and _widened_by_the_first_rules(char)) or set_may_be_refused(char, minimal):
         return UNKNOWN
     return None
 
 
 def proof_scope(char, minimal):
-    """HOLDS, or why the finished search behind a stored set is no proof on the build's score; None for a search that did not finish."""
+    """HOLDS, ABOVE_ZERO, or why the finished search behind a stored set is no proof on the build's score; None for a search that did not finish."""
     from chardata.fashion_action import prices_spell_modifiers, solves_per_search
     from chardata.presets import counts_damage
+    from chardata.solver_rules import rules_of, rules_widened
     swapped = getattr(minimal, 'swapped', False)
     if getattr(minimal, 'proven', None) is not True and not swapped:
         return None
@@ -113,28 +120,33 @@ def proof_scope(char, minimal):
         guard = getattr(minimal, 'guard', None) or {}
         if guard and (guard.get('out_of_time') or not guard.get('fallback')):
             return SAFEGUARD
+        if rules_widened(char, rules_of(minimal)):
+            return ABOVE_ZERO
     except Exception:
         logger.exception('could not weigh the proof of char %s', getattr(char, 'id', '?'))
         return UNKNOWN
     return HOLDS
 
 
-def gap_holds(char, minimal):
-    """Whether the bound of a search stopped early, or its tolerance, also bounds the score shown."""
+def scope_if_finished(char, minimal):
+    """What proof_scope would say of a search stopped early: how far its bound or its tolerance reaches."""
     finished = copy.copy(minimal)
     finished.proven = True
-    return proof_scope(char, finished) == HOLDS
+    return proof_scope(char, finished)
 
 
-def shown_proof(char, minimal, holds=None):
-    """(proven, tolerance) a view may state on the score shown, None for what does not hold on it."""
+def stated_proof(char, minimal, reach=None):
+    """(proven, tolerance, above_zero) a view may state on the score shown, None for what does not hold on it; above_zero when it leaves out the sets with a % resistance below 0."""
     proven, tolerance = getattr(minimal, 'proven', None), getattr(minimal, 'tolerance', None)
-    if proven is True:
-        if holds is None:
-            holds = proof_scope(char, minimal) == HOLDS
-        return (True, None) if holds else (None, None)
-    if proven is False and tolerance:
-        if holds is None:
-            holds = gap_holds(char, minimal)
-        return (False, tolerance) if holds else (None, None)
-    return proven, None
+    if proven is not True and not (proven is False and tolerance):
+        return proven, None, False
+    if reach is None:
+        reach = scope_if_finished(char, minimal)
+    if reach not in STATED:
+        return None, None, False
+    return proven, None if proven else tolerance, reach == ABOVE_ZERO
+
+
+def shown_proof(char, minimal):
+    """The (proven, tolerance) of stated_proof."""
+    return stated_proof(char, minimal)[:2]

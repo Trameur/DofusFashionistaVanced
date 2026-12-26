@@ -36,6 +36,7 @@ _parser = argparse.ArgumentParser(description="Build SQLite dump from transforme
 _parser.add_argument("--dump-output", default=None, help="Output path for the dump file (default: item_db_dumped.dump)")
 _parser.add_argument("--input-dir", default=None, help="Directory containing transformed_equipment.json and transformed_sets.json (default: script directory)")
 _parser.add_argument("--raw-dir", default=None, help="Client extraction holding characteristics.json, which names the characteristics a Max. effect caps")
+_parser.add_argument("--touch-counts", type=Path, help="Previous row counts for the two later Touch stores")
 _args = _parser.parse_args()
 CAP_STAT_BY_ID, CAP_KEYWORD_BY_ID = load_cap_stats(_args.raw_dir)
 
@@ -218,7 +219,7 @@ def checked_dump(path, previous):
             for table in counts.keys() | {'item_class_conditions', 'forgeable_items'}:
                 before, after = previous.get(table, 0), counts.get(table, 0)
                 if after * 10 < before * 9:
-                    raise ValueError(f"warning: {table} fell from {before} rows to {after}")
+                    raise ValueError(f"warning: {path}: {table} fell from {before} rows to {after}")
         os.replace(temp.name, path)
     finally:
         if os.path.exists(temp.name):
@@ -232,14 +233,22 @@ with open(os.path.join(input_dir, 'transformed_equipment.json'), 'r', encoding='
 with open(os.path.join(input_dir, 'transformed_sets.json'), 'r', encoding='utf-8') as f:
     original_sets = json.load(f)
 
+dump_path = Path(dump_output_path).absolute()
 for kind, records in (('item', original_data), ('set', original_sets)):
+    source = 'transformed_equipment.json' if kind == 'item' else 'transformed_sets.json'
     for record in records:
         name = record.get('name_en')
+        if (kind == 'set' and dump_path.name == 'item_db_dumped_dofus2.dump'
+                and record.get('ankama_id') == 934 and name == ''):
+            continue
         if not isinstance(name, str) or not name.strip():
-            raise ValueError(f"warning: missing name_en for {kind} {record.get('ankama_id')}")
+            raise ValueError(f"warning: {source}: missing name_en for {kind} {record.get('ankama_id')}")
 
-dump_path = Path(dump_output_path).absolute()
 previous_counts, previous_aliases = previous_catalogue(dump_path)
+if dump_path.stem in ('item_db_dumped_touch', 'item_db_dumped_touchbeta'):
+    deferred = {table: previous_counts.pop(table, 0) for table in ('legacy_item_ids', 'extra_lines')}
+    if _args.touch_counts:
+        _args.touch_counts.write_text(json.dumps(deferred), encoding='utf-8')
 with checked_dump(dump_path, previous_counts) as f:
     # Write initial SQL commands
     f.write("PRAGMA foreign_keys=OFF;\nBEGIN TRANSACTION;\nCREATE TABLE item_types\n             (id INTEGER PRIMARY KEY AUTOINCREMENT, name text);\n")

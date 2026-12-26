@@ -24,9 +24,9 @@ def run(broken):
     def fake(label, cmd, cwd=None):
         ran.append(label)
         return label not in broken, []
-    module.run_step = fake
+    from chardata.tests_a_wakfu_update_keeps_the_installed_data_until_every_store_succeeds import staged_steps
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with staged_steps(module, fake), contextlib.redirect_stdout(out):
         code = module.main(['--skip-client', '--skip-mirror', '--skip-sets', '--skip-spells',
                             '--skip-images'])
     return code, ran, out.getvalue()

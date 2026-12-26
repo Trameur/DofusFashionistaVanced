@@ -46,7 +46,14 @@
     function copyText(text) {
         code.value = text;
         code.hidden = false;
-        function fallback() { code.select(); document.execCommand('copy'); say(panel.dataset.copied); }
+        function fallback() {
+            say('');
+            code.focus();
+            code.select();
+            try {
+                if (document.execCommand('copy')) say(panel.dataset.copied);
+            } catch (e) {}
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(function() { say(panel.dataset.copied); }, fallback);
         } else {

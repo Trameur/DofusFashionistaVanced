@@ -27,6 +27,7 @@ IMPORT_ORIGINS = ('dofusbook', 'pasted_text')
 
 from chardata.forgemagie_data import MAGEABLE_TYPES
 from chardata.image_store import get_image_url
+from chardata.lock_forbid import _every_row_of
 from chardata.item_sources import acquisition_summary, attach_acquisition
 from fashionistapulp.dofus_constants import NEUTRAL, STAT_ORDER,\
     SLOT_NAME_TO_TYPE, STAT_KEY_TO_NAME
@@ -235,11 +236,12 @@ class SolutionResult:
 
     def is_item_locked(self, result_item):
         if result_item.item_added:
-            return self.inclusions.get(result_item.slot, '') == result_item.or_name
+            locked = self.inclusions.get(result_item.slot)
+            return locked is not None and result_item.id in _every_row_of(get_structure(), [locked])
         
     def is_item_forbidden(self, result_item):
         if result_item.item_added:
-            return result_item.or_name in self.exclusions_set
+            return result_item.id in self.exclusions_set
 
 
 def set_tags(result_sets, items):
@@ -285,7 +287,8 @@ def stat_sources(model_result):
             else:
                 add(stat_key, name, value, 'item')
 
-    for result_set in getattr(model_result, 'sets', None) or []:
+    for result_set in [*(getattr(model_result, 'sets', None) or ()),
+                       *(getattr(model_result, 'one_piece_sets', None) or ())]:
         name = (getattr(result_set, 'localized_name', None)
                 or getattr(result_set, 'name', ''))
         for stat_key, value in result_set.get_bonus().items():
@@ -378,7 +381,8 @@ def _add_exos_per_piece(model_result, add):
 
 
 def _add_placed_exos(model_result, add):
-    seen = set()
+    with_gelano = getattr(model_result, 'wears_the_exo_gelano', None)
+    seen = {'mp'} if with_gelano is not None and with_gelano() else set()
     for result_item in getattr(model_result, 'item_list', None) or []:
         if not result_item.item_added:
             continue

@@ -1102,7 +1102,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--tag",
         default=None,
-        help="Raw folder under itemscraper/raw/ to read the bomb table from",
+        help="Raw folder under itemscraper/raw/ for the bomb table and Dofus 2 spell levels",
     )
     args = parser.parse_args(argv)
     if args.constants is None:
@@ -2182,7 +2182,7 @@ def build_hp_share_map(class_data: Mapping[str, Any],
     return out
 
 
-def _dofus2_effect_rows(game_version: str) -> List[Mapping[str, Any]]:
+def _dofus2_effect_rows(game_version: str, raw_tag: Optional[str] = None) -> List[Mapping[str, Any]]:
     """Every effect row of the 2.73 spell levels; empty for the other versions."""
     if game_version != "dofus2":
         return []
@@ -2190,8 +2190,8 @@ def _dofus2_effect_rows(game_version: str) -> List[Mapping[str, Any]]:
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
     import fashionista_version
-    path = (root / "itemscraper" / "raw" / fashionista_version.FASHIONISTA_DOFUS2_VERSION
-            / "spell_levels.json")
+    tag = raw_tag or fashionista_version.FASHIONISTA_DOFUS2_VERSION
+    path = root / "itemscraper" / "raw" / tag / "spell_levels.json"
     if not path.exists():
         raise SystemExit("missing %s: the Dofus 2 client-only rows and zones are read there"
                          % path)
@@ -6059,7 +6059,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     BUFFS_OF_THE_SPELLS_RUN = BUFFS_OF_THE_SPELLS_RUN_BY_VERSION[args.game_version]
     PORTAL_POISONS_WAIT = PORTAL_POISONS_WAIT_BY_VERSION[args.game_version]
     PLANTED_ON_THE_TARGET = PLANTED_ON_THE_TARGET_BY_VERSION[args.game_version]
-    dofus2_rows = _dofus2_effect_rows(args.game_version)
+    dofus2_rows = _dofus2_effect_rows(args.game_version, args.tag)
     CLIENT_ONLY_EFFECTS = _client_only_effects(dofus2_rows)
     RAW_ZONES = _raw_zones(dofus2_rows)
     BOMB_SPELLS = _bomb_spells(args.game_version, args.tag)

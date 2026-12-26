@@ -44,7 +44,7 @@ from chardata.encoded_char_id import decode_char_id, encode_char_id
 from chardata.item_sources import acquisition_summary, attach_acquisition
 from chardata.item_spells import without_unworn_item_spells
 from chardata.middleware import looks_like_a_robot
-from chardata.models import BuildVote, Char, SolutionGeneration
+from chardata.models import BuildVote, Char, SolutionGeneration, blobs_a_list_skips
 from chardata.model_wrappers import build_label, class_label
 from chardata.solution import get_solution
 from chardata.solution_history import get_generation_solution
@@ -699,18 +699,20 @@ def _build_compare_picker_sections(request):
         return []
 
     game_version = getattr(request, 'game_version', 'dofus3')
-    own_builds = (Char.objects
+    skipped = blobs_a_list_skips(game_version)
+    vote_skipped = ['build__' + field for field in skipped]
+    own_builds = (Char.objects.defer(*skipped)
                   .filter(owner=request.user, deleted=False, game_version=game_version)
                   .exclude(minimal_solution=b'')
                   .order_by('-modified_time')[:COMPARE_PICKER_LIMIT])
 
-    favorite_votes = (BuildVote.objects
+    favorite_votes = (BuildVote.objects.defer(*vote_skipped)
                       .filter(user=request.user, vote_type='favorite',
                               build__deleted=False, build__game_version=game_version)
                       .exclude(build__minimal_solution=b'')
                       .select_related('build')
                       .order_by('-created_time')[:COMPARE_PICKER_LIMIT])
-    liked_votes = (BuildVote.objects
+    liked_votes = (BuildVote.objects.defer(*vote_skipped)
                    .filter(user=request.user, vote_type='like',
                            build__deleted=False, build__game_version=game_version)
                    .exclude(build__minimal_solution=b'')

@@ -1617,7 +1617,7 @@ def forgemagie_items(request):
         inventory_rows = (InventoryItem.objects
                           .filter(folder__user=request.user,
                                   folder__game_version=game_version)
-                          .select_related('folder').order_by('-added_time')[:300])
+                          .select_related('folder').order_by('-added_time').iterator(chunk_size=300))
         for row in inventory_rows:
             item = structure.get_item_by_id(row.item_id)
             if item is None:

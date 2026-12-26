@@ -176,6 +176,8 @@ def main() -> None:
         release_report.extend(l.strip() for l in lines if l.startswith(retro_release.NOTICE))
         if not ok:
             failed_steps.append(label)
+            if label.startswith("lang/download-"):
+                sys.exit(1)
         return ok
 
     def main_step(label: str, cmd: list, cwd: Path | None = None) -> bool:
@@ -234,19 +236,20 @@ def main() -> None:
         "--lang", args.lang,
     ], cwd=ITEMSCRAPER)
 
-    step("items/dump", [
-        PY, "get_equipments3.py",
-        "--input-dir", work_dir,
-        "--dump-output", dump,
-    ], cwd=ITEMSCRAPER)
-
     snapshot = Path(tempfile.mkdtemp(prefix=f"{key}_items_")) / "items_before.db"
     try:
-        step("items/keep-save", [PY, "keep_db_tables.py", "--game-version", key,
-                                 "--save", str(snapshot)], cwd=ITEMSCRAPER)
+        if not step("items/keep-save", [PY, "keep_db_tables.py", "--game-version", key,
+                                        "--save", str(snapshot)], cwd=ITEMSCRAPER):
+            sys.exit(1)
+        step("items/dump", [
+            PY, "get_equipments3.py",
+            "--input-dir", work_dir,
+            "--dump-output", dump,
+        ], cwd=ITEMSCRAPER)
         step("items/load-db", [PY, "load_item_db.py", "--game-version", key])
-        step("items/keep-retired", [PY, "keep_db_tables.py", "--game-version", key,
-                                    "--retire", str(snapshot)], cwd=ITEMSCRAPER)
+        if not step("items/keep-retired", [PY, "keep_db_tables.py", "--game-version", key,
+                                           "--retire", str(snapshot)], cwd=ITEMSCRAPER):
+            sys.exit(1)
     finally:
         if args.from_client:
             atexit.register(shutil.rmtree, snapshot.parent, ignore_errors=True)

@@ -389,8 +389,8 @@ def _set_context(char, slot):
 
 
 def _set_bonus_score(structure, set_id, count, weights):
-    """The weighted bonus of count pieces of the set; one piece gives none."""
-    if not set_id or count < 2:
+    """The weighted bonus of count pieces of the set."""
+    if not set_id or count < 1:
         return 0
     item_set = structure.get_set_by_id(set_id)
     if item_set is None:
@@ -519,7 +519,13 @@ def check_if_violates(item, slot, char, stat_overrides=None, dracorune=None):
         return []
     _switch(result, item, slot, stat_overrides, dracorune)
     minimums = get_min_stats_digested_by_key(char)
-    return result.get_all_project_violations(item.type, minimums)
+    violations = result.get_all_project_violations(item.type, minimums)
+    for worn in result.item_list:
+        if worn.item_added and getattr(worn, 'or_conditions', None):
+            violation = result._or_conditions_violation(worn)
+            if violation is not None:
+                violations.append(violation)
+    return violations
 
 @require_POST
 def get_items_of_type(request, char_id):

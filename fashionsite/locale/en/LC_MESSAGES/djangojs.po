@@ -53,6 +53,7 @@ msgid "Choose"
 msgstr ""
 
 #: admin/js/SelectFilter2.js:69 staticfiles/admin/js/SelectFilter2.js:77
+#: chardata/static/chardata/setup.js
 msgid "Remove"
 msgstr ""
 

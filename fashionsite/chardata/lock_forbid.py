@@ -538,6 +538,13 @@ def the_build_can_wear(char, item, beside=()):
                                 getattr(char, 'char_name', None) or '')
             and not set(beside).intersection(getattr(item, 'not_worn_with', ())))
 
+def repeats_ring(char, slot, item_id, locks):
+    if slot not in ('ring1', 'ring2') or not item_id:
+        return False
+    other = locks.get('ring2' if slot == 'ring1' else 'ring1')
+    return (bool(other) and not get_game_version(char.game_version).rings_can_double
+            and item_id in _every_row_of(_structure_of(char), [other]))
+
 def _without_new_locks_it_cannot_wear(char, included):
     """The posted locks, less the new ones the build cannot wear. A stored lock stays."""
     structure = _structure_of(char)
@@ -550,6 +557,9 @@ def _without_new_locks_it_cannot_wear(char, included):
             if item_id == '' or stored.get(slot) == item_id}
     for slot, item_id in included.items():
         if slot in kept:
+            continue
+        if repeats_ring(char, slot, item_id, kept):
+            kept[slot] = stored.get(slot, '')
             continue
         item = structure.get_item_by_id(item_id)
         beside = {other for other in kept.values() if other != ''}
@@ -636,6 +646,8 @@ def set_item_included(char, item_id, slot, included):
         if _as_item_id(item_id) == '':
             return False
         if inclusions.get(slot) != _as_item_id(item_id):
+            if repeats_ring(char, slot, _as_item_id(item_id), inclusions):
+                return False
             structure = _structure_of(char)
             item = (structure.get_item_by_id(_as_item_id(item_id))
                     if structure else None)
@@ -726,6 +738,10 @@ def _every_row_of(structure, item_ids):
 def _save_inclusion_dict(char, inclusions):
     inclusions = {slot: int(value)
                   for slot, value in list(inclusions.items()) if value != ''}
+    if inclusions and getattr(char, 'empty_slots', None):
+        empty = get_empty_slots(char)
+        if any(slot in inclusions for slot in empty):
+            char.empty_slots = pickle.dumps([slot for slot in empty if slot not in inclusions])
     drop_changed_locks(char, inclusions)
     piece_additions.drop_changed_locks(char, inclusions)
     char.inclusions = pickle.dumps(inclusions)
@@ -800,6 +816,12 @@ def set_empty_slot(char, slot, is_empty):
         if slot in empty:
             empty.remove(slot)
     char.empty_slots = pickle.dumps(empty)
+    if is_empty:
+        inclusions = get_inclusions_dict(char)
+        if slot in inclusions:
+            del inclusions[slot]
+            _save_inclusion_dict(char, inclusions)
+            return
     char.save()
 
 def get_stat_overrides(char):

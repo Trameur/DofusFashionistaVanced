@@ -14,6 +14,7 @@ from chardata import fashion_action, presets
 from chardata.char_blobs import read_char_blob
 from chardata.coaching_view import create_build
 from chardata.models import Char, SolutionGeneration, SolutionMemory
+from chardata.proof import STATED, scope_if_finished
 from chardata.stats_weights import get_stats_weights, set_stats_weights
 from chardata.tests_a_priority_keeps_the_safeguard_share_of_the_balanced_build import _unpriced
 from chardata.util import shared_build_path
@@ -809,7 +810,8 @@ class ARealSolveStoppedOnTimeGoesOnTests(TestCase):
         self.assertIn(BUTTON, page)
         gap = fashion_action.search_gap(before)
         if gap is not None and gap <= 1:
-            self.assertIn('better on your criteria', page)
+            self.assertEqual(scope_if_finished(char, minimal) in STATED,
+                             'better on your criteria' in page)
         states = []
         reader = Model.get_search_state
 

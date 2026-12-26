@@ -65,6 +65,8 @@ LIFE = 'lf'
 # LP variable: a total the states read, held once for all their rows
 TOTAL = 'tl'
 UNREACHED = 'un'
+# LP variable: the ferocity past the critical cap
+WASTED = 'ws'
 # A conversion share is stored with this many decimals
 SHARE_SCALE = 10 ** 6
 FIRST_UNION = 1000
@@ -89,6 +91,13 @@ def same_item(item):
     # Each rarity is its own id; the English title can differ between them
     # (Kralaring, Kringlove)
     return item.type, (item.localized_names or {}).get('fr') or item.name
+
+
+def ferocity_room():
+    """The ferocity that brings the critical chance to its cap."""
+    from .wakfu_value import rule
+
+    return rule('critical_hit_cap_percent') - rule('base_critical_hit_percent')
 
 
 # One source of stat points, and the lowest and highest sum any set can take from it
@@ -1621,7 +1630,8 @@ class WakfuBuild:
             reached = self.totals(worn)['ap']
             if reached in self._ap_totals():
                 total += self.ap_values.get(reached, min(self.ap_values.values()))
-        return total
+        past = self.totals(worn).get('ferocity', 0) - ferocity_room()
+        return total - max(0, past) * max(0, self._plain_weight('ferocity'))
 
     def _one_item_per_slot(self):
         """One item per slot, exactly one when full_set."""
@@ -1963,7 +1973,24 @@ class WakfuBuild:
             floor = min(self.ap_values.values())
             for total in self._ap_totals():
                 self.problem.add_to_of(AP_TOTAL, total, self.ap_values.get(total, floor))
+        self._wasted_ferocity()
         self.problem.finish_objective_function()
+
+    def _wasted_ferocity(self):
+        """A column that takes back what the ferocity past the critical cap adds.
+
+        A set's totals leave out the base ferocity, which critical_chance adds."""
+        weight = self._plain_weight('ferocity')
+        total = self.fight_total_expr('ferocity')
+        room = ferocity_room() + self._base.get('ferocity', (0, 0))[0] - total.low
+        if weight <= 0 or total.highest <= room:
+            return
+        self.problem.declare_variable('%s_ferocity' % WASTED, 0, total.highest - room,
+                                      integer=False)
+        self.problem.add_row(
+            RowTableProblem._parcel_terms(list(total.terms) + [(-1, WASTED, 'ferocity')]),
+            '<=', room, 'wasted_ferocity')
+        self.problem.add_to_of(WASTED, 'ferocity', -weight)
 
     def _run(self, deadline):
         from .wakfu_value import solver_time_limit

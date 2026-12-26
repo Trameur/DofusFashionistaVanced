@@ -483,7 +483,7 @@ _SCRIPT_FUNCTIONS = ('flashRed', 'highlightAspectRules', 'lacksElement', 'warnOn
                      'saveButtonClicked')
 
 _JQUERY_STUB = r"""
-var checked = {}, shown = {};
+var window = {}, checked = {}, shown = {};
 function $(selector) {
     var id = selector.replace('#', '');
     return {

@@ -96,6 +96,9 @@ def load_projects_error(request, error):
 
     running = _running_searches(request, chars)
     changes = last_changes(game_version)
+    if request.user.is_authenticated and game_version != 'wakfu':
+        from chardata.shared_builds_view import prepare_project_cards
+        prepare_project_cards(chars, changes)
     wrapped = [WrappedChar(char, changes) for char in chars]
     for one in wrapped:
         one.search_url = running.get(one.char.pk)

@@ -1053,12 +1053,12 @@ def _get_popularity(ankama_id, game_version):
 
 def _get_builds_using(ankama_id, game_version, limit=6):
     """Shared builds wearing this item, most viewed first, from the reindex_builds_by_item index."""
-    from chardata.encoded_char_id import encode_char_id
-    from chardata.models import ItemInSharedBuild
+    from chardata.models import CHAR_BLOBS, ItemInSharedBuild
     try:
         lignes = (ItemInSharedBuild.objects
                   .filter(ankama_id=ankama_id, game_version=game_version)
                   .select_related('char')
+                  .defer(*('char__' + field for field in CHAR_BLOBS))
                   .order_by('-char__view_count', '-char__modified_time')
                   [:limit * 3])
     except Exception:
@@ -1090,7 +1090,7 @@ SET_PIECES_WORN = 2
 
 def _get_builds_using_set(ankama_ids, game_version, limit=6):
     """Shared builds wearing at least two pieces of a set, most pieces first, then most viewed."""
-    from chardata.models import Char, ItemInSharedBuild
+    from chardata.models import CHAR_BLOBS, Char, ItemInSharedBuild
     try:
         ranked = list(ItemInSharedBuild.objects
                       .filter(ankama_id__in=ankama_ids, game_version=game_version,
@@ -1100,7 +1100,7 @@ def _get_builds_using_set(ankama_ids, game_version, limit=6):
                       .filter(pieces__gte=SET_PIECES_WORN)
                       .order_by('-pieces', '-views', '-char_id')
                       .values_list('char_id', flat=True)[:limit])
-        builds = Char.objects.in_bulk(ranked)
+        builds = Char.objects.defer(*CHAR_BLOBS).in_bulk(ranked)
     except Exception:
         # Optional block, never break the page
         return []
@@ -2725,12 +2725,7 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
                 ankama_type=ankama_type, ankama_id=target_ankama_id))
 
     group_key = _get_item_group_key(matched_item)
-    grouped_variants = [
-        item for item in structure.get_concatenated_items_lists()
-        if _get_item_group_key(item) == group_key
-    ]
-    if not grouped_variants:
-        grouped_variants = [matched_item]
+    grouped_variants = _item_groups(structure).get(group_key, [matched_item])
 
     representative_item = _get_group_representative(grouped_variants)
 
