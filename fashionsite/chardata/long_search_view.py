@@ -4,8 +4,8 @@ from django.http import HttpResponseRedirect, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
 from chardata.long_search import (ACTIVE, CHANGE, CLOSED, CLOSEST, CONTINUE, ENDED, SOLVE,
-                                  WAKFU, ahead_of, answered_at_once, expire, hand_failure_to, job_args, latest,
-                                  queue, queue_open, state_of, touch)
+                                  WAKFU, active_search, ahead_of, answered_at_once, expire,
+                                  hand_failure_to, job_args, latest, queue, queue_open, state_of, touch)
 from chardata.models import LongSearch
 from chardata.search_effort import DEFAULT_EFFORT, EFFORT_BY_KEY, chosen_level, scale_of
 from chardata.search_extension import EXTENSION_SECONDS
@@ -101,11 +101,12 @@ def _solve_at(request, char, level, scale, spells=False, seed=None):
     def in_request():
         return solve_now(request, char.id, char, spells, seed, level=level)
 
+    job = active_search(char)
+    if job is not None:
+        touch(job)
+        return _to_wait(request, char)
     if not queue_open(request):
         return in_request()
-    job = latest(char)
-    if job is not None and job.state in ACTIVE:
-        return _to_wait(request, char)
     try:
         with memory_only(scale):
             return _fashion(request, char.id, char, spells, seed, level=level)
@@ -164,15 +165,18 @@ def long_search_wait(request, char_id):
     if job.state not in ACTIVE and job.state not in ENDED:
         return _no_store(HttpResponseRedirect(_numbered(
             version_reverse(request, 'long_search_result', char.id), number)))
+    args = job_args(job)
     retry = {CONTINUE: 'continue_search', CLOSEST: 'find_closest_set'}.get(job.kind,
                                                                          'long_search_start')
+    if job.kind == SOLVE and args.get('seed') is not None:
+        retry = 'search_again'
     context = {'request': request, 'user': request.user, 'char_id': char.id, 'noindex': True,
                'state': job.state, 'level': job.level, 'ahead': ahead_of(job),
                'budget': _budget(char, job) + (EXTENSION_SECONDS if job.extended else 0),
                'effort': (EFFORT_BY_KEY[job.level].label
                           if char.game_version == WAKFU and job.kind == SOLVE
                           and job.level in EFFORT_BY_KEY else None),
-               'fast': job.scale <= 1, 'shorter': job_args(job).get('shorter', False),
+               'fast': job.scale <= 1, 'shorter': args.get('shorter', False),
                'start_url': (version_reverse(request, retry, char.id)
                              if job.kind != CHANGE else None),
                'state_url': _numbered(version_reverse(request, 'long_search_state', char.id),
@@ -207,6 +211,9 @@ def long_search_result(request, char_id):
         SHORTER if args.get('shorter') and char.game_version == WAKFU else '')
     note = '?' + note if note else ''
     if job.state == LongSearch.FOUND:
+        if char.game_version == WAKFU and job.kind == SOLVE:
+            from chardata.wakfu_solution_view import _forget_failure
+            _forget_failure(request, char)
         landing = 'spells' if args.get('spells') else 'solution_2'
         return _no_store(HttpResponseRedirect(version_reverse(request, landing, char.id) + note))
     hand_failure_to(request, char, job)

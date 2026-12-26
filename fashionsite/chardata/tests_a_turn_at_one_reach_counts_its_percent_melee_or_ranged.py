@@ -294,8 +294,8 @@ class ThePanelTests(_InVersions):
             for name, per_rank in melee.items():
                 if reaches.get(name) is not None and reaches[name] > 1 and rank < len(per_rank):
                     self.assertEqual(0, per_rank[rank], name)
-        self.assertEqual({0, 20}, {value for per_rank in melee.values() for value in per_rank})
-        self.assertEqual({0, 30}, {value for per_rank in percents(RANGED).values() for value in per_rank})
+        self.assertEqual({0, DEALT_AT[MELEE]}, {value for per_rank in melee.values() for value in per_rank})
+        self.assertEqual({0, DEALT_AT[RANGED]}, {value for per_rank in percents(RANGED).values() for value in per_rank})
 
 
 _DRIVER = r"""
@@ -330,7 +330,7 @@ class TheSpellTableTests(_InVersions):
         stats = _stats('dofus3', HIT_STATS)
         hits = [{'min_dam': 100, 'max_dam': 100, 'element': 'fire', 'heals': heals, 'steals': False}
                 for heals in (False, False, True)]
-        spell = {'type': 'spell', 'reach_percent': [0, 20], 'delayed': {'1': 'later'}}
+        spell = {'type': 'spell', 'reach_percent': [0, DEALT_AT[MELEE]], 'delayed': {'1': 'later'}}
         source = 'var stats = %s, hits = %s, spell = %s;\n' % tuple(map(json.dumps, (stats, hits, spell)))
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, 'card.js')

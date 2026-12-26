@@ -33,11 +33,10 @@ FEED_BUILDS = 50
 
 
 def _latest_builds(owner_ids, game_version, count):
-    ids = list(Char.objects
-               .filter(owner_id__in=owner_ids, link_shared=True, deleted=False,
-                       game_version=game_version)
-               .order_by('-modified_time', '-id').values_list('id', flat=True)[:count])
-    rows = (Char.objects.filter(id__in=ids).select_related('owner')
+    visible = Char.objects.filter(owner_id__in=owner_ids, link_shared=True, deleted=False,
+                                  game_version=game_version)
+    ids = list(visible.order_by('-modified_time', '-id').values_list('id', flat=True)[:count])
+    rows = (visible.filter(id__in=ids).select_related('owner')
             .defer(*blobs_a_list_skips(game_version)).in_bulk())
     latest = [rows[i] for i in ids if i in rows]
     count_votes(latest)

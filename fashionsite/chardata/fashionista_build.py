@@ -325,6 +325,7 @@ class Reading:
         self.exos = None
         self.pieces = []
         self.worn_twice = []
+        self.different_rolls = []
         self.not_wearable = []
         self.gelano_mp = False
         self.build = None
@@ -658,7 +659,7 @@ def _resolve(reading, entries):
     free = dict(TYPE_NAME_TO_SLOT_NUMBER)
     worn = {}
     item_ids, missing, wrong_game, left_out = [], [], [], []
-    rolls, unmapped = {}, []
+    rolls, unmapped, first_rolls = {}, [], {}
     for index, ankama, kind, lines in entries:
         path = 'items[%d]' % index
         piece = {'index': index, 'id': ankama, 'type': kind, 'found': False,
@@ -719,11 +720,6 @@ def _resolve(reading, entries):
         highest = getattr(item, 'max_level', None)
         if reading.level is not None and highest is not None and reading.level > highest:
             reading.warn('item_past_max_level', path, id=ankama)
-        _read_additions(reading, index, item,
-                        {key: value for _n, key, value in lines}, piece)
-        # Overrides are stored per item id: a second copy shares the first one's
-        if copies:
-            continue
         catalogue = _stat_keys(structure, item)
         sent, numbers = [], {}
         for number, key, value in lines:
@@ -734,11 +730,21 @@ def _resolve(reading, entries):
             if catalogue.get(key) != value:
                 sent.append({'key': key, 'value': value})
                 numbers[key] = number
-        if not sent:
+        detail = []
+        if sent:
+            _applied, detail = _jets_de_la_piece(structure, item, sent, reading.game,
+                                                 lignes_ajoutees=True)
+        rolled = {line['key']: line['value'] for line in detail if line['applied']}
+        if item.id in first_rolls:
+            first = first_rolls[item.id]
+            if rolled != first:
+                reading.different_rolls.append(len(item_ids) - 1)
+            _read_additions(reading, index, item, first, piece)
             continue
-        rolls[item.id] = sent
-        _applied, detail = _jets_de_la_piece(structure, item, sent, reading.game,
-                                             lignes_ajoutees=True)
+        first_rolls[item.id] = rolled
+        _read_additions(reading, index, item, rolled, piece)
+        if sent:
+            rolls[item.id] = sent
         for line in detail:
             if line['limit'] is not None:
                 reading.warn('stat_out_of_reach',
@@ -867,6 +873,7 @@ def check(payload, language='en'):
                           if value},
         'base_stats_complete': True,
         'rolls': rolls,
+        'different_rolls': reading.different_rolls,
         'fm_unmapped': unmapped,
         'fm_global': {},
         'fm_weapon': None,
@@ -894,6 +901,7 @@ def read_build(text, language='en'):
     reading = check(payload, language)
     if not reading.valid:
         raise FormatError(reading.errors[0]['code'], reading.source)
+    reading.build['warnings'] = _issues(reading.warnings, language)
     return reading.build
 
 
@@ -1001,8 +1009,10 @@ def export_build(char):
 
 
 def _solution_with_additions(char, minimal):
-    """The solution the build page wears when its pieces hold runes or placed exos, else None."""
-    if all(getattr(minimal, key, None) is None for key in ('placed_exos', 'dracorunes', 'transcendences')):
+    """Rebuild the worn solution for legacy Retro exos and additions saved by slot."""
+    legacy = exo_per_item(char.game_version) and not getattr(minimal, 'exo_option_tops_owned', False)
+    if not legacy and all(getattr(minimal, key, None) is None
+                          for key in ('placed_exos', 'dracorunes', 'transcendences')):
         return None
     from chardata.solution import get_solution_from_minimal
     try:
@@ -1023,6 +1033,7 @@ def _export(char):
     from chardata.build_name import display_name
     from chardata.char_blobs import read_char_blob
     from chardata.inventory_solver import get_effective_stat_overrides
+    from chardata.legacy_ids import repair_minimal_solution
     from chardata.options import get_options
     from chardata.url_language import SITE_URL
     from chardata.util import get_stats_and_scrolled, shared_build_path
@@ -1030,6 +1041,7 @@ def _export(char):
 
     structure = get_structure(char.game_version)
     minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+    repair_minimal_solution(char, minimal)
     per_slot = getattr(minimal, 'item_per_slot', None) or {}
     overrides = get_effective_stat_overrides(char) or {}
     gelanos = _gelanos(structure)
@@ -1076,8 +1088,13 @@ def _export(char):
                           for field, name in CHARACTERISTICS}
     options = get_options(char)
     if exo_per_item(char.game_version):
-        payload['exos'] = {key: exo_count(options.get(option))
-                           for key, option in EXOS}
+        if worn is not None and not worn.exo_option_tops_owned:
+            payload['exos'] = {key: sum(1 for item in worn.item_list
+                                        if item.item_added and item.assumed_exo == key)
+                               for key, _option in EXOS}
+        else:
+            payload['exos'] = {key: exo_count(options.get(option))
+                               for key, option in EXOS}
     elif getattr(minimal, 'placed_exos', None) is not None:
         placed = {key for _item_id, key in ((worn and worn.placed_exos) or {}).values()}
         payload['exos'] = {key: key in placed for key, _option in EXOS}

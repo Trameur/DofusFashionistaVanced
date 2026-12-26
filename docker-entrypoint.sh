@@ -53,7 +53,23 @@ python manage.py migrate --noinput
 # Memoized solves are keyed on the player's request alone, not on the data or
 # the solver, so every boot forgets them. Saved builds are left alone.
 echo "Forgetting memoized solves..."
-python manage.py clear_solution_cache || echo "solution cache not cleared"
+unset _SOLUTION_CACHE_BOOT
+for attempt in 1 2 3 4 5; do
+    next=$(($(date +%s) + 15))
+    if timeout -k 1 60 python manage.py clear_solution_cache; then
+        break
+    fi
+    if [ "$attempt" = 5 ]; then
+        echo "Solution cache not cleared, using a fresh cache for this boot."
+        _SOLUTION_CACHE_BOOT=$(python -c 'import uuid; print(uuid.uuid4().hex)')
+        export _SOLUTION_CACHE_BOOT
+        break
+    fi
+    wait_for=$((next - $(date +%s)))
+    if [ "$wait_for" -gt 0 ]; then
+        sleep "$wait_for"
+    fi
+done
 
 # No --clear: the static_files volume persists between deploys, and --clear
 # would copy every file again at each boot. The incremental copy is enough.

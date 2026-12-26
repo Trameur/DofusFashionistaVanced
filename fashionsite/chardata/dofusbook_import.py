@@ -689,12 +689,15 @@ def _norm_code(index):
 
 
 def _norm_rolls(norm, trouves, structure):
-    """({item id: [{'key', 'value'}]}, [(item id, code, value)], {exo option: True})."""
     from chardata import roxx_norm
+    from chardata.fashionista_build import _gelanos
     from fashionistapulp.exo_options import EXO_OPTIONS
+    gelanos = _gelanos(structure)
+    item_ids, different, first = [], [], {}
     rolls, sans_cle, exos = {}, [], {}
     option_par_cle = dict(EXO_OPTIONS)
     for slot, item in trouves:
+        valeurs = {}
         defaut = roxx_norm.default_rolls(item)
         catalogue = roxx_norm.catalogue_rolls(item)
         for index, changement in norm['pieces'][slot]:
@@ -706,10 +709,23 @@ def _norm_rolls(norm, trouves, structure):
             valeur = defaut.get(stat.id, 0) + changement
             if valeur == catalogue.get(stat.id, 0):
                 continue
+            valeurs[cle] = valeur
+        if gelanos and item is gelanos[1] and valeurs == {'mp': 1}:
+            item = gelanos[0]
+            valeurs = {}
+        item_ids.append(item.id)
+        if item.id in first:
+            if valeurs != first[item.id]:
+                different.append(len(item_ids) - 1)
+            continue
+        first[item.id] = valeurs
+        for cle, valeur in valeurs.items():
             rolls.setdefault(item.id, []).append({'key': cle, 'value': valeur})
-            if cle in option_par_cle and is_exo(item, stat, valeur):
+            if cle in option_par_cle and is_exo(item, structure.get_stat_by_key(cle), valeur):
                 exos[option_par_cle[cle]] = True
-    return rolls, sans_cle, exos
+    if gelanos and gelanos[0].id in item_ids:
+        exos.setdefault('mp_exo', 'gelano')
+    return item_ids, rolls, different, sans_cle, exos
 
 
 def _norm_weapon_codes(norm, trouves, structure):
@@ -763,7 +779,7 @@ def read_norm_link(host, token):
         if parcho > 0:
             parchos[noms[cle]] = parcho
 
-    rolls, sans_cle, exos = _norm_rolls(norm, trouves, structure)
+    item_ids, rolls, different, sans_cle, exos = _norm_rolls(norm, trouves, structure)
     option_par_cle = dict(EXO_OPTIONS)
     globale = {}
     for index, valeur in norm['global']:
@@ -786,7 +802,8 @@ def read_norm_link(host, token):
         'name': nom[:50],
         'level': norm['level'] if 1 <= norm['level'] <= roxx_norm.MAX_LEVEL else None,
         'gender': norm['gender'],
-        'item_ids': [item.id for _slot, item in trouves],
+        'item_ids': item_ids,
+        'different_rolls': different,
         'missing': manquants,
         'missing_ankama_ids': inconnus,
         'base_points': points,

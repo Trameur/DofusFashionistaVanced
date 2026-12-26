@@ -113,6 +113,9 @@ class _Line:
 
     def read(self):
         at = 0
+        if (len(self.words) > 1 and re.match(r'^\s*\d+[.)]\s+', self.text)
+                and names.ITEM in self.names_at(1)[1]):
+            at = 1
         while at < len(self.words):
             word, start, end = self.words[at]
             read = self.rune_words(at, word)
@@ -201,7 +204,10 @@ class _Line:
         if not word.isdigit() or len(word) > 3:
             return False
         value = int(word)
-        if value in range(1, 5) and self.item_held() and self.rune_after(at + 1):
+        if (value in range(1, 5) and self.item_held()
+                and not (self.last == names.RUNE and self.breaks_after(at))
+                and not (at and names.LEVEL in self.names_at(at - 1)[1])
+                and self.rune_after(at + 1)):
             self.times = (value, at)
             return True
         return self.level(value)
@@ -494,10 +500,14 @@ def read(text, build=0):
             reader.draft.builds = tuple(name for name, _code in builds)
         reader.sheet(forge.read(''.join(builds[build][1].split())))
         return reader.draft
+    joined = ''.join(text.split()) if not text.isascii() else ''
+    whole = forge.find(joined) if joined else None
+    if whole and whole == joined:
+        reader.sheet(forge.read(whole))
+        return reader.draft
     code = forge.find(text)
-    if code is None and not text.isascii():
-        code = forge.find(''.join(text.split()))
-        text = '' if code else text
+    if code is None and whole:
+        code, text = whole, ''
     if code:
         reader.sheet(forge.read(code))
         text = text.replace(code, ' ')

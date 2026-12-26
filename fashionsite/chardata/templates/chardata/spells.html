@@ -1028,7 +1028,8 @@
     
     function calculateFinalDamage(spell, damage, isCrit, rank) {
         var totalStats = getTotalStats(spell);
-        var reachPercent = (spell.reach_percent || [])[rank] || 0;
+        var reachStat = (spell.reach_percent || [])[rank];
+        var reachPercent = totalStats[reachStat] || 0;
         var result = [];
         $.each(damage, function(i, d) {
             if (d.element.indexOf("buff") != -1 || NON_DAMAGE_ELEMENTS[d.element]) {
@@ -1721,6 +1722,13 @@
     // the "buff everything" button already picks one; a hand-set buff was the
     // one way left to have both standing at once.
     function linkedPartner(spell) {
+        if (spell.variant_slot != null) {
+            return spellDigests.find(function(other) {
+                var active = buffState[other.name];
+                return other !== spell && other.variant_slot === spell.variant_slot
+                    && active && active !== 'n0';
+            });
+        }
         if (!spell.is_linked) { return null; }
         return spells[spell.is_linked[1]] || null;
     }
@@ -3200,6 +3208,13 @@
     }
     
     function checkIfDoubleBuffSlot(spell){
+        if (spell.variant_slot != null && !spell.is_linked) {
+            var index = spellDigests.indexOf(spell);
+            return spellDigests.some(function(other, i) {
+                return i < index && other.variant_slot === spell.variant_slot
+                    && other.available !== false && canBeTicked(other);
+            });
+        }
         if (spell.is_linked) {
             if (spell.is_linked[0] == 2) {
                 var firstSpell;

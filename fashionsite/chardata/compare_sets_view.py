@@ -197,9 +197,11 @@ def _compared_builds(request, sets_params):
     chars = []
     for char_str in _process_parameters(sets_params):
         try:
-            chars.append(_resolve_compare_build(request, char_str))
+            build = _resolve_compare_build(request, char_str)
         except (Http404, PermissionDenied):
             continue
+        build.asked = char_str
+        chars.append(build)
     if len(chars) < 2:
         raise Http404
     return chars
@@ -315,7 +317,7 @@ def compare_sets(request, sets_params):
             request, char_ids, _compare_share_query_string(request))
 
     get_compare_link_url = version_reverse(request, 'get_compare_sharing_link',
-                                           sets_params)
+                                           '/'.join(char.asked for char in chars))
 
     buffs_by_char = _buffs_by_char(chars, game_version)
     character_previews = _compare_previews(chars, game_version)
@@ -851,7 +853,10 @@ def _another_game_error():
 
 
 def _process_link(l):
-    parsed = urlparse(l)
+    try:
+        parsed = urlparse(l)
+    except ValueError:
+        return None
     path_pieces = [piece for piece in parsed.path.split('/') if piece]
     if len(path_pieces) >= 3 and path_pieces[-3] == 'solutiongeneration':
         return 'g%s' % path_pieces[-1]

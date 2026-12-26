@@ -16,6 +16,7 @@
 
 from collections import Counter
 import datetime
+import os
 import pickle
 from chardata.char_blobs import read_char_blob
 
@@ -27,6 +28,14 @@ from chardata.models import SolutionCounter, SolutionMemory, SolutionMemoryHits
 from fashionistapulp.structure import get_current_game_version
 
 THRESHOLD = 1
+
+
+def memory_hash(input_hash):
+    boot = os.environ.get('_SOLUTION_CACHE_BOOT')
+    if not boot:
+        return input_hash
+    from fashionistapulp.model import _stable_digest
+    return _stable_digest([boot, input_hash])
 
 
 def _beats(new_tuple, old_tuple):
@@ -93,7 +102,7 @@ class DatabaseSolutionMemory(object):
             input_hash=input_hash,
             defaults={'game_version': get_current_game_version()})
         SolutionCounter.objects.filter(input_hash=input_hash).update(get_count=F('get_count')+1)
-        memoized_solution = SolutionMemory.objects.filter(input_hash=input_hash).first()
+        memoized_solution = SolutionMemory.objects.filter(input_hash=memory_hash(input_hash)).first()
         SolutionMemoryHits.objects.get_or_create(day=today)
         todays_state = SolutionMemoryHits.objects.filter(day=today)
         if memoized_solution is None:
@@ -111,21 +120,22 @@ class DatabaseSolutionMemory(object):
         counter = SolutionCounter.objects.filter(input_hash=input_hash).first()
 
         if counter.get_count >= THRESHOLD:
-            already_present = SolutionMemory.objects.filter(input_hash=input_hash).exists()
-            if not already_present:
-                solution = SolutionMemory(input_hash=input_hash,
-                                          input=pickle.dumps(model_input),
-                                          stored=pickle.dumps(result_tuple))
-                solution.save()
+            SolutionMemory.objects.get_or_create(
+                input_hash=memory_hash(input_hash),
+                defaults={'input': pickle.dumps(model_input), 'stored': pickle.dumps(result_tuple)})
 
     def keep_better(self, model_input, result_tuple, create):
-        input_hash = model_input.cache_key()
-        remembered = SolutionMemory.objects.filter(input_hash=input_hash).first()
-        if remembered is None:
-            if create and _beats(result_tuple, None):
-                SolutionMemory(input_hash=input_hash, input=pickle.dumps(model_input),
-                               stored=pickle.dumps(result_tuple)).save()
-            return
+        input_hash = memory_hash(model_input.cache_key())
+        if create and _beats(result_tuple, None):
+            remembered, created = SolutionMemory.objects.get_or_create(
+                input_hash=input_hash,
+                defaults={'input': pickle.dumps(model_input), 'stored': pickle.dumps(result_tuple)})
+            if created:
+                return
+        else:
+            remembered = SolutionMemory.objects.filter(input_hash=input_hash).first()
+            if remembered is None:
+                return
         old_tuple = read_char_blob(remembered.stored, None, 'memoized solution')
         if _beats(result_tuple, old_tuple):
             remembered.stored = pickle.dumps(result_tuple)

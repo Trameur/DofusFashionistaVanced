@@ -116,6 +116,7 @@ def sidekick(request, sidekick_id, slug=None):
         request, 'encyclopedia_sidekick', 'encyclopedia_sidekicks', urls, one.name)
     context.update({
         'sidekick': one,
+        'alternate_urls': items_view._language_links(request, urls, level),
         'description': detail.description,
         'level': level,
         'min_level': one.level_min,

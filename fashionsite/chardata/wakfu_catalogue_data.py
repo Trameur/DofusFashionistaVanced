@@ -136,8 +136,9 @@ def _runes(conn, source, language):
                 tuple(game_text.effect_lines(
                     source, [_doubled(one, level) for one in held], level))))
         doubled = {tuple(sorted(types_at[one])) for one in positions[ident]}
+        name = names.get(ident, '')
         runes.append(Rune(
-            ident, names.get(ident, ''), data._normalized(names.get(ident)), colour,
+            ident, name, _search_text(name, steps[-1].lines if steps else ()), colour,
             gfx.get(ident),
             tuple(sorted(source.type_name(one[0]) for one in doubled if len(one) == 1)),
             any(len(one) > 1 for one in doubled), tuple(steps)))

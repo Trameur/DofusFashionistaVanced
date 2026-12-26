@@ -51,6 +51,7 @@ from chardata.solution import wears_something
 from chardata.wakfu_encyclopedia_view import SITE_ORIGIN
 from chardata.util import (get_char_encoded_or_raise, get_char_or_raise, remove_cache_for_char,
                            safe_int, set_response, shared_build_path)
+from fashionistapulp import wakfu_companions
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
 from fashionistapulp.wakfu_slots import COMPANION_SLOTS, SOLVED_SLOTS
@@ -472,7 +473,7 @@ def solution(request, char_id):
     context.update(wakfu_solution_page.build(
         structure, wakfu_enchant.edited_solution(structure, char, stored), language, locked))
     context['name_says_class'] = _name_says_class(context)
-    worn = set(stored.item_per_slot.values())
+    worn = {slot['piece']['id'] for slot in context['slots'] if slot['piece']}
     choices_moved = wakfu_search.key_now(char) != stored.key
     context.update({
         'is_owner': True,
@@ -610,7 +611,7 @@ def _shut_by(stored, position, item_id):
 
 
 def _picker_card(source, lines, structure, piece, level):
-    return dict(wakfu_solution_page.piece_card(source, piece),
+    return dict(wakfu_solution_page.piece_card(source, piece), level=level,
                 lines=wakfu_solution_page.shown_lines(lines, piece, level),
                 beside_another=wakfu_solution_page.unlimited_kind(structure, piece))
 
@@ -675,11 +676,15 @@ def item_exchange(request, char_id):
             source, [('ITEM_EQUIP', ident) for ident in (
                 *(one.id for one in page.object_list), stored.item_per_slot.get(position))
                 if ident is not None], char.level)
+        levels = (wakfu_companions.Levels(choices.pet_level, choices.mount_level,
+                                           choices.item_levels)
+                  if choices else wakfu_companions.Levels())
         cards = []
         for one in page.object_list:
+            level = (wakfu_companions.level_of(levels, structure.get_item_by_id(one.id))
+                     if position in COMPANION_SLOTS else None)
             card = _picker_card(source, lines, structure, one,
-                                data.display_level(conn, one.id, one.level)
-                                if position in COMPANION_SLOTS else one.level)
+                                one.level if level is None else level)
             shut = _shut_by(stored, position, one.id)
             if shut is not None:
                 card['shut_by'] = {'kind': shut[0], 'name': source.item_name(shut[1])}

@@ -148,11 +148,11 @@ def _parse_stat_filters(request):
             continue
         stat_key = row.get('key', None)
         min_raw = row.get('min', None)
-        if stat_key not in valid_stat_keys:
+        if not isinstance(stat_key, str) or stat_key not in valid_stat_keys:
             continue
         try:
             min_value = int(min_raw)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             continue
         highest[stat_key] = max(min_value, highest.get(stat_key, min_value))
     return [{'key': stat_key, 'min': highest[stat_key]} for stat_key in sorted(highest)]

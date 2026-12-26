@@ -31,6 +31,10 @@ def supervise(count, gunicorn):
                 stopping = True
             elif pid in lanes:
                 lane = lanes.pop(pid)
+                try:
+                    os.killpg(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
                 if not stopping:
                     print('Search lane %d exited (%d), restarting in 5s' %
                           (lane, os.waitstatus_to_exitcode(status)))
@@ -52,7 +56,7 @@ def supervise(count, gunicorn):
                     continue
                 args = [sys.executable, 'manage.py', 'long_search_worker', '--lane', str(lane)]
                 try:
-                    child = os.posix_spawn(sys.executable, args, os.environ)
+                    child = os.posix_spawn(sys.executable, args, os.environ, setpgroup=0)
                 except OSError as error:
                     print('Cannot start search lane %d: %s' % (lane, error), file=sys.stderr)
                     pending[lane] = now + 5

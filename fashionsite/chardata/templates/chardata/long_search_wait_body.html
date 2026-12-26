@@ -64,6 +64,7 @@
     var seenAt = Date.now();
     var polls = 0;
     var misses = 0;
+    var maintenanceWait = 1000;
     var status = null, bar = null, fill = null, label = null, line = null;
 
     function fillIn(text, values) {
@@ -154,7 +155,12 @@
         setTimeout(poll, wait);
     }
 
-    function missed() {
+    function missed(response) {
+        if (response && response.status === 503) {
+            setTimeout(poll, maintenanceWait);
+            maintenanceWait = Math.min(maintenanceWait * 2, 15000);
+            return;
+        }
         misses += 1;
         if (misses >= MISSES_BEFORE_LEAVING) {
             window.location.replace(buildUrl);
@@ -170,11 +176,12 @@
         }
         fetch(stateUrl, {credentials: 'same-origin', cache: 'no-store'}).then(function(response) {
             if (!response.ok) {
-                throw new Error('state ' + response.status);
+                throw response;
             }
             return response.json();
         }).then(function(data) {
             misses = 0;
+            maintenanceWait = 1000;
             if (data.state === 'done' || data.state === 'failed' || data.state === 'changed') {
                 window.location.replace(resultUrl);
                 return;

@@ -325,8 +325,10 @@ def exclusions_post(request, char_id):
         return HttpResponseBadRequest('exclusions list not received')
     try:
         exclusions = json.loads(exclusions_string)
+        if not isinstance(exclusions, list):
+            raise ValueError
         actual_exclusions = [int(iditem) for iditem in exclusions]
-    except (TypeError, ValueError, RecursionError):
+    except (TypeError, ValueError, OverflowError, RecursionError):
         return HttpResponseBadRequest('exclusions list not understood')
     resources = _posted_resources(request)
     if resources is False:

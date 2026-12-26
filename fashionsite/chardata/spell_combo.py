@@ -1091,7 +1091,7 @@ def row_values(rows, stats, critical, is_spell, multiplier, target):
     for row in rows:
         if isinstance(row, HpShare):
             total += expected_hit((row.damage(stats),), target.percent_of(row.element), rules,
-                                  target.flat_of(row.element))
+                                  target.flat_of(row.element, critical))
             continue
         damages = calculate_damage([row], stats, critical, is_spell)
         if not damages or damages[0].heals:
@@ -1226,6 +1226,7 @@ def _ticked_buffs(char_class, char_level, game_version, buff_state):
                for bucket in (by_class.get('default', []),
                               by_class.get(char_class, []))
                for spell in bucket}
+    occupied = set()
     for name, value in buff_state.items():
         spell = by_name.get(name)
         if spell is None or not value:
@@ -1237,6 +1238,11 @@ def _ticked_buffs(char_class, char_level, game_version, buff_state):
             continue
         if not stacks or char_level < spell.level_req[0]:
             continue
+        variant = variant_of(game_version, getattr(spell, 'spell_id', None))
+        if variant is not None:
+            if variant in occupied:
+                continue
+            occupied.add(variant)
         yield without_rows_of_unknown_states(spell, char_level), stacks, crit
 
 
@@ -1431,9 +1437,9 @@ def add_hp_share_hits(castable, entry, level_index):
     return castable
 
 
-def _hp_share_damage(rows, stats, target=None):
+def _hp_share_damage(rows, stats, critical, target=None):
     if target is not None:
-        return row_value([row for row in rows if isinstance(row, HpShare)], stats, False,
+        return row_value([row for row in rows if isinstance(row, HpShare)], stats, critical,
                          True, 1.0, target)
     return sum(row.damage(stats) for row in rows if isinstance(row, HpShare))
 
@@ -1441,7 +1447,7 @@ def _hp_share_damage(rows, stats, target=None):
 def _row_worth(effect, stats, critical, is_spell, multiplier, target=None):
     if isinstance(effect, HpShare):
         return effect.damage(stats) if target is None else _hp_share_damage(
-            [effect], stats, target)
+            [effect], stats, critical, target)
     return row_value([copy.copy(effect)], stats, critical, is_spell, multiplier, target)
 
 
@@ -1967,7 +1973,7 @@ def castable_spells(char_class, char_level, game_version, crit=False,
     spells += under_their_own_names(given, spells)
     out = []
     ranks = {}
-    for spell in spells:
+    for spell in _armed_spells(spells, standing, game_version):
         if not spell.casting or char_level < spell.level_req[0]:
             continue
         if spell.spell_id in summon_only or getattr(spell, 'held_hand', False):
@@ -2081,6 +2087,16 @@ _PLACED_BY_THE_REFERENCE = (
     'pushes', 'push_cells', 'push_needs_state', 'push_target_state', 'push_cells_with',
     'push_cells_without', 'gives_target_states', 'takes_target_states',
     'strips_pushback_resist', 'reach', 'modifiable_range', 'min_reach')
+
+
+def _armed_spells(spells, standing, game_version):
+    if not standing:
+        return spells
+    blocked = set()
+    for index, partners in _variant_partners(spells, game_version).items():
+        if standing.get(spells[index].name):
+            blocked.update(partners)
+    return [spell for index, spell in enumerate(spells) if index not in blocked] if blocked else spells
 
 
 def _variant_partners(spells, game_version):
@@ -2848,13 +2864,13 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 if raw is None:
                     gains.append(sum(row_value(rows, own, critical, spell.is_spell, multiplier, on)
                                      for rows, own in rows_by_stats(alternative))
-                                 + _hp_share_damage(alternative, buffed, on))
+                                 + _hp_share_damage(alternative, buffed, critical, on))
                     continue
                 plain, landed = map(sum, zip(*(
                     row_values(rows, own, critical, spell.is_spell, multiplier, on)
                     for rows, own in rows_by_stats(alternative))))
-                gains.append(landed + _hp_share_damage(alternative, buffed, on))
-                raw.append(plain + _hp_share_damage(alternative, buffed))
+                gains.append(landed + _hp_share_damage(alternative, buffed, critical, on))
+                raw.append(plain + _hp_share_damage(alternative, buffed, critical))
             return gains
 
         def scored(alternatives, critical):
@@ -4279,6 +4295,7 @@ def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
               pushback=False, caster_level=0, target=None, target_states=None, reach=MIXED,
               distance=MIN_DISTANCE, again=None):
     """(total, [(spell name, damage), ...]) for the best single turn fitting the AP, on the target when one is given; a turn may begin in any caster state its casts need. again is _search_best_turn's, left empty by a turn read from the cache."""
+    spells = _armed_spells(spells, standing, game_version)
     spells = within_reach(spells, reach, distance, range_of(stats))
     settle_buffs(spells, stats)
     key = None

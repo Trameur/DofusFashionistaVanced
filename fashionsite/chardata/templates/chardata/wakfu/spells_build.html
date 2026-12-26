@@ -161,7 +161,7 @@
             <h3>{{ kind.name }}</h3>
             <ol class="wakfu-deck-slots">
                 {% for slot in kind.slots %}
-                <li class="{% if not slot.open %}wakfu-slot-closed{% endif %}">{% if slot.spell %}<img src="{{ slot.spell.icon_url }}" width="40" height="40" alt="{{ slot.spell.name }}" title="{{ slot.spell.name }}">{% elif not slot.open %}<span>{% blocktrans with level=slot.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>{% endif %}</li>
+                <li class="{% if not slot.open %}wakfu-slot-closed{% endif %}">{% if slot.spell %}<img data-spell-id="{{ slot.spell.id|unlocalize }}" src="{{ slot.spell.icon_url }}" width="40" height="40" alt="{{ slot.spell.name }}" title="{{ slot.spell.name }}">{% elif not slot.open %}<span>{% blocktrans with level=slot.level|unlocalize %}Level {{ level }}{% endblocktrans %}</span>{% endif %}</li>
                 {% endfor %}
             </ol>
             {% if owned %}

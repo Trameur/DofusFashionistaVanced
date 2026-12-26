@@ -145,6 +145,8 @@ def _weapon_hits_key(char, solution, weights, game_version):
              char.char_class, char.level, turn_reach(char), turn_distance(char),
              getattr(char, 'weapon_forge', '') or '', bool(options.get('temporix')),
              sorted(weights.items()), worn, sorted(solution.get_stats_total().items()))
+    if getattr(char, 'weapon_forge', ''):
+        parts += (('forged_hits', 1),)
     if (char.char_class in ap_back_for_version(game_version)
             or 'gives_ap' in (caster_gauge(game_version, char.char_class) or {})):
         parts += (('ap_back', 1),)

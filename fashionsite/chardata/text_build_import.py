@@ -1201,9 +1201,11 @@ def read_items(text, game_version, language):
                 or not item_ids and is_a_line_of_totals(ligne, lexique)):
             continue
 
+        emplacement = _PREFIXE_EMPLACEMENT.match(ligne)
+        nom = emplacement.group(2).strip() if emplacement else ligne
+        entree = lecteur.exacte(nom, MIN_NOM_SEUL)
         jet = _lit_ligne_de_stat(ligne, lexique)
-        # "Gelano +1 PA" is the ring, not a roll of the piece above
-        if (jet is not None and lecteur.exacte(ligne, MIN_NOM_SEUL) is None
+        if (jet is not None and entree is None
                 and not ('|' in ligne and lecteur.morceau(ligne.partition('|')[0]))):
             if courante is None:
                 jets_orphelins += 1
@@ -1212,14 +1214,11 @@ def read_items(text, game_version, language):
                 courante['jets_lus'].append(jet)
             continue
 
-        emplacement = _PREFIXE_EMPLACEMENT.match(ligne)
         autre_place = emplacement and char_class is not None or _SECOND_SLOT.match(ligne)
         type_dit = None
         if emplacement:
             dits = {_TYPE_PAR_PREFIXE.get(emplacement.group(1).lower())}
-            ligne = emplacement.group(2).strip()
-
-        entree = lecteur.exacte(ligne, MIN_NOM_SEUL)
+            ligne = nom
         if entree is None and not emplacement:
             apres = after_slot_word(undressed(ligne))
             if apres is not None:

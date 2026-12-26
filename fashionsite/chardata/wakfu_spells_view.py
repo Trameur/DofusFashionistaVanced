@@ -13,7 +13,7 @@ import types
 
 from django.core import signing
 from django.core.exceptions import PermissionDenied
-from django.http import Http404, HttpResponsePermanentRedirect, HttpResponseRedirect, QueryDict
+from django.http import Http404, HttpResponseRedirect, QueryDict
 from django.urls import reverse
 from django.utils import translation
 from django.utils.translation import gettext, gettext_lazy as _, ngettext, pgettext_lazy
@@ -28,7 +28,8 @@ from chardata.wakfu_create_view import solution_url
 from chardata.wakfu_page_turn import (ALLY_ARMOR, DAMAGE, GOAL_OF_PRESET, GOALS, HEAL, SELF_ARMOR,
                                       best_turn, with_an_answer)
 from chardata.wakfu_encyclopedia_view import (ENGLISH_ONLY_LANGUAGES, GAME_TEXT_LANGUAGE,
-                                              SITE_ORIGIN, _breadcrumb_jsonld)
+                                              SITE_ORIGIN, _breadcrumb_jsonld, _language_links,
+                                              _moved, _url_language)
 from fashionistapulp import (wakfu_criteria, wakfu_defense, wakfu_family, wakfu_legality,
                              wakfu_sublimations, wakfu_turn, wakfu_value)
 from fashionistapulp.structure import get_structure
@@ -408,15 +409,16 @@ def spell_classes(request):
     language = get_supported_language()
     idx = data.index(language)
     alternates = _urls(lambda _language: reverse('wakfu:spell_classes'))
+    canonical = alternates[_url_language(request)]
     return set_response(request, 'chardata/wakfu/spells_classes.html', {
         'classes': [_class_context(*one) for one in idx.classes],
         'game_text_lang': _text_language(language),
-        'canonical_url': alternates[language],
+        'canonical_url': canonical,
         'alternate_urls': alternates,
         'hreflang_urls': alternates,
         'breadcrumb_jsonld': _breadcrumb_jsonld([
             ('Dofus Fashionista', SITE_ORIGIN + '/'),
-            (gettext('Wakfu spells'), alternates[language])]),
+            (gettext('Wakfu spells'), canonical)]),
     })
 
 
@@ -427,14 +429,16 @@ def class_spells(request, class_id, slug=None):
     name = dict(idx.classes).get(class_id)
     if name is None:
         raise Http404('no such class')
-    if slug != _slugify_name(name, ''):
-        target = _class_path(class_id, name)
-        if request.META.get('QUERY_STRING'):
-            target = '%s?%s' % (target, request.META['QUERY_STRING'])
-        return HttpResponsePermanentRedirect(target)
-    level = _read_level(request)
     alternates = _urls(lambda one: _class_path(
         class_id, wakfu_builds.class_names(one)[class_id]))
+    moved = _moved(request, alternates)
+    if moved:
+        return moved
+    url_language = _url_language(request)
+    canonical = alternates[url_language]
+    with translation.override(url_language):
+        parent = SITE_ORIGIN + reverse('wakfu:spell_classes')
+    level = _read_level(request)
     actives, passives = wakfu_deck.slots_open(level)
     return set_response(request, 'chardata/wakfu/spells_class.html', {
         'class_name': name,
@@ -446,13 +450,13 @@ def class_spells(request, class_id, slug=None):
         'active_slots': actives,
         'passive_slots': passives,
         'game_text_lang': _text_language(language),
-        'canonical_url': alternates[language],
-        'alternate_urls': alternates,
+        'canonical_url': canonical,
+        'alternate_urls': _language_links(request, alternates, level),
         'hreflang_urls': alternates,
         'breadcrumb_jsonld': _breadcrumb_jsonld([
             ('Dofus Fashionista', SITE_ORIGIN + '/'),
-            (gettext('Wakfu spells'), SITE_ORIGIN + reverse('wakfu:spell_classes')),
-            (name, alternates[language])]),
+            (gettext('Wakfu spells'), parent),
+            (name, canonical)]),
     })
 
 

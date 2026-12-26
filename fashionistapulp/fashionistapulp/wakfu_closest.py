@@ -42,7 +42,7 @@ class ShortBuild(WakfuBuild):
         super()._minimums()
         for key, required in sorted(self.wanted.items()):
             total = self.fight_total_expr(key)
-            missable = max(0, required - total.low)
+            missable = max(0, required - (total.low + total.lowest))
             if key == 'hp':
                 # A negative life percent raises the raw life needed to reach the minimum.
                 self.problem.setup_variable(SHORT, key, 0, 100 * missable)

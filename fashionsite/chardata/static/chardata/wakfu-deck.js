@@ -2,7 +2,31 @@
     document.querySelectorAll('[data-deck-kind]').forEach(function(kind) {
         var slots = kind.querySelectorAll('.wakfu-deck-slots > li:not(.wakfu-slot-closed)');
         var boxes = Array.prototype.slice.call(kind.querySelectorAll('input[type=checkbox]'));
-        var order = boxes.filter(function(box) { return box.checked; });
+        var order = [];
+        slots.forEach(function(slot) {
+            var spell = slot.querySelector('[data-spell-id]');
+            var box = spell && boxes.find(function(one) {
+                return one.value === spell.dataset.spellId;
+            });
+            if (box && box.checked) {
+                order.push(box);
+            }
+        });
+        boxes.forEach(function(box) {
+            if (box.checked && order.indexOf(box) === -1) {
+                order.push(box);
+            }
+        });
+
+        kind.closest('form').addEventListener('formdata', function(event) {
+            var name = kind.dataset.deckKind;
+            event.formData.delete(name);
+            order.forEach(function(box) {
+                if (!box.disabled) {
+                    event.formData.append(name, box.value);
+                }
+            });
+        });
 
         function draw() {
             slots.forEach(function(slot, position) {

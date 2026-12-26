@@ -59,7 +59,7 @@ from chardata.solver_rules import rules_are_current, rules_widened, set_may_be_r
 from chardata.solver_slots import SolverRefused, refused_response, solver_turn
 from chardata.solution import set_minimal_solution
 from chardata.solution_history import keep_worn_set, record_solution_generation
-from chardata.solution_memory import DatabaseSolutionMemory, _beats
+from chardata.solution_memory import DatabaseSolutionMemory, _beats, memory_hash
 from chardata.solution_scores import store_weapon_hits
 from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_turn,
                                             turn_changers)
@@ -457,7 +457,7 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None, level
                                          fresh=seed is not None, scale=_SCALE, store=store)
 
     if char.stats_weight:
-        weights = get_stats_weights(char)
+        weights = get_stats_weights(char, persist=False)
         load_error = True
         for _, value in weights.items():
             if value != 0:
@@ -1090,10 +1090,13 @@ PLAIN_TURN = (MIXED, MIN_DISTANCE)
 
 
 def search_turn(char):
-    """What the solve key leaves out: the (reach, distance) of the build's best turn, then WEIGHTS_ONLY_OPTION when its box is what keeps that turn out of the search."""
+    """The build's turn settings outside the linear solve key."""
     turn = turn_reach(char), turn_distance(char)
     if weights_only(char) and plays_an_element(char):
         return turn + (WEIGHTS_ONLY_OPTION,)
+    forge = getattr(char, 'weapon_forge', '')
+    if forge and char.game_version in WEAPON_HIT_VERSIONS and counts_damage(char):
+        return turn + (forge,)
     return turn
 
 
@@ -1237,6 +1240,7 @@ def continue_search(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def keep_closest_set(request, char_id):
     """Stores the closest set the failure page shows as the build's set."""
     from chardata.closest_set import closest_minimal, current_input, forget_failure, read_failure
@@ -1476,7 +1480,7 @@ def _keep_in_memory(solve_input, stats, result, create):
 def _overwrite_memory(model_input, result_tuple):
     """Writes result_tuple over the remembered one; put never overwrites and keep_better keeps a row without a set."""
     if isinstance(MEMORY, DatabaseSolutionMemory):
-        SolutionMemory.objects.filter(input_hash=model_input.cache_key()).update(
+        SolutionMemory.objects.filter(input_hash=memory_hash(model_input.cache_key())).update(
             stored=pickle.dumps(result_tuple))
     else:
         MEMORY.put(model_input, result_tuple)

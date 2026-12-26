@@ -26,6 +26,7 @@ import zlib
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
 from chardata.models import SolutionMemory
+from chardata.solution_memory import memory_hash
 from fashionistapulp import wakfu_criteria, wakfu_defense, wakfu_solve, wakfu_sublimations
 from fashionistapulp.wakfu_stats import OUT_OF_COMBAT_CAPS
 
@@ -252,7 +253,7 @@ class WakfuMemory:
     @staticmethod
     def row_hash(name):
         digest = hashlib.sha256(name.encode('utf-8')).digest()
-        return int.from_bytes(digest[:8], 'big', signed=True)
+        return memory_hash(int.from_bytes(digest[:8], 'big', signed=True))
 
     @staticmethod
     def name(key, kind=SEARCH):

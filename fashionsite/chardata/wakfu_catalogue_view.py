@@ -36,7 +36,7 @@ COLOUR_NAMES = {RED: gettext_noop('Red'), GREEN: gettext_noop('Green'), BLUE: ge
 KIND_NAMES = {'normal': gettext_noop('Normal'), 'epic': gettext_noop('Epic'),
               'relic': gettext_noop('Relic')}
 PATTERN_KEYS = ('colour1', 'colour2', 'colour3')
-FILTER_KEYS = ('kind', 'colour') + PATTERN_KEYS
+FILTER_KEYS = ('kind', 'colour', 'rarity') + PATTERN_KEYS
 # Where the name of a page is read in every language
 NAME_TABLES = {
     'encyclopedia_set': ('client_set_names', 'item_set'),

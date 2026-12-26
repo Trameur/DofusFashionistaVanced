@@ -15,16 +15,17 @@ from django.http import Http404
 
 from chardata import build_sites, dofusbook_export, export_count, roxx_norm
 from chardata.dofusbook_import import WEAPON_FIELDS, read_weapon_code
+from chardata.fashionista_build import _gelanos
 from chardata.forgemagie_transcendance import rune_name
 from chardata.inventory_solver import get_effective_stat_overrides
 from chardata.solution import get_solution
 from chardata.temporix_mode import solution_uses_temporix
-from chardata.translation_util import localized_stat_name
+from chardata.translation_util import LOCALIZED_ELEMENTS, localized_stat_name
 from chardata.util import (get_char_or_raise, get_stats_and_scrolled,
                            set_response)
-from chardata.weapon_forge_text import conversion_line
+from chardata.weapon_forge_text import KIND_LABELS, conversion_line
 from fashionistapulp import dracorune_terms, temporix, weapon_forge
-from fashionistapulp.dofus_constants import STATS_NAMES
+from fashionistapulp.dofus_constants import NEUTRAL, STATS_NAMES
 from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
 from fashionistapulp.game_versions import get_game_version, is_beta
 from fashionistapulp.structure import PET_VARIANT_ID_BASE, get_structure
@@ -71,6 +72,7 @@ def _weapon_by_hand(solution, game_version):
         conversions = getattr(item, 'conversions', None)
         if not conversions or not getattr(item, 'forge_explicit', False):
             continue
+        choice = getattr(solution, 'forge_choice', None) or {}
         codes = dofusbook_export.weapon_codes(game_version, conversions)
         lines = []
         for kind, field, _key, _prefix in WEAPON_FIELDS:
@@ -78,6 +80,8 @@ def _weapon_by_hand(solution, game_version):
                      if field in codes else None)
             if entry is not None:
                 lines.append(conversion_line(game_version, kind, *entry))
+            elif kind in conversions and kind in choice and choice[kind] is None:
+                lines.append('%s: %s' % (KIND_LABELS[kind], LOCALIZED_ELEMENTS[NEUTRAL]))
         return lines
     return []
 
@@ -160,10 +164,10 @@ def _partial_scrolls(char, scrolls):
     force = dofusbook_export.vitality_scroll_is_forced(char.level)
     noms = []
     for index, (element_name, _key) in enumerate(STATS_NAMES):
-        if index == 0 and force:
-            continue
         valeur = scrolls.get(index, 0)
-        if 0 < valeur < dofusbook_export.SCROLL_STEP:
+        if index == 0 and force and valeur <= dofusbook_export.SCROLL_STEP:
+            continue
+        if valeur > 0 and valeur != dofusbook_export.SCROLL_STEP:
             noms.append(localized_stat_name(element_name, char.game_version))
     return noms
 
@@ -364,11 +368,14 @@ def _keys_of_positions(positions, wanted):
 def _norm_slots(porte, game_version):
     """([(ankama id, worn item) or None per norm slot], names with no slot)."""
     slots = [None] * roxx_norm.SLOT_COUNT
+    gelanos = _gelanos(get_structure(game_version))
     staying = []
     for type_name, items in sorted(porte.items()):
         places = [i for i, kind in enumerate(roxx_norm.SLOT_TYPES) if kind == type_name]
         for item in items:
             ankama = _ankama_id(item, game_version)
+            if ankama is None and gelanos and getattr(item, 'id', None) == gelanos[0].id:
+                ankama = gelanos[1].ankama_id
             free = [i for i in places if slots[i] is None]
             if not free or not ankama or not 0 < ankama <= 0xffff:
                 staying.append(_named(item))

@@ -17,8 +17,10 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from django.utils.translation import get_language
 from django.views.decorators.http import require_http_methods, require_POST
 import copy
@@ -36,7 +38,8 @@ from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
 from chardata.guest_replace import guest_replace_asked
 from chardata.just_deleted import builds_just_deleted, forget_deleted, remember_deleted
-from chardata.models import Char
+from chardata.long_search import ACTIVE
+from chardata.models import Char, LongSearch
 from chardata.rate_limit import hits, note_hit
 from chardata.served_versions import is_served
 from chardata.solution_view import shared_build_path
@@ -62,15 +65,22 @@ def delete_projects(request):
         return HttpResponseText('error')
     if not isinstance(projects, list):
         return HttpResponseText('error')
-    deleted = []
-    for proj_id in dict.fromkeys(safe_int(project) for project in projects):
-        char = get_char_or_raise(request, proj_id)
-        char.deleted = True
-        char.save()
-        forget_anon_char(request, char.pk)
-        forget_cards([char.pk])
-        deleted.append(char.pk)
-        remember_deleted(request, deleted)
+    if not all(type(project) is int or isinstance(project, str) and project.isdecimal()
+               for project in projects):
+        raise Http404
+    ids = list(dict.fromkeys(safe_int(project) for project in projects))
+    with transaction.atomic():
+        chars = [get_char_or_raise(request, pk) for pk in ids]
+        for char in chars:
+            char.deleted = True
+            char.save(update_fields=['deleted', 'modified_time'])
+        LongSearch.objects.filter(char_id__in=ids, state__in=ACTIVE).update(
+            state=LongSearch.CHANGED, finished=timezone.now())
+    if ids:
+        for pk in ids:
+            forget_anon_char(request, pk)
+        forget_cards(ids)
+        remember_deleted(request, ids)
     return HttpResponseText('ok')
 
 

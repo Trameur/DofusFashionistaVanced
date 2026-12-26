@@ -30,7 +30,7 @@ _VALUE = r'(\d[., \u00a0\u202f]\d{3}|\d{1,4})'
 _NAME_AND_VALUE = re.compile(r'(%s)\s+%s(?![.,]?\d)' % (_NAME, _VALUE))
 _VALUE_AND_NAME = re.compile(r'%s\s+(%s)' % (_VALUE, _NAME))
 _TOTAL_VALUE = re.compile(r'-?\d{1,6}')
-_DAMAGE = re.compile(r'\d[\d.,\s]{0,14}(?:[^\W\d_]+\s?){0,3}')
+_DAMAGE = re.compile(r'\d[\d.,\s]{0,14}(?:[^\W\d_]+(?:\s[^\W\d_]+){0,2})?')
 
 MIN_TOTALS = 3
 

@@ -304,16 +304,14 @@ def get_user_folders(user, game_version):
             .order_by('name'))
 
 
-def parse_custom_stats(raw, structure):
+def parse_custom_stats(raw, structure, require_object=False):
     """Validate a {stat_key: value} JSON map; unknown keys / junk dropped."""
-    if not raw:
-        return {}
     try:
-        data = json.loads(raw)
-    except (TypeError, ValueError):
-        return {}
+        data = json.loads(raw) if raw else None
+    except (TypeError, ValueError, RecursionError):
+        data = None
     if not isinstance(data, dict):
-        return {}
+        return None if require_object else {}
     cleaned = {}
     for key, value in list(data.items())[:60]:
         if structure.get_stat_by_key(str(key)) is None:
@@ -673,7 +671,9 @@ def inventory_update(request):
     if row is None:
         return JsonResponse({'ok': False}, status=400)
     structure = get_structure(row.folder.game_version)
-    custom_stats = parse_custom_stats(request.POST.get('stats'), structure)
+    custom_stats = parse_custom_stats(request.POST.get('stats'), structure, require_object=True)
+    if custom_stats is None:
+        return JsonResponse({'ok': False}, status=400)
     item = structure.get_item_by_id(row.item_id)
     out_of_reach = item is not None and rolls_out_of_reach(
         structure, item, custom_stats, parse_custom_stats(row.custom_stats, structure))

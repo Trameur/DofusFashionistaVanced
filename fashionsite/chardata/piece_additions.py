@@ -50,13 +50,15 @@ def _lines(structure, item):
     return lines
 
 
-def _takes_addition(structure, item):
+def _takes_addition(structure, item, raised=()):
     if item is None:
         return False
     gelano = structure.get_item_by_name('Gelano (#1)')
     return ((gelano is None or gelano.id != item.id)
             and copy_takes_rune(structure.get_type_name_by_id(item.type),
-                                getattr(item, 'weapon_key', None)))
+                                getattr(item, 'weapon_key', None),
+                                overed=any(key not in EXO_KEYS for key in raised),
+                                exo_carrier=any(key in EXO_KEYS for key in raised)))
 
 
 def exos_placed(version):
@@ -69,9 +71,13 @@ def fitting_runes(version, item, rolled=None):
         return []
     runes = readable_transcendence_runes(version)
     structure = get_structure(version)
-    if not runes or not _takes_addition(structure, item):
+    if not runes or item is None:
         return []
-    lines = dict(_lines(structure, item), **(rolled or {}))
+    lines = _lines(structure, item)
+    raised = [key for key, value in (rolled or {}).items() if value > lines.get(key, 0)]
+    if not _takes_addition(structure, item, raised):
+        return []
+    lines.update(rolled or {})
     return [rune for rune in runes if rune_fits(rune, lines.get(rune['stat_key']))]
 
 

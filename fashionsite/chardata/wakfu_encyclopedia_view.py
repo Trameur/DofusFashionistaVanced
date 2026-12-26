@@ -129,6 +129,12 @@ def _url_language(request):
     return prefix.lstrip('/') or 'en'
 
 
+def _language_links(request, urls, level):
+    if 'level' not in request.GET:
+        return urls
+    return {language: '%s?level=%d' % (url, level) for language, url in urls.items()}
+
+
 def _moved(request, urls):
     target = urls[_url_language(request)][len(SITE_ORIGIN):]
     if request.path == unquote(target):

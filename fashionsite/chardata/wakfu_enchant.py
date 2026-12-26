@@ -360,6 +360,7 @@ def carry(char, solution):
     limits = _limits(asked)
     solves, points, cap = _asks_otherwise(before, saved, asked, limits['cap'])
     if (same and all(solves) and cap is None
+            and solver_choices(before) == solver_choices(after)
             and (points or held.aptitudes == after['aptitudes'])):
         if any(saved.get(key) != value for key, value in limits.items()):
             saved.update(limits)

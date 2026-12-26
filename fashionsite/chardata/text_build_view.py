@@ -177,7 +177,8 @@ def lien_dans_le_lien(lien):
             entier = trouve.group(0)
             coupe = entier.split('&', 1)[0]
             # Their token can follow another parameter
-            avec_jeton = dofusbook_import.parse_norm_link(entier) is not None
+            avec_jeton = (dofusbook_import.parse_norm_link(entier) is not None
+                          or dofusbook_import.parse_stuffer_link(entier) is not None)
             for candidat in (entier, coupe) if avec_jeton else (coupe, entier):
                 if _se_lit(candidat):
                     return candidat
@@ -312,7 +313,7 @@ def _paste_key(request, page_version, texte):
         # A first visit has neither: the CSRF secret this page is about to set
         get_token(request)
         visiteur = request.META.get('CSRF_COOKIE') or ''
-    lignes = '\n'.join(ligne.strip() for ligne in texte.splitlines() if ligne.strip())
+    lignes = '\n'.join(ligne.strip() for ligne in texte.strip().splitlines())
     return hashlib.sha256('\n'.join((visiteur, page_version, lignes))
                           .encode('utf-8')).hexdigest()
 
@@ -460,11 +461,21 @@ def _reponse(request, params, formulaire=None):
     return set_response(request, 'chardata/text_build.html', params)
 
 
+_ALREADY_ON_THE_PAGE = frozenset((
+    'unknown_item', 'item_from_another_game', 'slot_full', 'already_placed',
+    'unequippable_item', 'item_for_another_class', 'unknown_stat', 'stat_out_of_range'))
+
+
+def _warnings_to_show(build):
+    return list(dict.fromkeys(warning['message'] for warning in build.get('warnings') or ()
+                              if warning['code'] not in _ALREADY_ON_THE_PAGE))
+
+
 def _pieces_du_lien(build, structure, version):
     """([pieces], {item id: {stat id: value}}, [refused rolls]) for a link's items."""
     jets_par_piece = build.get('rolls') or {}
     pieces, overrides, refuses = [], {}, []
-    for piece in _preview(build):
+    for index, piece in enumerate(_preview(build)):
         item = structure.get_item_by_id(piece['id'])
         # A link line on a stat the piece lacks is an exo, not an OCR misread
         appliques, detail = _jets_de_la_piece(
@@ -474,6 +485,8 @@ def _pieces_du_lien(build, structure, version):
                        'rolls': detail, 'id': piece['id'],
                        'classes': tuple(getattr(item, 'classes', ())),
                        'out_of_range': any(d['out_of_range'] for d in detail)})
+        if index in build.get('different_rolls', ()):
+            pieces[-1]['different_rolls'] = True
         if appliques:
             overrides[piece['id']] = appliques
         for d in detail:
@@ -933,6 +946,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
                 'version_label': get_game_version(version).label,
                 'level': build['level'],
                 'missing': build['missing'],
+                'warnings': _warnings_to_show(build),
                 'fm_not_carried': sans_fm,
                 'fm_global': fm_global,
                 'fm_weapon': bool(forge_unread),

@@ -137,6 +137,9 @@
         <p><strong>{{ version_label }}</strong></p>
         {% if link.sent %}
         <p class="import-link-read" id="import-sent-read">{% if link.name %}{% blocktrans with name=link.name version=link.version_label %}Build received: {{ name }} ({{ version }}).{% endblocktrans %}{% else %}{% blocktrans with version=link.version_label %}Build received ({{ version }}).{% endblocktrans %}{% endif %}{% if link.version_differs %} {% trans "The build will be created in that version." %}{% endif %}</p>
+        {% for warning in link.warnings %}
+        <p class="import-missing">{{ warning }}</p>
+        {% endfor %}
         {% if link.back_url %}
         <p class="import-back" id="import-back"><a href="{{ link.back_url }}" target="_blank" rel="noopener" referrerpolicy="origin">{% blocktrans with site=link.back_host %}Imported from {{ site }}{% endblocktrans %}</a></p>
         {% endif %}

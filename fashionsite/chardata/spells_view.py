@@ -33,6 +33,7 @@ from chardata.spell_modifiers import (base_damage_bonus, bonus_stats,
 from chardata.spell_reference import (get_spell_reference, lasting_target_states,
                                       localized, reference_by_spell_id, state_name,
                                       target_state_name)
+from chardata.spell_variants import variant_of
 from chardata.turn_reach import (DEALT_AT, HIT_REACH, MELEE, MIN_DISTANCE, MIXED, RANGED, at_reach,
                                  dealt_at_reach, deals_damage, range_of, received_at_reach, turn_distance,
                                  turn_reach, within_reach)
@@ -197,7 +198,6 @@ def _turns_of_the_page(request, char, solution, game_version):
 
 def _variant_partner_names(spells, game_version, entries=()):
     """{spell id: localized name of its variant partner}"""
-    from chardata.spell_variants import variant_of
     langue = get_supported_language()
     noms = {}
     for spell in spells:
@@ -522,12 +522,12 @@ WEAPON_REACH = object()
 
 
 def _reach_percents(char, solution, game_version, modifiers):
-    """Return reach percentages by spell and rank, or an empty dict for mixed reach."""
+    """Return reach damage stat keys by spell and rank, or an empty dict for mixed reach."""
     from chardata.spell_combo import castable_spells
     reach, distance = turn_reach(char), turn_distance(char)
     stats = at_reach(dict(solution.get_stats_total()), reach, game_version)
-    percent = dealt_at_reach(stats)
-    if not percent:
+    stat = DEALT_AT.get(stats.get(HIT_REACH))
+    if not stat:
         return {}
     names = {spell.name: len(spell.level_req) for spell
              in get_damage_spells_for_version(game_version).get(char.char_class, [])}
@@ -538,9 +538,9 @@ def _reach_percents(char, solution, game_version, modifiers):
                                     levels=dict.fromkeys(names, rank), modifiers=modifiers)
         for castable in within_reach(castables, reach, distance, range_of(stats)):
             if castable.name in found and deals_damage(castable):
-                found[castable.name][rank] = percent
+                found[castable.name][rank] = stat
     if _weapon_castable(solution, reach, distance) is not None:
-        found[WEAPON_REACH] = [percent] * len(DAMAGE_TYPES)
+        found[WEAPON_REACH] = [stat] * len(DAMAGE_TYPES)
     return found
 
 
@@ -637,6 +637,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
     running = 0
     shown = 0
     earlier = {}
+    hp_extras = {}
     for index, (name, damage) in enumerate(order):
         damage -= _late_share(by_name.get(name), name, later, times_cast, earlier.get(name, 0))
         held = counted.get(name, 0.0) if last_cast[name] == index else 0.0
@@ -648,6 +649,17 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         late_shown = int(round(held))
         castable = by_name[name]
         cast, counted_at = as_cast[index]
+        hp_notes = []
+        if getattr(cast, 'hp_share', None):
+            odds = 0
+            if any(cast.crit_alternatives):
+                from chardata.spell_combo import _add_cast_buffs, damage_taken_odds
+                prior = [(order[i][0], as_cast[i][0]) for i in range(index)]
+                buffed = _add_cast_buffs(dict(stats), prior, by_name, standing)
+                odds = damage_taken_odds(cast, buffed, game_version)
+            hp_notes, uncounted = _hp_share_lines(cast, language, odds)
+            for text in uncounted:
+                hp_extras[name, text] = cast.spell_id
         if castable.is_spell:
             shown_name = _localized_spell_name(name, language, game_version,
                                                castable.spell_id)
@@ -685,7 +697,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                           getattr(castable, 'modifiers', None), game_version),
                       'taken_notes': _taken_notes(castable, under_by_cast[index],
                                                   language, game_version, stats),
-                      'hp_notes': _hp_share_lines(castable, language)[0],
+                      'hp_notes': hp_notes,
                       'limit_mark': limit_notes.get(index, ('', ''))[0],
                       'limit_title': limit_notes.get(index, ('', ''))[1]})
         earlier[name] = earlier.get(name, 0) + 1
@@ -718,12 +730,9 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
             'damage': int(round(damage)),
             'label': str(_CONDITIONAL_LABELS.get(trigger, trigger)),
         })
-    for name in dict.fromkeys(name for name, _damage in order):
-        castable = by_name[name]
-        for text in _hp_share_lines(castable, language)[1]:
-            extras.append({'name': _localized_spell_name(
-                name, language, game_version, castable.spell_id),
-                'damage': None, 'label': text})
+    for (name, text), spell_id in hp_extras.items():
+        extras.append({'name': _localized_spell_name(name, language, game_version, spell_id),
+                       'damage': None, 'label': text})
     au_plus_haut = all(getattr(castable, 'at_highest_rank', True)
                        for castable in spells
                        if getattr(castable, 'is_spell', False))
@@ -1740,14 +1749,14 @@ def _damage_taken_digest(entry, level_req, language):
     return digest
 
 
-def _hp_share_rows_at_full_hp(castable):
+def _hp_share_rows_at_full_hp(castable, face='normal'):
     from chardata.spell_combo import lands_at_full_hp
     entry = getattr(castable, 'hp_share', None)
     if not entry:
         return []
     rank = getattr(castable, 'hp_share_level', 0)
     rows = []
-    for row in entry.get('normal') or []:
+    for row in entry.get(face) or []:
         percents = row.get('percent') or []
         if (rank < len(percents) and percents[rank] not in ('0', '0-0')
                 and lands_at_full_hp(row)):
@@ -1755,15 +1764,24 @@ def _hp_share_rows_at_full_hp(castable):
     return rows
 
 
-def _hp_share_lines(castable, language):
+def _hp_share_lines(castable, language, odds=0):
     """Return two lists, counted and uncounted HP-based damage lines."""
     from chardata.spell_combo import counted_at_full_hp
     rank = getattr(castable, 'hp_share_level', 0)
     counted, uncounted = [], []
-    for row in _hp_share_rows_at_full_hp(castable):
-        text = _hp_share_text(row, rank, language)
-        if text:
-            (counted if counted_at_full_hp(row) else uncounted).append(text)
+    for face, chance in (('normal', 1 - odds), ('critical', odds)):
+        if not chance:
+            continue
+        for row in _hp_share_rows_at_full_hp(castable, face):
+            text = _hp_share_text(row, rank, language)
+            lines = counted if counted_at_full_hp(row) else uncounted
+            if not text or text in lines:
+                continue
+            if face == 'critical':
+                from django.utils import translation
+                with translation.override(language):
+                    text = '%s (%s)' % (text, _('Critical hit'))
+            lines.append(text)
     return counted, uncounted
 
 
@@ -1778,6 +1796,9 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
         getattr(spell, 'spell_id', None))
     # The combo endpoint matches the untranslated spell name.
     web_digest['canonical'] = spell.name
+    slot = variant_of(game_version, getattr(spell, 'spell_id', None))
+    if slot is not None:
+        web_digest['variant_slot'] = slot
     web_digest['level'] = spell.level_req
     web_digest.update(_reach(spell.level_req, char_level))
     web_digest['stacks'] = spell.stacks
@@ -1839,6 +1860,8 @@ def best_combo_linked_json(request, encoded_char_id):
         raise Http404
     if not char.link_shared:
         raise PermissionDenied
+    if char.game_version != 'wakfu' and char.game_version != getattr(request, 'game_version', 'dofus3'):
+        raise Http404
     return _best_combo_answer(request, char)
 
 

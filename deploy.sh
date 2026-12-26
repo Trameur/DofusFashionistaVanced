@@ -63,6 +63,7 @@ docker compose --profile production exec -T nginx nginx -s reload
 # (not Cloudflare's origin-down error) even while web is fully down.
 echo ">>> enable maintenance page"
 docker compose --profile production exec -T nginx touch /tmp/maintenance.on
+trap 'docker compose --profile production exec -T nginx rm -f /tmp/maintenance.on' EXIT
 
 origin_status() {
     curl --max-time 5 -ksS -o /dev/null -w '%{http_code}' \
@@ -76,6 +77,7 @@ fi
 
 # Swap in the freshly built web image (migrations, collectstatic, gunicorn boot).
 echo ">>> restart web"
+trap - EXIT
 docker compose --profile production up -d -t 120 web
 
 # Wait until web actually answers before lifting maintenance (up to ~10 min:

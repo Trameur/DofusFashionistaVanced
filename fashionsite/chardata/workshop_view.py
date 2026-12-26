@@ -432,8 +432,10 @@ def add_to_workshop(request):
 @login_required
 @require_POST
 def set_workshop_quantity(request, workshop_item_id):
+    game_version = getattr(request, 'game_version', 'dofus3')
     try:
-        wi = WorkshopItem.objects.get(id=workshop_item_id, user=request.user)
+        wi = WorkshopItem.objects.get(
+            id=workshop_item_id, user=request.user, game_version=game_version)
     except WorkshopItem.DoesNotExist:
         return JsonResponse({'error': _('Item not found')}, status=404)
     wi.quantity = _coerce_quantity(request.POST.get('quantity', 1))
@@ -444,15 +446,16 @@ def set_workshop_quantity(request, workshop_item_id):
 @login_required
 @require_POST
 def remove_from_workshop(request, workshop_item_id):
+    game_version = getattr(request, 'game_version', 'dofus3')
     # A live undo token for this card must go with it, or a later uncraft
     # call would resurrect a card the user explicitly removed.
     with transaction.atomic():
         deleted, _details = WorkshopItem.objects.filter(
-            id=workshop_item_id, user=request.user).delete()
+            id=workshop_item_id, user=request.user, game_version=game_version).delete()
         if not deleted:
             return JsonResponse({'error': _('Item not found')}, status=404)
         WorkshopUndo.objects.filter(
-            user=request.user, workshop_item_id=workshop_item_id).delete()
+            user=request.user, workshop_item_id=workshop_item_id, game_version=game_version).delete()
     return JsonResponse({'success': True, 'removed': True})
 
 
@@ -797,16 +800,15 @@ def uncraft_workshop_item(request, workshop_item_id):
     other on MySQL. Not exercised by the sqlite test backend, where
     select_for_update is a no-op.
     """
+    game_version = getattr(request, 'game_version', 'dofus3')
     stock_result = {}
     with transaction.atomic():
-        # Unlocked: only to learn which card/version the token is for, before
-        # taking the WorkshopItem lock in craft's order.
+        # Lock the card before the token, as craft does.
         peek = WorkshopUndo.objects.filter(
-            user=request.user, workshop_item_id=workshop_item_id).first()
+            user=request.user, workshop_item_id=workshop_item_id, game_version=game_version).first()
         if peek is None:
             return JsonResponse({'error': _('Nothing to undo')}, status=404)
 
-        game_version = peek.game_version
         try:
             wi = WorkshopItem.objects.select_for_update().get(
                 user=request.user, item_id=peek.item_id, game_version=game_version)
@@ -816,7 +818,8 @@ def uncraft_workshop_item(request, workshop_item_id):
         # Re-locked and re-checked by pk: the peek above was unlocked, so the
         # token may have been claimed or gone stale by now.
         token = WorkshopUndo.objects.select_for_update().filter(
-            pk=peek.pk, user=request.user, workshop_item_id=workshop_item_id).first()
+            pk=peek.pk, user=request.user, workshop_item_id=workshop_item_id,
+            game_version=game_version).first()
         if token is None:
             return JsonResponse({'error': _('Nothing to undo')}, status=404)
 

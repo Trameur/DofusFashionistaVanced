@@ -16,7 +16,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.db import (IntegrityError, OperationalError, close_old_connections, connection,
                        transaction)
 from django.db.models import Case, F, Q, Value, When
-from django.http import HttpRequest
+from django.http import Http404, HttpRequest
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
@@ -187,6 +187,10 @@ def _note_client(ceilings):
         note_hit(key, CLIENT_WINDOW)
 
 
+def active_search(char):
+    return LongSearch.objects.filter(char_id=char.id, state__in=ACTIVE).order_by('id').first()
+
+
 def queue(request, char, level, scale, kind=SOLVE, args=None):
     """(job, None) with the build's active search or a new one; (None, why) when none is queued.
 
@@ -199,15 +203,23 @@ def queue(request, char, level, scale, kind=SOLVE, args=None):
     visitor = visitor_of(request)
     now = timezone.now()
     expire(now)
-    if visitor is None or char.game_version in closed_versions() or not worker_alive(now, 1):
+    if char.game_version in closed_versions():
+        return None, CLOSED
+    if visitor is None or not worker_alive(now, 1):
+        same = active_search(char)
+        if same is not None:
+            touch(same, now)
+            return same, None
         return None, CLOSED
     address = _caller(request)
     address = '' if address == 'unknown' else _sealed(address)
     args = dict(args or {}, extend=not looks_like_a_robot(request))
     with transaction.atomic():
         LongSearchLease.objects.select_for_update().filter(pk=LEASE_ID).first()
-        Char.objects.select_for_update().filter(pk=char.pk).first()
-        same = LongSearch.objects.filter(char=char, state__in=ACTIVE).order_by('id').first()
+        current = Char.objects.select_for_update().filter(pk=char.pk).first()
+        if current is None or current.deleted:
+            raise Http404
+        same = active_search(char)
         if same is not None:
             LongSearch.objects.filter(pk=same.pk).update(seen=now)
             return same, None

@@ -348,6 +348,12 @@ def _choices_json(choices):
             'aptitudes': choices.aptitudes}
 
 
+def _editor_choices(structure, choices):
+    return choices._replace(aptitudes={
+        ident: points for ident, points in choices.aptitudes.items()
+        if ident in structure.aptitude_abilities})
+
+
 def editor_context(char):
     """The `editor` of chardata/wakfu/enchant_editor.html, None for a build with no result."""
     snap = wakfu_enchant.stored_result(char)
@@ -356,7 +362,7 @@ def editor_context(char):
     structure = get_structure(data.GAME_VERSION)
     texts = _texts(data._stamp(), _game_language())
     names = _worn_names(structure, snap)
-    choices = wakfu_enchant.choices_of(char, snap)
+    choices = _editor_choices(structure, wakfu_enchant.choices_of(char, snap))
     return {
         'lang': _game_text_lang(),
         'title': texts.characteristics,
@@ -430,6 +436,7 @@ def enchant_reset(request, char_id):
         request, char_id, lambda _structure, held, _payload: wakfu_enchant.solver_choices(held))
     if error is not None:
         return error
+    choices = _editor_choices(structure, choices)
     try:
         wakfu_enchant.reset(char, snap)
     except wakfu_enchant.StaleResult:

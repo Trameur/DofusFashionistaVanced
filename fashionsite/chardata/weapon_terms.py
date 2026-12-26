@@ -21,6 +21,7 @@ import pickle
 
 from chardata.turn_reach import (MIN_DISTANCE, MIXED, range_of, turn_distance, turn_reach,
                                  within_reach)
+from fashionistapulp import weapon_forge
 from fashionistapulp.item_effects import played_characteristics
 
 logger = logging.getLogger(__name__)
@@ -31,14 +32,14 @@ LEAST_SHARE_OF_POWER = 0.4
 SEARCHED = 3
 
 
-def weapon_swing(item, stats):
-    """Return a weapon cast or None. Use the build's stats to choose the potion element."""
+def weapon_swing(item, stats, forge_choice=None):
+    """Return a weapon cast or None, choosing only unspecified conversions by stats."""
     from chardata.spell_combo import WeaponCastable
     from fashionistapulp.modelresult import ModelResultItem
     piece = ModelResultItem(item)
     if not getattr(piece, 'ap', 0) or not hasattr(piece, 'non_crit_hits'):
         return None
-    piece.mage_weapon_smartly(stats)
+    piece.mage_weapon_smartly(stats, forge_choice)
     castable = WeaponCastable(piece)
     return castable if castable.alternatives else None
 
@@ -253,9 +254,12 @@ def _terms_on_set(char, solution, stats, weights, candidates, per_point=None, ta
     if not ap or not spells:
         return {}
     structure = get_structure(game_version)
+    worn = _weapon_castable(solution, reach, distance)
+    forge_choice = weapon_forge.read_choice(getattr(char, 'weapon_forge', ''))
     weapons = {}
     for item in candidates:
-        swing = weapon_swing(item, stats)
+        swing = (worn if worn is not None and worn.weapon.id == item.id
+                 else weapon_swing(item, stats, forge_choice))
         if swing is not None and swing.limit and within_reach([swing], reach, distance):
             weapons[item.id] = swing
     if not weapons:
@@ -263,5 +267,4 @@ def _terms_on_set(char, solution, stats, weights, candidates, per_point=None, ta
     reader = TurnReader(stats, spells, ap, game_version, char.level, reach, distance, target)
     line_values = {item_id: stat_lines_value(structure.get_item_by_id(item_id), weights, structure)
                    for item_id in weapons}
-    return terms_on_stats(reader, weights, _weapon_castable(solution, reach, distance), weapons,
-                          line_values, per_point=per_point)
+    return terms_on_stats(reader, weights, worn, weapons, line_values, per_point=per_point)

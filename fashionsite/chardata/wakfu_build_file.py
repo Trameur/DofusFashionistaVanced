@@ -431,7 +431,10 @@ def read(text):
         if broken:
             reading.warnings.append('enchantment')
     if payload.get('deck') is not None:
-        reading.deck, whole = _deck(payload['deck'], choices, level)
+        solution = reading.solution
+        deck_level = (solution.level if solution is not None and solution.class_id == choices.class_id
+                      else level)
+        reading.deck, whole = _deck(payload['deck'], choices, deck_level)
         if not whole:
             reading.warnings.append('deck')
     return reading

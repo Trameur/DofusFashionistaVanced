@@ -22,6 +22,7 @@ from django.http.response import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse, NoReverseMatch
 from django.utils.translation import get_language
+from django.views.decorators.http import require_POST
 import hashlib
 import json
 import logging
@@ -358,6 +359,7 @@ def remove_cache_for_char(char_id):
         # incr raises on a missing key
         cache.set(key, 1, None)
         
+@require_POST
 def set_theme(request):
     theme = request.POST.get('theme', None)
     theme = _sanitize_cookie_choice(theme, ALLOWED_THEMES, DEFAULT_THEME)
@@ -368,6 +370,7 @@ def set_theme(request):
     response.set_cookie("theme", theme, max_age=max_age_theme)
     return response
 
+@require_POST
 def set_current_auto(request):
     current = request.POST.get('current', None)
     current = _sanitize_cookie_choice(current, ALLOWED_CURRENT_AUTO, 'darktheme')
