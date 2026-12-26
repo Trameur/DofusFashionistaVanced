@@ -9,6 +9,7 @@ from django.conf import settings
 from django.db.models import Count, Max
 from django.shortcuts import redirect
 from django.utils.formats import number_format
+from django.utils.text import Truncator
 from django.utils.translation import get_language, gettext as _, ngettext
 from django.utils import translation
 
@@ -499,8 +500,7 @@ def _get_stat_icon_url(stat_key):
     return static(icon_path)
 
 
-def _get_stats_map(item):
-    structure = get_structure()
+def _get_stats_map(structure, item):
     stats = {}
     for stat_id, stat_value in item.stats:
         stat = structure.get_stat_by_id(stat_id)
@@ -833,6 +833,7 @@ def _get_light_core(structure):
         grouped_items.setdefault(_get_item_group_key(item), []).append(item)
 
     entries = []
+    pet_base = PET_VARIANT_ID_BASE_BY_VERSION.get(structure.game_version)
     for _, variants in grouped_items.items():
         item = _get_group_representative(variants)
         # 'or' placeholders (e.g. Gelano) have no ankama id or stats, or_items does
@@ -847,12 +848,18 @@ def _get_light_core(structure):
             for search_language in SUPPORTED_LANGUAGES
         ]
         search_names.append(item.or_name)
+        type_name = structure.get_type_name_by_id(item.type)
+        fed = ()
+        if pet_base and type_name == 'Pet':
+            fed = tuple((variant, _get_stats_map(structure, variant)) for variant in variants
+                        if variant.id >= pet_base and variant is not item)
         entries.append({
+            'fed': fed,
             'item': item,
             'variant_items': variants,
             'level': item.level,
-            'raw_type_name': structure.get_type_name_by_id(item.type),
-            'stats_map': _get_stats_map(item),
+            'raw_type_name': type_name,
+            'stats_map': _get_stats_map(structure, item),
             'search_blob': _normalized_text(' '.join(name or '' for name in search_names)),
         })
     _light_core_cache[key] = entries
@@ -875,6 +882,7 @@ def _get_light_index(structure, language):
             'level': core_entry['level'],
             'raw_type_name': core_entry['raw_type_name'],
             'stats_map': core_entry['stats_map'],
+            'fed': core_entry['fed'],
             'search_blob': core_entry['search_blob'],
         })
     _light_index_cache[key] = entries
@@ -895,7 +903,16 @@ def _level_title_detail(rows):
     return '%s %s' % (_monster_ui_text()['level_label'], span) if span else ''
 
 
-def _set_seo_description(set_name, set_items, set_bonuses):
+DESCRIPTION_BUDGET = 155
+
+
+def _description_budget(game_version):
+    version = get_game_version(game_version).seo_word
+    prefix = 'Dofus %s. ' % version if version else ''
+    return DESCRIPTION_BUDGET - len(prefix)
+
+
+def _set_seo_description(set_name, set_items, set_bonuses, budget=DESCRIPTION_BUDGET):
     """Meta description of a set page: pieces, levels and full set bonus."""
     morceaux = []
     niveaux = [i.get('level') for i in (set_items or []) if i.get('level')]
@@ -926,10 +943,10 @@ def _set_seo_description(set_name, set_items, set_bonuses):
         essai = morceaux + [_('%(count)s pieces: %(stats)s.') % {
             'count': complet.get('num_pieces'), 'stats': ', '.join(fortes)}]
         texte = ' '.join(essai)
-        if len(texte) <= DESCRIPTION_BUDGET or len(fortes) <= 1:
+        if len(texte) <= budget:
             return texte
         fortes.pop()
-    return ' '.join(morceaux)
+    return Truncator(' '.join(morceaux)).chars(budget)
 
 
 def _resource_seo_description(resource_name, kind_label, used_in):
@@ -944,7 +961,6 @@ def _resource_seo_description(resource_name, kind_label, used_in):
 
 
 # Roughly where a search engine cuts the snippet
-DESCRIPTION_BUDGET = 155
 MONSTER_DESCRIPTION_BUDGET = 142
 
 
@@ -970,7 +986,8 @@ def _monster_seo_description(name, grades, weakness, drops, spells):
     return text
 
 
-def _item_seo_description(item, item_set_name, stat_lines, popularity):
+def _item_seo_description(item, item_set_name, stat_lines, popularity,
+                          budget=DESCRIPTION_BUDGET):
     """Meta description of an item page: type, level, set, top stats, usage."""
     morceaux = []
     if item.get('type_name') and item.get('level'):
@@ -1005,8 +1022,10 @@ def _item_seo_description(item, item_set_name, stat_lines, popularity):
         if usage:
             assemble.append(usage)
         texte = ' '.join(assemble)
-        if len(texte) <= DESCRIPTION_BUDGET or len(fortes) <= 1:
+        if len(texte) <= budget:
             return texte
+        if not fortes:
+            return Truncator(texte).chars(budget)
         fortes.pop()
 
 
@@ -1591,8 +1610,7 @@ def _ingredient_icon_url(game_version, ankama_id):
     return static('chardata/resources/%s60x60/%d-60-60.png' % (subdir, ankama_id))
 
 
-# Dofus 2 has no monster artwork and must not borrow another version's
-_MONSTER_IMAGE_DIRS = {'dofus3': '', 'beta': '', 'dofus2': None, 'touch': 'touch/',
+_MONSTER_IMAGE_DIRS = {'dofus3': '', 'beta': '', 'dofus2': 'dofus2/', 'touch': 'touch/',
                        'retro': 'retro/'}
 _MONSTER_IMAGE_DIRS['touchbeta'] = _MONSTER_IMAGE_DIRS['touch']
 _MONSTER_IMAGE_DIRS['retrobeta'] = _MONSTER_IMAGE_DIRS['retro']
@@ -2193,14 +2211,13 @@ def encyclopedia(request):
         if normalized_search and normalized_search not in entry['search_blob']:
             continue
 
-        stats_map = entry['stats_map']
-        stat_filter_failed = False
-        for stat_key, stat_min in selected_stat_filters:
-            if stats_map.get(stat_key, 0) < stat_min:
-                stat_filter_failed = True
-                break
-        if stat_filter_failed:
-            continue
+        if any(entry['stats_map'].get(key, 0) < minimum for key, minimum in selected_stat_filters):
+            for variant, stats in entry['fed']:
+                if all(stats.get(key, 0) >= minimum for key, minimum in selected_stat_filters):
+                    entry = dict(entry, stat_item=variant, stats_map=stats)
+                    break
+            else:
+                continue
         filtered_items.append(entry)
 
     if selected_stat_orders:
@@ -2256,7 +2273,7 @@ def encyclopedia(request):
                 (item_set.localized_names.get(language)
                  or item_set.localized_names.get('en') or item_set.name),
                 game_version=game_version) if item_set else None,
-            'stat_lines': _get_stat_lines(structure, item, language),
+            'stat_lines': _get_stat_lines(structure, entry.get('stat_item', item), language),
             'stats_map': entry['stats_map'],
         })
     page_obj.object_list = cards
@@ -2414,7 +2431,7 @@ def encyclopedia_set(request, set_id, slug=None):
                 [card['ankama_id'] for card in _set_items], game_version),
             'builds_using_label': t['builds_using_set_label'],
             'seo_description': _set_seo_description(
-                set_name, _set_items, _set_bonuses),
+                set_name, _set_items, _set_bonuses, _description_budget(game_version)),
             'other_versions': _other_versions_with_set(game_version, set_id, language),
         },
     )
@@ -2537,7 +2554,7 @@ def encyclopedia_sets(request):
                 or item_set.localized_names.get('en') or item_set.name)
         if not name:
             continue
-        searchable_parts = [name, item_set.name]
+        searchable_parts = [name, item_set.name, *item_set.localized_names.values()]
         item_names = []
         levels = []
         seen_item_keys = set()
@@ -2911,7 +2928,7 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
             'item_title_detail': _item_title_detail(_item_contexte),
             'seo_description': _item_seo_description(
                 _item_contexte, item_set.localized_names.get(language)
-                if item_set else None, stat_lines, _popularite),
+                if item_set else None, stat_lines, _popularite, _description_budget(game_version)),
         },
     )
 

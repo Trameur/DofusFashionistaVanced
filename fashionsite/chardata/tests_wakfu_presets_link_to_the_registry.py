@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu presets come from the Wakfu registry or not at all, and never from Dofus."""
+"""Wakfu presets must come from the Wakfu registry."""
 import sys
 import types
 from unittest import mock

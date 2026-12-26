@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The form of the Wakfu home fills the creation page, and a lock above the level is refused."""
+"""Wakfu setup must keep the home form choices and reject locks above the build level."""
 import dataclasses
 import re
 

@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Base stats page: cost curve per game version, and the save round trip."""
+"""Check that base stat costs and saves follow each game version's rules."""
 
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase
@@ -58,8 +58,6 @@ class ScrollCostCurveTests(TestCase):
 
     @pulp_solver_required
     def test_dofus3_distribution_ignores_scrolls_on_the_cost_curve(self):
-        # Iop 200 str with the default scrolled 100: the 995 points must fill
-        # the 1:1, 2:1 and 3:1 tiers and reach into 4:1.
         from chardata.coaching_view import create_build
         from chardata.solution import get_solution
         from chardata.util import get_stats
@@ -81,7 +79,7 @@ class ScrollCostCurveTests(TestCase):
 
 
 class ChooseStatsCheckboxTests(TestCase):
-    """A save from the page keeps the distribute-the-points-for-me checkbox as the user left it."""
+    """Saving must keep the distribute-points checkbox value."""
 
     def _char(self, owner):
         from chardata.coaching_view import create_build
@@ -95,7 +93,6 @@ class ChooseStatsCheckboxTests(TestCase):
             payload['scrolled_%s' % abr] = '0'
             payload['points_%s' % abr] = '0'
         if with_checkbox:
-            # The exact value a real browser posts for this form.
             payload['choose_stats'] = 'choose_stats'
         return payload
 
@@ -109,7 +106,7 @@ class ChooseStatsCheckboxTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         char.refresh_from_db()
         self.assertTrue(char.allow_points_distribution)
-        # The page's state engine reuses this response as its reference state.
+        # The page uses this response as its reference state.
         self.assertIn('"distrib": true', resp.content.decode('utf-8'))
 
     def test_unchecking_then_rechecking_round_trips(self):
@@ -129,7 +126,7 @@ class ChooseStatsCheckboxTests(TestCase):
 
 
 class BaseStatsBoundsTests(TestCase):
-    """A stat typed out of range is saved clamped, and the save still goes through."""
+    """Saving must clamp out-of-range stats."""
 
     def _char(self, owner):
         from chardata.coaching_view import create_build

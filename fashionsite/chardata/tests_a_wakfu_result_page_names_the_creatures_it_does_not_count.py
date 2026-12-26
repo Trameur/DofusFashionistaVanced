@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu result page names, in the page's language, the creatures and the battleground
-bonuses its figures leave out."""
+"""Wakfu results name excluded creatures and battleground bonuses in the page language."""
 
 import contextlib
 import html
@@ -24,7 +23,7 @@ LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 SUMMONS = 'Your summons are not counted at all'
 CREATURES = 'Creatures counted only for what the texts of your spells give'
 BATTLEGROUND = 'Set bonuses that only work on a battlefield'
-# The three pieces that reach the first bonus of a set of level 80
+# The first bonus of this level 80 set takes three pieces.
 SET, SET_LEVEL, PIECES = 620, 80, 3
 
 

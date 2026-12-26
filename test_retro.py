@@ -1,11 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-Regression test for the Dofus Retro (1.29) data + LP engine.
-
-Loads items_retro.db, checks known items decode correctly, and runs a real
-optimisation to confirm the version-conditioned solver produces a valid build.
-No dev server needed.
+"""Check Dofus Retro data and the solver.
 
 Usage:
     python test_retro.py
@@ -78,8 +73,7 @@ def main():
                                      for sid, _ in it.stats)]
     check("retro items carry PVP resist stats", len(pvp) > 20, f"got {len(pvp)}")
 
-    # English item names are loaded (items_en.json), so the canonical name is English:
-    # "Coiffe du Bouftou" -> "Gobball Headgear".
+    # Retro item names come from items_en.json.
     bouftou = item_by_name("Gobball Headgear")
     check("Gobball Headgear present (english names loaded)", bouftou is not None)
     if bouftou:
@@ -154,7 +148,6 @@ def main():
     check("dofus3 spells unchanged by retro wiring", get_damage_spells_for_version("dofus3") is D3)
     iop_spells = {s.name: s for s in retro_spells.get("Iop", [])}
     check("Iop has 'Colère de Iop'", "Colère de Iop" in iop_spells)
-    # every retro spell digest builds and respects crit >= non-crit
     crit_ok, built = True, 0
     for spells in retro_spells.values():
         for spell in spells:
@@ -172,8 +165,8 @@ def main():
     n_bonus = con.execute("SELECT COUNT(*) FROM set_bonus").fetchone()[0]
     n_sets = con.execute("SELECT COUNT(DISTINCT item_set) FROM set_bonus").fetchone()[0]
     check("set bonuses populated (50+ sets)", n_sets >= 50, f"{n_sets} sets, {n_bonus} rows")
-    # Gobball full set (7 pieces) grants +1 AP -- the iconic bonus. Set names are
-    # canonicalised to English, so "Panoplie du Bouftou" -> "Gobball Set".
+    # The seven-piece Gobball set bonus is +1 AP.
+    # Retro set names are stored in English.
     gobball = con.execute(
         "SELECT s.id FROM sets s WHERE s.name LIKE '%Gobball%'").fetchall()
     ap_at_7 = con.execute(

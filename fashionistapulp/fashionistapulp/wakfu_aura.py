@@ -14,20 +14,13 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The aura of a Wakfu class, read from the client effect tables of items_wakfu.db.
-
-A class has an aura when its spells test whether a cell holds one of its effect areas
-(CellContainsSpecificEffectArea, IsOwnSpecificArea). The aura's bonus is a trigger row of
-action 1093 whose criteria above it ask that the triggering target stands in those areas:
-on the other team it is a share of damage inflicted, on the caster's team a share of heals.
-The Bellaphone's Bellaura is the one class aura of 1.94.
-"""
+"""Wakfu class auras from the client effects in items_wakfu.db."""
 
 import collections
 import json
 import re
 
-#: The client action of a trigger-time share of damage or heals, in percent of params[0]
+#: Client action 1093 gives a share of damage or healing in percent of params[0].
 SHARE_ACTION = 1093
 
 AREA_CALL = re.compile(r'\b(?:CellContainsSpecificEffectArea|IsOwnSpecificArea)\((\d+)')
@@ -36,13 +29,11 @@ SAME_TEAM = re.compile(r'GetTeamId\("triggeringTarget"\)\s*==\s*GetTeamId\("cast
 
 
 class Aura(collections.namedtuple('Aura', 'areas damage heal effects')):
-    """areas: the client effect area ids the shares are gated on; damage and heal: percent added to the
-    damage inflicted on an enemy and to the heals given to an ally standing in it; effects:
-    the client effect ids those shares come from."""
+    """Aura fields are effect area IDs, allied heal and enemy damage bonuses in percent, and source effect IDs."""
 
 
 def class_areas(conn, class_id):
-    """Effect area ids the criteria of the class's client spells test, at any depth."""
+    """Return effect area IDs named in the class's spell criteria."""
     areas = set()
     for (criterion,) in conn.execute(
             'WITH RECURSIVE tree(effect) AS ('
@@ -58,7 +49,6 @@ def class_areas(conn, class_id):
 
 
 def _chain(conn, effect):
-    """Criteria of the effect and of every group above it."""
     out = []
     while effect is not None:
         found = conn.execute('SELECT container_type, container, criterion FROM effects'
@@ -71,8 +61,7 @@ def _chain(conn, effect):
 
 
 def class_aura(conn, class_id):
-    """The Aura of the class, or None when its spells test no effect area or no share
-    is gated on standing in one."""
+    """Return the class Aura, or None when no share is tied to standing in an effect area."""
     candidates = []
     for effect, params in conn.execute(
             'SELECT id, params FROM effects WHERE action = ?', (SHARE_ACTION,)):

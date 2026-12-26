@@ -6,6 +6,8 @@ import importlib
 import os
 import sqlite3
 import sys
+import tempfile
+from contextlib import closing
 
 CURRENT_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(CURRENT_DIRECTORY)
@@ -113,16 +115,17 @@ def _load_db_from_dump(items_db_path, game_version='dofus3'):
     with open(dump_path, 'r', encoding='utf-8') as in_file:
         sql_script = _sanitize_dump_sql(in_file.read())
 
-    if os.path.exists(items_db_path):
-        os.remove(items_db_path)
-
-    conn = sqlite3.connect(items_db_path)
-    try:
-        conn.executescript('PRAGMA foreign_keys = OFF;')
-        conn.executescript(sql_script)
-        conn.commit()
-    finally:
-        conn.close()
+    directory = os.path.dirname(items_db_path)
+    os.makedirs(directory, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=directory) as work:
+        candidate = os.path.join(work, 'items.db')
+        with closing(sqlite3.connect(candidate)) as conn:
+            conn.executescript('PRAGMA foreign_keys = OFF;')
+            conn.executescript(sql_script)
+            if not _table_exists(conn.cursor(), 'items'):
+                raise RuntimeError('Missing items table in %s' % dump_path)
+            conn.commit()
+        os.replace(candidate, items_db_path)
 
 
 def reserved_item_ids(cursor, game_version):
@@ -385,6 +388,8 @@ def main(game_version='dofus3', base_dir=None):
 
     ingredient_name_map = _load_name_maps(base_dir)
 
+    if game_version in ('dofus3', 'beta', 'dofus2'):
+        _load_db_from_dump(get_items_db_path(game_version), game_version)
     conn = _open_items_db(game_version)
     cursor = conn.cursor()
     _ensure_tables(cursor)

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""How many turns in a row one side needs to take all of the other's HP."""
+"""Estimate how many turns it takes to exhaust a target's HP."""
 
 from django.utils.translation import gettext, ngettext
 from django.utils.translation import gettext_lazy as _lazy
@@ -14,8 +14,8 @@ TURNS_NOTE = _lazy('Turn counts repeat the strongest turn the cooldowns allow, a
 
 
 def count_turns(hp, play, most):
-    """The turns that take hp, MORE past the cap, None when they deal nothing. play(turn) is the (damage
-    at once, damage counted from the next turn on) of a turn, called in order; most is above any turn."""
+    """Return the turn count, MORE past the cap or None for no damage.
+    play(turn) returns (immediate damage, damage starting next turn); most bounds each turn."""
     if not hp or most <= 0:
         return None
     left, later, dealt = hp, 0, 0
@@ -34,14 +34,12 @@ def count_turns(hp, play, most):
 
 
 def ready_again(turn, cooldown):
-    """The first turn a spell cast on this one can be cast again."""
     return turn + max(cooldown or 0, 1)
 
 
 def turns_of_casts(hp, spells, partners, ap, shown, search, landed):
-    """count_turns of a build: each turn is search(castables, ap) -> (total, order) over the spells off
-    cooldown, landed(castables, order) its damage. shown is the (total, order) of the turn with every
-    spell ready: it picks which spell of each variant pair the build holds, then the first cast does."""
+    """Estimate turns using spells off cooldown.
+    The shown (total, order) and later first casts lock in spell variants."""
     total, order = shown
     by_name = {spell.name: index for index, spell in enumerate(spells)}
     barred = set()
@@ -81,7 +79,7 @@ def turns_of_casts(hp, spells, partners, ap, shown, search, landed):
 
 
 def turns_field(turns, on_you=False):
-    """{'count', 'text'} of a count_turns, MORE being the count past the cap, None when there is nothing to say."""
+    """Return {'count', 'text'} from a turn count, or None when the count is missing."""
     if turns is None:
         return None
     if turns > MAX_TURNS:
@@ -97,7 +95,7 @@ def turns_field(turns, on_you=False):
 
 
 def share_of_hp(total, hp):
-    """The percent of HP a turn takes, never 100 for a turn that leaves some."""
+    """Return percent of HP taken, capped at 99 if the target survives."""
     if not hp:
         return None
     share = int(round(100.0 * total / hp))

@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Each version's weapon element conversions are what its client states,
-and the forge helpers convert a weapon as the site does."""
+"""Weapon element conversion follows each version's client data."""
 import os
 import re
 

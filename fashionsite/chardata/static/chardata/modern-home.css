@@ -150,9 +150,13 @@ html.fm-modern .fm-quick .publish-choice{ flex:1 1 100%; }
 html.fm-modern .fm-quick .publish-choice label{ display:inline-flex; align-items:center; gap:10px; min-height:32px; color:var(--fm-muted); font-size:14px; font-weight:600; }
 html.fm-modern .fm-quick .publish-choice input[type="checkbox"]{ flex:none; width:20px; height:20px; margin:0; accent-color:var(--fm-goldtext); }
 html.fm-modern .fm-pills{ display:flex; flex-wrap:wrap; gap:6px; }
-html.fm-modern .fm-el-pill{ position:relative; }
+html.fm-modern .fm-el-pill{ position:relative; padding:0 18px 0 10px; }
 html.fm-modern .fm-el-pill input{ position:absolute; left:50%; bottom:0; width:1px; height:1px; margin:0; opacity:0; pointer-events:none; }
 html.fm-modern .fm-el-pill:has(input:checked){ background:var(--fm-gold); border-color:var(--fm-gold); color:var(--fm-on-gold); }
+html.fm-modern .fm-el-pill:has(input:checked)::after{
+  content:""; position:absolute; right:7px; top:50%; width:4px; height:8px;
+  border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-60%) rotate(45deg);
+}
 html.fm-modern .fm-el-pill:has(input:focus-visible){ box-shadow:0 0 0 2px var(--fm-surface-2), 0 0 0 4px var(--fm-accent-text); }
 html.fm-modern .fm-go{ margin-left:auto; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 

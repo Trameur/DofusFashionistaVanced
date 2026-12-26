@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Builds and sets for the tests of the Wakfu result page."""
+"""Build and solution fixtures for Wakfu result page tests."""
 
 from unittest import mock
 
@@ -35,7 +35,7 @@ def make_char(owner, level=LEVEL, **choices):
 
 
 def pieces(level=LEVEL, positions=('HEAD', 'NECK', 'CHEST', 'BELT')):
-    """{slot: id} of one game item per slot, the same at each call."""
+    """Return {slot: item ID} with one item per slot."""
     structure = get_structure('wakfu')
     fits = structure.get_type_positions()
     found = {}
@@ -48,7 +48,6 @@ def pieces(level=LEVEL, positions=('HEAD', 'NECK', 'CHEST', 'BELT')):
 
 
 def make_solution(char, **facts):
-    """A stored set of real items; key is the one of the build's choices."""
     made = {
         'item_per_slot': pieces(), 'level': char.level, 'class_id': IOP,
         'preset': 'damage_melee_single', 'elements': ('fire',), 'value': 10.0,
@@ -63,7 +62,6 @@ def make_solution(char, **facts):
 
 
 class ResultPageCase(TestCase):
-    """Wakfu switched on, an owner signed in and a build that holds a set."""
 
     def setUp(self):
         cache.clear()
@@ -93,7 +91,6 @@ class ResultPageCase(TestCase):
         return wakfu_build_options.read(self.char)
 
     def solving(self, found):
-        """Search.run gives `found`, or raises it; the mock counts its calls."""
         return mock.patch.object(
             wakfu_search.Search, 'run',
             **({'side_effect': found} if isinstance(found, Exception)

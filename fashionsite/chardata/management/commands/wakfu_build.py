@@ -12,13 +12,6 @@ class Command(BaseCommand):
     help = ('Solve one Wakfu set and print it. The only way to try Wakfu by '
             'hand: it has no page, on purpose.')
 
-    #: Why this is a command and not a page. Wakfu is registered
-    #: experimental=True, and game_versions.py states the rule it stands for:
-    #: "real everywhere the data pipeline is concerned and invisible everywhere
-    #: a reader could reach it". version_keys() drops it, so /wakfu/ is a 404
-    #: and no template, no url and no button mentions it. A command adds no
-    #: reader surface at all, so trying Wakfu locally cannot start leaking it
-    #: into the site by accident.
     EXEMPLE = 'hp=1,ap=200,mp=150'
 
     def add_arguments(self, parser):
@@ -151,7 +144,6 @@ class Command(BaseCommand):
 
         chemin = get_items_db_path('wakfu')
         if not os.path.exists(chemin):
-            # The database is gitignored, so a fresh checkout has none.
             raise CommandError(
                 'no Wakfu database at %s. Build it with '
                 'python update_data_wakfu.py' % chemin)
@@ -315,7 +307,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_opt_in(given):
-        """{family: rate} of the --opt-in options."""
+        """Return {family: rate} from --opt-in."""
         out = {}
         for part in given:
             family, equals, rate = part.partition('=')
@@ -386,7 +378,6 @@ class Command(BaseCommand):
             level))
 
     def print_sublimations(self, worn, result):
-        """The sublimations no socket line carried, then the relic or epic ones."""
         from fashionistapulp import wakfu_sublimations
 
         block = wakfu_sublimations.load()
@@ -402,7 +393,6 @@ class Command(BaseCommand):
                 position, block.STATES[state]['name'], kind))
 
     def print_fight(self, result):
-        """The states with their lines, the passives, what was left out, how it settled."""
         from fashionistapulp import wakfu_sublimations
 
         block = wakfu_sublimations.load()
@@ -453,8 +443,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def solve_line(result):
-        """How the last solve ended; 'proven best' only for a single solve that ended Optimal,
-        'settled' for rounds that settled, as the value is not concave."""
+        """Format the solve status. Only a single Optimal solve is called proven best."""
         from fashionistapulp.wakfu_model import PROVEN, STEPWISE
 
         if result.status == PROVEN:
@@ -494,7 +483,6 @@ class Command(BaseCommand):
                         wakfu_runes.shards_at(rune, tier)))
 
     def print_runes(self, structure, worn, result):
-        """Per position the piece, its tier and sockets, then one line per socket."""
         if not result.runes:
             return
         total = 0
@@ -528,7 +516,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def companion_note(item, levels):
-        """', pet level 10 of 50' for a worn item that levels, '' for any other."""
+        """Return a level suffix for items that level up, or an empty string."""
         cap = getattr(item, 'level_cap', None)
         if cap is None:
             return ''
@@ -538,7 +526,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_item_levels(text):
-        """{item id: level} of --item-level."""
+        """Return {item ID: level} from --item-level."""
         given = {}
         for part in text.split(','):
             part = part.strip()
@@ -558,7 +546,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_aptitudes(text):
-        """SOLVE, None or {ability id: points} of --aptitudes."""
+        """Return SOLVE, None or {ability ID: points} from --aptitudes."""
         from fashionistapulp.wakfu_model import SOLVE
 
         text = text.strip().lower()
@@ -588,7 +576,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def _names(structure):
-        """({ability id: name}, {category id: name}) in English."""
+        """Return ({ability ID: name}, {category ID: name}) in English."""
         abilities = {ident: structure.aptitude_ability_names.get((ident, 'en'), str(ident))
                      for ident in structure.aptitude_abilities}
         categories = {ident: structure.aptitude_category_names.get((ident, 'en'), str(ident))
@@ -641,7 +629,6 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_state(structure, options):
-        """The PlayerState the flags describe; ValueError on a bad value."""
         from fashionistapulp import wakfu_criteria
 
         given = {name: options[name] for name in (
@@ -679,7 +666,6 @@ class Command(BaseCommand):
             ', '.join(changed) if changed else "the game's start values"))
 
     def print_unlocks(self, structure, result, shown=8):
-        """The highest pieces the player state keeps out, each with its unlocking value."""
         unlocks = result.state_unlocks
         if not unlocks:
             return
@@ -704,7 +690,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_locks(text, slots):
-        """[(item id, position or None)] of --lock."""
+        """Return [(item ID, position or None)] from --lock."""
         out = []
         for part in text.split(','):
             part = part.strip()
@@ -793,7 +779,7 @@ class Command(BaseCommand):
             self.stdout.write('  %s %.4g' % (name, worth))
 
     def class_spells(self, level, class_id):
-        """(damage spells, class mechanics, {spell id: name})."""
+        """Return (damage spells, class mechanics, {spell ID: name})."""
         from fashionistapulp import wakfu_solve
 
         return wakfu_solve.class_spells(level, class_id)

@@ -14,19 +14,10 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Extract the Retro monster artworks from the 1.29 client on the Cytrus CDN.
-
-The clips are Flash vectors placed off-canvas, so a frame render is blank
-until the viewBox is recomputed from the path points. Needs JPEXS ffdec
-(ffdec.jar plus a Java runtime) and resvg, given by --ffdec-jar/--java/--resvg
-or the FFDEC_JAR/JAVA_EXE/RESVG_EXE env vars.
+"""Extract Retro monster artwork with JPEXS ffdec, Java and resvg.
 
 Usage (from itemscraper/):
     python download_retro_monster_artworks.py [--workers 6] [--release beta]
-
-With --release beta the clips come from the beta manifest, and only the
-monsters whose clip differs from main's (gfx id or content hash) are rendered,
-into monsters/retrobeta/96; the others keep main's artwork.
 """
 
 import argparse
@@ -91,13 +82,8 @@ def fetch_bytes(url, byte_range=None):
         return resp.read()
 
 
-# ---------------------------------------------------------------------------
-# Cytrus v6 manifest (FlatBuffers) schema:
-#   Manifest { fragments:[Fragment] }
-#   Fragment { name:string; files:[File]; bundles:[Bundle] }
-#   File     { name:string; size:long; hash:[byte]; chunks:[Chunk] }
-#   Bundle   { hash:[byte]; chunks:[Chunk] }
-#   Chunk    { hash:[byte]; size:long; offset:long }
+# A Cytrus v6 FlatBuffers manifest has fragments with file and bundle tables.
+# Both tables hold chunks with a hash, size and byte offset.
 
 def _field_pos(buf, table_pos, slot):
     vtable_pos = table_pos - struct.unpack_from('<i', buf, table_pos)[0]
@@ -152,7 +138,7 @@ def _chunk(buf, pos):
 
 
 def load_fragment(manifest_buf, fragment_name):
-    """The fragment's files ({name: file}) and chunk map ({hash: location})."""
+    """Return ({name: file}, {chunk hash: (bundle hash, byte offset)})."""
     root = struct.unpack_from('<I', manifest_buf, 0)[0]
     for fpos in _table_vector(manifest_buf, root, 0):
         if _string(manifest_buf, fpos, 0) != fragment_name:
@@ -188,7 +174,6 @@ def download_manifest(release=retro_release.MAIN):
 
 
 def clip_differs(name, files, main_files):
-    """True when a clip is not the same file in both manifests."""
     return (files.get(name) or {}).get('hash') != (main_files.get(name) or {}).get('hash')
 
 
@@ -206,8 +191,6 @@ def download_file(entry, chunk_map, out_path):
         fh.write(blob)
 
 
-# ---------------------------------------------------------------------------
-# SWF frame SVG -> cropped PNG
 
 def _matrix(transform):
     m = re.match(r'\s*matrix\(([^)]*)\)', transform or '')
@@ -225,8 +208,7 @@ def _mul(m1, m2):
 
 
 def _paths_of(el, defs, depth=0):
-    """Every path el draws, resolving <use> references (sprite defs hold
-    no direct <path> children, only uses of other defs)."""
+    """Yield paths through <use> references. Sprite defs hold references to other defs."""
     if depth > 8:
         return
     tag = el.tag.rsplit('}', 1)[-1]
@@ -243,7 +225,7 @@ def _paths_of(el, defs, depth=0):
 
 
 def _is_invisible(el, defs):
-    """True for the guide shapes: paths everywhere but none of them drawn."""
+    """Guide shapes have paths without visible fills or strokes."""
     paths = list(_paths_of(el, defs))
     if not paths:
         return False
@@ -402,9 +384,7 @@ def _export_assets(swf_path):
 
 
 def render_static_sprite(swf_path, webp_name, dirs, java, ffdec_jar):
-    """Fallback for monsters without an artwork clip: the in-game standing
-    pose. The sprite SWF exports its clips by linkage name (staticR/staticL
-    for the idle poses) and its vectors are at game scale, hence the zoom."""
+    """Render the standing pose, exported as staticR or staticL in the sprite SWF."""
     names = _export_assets(swf_path)
     char_id = names.get('staticR') or names.get('staticL')
     if not char_id:
@@ -428,7 +408,6 @@ def render_static_sprite(swf_path, webp_name, dirs, java, ffdec_jar):
     return True
 
 
-# ---------------------------------------------------------------------------
 
 def find_tool(explicit, env_var, candidates):
     if explicit:
@@ -443,7 +422,7 @@ def find_tool(explicit, env_var, candidates):
 
 
 def lang_gfx_ids(lang_path):
-    """ankama id -> gfxId for every monster of a monsters lang file."""
+    """Map monster Ankama IDs to gfxId values from a lang file."""
     with open(lang_path, encoding='utf-8') as fh:
         lang = json.load(fh)
     return {int(mid): m.get('g') for mid, m in lang['M'].items()
@@ -451,7 +430,7 @@ def lang_gfx_ids(lang_path):
 
 
 def monster_gfx_ids(lang_path=LANG_MONSTERS, db_path=DB_PATH, also=()):
-    """ankama id -> gfxId for every monster that has an encyclopedia page."""
+    """Map encyclopedia monster Ankama IDs to gfxId values."""
     gfx_of = lang_gfx_ids(lang_path)
     con = sqlite3.connect(db_path)
     known = [row[0] for row in con.execute(
@@ -462,7 +441,7 @@ def monster_gfx_ids(lang_path=LANG_MONSTERS, db_path=DB_PATH, also=()):
 
 
 def changed_since_main(wanted, main_gfx, files, main_files):
-    """The monsters whose beta clip is not the one main rendered, by gfx id or content hash."""
+    """Map beta monster IDs to gfx IDs where the gfx ID or clip hash differs from main."""
     changed = {}
     for mid, gfx in wanted.items():
         artwork = '%s%d.swf' % (ARTWORK_PREFIX, gfx)
@@ -553,7 +532,6 @@ def main(argv=None):
                 rendered = render_swf(swf_path, '%d.webp' % mid, dirs,
                                       java, ffdec_jar, resvg_exe)
                 return ('ok' if rendered else 'empty'), mid
-            # No artwork clip in the client: fall back to the sprite.
             entry = files.get('%s%d.swf' % (SPRITE_PREFIX, gfx))
             if entry is None:
                 return 'no_artwork', mid

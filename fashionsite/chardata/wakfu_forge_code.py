@@ -5,11 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The build code of WakForge: 11 bits a character, raw deflate, then a msgpack list.
-
-The layout of the list is the one its open source reads back: class, level, characteristic
-points, the 14 slots in the alphabetical order of their names, spells, epic and relic
-sublimations."""
+"""Read and write WakForge build codes using 11-bit characters, raw deflate and MessagePack."""
 
 import collections
 import itertools
@@ -28,9 +24,10 @@ NOTHING = -1
 RELIC, EPIC = 5, 7
 
 BREEDS = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19)
-# None: control and damage, a point the game no longer has
+# The None entry is the former control and damage aptitude.
 APTITUDES = (1, 16, 17, 27, 36, 23, 26, 30, 31, 18, 19, 20, 21, 37,
              9, 10, 11, 12, 13, 14, 15, 34, 2, 3, 4, 5, None, 8, 35)
+# WakForge stores equipment slots in alphabetical order.
 SLOTS = tuple(sorted(SOLVED_SLOTS))
 ELEMENT_BITS = (('fire', 1), ('earth', 2), ('water', 4), ('air', 8))
 ACTIVES, PASSIVES = 12, 6
@@ -64,7 +61,7 @@ ALPHABET = ''.join(_alphabet())
 _INDEX = {char: index for index, char in enumerate(ALPHABET)}
 _CODE = re.compile('[%s]{24,}[%s]?' % (re.escape(ALPHABET), re.escape(_TAIL)))
 
-# runes: ((colour, rune id, tier), ...); elements: names, for the lines spread over elements
+# runes holds (colour, rune ID, tier) tuples. elements holds names.
 Slot = collections.namedtuple('Slot', 'item elements runes sublimation',
                               defaults=(None, (), (), None))
 Sheet = collections.namedtuple(
@@ -72,11 +69,10 @@ Sheet = collections.namedtuple(
 
 
 class CodeError(ValueError):
-    """A code that does not hold a build."""
+    """The code does not contain a valid build."""
 
 
 def find(text):
-    """The code written in a text, None without one."""
     found = _CODE.search(text)
     return found.group() if found else None
 
@@ -133,7 +129,7 @@ _NUMBERS = {0xcc: '>B', 0xcd: '>H', 0xce: '>I', 0xcf: '>Q',
 
 
 class _Unpacker:
-    """The part of msgpack a build code uses: whole numbers, short texts, null and lists."""
+    """Read the integers, strings, nulls and lists a WakForge code uses."""
 
     def __init__(self, data):
         self.data = data
@@ -213,7 +209,7 @@ def _slot(given):
 
 
 def read(code):
-    """The Sheet of a code; CodeError when it holds no build."""
+    """Return a Sheet, or raise CodeError for an invalid build code."""
     if len(code) > MAX_CODE:
         raise CodeError('too long')
     values = _Unpacker(_inflate(_to_bytes(code))).read()
@@ -240,7 +236,7 @@ def _padded(values, count):
 
 
 def write(sheet):
-    """The code of a Sheet; ValueError for a class WakForge does not have."""
+    """Raise ValueError for a class WakForge does not support."""
     values = [VERSION, BREEDS.index(sheet.breed), sheet.level]
     values += [sheet.aptitudes.get(ident, 0) for ident in APTITUDES]
     for name in SLOTS:

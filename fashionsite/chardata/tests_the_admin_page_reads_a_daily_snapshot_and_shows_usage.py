@@ -219,10 +219,10 @@ class TheNightlyJobTests(_Staff):
         call_command('build_admin_snapshot', stdout=out)
         planned = len(admin_stats.snapshot_plan()) * len(admin_stats.SECTIONS)
         self.assertEqual(planned, AdminSnapshot.objects.count())
-        self.assertIn('%d stored, 0 already fresh' % planned, out.getvalue())
+        self.assertIn('%d stored, 0 fresh or busy' % planned, out.getvalue())
         out = StringIO()
         call_command('build_admin_snapshot', stdout=out)
-        self.assertIn('0 stored, %d already fresh' % planned, out.getvalue())
+        self.assertIn('0 stored, %d fresh or busy' % planned, out.getvalue())
 
     def test_the_job_drops_the_snapshots_of_another_shape_version(self):
         period = admin_stats.resolve_period('30d')
@@ -240,7 +240,7 @@ class TheNightlyJobTests(_Staff):
         with at(datetime.datetime(2026, 12, 4, 0, 7, tzinfo=UTC)):
             call_command('build_admin_snapshot', stdout=out)
         planned = len(admin_stats.snapshot_plan()) * len(admin_stats.SECTIONS)
-        self.assertIn('%d stored, 0 already fresh' % planned, out.getvalue())
+        self.assertIn('%d stored, 0 fresh or busy' % planned, out.getvalue())
 
     def test_after_the_job_each_planned_tab_reads_without_computing(self):
         call_command('build_admin_snapshot', stdout=StringIO())

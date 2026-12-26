@@ -28,12 +28,10 @@ from django.http import HttpResponseRedirect
 
 logger = logging.getLogger(__name__)
 
-# Denied consent, stale or CSRF-failed redirects: client noise
 BENIGN_OAUTH_EXCEPTIONS = (AuthCanceled, AuthSessionError)
-# Crawlers on /complete/ without the state or code parameter
 BENIGN_INPUT_CODES = ('missing_parameter',)
 
-# Query parameter the login page reads to say the social login failed
+# The login page uses this query parameter to report a social login failure.
 SOCIAL_FAILED_PARAM = 'social'
 SOCIAL_FAILED_VALUE = 'failed'
 
@@ -44,7 +42,6 @@ class SocialAuthExceptionMiddleware(SocialAuthExceptionMiddleware):
                 isinstance(exception, AuthInputError)
                 and exception.code in BENIGN_INPUT_CODES):
             return HttpResponseRedirect(reverse('login_page'))
-        # Provider unreachable; social_core wraps its own requests, a raw one can still escape
         if isinstance(exception, AuthProviderError) or (
                 isinstance(exception, requests.RequestException)
                 and getattr(request, 'social_strategy', None) is not None):
@@ -58,7 +55,6 @@ class SocialAuthExceptionMiddleware(SocialAuthExceptionMiddleware):
                 reverse('login_page'), SOCIAL_FAILED_PARAM,
                 SOCIAL_FAILED_VALUE))
         if isinstance(exception, SocialAuthBaseException):
-            # No SOCIAL_AUTH_LOGIN_ERROR_URL, so the library would render its bare error page
             backend = getattr(getattr(request, 'backend', None), 'name',
                               'unknown-backend')
             logger.error('Social login failed on %s: %s %s: %s %s', backend,

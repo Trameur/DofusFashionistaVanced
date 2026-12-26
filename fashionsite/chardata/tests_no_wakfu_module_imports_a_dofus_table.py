@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu modules do not read the tables of Dofus."""
+"""Wakfu modules do not read Dofus tables."""
 import ast
 from pathlib import Path
 

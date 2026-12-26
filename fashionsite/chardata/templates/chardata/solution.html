@@ -24,7 +24,7 @@
 {% block og_meta %}
     <meta property="og:url" content="https://dofusfashionista.gg{% if canonical_path %}{{ canonical_path }}{% else %}{{ request.path }}{% endif %}">
 {% if link_shared %}
-    <meta property="og:title" content="{% if char.char_name %}{{ char.char_name }}{% else %}{{ char|build_display_name }}{% endif %} · {{ char.char_class|localized_class }} {% trans 'lvl' %} {{ char.level }}">
+    <meta property="og:title" content="{% if char.char_name %}{{ char.char_name }}{% else %}{{ char|build_display_name }}{% endif %} · {{ char.char_class|localized_class }} {% trans 'lvl' %} {{ char.level }}{% if current_game_version_seo %} - Dofus {{ current_game_version_seo }}{% endif %}">
     <meta property="og:description" content="{% if og_description %}{{ og_description }}{% else %}{{ char.char_class|localized_class }} {% trans 'build optimized on Dofus Fashionista. Like it, comment it, copy it.' %}{% endif %}">
     <meta property="og:type" content="article">
     <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ og_image }}">
@@ -87,10 +87,14 @@
     {% if class_avatar %}
     <div class="char-banner fm-card">
         {% if character_look %}
-        <div class="char-banner-preview-box">
+        <div class="char-banner-preview-box" style="position:relative;
+             width:{{ preview_box.css_width }}px;height:{{ preview_box.css_height }}px">
+            <img src="{{ class_avatar }}" alt="{{ char.char_class|localized_class }}"
+                 class="char-banner-avatar"
+                 style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
             <canvas id="character-preview" class="char-banner-preview"
                     width="{{ preview_box.canvas_width }}" height="{{ preview_box.canvas_height }}"
-                    style="width: {{ preview_box.css_width }}px; height: {{ preview_box.css_height }}px;"
+                    style="width:100%;height:100%;visibility:hidden"
                     title="{% trans 'Drag to turn your character' %}"></canvas>
         </div>
         <div class="char-banner-controls fm-sol-controls">
@@ -100,7 +104,7 @@
                 <button type="button" id="character-larger" class="char-banner-gender"
                         title="{% trans 'Larger preview' %}">+</button>
             </div>
-            {% if not is_guest %}
+            {% if not is_guest and not is_generation_snapshot %}
             <button type="button" id="character-gender" class="char-banner-gender"
                     data-gender="{{ char.gender }}"
                     title="{% trans 'Male or female' %}">{% trans "Sex" %}</button>
@@ -130,9 +134,9 @@
             </div>
             {% endif %}
         </div>
-        {% endif %}
+        {% else %}
         <img src="{{ class_avatar }}" alt="{{ char.char_class|localized_class }}" class="char-banner-avatar"
-             {% if character_look %}style="display:none;"{% endif %}>
+             >{% endif %}
         <div class="char-banner-info">
             <div class="char-banner-name">{% if char.char_name %}{{ char.char_name }}{% else %}{{ char|build_display_name }}{% endif %}</div>
             <div class="char-banner-meta">
@@ -177,7 +181,8 @@
                 {% endfor %}
                 {% if can_edit_tags %}
                 <span class="build-tag-add">
-                    <input type="text" id="char_tag_input" maxlength="40" placeholder="{% trans '+ Add tag' %}">
+                    <input type="text" id="char_tag_input" maxlength="40" aria-label="{% trans '+ Add tag' %}"
+                           placeholder="{% trans '+ Add tag' %}">
                 </span>
                 {% if not build_tags %}
                 <span class="build-tag-suggestions" style="opacity: 0.65; font-size: 0.8em; margin-left: 6px;">
@@ -500,7 +505,7 @@
     </div>
 
     {# Older solutions have solver_proven None; False means the time limit hit #}
-    {% if solver_proven is not None or solver_closest or solver_aimed %}
+    {% if solver_proven is not None or solver_closest or solver_aimed or solver_swapped %}
     <div class="solver-why fm-sol-why fm-card">
         <div class="solver-why-title">{% trans "Why this result?" %}</div>
         {% if solver_closest %}
@@ -531,9 +536,11 @@
         <p class="solver-why-line solver-finished">{% trans "The search finished under the limits of the safeguard. A set going past them may score higher." %}</p>
         {% elif solver_scope == 'changed' %}
         <p class="solver-why-line solver-finished">{% trans "The build or the items of the game changed since this search. Tailor a new set to know whether another one scores higher now." %}</p>
+        {% elif solver_scope == 'swapped' %}
+        <p class="solver-why-line solver-finished solver-swapped">{% trans "After the search, single items were replaced where that raised the build score without lowering the best turn. The solver did not compare this set with every other one, so it is not a proof." %}</p>
         {% elif solver_scope == 'holds' %}
         <p class="solver-why-line">{% trans "Proven optimum. The solver checked that no other legal combination scores higher on your criteria." %}</p>
-        {% elif not solver_proven and not solver_unsaid %}
+        {% elif not solver_proven and not solver_unsaid and not solver_swapped %}
         {% if solver_tolerance %}
         <p class="solver-why-line solver-tolerance">{% blocktrans with gap=solver_tolerance %}Quick search: the solver stopped as soon as it knew this set is within {{ gap }}% of the best on your criteria. A better set may exist, so this is not a proof.{% endblocktrans %}</p>
         {% else %}
@@ -611,7 +618,7 @@
             <label for="workshop_add_mode">{% trans "For items already in the workshop:" %}</label>
             <select id="workshop_add_mode" style="min-height: 36px;">
                 <option value="missing" selected>{% trans "Add only what's missing" %}</option>
-                <option value="increment">{% trans "Add one more of each" %}</option>
+                <option value="increment">{% trans "Add them all again" %}</option>
             </select>
         </div>
     </div>
@@ -1045,6 +1052,7 @@
         {% if user.is_authenticated %}
         <form id="comment_form" class="comment-form" onsubmit="return postComment(event);">
             <textarea id="comment_content" name="content" rows="3" maxlength="2000"
+                      aria-label="{% trans 'Comments' %}"
                       placeholder="{% trans 'Share your thoughts on this build...' %}"
                       class="comment-textarea pretty-input" required></textarea>
             <div class="comment-form-actions">
@@ -1142,7 +1150,6 @@
             var canvas = document.getElementById('character-preview');
             if (!canvas || !window.CharacterPreview) { return; }
             var look = {{ character_look|safe }};
-            var preview = null;
 
             var previewBoxes = {{ preview_boxes|safe }};
             var previewSizes = Object.keys(previewBoxes).map(Number)
@@ -1157,21 +1164,19 @@
                 drawScale = box.scale;
                 canvas.width = box.canvas_width;
                 canvas.height = box.canvas_height;
-                canvas.style.width = box.css_width + 'px';
-                canvas.style.height = box.css_height + 'px';
+                canvas.parentNode.style.width = box.css_width + 'px';
+                canvas.parentNode.style.height = box.css_height + 'px';
                 return true;
             }
 
             function build(nextLook) {
-                if (preview) { preview.stop(); }
                 look = nextLook;
-                preview = new CharacterPreview(canvas, {
+                CharacterPreview.show(canvas, {
                     assetBase: '/character', look: look,
-                    assetVersion: '{{ character_asset_version }}',
+                    assetVersion: '{{ character_asset_version|escapejs }}',
                     assetFormats: {{ character_asset_formats|default:"{}"|safe }},
                     colors: look.colors, scale: drawScale
                 });
-                return preview.load().then(function () { preview.start(); });
             }
 
             // The page control wins over the account default, per browser.
@@ -1180,14 +1185,7 @@
                 if (stored && stored !== previewPercent) { fitPreview(stored); }
             } catch (e) {}
 
-            build(look).catch(function () {
-                canvas.style.display = 'none';
-                var fallback = document.querySelector('.char-banner-avatar');
-                if (fallback) {
-                    fallback.style.display = '';
-                    canvas.parentNode.appendChild(fallback);
-                }
-            });
+            build(look);
 
             function stepPreview(direction) {
                 var at = previewSizes.indexOf(previewPercent);
@@ -1208,92 +1206,131 @@
                 larger.addEventListener('click', function () { stepPreview(1); });
             }
 
+            {% if not is_guest and not is_generation_snapshot %}
             var toggle = document.getElementById('character-gender');
-            if (toggle) {
-                toggle.addEventListener('click', function () {
-                    var next = toggle.dataset.gender === '1' ? '0' : '1';
-                    toggle.disabled = true;
-                    $.post(apiBase + '/setchargender/{{char.id}}/', {gender: next},
-                           function (nextLook) {
-                               toggle.dataset.gender = next;
-                               if (nextLook.wears_a_one_sex_piece) {
-                                   location.reload();
-                                   return;
-                               }
-                               build(nextLook);
-                           }).fail(sayNotSaved).always(function () { toggle.disabled = false; });
-                });
-            }
-
-            var swatches = document.querySelectorAll('.char-banner-swatch');
             var colorsBox = document.getElementById('character-colors');
-            var colorsToggle = document.getElementById('character-colors-toggle');
-            if (colorsToggle && colorsBox) {
-                colorsToggle.addEventListener('click', function () {
-                    colorsBox.hidden = !colorsBox.hidden;
-                });
-            }
-
-            function sendColors(values) {
-                $.post(apiBase + '/setcharcolors/{{char.id}}/', {colors: values.join(',')},
-                       function (nextLook) {
-                           build(nextLook);
-                           for (var i = 0; i < swatches.length; i++) {
-                               var rgb = nextLook.colors[swatches[i].dataset.slot];
-                               if (rgb) {
-                                   swatches[i].value = '#' + rgb.map(function (n) {
-                                       return ('0' + n.toString(16)).slice(-2);
-                                   }).join('');
-                               }
-                           }
-                       }).fail(sayNotSaved);
-            }
-
-            function currentColors() {
-                return Array.prototype.map.call(swatches, function (input) {
-                    return input.value.replace('#', '');
-                });
-            }
-
-            for (var i = 0; i < swatches.length; i++) {
-                swatches[i].addEventListener('change', function () {
-                    sendColors(currentColors());
-                });
-            }
-
             var reset = document.getElementById('character-colors-reset');
-            if (reset) {
-                reset.addEventListener('click', function () { sendColors([]); });
+            var boxes = document.querySelectorAll('.char-banner-piece-box');
+            var saved = look;
+            var pending = {};
+            var saving = false;
+            var reload = false;
+
+            function palette(data) {
+                return Object.keys(data.colors).map(function (slot) {
+                    return data.colors[slot].map(function (n) {
+                        return ('0' + n.toString(16)).slice(-2);
+                    }).join('');
+                });
             }
 
-            var boxes = document.querySelectorAll('.char-banner-piece-box');
-            var piecesBox = document.getElementById('character-pieces');
-            var piecesToggle = document.getElementById('character-pieces-toggle');
-            if (piecesToggle && piecesBox) {
-                piecesToggle.addEventListener('click', function () {
-                    piecesBox.hidden = !piecesBox.hidden;
+            function syncControls() {
+                toggle.dataset.gender = String(saved.gender);
+                Array.prototype.forEach.call(boxes, function (box) {
+                    box.checked = saved.hidden.indexOf(box.dataset.slot) < 0;
+                });
+                var swatches = colorsBox.querySelectorAll('input');
+                var values = palette(saved);
+                for (var i = values.length; i < swatches.length; i++) { swatches[i].remove(); }
+                values.forEach(function (value, index) {
+                    var input = swatches[index];
+                    if (!input) {
+                        input = swatches[0].cloneNode();
+                        input.dataset.slot = index + 1;
+                        input.title = input.title.replace(/\d+$/, index + 1);
+                        colorsBox.insertBefore(input, reset);
+                    }
+                    input.value = '#' + value;
                 });
             }
-            for (var j = 0; j < boxes.length; j++) {
-                boxes[j].addEventListener('change', function () {
-                    var changed = this;
-                    // Ticked means shown, so what travels is the unticked rest.
-                    var hidden = Array.prototype.filter.call(boxes, function (box) {
-                        return !box.checked;
-                    }).map(function (box) { return box.dataset.slot; });
-                    $.post(apiBase + '/setcharhidden/{{char.id}}/', {hidden: hidden.join(',')},
-                           function (nextLook) {
-                               if (nextLook.family !== look.family) {
-                                   location.reload();
-                                   return;
-                               }
-                               build(nextLook);
-                           }).fail(function(xhr) {
-                        changed.checked = !changed.checked;
-                        sayNotSaved(xhr);
-                    });
+
+            function save(retrying) {
+                if (saving) { return; }
+                var field, value, edits;
+                if ('gender' in pending) {
+                    field = 'gender';
+                    value = pending.gender;
+                } else if ('hidden' in pending) {
+                    field = 'hidden';
+                    value = pending.hidden;
+                } else if (pending.reset) {
+                    field = 'colors';
+                    value = '';
+                } else if (pending.colors) {
+                    field = 'colors';
+                    edits = pending.colors;
+                    value = palette(saved).map(function (color, index) {
+                        return edits[index + 1] || color;
+                    }).join(',');
+                } else {
+                    if (reload) { location.reload(); return; }
+                    syncControls();
+                    build(saved);
+                    return;
+                }
+                var key = field === 'colors' && !edits ? 'reset' : field;
+                delete pending[key];
+                saving = true;
+                var post = {};
+                post[field] = value;
+                $.post(apiBase + '/setchar' + field + '/{{char.id}}/', post, function (next) {
+                    saving = false;
+                    if (!next || !next.colors) {
+                        saved = Object.assign({}, saved, {body: null});
+                        if (field === 'gender') { saved.gender = value; }
+                        if (field === 'hidden') { saved.hidden = value.split(','); }
+                    } else {
+                        saved = next;
+                    }
+                    reload = reload || (next && next.wears_a_one_sex_piece);
+                    save();
+                }, 'json').fail(function (xhr) {
+                    saving = false;
+                    if (!retrying && Object.keys(pending).length) {
+                        if (edits && !pending.reset) {
+                            pending.colors = Object.assign({}, edits, pending.colors);
+                        } else if (!edits && !(key in pending)) {
+                            pending[key] = key === 'reset' ? true : value;
+                        }
+                        save(true);
+                        return;
+                    }
+                    sayNotSaved(xhr);
+                    save();
                 });
             }
+
+            toggle.addEventListener('click', function () {
+                pending.gender = toggle.dataset.gender === '1' ? '0' : '1';
+                toggle.dataset.gender = pending.gender;
+                save();
+            });
+            function bindToggle(box) {
+                var button = document.getElementById(box.id + '-toggle');
+                button.addEventListener('click', function () { box.hidden = !box.hidden; });
+            }
+            bindToggle(colorsBox);
+            bindToggle(document.getElementById('character-pieces'));
+            colorsBox.addEventListener('change', function (event) {
+                var input = event.target;
+                pending.colors = pending.colors || {};
+                pending.colors[input.dataset.slot] = input.value.slice(1);
+                save();
+            });
+            reset.addEventListener('click', function () {
+                delete pending.colors;
+                pending.reset = true;
+                save();
+            });
+            Array.prototype.forEach.call(boxes, function (box) {
+                box.addEventListener('change', function () {
+                    pending.hidden = Array.prototype.filter.call(boxes, function (piece) {
+                        return !piece.checked;
+                    }).map(function (piece) { return piece.dataset.slot; }).join(',');
+                    save();
+                });
+            });
+            {% endif %}
         }());
     </script>
     {% endif %}
@@ -1609,49 +1646,54 @@
             sayLinkSharingState();
         }
 
-        function updateLinkSharing() {
-            var waited = publishesLater;
-            var sharingNotSaved = function(xhr) {
-                publishesLater = waited;
-                sharing = !sharing;
-                initLinkSharing();
-                sayNotSaved(xhr);
-            };
-            publishesLater = false;
-            sayLinkSharingState();
-            if (sharing) {
-                $.post(apiBase + '/getsharinglink/{{char_id}}/',
-                       {csrfmiddlewaretoken: '{{ csrf_token }}'}, function(data) {
-                    $("#link_sharing_button").html('{% trans "Unshare" %}');
-                    $("#link_sharing_url_text").show();
-                    link = data;
-                    $("#link_sharing_url_text").val(data);
-                    $("#link_sharing_url_text").select();
-                }).fail(sharingNotSaved);
-            } else {
-                $("#link_sharing_button").html('{% trans "Get link to share" %}');
-                $("#link_sharing_url_text").hide();
-                $("#link_sharing_url_text").val("");
-                $.post(apiBase + '/hidesharinglink/{{char_id}}/',
-                       {csrfmiddlewaretoken: '{{ csrf_token }}'}).fail(sharingNotSaved);
+        function updateCopiedLink(url) {
+            var text = document.getElementById('build_share_text');
+            if (text) {
+                text.value = text.value.slice(0, text.value.lastIndexOf('\n') + 1) + url;
             }
         }
 
-        function keepPrivate() {
-            publishesLater = false;
-            sayLinkSharingState();
-            $("#link_sharing_button").focus();
-            $.post(apiBase + '/hidesharinglink/{{char_id}}/',
-                   {csrfmiddlewaretoken: '{{ csrf_token }}'}).fail(function(xhr) {
-                publishesLater = !sharing;
-                sayLinkSharingState();
-                sayNotSaved(xhr);
+        var sendingSharing = null;
+        var nextSharing = null;
+
+        function updateLinkSharing(publish) {
+            if (sendingSharing !== null) {
+                nextSharing = publish;
+                return;
+            }
+            sendingSharing = publish;
+            var buttons = $("#link_sharing_button, #keep_private_button");
+            buttons.prop('disabled', true);
+            var path = publish ? '/getsharinglink/{{char_id}}/' : '/hidesharinglink/{{char_id}}/';
+            $.post(apiBase + path, {csrfmiddlewaretoken: '{{ csrf_token }}'}, function(data) {
+                sharing = publish;
+                publishesLater = false;
+                link = publish ? data : null;
+                updateCopiedLink(link || '{{ private_share_url|escapejs }}');
+                initLinkSharing();
+                if (publish) {
+                    $("#link_sharing_url_text").select();
+                }
+            }).fail(sayNotSaved).always(function() {
+                sendingSharing = null;
+                buttons.prop('disabled', false);
+                if (nextSharing !== null) {
+                    var next = nextSharing;
+                    nextSharing = null;
+                    updateLinkSharing(next);
+                } else if (!sharing && !publishesLater) {
+                    $("#link_sharing_button").focus();
+                }
             });
         }
 
+        function keepPrivate() {
+            updateLinkSharing(false);
+        }
+
         function toggleLinkSharing() {
-            sharing = !sharing;
-            updateLinkSharing();
+            var requested = nextSharing === null ? sendingSharing : nextSharing;
+            updateLinkSharing(requested === null ? !sharing : !requested);
         }
         
         var changePiece;

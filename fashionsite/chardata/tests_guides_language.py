@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""A guide's language comes from its URL slug, not from Accept-Language, which no crawler sends."""
+"""Guide slugs must select the page language."""
 
 import re
 
@@ -27,7 +27,7 @@ LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 
 class SlugTableTest(TestCase):
-    """Guards the slug table: a guide added without its slugs, or two entries claiming one URL."""
+    """Each translated guide must have a unique slug."""
 
     def test_every_guide_has_a_slug_in_every_language(self):
         missing = [
@@ -53,7 +53,6 @@ class SlugTableTest(TestCase):
             'a slug must name one language, these name two: %s' % clashes)
 
     def test_the_english_slug_is_the_guide_key(self):
-        # the English urls are already indexed, so the table must never redirect them
         for key in guides_content.ordered_slugs():
             self.assertEqual(GUIDE_SLUGS[key]['en'], key)
 
@@ -77,7 +76,6 @@ class SlugTableTest(TestCase):
 
 
 class GuidePageTest(TestCase):
-    """End to end, reproducing a crawler: no Accept-Language, no cookies."""
 
     KEY = 'lock-and-dodge'
 
@@ -93,7 +91,6 @@ class GuidePageTest(TestCase):
                 html = self._fetch(slug)
                 expected = guides_content.get_guide(
                     self.KEY, language)['title']
-                # the title carries the language without depending on a particular sentence
                 self.assertIn(expected.split(':')[0][:30], html)
 
     def test_the_html_lang_attribute_matches_the_url(self):
@@ -135,17 +132,15 @@ class GuidePageTest(TestCase):
                 len(titles), titles))
 
     def test_the_english_urls_still_answer(self):
-        # Every guide key is a live URL today. None may start 404ing.
         for key in guides_content.ordered_slugs():
             with self.subTest(guide=key):
                 self.assertEqual(
                     self.client.get('/guides/%s/' % key).status_code, 200)
 
     def test_internal_links_stay_in_the_page_language(self):
-        # English slugs written into the body must be rewritten on a translated page
         html = self._fetch(guides_content.slug_for(self.KEY, 'fr'))
         body = html.split('<main')[-1] if '<main' in html else html
-        # the language selector's own links are excluded, keyed on data-next whatever tag it wears
+        # data-next identifies language selector links.
         body = re.sub(r'<[a-z]+[^>]*data-next[^>]*>', '', body)
         english_only = [
             key for key in guides_content.ordered_slugs()
@@ -170,7 +165,6 @@ class GuideSitemapTest(TestCase):
         xml = self.client.get('/sitemap-pages.xml').content.decode('utf-8')
         guide_urls = re.findall(r'<loc>[^<]*/guides/([^/<]+)/</loc>', xml)
         distinct = set(guide_urls)
-        # 32 guides x 5 languages, minus nothing: every slug is distinct.
         self.assertGreaterEqual(
             len(distinct), 5 * len(guides_content.ordered_slugs()),
             'expected one sitemap entry per guide and language, got %d'
@@ -178,7 +172,6 @@ class GuideSitemapTest(TestCase):
 
 
 class GetGuideAcceptsEitherNameTest(TestCase):
-    """get_guide() must also accept the localised slugs list_guides() hands back."""
 
     def test_a_localised_slug_is_accepted(self):
         for language in LANGUAGES:

@@ -1,5 +1,6 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """Read-only preview of the weights and minimums a /setup/ choice gives a new build, from the fields the form posts."""
+import hashlib
 import json
 import pickle
 import re
@@ -13,9 +14,9 @@ from django.views.decorators.http import require_safe
 from chardata.data_versions import current_data_version
 from chardata.models import Char
 from chardata.presets import (DEFAULT_PLAY_MODE, DEFAULT_PRIORITY, GUARD_KIND, PRIORITY_BY_KEY,
-                              followed_minimums, play_modes, recomputed_setup, setup_boxes,
-                              solved_aspects, stored_choices, weights_untouched, with_mode_boxes,
-                              within_focus_limit)
+                              MODE_OPTION_BOXES, followed_minimums, play_modes, recomputed_setup,
+                              setup_boxes, solved_aspects, stored_choices, weights_untouched,
+                              with_mode_boxes, within_focus_limit)
 from chardata.smart_build import (ALL_ASPECTS, get_char_aspects, get_standard_weights, inert_aspects,
                                   level_minimums)
 from chardata.temporix_mode import char_uses_temporix
@@ -93,9 +94,13 @@ def weights_as_the_preset(char):
         return page_state(char)['weights'] == preset['weights'] or weights_untouched(char)
 
 
+def weight_snapshot(char):
+    return hashlib.sha256(bytes(char.stats_weight or b'')).hexdigest()
+
+
 def edit_state(char):
     """The state of the block on the build details page, with the keys of the minimums that follow its choices."""
-    return dict(page_state(char), caps=_caps(char),
+    return dict(page_state(char), caps=_caps(char), weight_snapshot=weight_snapshot(char),
                 followed=sorted(STAT_NAME_TO_KEY[name] for name in followed_minimums(char)))
 
 
@@ -201,6 +206,27 @@ def setup_preview(request):
     return response
 
 
+def detail_edits(fields):
+    edits = set(fields.getlist('setup_details'))
+    if 'build' in edits:
+        edits.update(('class', 'aspects', 'priority', 'play_mode'))
+    return edits if 'v1' in edits else None
+
+
+def merged_details(char, edits, char_class, level, aspects, priority, mode, temporix=None):
+    if edits is None:
+        return char_class, level, aspects, priority, mode, temporix
+    stored_priority, stored_mode = stored_choices(char)
+    stored = set(get_char_aspects(char))
+    boxes = set(aspects if 'aspects' in edits else stored) - MODE_OPTION_BOXES
+    boxes.update((aspects if 'play_mode' in edits else stored) & MODE_OPTION_BOXES)
+    return (char_class if 'class' in edits else char.char_class,
+            level if 'level' in edits else char.level, boxes,
+            priority if 'priority' in edits else stored_priority,
+            mode if 'play_mode' in edits else stored_mode,
+            temporix if 'temporix' in edits else None)
+
+
 @require_safe
 def build_preview(request, char_id):
     char = get_char_or_raise(request, char_id)
@@ -208,6 +234,9 @@ def build_preview(request, char_id):
         parsed = _parsed_query(request.GET, char.game_version or 'dofus3', None)
     except _InvalidPreview as problem:
         return JsonResponse({'error': 'invalid', 'field': problem.field}, status=400)
-    response = JsonResponse(build_preview_state(char, *parsed))
+    merged = merged_details(char, detail_edits(request.GET), *parsed)
+    if not within_focus_limit(merged[2]):
+        return JsonResponse({'error': 'invalid', 'field': 'focus'}, status=400)
+    response = JsonResponse(build_preview_state(char, *merged))
     patch_cache_control(response, private=True, no_cache=True)
     return response

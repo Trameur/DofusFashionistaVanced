@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A sub-recipe child's need is its own quantity times what is still missing
-of the intermediate, and owning the intermediate fully brings it to 0."""
+"""Subrecipe need is the ingredient quantity times the missing intermediate items."""
 
 import json
 import os
@@ -45,7 +44,6 @@ def _a_chained_craftable_ingredient(game_version):
 
 
 class WorkshopJsSubrecipeFormulaTests(SimpleTestCase):
-    """subrecipeChildNeed, run for real under node."""
 
     def _run(self, expression):
         node = shutil.which('node')
@@ -140,8 +138,7 @@ class TheEndpointAgreesWithTheChainAndAddsTheIntermediateTests(TestCase):
             self.assertEqual(quantity, child['quantity'])
 
     def test_adding_the_intermediate_as_its_own_card_succeeds(self):
-        # The row's own craftable_item_id is what the "Add as its own card"
-        # button posts to /workshop/add/: resolve it the same way build_row does.
+        # The workshop's add button posts craftable_item_id to /workshop/add/.
         from chardata.recipe_util import workshop_breakdown
         breakdown = workshop_breakdown([(self.parent_item, 1)], 'en', 'dofus3')
         row = next(r for r in breakdown['items'][self.parent_item]

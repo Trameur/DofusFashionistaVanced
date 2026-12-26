@@ -14,17 +14,15 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu items a new build starts with forbidden; they stay in the catalogue."""
+"""Default Wakfu build exclusions. These items stay in the catalogue."""
 
 from .wakfu_slots import LEGACY_RARITY
 
 
 def legacy_items(structure):
-    """Ids of every item in the legacy rarity tier."""
     return sorted(item.id for item in structure.get_items_list()
                   if item.rarity == LEGACY_RARITY)
 
 
 def default_exclusions(structure):
-    """Item ids forbidden by default; the player can allow any of them."""
     return legacy_items(structure)

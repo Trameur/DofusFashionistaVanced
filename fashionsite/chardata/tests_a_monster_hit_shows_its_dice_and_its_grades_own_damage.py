@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A monster's damaging spell keeps the dice the client gives, and its page shows them next to the
-same dice raised by the characteristics of the grade picked, where the version's files hold them all."""
+"""Monster pages show base spell dice and damage for the selected grade."""
 import contextlib
 import html
 import io

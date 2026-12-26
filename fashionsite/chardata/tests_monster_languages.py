@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Every language a monster is named in has to be a language its page actually serves."""
+"""Monster pages serve every language with a monster name in the database."""
 import collections
 import re
 import sqlite3
@@ -34,7 +34,6 @@ def _noms_par_monstre(game_version):
 
 
 class EveryNamedLanguageIsAServedLanguageTests(TestCase):
-    """The database and the site have to agree on which languages exist."""
 
     def _compte_par_langue(self, game_version):
         noms = _noms_par_monstre(game_version)
@@ -42,7 +41,6 @@ class EveryNamedLanguageIsAServedLanguageTests(TestCase):
                       for langue in LANGUES}
 
     def test_no_version_lost_a_language_of_monster_names(self):
-        """A language that empties would otherwise stop being published in silence."""
         vides = []
         mesures = 0
         for game_version in VERSIONS:
@@ -56,13 +54,10 @@ class EveryNamedLanguageIsAServedLanguageTests(TestCase):
         self.assertFalse(
             vides, 'these versions name no monster in that language '
             '(version, language, monsters): %s' % vides)
-        # counted per pair rather than in total: dofus3 alone could reach a
-        # sufficient total while a whole other version goes unexamined
         self.assertEqual(mesures, len(VERSIONS) * len(LANGUES),
                          'only %d version/language pairs measured' % mesures)
 
     def test_a_localised_monster_page_answers_in_its_own_language(self):
-        """The witness is chosen by the site's own language rule, not by differing from the English name."""
         from chardata.encyclopedia_view import _normalized_slug
         from chardata.official_site import get_monster_link
         from chardata.url_language import language_from_slug
@@ -105,7 +100,7 @@ class EveryNamedLanguageIsAServedLanguageTests(TestCase):
                 html = reponse.content.decode('utf-8', 'replace')
                 titre = re.search('<title>(.*?)</title>', html, re.S)
                 titre = titre.group(1) if titre else ''
-                # the template re-cases the name, so casing differs
+                # The template changes the case of the monster name.
                 if d[langue].lower() not in titre.lower():
                     manques.append((game_version, langue, lien, titre[:60]))
         self.assertFalse(

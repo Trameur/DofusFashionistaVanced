@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A line the client words by the number of a characteristic is shown with its name."""
+"""Effect text shows characteristic names in place of IDs."""
 import contextlib
 import os
 import re

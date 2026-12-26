@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A share link of our own site pasted in the Wakfu import brings the build behind it."""
+"""The Wakfu importer accepts the site's own build share links."""
 
 import json
 from unittest import mock
@@ -55,7 +55,6 @@ class AWakfuShareLinkPastedInTheImportBringsItsBuild(ResultPageCase):
         self.assertEqual(worn, wakfu_solution.read(copy).item_per_slot)
 
     def copy_of(self, text):
-        """The build made by confirming a text, read again from the database."""
         self.assertEqual(302, self.post(text, confirm='1').status_code)
         return Char.objects.latest('pk')
 

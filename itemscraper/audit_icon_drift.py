@@ -14,12 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Detect icon drift between the committed files and their live sources.
-
-The monster image pipeline skips files that already exist; the resource icon
-one fetches an icon again only when its recorded source changes, so a picture
-redrawn under the same source still drifts. Retro is not audited: its icons
-are rendered from the client via Cytrus, not fetched from a URL.
+"""Check local icons against their sources.
 
 Usage (from itemscraper/):
     python audit_icon_drift.py [--sample 12] [--threshold 8.0]
@@ -48,11 +43,7 @@ def _on_white(image):
 
 
 def mean_abs_diff(local_path, source_bytes, size, thumbnail):
-    """Mean pixel difference after reproducing the downloader's resize.
-
-    Both sides are composited on white: webp zeroes the RGB of fully
-    transparent pixels where the source PNG keeps arbitrary values.
-    """
+    """Return the mean pixel difference after resizing the source and compositing on white."""
     local = Image.open(local_path).convert('RGBA')
     remote = Image.open(io.BytesIO(source_bytes)).convert('RGBA')
     if thumbnail:
@@ -132,7 +123,6 @@ def main():
     import download_resource_icons as res
     import download_monster_images as mon
 
-    # resources dofus3 + dofus2: ankama id -> source url from the raws.
     urls_d3 = res.icon_urls()
     audit_family(
         'resources dofus3', session, urls_d3.get,
@@ -144,14 +134,12 @@ def main():
         os.path.join(STATIC, 'resources', 'dofus2', '60x60'),
         numeric_id, (60, 60), args.sample, args.threshold, rng)
 
-    # resources touch: official CDN by iconId.
     urls_touch = res.touch_icon_urls()
     audit_family(
         'resources touch', session, urls_touch.get,
         os.path.join(STATIC, 'resources', 'touch', '60x60'),
         numeric_id, (60, 60), args.sample, args.threshold, rng)
 
-    # monsters dofus3: DofusDB img urls (gfx-keyed, fetched via the API).
     monster_urls = mon.image_urls(session)
     audit_family(
         'monsters dofus3', session, monster_urls.get,
@@ -160,7 +148,6 @@ def main():
         (96, 96), args.sample, args.threshold, rng,
         ext='.webp', thumbnail=True)
 
-    # monsters touch: official CDN by monster id.
     ids = mon.monster_ids(mon.TOUCH_DB_PATHS)
     touch_urls = mon.touch_image_urls(session, ids)
     audit_family(

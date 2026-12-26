@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""An item, its set, its states and its sublimation pages lead to one another."""
+"""Items, sets, states and sublimations link to their related pages."""
 import html
 import os
 import re

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The ingredient counter agrees per language; French takes the singular at zero."""
+"""Ingredient counts follow local plural rules. French uses singular at zero."""
 
 import io
 import os
@@ -11,7 +11,6 @@ from chardata.workshop_view import _ingredients_payload
 
 LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
-# The bare word each language says at zero, one and two
 _ACCORD = {
     'en': ('ingredients', 'ingredient', 'ingredients'),
     'fr': ('ingrédient', 'ingrédient', 'ingrédients'),
@@ -20,15 +19,12 @@ _ACCORD = {
     'de': ('Zutaten', 'Zutat', 'Zutaten'),
 }
 
-# Counters already on the plural-aware form; the floor below guards them
 _DEJA_BONS = 21
 
 _GABARITS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          'templates', 'chardata')
 
-# A {% if ... == 1 %} followed by a {% trans %} on the same line
 _CHOIX_GABARIT = re.compile(r'\{%\s*if[^%]*==\s*1\s*%\}.*?\{%\s*trans', re.S)
-# The same choice in JavaScript
 _CHOIX_JS = re.compile(r'===?\s*1\s*\?')
 _BONNE_FORME = re.compile(r'\{%\s*blocktrans[^%]*\bcount\b')
 
@@ -122,15 +118,10 @@ class TheFirstRenderAndTheRefreshCannotDifferTests(SimpleTestCase):
             'one of the two ingredient endpoints builds its own answer again')
 
     def test_the_solution_panel_prints_what_the_server_computed(self):
-        # solution.html still refreshes its ingredient panel over AJAX and
-        # has to echo back the same phrase the server rendered on load.
         self.assertIn('resp.ingredients_meta',
                       self._source('solution.html', _GABARITS))
 
     def test_the_workshop_page_never_refetches_its_totals(self):
-        # The workshop card rows and the shopping list totals now come from
-        # one breakdown embedded once via json_script, so there is no second
-        # request that could answer with a different number.
         source = self._source('workshop.html', _GABARITS)
         self.assertIn('workshop_resource_totals|json_script', source)
         self.assertNotIn('/workshop/ingredients/', source)

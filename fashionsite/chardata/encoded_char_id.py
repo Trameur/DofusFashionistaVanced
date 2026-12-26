@@ -14,7 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-# Warning: black magic ahead
 
 import base64
 import binascii
@@ -43,7 +42,6 @@ def decode_char_id(encoded_char_id):
     except (ValueError, binascii.Error):
         return None
     signature = half_decoded_id[-4:]
-    # Constant-time comparison, like the reset token in login_view
     if not constant_time_compare(signature, _sign(candidate_id)):
         return None
     return candidate_id

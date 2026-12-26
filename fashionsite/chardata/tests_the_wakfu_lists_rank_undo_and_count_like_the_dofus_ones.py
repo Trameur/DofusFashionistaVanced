@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""What the lists of Dofus builds do holds under /wakfu/: the vote order, the undo of a removal, the reads of a page and the proof."""
+"""Wakfu lists preserve vote order and undo without extra queries per build."""
 
 import json
 

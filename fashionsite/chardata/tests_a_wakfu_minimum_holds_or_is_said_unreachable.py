@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A minimum the player asks for holds in the solved set, in the units the player reads."""
+"""Wakfu solves enforce minimums in the units shown to the player."""
 
 import unittest
 

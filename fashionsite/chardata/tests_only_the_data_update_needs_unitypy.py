@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""UnityPy reads the Dofus 3 client for the data updates; the web server runs without it."""
+"""The web server must run without UnityPy."""
 import os
 import subprocess
 import sys
@@ -43,7 +43,7 @@ class OnlyTheDataUpdateNeedsUnityPyTests(SimpleTestCase):
         self.assertEqual('2.73.3.14', row['available'])
 
     def test_every_page_of_the_site_loads_without_it(self):
-        # The nested package first: the outer folder has the same name
+        # The outer and inner package folders share a name.
         folders = [str(ROOT / name) for name in ('fashionistapulp', 'fashionsite')] + [str(ROOT)]
         environment = dict(os.environ, DJANGO_SETTINGS_MODULE=settings.SETTINGS_MODULE,
                            PYTHONPATH=os.pathsep.join(folders))

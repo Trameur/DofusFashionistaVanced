@@ -246,31 +246,30 @@ def fetch_build(host, build_id, opener=None):
     return charge
 
 
-def unplaced_ankama_ids(payload, game_version):
-    """The Ankama ids behind map_items' names we could not place, in the same order."""
+def _payload_items(payload, game_version):
+    from chardata import roxx_norm
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
-    ids = []
-    for entree in payload.get('items') or []:
-        ankama = entree.get('official')
-        if ankama is None or structure.items_dict_ankama.get(ankama) is None:
-            ids.append(ankama)
-    return ids
+    slots = (payload.get('stuff') or {}).get('stuffItem')
+    types = {str(ident): roxx_norm.TYPE_BY_SLOT[slot] for slot, ident in slots.items()
+             if ident is not None and slot in roxx_norm.TYPE_BY_SLOT} if isinstance(slots, dict) else {}
+    for entry in payload.get('items') or []:
+        yield entry, roxx_norm.item_in_slot(structure, entry.get('official'), types.get(str(entry.get('id'))))
+
+
+def unplaced_ankama_ids(payload, game_version):
+    """The Ankama ids behind map_items' names we could not place, in the same order."""
+    return [entry.get('official') for entry, item in _payload_items(payload, game_version)
+            if item is None]
 
 
 def map_items(payload, game_version):
     """([our item ids], [names we could not place])."""
-    from fashionistapulp.structure import get_structure
-    structure = get_structure(game_version)
     trouves = []
     manquants = []
-    for entree in payload.get('items') or []:
-        # `official` is the Ankama id
-        ankama = entree.get('official')
-        item = (structure.items_dict_ankama.get(ankama)
-                if ankama is not None else None)
+    for entree, item in _payload_items(payload, game_version):
         if item is None:
-            manquants.append(entree.get('name') or str(ankama))
+            manquants.append(entree.get('name') or str(entree.get('official')))
         else:
             trouves.append(item.id)
     return trouves, manquants
@@ -365,6 +364,7 @@ def read_weapon_forge(build, game_version):
 
 def _slot_items(payload, game_version):
     """[(their slot code, item, {stat code: value})] for the pieces whose fmItems hold lines."""
+    from chardata import roxx_norm
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
     stuff = payload.get('stuff') or {}
@@ -384,7 +384,7 @@ def _slot_items(payload, game_version):
             continue
         leur_id = par_emplacement.get(slot)
         ankama = officiel_par_leur_id.get(str(leur_id)) if leur_id is not None else None
-        item = structure.items_dict_ankama.get(ankama) if ankama is not None else None
+        item = roxx_norm.item_in_slot(structure, ankama, roxx_norm.TYPE_BY_SLOT.get(slot))
         if item is not None:
             trouves.append((slot, item, lignes))
     return trouves
@@ -497,13 +497,15 @@ def read_exos(rolls, fm_global, game_version):
     def ajoute(option, nombre):
         exos[option] = exo_count(exos.get(option)) + nombre if par_piece else True
 
-    for item_id, lignes in rolls.items():
-        item = structure.get_item_by_id(item_id)
-        for ligne in lignes:
-            option = option_par_cle.get(ligne['key'])
-            stat = structure.get_stat_by_key(ligne['key'])
-            if option and item is not None and is_exo(item, stat, ligne['value']):
-                ajoute(option, 1)
+    # On Retro the option adds to the exos already saved as rolls
+    if not par_piece:
+        for item_id, lignes in rolls.items():
+            item = structure.get_item_by_id(item_id)
+            for ligne in lignes:
+                option = option_par_cle.get(ligne['key'])
+                stat = structure.get_stat_by_key(ligne['key'])
+                if option and item is not None and is_exo(item, stat, ligne['value']):
+                    ajoute(option, 1)
     globale = {}
     for code, valeur in fm_global.items():
         option = option_par_cle.get(FM_CODES.get(code))
@@ -598,7 +600,7 @@ def read_build(url, opener=None):
 
 def read_stuffer_link(host, stuff):
     """Same shape as `read_build`, from a link that carries the whole build."""
-    from chardata import dofusbook_export
+    from chardata import dofusbook_export, roxx_norm
     from fashionistapulp.dofus_constants import STATS_NAMES
     from fashionistapulp.exo_options import exo_per_item
     from fashionistapulp.structure import get_structure
@@ -612,9 +614,9 @@ def read_stuffer_link(host, stuff):
 
     structure = get_structure(game_version)
     items, manquants, inconnus = [], [], []
-    for (_slot, codes), groupe in zip(dofusbook_export.GROUPS, lu['ids']):
+    for (slot, codes), groupe in zip(dofusbook_export.GROUPS, lu['ids']):
         for ankama in groupe[:len(codes)]:
-            item = structure.items_dict_ankama.get(ankama)
+            item = roxx_norm.item_in_slot(structure, ankama, slot)
             if item is None:
                 manquants.append(str(ankama))
                 inconnus.append(ankama)
@@ -667,11 +669,12 @@ def read_stuffer_link(host, stuff):
 
 def _norm_items(norm, structure):
     """([(norm slot, item)], [missing ankama ids as text], [missing ankama ids])."""
+    from chardata import roxx_norm
     trouves, manquants, inconnus = [], [], []
     for slot, ankama in enumerate(norm['ids']):
         if not ankama:
             continue
-        item = structure.items_dict_ankama.get(ankama)
+        item = roxx_norm.item_in_slot(structure, ankama, roxx_norm.SLOT_TYPES[slot])
         if item is None:
             manquants.append(str(ankama))
             inconnus.append(ankama)

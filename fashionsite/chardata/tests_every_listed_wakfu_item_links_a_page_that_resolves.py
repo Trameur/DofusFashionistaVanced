@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Each live Wakfu item has a page address that reverses and resolves to its page."""
+"""Every live Wakfu item URL must reverse and resolve to its page."""
 import os
 
 from django.test import SimpleTestCase

@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A monster spell whose grades summon different monsters names, at each grade of
-the monster that casts it, the monster that grade summons."""
+"""Each monster grade must show the monster its spell summons."""
 import html
 import re
 import sqlite3
@@ -36,7 +35,7 @@ EFFECTS = {
     CAST_GRADE: {'descriptionId': 5, 'textIconReferenceId': 20},
 }
 RELAYING_SPELL = 6951
-# A number before a capitalised name is a count: Summons 2 Flaming Incineraptors
+# A number before the monster name is the summon count.
 SUMMON_BAD_ID = re.compile(r'summons?:?\s+\d+(?!\s+(?-i:[A-Z]))|invocation\s*:\s*\d+|invoque\s*:\s*\d+', re.I)
 
 

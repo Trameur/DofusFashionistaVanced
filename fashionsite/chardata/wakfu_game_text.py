@@ -163,6 +163,26 @@ class TextSource:
         self._cache[marker] = value
         return value
 
+    def name_rows(self, table, column, idents):
+        if not idents:
+            return {}
+        sql = ('SELECT %s, language, name FROM %s WHERE %s IN (%s) AND language IN (?, ?)'
+               % (column, table, column, ','.join('?' * len(idents))))
+        return {(ident, language): name for ident, language, name in self.conn.execute(
+            sql, (*idents, self.language, FALLBACK_LANGUAGE))}
+
+    def prefetch_names(self, what, table, column, idents):
+        wanted = {one for one in idents if one is not None and (what, one) not in self._cache}
+        rows = self.name_rows(table, column, wanted)
+        for ident in wanted:
+            marker = (what, ident)
+            if (ident, self.language) in rows:
+                self._cache[marker] = rows[ident, self.language]
+            else:
+                self._cache[marker] = rows.get((ident, FALLBACK_LANGUAGE))
+                if (ident, FALLBACK_LANGUAGE) in rows:
+                    self.fallbacks.add(marker)
+
     def action_text(self, action):
         return self._text('action', 'SELECT text FROM action_texts WHERE action = ?'
                           ' AND language = ?', action)

@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The result page and the spell page of a Wakfu build show the same turn damage, and a page
-that shows another figure says where it comes from."""
+"""Wakfu result and spell pages agree on turn damage or explain the different figure."""
 
 import os
 import re

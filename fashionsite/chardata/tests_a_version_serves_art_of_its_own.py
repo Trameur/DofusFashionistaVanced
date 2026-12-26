@@ -11,6 +11,7 @@ from unittest import mock
 from django.conf import settings
 from django.core.management import call_command
 from django.test import SimpleTestCase, override_settings
+from PIL import Image
 
 from chardata import character_assets
 
@@ -27,8 +28,8 @@ class AVersionServesArtOfItsOwn(SimpleTestCase):
         self.manifest = 'parts-v%d.json' % character_assets.SKIN_FORMAT
         with open(os.path.join(folder, self.manifest), 'w', encoding='utf-8') as handle:
             json.dump(MANIFEST, handle)
-        with open(os.path.join(folder, character_assets.ATLAS_NAME), 'wb') as handle:
-            handle.write(b'drawing')
+        self.atlas = os.path.join(folder, character_assets.ATLAS_NAME)
+        Image.new('RGB', (1, 1)).save(self.atlas)
         change = override_settings(CHARACTER_CACHE_DIR=temporary.name, CHARACTER_BUNDLE_DIR=None)
         change.enable()
         self.addCleanup(change.disable)
@@ -37,7 +38,8 @@ class AVersionServesArtOfItsOwn(SimpleTestCase):
         places = self.client.get('/character/parts/touch-3012/' + self.manifest)
         self.assertEqual((places.status_code, json.loads(places.content)), (200, MANIFEST))
         drawing = self.client.get('/character/parts/touch-3012/' + character_assets.ATLAS_NAME)
-        self.assertEqual((drawing.status_code, b''.join(drawing.streaming_content)), (200, b'drawing'))
+        with open(self.atlas, 'rb') as handle:
+            self.assertEqual((drawing.status_code, b''.join(drawing.streaming_content)), (200, handle.read()))
         drawing.close()
 
     def test_a_number_alone_does_not_borrow_it(self):

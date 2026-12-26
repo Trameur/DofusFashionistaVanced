@@ -41,11 +41,18 @@
     <div class="compare-previews">
         {% for preview in character_previews %}
         <div class="compare-preview">
-            <canvas class="char-banner-preview compare-preview-canvas"
+            <div style="position:relative;width:{{ preview_box.css_width }}px;
+                        height:{{ preview_box.css_height }}px">
+                <img src="{{ preview.avatar }}" alt=""
+                     style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+                {% if preview.look %}
+                <canvas class="char-banner-preview compare-preview-canvas"
                     data-look="{{ preview.look }}"
                     width="{{ preview_box.canvas_width }}" height="{{ preview_box.canvas_height }}"
-                    style="width: {{ preview_box.css_width }}px; height: {{ preview_box.css_height }}px;"
+                    style="width:100%;height:100%;visibility:hidden"
                     title="{% trans 'Drag to turn your character' %}"></canvas>
+                {% endif %}
+            </div>
             <div class="compare-preview-name">{% blocktrans with n=forloop.counter %}Set {{n}}{% endblocktrans %}</div>
         </div>
         {% endfor %}
@@ -97,7 +104,7 @@
                             <div class="solution-item-icon-container" align="center">
                             {% if item %}
                                 {% static "chardata/QuestionMark-missing.png" as fallback_img %}
-                                <img alt="{{item.localized_name}}" src="{{ item.file }}" class="solution-items-icon" tabindex="0" role="button" title="{{item.localized_name}}" align="middle" id="{{item.id}}" onerror="this.onerror=null;this.src='{{ fallback_img }}'">
+                                <img alt="{% if item.item_added %}{{item.localized_name}}{% endif %}" src="{{ item.file }}" class="solution-items-icon" align="middle"{% if item.item_added %} tabindex="0" role="button" title="{{item.localized_name}}" id="{{item.id}}" data-worn="{{ item.popup_json }}"{% endif %} onerror="this.onerror=null;this.src='{{ fallback_img }}'">
                             {% endif %}
                             </div>
                         {% endfor %}
@@ -1023,16 +1030,17 @@ $(document).ready(function() {
     $("input[name='pvp_resists_added']").change(updateStatsTable);
     $('#apply_buffs_toggle').change(updateStatsTable);
     function openItemStats(icon) {
-        if ($(icon).prop('id') != 'None') {
-            getItemStats($(icon).prop('id'));
+        var worn = icon.getAttribute('data-worn');
+        if (worn) {
+            populatePopUp(JSON.parse(worn));
         }
     }
-    $(".solution-items-icon").click(function() {
+    $(".solution-items-icon[data-worn]").click(function() {
         openItemStats(this);
     });
     // The popup was the only way on this page to read what a piece gives, and
     // a mouse was the only way to open it.
-    $(".solution-items-icon").keydown(function(event) {
+    $(".solution-items-icon[data-worn]").keydown(function(event) {
         if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
             event.preventDefault();
             openItemStats(this);
@@ -1058,19 +1066,13 @@ $(document).ready(function() {
         try {
             look = JSON.parse(canvas.dataset.look);
         } catch (e) {
-            canvas.style.display = 'none';
             return;
         }
-        var preview = new CharacterPreview(canvas, {
+        CharacterPreview.show(canvas, {
             assetBase: '/character', look: look,
-            assetVersion: '{{ character_asset_version }}',
+            assetVersion: '{{ character_asset_version|escapejs }}',
             assetFormats: {{ character_asset_formats|default:"{}"|safe }},
             colors: look.colors, scale: {{ preview_box.scale|unlocalize }}
-        });
-        preview.load().then(function () {
-            preview.start();
-        }).catch(function () {
-            canvas.style.display = 'none';
         });
     });
 })();

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The sidekick pages: their numbers, their five languages and their absence without the flag."""
+"""Sidekick pages must match the official values in five languages when the flag is on."""
 import contextlib
 import html
 import os
@@ -23,7 +23,7 @@ from chardata.wakfu_flag_for_tests import wakfu_flag
 PREFIXES = {'en': '', 'fr': '/fr', 'es': '/es', 'pt': '/pt', 'de': '/de'}
 SKALE = '/wakfu/encyclopedia/sidekick/2829-skale/'
 PRIVATE = re.compile('[\ue000-\uf8ff]')
-# Read on www.wakfu.com on 2026-12-22: health, AP, MP, WP, critical hit at level 245
+# Official level 245 values in order: health, AP, MP, WP, critical hit.
 OFFICIAL = {2828: (2490, 6, 3, 6, 3), 2829: (2490, 6, 3, 6, 3), 2830: (3222, 6, 3, 6, 3),
             2831: (2490, 6, 3, 6, 3), 3065: (3222, 6, 3, 6, 3), 4453: (2490, 6, 3, 6, 3)}
 

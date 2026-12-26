@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Links from a Wakfu page to the same item on the official encyclopedia."""
+"""Links to the official Wakfu encyclopedia."""
 
 ORIGIN = 'https://www.wakfu.com'
 FALLBACK_LANGUAGE = 'en'
@@ -32,7 +32,6 @@ SIDEKICK_PATHS = {
 
 
 def weapon_types(conn):
-    """The item types whose position is a weapon hand, read from the database."""
     marks = ','.join('?' * len(WEAPON_POSITIONS))
     return frozenset(row[0] for row in conn.execute(
         'SELECT item_type FROM item_type_position WHERE position IN (%s)' % marks,
@@ -40,7 +39,7 @@ def weapon_types(conn):
 
 
 def section_of(item_type, weapons):
-    """'armor', 'weapon' or 'accessory', or None for a type no official section lists."""
+    """Return 'armor', 'weapon', 'accessory' or None."""
     if item_type in weapons:
         return 'weapon'
     if item_type in ARMOR_TYPES:
@@ -51,7 +50,7 @@ def section_of(item_type, weapons):
 
 
 def item_link(item_id, item_type, language, weapons):
-    """The official page of an item in the page language (German links English), or None."""
+    """German pages link to the English encyclopedia."""
     section = section_of(item_type, weapons)
     if section is None:
         return None
@@ -60,7 +59,6 @@ def item_link(item_id, item_type, language, weapons):
 
 
 def set_link(set_id, language, listed):
-    """The official page of a set among those the site lists, or None."""
     if set_id not in listed:
         return None
     path = SET_PATHS.get(language, SET_PATHS[FALLBACK_LANGUAGE])
@@ -68,6 +66,6 @@ def set_link(set_id, language, listed):
 
 
 def sidekick_link(sidekick_id, language):
-    """The official page of a sidekick, which the site lists under its monster id."""
+    """The official sidekick page uses the monster ID."""
     path = SIDEKICK_PATHS.get(language, SIDEKICK_PATHS[FALLBACK_LANGUAGE])
     return '%s/%s/%d' % (ORIGIN, path, sidekick_id)

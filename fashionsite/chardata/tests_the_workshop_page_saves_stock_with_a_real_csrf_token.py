@@ -1,8 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""workshop.js reads the csrf token from the hidden form and sends it back
-as the X-CSRFToken header, the way inventory.html and forgemagie.html do.
-This drives that handshake for real, with CSRF checks turned on, instead of
-trusting the test client's default bypass."""
+"""The workshop stock endpoint accepts its form token in the X-CSRFToken header."""
 
 import json
 import re

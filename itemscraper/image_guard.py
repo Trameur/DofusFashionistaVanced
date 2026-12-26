@@ -1,10 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Writes that never replace a stored image with a smaller one.
-
-An import writes a new file, or a file as large as the stored one or larger.
-A smaller one is skipped and reported: printed, and appended to the file named
-by SKIPPED_FILE_ENV so that update_all.py lists it in its RECAP.
-"""
+"""Keep stored images from shrinking during imports."""
 import io
 import os
 import shutil
@@ -12,12 +7,13 @@ from pathlib import Path
 
 from PIL import Image
 
+# update_all.py uses this file and line prefix for its recap.
 SKIPPED_FILE_ENV = 'UPDATE_SKIPPED_IMAGES_FILE'
 LINE_PREFIX = 'Kept the larger image: '
 
 
 def size_of(source):
-    """(width, height) of a path or of encoded bytes, None when unreadable."""
+    """Return (width, height) in pixels, or None for unreadable images."""
     if isinstance(source, (bytes, bytearray)):
         source = io.BytesIO(source)
     try:
@@ -32,7 +28,7 @@ def report_line(path, old, new):
 
 
 def allowed(path, new_size):
-    """False, after reporting it, when new_size is smaller than the image stored at path."""
+    """Report and reject an update if either stored dimension would shrink."""
     if new_size is None or not os.path.isfile(path):
         return True
     old = size_of(path)
@@ -50,12 +46,13 @@ def allowed(path, new_size):
 def write_bytes(path, data):
     if not allowed(path, size_of(data)):
         return False
-    Path(path).write_bytes(data)
+    partial = '%s.part' % path
+    Path(partial).write_bytes(data)
+    os.replace(partial, path)
     return True
 
 
 def save(picture, path, *args, **options):
-    """picture.save(path, ...) for a Pillow image, unless it would shrink the stored file."""
     if not allowed(path, picture.size):
         return False
     picture.save(path, *args, **options)

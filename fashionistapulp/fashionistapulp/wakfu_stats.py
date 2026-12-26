@@ -14,21 +14,19 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu equipment stats, keyed by the client's characteristic names."""
+"""Wakfu equipment stats keyed by client characteristic name."""
 
 # The four elements gear can buy, in the order Ankama uses to break ties.
 ELEMENTS = ('FIRE', 'WATER', 'EARTH', 'AIR')
 
-# Spells deal these too, but no gear sells a mastery or resistance for them
+# No gear grants mastery or resistance for these spell elements.
 DAMAGE_ELEMENTS_NO_GEAR_SELLS = ('LIGHT', 'NEUTRAL')
 
-# Stat categories
-PRIMARY = 'primary'          # the resources a turn spends
-MASTERY = 'mastery'          # what makes a hit bigger
-RESISTANCE = 'resistance'    # what makes a hit smaller
-SECONDARY = 'secondary'      # everything else gear sells
+PRIMARY = 'primary'
+MASTERY = 'mastery'
+RESISTANCE = 'resistance'
+SECONDARY = 'secondary'
 
-# Every characteristic equipment can carry
 WAKFU_STATS = {
     'AP': PRIMARY,
     'MP': PRIMARY,
@@ -36,13 +34,12 @@ WAKFU_STATS = {
     'RANGE': PRIMARY,
     'HP': PRIMARY,
 
-    # Generic mastery, also used by the "in N elements" lines
+    # Generic mastery also labels lines that cover a fixed number of elements.
     'DMG_IN_PERCENT': MASTERY,
     'DMG_FIRE_PERCENT': MASTERY,
     'DMG_WATER_PERCENT': MASTERY,
     'DMG_EARTH_PERCENT': MASTERY,
     'DMG_AIR_PERCENT': MASTERY,
-    # Non elemental masteries
     'MELEE_DMG': MASTERY,
     'RANGED_DMG': MASTERY,
     'BERSERK_DMG': MASTERY,
@@ -68,11 +65,10 @@ WAKFU_STATS = {
     'WILLPOWER': SECONDARY,      # force of will
     'WISDOM': SECONDARY,
     'PROSPECTION': SECONDARY,
-    # On no equipment today, only on older item revisions
+    # These stats occur on older item revisions only.
     'CONTROL': SECONDARY,
 }
 
-# Allowed to be missing from the equipment data
 NOT_ON_GEAR_TODAY = ('CONTROL',)
 
 # Caps on base plus gear, out of combat only. Not in Ankama's data: they come
@@ -83,7 +79,6 @@ OUT_OF_COMBAT_CAPS = {
     'WP': 20,
 }
 
-# Stats a line spread over N elements may land on
 SPREAD_FAMILIES = {
     'dmg_in_percent': ('dmg_fire_percent', 'dmg_water_percent',
                        'dmg_earth_percent', 'dmg_air_percent'),

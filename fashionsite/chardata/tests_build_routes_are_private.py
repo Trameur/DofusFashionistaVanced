@@ -1,12 +1,12 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""No build route answers anyone but the owner; the routes come from check_pages.BUILD_PATHS."""
+"""Private builds reject strangers on the routes in check_pages.BUILD_PATHS."""
 from django.contrib.auth.models import User
 from django.test import TestCase
 
 from chardata.management.commands.check_pages import BUILD_PATHS
 from chardata.models import Char
 
-# What the site serves a stranger when the build is shared; tested on an unshared build, so these refuse too
+# Shared builds expose these routes to visitors.
 _PARTAGEABLES = ('/solution/%s/', '/spells/%s/')
 
 
@@ -31,7 +31,6 @@ class NoBuildRouteAnswersAStrangerTests(TestCase):
             try:
                 code = client.get(chemin).status_code
             except Exception as erreur:            # noqa: BLE001
-                # An unhandled exception is worse than a 200: the route never considered the case
                 code = '%s: %s' % (type(erreur).__name__, str(erreur)[:60])
             out.append((chemin, code))
         return out

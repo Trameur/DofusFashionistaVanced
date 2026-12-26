@@ -136,6 +136,7 @@ def guide(request, slug, char_id=0):
          'char_id': char_id,
          'guide': data,
          'head_title': head_title,
+         'results_title': guides_content.results_title(head_title, game_version),
          'head_desc': head_desc,
          'guide_body_top': body_top,
          'guide_body_rest': body_rest,

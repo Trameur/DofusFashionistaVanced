@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The fashionista-build validator answers with the documented codes, open CORS, a preflight and a rate limit; the JSON Schema agrees with it."""
+"""The validator matches the schema and supports open CORS, preflight and rate limits."""
 
 import copy
 import json
@@ -16,7 +16,7 @@ from fashionistapulp.structure import get_structure
 URL = '/api/v1/import/validate/'
 SCHEMA = '/api/v1/import/schema/1/'
 
-#: Every stat key version 1 of the format was published with
+# Version 1 of the format defines these stat keys.
 STAT_KEYS_V1 = (
     'agi', 'airdam', 'airres', 'airresper', 'ap', 'apred', 'apres', 'cf', 'ch', 'cha',
     'cridam', 'crires', 'dam', 'dodge', 'earthdam', 'earthres', 'earthresper', 'firedam',
@@ -35,7 +35,7 @@ def _good(game='dofus3'):
 
 
 def _cloak():
-    """The example's cloak, which the warning test marks as no longer in the game."""
+    """Look up the cloak from the example build."""
     return get_structure('dofus3').get_item_by_ankama_id(_good()['items'][1])
 
 
@@ -80,7 +80,7 @@ def _above_its_range(piece):
 
 
 def _error_cases():
-    """{code: body} for every error a body can cause."""
+    """Return example request bodies keyed by error code."""
     good = _good()
     return {
         'not_json': '{"format": ',
@@ -101,7 +101,7 @@ def _error_cases():
 
 
 def _warning_cases():
-    """{code: payload} for every warning a readable payload can carry."""
+    """Return example payloads keyed by warning code."""
     good = _good()
     hat = good['items'][0]
     dofus3 = get_structure('dofus3')
@@ -510,7 +510,6 @@ class TheSchemaIsServedAndAgreesWithTheValidatorTests(_Validator):
     def test_the_schema_accepts_every_example_and_every_warning_case(self):
         validator = self._validator()
         payloads = [_good(game) for game in ('dofus3', 'beta', 'dofus2', 'touch', 'retro')]
-        # The schema wants text for name; the reader leaves a wrong one out and reads the rest
         payloads += [payload for code, payload in _warning_cases().items()
                      if code != 'name_ignored']
         for payload in payloads:

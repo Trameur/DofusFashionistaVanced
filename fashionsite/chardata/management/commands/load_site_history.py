@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Store the site history snapshot shown in the staff page. Reads a file, or standard input with -."""
+"""Load the staff history snapshot from a file or from stdin with -."""
 import json
 import sys
 

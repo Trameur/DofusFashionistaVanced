@@ -117,6 +117,11 @@ html.fm-enhanced .header-cell:has(.select-stack) {
     padding-left: 5px;
 }
 
+#right-buttons .filter-button[aria-pressed="false"] {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
 .all-buffs-button {
     margin-right: 5px;
 }

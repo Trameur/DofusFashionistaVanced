@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Dofus 2, Touch and Retro carry each weapon's range from their own game data, so the best turn reach is offered there and Ranged leaves a melee weapon out."""
+"""Weapon ranges come from the matching game version and limit ranged turns."""
 import json
 import os
 import sqlite3
@@ -33,7 +33,7 @@ def _transformed_ranges(version):
 
 
 def _game_range(version, ankama_id):
-    """The range the version's own source gives, before any transform when the repository carries it."""
+    """Weapon range from the version's raw source, if available."""
     if version == 'dofus2':
         record = next(item for item in _load('dofus2', 'all_equipment_en.json')['items']
                       if item['ankama_id'] == ankama_id)
@@ -146,9 +146,7 @@ class RangedLeavesAMeleeWeaponOutOnEveryVersionTests(SimpleTestCase):
 
 MELEE_FAMILIES = ('sword', 'dagger', 'axe')
 
-# Weapons of those families whose own game data gives another range, found by the
-# test below over the whole database. A weapon without a range row is a Retro record
-# the game itself leaves empty (min -1, max -1 in the client).
+# Retro uses min and max of -1 for weapons without a range.
 NO_RANGE = (None, None)
 RANGE_EXCEPTIONS = {
     'dofus3': {20353: (1, 2), 22368: (1, 2), 31786: (1, 2), 32163: (1, 2),
@@ -166,7 +164,7 @@ TOUCH_RAW = ('touch_raw', 'Items_fr.json')
 
 
 def _weapons_by_family(version):
-    """{item row: (ankama id, name, family key, {(min, max)})} for every sword, dagger, axe and bow."""
+    """{item row: (Ankama ID, name, family key, {(min, max)})}."""
     from fashionistapulp.fashionista_config import get_items_db_path
     conn = sqlite3.connect(get_items_db_path(version))
     try:

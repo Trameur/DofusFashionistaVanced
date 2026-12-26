@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 
 from chardata.models import InventoryFolder, InventoryItem
+from fashionistapulp.structure import get_structure
 
 LOCKER = 12623
 
@@ -77,8 +78,9 @@ class AnInventoryStaysInItsVersionTests(_Inventory):
     def test_the_folder_is_not_listed_nor_filled_nor_deleted_from_another_version(self):
         self.client.force_login(self.owner)
         self.assertEqual([], self.client.get('/retro/inventory/folders/').json()['folders'])
+        piece = next(iter(get_structure('retro').items_dict.values()))
         answer = self.post(self.owner, '/retro/inventory/add/', folder_id=self.folder.id,
-                           item_id=LOCKER)
+                           item_id=piece.id)
         self.assertEqual('folder', answer.json()['error'])
         self.assertEqual(1, self.folder.items.count())
         self.post(self.owner, '/retro/inventory/folder/delete/', folder_id=self.folder.id)

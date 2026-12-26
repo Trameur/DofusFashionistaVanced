@@ -251,8 +251,6 @@ if (document.documentElement.classList.contains("fm-modern")) {
 
     function createForbiddenResourceEntry(resource) {
         var row = $("<tr class='forbidden-resource'></tr>");
-        var cross = $("<img class='button-unforbid'>").attr(
-            {alt: "", src: "{% static "chardata/cross-icon.png" %}"});
         var cell = $("<td class='forbidden-item'></td>");
         if (resource.image_url) {
             cell.append($("<img class='resource-icon'>").attr(
@@ -265,12 +263,11 @@ if (document.documentElement.classList.contains("fm-modern")) {
             cell.append($("<span class='small-explain resource-count'></span>").text(
                 resourceCountText(resource.count)));
         }
-        row.append($("<td></td>").append(cross)).append(cell);
-        cross.click(function() {
+        var button = allowResourceButton(resource, function() {
             unforbidResource(resource, true);
             row.remove();
         });
-        return row;
+        return row.append($("<td></td>").append(button)).append(cell);
     }
 
     function updateResourceContainer() {

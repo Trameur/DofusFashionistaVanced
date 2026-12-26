@@ -1,10 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The address Ko-fi posts each payment to.
-
-Ko-fi sends a payment again until it gets a 200, so a call that is refused or not
-counted gets one too; only a failure on our side asks for another try.
-https://help.ko-fi.com/hc/en-us/articles/360004162298-Does-Ko-fi-have-an-API-or-webhook
-"""
+"""Ko-fi payment webhook."""
 import json
 import logging
 from urllib.parse import parse_qs
@@ -23,7 +18,7 @@ MAX_BODY = 32768
 
 
 def _payload(request):
-    """The posted JSON object, in the form field `data` or as the whole body; ValueError otherwise."""
+    """Read a JSON object from the body or the form field data."""
     body = request.read(MAX_BODY + 1)
     if len(body) > MAX_BODY:
         raise ValueError('too large')
@@ -42,6 +37,7 @@ def _is_from_kofi(payload):
         token.encode('utf-8', 'replace'), settings.KOFI_WEBHOOK_TOKEN)
 
 
+# Ko-fi retries payment notifications until it receives HTTP 200.
 @csrf_exempt
 @sensitive_post_parameters()
 @sensitive_variables()
@@ -73,7 +69,6 @@ def kofi_webhook(request):
         else:
             kofi.record(payment)
     except Exception as error:
-        # The type alone: the traceback would carry the payload
         logger.error('ko-fi webhook: donation not noted, %s', type(error).__name__)
         return HttpResponse(status=503)
     return HttpResponse()

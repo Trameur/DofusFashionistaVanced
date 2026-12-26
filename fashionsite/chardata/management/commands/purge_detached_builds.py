@@ -15,7 +15,6 @@ class Command(BaseCommand):
     help = ('Delete the builds that belong to nobody and are flagged deleted. '
             'Counts them and deletes nothing unless --go is given.')
 
-    # Safety stop so a filter that deletes nothing cannot loop forever
     PASSES_MAX = 100000
 
     def add_arguments(self, parser):
@@ -49,7 +48,6 @@ class Command(BaseCommand):
             batch = list(selected.values_list('pk', flat=True)[:PURGE_BATCH_SIZE])
             if not batch:
                 break
-            # Without a budget: this runs by hand, not in a request
             removed = purge_detached_builds(batch, budget=float('inf'))
             total += removed
             if not removed:

@@ -22,7 +22,6 @@ import json
 import os
 import platform
 
-# Configuration folder for the operating system
 if platform.system() == 'Windows':
     CONFIG_DIR = os.path.join(os.environ['APPDATA'], 'fashionista')
 else:

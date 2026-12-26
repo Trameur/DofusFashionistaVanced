@@ -20,7 +20,7 @@ from fashionistapulp import wakfu_db  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 DATABASE = ROOT / 'fashionistapulp' / 'fashionistapulp' / 'items_wakfu.db'
 
-# Actions a stored effect uses and content.10 has no text for
+# content.10 has no text for these stored actions.
 ACTIONS_WITHOUT_A_TEXT = (
     16, 207, 272, 325, 330, 341, 345, 349, 352, 400, 401, 402, 426, 430, 446, 550, 561, 562,
     563, 566, 570, 571, 572, 666, 667, 668, 803, 839, 843, 844, 859, 865, 877, 909, 910, 911,
@@ -56,7 +56,6 @@ class TheWakfuStoredEffectsUseActionsTheClientWordsTests(TestCase):
 
 
 class TheWakfuStoredEffectsUseActionsTheClientWordsOrTheOnesPinnedHereTests(TestCase):
-    """Guards on the real items_wakfu.db, skipped where it is not built."""
 
     @classmethod
     def setUpClass(cls):

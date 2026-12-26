@@ -201,9 +201,8 @@ def defaults_at(table, level):
 def _folders(request, game_version):
     if not request.user.is_authenticated:
         return []
-    from chardata.inventory_view import get_user_folders
-    return [{'id': folder.id, 'name': folder.name, 'count': folder.items.count()}
-            for folder in get_user_folders(request.user, game_version)]
+    from chardata.inventory_view import _counted_folders, _folder_payload
+    return _folder_payload(_counted_folders(request.user, game_version))
 
 
 def _levels(dofuses, passives):

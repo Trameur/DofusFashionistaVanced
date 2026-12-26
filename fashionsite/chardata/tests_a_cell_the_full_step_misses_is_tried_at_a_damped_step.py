@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A cell the full step misses on its dev pairs is solved again at the middle of the engine's weights and the pooled
-ones; the step is chosen on the dev pairs alone and the test pair is solved once, for the step chosen."""
+"""A failed full step retries at the geometric midpoint and chooses a step before testing it."""
 import copy
 import json
 import math
@@ -17,15 +16,12 @@ from chardata.weight_table import engine_ratios, unit_of
 
 CELL = doors.CELL
 FULL = doors.POOLED
-#: the dev instances read power at 1.5 times the engine's: the damped step is the midpoint of that move and none
 DAMPED_MOVE = math.sqrt(1.5)
 DAMPED = doors.ENGINE['pow'] * DAMPED_MOVE
 STEP = {'dev': 1.05, 'test': 1.05, 'range': 5, 'mp': 0, 'dev_panel': 0.0, 'test_panel': 0.0}
 
 
 class _StepRunner(doors._Runner):
-    """The fake door of the dev tests, whose table solves score, keep range and MP and read the panel by the step they
-    are made at: the full pooled power or the damped one. `full` and `damped` override the defaults of STEP."""
 
     def __init__(self, full=None, damped=None, **options):
         super().__init__(**options)

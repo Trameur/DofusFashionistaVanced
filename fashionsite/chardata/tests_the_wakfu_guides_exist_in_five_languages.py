@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The three Wakfu guides exist in five languages, each at its own address, flag on only."""
+"""Each of the three Wakfu guides must have five localized URLs when the flag is on."""
 import re
 
 from django.core.cache import cache
@@ -21,7 +21,7 @@ NOTICE = 'WAKFU MMORPG: (c) 2012-2026 Ankama Studio. All rights reserved.'
 
 
 def _links(html, rel):
-    """The attributes of each link of one kind: the minifier reorders them."""
+    """Return a list of attribute dictionaries for matching links."""
     links = [dict(re.findall(r'([a-z]+)="([^"]*)"', tag))
              for tag in re.findall(r'<link [^>]*>', html)]
     return [link for link in links if link.get('rel') == rel]

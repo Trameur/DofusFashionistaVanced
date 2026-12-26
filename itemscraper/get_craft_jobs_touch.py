@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""get_craft_jobs_touch.py - build the crafted-item -> profession index for
-Dofus Touch, so the encyclopedia can show "Crafted by <job> (lvl N)".
-
-The Touch backend Recipes table carries jobId + resultLevel and, unlike the
-other versions, a jobName that is already localized per language file
-(Recipes_<lang>.json from download_touch_data.py --all-langs). Emits the same
-index shape as get_craft_jobs.py, consumed unchanged by store_craft_jobs.py.
+"""Build the Dofus Touch crafting jobs index for store_craft_jobs.py.
 
 Usage (from repo root):
     python itemscraper/get_craft_jobs_touch.py --raw-dir itemscraper/touch_raw \
@@ -31,7 +25,7 @@ def _load_recipes(path: Path):
 
 def build_craft_jobs_index(raw_dir: Path,
                            languages: Sequence[str] = LANGUAGES) -> Dict[str, Any]:
-    # jobName per (resultId, lang); the fr file drives the record list.
+    # Each Touch recipe file supplies jobName in its own language.
     names_by_result: Dict[int, Dict[str, str]] = {}
     base: Dict[int, Dict[str, Any]] = {}
     for lang in languages:

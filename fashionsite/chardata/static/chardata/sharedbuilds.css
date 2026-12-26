@@ -487,6 +487,9 @@ html.fm-light .build-boxes-section label {
 html.fm-light:not(.fm-modern, .fm-enhanced) .build-boxes-section label {
     color: #D4AF37;
 }
+html.fm-light .no-builds {
+    color: #555;
+}
 html.fm-dark .build-alert-badge {
     color: #f0b59a;
 }

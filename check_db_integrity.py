@@ -6,12 +6,10 @@ import sqlite3
 conn = sqlite3.connect('fashionistapulp/fashionistapulp/items.db')
 c = conn.cursor()
 
-# Get all item IDs from items table
 items = set([row[0] for row in c.execute('SELECT id FROM items')])
 print(f'Items in items table: {len(items)}')
 print()
 
-# Check all tables that reference items
 tables_to_check = [
     ('stats_of_item', 'item'),
     ('min_stat_to_equip', 'item'),

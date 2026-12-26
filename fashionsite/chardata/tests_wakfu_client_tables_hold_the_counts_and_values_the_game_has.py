@@ -9,14 +9,12 @@ DATABASE = Path(__file__).resolve().parents[2] / 'fashionistapulp' / 'fashionist
     / 'items_wakfu.db'
 CLIENTS = Path(__file__).resolve().parents[2] / 'itemscraper' / 'wakfu_client'
 
-# Actions that run something else or nothing: a group runner (330), a state
-# applied to the wearer (304) and the empty effect (400)
+# Action 330 runs a group, 304 applies a state to the wearer, and 400 is empty.
 NOT_A_BONUS = {330, 304, 400}
 APPLY_STATE = 304
 
 
 class TheWakfuClientTablesHoldTheCountsAndValuesTheGameHasTests(TestCase):
-    """Guards on the real items_wakfu.db, skipped where it is not built."""
 
     @classmethod
     def setUpClass(cls):
@@ -54,7 +52,7 @@ class TheWakfuClientTablesHoldTheCountsAndValuesTheGameHasTests(TestCase):
                 for row in wakfu_db.expand_effect(self.conn, one.id)]
 
     def applied_level(self, item_id, state_id):
-        """The state level an item applies, from its action 304 effect."""
+        """Return the state level from the item's action 304 effect."""
         levels = {wakfu_db.effect_value(row.params, 1, 0)
                   for row in wakfu_db.effects_of(self.conn, 'ITEM_EQUIP', item_id)
                   if row.action == APPLY_STATE and row.params[0] == state_id}
@@ -95,7 +93,7 @@ class TheWakfuClientTablesHoldTheCountsAndValuesTheGameHasTests(TestCase):
         self.assertEqual(17, len(listed))
         giving = {item_set for item_set in listed if self.set_gives_something(item_set)}
         self.assertEqual(set(range(620, 635)), giving)
-        # Set 290 applies a state that holds an empty effect, set 643 a group of one
+        # Set 290 applies a state with an empty effect. Set 643 runs a group with one effect.
         self.assertEqual({290, 643}, listed - giving)
 
     def set_gives_something(self, item_set):
@@ -107,7 +105,7 @@ class TheWakfuClientTablesHoldTheCountsAndValuesTheGameHasTests(TestCase):
         return False
 
     def walk(self, effect_id, seen=()):
-        """The effect, its group's effects, and the effects of a state it applies."""
+        """Yield the effect, its group members, and any effects from applied states."""
         for row in wakfu_db.expand_effect(self.conn, effect_id):
             yield row
             if row.action == APPLY_STATE and row.id not in seen:
@@ -116,7 +114,7 @@ class TheWakfuClientTablesHoldTheCountsAndValuesTheGameHasTests(TestCase):
                     yield from self.walk(state_effect.id, seen + (row.id,))
 
     def tier(self, item_set, pieces):
-        """{action: value} of the leaves of one bonus tier."""
+        """Return {action: value} for the leaf effects in one bonus tier."""
         out = {}
         for (effect_id,) in self.conn.execute(
                 'SELECT effect FROM set_bonuses WHERE item_set = ? AND pieces = ?',

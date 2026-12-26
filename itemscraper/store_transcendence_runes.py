@@ -1,16 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""store_transcendence_runes.py - the transcendence runes of a client dump, into
-fashionistapulp/fashionistapulp/transcendence/<version>.json.
-
-A transcendence rune is an item of type 211 (Dofus 3 and Dofus 2 alike). It
-carries effect 2826 (its weight), effect 2827 (100% on application), effect
-2825 (no further smithmagic) and one stat effect whose diceNum is the bonus.
-The stat key comes from the client's effects.json: the English text of the
-effect, matched against the site's own STAT_NAME_TO_KEY. The rank label is the
-first word of the French name after "Rune" (Ta, Pata, Rata, Gata), the rank its
-position in RANK_LABELS. A rune whose importantNoticeId text says it is
-available in the beta alone gets beta_only and the notice in each language.
+"""Build a versioned transcendence rune table from client data.
 
     python itemscraper/store_transcendence_runes.py --game-version beta --tag 3.8.2.3
     python itemscraper/store_transcendence_runes.py path/to/raw/3.7.14.18 --game-version dofus3
@@ -64,7 +54,6 @@ _MARKUP = re.compile(r'\{+[^}]*\}+|#\d')
 
 
 def _text_folder(folder):
-    """The folder holding <lang>.json: the dump itself, or its languages folder."""
     folder = Path(folder)
     if (folder / 'fr.json').exists() or not (folder / 'languages' / 'fr.json').exists():
         return folder
@@ -86,7 +75,6 @@ def _texts(text_id, translations):
 
 
 def stat_key(effect_id, effects, english):
-    """The site stat key of a rune's stat effect, or None when the text names no known stat."""
     effect = effects.get(effect_id)
     text = english.get(str(effect.get('descriptionId'))) if effect else None
     if not text:
@@ -111,7 +99,6 @@ def normalize_rate(rate):
 
 
 def _density(effect_id, effects):
-    """The effectPowerRate of an effect, an int when integral, None when absent."""
     rate = (effects.get(effect_id) or {}).get('effectPowerRate')
     if isinstance(rate, bool) or not isinstance(rate, (int, float)):
         return None
@@ -130,7 +117,7 @@ def _is_beta_notice(notice):
 
 
 def scan(folder):
-    """The runes read, the count of type 211 items and the count skipped."""
+    """Return (rune records, type 211 item count, skipped count)."""
     folder = Path(folder)
     translations = _translations(folder)
     effects = _load_datacenter_table(folder / 'effects.json')
@@ -180,12 +167,11 @@ def scan(folder):
 
 
 def read_runes(folder):
-    """The transcendence runes of a dump."""
     return scan(folder)[0]
 
 
 def build(folder, tag):
-    """The table to write, None when the dump has no rune, an error when one was skipped."""
+    """Return the rune table, or None when the dump has no rune."""
     runes, total, skipped = scan(folder)
     if skipped:
         raise RuntimeError('%d of %d transcendence runes in %s could not be read, nothing written'
@@ -205,7 +191,7 @@ def _is_rune_table(path):
 
 
 def write(folder, tag, version, output_folder=None):
-    """The path written, or None when the dump has no rune."""
+    """Return the output path, or None when the dump has no rune."""
     if version in ('', '.', '..') or os.path.basename(version) != version:
         raise ValueError('not a version name: %r' % version)
     table = build(folder, tag)

@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu aptitudes and set bonuses: what the client's effect trees give a build."""
+"""Stat lines from Wakfu aptitudes and set bonuses."""
 
 import collections
 import re
@@ -27,13 +27,12 @@ from .wakfu_value_rules import RULES
 
 SOLVE = 'solve'
 
-# Names whose value only a fight settles: nothing below them counts
+# Combat-only state subtrees contribute no stats.
 FIGHT_TIME = frozenset((
     'GetTeamId', 'GetTriggeringEffectTarget', 'GetTriggeringEffectCaster',
     'IsTriggeredByEffectWithREP'))
 FIGHT = 'fight_time'
 
-# Actions that carry no characteristic, and why they count nothing
 NOT_A_STAT = {
     330: 'runs the effects of its group',
     400: 'never counts',
@@ -44,12 +43,9 @@ NOT_A_STAT = {
     1093: 'a state effect with no characteristic',
 }
 
-# An untagged action a person reviewed, and the characteristic it changes
 REVIEWED_UNTAGGED = {986: 'HP_PERCENT'}
 
-# Their subtree counts nothing, and the walk says so
 SUBTREE_DROPPED = (999, 1047)
-# Leaves that count nothing and are reported
 NOTED = (430, 1093)
 
 # Actions 39 and 40 pass the characteristic in params[4]
@@ -64,8 +60,8 @@ _CHARAC = re.compile(r'\[#charac ([A-Z_]+)\]')
 
 Line = collections.namedtuple('Line', 'key value effect')
 Walked = collections.namedtuple('Walked', 'lines notes')
-# abilities {id: (category, cap, [(key, per point)], [notes])},
-# tiers {(set, pieces): [(key, value)]}, members {set: [[item ids of one title]]}
+# abilities maps IDs to (category, cap, [(stat, value per point)], [notes]).
+# tiers maps (set, pieces) to stat lines. members maps sets to lists of item IDs by title.
 Table = collections.namedtuple('Table', 'abilities tiers members')
 
 _OPS = {'==': lambda a, b: a == b, '!=': lambda a, b: a != b,
@@ -74,13 +70,13 @@ _OPS = {'==': lambda a, b: a == b, '!=': lambda a, b: a != b,
 
 
 def budgets(structure, level):
-    """{category: points the level unlocks}."""
+    """Return {category: points unlocked at this level}."""
     return {category: sum(1 for unlock in unlocks if unlock <= level)
             for category, unlocks in structure.aptitude_categories.items()}
 
 
 def caps(structure, level):
-    """{ability: most points it takes}, its own cap or else its category budget."""
+    """Return {ability ID: point cap}, using the category budget by default."""
     budget = budgets(structure, level)
     return {ident: min(ddl, budget[category]) if ddl else budget[category]
             for ident, (category, ddl) in structure.aptitude_abilities.items()
@@ -145,7 +141,7 @@ def _evaluate(node, level, battleground, hp):
 
 
 def criterion_holds(text, level, battleground, hp_bound):
-    """True, False, or FIGHT when the text names something only a fight settles."""
+    """Return True, False or FIGHT for a combat-only condition."""
     text = (text or '').strip()
     if not text:
         return True
@@ -163,7 +159,7 @@ def criterion_holds(text, level, battleground, hp_bound):
 
 
 def _characteristic(structure, effect):
-    """(key, sign) when the effect names a characteristic, else (None, reason)."""
+    """Return (stat key, sign), or (None, reason)."""
     action = effect.action
     sign = CHARACTERISTIC_IN_PARAM.get(action)
     if sign is not None:
@@ -195,10 +191,7 @@ def _ability_roots(structure, ability):
 
 
 def walk(structure, roots, points_or_level, level, battleground, *, criteria=True):
-    """The lines and notes of the effect trees under `roots`, in walk order.
-
-    With criteria=False every criterion but a fight-time one is taken as holding.
-    """
+    """Return (stat lines, notes) in effect tree order."""
     lines = []
     notes = []
     bound = hp_bound(structure, level) if criteria else 0
@@ -240,7 +233,6 @@ def walk(structure, roots, points_or_level, level, battleground, *, criteria=Tru
 
 
 def hp_bound(structure, level):
-    """The most HP a build of this level can reach, gear and aptitude lines counted."""
     cache = structure.__dict__.setdefault('_aptitude_hp_bounds', {})
     if level not in cache:
         cache[level] = _hp_bound(structure, level)
@@ -282,7 +274,6 @@ def _hp_bound(structure, level):
 
 
 def _rune_life(structure, level, sockets):
-    """The most Life the runes can add: every socket of a position holds the best Life rune."""
     life = 0
     for position, count in sockets.items():
         best = 0
@@ -309,7 +300,7 @@ def _per_point(structure, walked, ident):
 
 
 def titles(structure, set_id):
-    """The member ids of a set, one list per title, its rarities together."""
+    """Return member ID lists grouped by item title, with all rarities together."""
     from .wakfu_model import same_item
     groups = collections.OrderedDict()
     for item_id in structure.aptitude_set_members.get(set_id, ()):
@@ -320,7 +311,6 @@ def titles(structure, set_id):
 
 
 def table(structure, level, battleground):
-    """What the client's trees give at this level, cached per (level, battleground)."""
     cache = structure.__dict__.setdefault('_aptitude_tables', {})
     key = (level, bool(battleground))
     if key not in cache:
@@ -329,7 +319,7 @@ def table(structure, level, battleground):
 
 
 def tiers_reached(table, item_ids):
-    """[(set, pieces)] of the tiers whose set has that many titles among the worn ids."""
+    """Return [(set ID, piece count)] for the bonus tiers reached."""
     worn = set(item_ids)
     return [(item_set, pieces) for item_set, pieces in sorted(table.tiers)
             if sum(1 for title in table.members[item_set] if worn.intersection(title))
@@ -337,7 +327,7 @@ def tiers_reached(table, item_ids):
 
 
 def tier_notes(structure, level, battleground, reached):
-    """One sentence per effect of the reached [(set, pieces)] tiers that no line counts."""
+    """Return one note per uncounted effect in the reached set tiers."""
     if not reached:
         return []
     return ['set %d, %d pieces: %s' % (item_set, pieces, note)

@@ -43,10 +43,8 @@ class RosettaSpider(scrapy.Spider):
         item_name_node = try_item_name[2]
         
         try_item_name = response.xpath("//div[@class='ak-panel-title']/node()")
-        #with open('has_conditions.txt', 'a') as f:
         for thingy in try_item_name:
             if "Conditions" in thingy.extract():
-                #f.write(item_name + '\n')
                 try_item_condition = response.xpath("//div[@class='ak-title']/node()")
                 item = ItemscraperItemCondition()
                 item['name'] = item_name_node.extract().strip()

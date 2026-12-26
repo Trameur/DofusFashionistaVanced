@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Which elements a Wakfu class can hit with at each range, and from which level: the creation
-page warns with it before a search that would find no turn."""
+"""Find which elements a Wakfu class can hit with at each range and level."""
 
 import functools
 
@@ -22,8 +21,7 @@ RANGES = ('melee', 'distance')
 
 
 def first_levels(class_id):
-    """{range: {element: level of the first spell that deals damage}}, without the elements
-    that never have one."""
+    """Return {range: {element: first damaging spell level}} for supported elements."""
     return _first_levels(wakfu_encyclopedia_data._stamp(), class_id)
 
 
@@ -49,8 +47,7 @@ def _first_levels(_stamp, class_id):
 
 @require_safe
 def setup_spells(request):
-    """The levels of first_levels for the class the form holds, and the range it plays at; with
-    a level, the roles refused to the class there."""
+    """Return spell levels and range for the selected class, plus unavailable roles when a level is set."""
     class_id = safe_int(request.GET.get('class'), None)
     if class_id not in dict(wakfu_spells_data.index('en').classes):
         raise Http404('no such class')

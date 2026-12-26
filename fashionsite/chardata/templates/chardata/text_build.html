@@ -186,13 +186,18 @@
         {% if text_beside %}
         <p class="import-missing" id="import-text-beside">{% trans "Also read from the text:" %} {{ text_beside|join:"; " }}</p>
         {% endif %}
+        {% if not_worn %}
+        <div class="import-ignored">
+            <ul>{% for name, reason in not_worn %}<li>{{ name }}. {{ reason }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
         {% if other_class %}
-        <p class="import-missing" id="import-other-class">{% trans "These pieces are for another class, so they are left out:" %} {{ other_class|join:", " }}</p>
+        <p class="import-ignored" id="import-other-class">{% trans "These pieces are for another class, so they are left out:" %} {{ other_class|join:", " }}</p>
         {% endif %}
         <ul class="import-list">
             {% for piece in matched %}
             <li class="import-line">
-                <span class="import-piece">{{ piece.name }}{% if piece.approximate %} <span class="import-approx">{% trans "closest match" %}</span>{% endif %}{% if piece.class_text %} <span class="import-approx">{{ piece.class_text }}</span>{% endif %}</span>
+                <span class="import-piece">{{ piece.name }}{% if piece.approximate or piece.ambiguous %} <span class="import-approx">{% trans "closest match" %}{% if piece.ambiguous %} ({% trans piece.type_name %}, {% trans "lvl" %} {{ piece.level }} #{{ piece.id|stringformat:"d" }}){% endif %}</span>{% endif %}{% if piece.class_text %} <span class="import-approx">{{ piece.class_text }}</span>{% endif %}</span>
                 {% if piece.different_rolls %}
                 <span class="import-warn">
                 {% trans "Your rolls differ, so both copies will use the first copy’s rolls." %}
@@ -258,7 +263,7 @@
         {% endif %}
 
         {% if left_out %}
-        <p class="import-missing" id="import-left-out">{% trans "No slot is left for these pieces, so they are left out:" %} {{ left_out|join:", " }}</p>
+        <p class="import-ignored" id="import-left-out">{% trans "No slot is left for these pieces, so they are left out:" %} {{ left_out|join:", " }}</p>
         {% endif %}
 
         {% if truncated %}

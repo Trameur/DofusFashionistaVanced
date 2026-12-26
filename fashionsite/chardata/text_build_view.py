@@ -28,7 +28,7 @@ from chardata import (build_link_import, dofusbook_import, dofuscreator_import,
 from chardata.dofusbook_import import ImportError_, MAX_POINTS, read_weapon_forge
 from chardata.dofusbook_view import (_classes_for, _place_items,
                                      _preview, _solution_path,
-                                     sex_the_pieces_ask_for)
+                                     items_that_fit, sex_the_pieces_ask_for)
 from chardata.guest_replace import guest_replace_asked
 from chardata.lock_forbid import set_stat_overrides
 from chardata.middleware import looks_like_a_robot
@@ -41,7 +41,7 @@ from chardata.text_build_import import (MAX_LIGNES, _jets_de_la_piece, elements_
                                         is_gift_code, read_items)
 from chardata.translation_util import localized_stat_name, stat_label_for_count
 from chardata.util import set_response, safe_int
-from chardata.version_copy import import_offers, link_build_in
+from chardata.version_copy import import_offers, in_version, link_build_in
 from chardata import visitor_throttle, worn_additions
 from chardata.weapon_forge_text import conversion_line
 from chardata.wear_conditions import (class_condition_text, left_out_text,
@@ -136,12 +136,13 @@ def _raisons_du_lien():
     }
 
 
-def separe_les_liens(texte):
+def separe_les_liens(texte, positions=None):
     """(text without its link lines, [links we read], [links we do not read])."""
     reste, lisibles, illisibles = [], [], []
     for ligne in texte.splitlines():
         candidat = ligne.strip()
         if _ligne_est_un_lien(candidat):
+            avant = len(lisibles)
             if fashionista_link_import.parse_link(candidat) is not None:
                 # Our home page ends every "Copy as text": not a build, not an unknown site
                 if fashionista_link_import.is_build_link(candidat):
@@ -151,6 +152,8 @@ def separe_les_liens(texte):
             else:
                 dedans = lien_dans_le_lien(candidat)
                 (lisibles if dedans else illisibles).append(dedans or candidat)
+            if positions is not None and len(lisibles) > avant:
+                positions.append(len(reste))
         else:
             reste.append(ligne)
     return '\n'.join(reste), lisibles, illisibles
@@ -172,7 +175,10 @@ def lien_dans_le_lien(lien):
     for _passe in range(_DECODAGES_MAX + 1):
         for trouve in _LIEN_DEDANS.finditer(texte, 1):
             entier = trouve.group(0)
-            for candidat in (entier.split('&', 1)[0], entier):
+            coupe = entier.split('&', 1)[0]
+            # Their token can follow another parameter
+            avec_jeton = dofusbook_import.parse_norm_link(entier) is not None
+            for candidat in (entier, coupe) if avec_jeton else (coupe, entier):
                 if _se_lit(candidat):
                     return candidat
         decode = urllib.parse.unquote(texte)
@@ -754,6 +760,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
 
     # 1. A sent build, or the first readable link, decides the version
     envoye = fashionista_build.looks_sent(texte)
+    lu = None
     build = None
     lien_erreur = None
     lien_a_nous_laisse = None
@@ -764,7 +771,13 @@ def _lis(request, texte, version_page, formulaire, action=None):
         except ImportError_ as erreur:
             lien_erreur = erreur
     else:
-        reste, lisibles, illisibles = separe_les_liens(texte)
+        positions = []
+        reste, lisibles, illisibles = separe_les_liens(texte, positions)
+        if positions and positions[0]:
+            lu = read_items(reste, version_page, get_supported_language())
+            if lu['second_build'] and positions[0] >= lu['second_line']:
+                lu['ignored'].extend(lisibles)
+                lisibles = []
         if lisibles:
             try:
                 build = _lis_le_lien(request, lisibles[0])
@@ -823,7 +836,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
     version = build['game_version'] if build else version_page
 
     # 2. The text, in the link's version or else the page's
-    lu = read_items(reste, version, get_supported_language())
+    if lu is None or version != version_page:
+        lu = read_items(reste, version, get_supported_language())
     annoncee = lu['stated_version']
     if (annoncee and annoncee != version
             and annoncee not in sibling_versions(version)):
@@ -963,6 +977,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
         if not class_ok or fits_the_class(structure.get_item_by_id(item_id),
                                           char_class)],
         default=build.get('gender', 0) if build else lu['gender'] or 0)
+    non_portees = []
     for piece in trouvees:
         if piece.get('classes'):
             piece['class_text'] = class_condition_text(piece['classes'])
@@ -970,12 +985,16 @@ def _lis(request, texte, version_page, formulaire, action=None):
         reasons = (reasons_not_worn(version, item, gender=sex, char_name='')
                    if item is not None else [])
         if reasons:
-            piece['class_text'] = left_out_text(reasons)
+            non_portees.append((piece['name'], left_out_text(reasons)))
     autre_classe = [piece['name'] for piece in trouvees
                     if class_ok and piece.get('classes')
                     and char_class not in piece['classes']]
 
     if not formulaire.get('confirm') or not class_ok:
+        gardes, sans_place = items_that_fit(
+            structure, item_ids, char_class if class_ok else None, sex)
+        noms_sans_place = [structure.get_item_name_in_language(
+            structure.get_item_by_id(item_id), get_supported_language()) for item_id in sans_place]
         import_capture.note(tentative, 'previewed', unread={
             'ignored': laissees, 'links': illisibles,
             'missing': [str(nom) for nom in (lien or {}).get('missing') or []],
@@ -995,13 +1014,14 @@ def _lis(request, texte, version_page, formulaire, action=None):
             'confirm': True,
             'version_label': get_game_version(version).label,
             'link': lien,
-            'matched': trouvees,
+            'matched': [piece for piece in trouvees if piece['id'] in gardes],
+            'not_worn': non_portees,
             'other_class': autre_classe,
             'ignored': laissees[:12],
             'ignored_total': len(laissees),
             'unreadable_links': illisibles[:12],
             'truncated': lu['lines_cut'],
-            'left_out': lu['left_out'],
+            'left_out': lu['left_out'] + noms_sans_place,
             'second_build': lu['second_build'],
             'max_lines': MAX_LIGNES,
             'refused_rolls': [roll for roll in refuses if not roll['too_large']][:12],
@@ -1031,8 +1051,9 @@ def _lis(request, texte, version_page, formulaire, action=None):
                 or elements_in_a_name(build and build['name'], char_class, version)
                 or gear_elements(get_structure(version), item_ids, char_class, niveau, version,
                                  overrides))
-    char = create_build(request, char_class, niveau, elements, version, name=nom,
-                        gender=sex, private=bool(build and build.get('private')))
+    with in_version(version):
+        char = create_build(request, char_class, niveau, elements, version, name=nom,
+                            gender=sex, private=bool(build and build.get('private')))
     if forge_choice:
         char.weapon_forge = weapon_forge.write_choice(forge_choice)
         char.save(update_fields=['weapon_forge'])

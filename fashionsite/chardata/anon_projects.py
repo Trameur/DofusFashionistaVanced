@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The project a signed-out visitor is working on, one per game version."""
+"""One project per game version for a signed-out visitor."""
 
 SESSION_KEY = 'char_ids'
 LEGACY_SESSION_KEY = 'char_id'
@@ -27,7 +27,7 @@ def _char_version(char_id):
 
 
 def get_anon_char_ids(request):
-    """{game_version: char id} for this visitor, migrating the old single key."""
+    """Return a map from game version to character ID, migrating the legacy session key."""
     ids = request.session.get(SESSION_KEY)
     if not isinstance(ids, dict):
         ids = {}
@@ -49,7 +49,6 @@ def get_anon_char_id(request, game_version):
 
 
 def owns_anon_char(request, char_id):
-    """True for a project of any game version, not only the current one."""
     try:
         char_id = int(char_id)
     except (TypeError, ValueError):
@@ -67,7 +66,7 @@ def remember_anon_char(request, char):
 
 
 def forget_anon_char(request, char_id=None):
-    """Drop one project, or all of them when no id is given (sign-in, sign-out)."""
+    """Drop all projects if no ID is given."""
     ids = dict(get_anon_char_ids(request))
     if char_id is None:
         ids = {}

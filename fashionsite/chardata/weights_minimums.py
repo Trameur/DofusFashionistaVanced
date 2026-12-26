@@ -323,6 +323,16 @@ def merge_minimum_fields(char, post):
     merged['adv_mins'] = adv_mins
     if 'max_posted' in post:
         maximums = posted_maximums(structure, post)
+        if 'max_changed' in post:
+            changed = set(post.getlist('max_changed'))
+            kept = clean_maximums(merged.get(MAXIMUMS_KEY))
+            for name in set(kept) | set(maximums):
+                if structure.get_stat_by_name(name).key in changed:
+                    if name in maximums:
+                        kept[name] = maximums[name]
+                    else:
+                        kept.pop(name, None)
+            maximums = kept
         if maximums:
             merged[MAXIMUMS_KEY] = maximums
         else:

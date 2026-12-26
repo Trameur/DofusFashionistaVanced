@@ -32,7 +32,6 @@ def main():
         items_in_dir[folder] = set(
                 [image.replace('.png', '') for image in images])
                 
-    # Check for items in more than one folder.
     intersection = items_in_dir['items'].intersection(items_in_dir['pets'])
     print('Intersection:')
     pprint.pprint(intersection)
@@ -43,14 +42,12 @@ def main():
     structure = get_structure()
     items_in_db = set([normalize_name(item.name) for item in structure.get_items_list()])
     
-    # Check for items in db but not in images.
     items_in_db_without_images = items_in_db - items_with_images
     print(('items_in_db_without_images: %d items '
            % len(items_in_db_without_images)))
     pprint.pprint(items_in_db_without_images)
     print()
     
-    # Check for items that have imags but are not in db.
     items_with_images_not_in_db = items_with_images - items_in_db
     print(('items_with_images_not_in_db: %d items '
            % len(items_with_images_not_in_db)))

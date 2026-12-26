@@ -37,7 +37,6 @@ def _static_exists(path):
 
 
 def list_static_dir(path):
-    """File names inside a static directory, from the app statics or STATIC_ROOT."""
     directory = finders.find(path)
     if not directory or not os.path.isdir(directory):
         static_root = getattr(settings, 'STATIC_ROOT', None)
@@ -53,19 +52,13 @@ def list_static_dir(path):
     return os.listdir(directory)
 
 
-# Named for Retro, which was the first version with no artwork of its own; it
-# now stands for any game whose picture is missing, Wakfu included. The name is
-# kept because the site refers to it by that name in several places.
+# Other games also use the Retro placeholder when artwork is missing.
 RETRO_PLACEHOLDER = 'chardata/QuestionMark-missing.png'
 
-# Wakfu artwork is stored under Ankama's gfx id rather than the item's name:
-# half the gear shares a drawing, and a name is a different string in each of
-# the five languages. 64 is the size Ankama serves closest to the 60 the site
-# shows.
+# Wakfu artwork files use Ankama graphics IDs.
 _PICTURE_PATH = 'chardata/items/%s/64/%d.webp'
 
-# Variant items from the data pipeline ("Nomoon 2", "Animagi (GM)", "Boune (+80
-# Agility)") reuse the base item's artwork; only the base icon exists on disk.
+# Item variants can fall back to their base item's artwork.
 _VARIANT_SUFFIX = re.compile(r' (?:\d+|\([^)]*\))$')
 
 
@@ -77,17 +70,9 @@ def _icon_path(type_dir, name, version_dir=None):
 
 
 def get_image_url(type, name, game_version=None, picture=None):
-    """The static path of an item's icon.
-
-    `picture` is Ankama's gfx id, which only the games that store their
-    artwork that way have; passing it for a Dofus version changes nothing.
-    """
+    """Return the icon path. picture is the Ankama graphics ID where used."""
     if game_version is None:
         game_version = get_current_game_version()
-    # A game that is not Dofus must never end up on a Dofus 3 icon. The names
-    # collide across games, so the fallback at the end of this function would
-    # have shown a Dofus item under a Wakfu one's name: a page that looks
-    # right and belongs to another game.
     if not get_game_version(game_version).dofus:
         if picture:
             for owner in dict.fromkeys((game_version, main_of(game_version))):
@@ -120,8 +105,6 @@ def get_image_url(type, name, game_version=None, picture=None):
             main_base = _icon_path(type_dir, base_name, main)
             if _static_exists(main_base):
                 return main_base
-    # Beta/Dofus 2 items look like Dofus 3; Retro items are visually distinct, so a
-    # Dofus 3 icon would show the wrong item.
     if main == 'retro':
         return RETRO_PLACEHOLDER
     if base_name != name and not _static_exists(dofus3_path):

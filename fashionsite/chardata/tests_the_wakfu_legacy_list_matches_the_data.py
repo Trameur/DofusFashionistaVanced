@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu legacy list in lock_forbid is the legacy tier of the Wakfu data."""
+"""The lock_forbid legacy list matches the legacy tier in Wakfu data."""
 import os
 
 from django.test import SimpleTestCase

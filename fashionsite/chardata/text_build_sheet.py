@@ -23,11 +23,11 @@ _AROUND_EVERY = frozenset(
     'caracteristique caracteristiques caracteristica caracteristicas em as os atributo atributos '
     'den der eigenschaft eigenschaften charakteristik charakteristiken werte werten'.split())
 
-_BETWEEN = re.compile(r'\s*[/;|]\s*|\s*,(?!\d)\s*')
+_BETWEEN = re.compile(r'[/;|]|,(?!\d)|(?<!\d),')
 _NAME = r'[A-Za-zÀ-ɏ]+(?: +[A-Za-zÀ-ɏ]+)*'
 # Match, not search: search backtracks from every position
-_VALUE = r'(\d[.,]\d{3}|\d{1,4})'
-_NAME_AND_VALUE = re.compile(r'(%s)\s+%s(?!\d)' % (_NAME, _VALUE))
+_VALUE = r'(\d[., \u00a0\u202f]\d{3}|\d{1,4})'
+_NAME_AND_VALUE = re.compile(r'(%s)\s+%s(?![.,]?\d)' % (_NAME, _VALUE))
 _VALUE_AND_NAME = re.compile(r'%s\s+(%s)' % (_VALUE, _NAME))
 _TOTAL_VALUE = re.compile(r'-?\d{1,6}')
 _DAMAGE = re.compile(r'\d[\d.,\s]{0,14}(?:[^\W\d_]+\s?){0,3}')
@@ -70,18 +70,19 @@ def characteristics(rest, names):
     found = {}
     complete = True
     for part in _BETWEEN.split(rest):
-        if not part.strip():
-            continue
-        match = _NAME_AND_VALUE.match(part.strip())
-        name, value = match.groups() if match else (None, None)
-        if match is None:
-            match = _VALUE_AND_NAME.fullmatch(part.strip())
-            value, name = match.groups() if match else (None, None)
-        known = names.get(_ocr_normalize(name)) if name else None
-        if known is None:
-            complete = False
-        else:
-            found[known] = int(re.sub(r'\D', '', value))
+        part = part.strip()
+        while part:
+            match = _NAME_AND_VALUE.match(part)
+            name, value = match.groups() if match else (None, None)
+            if match is None:
+                match = _VALUE_AND_NAME.match(part)
+                value, name = match.groups() if match else (None, None)
+            known = names.get(_ocr_normalize(name)) if name else None
+            if known is None:
+                complete = False
+            else:
+                found[known] = int(re.sub(r'\D', '', value))
+            part = part[match.end():].strip() if match else ''
     return found, complete
 
 

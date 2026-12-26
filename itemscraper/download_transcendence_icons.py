@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""download_transcendence_icons.py - the icons of the transcendence runes a
-version's table lists, into fashionsite/chardata/static/chardata/runes_transcendance/<icon id>.webp.
-
-The picture of a rune is the one the dofusdude item data names for its id (the
-image_urls of itemscraper/<work folder>/all_resources_en.json, extracted from
-the game client). An icon already on disk is kept unless --replace asks for a
-fresh copy. Pictures are stored at 96x96, WEBP quality 90, like the existing ones.
+"""Download transcendence rune icons for a game version.
 
     python itemscraper/download_transcendence_icons.py --game-version beta
     python itemscraper/download_transcendence_icons.py --game-version beta --replace
@@ -51,7 +45,7 @@ def _read(path):
 
 
 def source_urls(version):
-    """{item id: picture url} of the version's resources file."""
+    """Return {item ID: image URL} from the version's resources file."""
     items = _read(os.path.join(WORK_FOLDER[version], 'all_resources_en.json'))
     if isinstance(items, dict):
         items = items.get('items', [])
@@ -66,7 +60,7 @@ def source_urls(version):
 
 def missing_icons(version, icon_folder=ICON_FOLDER, table_folder=DEFAULT_FOLDER,
                   replace=False):
-    """[(item id, icon id)] of the runes to fetch: those not on disk, or all with replace."""
+    """Return (item ID, icon ID) pairs for icons to fetch."""
     table = _read(os.path.join(table_folder, '%s.json' % version))
     return [(rune['id'], rune['icon_id']) for rune in table['runes']
             if replace or not os.path.isfile(

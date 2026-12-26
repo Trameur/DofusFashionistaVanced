@@ -1,19 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Deux sorts qui se partagent une place le disent.
-
-Un sort de classe de Dofus 3 vient par paire et le joueur en arme un des deux
-avant le combat, donc un tour tient l'un ou l'autre, jamais les deux. Le
-modele le sait (`spell_variants.json`, tire du client), et le simulateur de
-tour le fait respecter depuis `spell_combo._variant_partners`.
-
-La page, elle, listait les deux formes sans un mot. Mesure du 11 septembre
-2026 sur le catalogue Dofus 3: 423 paires au total, et **chaque classe porte
-les deux faces de 10 a 17 d'entre elles** (un Cra: 17 paires sur 36 sorts
-modelises). Le lecteur comptait donc deux sorts la ou il n'en armera qu'un,
-et ne pouvait pas comprendre pourquoi le meilleur combo refusait la paire.
-
-Rien n'est calcule ici de neuf: la page dit ce que le calcul faisait deja.
-"""
+"""Spells that share a slot must name their partners."""
 
 from django.test import SimpleTestCase, TestCase
 
@@ -24,8 +10,7 @@ from chardata.spells_view import _variant_partner_names
 class ThePairingComesFromTheGameFilesTests(SimpleTestCase):
 
     def test_the_two_faces_of_a_cra_pair_point_at_each_other(self):
-        """Mesure sur le catalogue du 11 septembre 2026: la Fleche de Recul
-        (32426) et la Fleche Eclatante (32449) portent la variante 701."""
+        """Each spell in the Cra pair must name the other as its variant."""
         self.assertEqual(variant_of('dofus3', 32426),
                          variant_of('dofus3', 32449))
         self.assertIsNotNone(variant_of('dofus3', 32426))
@@ -88,8 +73,7 @@ class ThePairingComesFromTheGameFilesTests(SimpleTestCase):
                 self.assertGreaterEqual(sans_table, 163)
 
     def test_each_class_carries_both_faces_of_several_pairs(self):
-        """Le chiffre qui justifie ce lot. S'il tombe a zero, la page n'a plus
-        rien a dire et ce test doit rougir plutot que de passer en silence."""
+        """Each class must have spells on both sides of several variant pairs."""
         from chardata.spell_buffs import get_damage_spells_for_version
         par_classe = get_damage_spells_for_version('dofus3')
         comptes = {}
@@ -119,8 +103,6 @@ class ThePairingComesFromTheGameFilesTests(SimpleTestCase):
 class TheSpellPageSaysItTests(TestCase):
 
     def _char(self, char_class='Cra'):
-        """Par la page d'import, avec un vrai objet: c'est le chemin que les
-        autres modules empruntent et il donne un build complet."""
         from chardata.models import Char
         from fashionistapulp.structure import (get_structure,
                                                set_current_game_version)

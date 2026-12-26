@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, TestCase
 from django.template import Context, Template
 from django.utils import translation
 
-# The insertions whose value is a float, and the file that carries them; preview_box.scale is 1.144 at 150 % and 1.56 at 200 %
+# The insertions whose value is a float, and the file that carries them; preview_box.scale is 1.144 at 100 % and 1.56 at 150 %
 _FLOTTANTS = (
     ('solution.html', 'preview_box.scale'),
     ('compare_sets.html', 'preview_box.scale'),

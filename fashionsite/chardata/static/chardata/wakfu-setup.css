@@ -158,6 +158,7 @@ html.fm-modern .wakfu-setup .wk-required {
 .wakfu-setup .wk-field:has(> input[name="project"]) {
     grid-column: 1 / -1;
 }
+.wakfu-setup .wk-field > label,
 .wakfu-setup .wk-field > span {
     display: block;
     margin: 0 0 4px;

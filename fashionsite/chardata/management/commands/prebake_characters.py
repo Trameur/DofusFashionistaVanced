@@ -1,16 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Bake the class bodies and heads ahead of time.
-
-A body is around 540 parts and takes some twenty seconds, which is too long to
-do while someone waits for a page. Mounts and the rider skeleton are baked here
-too, for the same reason. Equipment is a handful of parts and stays lazy.
+"""Bake character bodies, heads and mounts.
 
     python manage.py prebake_characters
     python manage.py prebake_characters --gear
 
-A piece of gear is only a few seconds, but that few seconds blocks a browser
-connection and stalls everything queued behind it, so --gear is worth running
-out of band. It walks every version that has character art.
 """
 import time
 

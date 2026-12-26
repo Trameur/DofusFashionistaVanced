@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu result page after the player edits the build in the enchantment workshop."""
+"""Wakfu forms must show the standard search time."""
 """The time a standard Wakfu search may take, on the creation page and beside the search button."""
 
 from chardata.fashion_action import GUARD_BUDGET_SECONDS, solve_budget_seconds

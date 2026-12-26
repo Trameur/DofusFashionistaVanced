@@ -1091,8 +1091,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--constants",
         type=Path,
-        default=Path("fashionistapulp/fashionistapulp/dofus_constants.py"),
-        help="Path to dofus_constants.py",
+        help="Constants file (defaults to the one for --game-version)",
     )
     parser.add_argument(
         "--game-version",
@@ -1105,7 +1104,10 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         default=None,
         help="Raw folder under itemscraper/raw/ to read the bomb table from",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.constants is None:
+        args.constants = Path("fashionistapulp/fashionistapulp") / CONSTANTS_BY_VERSION[args.game_version]
+    return args
 
 
 def load_json(path: Path) -> Any:
@@ -5968,8 +5970,8 @@ def update_constants_file(path: Path, block: str) -> None:
     print(f"Updated DAMAGE_SPELLS in {path}")
 
 
-# --game-version only picks the hand-written rows, not the files read
 SUFFIX_BY_VERSION = {"dofus3": "", "beta": "_beta", "dofus2": "_dofus2"}
+CONSTANTS_BY_VERSION = {version: "dofus_constants%s.py" % suffix for version, suffix in SUFFIX_BY_VERSION.items()}
 
 
 def _paths_match_version(args: argparse.Namespace) -> Optional[str]:
@@ -5977,6 +5979,10 @@ def _paths_match_version(args: argparse.Namespace) -> Optional[str]:
     suffix = SUFFIX_BY_VERSION.get(args.game_version)
     if suffix is None:
         return None
+    name = Path(args.constants).name.lower()
+    expected = CONSTANTS_BY_VERSION[args.game_version]
+    if name in CONSTANTS_BY_VERSION.values() and name != expected:
+        return "--constants points at %s. For %s use %s." % (name, args.game_version, expected)
     for option, path in (("--class-json", args.class_json),
                          ("--spells-json", args.spells_json)):
         stem = Path(path).stem

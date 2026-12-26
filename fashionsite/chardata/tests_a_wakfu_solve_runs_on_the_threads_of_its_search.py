@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu solve asks for its CBC threads and reads a late or crashed answer like a Dofus one."""
+"""A Wakfu solve uses its requested CBC thread count and handles failures."""
 
 import contextlib
 from types import SimpleNamespace
@@ -44,7 +44,7 @@ class AWakfuSolveRunsOnTheThreadsOfItsSearchTests(SimpleTestCase):
         yield wanted
 
     def run_with(self, solving):
-        """The threads each solve was given, with solving(threads) in place of CBC."""
+        """Return the granted thread counts, using the given solve callback."""
         lp = self.problem.pulp_lp
         real = lp.solve
 

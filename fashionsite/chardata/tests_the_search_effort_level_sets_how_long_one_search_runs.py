@@ -40,9 +40,12 @@ HIGH_TEXT = ('One search of up to %(minutes)s min. These searches run one at a t
              'may wait for its turn.')
 MAX_TEXT = ('One search of up to %(minutes)s min, run one at a time. Often ends on the same set '
             'as a shorter search: meant for builds whose minimums are very hard to reach.')
+WAKFU_MAX_TEXT = ('One search of up to %(minutes)s min, run one at a time. Mostly useful from level 200: '
+                  'below, it usually ends on the same set as a shorter search.')
 EFFORT_STRINGS = (
     'Search effort', 'Standard', 'High', 'Max', 'Your choice is kept on this device.',
     STANDARD_TEXT, 'One search of up to %(seconds)s s. Enough for most builds.', HIGH_TEXT, MAX_TEXT,
+    WAKFU_MAX_TEXT,
     'Searches before yours: %%(ahead)s. They run one at a time.',
     'Keep this page open: your search starts when its turn comes.',
     'This search stopped before it ended. You can try again.',
@@ -97,6 +100,7 @@ class TheLevelsAndTheirScalesTests(SimpleTestCase):
             for key, msgid in (('high', HIGH_TEXT), ('max', MAX_TEXT)):
                 minutes = int(math.ceil(TIME_LIMIT_SECONDS * EFFORT_BY_KEY[key].scale / 60.0))
                 self.assertEqual(msgid % {'minutes': minutes}, level_text(EFFORT_BY_KEY[key]))
+            self.assertEqual(WAKFU_MAX_TEXT % {'minutes': 6}, level_text(EFFORT_BY_KEY['max'], 90, wakfu=True))
 
     def test_the_page_hands_the_script_its_key_and_default(self):
         context = effort_context()

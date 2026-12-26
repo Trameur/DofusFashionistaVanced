@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Sitemap quality thresholds: thin encyclopedia pages stay served but are not submitted."""
+"""Thin encyclopedia pages must stay accessible and out of sitemaps."""
 
 import sqlite3
 
@@ -48,7 +48,7 @@ def _monster_by_drop_count(version, minimum=None, maximum=None):
 
 class SitemapQualityThresholdTests(TestCase):
     def _sitemap(self):
-        """Every section behind the index, as one string."""
+        """Return the indexed sitemap sections as one string."""
         import re
         index = self.client.get('/sitemap.xml')
         self.assertEqual(index.status_code, 200)

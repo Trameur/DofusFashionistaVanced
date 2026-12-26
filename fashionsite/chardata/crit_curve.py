@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""What a crit point and a critical damage point are worth in the best turn of the first set of a two-solve run."""
+"""Price critical chance and critical damage in the best turn."""
 
 import copy
 import logging
@@ -41,13 +41,13 @@ ENVELOPE_WIDTH = 3
 BALANCED = 'balanced'
 ALL_PRESETS = 'all_presets'
 
-#: ch is the weight of a crit point up to the first break and hinges are ((crit, drop in the weight above it), ...),
-#: cridam is the weight of a critical damage point; each is None or empty when the weight of the build stays
+# Hinges are (critical chance, drop in weight) pairs.
+# An absent critical chance weight is None and its hinge tuple is empty.
 CritReading = namedtuple('CritReading', 'ch hinges cridam')
 
 
 def crit_breakpoints(castables):
-    """{0} and {100 - rate} for the damaging throws that can crit short of certainty."""
+    """Return zero and the critical chance each throw needs to reach certainty."""
     points = {0}
     for castable in castables:
         rate = getattr(castable, 'crit_rate', 0) or 0
@@ -57,7 +57,7 @@ def crit_breakpoints(castables):
 
 
 def concave_hull(points):
-    """Upper concave envelope of (x, y) points, cut at the first vertex that reaches the top."""
+    """Return the upper concave envelope up to its first peak."""
     out = []
     for point in sorted(points):
         while len(out) >= 2:
@@ -79,7 +79,7 @@ def slopes_of(points):
 
 
 class SetView(object):
-    """One set read by the turn reader: the best turn at an absolute crit."""
+    """The best turn for one set at each critical chance."""
 
     def __init__(self, reader, worn, stats):
         self.reader = reader
@@ -103,7 +103,7 @@ class SetView(object):
 
 
 class EnvelopeView(object):
-    """The best of several sets at each crit: the turn is the highest of theirs and the breaks are all of theirs."""
+    """The best turn across several sets at each critical chance."""
 
     def __init__(self, views):
         self.views = list(views)
@@ -125,13 +125,11 @@ def _style_of(aspects, game_version):
 
 
 def _value_of(reading, aspects, game_version):
-    """The value of a reading for the style of the aspects, balanced when no entry is per style."""
     style = _style_of(aspects, game_version) if set(reading) - {ALL_PRESETS} else BALANCED
     return reading.get(style) or reading.get(ALL_PRESETS)
 
 
 def _scale_is_sound(entry):
-    """An entry without a scale, or with a positive number as its scale value."""
     if 'scale' not in entry:
         return True
     scale = entry['scale']
@@ -140,7 +138,7 @@ def _scale_is_sound(entry):
 
 
 def class_reading(char_class, aspects, game_version='dofus3'):
-    """The entry {'anchor', 'scale'} of the class table for these elements and this style, {} for the default."""
+    """Return the matching anchor and scale, or an empty dict."""
     by_class = RACE_PROFILE_OVERRIDES_BY_VERSION.get(game_version, {}).get(char_class) or {}
     elements = sorted(get_elements(aspects))
     keys = ([elements[0]] if len(elements) == 1 else ['/'.join(elements)]) if elements else []
@@ -169,7 +167,7 @@ def _cridam_gain(view, crit, cridam):
 
 
 def read_curve(view, weights, first=None, price_break=None, priced=True, scale=1.0, per_point=None):
-    """The weight of a crit point on the first slope, the hinges above it and the weight of a critical damage point."""
+    """Return the first critical chance slope, its hinges and the critical damage weight."""
     played = played_characteristics(weights)
     if not played:
         return None
@@ -195,7 +193,7 @@ def read_curve(view, weights, first=None, price_break=None, priced=True, scale=1
 
 
 def _engine_weighs(char, aspects):
-    """(whether the engine weighs the crit of the build, whether it weighs its critical damage)."""
+    """Return flags for critical chance and critical damage, in that order."""
     if aspects & {'crit', 'noncrit'}:
         return False, False
     stored = get_stats_weights(char, persist=False)
@@ -216,7 +214,6 @@ def _solution_of(char, result):
 
 
 def _set_view(char, solution, target=None):
-    """The set read by the turn reader, on the target when one is given, None without AP or spells."""
     from chardata.spell_combo import castable_spells, combat_ap
     from chardata.spell_modifiers import worn_spell_modifiers
     from chardata.spells_view import _weapon_castable
@@ -236,7 +233,6 @@ def _set_view(char, solution, target=None):
 
 
 def ranked_weapons(terms, model_input, game_version):
-    """The weapons the objective of the second solve ranks first, best first: the term plus the value of the stat lines."""
     structure = get_structure(game_version)
     weights = model_input.objective_values
     forbidden = model_input.forbidden_equips or ()
@@ -255,14 +251,12 @@ def _swappable(model_input):
 
 
 def _with_weapon(char, result, item_id):
-    """The first set wearing the weapon `item_id`, None if it cannot be read."""
     swapped = copy.copy(result)
     swapped.item_per_slot = dict(result.item_per_slot, weapon=item_id)
     return _solution_of(char, swapped)
 
 
 def anchor_solution(char, result, solution, terms, model_input):
-    """The first set wearing the weapon the terms rank first, `solution` if none can be swapped in."""
     if not terms or not _swappable(model_input):
         return solution
     top = top_weapon(terms, model_input, char.game_version)
@@ -272,7 +266,6 @@ def anchor_solution(char, result, solution, terms, model_input):
 
 
 def envelope_view(char, result, first, terms, model_input, target=None):
-    """The best of the sets wearing each of the first weapons the terms rank, `first` if none can be swapped in."""
     if not terms or not _swappable(model_input):
         return first
     worn = result.item_per_slot.get('weapon')
@@ -288,7 +281,7 @@ def envelope_view(char, result, first, terms, model_input, target=None):
 
 
 def crit_hinges(char, result, model_input, terms=None, per_point=None, target=None):
-    """The crit curve and the critical damage price read on the first set `result` wearing the top weapon of `terms`, its turn priced at per_point and cast on the target when given."""
+    """Return the critical chance curve and the critical damage weight."""
     if result is None or getattr(char, 'game_version', None) not in VERSIONS or char.level < SCOPE_LEVEL:
         return None
     aspects = get_char_aspects(char)

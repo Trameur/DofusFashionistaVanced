@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A rune weight, the share of builds that wear an item and the rating of a weapon take the decimal
-mark of the page."""
+"""Rune weights, build shares and weapon ratings use the page's decimal mark."""
 import json
 import os
 import re

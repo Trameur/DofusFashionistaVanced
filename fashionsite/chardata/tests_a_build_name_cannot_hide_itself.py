@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""A build named after a reserved word, such as fashion, must stay crawlable, not blocked by its own rule."""
+"""Shared builds with reserved names stay crawlable."""
 import io
 import os
 import re
@@ -13,7 +13,6 @@ ROBOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 
 class _Char(object):
-    """Enough of a Char for shared_build_path: it reads four fields."""
 
     def __init__(self, char_name, game_version='dofus3', char_id=102131):
         self.char_name = char_name
@@ -24,7 +23,7 @@ class _Char(object):
 
 
 def _rules():
-    """The Allow/Disallow of the `User-agent: *` group, in order."""
+    """Allow and Disallow rules from the User-agent: * group, in order."""
     out, inside = [], False
     for line in io.open(ROBOTS, encoding='utf-8').read().splitlines():
         line = line.split('#', 1)[0].strip()
@@ -48,7 +47,7 @@ def _as_pattern(path):
 
 
 def _allows(rules, path):
-    """Google's rule: the longest matching pattern (with `$` and `*` counted) wins, ties go to Allow."""
+    """The longest robots.txt pattern wins, counting $ and *. Allow wins ties."""
     winner, length = None, -1
     for key, value in rules:
         if _as_pattern(value).match(path):
@@ -78,7 +77,6 @@ class BuildNameCannotHideItself(TestCase):
         self.assertEqual(blocked, [])
 
     def test_without_the_fix_every_one_of_them_would_be_blocked(self):
-        """The control: the matcher must refuse every reserved word on the address the site used to build."""
         allowed = [w for w in sorted(RESERVED_PATH_WORDS)
                    if _allows(self.rules, '/s/%s/MTAyMTMx/' % w)]
         self.assertEqual(allowed, [])

@@ -14,12 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Emit fashionsite/chardata/dynamic_translations.py; run after any data update.
-
-Item types, stat names, elements and slots are translated at runtime with
-gettext(variable), which makemessages cannot see: without this generated module
-of gettext_noop() calls, --no-obsolete purges their catalog entries.
-"""
+"""Generate gettext entries for item data translated at runtime."""
 
 import os
 import sqlite3
@@ -31,14 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, 'fashionistapulp'))
 
 from fashionistapulp.game_versions import GAME_VERSIONS, dofus_versions
 
-# The Dofus versions only, from the registry rather than a list written out by
-# hand that goes stale the day a version is added.
-#
-# Wakfu is deliberately not here. Its type and stat names are Ankama's own and
-# the data carries them in French, Spanish and Portuguese already, so asking a
-# translator for them would invent a second set of words for things the game
-# has already named. They are stored beside the items instead; German is the
-# one language Wakfu has never had, and it falls back to English.
+# Wakfu stores localized type and stat names with its item data.
 DBS = [GAME_VERSIONS[key].db_file for key in dofus_versions()]
 OUT = os.path.join(ROOT, 'fashionsite', 'chardata', 'dynamic_translations.py')
 
@@ -77,11 +65,9 @@ def main():
                                                  STAT_NAME_TO_KEY)
     strings.update(v for v in ELEMENT_KEY_TO_NAME.values() if v)
     strings.update(v for v in SLOT_NAME_TO_TYPE.values() if v)
-    # STAT_NAME_TO_KEY keys are the display names the views translate.
     strings.update(k for k in STAT_NAME_TO_KEY if k)
 
-    # STAT_TRANSLATE values (get_equipments2.py) are the canonical strings the site
-    # renders and translates at runtime. Read via AST: importing it runs its argparse.
+    # The site translates the STAT_TRANSLATE values at runtime.
     import ast
     tree = ast.parse(open(os.path.join(CURRENT_DIR, 'get_equipments2.py'),
                           encoding='utf-8').read())

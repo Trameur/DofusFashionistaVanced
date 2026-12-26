@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu search finds the names holding its words, whatever their order."""
+"""Wakfu search matches names with query words in any order."""
 
 from unittest import TestCase
 

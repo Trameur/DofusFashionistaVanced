@@ -43,7 +43,6 @@ def main(json_file):
         c = conn.cursor()
         item_id, weapon_name = get_item_id_and_name_for_ankama_profile(c, 'items', ankama_profile)
         conn.close()
-        #print item_id
         if item_id is None:
             store_weapon_data(item_id, weapon_name, weapon_data)
 
@@ -112,14 +111,10 @@ def _convert_json_item_to_item(json_item):
     weapon = Weapon()
     print(json_item['w_type'])
     if item.type == structure.get_type_id_by_name('Weapon'):
-        #print json_item['w_type']
-        #print structure.get_type_name_by_id(item.type)
-        #print item.name
         print(item.name)
         weapon.ap = int(json_item['ap'])
         weapon.crit_chance = int(json_item['crit_chance'])
         weapon.crit_bonus = int(json_item.get('crit_bonus')) if json_item.get('crit_bonus') else None
-        #print weapon.crit_bonus
         weapon.weapon_type = structure.get_weapon_type_by_name(json_item['w_type']).id
     
     

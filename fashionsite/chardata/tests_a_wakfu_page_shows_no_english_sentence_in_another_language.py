@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu pages as rendered: a sentence of the English page never comes back in another one."""
+"""Translated Wakfu pages must mark repeated English sentences as English."""
 
 import re
 from html.parser import HTMLParser
@@ -28,7 +28,6 @@ QUOTED = 'WAKFU MMORPG: (c)'
 
 
 class _Texts(HTMLParser):
-    """The texts a reader sees, those marked as English on a page of another language aside."""
 
     def __init__(self, html):
         super().__init__()
@@ -80,7 +79,7 @@ class _Texts(HTMLParser):
 
 
 def sentences(html):
-    """(the texts of four words or more in the page's own language, the texts marked as English)."""
+    """Return (candidate sentences, text marked as English) as two sets."""
     found = _Texts(html).found
     return ({text for _english, text in found
              if len(re.findall(r'[^\W\d_]{2,}', text.replace(SITE, ''))) >= WORDS_OF_A_SENTENCE

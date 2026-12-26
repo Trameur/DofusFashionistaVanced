@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The solver cache key must be reproducible in a fresh process, since Python randomises str hashing per run."""
+"""Solver cache keys must match across processes."""
 import json
 import os
 import subprocess
@@ -12,8 +12,6 @@ from fashionistapulp.model import ModelInput, _stable_digest
 PULP = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))), 'fashionistapulp')
 
-# mirrors a real cache key's shape: nested strings and dicts, kept
-# JSON-round-trippable so the subprocess sees the same values
 SAMPLE = ['dofus3', 200, {'Vitality': 100, 'Strength': 50},
           {'AP': 12, 'MP': 6}, None, {'hat': 42}, ['a', 'b'],
           {'Vitality': 1.0}, {'ap': True}, 'Cra', 5, ['ring'],
@@ -31,7 +29,7 @@ print(json.dumps({'stable': _stable_digest(valeur), 'ancien': hash(ancien)}))
 
 def _in_a_fresh_process(value):
     env = dict(os.environ)
-    env['PYTHONHASHSEED'] = 'random'      # the default, made explicit
+    env['PYTHONHASHSEED'] = 'random'
     out = subprocess.run([sys.executable, '-c', _SCRIPT, json.dumps(value)],
                          capture_output=True, env=env, cwd=PULP)
     ligne = [l for l in out.stdout.decode('utf-8', 'replace').splitlines()
@@ -48,14 +46,14 @@ class TheSolverCacheSurvivesARestart(SimpleTestCase):
             self.assertEqual(_in_a_fresh_process(SAMPLE)['stable'], ici)
 
     def test_the_old_scheme_disagrees_with_itself(self):
-        """The control: if this passes, hash randomisation is off and the test above proves nothing."""
+        """The old key must vary across processes with randomized hashing."""
         vus = {_in_a_fresh_process(SAMPLE)['ancien'] for _ in range(4)}
         self.assertGreater(len(vus), 1,
                            'hash randomisation is off here, so the test above '
                            'proves nothing about a real worker')
 
     def test_the_key_fits_the_column(self):
-        """SolutionMemory.input_hash is a BigIntegerField: signed 64 bits."""
+        """The key must fit the signed 64-bit SolutionMemory.input_hash column."""
         for value in (SAMPLE, ['x'], [], [{'a': None}]):
             key = _stable_digest(value)
             self.assertIsInstance(key, int)
@@ -71,18 +69,15 @@ class TheSolverCacheSurvivesARestart(SimpleTestCase):
                                 'field %d does not reach the key' % i)
 
     def test_an_integer_key_is_not_its_string(self):
-        """A dict keyed by an integer item id must not collide with one keyed by its text form."""
         self.assertNotEqual(_stable_digest([{7: 'a'}]),
                             _stable_digest([{'7': 'a'}]))
 
     def test_order_does_not_change_the_key(self):
-        """Two dicts that differ only in insertion order are one input."""
         a = _stable_digest([{'Vitality': 1, 'Strength': 2}, {'b', 'a'}])
         b = _stable_digest([{'Strength': 2, 'Vitality': 1}, {'a', 'b'}])
         self.assertEqual(a, b)
 
     def test_the_cache_asks_for_the_stable_key(self):
-        """The wiring, not just the helper: a key nothing calls is decoration."""
         import inspect
 
         from chardata.solution_memory import DatabaseSolutionMemory

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The name an account shows in public: what it may hold and whose it already is."""
+"""Validate and resolve public account names."""
 import re
 import unicodedata
 
@@ -14,8 +14,7 @@ from social_django.models import UserSocialAuth
 
 from chardata.models import UserAlias, public_handle
 
-# A slash has no profile route, control characters break the pages that show the name,
-# invisible ones let a name pass for another account's
+# A slash cannot be used in a profile route.
 _UNSAFE_CATEGORIES = ('Cc', 'Cf', 'Cn', 'Zl', 'Zp')
 _UNSAFE_CHARACTERS = re.compile(
     '[/\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0'
@@ -52,7 +51,7 @@ def default_public_name(user):
 
 
 def default_public_names(users):
-    """default_public_name of each account by user id, in one query."""
+    """Return {user ID: default public name} in one query."""
     names = {user.pk: public_handle(user.pk) if looks_like_an_address(user.username) else user.username
              for user in users}
     plain = [user.pk for user in users if names[user.pk] == user.username]
@@ -64,7 +63,7 @@ def default_public_names(users):
 
 
 def shown_names(users):
-    """The public name of each account by user id: its alias, else its default public name."""
+    """Return {user ID: alias or default public name}."""
     users = list(users)
     names = {user_id: alias for user_id, alias in
              UserAlias.objects.filter(user_id__in=[user.pk for user in users])
@@ -82,8 +81,7 @@ def shown_name(user):
 
 
 def public_name_is_taken(name, user=None):
-    """Whether this name belongs to another account, or is the handle of one."""
-    # LIKE compares per character: a decomposed spelling would miss the composed one
+    # LIKE compares characters individually.
     name = unicodedata.normalize('NFC', name)
     folded = folded_name(name)
     own_names = ()

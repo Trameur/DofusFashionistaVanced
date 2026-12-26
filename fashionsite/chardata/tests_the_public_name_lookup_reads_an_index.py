@@ -1,9 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The public name lookup reads an index on UserAlias.alias instead of every row.
-
-MySQL's _ci collation lets the alias__iexact LIKE use it as a range; SQLite only
-for equality, since its LIKE ignores case while the column collation does not.
-"""
+"""An exact lookup on UserAlias.alias must use its index."""
 import unittest
 
 from django.contrib.auth.models import User

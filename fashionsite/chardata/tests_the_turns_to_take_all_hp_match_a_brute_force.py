@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The turns that take all of a target's HP are the ones an exhaustive player needs, casting the best turn
-its cooldowns, its first castable turns and the AP lost on the turn before allow."""
+"""Turns to defeat a target must match an exhaustive search."""
 import itertools
 import json
 import random
@@ -55,7 +54,7 @@ def counted(hp, spells, ap=6, partners=None):
 
 
 def played_by_hand(hp, spells, ap):
-    """The same fight with a plain list of casts, no turn ever reused."""
+    """Simulate the fight with a fresh cast search each turn."""
     made, left = [], hp
     for turn in range(1, MAX_TURNS + 1):
         left -= sum(each.later for at, each in made if at == turn - 1)

@@ -1,14 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The CPU cores CBC may use at once, shared by every solve of the host.
-
-    with take(3) as threads:
-        ... solve on threads threads ...
-
-take never blocks: it takes up to the asked number of free cores, gives what it got and at
-least one, and frees them at the end of the block. A core is a lock file, so every process of
-the host shares the pool and the operating system frees a core when its holder dies. More than
-one thread is given only while the host has memory to spare for the second CBC thread.
-"""
+"""Host-wide CPU pool for CBC solves."""
 import contextlib
 import logging
 import math
@@ -39,7 +30,7 @@ def _read(path):
 
 
 def usable_cpus():
-    """The CPUs this process may run on: its affinity, cut to the cgroup quota when there is one."""
+    """Count usable CPUs from affinity and the cgroup quota."""
     try:
         cpus = len(os.sched_getaffinity(0))
     except (AttributeError, OSError):
@@ -56,7 +47,7 @@ def usable_cpus():
 
 
 def core_count():
-    """The cores in the pool: SOLVER_CORES, else the usable CPUs less one for the site; at least one."""
+    """Read SOLVER_CORES or reserve one usable CPU for the site, with a minimum pool of one."""
     value = _setting('SOLVER_CORES')
     try:
         if value not in (None, ''):
@@ -98,7 +89,7 @@ def _meminfo_headroom_bytes():
 
 
 def headroom_mb():
-    """Megabytes the host can still give: the cgroup limit less its anonymous use, else MemAvailable; None when neither reads."""
+    """Return available memory in MiB, or None if neither source is readable."""
     room = _cgroup_headroom_bytes()
     if room is None:
         room = _meminfo_headroom_bytes()
@@ -106,7 +97,7 @@ def headroom_mb():
 
 
 def _take_cores(wanted, pool, held):
-    """Appends to held the descriptors of up to wanted free cores now held."""
+    """Append the file descriptors for up to wanted free cores to held."""
     directory = _slot_directory()
     os.makedirs(directory, exist_ok=True)
     for number in range(pool):
@@ -130,7 +121,7 @@ def _release_cores(held):
 
 @contextlib.contextmanager
 def take(wanted):
-    """Holds up to wanted free cores for the block and gives the thread count, at least one; never waits, and holds none when the pool fails."""
+    """Hold free cores for the block without waiting and yield a thread count of at least one."""
     held = []
     try:
         pool = core_count()

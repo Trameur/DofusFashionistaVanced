@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu encyclopedia's data: items, sets, recipes and conditions, read from sqlite only."""
+"""Read Wakfu encyclopedia items, sets, recipes and conditions from SQLite."""
 
 import collections
 import contextlib
@@ -24,7 +24,6 @@ GAME_VERSION = 'wakfu'
 EFFECT_CACHE_SIZE = 4096
 STATE_ACTION = 304
 LEVEL_SHARE_ACTION = 999
-#: The movement speed of a mount and the harvest of a tool
 OUT_OF_COMBAT_ACTIONS = (400, 2001)
 _LABEL_EDGES = re.compile(r'^[\s%+\-]+(?:de )?|[\s%+\-]+$')
 
@@ -57,7 +56,7 @@ def _stamp():
 
 
 def connect():
-    """A read-only connection; a missing database raises sqlite3.OperationalError."""
+    """Open the database read-only. Missing files raise sqlite3.OperationalError."""
     uri = Path(database_path()).resolve().as_uri() + '?mode=ro'
     return sqlite3.connect(uri, uri=True)
 
@@ -67,7 +66,6 @@ def _normalized(text):
 
 
 def has_words(held, needle):
-    """Whether a normalized text holds every word of a normalized search, in any order."""
     return all(word in held for word in needle.split())
 
 
@@ -141,9 +139,7 @@ def _usable_label_text(text):
 
 
 def stat_labels(conn, language):
-    """{stat key: the game's label}: the text of an action that gives the stat, without its
-    number. A text that needs more than one parameter is passed over, and when no action text
-    is left the effect text that links itself to the stat through [#charac KEY] is used."""
+    """Map stat keys to action labels, falling back to effects tagged [#charac KEY]."""
     source = wakfu_game_text.TextSource(conn, language)
     keys = dict(conn.execute('SELECT id, key FROM stats').fetchall())
     candidates = collections.defaultdict(list)
@@ -154,7 +150,6 @@ def stat_labels(conn, language):
 
     def texts(stat, actions):
         yield from map(source.action_text, actions)
-        # Reads the whole effects table: only for a stat no action text names
         for action in actions:
             yield from (row[0] for row in conn.execute(
                 'SELECT DISTINCT t.text FROM effect_texts t JOIN effects e ON e.id = t.effect'
@@ -174,7 +169,6 @@ def stat_labels(conn, language):
 
 
 def index(language):
-    """The list index of one language, rebuilt when the database file changes."""
     stamp = _stamp()
     with _lock:
         for held in [one for one in _indexes if one[0] != stamp]:
@@ -190,11 +184,7 @@ def index(language):
 
 
 def filter_items(idx, criteria):
-    """The items of an index that meet a dict of criteria, ordered.
-
-    Keys: q (text), type, rarity, min_level, max_level, stats [(stat key, minimum)],
-    orders [(key, 'asc' or 'desc')] where key is a stat key, 'level' or 'name'.
-    """
+    """Filter by text, type, rarity, level and stat minimums, then apply the requested sort."""
     needle = _normalized(criteria.get('q') or '')
     item_type = criteria.get('type')
     rarity = criteria.get('rarity')
@@ -246,8 +236,7 @@ def _cached_lines(stamp, item_id, language, build, kind='worn'):
 
 
 def card_lines(item_ids, language):
-    """{item id: the worn lines of its page}, from the cache the item page fills, with one
-    query for the items that cache does not hold."""
+    """Return {item ID: worn stat lines} using the item page cache when available."""
     idx = index(language)
     stamp = _stamp()
     lines = {}
@@ -272,7 +261,6 @@ def card_lines(item_ids, language):
 
 
 def uncounted_lines(item_id, language):
-    """The worn lines of an item for a fight that give no stat of the totals."""
     idx = index(language)
     effects = idx.uncounted.get(item_id)
     if not effects:
@@ -302,8 +290,7 @@ def _recipe(conn, source, item_id, by_id):
 
 
 def display_levels(conn):
-    """{item id: the level its numbers are shown at}: the cap of a pet, a mount or a Makabra
-    item when it is above the item's level, the item's level otherwise."""
+    """Return {item ID: display level}, using the higher cap for pets, mounts and Makabra items."""
     caps = dict(wakfu_db.OFFICIAL_LEVEL_CAPS)
     for item, cap in conn.execute('SELECT item, cap FROM item_level_caps'):
         caps[item] = max(caps.get(item, 0), cap or 0)
@@ -326,7 +313,6 @@ def _conditions(source, criteria):
 
 
 def item_detail(item_id, language):
-    """Everything the item page shows, or None for an unknown or removed item."""
     idx = index(language)
     item = idx.by_id.get(item_id)
     if item is None:
@@ -361,7 +347,6 @@ def item_detail(item_id, language):
 
 
 def set_detail(set_id, language):
-    """The set page's data, or None when no live item belongs to the set."""
     idx = index(language)
     entry = idx.sets_by_id.get(set_id)
     if entry is None:
@@ -386,7 +371,7 @@ def set_detail(set_id, language):
 
 
 def reached_effects(conn):
-    """The effects a live item wears or a set grants, groups expanded: (roots, reached ids)."""
+    """Return (root effect IDs, reachable effect IDs) after expanding groups."""
     roots = [row[0] for row in conn.execute(
         "SELECT e.id FROM effects e JOIN items i ON i.id = e.container"
         " WHERE e.container_type = 'ITEM_EQUIP' AND i.removed = 0")]
@@ -400,9 +385,7 @@ def reached_effects(conn):
 
 
 def census(conn):
-    """The texts the live items and sets reach: {'actions': {action: effect count},
-    'effects': reached ids, 'shapes': {(kind, id): [token shapes]}} where kind is 'action' or
-    'effect' and a shape of None is a token the parser lacks."""
+    """Return action effect counts, reachable effect IDs and token shapes by (kind, ID)."""
     _roots, reached = reached_effects(conn)
     actions = collections.Counter()
     for effect_id, action in conn.execute('SELECT id, action FROM effects'):
@@ -422,7 +405,7 @@ def census(conn):
 
 
 def unsettled_tokens(conn):
-    """[(kind, id, token shape)] for each token of a reached text the parser does not know."""
+    """Return (kind, ID, token shape) triples for unrecognized tokens."""
     found = []
     for (kind, ident), shapes in sorted(census(conn)['shapes'].items()):
         found.extend((kind, ident, shape) for shape in sorted(

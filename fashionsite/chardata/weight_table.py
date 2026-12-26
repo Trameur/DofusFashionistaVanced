@@ -1,8 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The tuned weights of a version, weight_tables/<version>.json, and the step of _set_weights that reads them.
-
-    py fashionsite/manage.py tune_weights --version dofus3 --out <folder outside the repository>
-"""
+"""Version-specific optimizer weights from weight_tables/<version>.json."""
 import hashlib
 import json
 import logging
@@ -17,7 +14,7 @@ from fashionistapulp.dofus_constants import CHARACTER_CLASSES, DAMAGE_TYPES, MAI
 logger = logging.getLogger(__name__)
 
 GRID_CLASSES = filter_classes_for_version(CHARACTER_CLASSES, 'dofus3')
-#: no cell in the shipped table, the engine weighs them until a run tunes them
+# The engine supplies weights for classes without shipped table entries.
 UNTUNED_CLASSES = ()
 TUNED_CLASSES = [char_class for char_class in GRID_CLASSES if char_class not in UNTUNED_CLASSES]
 
@@ -28,16 +25,14 @@ BANDS = (str(GRID_LEVEL),)
 ELEMENT_COUNTS = (1, 2)
 SEPARATOR = '+'
 SCENARIOS = ('plain', 'glasscannon', 'tank')
-#: the aspects a scenario stands for, once element boxes, omni and balanced are set aside
 SCENARIO_ASPECTS = {'plain': frozenset(), 'glasscannon': frozenset({'glasscannon'}),
                     'tank': frozenset({'vit', 'res'})}
 NEUTRAL_ASPECTS = frozenset(MAIN_STATS) | {'omni', 'balanced'}
 
 DAMAGE_STATS = ('dam', 'neutdam', 'earthdam', 'firedam', 'waterdam', 'airdam')
 RESIST_STATS = tuple('%sresper' % kind for kind in DAMAGE_TYPES)
-#: the stats the table reads, apart from the characteristic shares of a duo
 TABLE_STATS = (('pow',) + DAMAGE_STATS + ('perspedam', 'perweadam', 'ap', 'hp', 'vit') + RESIST_STATS)
-#: a duo's shares sit on its characteristics and sum to the number of elements
+# A duo's characteristic shares sum to the number of elements.
 SHARE_STATS = tuple(MAIN_STATS)
 
 _CACHE = {}
@@ -46,19 +41,19 @@ _DIGESTS = {}
 
 
 def element_key(elements):
-    """'str+int': the played elements in the order of MAIN_STATS."""
+    """Join element keys in MAIN_STATS order with '+'."""
     return SEPARATOR.join(element for element in MAIN_STATS if element in elements)
 
 
 def grid_element_sets():
-    """The element sets of the grid, one and two elements, in the order of MAIN_STATS."""
+    """Return one- and two-element sets in MAIN_STATS order."""
     singles = [(element,) for element in MAIN_STATS]
     pairs = [(first, second) for index, first in enumerate(MAIN_STATS) for second in MAIN_STATS[index + 1:]]
     return singles + pairs
 
 
 def weight_scenario(aspects, game_version):
-    """The scenario of a build's aspects, None when the table does not cover them."""
+    """Return the scenario for the build's aspects, or None if absent from the table."""
     if game_version not in VERSIONS:
         return None
     others = frozenset(aspects) - NEUTRAL_ASPECTS
@@ -69,12 +64,12 @@ def weight_scenario(aspects, game_version):
 
 
 def level_band(level):
-    """The band of a level, None for any level but the grid's."""
+    """Return the level band, or None outside the grid."""
     return str(GRID_LEVEL) if level == GRID_LEVEL else None
 
 
 def load_weight_table(game_version):
-    """The version's table, an override first, {} when it has none."""
+    """Use the version's override or table file, or return an empty dict."""
     if game_version in _OVERRIDES:
         return _OVERRIDES[game_version]
     if not game_version or not game_version.isalnum():
@@ -91,7 +86,7 @@ def load_weight_table(game_version):
 
 @contextmanager
 def override_weight_table(game_version, table):
-    """Reads `table` (None for no table) in place of the version's file while the block runs."""
+    """Use the supplied table for this block. None disables the table."""
     missing = object()
     previous = _OVERRIDES.get(game_version, missing)
     _OVERRIDES[game_version] = table or {}
@@ -105,7 +100,7 @@ def override_weight_table(game_version, table):
 
 
 def table_cell(char_class, aspects, level, game_version):
-    """The shipped cell of a build, None when the table has none and the engine weighs it."""
+    """Return the shipped weight cell or None for engine weights."""
     scenario = weight_scenario(aspects, game_version)
     band = level_band(level)
     if scenario is None or band is None:
@@ -127,7 +122,7 @@ def table_cell(char_class, aspects, level, game_version):
 
 
 def apply_weight_table(w, char, aspects, unit, tuning):
-    """Writes the cell's ratios times `unit` over the engine's weights, returns the keys it wrote."""
+    """Apply the cell ratios times unit and return the keys that were updated."""
     game_version = getattr(char, 'game_version', None) or 'dofus3'
     cell = table_cell(char.char_class, aspects, char.level, game_version)
     if cell is None or not unit:
@@ -146,14 +141,14 @@ def apply_weight_table(w, char, aspects, unit, tuning):
 
 
 def engine_weights(char_class, elements, scenario, game_version, level=GRID_LEVEL):
-    """The weights the engine gives a grid build, the table left out."""
+    """Return the engine's weights for a grid build without table weights."""
     from chardata.smart_build import _set_weights
     char = SimpleNamespace(char_class=char_class, level=level, game_version=game_version)
     return _set_weights(char, set(elements) | SCENARIO_ASPECTS[scenario], apply=False, table=False)
 
 
 def unit_of(elements, scenario):
-    """The weight of one played characteristic before the table: what a ratio multiplies."""
+    """Return the base weight of one played characteristic."""
     from chardata.smart_build import ENGINE_PARAMS
     factor = ENGINE_PARAMS['attack_factor'][len(elements)]
     if scenario == 'glasscannon':
@@ -162,7 +157,7 @@ def unit_of(elements, scenario):
 
 
 def engine_ratios(char_class, elements, scenario, game_version):
-    """{stat: the engine's weight over the unit} for the read stats, and a duo's equal shares."""
+    """Return {stat: engine weight / unit}, including equal shares for a duo."""
     weights = engine_weights(char_class, elements, scenario, game_version)
     unit = float(unit_of(elements, scenario))
     ratios = {stat: weights[stat] / unit for stat in TABLE_STATS}
@@ -172,7 +167,7 @@ def engine_ratios(char_class, elements, scenario, game_version):
 
 
 def engine_digest(game_version, classes=None):
-    """sha1 of the table-less weights of the grid and of ENGINE_PARAMS: it moves when the engine does."""
+    """Hash the grid's engine weights and ENGINE_PARAMS."""
     from chardata.smart_build import ENGINE_PARAMS
     classes = tuple(GRID_CLASSES if classes is None else classes)
     if (game_version, classes) not in _DIGESTS:
@@ -193,7 +188,6 @@ def _compute_engine_digest(game_version, engine_params, classes=None):
 
 
 def cell_table(char_class, elements, scenario, ratios, band=BANDS[0]):
-    """A table holding one shipped cell whose ratios all apply: what a tuning round feeds the door."""
     entries = {stat: {'value': value, 'weak': False} for stat, value in (ratios or {}).items()}
     cell = {'status': 'shipped', 'ratios': entries}
     return {'cells': {char_class: {element_key(elements): {scenario: {band: cell}}}}}

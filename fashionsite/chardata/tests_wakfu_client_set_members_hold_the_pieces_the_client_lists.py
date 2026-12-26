@@ -19,12 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 CLIENTS = ROOT / 'itemscraper' / 'wakfu_client'
 DATABASE = ROOT / 'fashionistapulp' / 'fashionistapulp' / 'items_wakfu.db'
 
-# Client sets with a gear piece the open data links to no set, 66 pieces in all
+# Each of these client sets has a member the open data leaves unlinked.
 SETS_THE_OPEN_DATA_DOES_NOT_LINK = (
     242, 277, 281, 331, 562, 563, 573, 585, 599, 611, 612, 613, 614, 637, 638)
-# Sets with a piece the client's item table lacks, and how many
+# Maps set IDs to counts of members missing from the client item table.
 MEMBERS_WITH_NO_CLIENT_ITEM = {110: 1, 208: 2, 539: 4, 540: 11, 641: 1}
-# The 19 piece ids the client lists that its item table lacks
 ABSENT_FROM_THE_ITEM_TABLE = (
     6575, 6577, 16692, 16693, 16694, 16695, 18083, 18084, 18086, 18087, 18092, 18228,
     18229, 18230, 18231, 18311, 18312, 19371, 19526)
@@ -80,7 +79,6 @@ class TheWakfuClientSetMembersAreWrittenInTheClientsOrderTests(TestCase):
 
 
 class TheWakfuClientSetMembersHoldThePiecesTheClientListsTests(TestCase):
-    """Guards on the real items_wakfu.db, skipped where it is not built."""
 
     @classmethod
     def setUpClass(cls):

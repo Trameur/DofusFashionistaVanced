@@ -1,11 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The workshop print stylesheet hides site chrome and every control.
-
-A printed workshop is a paper checklist: no toolbar, no buttons, no sidebar,
-no ads, and it must read in black on white regardless of the reader's theme
-or design, since --ws-* and --fm-* tokens are unavailable or invisible on
-paper.
-"""
+"""The workshop prints a black-on-white checklist with all controls hidden."""
 
 import os
 import re

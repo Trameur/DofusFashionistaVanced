@@ -5,12 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Where a workshop resource can be farmed, and the craft job it needs.
-
-Reuses `item_sources.get_source_ankama_ids` (cached per version) for the
-"crafted" flag, and the same drop-lookup SQL shape as `encyclopedia_view`'s
-resource and item pages, batched for many keys or items at once.
-"""
+"""Read resource drop sources and workshop craft job requirements."""
 
 import sqlite3
 
@@ -25,7 +20,7 @@ MAX_SOURCE_KEYS_PER_REQUEST = 60
 MAX_MONSTERS_PER_RESOURCE = 3
 RESOURCE_SUBTYPE = 'resources'
 BASE_JOB_ANKAMA_ID = 1
-# Retro's item_craft_jobs.level is 0 on every row: the data has no level to show.
+# Retro stores recipe job levels as 0 when no level is available.
 NO_LEVEL_VERSIONS = ('retro',)
 
 
@@ -40,15 +35,7 @@ def stock_key(ankama_id, subtype):
 
 
 def get_resource_sources(keys, game_version, language):
-    """{'<ankama_id>:<subtype>': {'monsters': [...], 'crafted': bool}}.
-
-    `keys` is an iterable of (ankama_id, subtype) pairs, at most
-    MAX_SOURCE_KEYS_PER_REQUEST long (the caller enforces the limit).
-    'monsters' holds up to MAX_MONSTERS_PER_RESOURCE entries, best drop rate
-    first: {name, rate, url, level, has_conditions, conditions_text}.
-    Runs a small constant number of SQL statements against the version's
-    item DB, regardless of how many keys are asked for.
-    """
+    """Return {'<ankama_id>:<subtype>': {monsters, crafted}}. Monsters are ordered by drop rate."""
     keys = list(dict.fromkeys(
         (int(ankama_id), str(subtype)) for ankama_id, subtype in keys))
     keys = keys[:MAX_SOURCE_KEYS_PER_REQUEST]
@@ -140,17 +127,7 @@ def get_resource_sources(keys, game_version, language):
 
 
 def get_item_craft_jobs(item_ids, game_version, language):
-    """Craft job label per item, plus the highest level needed per job.
-
-    `item_ids` are internal structure ids (already resolved through
-    `Structure.current_item_id` by the caller). Returns:
-
-      items    {item_id: {'job_name': str, 'level': int or None}}
-      summary  [{'job_name': str, 'level': int or None}, ...] sorted by name
-
-    Job 1 ("Base") is Ankama's placeholder and is never returned. Retro's
-    recipe levels are all 0 in the data, so its 'level' is always None.
-    """
+    """Return items by internal ID and a summary with each job's highest required level."""
     item_ids = sorted({i for i in item_ids if i is not None})
     empty = {'items': {}, 'summary': []}
     if not item_ids:

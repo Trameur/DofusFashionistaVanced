@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""One stored set whose role left the presets does not close the pages that list builds."""
+"""Build lists must open with saved Wakfu builds that use retired roles."""
 
 from chardata.encoded_char_id import encode_char_id
 from chardata.solution import set_minimal_solution

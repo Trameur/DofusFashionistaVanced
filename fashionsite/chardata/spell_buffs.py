@@ -16,14 +16,14 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Server-side equivalent of the spells page "Fully Buff" button."""
+"""Apply the spells page's Fully Buff rules on the server."""
 
 import re
 import unicodedata
 
 from fashionistapulp.dofus_constants import DAMAGE_SPELLS
 
-# Final-damage multipliers, not characteristics: no row in the solution summary.
+# Final damage multipliers are separate from characteristics.
 _BUFF_STATS_WITHOUT_ROW = {'final', 'finalheals'}
 
 
@@ -49,7 +49,7 @@ def get_damage_spells_for_version(game_version):
 
 
 def touch_spell_module(game_version):
-    """The generated spell module of a Touch key: Touch Beta reads its own."""
+    """Touch Beta uses its own generated spell data."""
     if game_version == 'touchbeta':
         from fashionistapulp import dofus_constants_touchbeta_spells as module
     else:
@@ -58,7 +58,7 @@ def touch_spell_module(game_version):
 
 
 def retro_spell_module(game_version):
-    """The generated spell module of a Retro key: Retro Beta reads its own."""
+    """Retro Beta uses its own generated spell data."""
     if game_version == 'retrobeta':
         from fashionistapulp import dofus_constants_retrobeta_spells as module
     else:
@@ -70,14 +70,12 @@ _DOFUS2_CACHE = None
 
 
 def _flattened(name):
-    """A name stripped to letters and digits."""
     text = unicodedata.normalize('NFKD', name or '')
     text = ''.join(char for char in text if not unicodedata.combining(char))
     return re.sub(r'[^a-z0-9]', '', text.lower())
 
 
 def _dofus2_damage_spells():
-    """Dofus 2 spells a Dofus 2 player can still cast."""
     global _DOFUS2_CACHE
     if _DOFUS2_CACHE is not None:
         return _DOFUS2_CACHE
@@ -99,7 +97,6 @@ def _dofus2_damage_spells():
         named = {_flattened((entry.get('name') or {}).get(language))
                  for entry in entries for language in ('en', 'fr')}
         named.discard('')
-        # Match by id, by name only for spells without one
         kept[class_name] = [
             spell for spell in spells
             if (getattr(spell, 'spell_id', None) in known
@@ -119,7 +116,7 @@ def _spell_is_buff(spell):
 
 
 def _decide_spell_level(level_req, char_level):
-    """Highest spell-level index the character can cast (mirrors decideLevel)."""
+    """Return the highest spell rank index the character can cast."""
     levels = len(level_req)
     if char_level < level_req[0] or levels == 1:
         return 0
@@ -132,14 +129,13 @@ def _decide_spell_level(level_req, char_level):
 
 
 def _is_double_buff_slot(spell, buff_spell_names):
-    # A second-slot linked spell shares the buff's slot. is_linked == (rank, name)
+    # is_linked stores (rank, name) for a spell sharing the buff's slot.
     if spell.is_linked and spell.is_linked[0] == 2:
         return spell.is_linked[1] in buff_spell_names
     return False
 
 
 def _buff_value(buff_scaling, stat, stacks, effect_max_dam):
-    """Bonus a buff effect grants at full stacks (mirrors calculateBuffValue)."""
     stat_scaling = None
     if buff_scaling and buff_scaling.get('stats'):
         stat_scaling = buff_scaling['stats'].get(stat)
@@ -159,12 +155,10 @@ def _buff_value(buff_scaling, stat, stacks, effect_max_dam):
 
 
 def _buff_amount(effect):
-    """What one stack of a buff row gives, the mean of a rolled one."""
     return _buff_share(effect.min_dam + effect.max_dam, 2)
 
 
 def _buff_share(value, faces):
-    """A buff's value on one of the faces of a hit, whole when it divides; 0 on a face that does not land."""
     if not faces:
         return 0
     if faces > 1:
@@ -174,7 +168,7 @@ def _buff_share(value, faces):
 
 
 def compute_full_buff_stats(char, game_version, stats=None):
-    """{stat_key: value} deltas if the character's class self-buffs are fully active; stats, the build's own, pick the face of a best-element hit."""
+    """Return {stat key: buff delta}. Build stats select the best-element hit."""
     from chardata.spell_combo import buff_shares
     spells_by_class = get_damage_spells_for_version(game_version)
     spells = spells_by_class.get(char.char_class, []) + spells_by_class.get('default', [])

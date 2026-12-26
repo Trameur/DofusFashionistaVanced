@@ -174,15 +174,19 @@ def game_named(text):
     return game if game in served_versions() else None
 
 
+def json_text(text):
+    return (text or '').strip().removeprefix('\ufeff').lstrip()
+
+
 def looks_sent(text):
     """Whether a paste is a JSON object, which the import reads in this format."""
-    stripped = (text or '').strip()
+    stripped = json_text(text)
     return stripped.startswith('{') and stripped.endswith('}')
 
 
 def decode_link_data(data):
     """The JSON text a link's data parameter carries; FormatError when it cannot be decoded."""
-    data = (data or '').strip()
+    data = json_text(data)
     if len(data) > MAX_LINK_DATA:
         raise FormatError('too_large')
     if data.startswith('{'):
@@ -206,7 +210,7 @@ def encode_link_data(payload):
 
 def parse_json(text):
     """The JSON object in the text; FormatError otherwise."""
-    text = (text or '').strip()
+    text = json_text(text)
     if len(text) > MAX_JSON:
         raise FormatError('too_large')
     try:

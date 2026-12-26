@@ -34,12 +34,11 @@ class Item:
         self.stats = []
         # stat id -> (lowest roll, highest roll), only for stats that vary.
         self.stat_ranges = {}
-        # Character skin for the pieces that show on the character, None otherwise.
+        # Skin ID for visible gear, or None.
         self.skin = None
         self.min_stats_to_equip = []
         self.max_stats_to_equip = []
-        # Gates the game lets you satisfy one of, not all: [[(stat, is_max, value)]].
-        # Each inner list is one branch of an OR.
+        # Equip conditions are OR branches of (stat, is_max, value) tuples.
         self.or_conditions = []
         self.localized_extras = {}
         self.max_caps = []
@@ -51,11 +50,9 @@ class Item:
         self.weird_conditions = {'light_set': False, 'prysmaradite': False}
         self.removed = False
         self.dofus_touch = False
-        # Wakfu only, and None everywhere else: a tier from 0 to 7 that is
-        # neither a statistic nor a yes-or-no mark. See wakfu_db.py.
+        # Wakfu rarity tier (0 to 7), or None for other games.
         self.rarity = None
-        # Wakfu only: [(stat, value, how many elements the line spreads over)]
-        # for the mastery lines whose elements the game data never names.
+        # Wakfu mastery lines with unnamed elements: [(stat, value, element count)].
         self.element_spread = []
 
     def __repr__(self):

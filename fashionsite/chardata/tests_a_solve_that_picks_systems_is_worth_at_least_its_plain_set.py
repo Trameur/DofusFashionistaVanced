@@ -8,9 +8,7 @@ from chardata.tests_wakfu_build_solves_on_the_damage_model import Catalogue, out
 from chardata.wakfu_invented_sublimation_model import (
     ALPHA, LEVEL, SublimationModelCase, state)
 
-# What the stub rounds price: AP and health points at one each
 OBJECTIVE = {'ap': 1.0, 'hp': 1.0}
-# Every way of picking sublimations or passives, with the modes the plain stage gets
 PICKED = (
     (('optimistic', 'solve'), ('none', 'none')),
     (('optimistic', None), ('none', None)),
@@ -29,14 +27,7 @@ def limited(worn):
 
 
 def kinded_build(scripts, solved, clock=None, after=()):
-    """A WakfuBuild stand-in that hands out the scripted sets by the model it was asked for.
-
-    plain: no sublimation or passive picked; first_step: the pieces step of a stepwise round;
-    locked: something picked and pieces locked (the floor, then the second step of a stepwise
-    round); joint: something picked, nothing locked. A scripted exception is raised. After a
-    solve the clock is set to the next value of after. A build keeps the start and the pruning
-    it was given.
-    """
+    """A WakfuBuild class whose solve method returns scripted sets by mode."""
     from fashionistapulp import wakfu_value
     pending = list(after)
 
@@ -92,7 +83,6 @@ def kinded_build(scripts, solved, clock=None, after=()):
 
 
 class FloorCase(SimpleTestCase):
-    # How often the scripted search picks again on the plain best's pieces
     REFITS = 0
 
     def run_solve(self, scripts, rounds=5, deadline=None, clock=None, after=(), floor=True,
@@ -132,7 +122,6 @@ class FloorCase(SimpleTestCase):
         return [build.kind for build in self.solved]
 
 
-# The plain set is AP 9 (6 and 3); the floor's locked solve AP 15; the joint sets AP 2 and 1
 PLAIN = [outfit(1, ap=3), outfit(1, ap=3)]
 
 
@@ -246,13 +235,11 @@ class TheFloorIsRoundOneTests(FloorCase):
         self.run_solve({'plain': PLAIN, 'locked': [outfit(1, ap=9)],
                         'joint': [outfit(2, ap=-1)]})
         joint = next(build for build in self.solved if build.kind == 'joint')
-        # AP 6 + 3 of the plain best, not the floor's 6 + 9
         self.assertEqual(9, joint.weights['point_ap'])
 
     def test_the_floor_is_the_incumbent_the_gap_is_read_against(self):
         result = self.run_solve({'plain': PLAIN, 'locked': [outfit(1, ap=9)],
                                  'joint': [outfit(2, ap=-4)]})
-        # AP 2 and no HP against the floor's AP 15
         self.assertAlmostEqual(-13.0, result.gap)
 
 
@@ -410,7 +397,6 @@ class AFloorLeavesTimeForARoundTests(FloorCase):
     def test_after_the_floor_a_whole_joint_round_needs_two_round_minimums(self):
         from fashionistapulp import wakfu_value
         left = 2 * wakfu_value.MIN_ROUND_SECONDS - 5
-        # Two plain rounds, then the floor's locked solve, after which the clock is at left
         result = self.run_solve({'plain': PLAIN, 'locked': [outfit(1, ap=9)],
                                  'joint': [outfit(2, ap=-1)]},
                                 deadline=100.0, clock=[0.0], after=[0.0, 0.0, 100.0 - left])

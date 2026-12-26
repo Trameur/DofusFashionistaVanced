@@ -66,7 +66,7 @@ from chardata.spell_modifier_values import (modifier_values, pays_at_the_true_tu
 from chardata.stats_weights import get_stats_weights
 from chardata.range_hinges import range_hinges
 from chardata.turn_reach import MIN_DISTANCE, MIXED, turn_distance, turn_reach
-from chardata.util import get_char_or_raise, get_base_stats_by_attr, \
+from chardata.util import get_char_or_raise, get_base_stats_by_attr, base_stats_by_attr_for, \
     remove_cache_for_char, version_reverse, build_section_url
 from chardata.util_views import error
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, weapon_hit_terms
@@ -166,9 +166,11 @@ def searched_seconds(result):
 
 def remembered_in_full(request, char, scale):
     """Whether every solve of an aimed search is remembered as well as scale asks; nothing is stored on the build."""
+    from chardata.search_effort import scale_of
+    level = 'max' if scale == scale_of('max') else None
     try:
         with memory_only(scale):
-            _fashion(request, char.id, char, False, None, store=lambda *_found: None)
+            _fashion(request, char.id, char, False, None, store=lambda *_found: None, level=level)
     except SearchNeeded:
         return False
     return True
@@ -215,7 +217,10 @@ def _solver_time_limit(deadline, longest=None):
         lpproblem.SOLVER.timeLimit = previous
 
 def get_options(request, char_id):
-    char = get_char_or_raise(request, char_id)
+    return _options_for(get_char_or_raise(request, char_id))
+
+
+def _options_for(char):
     options = read_char_blob(char.options, {}, 'options', char)
     model_options = {'ap_exo': options.get('ap_exo', False),
                      'range_exo': options.get('range_exo', False),
@@ -275,10 +280,10 @@ def temporix_model_option(options, game_version):
                          if temporix.is_on(options, game_version) else False)}
 
 
-def _model_input(request, char, weights):
+def _model_input(request, char, weights, base_rows=None):
     """The solver input of the build's current settings."""
     min_stats = get_min_stats_digested(char)
-    model_options = get_options(request, char.id)
+    model_options = get_options(request, char.id) if base_rows is None else _options_for(char)
 
     inclusions_dic = get_inclusions_dict(char)
     exclusions = get_all_exclusions_ids(char)
@@ -294,7 +299,8 @@ def _model_input(request, char, weights):
 
     # An owned item's exo rides on the item, see Model._apply_stat_overrides
 
-    base_stats_by_attr = get_base_stats_by_attr(request, char.id)
+    base_stats_by_attr = (get_base_stats_by_attr(request, char.id) if base_rows is None
+                          else base_stats_by_attr_for(char, base_rows))
 
     if char.allow_points_distribution:
         stat_points_to_distribute = 5 * (char.level -1)
@@ -354,6 +360,18 @@ def _priced_input(char, solve_input, reference):
     return priced
 
 
+_CRASHED = ('Crashed', None, None)
+
+
+def _solve_or_crashed(solve, *arguments):
+    """What the solve gives, _CRASHED after a crash; for a caller that already holds a set."""
+    try:
+        return solve(*arguments)
+    except lpproblem.pulp.PulpSolverError:
+        logger.warning('the solver crashed after a set was found, which is kept', exc_info=True)
+        return _CRASHED
+
+
 def _priced_solve(char, solve_input, unpriced, solve, deadline):
     """unpriced, a solve of solve_input, or the solve with its spell-modifier pieces priced on that set when the build counts them, both are proven and the pieces pay at the true turn."""
     if (not prices_spell_modifiers() or not counts_damage(char) or unpriced[2] is None
@@ -367,7 +385,7 @@ def _priced_solve(char, solve_input, unpriced, solve, deadline):
         return unpriced
     if priced_input is None or deadline - time.monotonic() < MIN_SOLVE_SECONDS:
         return unpriced
-    priced = solve(priced_input, deadline)
+    priced = _solve_or_crashed(solve, priced_input, deadline)
     if priced[2] is None or not getattr(priced[2], 'proven', False):
         return unpriced
     try:
@@ -420,15 +438,15 @@ def fashion(request, char_id, spells=False, seed=None):
     return search_for(request, char, spells, seed)
 
 
-def solve_now(request, char_id, char, spells=False, seed=None):
+def solve_now(request, char_id, char, spells=False, seed=None, level=None):
     try:
         with solver_turn(request, char):
-            return _fashion(request, char_id, char, spells, seed)
+            return _fashion(request, char_id, char, spells, seed, level=level)
     except SolverRefused as refused:
         return refused_response(request, char, refused.reason)
 
 
-def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
+def _fashion(request, char_id, char, spells, seed, store=None, fresh=None, level=None, worker=None):
     """Solves the build and lands on its set or its failure; fresh collects the results the solver found now."""
     started = time.monotonic()
     remove_cache_for_char(char_id)
@@ -469,11 +487,16 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
 
     starts = []
 
-    def run(model, model_input):
+    def run(model, model_input, remembered):
         choices = {} if seed is None else {'seed': seed}
         if starts and model_input.minimum_stats != plain_input.minimum_stats:
             choices['warm_start'] = _unpack_start(starts[-1])
-        model.run(2, **choices)
+        try:
+            model.run(2, **choices)
+        except lpproblem.pulp.PulpSolverError:
+            if remembered is None or remembered[2] is None:
+                raise
+            logger.warning('the solver crashed for char %s, its remembered set is kept', char_id)
 
     def solve_once(model_input, deadline=None, longest=None):
         solved_status = None
@@ -496,7 +519,7 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                 model = Model(stat_overrides=stat_overrides, temporix=is_temporix)
                 model.setup(model_input)
                 with _solver_time_limit(deadline, longest) as time_limit:
-                    run(model, model_input)
+                    run(model, model_input, memoized_result)
                 solved_status = model.get_solved_status()
                 proven = model.solution_is_proven()
                 pool = model.get_candidate_pool()
@@ -508,7 +531,7 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                 model = borrow_model()
                 model.setup(model_input)
                 with _solver_time_limit(deadline, longest) as time_limit:
-                    run(model, model_input)
+                    run(model, model_input, memoized_result)
                 solved_status = model.get_solved_status()
                 # Read before return_model, like solved_status
                 proven = model.solution_is_proven()
@@ -538,8 +561,10 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
                     state, model_input, time_limit or lpproblem.SOLVER.timeLimit)
                 if search is not None:
                     result.search = search
+            every_try_crashed = (state or {}).get('kept_runeless', False)
             # The memory key has no time limit, so a solve the shortened limit cut is not stored
-            if ((time_limit is None or proven or solved_status == 'Infeasible')
+            if (not every_try_crashed
+                    and (time_limit is None or proven or solved_status == 'Infeasible')
                     and (result is not None or solved_status == 'Infeasible')):
                 if stale and memoized_result[2] is not None:
                     _keep_longer(model_input, memoized_result, (solved_status, stats, result))
@@ -559,8 +584,20 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
     def solve(model_input, deadline=None, longest=None):
         return solve_with_weapon_hits(char, solve_once, model_input, deadline, longest)
 
+    deadline = started + _budget_seconds()
+
+    def finish(stats, result):
+        if (char.game_version != 'dofus3' or plan is not None
+                or aim is not None or not getattr(result, 'item_per_slot', None)
+                or not counts_damage(char)):
+            return stats, result
+        from chardata.last_swaps import STEPS, improve
+        steps = STEPS if level == 'max' else 0
+        if steps:
+            _no_solver_here()
+        return improve(char, model_input, stats, result, deadline, worker, settings, steps)
+
     if plan is None:
-        deadline = started + _budget_seconds()
         solved = solve(plain_input, deadline if solves > 1 else None)
         solved_status, stats, result = _finished_solve(char, plain_input, solved, solve, deadline, aim)
     else:
@@ -570,8 +607,9 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None):
         return _without_a_set(request, char, model_input,
                               'proof' if solved_status == 'Infeasible' else 'time',
                               int(round(time.monotonic() - started)), seed,
-                              started + _budget_seconds(), spells, store=store)
+                              deadline, spells, store=store, finish=finish)
 
+    stats, result = finish(stats, result)
     vars(result).pop('start', None)
     _bind_search(result, model_input, plan, search_turn(char))
     result.settings_key = settings
@@ -591,7 +629,7 @@ def _land_on(request, char, asked, stats, result, store, spells):
 
 
 def _store_unless_changed(request, char, asked, stats, result):
-    """Whether the build still asks the input of that cache key, its set then stored."""
+    """Whether the build still asks for the same search, its set then stored."""
     from chardata.closest_set import current_input
     with transaction.atomic():
         current = Char.objects.select_for_update().filter(pk=char.pk).first()
@@ -600,7 +638,8 @@ def _store_unless_changed(request, char, asked, stats, result):
         asks_now = current_input(request, current)
         if (asks_now is None or asks_now.cache_key() != asked
                 or search_turn(current) != search_turn(char)
-                or guard_plan(current) != guard_plan(char)):
+                or guard_plan(current) != guard_plan(char)
+                or current.weapon_forge != char.weapon_forge):
             return False
         _store_set(current, stats, result)
     return True
@@ -670,7 +709,7 @@ def _asks_a_maximum(model_input):
 
 
 def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline, spells=False,
-                   reuse=True, store=None):
+                   reuse=True, store=None, finish=None):
     """Looks for the set closest to the minimums, then shows the failure page, or the set when it meets them all."""
     from chardata.closest_set import read_failure, remember_failure
     key = model_input.cache_key()
@@ -686,8 +725,11 @@ def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline
     elif (closest['state'] == 'found' and cause == 'time' and closest['meets_all']
           and closest.get('tie_break')):
         answer = _answer_of(char, model_input, closest)
+        stats = closest['stats']
+        if finish is not None:
+            stats, answer = finish(stats, answer)
         store_weapon_hits(char, answer)
-        return _land_on(request, char, key, closest['stats'], answer, store, spells)
+        return _land_on(request, char, key, stats, answer, store, spells)
     remember_failure(request, char, key, dict(closest, cause=cause, seconds=seconds,
                                               attempt=attempt or 0))
     return HttpResponseRedirect(version_reverse(request, 'infeasible', char.id))
@@ -722,6 +764,16 @@ def _answer_of(char, model_input, closest):
             result.search = search
             _bind_search(result, model_input, guard_plan(char), search_turn(char))
     return result
+
+
+def _solved_from(model, values):
+    """Whether a solve started from these values ends on a set, None when the solver crashed."""
+    try:
+        model.run(2, warm_start=values)
+    except lpproblem.pulp.PulpSolverError:
+        logger.warning('the solver crashed on a set already found, which is kept')
+        return None
+    return model.get_solved_status() == 'Optimal'
 
 
 def _closest_solve(char, model_input, cause, deadline):
@@ -766,19 +818,24 @@ def _closest_solve(char, model_input, cause, deadline):
         found = dict(_closest_found(model, shortfalls), **closeness)
         if rounded and left() >= MIN_SOLVE_SECONDS:
             with _solver_time_limit(deadline, CLOSEST_SECONDS):
-                model.run(2, warm_start=found['values'])
-            if model.get_solved_status() == 'Optimal':
+                solved = _solved_from(model, found['values'])
+            if solved:
                 closeness['closest_proven'] = model.solution_is_proven()
                 found = dict(_closest_found(model, shortfalls), **closeness)
         if left() >= MIN_SOLVE_SECONDS:
             model.hold_shortfall(shortfalls, found['shortfall'])
             with _solver_time_limit(deadline, CLOSEST_TIE_BREAK_SECONDS) as tie_limit:
-                model.run(2, warm_start=found['values'])
-            if (model.get_solved_status() == 'Optimal'
+                solved = _solved_from(model, found['values'])
+            if (solved
                     and not (excesses and model.whole_excesses(excesses))):
                 found = dict(_closest_found(model, shortfalls), **closeness)
                 found['tie_break'] = {'proven': model.solution_is_proven(), 'limit': tie_limit,
                                       'state': model.get_search_state()}
+            elif solved is None and found['meets_all']:
+                state = model.get_search_state()
+                found['tie_break'] = {'proven': False, 'limit': tie_limit,
+                                      'state': dict(state, objective=state['start_objective'],
+                                                    bound=None, values=found['values'])}
         found.pop('values', None)
         found['solve_seconds'] = time.monotonic() - started
         return found
@@ -832,7 +889,8 @@ def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest
         return solved
     if deadline is not None and deadline - time.monotonic() < MIN_SOLVE_SECONDS:
         return solved
-    weighed = solve_once(priced_input(model_input, terms, reading, reach_hinges), deadline, longest)
+    weighed = _solve_or_crashed(solve_once, priced_input(model_input, terms, reading, reach_hinges),
+                                deadline, longest)
     return _worth_more(char, solved, weighed, model_input) if weighed[2] is not None else solved
 
 
@@ -906,7 +964,11 @@ def _guarded_solve(char, model_input, plan, solve, aim=None):
 
     def timed_solve(solve_input, deadline, longest=None):
         call_started = time.monotonic()
-        solved = solve(solve_input, deadline, longest)
+        try:
+            solved = solve(solve_input, deadline, longest)
+        except lpproblem.pulp.PulpSolverError:
+            calls.append((_CRASHED, time.monotonic() - call_started))
+            raise
         calls.append((solved, getattr(solved[2], 'solve_seconds', None)
                       or time.monotonic() - call_started))
         return solved
@@ -936,15 +998,18 @@ def _guarded_solve(char, model_input, plan, solve, aim=None):
             guarded_input.minimum_stats = guard_minimums(model_input.minimum_stats, kind, percent,
                                                          reading, get_char_aspects(char),
                                                          facts['floors'])
-            solved = _finished_solve(char, guarded_input, timed_solve(guarded_input, budget_end),
-                                     timed_solve, budget_end, aim)
+            guarded = _solve_or_crashed(timed_solve, guarded_input, budget_end)
+            solved = _finished_solve(char, guarded_input, guarded, timed_solve, budget_end, aim)
             if solved[2] is None:
                 logger.warning('the %s safeguard left char %s without a set, solving without it',
                                kind, getattr(char, 'id', '?'))
                 facts['fallback'] = True
                 facts['guarded_out_of_time'] = solved[0] != 'Infeasible'
-                solved = (_finished_solve(char, model_input, timed_solve(model_input, budget_end),
-                                          timed_solve, budget_end, aim) if has_time() else None)
+                solved = (_finished_solve(
+                    char, model_input, _solve_or_crashed(timed_solve, model_input, budget_end),
+                    timed_solve, budget_end, aim) if has_time() else None)
+                if solved is not None and solved[2] is None and _CRASHED in (guarded, solved):
+                    solved = None
         else:
             facts['guarded_out_of_time'] = True
         if solved is None:
@@ -1057,7 +1122,7 @@ def search_gap(search):
     return max(bound - objective, 0.0) / objective
 
 
-def settings_changed_since_the_set(request, char):
+def settings_changed_since_the_set(request, char, base_rows=None):
     """Whether the build's solver input now differs from the one its stored set was searched with, read only; None without a set or when the set kept no key."""
     minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     search = getattr(minimal, 'search', None)
@@ -1067,7 +1132,7 @@ def settings_changed_since_the_set(request, char):
         weights = get_stats_weights(char, persist=False)
         if not any(value != 0 for value in weights.values()):
             return True
-        key = _key_as_searched(_model_input(request, char, weights), minimal)
+        key = _key_as_searched(_model_input(request, char, weights, base_rows), minimal)
         return (key != search['key'] or guard_plan(char) != search.get('plan')
                 or tuple(search.get('turn', PLAIN_TURN)) != search_turn(char))
     except Exception:
@@ -1200,15 +1265,26 @@ def _unlock(request, char_id, slot):
     return True
 
 
+@locks_the_build
+def _lower_the_minimums(request, char_id):
+    from chardata.closest_set import move_limits_to_the_closest_set
+    return move_limits_to_the_closest_set(request, get_char_or_raise(request, char_id))
+
+
 @require_POST
 def search_again(request, char_id):
-    """Solves the build again: without the lock of the posted slot, else on another search path."""
+    """Solves the build again: without the lock of the posted slot, else on another search path, with the limits the closest set breaks moved to what it reaches when asked."""
     from chardata.closest_set import read_failure
     slot = request.POST.get('unlock')
     if slot:
         if not _unlock(request, char_id, slot):
             return HttpResponseRedirect(build_section_url(request, char_id, 'locks'))
         return fashion(request, char_id)
+    if request.POST.get('lower_minimums'):
+        previous = _lower_the_minimums(request, char_id)
+        if previous is None:
+            return HttpResponseRedirect(version_reverse(request, 'infeasible', char_id) + '?gone=1')
+        return fashion(request, char_id, seed=previous.get('attempt', 0) + 1)
     char = get_char_or_raise(request, char_id)
     previous = read_failure(request, char) or {}
     return fashion(request, char_id, seed=previous.get('attempt', 0) + 1)
@@ -1348,6 +1424,7 @@ def _save_search(request, char, blob, solution, before_search, stats=None, still
         current = Char.objects.select_for_update().filter(pk=char.pk).first()
         if (current is None or current.deleted or current.owner_id != char.owner_id
                 or bytes(current.minimal_solution) != bytes(blob)
+                or current.weapon_forge != char.weapon_forge
                 or continuation_input(request, current, before_search) is None
                 or still_mine is not None and not still_mine()):
             logger.info('the build of char %s changed during its search, which is dropped',

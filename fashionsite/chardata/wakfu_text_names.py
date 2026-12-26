@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Every Wakfu name a player can write, in every language of the game, by its words."""
+"""Search index of Wakfu names across game languages."""
 
 import collections
 import contextlib
@@ -64,7 +64,7 @@ _held = {}
 
 
 def words(text):
-    """[(plain word, start, end)] of a text."""
+    """Return normalized words with start and end offsets."""
     return [(strip_accents(found.group()).lower().replace('œ', 'oe'), *found.span())
             for found in _WORD.finditer(text)]
 
@@ -74,7 +74,7 @@ def key_of(text):
 
 
 def _rows(conn):
-    """(kind, id, name) of everything the game names."""
+    """Yield (kind, ID, name) for each game name."""
     yield from ((ITEM, *row) for row in conn.execute('SELECT item, name FROM item_names'))
     yield from ((RUNE, *row) for row in conn.execute('SELECT shard, name FROM shard_names'))
     yield from ((SUBLIMATION, *row) for row in conn.execute(
@@ -141,7 +141,7 @@ def _build(conn):
 
 
 def lexicon():
-    """The names, rebuilt when the database file changes."""
+    """Rebuild the name index when the database file changes."""
     stamp = data._stamp()
     with _lock:
         if stamp not in _held:
@@ -153,7 +153,7 @@ def lexicon():
 
 
 def _nearest(typed, keys):
-    """The key nearest to one of the texts typed, None when none is near."""
+    """Return the closest matching key, or None."""
     best = (0, None)
     for one in dict.fromkeys(typed):
         near = [key for key in keys if len(one) > 3 and abs(len(key) - len(one)) < 4]
@@ -163,9 +163,7 @@ def _nearest(typed, keys):
 
 
 def close_name(book, text):
-    """The name of the game nearest to a misspelt one, None when none is near.
-
-    A text that names a type of item gets an item of that type first."""
+    """Return the closest name, or None. Prefer the named item type when given."""
     typed = key_of(text)
     telling = [word for word in typed if LABEL not in book.names.get((word,), ())]
     forms = [form for form in (' '.join(typed), ' '.join(telling)) if form]

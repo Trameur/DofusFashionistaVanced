@@ -32,8 +32,10 @@ from urllib.parse import urlencode, urlparse
 
 from chardata import wakfu_builds
 from chardata.build_name import display_name
+from chardata.char_blobs import read_char_blob
 from chardata.character_assets import asset_formats, asset_token
-from chardata.character_look import get_character_look, preview_box_for
+from chardata.character_look import (VERSIONS_WITH_ART, get_character_look,
+                                     preview_box_for, preview_is_on)
 from chardata.compare_fight import (STATE_NOTE, blank_difference, difference, fight_note, fight_rows,
                                     turns_taken)
 from chardata.compare_fight_search import FightSearches
@@ -47,7 +49,7 @@ from chardata.model_wrappers import build_label, class_label
 from chardata.solution import get_solution
 from chardata.solution_history import get_generation_solution
 from chardata.solution_result import SolutionResult, evolve_result_item
-from chardata.solution_view import generate_link
+from chardata.solution_view import generate_link, get_class_avatar
 from chardata.solver_slots import TOO_MANY, SolverRefused, fight_turn
 from chardata.smart_build import VERSION_WEIGHT_TUNING
 from chardata.spell_buffs import (compute_full_buff_stats,
@@ -142,13 +144,14 @@ def _shows_pvp_resistances(model_results):
 
 def _compare_previews(builds, game_version):
     """The drawable look of each compared set, keyed to its own canvas."""
+    if not preview_is_on() or game_version not in VERSIONS_WITH_ART:
+        return []
     previews = []
     for build in builds:
         look = get_character_look(build.char, build.solution, game_version)
-        if look is None:
-            return []
         previews.append({'key': build.pk, 'name': build.name,
-                         'look': json.dumps(look)})
+                         'avatar': get_class_avatar(build.char),
+                         'look': json.dumps(look) if look else ''})
     return previews
 
 
@@ -292,6 +295,13 @@ def compare_sets(request, sets_params):
         model_results[char.pk] = solution
         sol_result = SolutionResult(solution)
         solutions[char.pk] = sol_result.get_params()
+        for item in solutions[char.pk]['item_per_slot'].values():
+            if item and item.item_added:
+                item.popup_json = jsonpickle.encode({
+                    key: getattr(item, key, None)
+                    for key in ('type', 'damage_text', 'stats_lines', 'condition_lines', 'localized_set_name',
+                                'acquisition_text', 'localized_name', 'or_name', 'file', 'level')
+                }, unpicklable=False)
         is_guest[char.pk] = char.is_guest
         links[char.pk] = request.build_absolute_uri(char.link)
         all_chars_are_shared = all_chars_are_shared and char.shareable
@@ -941,25 +951,23 @@ def get_item_stats(request):
 
 
 def compare_set_search_proj_name(request):
-    name_piece = request.POST.get('name[term]', None)
-    
-    if (request.user is not None and not request.user.is_anonymous):
-        chars = Char.objects.filter(
-            owner=request.user,
-            game_version=getattr(request, 'game_version', 'dofus3'))
-        chars = chars.exclude(deleted=True)
-        
-        char_list = []
-        if name_piece:
-            name_piece = name_piece.lower()
-            for char in chars:
-                if name_piece in char.name.lower():
-                    if (wakfu_builds.worn_ids(char) if wakfu_builds.is_wakfu(char)
-                            else get_solution(char) is not None):
-                        char_list.append({'label': char.name, 'idx': char.id})
-    else:
-        char_list = []
-    return JsonResponse(char_list, safe=False)
+    term = request.POST.get('name[term]')
+    if not term or request.user is None or request.user.is_anonymous:
+        return JsonResponse([], safe=False)
+
+    game_version = getattr(request, 'game_version', 'dofus3')
+    chars = (Char.objects.filter(owner=request.user, game_version=game_version, deleted=False)
+             .exclude(minimal_solution=b''))
+    # Database collations need not agree with Python on accented names.
+    term = term.lower()
+    matches = []
+    for char in chars.only('name', 'minimal_solution'):
+        if term not in char.name.lower():
+            continue
+        if (wakfu_builds.worn_ids(char) if game_version == 'wakfu'
+                else read_char_blob(char.minimal_solution, None, 'minimal_solution', char)):
+            matches.append({'label': char.name, 'idx': char.id})
+    return JsonResponse(matches, safe=False)
 
 def _get_text_error_response(cause, status=200):
     # text/plain, printed with .text(), so nothing here is escaped for html

@@ -1,7 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The hit of a trap leaves stacks on its caster that a later cast of the turn reads and takes off (Pitfall: base
-damage, Perfidy: AP cost), read from the client's rows: only a trap set off in the turn counts, up to the stacks the
-game allows."""
+"""Triggered traps add stacks for Pitfall damage and Perfidy AP cost."""
 from unittest import mock
 
 from django.core.cache import caches
@@ -52,7 +50,7 @@ def _trap():
 
 
 def _book(stack=(293, 8), resets=True, given_by='Reader', groups=4, cap=3):
-    """The class tables of a trap whose hit runs, on its caster in a state, a spell stacking on the reader."""
+    """Class tables for a trap that applies reader stacks to its caster."""
     reader = itemscraper_module('removal_marks')
     trap = _trap()
     own = [_row(stack[0], 'C', dice=(READER, 0), value=stack[1], duration=-1)] if stack[0] == 293 else []
@@ -129,7 +127,7 @@ def _castables(version, names=None):
 
 
 def _at(castable, value):
-    """The cast as it lands at this value of its counter, priced alone."""
+    """The cast view for the given counter value."""
     return castable.counter_views[counter_face(castable.counter, value)]
 
 
@@ -212,7 +210,7 @@ class TheTurnTests(SimpleTestCase):
 
 
 def _every_order(spells, ap):
-    """Every order of these casts within their cast limits whose AP, Perfidy at its least, stays within the AP."""
+    """Return cast name tuples within the AP budget at Perfidy's lowest cost."""
     least = {spell.name: spell.cost - 4 * (spell.name == PERFIDY) for spell in spells}
     out = []
 
@@ -228,8 +226,8 @@ def _every_order(spells, ap):
 
 
 def _by_hand(order):
-    """[(the traps it sets off, the Pitfall stacks, the Perfidy stacks)] of each cast: a laid trap waits, each move
-    sets one off, Pitfall counts five and Perfidy four at most, each taking its own off."""
+    """Return (traps triggered, Pitfall stacks, Perfidy stacks) for each cast.
+    Pitfall caps at five stacks and Perfidy at four."""
     waiting = pitfall = perfidy = 0
     out = []
     for name in order:
@@ -299,8 +297,7 @@ SET_OFF_ALL = ('Lethal Trap', 'Calamity', 'Fragmentation Trap', 'Miry Trap', 'Tr
 
 
 class TheCeilingTests(SimpleTestCase):
-    """The traps still settable bound Pitfall and Perfidy in the ceiling: the turn it prunes to is the one found
-    without it."""
+    """Pruning with the remaining traps must keep the same best turn."""
 
     def setUp(self):
         set_current_game_version('dofus3')

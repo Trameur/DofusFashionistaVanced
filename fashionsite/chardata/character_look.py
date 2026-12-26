@@ -3,13 +3,14 @@
 import json
 import os
 import re
+import sqlite3
 
 from django.conf import settings
 
 from fashionistapulp.game_versions import main_game
 from fashionistapulp.structure import get_structure
 
-from chardata.character_assets import has_bone, has_pose, has_skin
+from chardata.character_assets import has_bone, has_pose, has_skin, look_files
 
 # Ankama breed ids. 19 is unused, Forgelance is 20, Bellaphone 21.
 CLASS_TO_BREED = {
@@ -118,10 +119,9 @@ def parse_hidden(raw):
 # largest one: a hat, wings or a mount that need more room make it smaller. The percent
 # is only the label the account page stores.
 PREVIEW_BOXES = {
-    75: {'canvas': (132, 154), 'css': (66, 77), 'scale': 0.572},
-    100: {'canvas': (180, 210), 'css': (90, 105), 'scale': 0.78},
-    150: {'canvas': (264, 308), 'css': (132, 154), 'scale': 1.144},
-    200: {'canvas': (360, 420), 'css': (180, 210), 'scale': 1.56},
+    75: {'canvas': (180, 210), 'css': (90, 105), 'scale': 0.78},
+    100: {'canvas': (264, 308), 'css': (132, 154), 'scale': 1.144},
+    150: {'canvas': (360, 420), 'css': (180, 210), 'scale': 1.56},
 }
 PREVIEW_SIZES = tuple(sorted(PREVIEW_BOXES))
 
@@ -147,21 +147,21 @@ def preview_box_for(user):
     return preview_box(percent)
 
 
-def art_of(skin, game_version):
+def art_of(skin, game_version, stamps=None):
     """The drawing a version has for a skin number, the Dofus 3 one when it has none."""
     family = OWN_ART_OF.get(game_version)
     own = '%s-%s' % (family, skin)
-    return own if family and has_skin(own) else skin
+    return own if family and has_skin(own, stamps) else skin
 
 
-def own_look(breed, gender, game_version):
+def own_look(breed, gender, game_version, stamps=None):
     """The class as the version's own game draws it, or None when its art is not here."""
     family = OWN_ART_OF.get(game_version)
     entry = _breed_looks(family).get('%d-%d' % (breed, gender)) if family else None
     if entry is None:
         return None
     body, head = ('%s-%s' % (family, entry[part]) for part in ('body', 'head'))
-    if not (has_pose(body) and has_skin(body) and has_skin(head)):
+    if not (has_pose(body, stamps) and has_skin(body, stamps) and has_skin(head, stamps)):
         return None
     # The Touch client has no table of places and no part for one class.
     return {'bones': body, 'body': body, 'head': head, 'stance': None, 'family': family,
@@ -180,7 +180,6 @@ def mount_look(item_id, game_version='dofus3'):
     """Skeleton, colours and scale, or None: not every variant is listed."""
     looks = _mount_looks.get(game_version)
     if looks is None:
-        import sqlite3
         from fashionistapulp.fashionista_config import get_items_db_path
         looks = {}
         conn = sqlite3.connect(get_items_db_path(game_version))
@@ -248,6 +247,17 @@ def get_character_look(char, solution, game_version='dofus3'):
     breed = CLASS_TO_BREED.get(char.char_class)
     if breed is None:
         return None
+    try:
+        stamps = {}
+        look = _drawn_look(char, solution, game_version, breed, stamps)
+        if look:
+            look['files'] = look_files(look, stamps)
+        return look
+    except (OSError, ValueError, TypeError, LookupError, AttributeError, sqlite3.Error):
+        return None
+
+
+def _drawn_look(char, solution, game_version, breed, stamps):
     gender = getattr(char, 'gender', 0) or 0
     entry = _breed_looks().get('%d-%d' % (breed, gender))
     if entry is None:
@@ -255,10 +265,11 @@ def get_character_look(char, solution, game_version='dofus3'):
 
     hidden = parse_hidden(getattr(char, 'hidden_parts', ''))
     look = {'bones': player_bones(breed), 'body': entry['body'],
-            'stance': stance_art(breed) if has_skin(stance_art(breed)) else None,
+            'stance': stance_art(breed) if has_skin(stance_art(breed), stamps) else None,
             'head': entry['head'],
             'scale': round(int(entry['scale']) / REFERENCE_SCALE, 3), 'family': None,
-            'hidden': hidden, 'gear': {}, 'covered': [], 'mount': None, 'undrawn': []}
+            'gender': gender, 'hidden': hidden, 'gear': {}, 'covered': [],
+            'mount': None, 'undrawn': []}
     model_result = getattr(solution, 'model_result', solution)
     items = getattr(model_result, 'item_list', None) or ()
 
@@ -268,14 +279,16 @@ def get_character_look(char, solution, game_version='dofus3'):
                 continue
             mount = mount_look(result_item.id, game_version)
             # No legs on the rider, so only switch when the mount can be drawn.
-            if mount and has_bone(mount['bone']) and has_bone(RIDER_BONES):
+            if (mount and has_bone(mount['bone'], stamps, mount=True)
+                    and has_bone(RIDER_BONES, stamps)):
+                look['standing'] = {'bones': look['bones'], 'stance': look['stance']}
                 look['mount'] = mount
                 look['bones'], look['stance'] = RIDER_BONES, None
             break
 
     # The rider and the mount are Dofus 3's.
     if not look['mount']:
-        look.update(own_look(breed, gender, game_version) or {})
+        look.update(own_look(breed, gender, game_version, stamps) or {})
     look['colors'] = colors_as_rgb(getattr(char, 'colors', ''),
                                    breed_colors(breed, gender, look['family']))
     if not items:
@@ -291,12 +304,14 @@ def get_character_look(char, solution, game_version='dofus3'):
         item = structure.get_item_by_id(result_item.id)
         skin = getattr(item, 'skin', None) if item else None
         if skin:
-            look['gear'][node] = art_of(skin, game_version)
+            look['gear'][node] = art_of(skin, game_version, stamps)
         elif result_item.slot not in UNDRAWN_SLOTS:
             # Many hats and capes have no skin: the matcher cannot tell their
             # two best candidates apart.
             look['undrawn'].append(result_item.slot)
     # The body of Dofus 2 is hidden by what its pieces draw, the lists are for Dofus 3's.
     listed = [skin for skin in look['gear'].values() if not look['family'] or str(skin).isdigit()]
-    look['covered'] = covered_nodes(listed, breed, gender)
+    covers = {str(skin): covered_nodes([skin], breed, gender) for skin in listed}
+    look['covers'] = covers
+    look['covered'] = sorted({node for nodes in covers.values() for node in nodes})
     return look

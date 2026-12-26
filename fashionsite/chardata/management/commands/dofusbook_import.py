@@ -12,10 +12,7 @@ class Command(BaseCommand):
     help = ('Read a public DofusBook build from its link and print what we '
             'would import. Reads only, creates nothing.')
 
-    #: Why a command before a page. Everything risky about this feature is on
-    #: their side: an undocumented endpoint, a Referer check, and build ids
-    #: that repeat across their three hosts. This makes all of that inspectable
-    #: by hand, which is what a page cannot do.
+    # DofusBook build IDs can repeat across hosts.
 
     def add_arguments(self, parser):
         parser.add_argument('url', help='a dofusbook.net build link')

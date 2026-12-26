@@ -99,7 +99,7 @@ def _solve_at(request, char, level, scale, spells=False, seed=None):
     from chardata.fashion_action import SearchNeeded, _fashion, memory_only, solve_now
 
     def in_request():
-        return solve_now(request, char.id, char, spells, seed)
+        return solve_now(request, char.id, char, spells, seed, level=level)
 
     if not queue_open(request):
         return in_request()
@@ -108,7 +108,7 @@ def _solve_at(request, char, level, scale, spells=False, seed=None):
         return _to_wait(request, char)
     try:
         with memory_only(scale):
-            return _fashion(request, char.id, char, spells, seed)
+            return _fashion(request, char.id, char, spells, seed, level=level)
     except SearchNeeded:
         pass
     return _queued(request, char, level, scale, SOLVE, {'spells': spells, 'seed': seed},
@@ -148,7 +148,7 @@ def start_long_search(request, char_id):
         level = DEFAULT_EFFORT
     elif not answered_at_once(request, char, scale):
         return _queued(request, char, level, scale, SOLVE, None,
-                       lambda: _says_shorter(char, solve_now(request, char_id, char)))
+                       lambda: _says_shorter(char, solve_now(request, char_id, char, level=level)))
     return _solve_at(request, char, level, scale)
 
 

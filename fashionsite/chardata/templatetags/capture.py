@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""{% capture as name %}...{% endcapture %}: render once, reuse in the page; blocks nested inside still belong to the template's block tree."""
+"""{% capture as name %}...{% endcapture %} renders reusable text and keeps nested blocks in the template."""
 
 from django import template
 from django.utils.safestring import mark_safe
@@ -13,8 +13,7 @@ class CaptureNode(template.Node):
         self.variable = variable
 
     def render(self, context):
-        # Rendered under the page's own autoescaping, so the text is already
-        # escaped once; marking it safe keeps {{ var }} from escaping it twice.
+        # Captured text already follows the page's autoescaping rules.
         context[self.variable] = mark_safe(self.nodelist.render(context))
         return ''
 

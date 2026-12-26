@@ -1,13 +1,11 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A shown spell name is read from the version's own spell reference by id,
-not from an English-name lookup that a homonym can win instead.
-"""
+"""Spell names come from the game version's spell reference by ID."""
 from django.test import SimpleTestCase
 
 from chardata.spell_buffs import get_damage_spells_for_version
 from chardata.spells_view import _create_spell_web_digest, _localized_spell_name
 
-# (version, char_class, spell_id, language, expected name)
+# (version, class, spell ID, language, expected name)
 RESOLVED_BY_ID = (
     ('dofus3', 'Xelor', 13288, 'fr', 'Perturbation'),
     ('dofus3', 'Sram', 12950, 'fr', 'Calamité'),

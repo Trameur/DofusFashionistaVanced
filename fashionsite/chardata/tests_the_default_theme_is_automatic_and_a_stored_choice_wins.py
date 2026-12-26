@@ -2,16 +2,14 @@
 """A visitor who never picked a theme follows the browser's colour scheme, and a visitor who did pick one keeps it. The theme cookie is the only store: a first visit is given automatic for the browser session, and a pick from the theme menu is kept for a year."""
 import io
 import os
-import json
 import re
-import shutil
-import subprocess
 import unittest
 
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase
 
 from chardata.themes import ALLOWED_THEMES, check_theme, get_theme
+from chardata.node_for_tests import NODE, run_node
 from fashionsite import settings, settings_dev
 
 TEMPLATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'chardata')
@@ -29,8 +27,6 @@ def head_script():
     return re.search(r'<script>\s*(\(function\(\)\{var h=document\.documentElement,d=.*?)</script>', text, re.S).group(1)
 
 
-NODE = shutil.which('node')
-
 HARNESS = '''
 var vm = require('vm'), src = process.argv[1], opt = JSON.parse(process.argv[2]);
 var classes = new Set(), ready = [], preloads = [], links = (opt.lightLinks || []).map(function(){ var a = {media: 'light'}; a.removeAttribute = function(){ a.media = null; }; return a; });
@@ -46,13 +42,6 @@ ready.forEach(function(f){ f(); });
 console.log(JSON.stringify({classes: Array.from(classes).sort(), auto: typeof ctx.window.fmAutoTheme === 'function' ? ctx.window.fmAutoTheme() : null, media: links.map(function(l){ return l.media; }),
   preloads: preloads.map(function(n){ return {tag: n.tag, rel: n.rel, as: n.as, href: n.href}; })}));
 '''
-
-
-def run_node(harness, source, options):
-    done = subprocess.run([NODE, '-e', harness, source, json.dumps(options)], capture_output=True, text=True, timeout=60)
-    if done.returncode:
-        raise AssertionError(done.stderr)
-    return json.loads(done.stdout)
 
 
 def run_head(**options):

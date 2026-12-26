@@ -11,8 +11,7 @@ MASTERIES = ('dmg_in_percent',) + tuple(
 
 
 class ElementalConcentrationTakesPercentOfEachMasteryTests(SimpleTestCase):
-    """The state's text: 30% generic mastery lost, then 30% more off the elements that are not
-    the best one."""
+    """Elemental Concentration must cut weaker elements by 30% and spare the strongest."""
 
     def setUp(self):
         block = wakfu_sublimations.load()
@@ -24,7 +23,7 @@ class ElementalConcentrationTakesPercentOfEachMasteryTests(SimpleTestCase):
         self.assertEqual(1, len(self.worn))
 
     def shown(self, generic, **elements):
-        """What each element is worth in the fight, generic mastery included."""
+        """Return fight mastery by element, including generic mastery."""
         sheet = collections.Counter(dmg_in_percent=generic)
         sheet.update({'dmg_%s_percent' % name: value for name, value in elements.items()})
         added, _reports = wakfu_sublimations.fight_lines(self.worn, sheet, LEVEL, None)

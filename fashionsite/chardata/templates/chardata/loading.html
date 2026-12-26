@@ -8,7 +8,7 @@
 <div class="loading">
     {% include "chardata/main-header.html" with char=char %}
     <br>
-    <h3 align="center" class="tailoring">
+    <h3 align="center" class="tailoring" id="loading-title">
         {% if char.char_name and char.char_name != '' %}
             {% blocktrans with char_name=char.char_name %}Tailoring a set for {{char_name}}{% endblocktrans %}
         {% else %}
@@ -21,9 +21,10 @@
     </div>
     <br>
     {% with budget=char|solve_budget_seconds:request %}
-    <div class="loading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ budget|unlocalize }}" aria-valuenow="0" data-budget="{{ budget|unlocalize }}"><span></span></div>
+    <div class="loading-progress" role="progressbar" aria-labelledby="loading-title" aria-valuemin="0" aria-valuemax="{{ budget|unlocalize }}" aria-valuenow="0" data-budget="{{ budget|unlocalize }}"><span></span></div>
     {% endwith %}
     <div class="loading-progress-label"></div>
+    <div class="loading-status" role="status"></div>
     <div class='marquee'>
         <div class='marquee-text'>
         </div>

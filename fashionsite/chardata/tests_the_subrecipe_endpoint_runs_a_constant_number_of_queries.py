@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""expand_subrecipes runs the same small number of queries for one key or many."""
+"""Subrecipe query count must stay constant as the number of keys grows."""
 
 import sqlite3
 from unittest import mock
@@ -41,8 +41,7 @@ class _CountingConnection:
 class TheSubrecipeExpansionRunsAConstantNumberOfQueriesTests(SimpleTestCase):
 
     def _query_count(self, keys):
-        # The craftable-ankama-id set is cached per version once warm; prime it
-        # here so the measurement reflects its steady-state, per-request cost.
+        # The craftable Ankama ID set is cached per version.
         get_source_ankama_ids('dofus3')
 
         counter = {'n': 0}

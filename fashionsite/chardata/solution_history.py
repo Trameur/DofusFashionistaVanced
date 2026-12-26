@@ -12,7 +12,7 @@ from django.db import transaction
 from chardata.char_blobs import read_char_blob
 from chardata.image_store import get_image_url
 from chardata.models import Char, SolutionGeneration
-from chardata.solution import get_solution_from_blob
+from chardata.solution import get_solution_from_minimal, working_copy
 from fashionistapulp.dofus_constants import slots_for, STATS_NAMES
 from fashionistapulp.modelresult import get_item_in_slot
 from fashionistapulp.structure import get_structure
@@ -101,11 +101,20 @@ def keep_worn_set(char, spare=None):
         record_solution_generation(char, bytes(char.minimal_solution), spare)
 
 
-def get_generation_solution(char, generation):
+def get_generation_solution(char, generation, minimal=None):
     if generation.char_id != char.id or generation.game_version != char.game_version:
         return None
-    return get_solution_from_blob(char, generation.minimal_solution,
-                                  refresh_base_stats=False)
+    if minimal is None:
+        minimal = read_char_blob(generation.minimal_solution, None, 'minimal_solution', char)
+    if (not isinstance(getattr(minimal, 'input', None), dict)
+            or not isinstance(getattr(minimal, 'item_per_slot', None), dict)):
+        return None
+    working = working_copy(minimal)
+    if working.input.get('char_level') is None:
+        working.input['char_level'] = char.level
+    if working.input.get('options') is None:
+        working.input['options'] = {}
+    return get_solution_from_minimal(char, working, refresh_base_stats=False)
 
 
 def restore_generation_points(char, generation):
@@ -132,11 +141,12 @@ def restore_generation_points(char, generation):
     return True
 
 
-def get_generation_preview_items(generation, limit=12):
-    try:
-        minimal_solution = pickle.loads(generation.minimal_solution)
-    except Exception:
-        return []
+def get_generation_preview_items(generation, limit=12, minimal_solution=None):
+    if minimal_solution is None:
+        try:
+            minimal_solution = pickle.loads(generation.minimal_solution)
+        except Exception:
+            return []
 
     structure = get_structure(generation.game_version)
     language = get_supported_language()

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A shared build copied from an address of another game opens at the address of its own game."""
+"""A shared build copy opens under the build's game version."""
 import pickle
 
 from django.contrib.auth import get_user_model

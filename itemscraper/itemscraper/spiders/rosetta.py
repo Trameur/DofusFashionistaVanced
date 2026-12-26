@@ -22,7 +22,6 @@ from scrapy import Request
 from fashionistapulp.structure import get_structure
 
 MODE = 'equip'
-#SECTION = 0
 
 BASE_URLS_EN = {
     'mounts': 'https://www.dofus.com/en/mmorpg/encyclopedia/mounts/%d-x',
@@ -52,18 +51,6 @@ BASE_URLS = {
         'https://www.dofus.com/it/mmorpg/enciclopedia/panoplie/%d-x',
     ],
 }
-# START = {
-#     'mounts': 1,
-#     #'equip': 1 + 1000 * SECTION,
-#     'equip': 16000,
-#     'set': 1,
-# }
-# LIMIT = {
-#     'mounts': 100,
-#     #'equip': 1000,
-#     'equip': 2000,
-#     'set': 400,
-# }
 
 IDS = {}
 IDS['equip'] = []
@@ -82,8 +69,6 @@ for each_set in structure.get_sets_list():
         
 
 
-# START_URLS = [BASE_URLS_EN[MODE] % page_id
-#               for page_id in range(START[MODE], LIMIT[MODE] + START[MODE])]
 
 START_URLS = [BASE_URLS_EN[MODE] % page_id
               for page_id in IDS[MODE]]

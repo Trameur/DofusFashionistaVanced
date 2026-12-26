@@ -108,7 +108,7 @@ def read_id_to_terms(filename, table):
             pieces = url.split('/')
             lang = pieces[3]
             if lang not in id_to_terms_in_lang:
-                continue  # skip unsupported languages (e.g. Italian, removed by Ankama)
+                continue
             ankama_id = int(pieces[7].split('-')[0])
             item_type = pieces[6]
             if table != 'sets':
@@ -163,6 +163,3 @@ def convert_to_dicts(id_to_terms):
 
 if __name__ == '__main__':
     main('itemscraper/rosetta269.json', 'item_names', 'items')
-    # main('itemscraper/rosetta_16100_16400.json', 'item_names', 'items')
-    # main('itemscraper/rosetta_mounts.json', 'item_names', 'items')
-    #main('itemscraper/rosettahoy2.json', 'set_names', 'sets')

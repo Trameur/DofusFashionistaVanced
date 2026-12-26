@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""get_monsters_touch.py - build the item -> monster drops index for Dofus Touch.
-
-Touch is a Dofus 2 fork; its backend returns the Monsters table (POST /data/map
-class=Monsters) as a dict {id: monster}, each with an already-localized `nameId`
-(the backend localizes per requested lang) and a `drops` list of
-{objectId, percentDropForGrade1..5}. So we read Monsters_<lang>.json for every
-language to collect the localized names, and emit the exact same reverse index
-{item_ankama_id: [monsters with names + rates]} that get_monsters.py produces, so
-store_drops.py can load it unchanged.
+"""Build the Dofus Touch monster drop index for store_drops.py.
 
 Usage (from itemscraper/):
     python get_monsters_touch.py --raw-dir touch_raw --output transformed_drops_touch.json
@@ -28,7 +20,7 @@ def _load(path: Path):
 
 def build_drops_index(raw_dir, languages=LANGUAGES):
     raw_dir = Path(raw_dir)
-    # per language: {monster_id: monster}; monster["nameId"] is the localized name
+    # In Monsters_<lang>.json, nameId contains the localized name.
     per_lang = {
         lang: {int(m["id"]): m for m in _load(raw_dir / f"Monsters_{lang}.json").values()}
         for lang in languages
@@ -41,8 +33,6 @@ def build_drops_index(raw_dir, languages=LANGUAGES):
         if object_id is None or max(rates) <= 0:
             return
         per = index.setdefault(int(object_id), {})
-        # Same merge rule as get_monsters.py: one unconditional entry for the
-        # pair means the drop is freely available.
         existing = per.get(int(monster_id))
         if existing is None:
             per[int(monster_id)] = {"names": names, "rates": rates,
@@ -62,7 +52,7 @@ def build_drops_index(raw_dir, languages=LANGUAGES):
         for drop in monster.get("drops") or []:
             rates = [drop.get("percentDropForGrade%d" % g, 0) for g in range(1, 6)]
             conditions = (drop.get("criteria") or "").strip()
-            # The Touch backend serializes "no criteria" as the string "null".
+            # Touch stores missing criteria as "null".
             if conditions.lower() == "null":
                 conditions = ""
             conditions = conditions or None

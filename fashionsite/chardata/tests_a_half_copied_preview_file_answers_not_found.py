@@ -5,6 +5,7 @@ import os
 import tempfile
 
 from django.test import SimpleTestCase, override_settings
+from PIL import Image
 
 from chardata import character_assets
 
@@ -26,8 +27,7 @@ class AHalfCopiedPreviewFileAnswersNotFound(SimpleTestCase):
         for path in self.whole:
             os.makedirs(os.path.dirname(path))
         for path, name in ((self.skin, character_assets.ATLAS_NAME), (self.mount, '1.png')):
-            with open(os.path.join(os.path.dirname(path), name), 'wb') as handle:
-                handle.write(b'art')
+            Image.new('RGB', (1, 1)).save(os.path.join(os.path.dirname(path), name))
         self.urls = (
             '/character/parts/80/parts-v%d.json' % character_assets.SKIN_FORMAT,
             '/character/parts/80/atlas.webp',

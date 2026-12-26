@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Dofus 2 and Touch spells carry their push from the client's effects, and a turn prices it with that client's rounding."""
+"""Dofus 2 and Touch pushes must use client effects and rounding."""
 from django.test import SimpleTestCase
 
 from chardata.pushback import pushback_damage
@@ -161,27 +161,20 @@ class ATurnPricesThePushWithTheClientsRoundingTests(SimpleTestCase):
         self.assertAlmostEqual(by_hand / 2, counted - left_out)
 
     def test_dofus2_intimidation(self):
-        # floor(199 / 2) = 99; (99 + 0 + 32) * 3 / 4 = 98.25
         self._check('dofus2', 'Iop', 13108, 0, 3, 98.0)
-        # (99 + 10 + 32) * 3 / 4 = 105.75
         self._check('dofus2', 'Iop', 13108, 10, 3, 105.0)
 
     def test_dofus2_retreating_shot(self):
-        # (99 + 0 + 32) * 4 / 4 = 131
         self._check('dofus2', 'Cra', 13055, 0, 4, 131.0)
 
     def test_touch_intimidation(self):
         for version in ('touch', 'touchbeta'):
             with self.subTest(version=version):
-                # (99.5 + 0 + 32) * 2 / 4 = 65.75
                 self._check(version, 'Iop', 8133, 0, 2, 65.0)
-                # (99.5 + 10 + 32) * 2 / 4 = 70.75
                 self._check(version, 'Iop', 8133, 10, 2, 70.0)
 
     def test_touch_retreat_arrow(self):
-        # (99.5 + 0 + 32) * 4 / 4 = 131.5
         self._check('touch', 'Cra', 5799, 0, 4, 131.0)
 
     def test_touch_rounds_three_cells_at_an_odd_level_without_flooring_the_half_level(self):
-        # level 99: (49.5 + 0 + 32) * 3 / 4 = 61.125, a floored half level gives 60.75
         self._check('touch', 'Cra', 5799, 0, 3, 61.0, level=99)

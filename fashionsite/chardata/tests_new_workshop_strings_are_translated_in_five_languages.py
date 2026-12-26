@@ -40,7 +40,7 @@ NEW_MSGIDS = [
     'to add this set to the workshop.',
     'For items already in the workshop:',
     "Add only what's missing",
-    'Add one more of each',
+    'Add them all again',
 ]
 
 NEW_FORMAT_MSGIDS = [

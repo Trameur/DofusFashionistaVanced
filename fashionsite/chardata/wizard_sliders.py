@@ -32,7 +32,6 @@ def _element_keys(pattern):
 
 
 def _unreachable_stats(game_version):
-    """Stats no item or set bonus of this version carries."""
     from chardata.smart_build import VERSION_WEIGHT_TUNING
     from chardata.stat_availability import stats_with_no_source
     zeroed = VERSION_WEIGHT_TUNING.get(game_version, {}).get('zero_stats', ())
@@ -43,12 +42,12 @@ def _unreachable_stats(game_version):
 
 
 def _damage_is_derived(unreachable):
-    """False on Retro: its gear has plain damage only, so dam keeps its own slider."""
+    """Retro gear has plain damage, with its own dam slider."""
     return not all(key in unreachable for key in _element_keys('%sdam'))
 
 
 def _raw_sections():
-    """(section key, label, keys) for every stat a weight could steer, on any version."""
+    """Return (section key, label, stat keys) for all versions."""
     offense = list(MAIN_STATS) + ['pow', 'dam'] + _element_keys('%sdam') + [
         'ch', 'cridam', 'permedam', 'perrandam', 'perweadam', 'perspedam',
         'pshdam', 'trapdam', 'trapdamper']
@@ -70,7 +69,7 @@ def _raw_sections():
 
 
 def _sections(game_version):
-    """(section key, label, slider keys) for every stat a weight can steer."""
+    """Return (section key, label, slider keys) for this version."""
     unreachable = _unreachable_stats(game_version)
     derived = _damage_is_derived(unreachable)
     offered = []
@@ -148,7 +147,6 @@ class Slider():
         self.key = slider_key
         self.name = slider_name
         self.subsliders = [] if is_section else None
-        # Stats an aggregate sets together
         self.members = members
 
     def calculate(self, weights):
@@ -159,7 +157,6 @@ class Slider():
             self.min_value = 0
             self.max_value = 0
         else:
-            # Widen to fit a weight set on the weights page
             low, high = SLIDER_RANGES[self.key]
             self.abs_value = get_slider_value_from_weights(self.key, weights,
                                                            self.members)
@@ -180,21 +177,19 @@ def get_slider_value_from_weights(slider_key, weights, members=None):
     return weight
 
 def _shown_value(value):
-    """The value the page's slider starts on: JavaScript's Math.round."""
+    """Match JavaScript's Math.round when setting the initial slider value."""
     return int(math.floor(value + 0.5))
 
 def apply_weight_fields(char, fields, prefix, base=None):
-    """Saves the weights a form posts as prefix + key, on top of base or the stored ones."""
+    """Form field names are the supplied prefix plus a stat key."""
     weights = dict(base) if base is not None else get_stats_weights(char)
     for stat in get_structure().get_stats_list():
         weights.setdefault(stat.key, 0)
-    # Values the page showed
     shown = dict(weights)
     game_version = getattr(char, 'game_version', 'dofus3') or 'dofus3'
     unreachable = _unreachable_stats(game_version)
     offered = [key for _key, _name, keys in _sections(game_version)
                for key in keys]
-    # Aggregates first so single resists override them
     offered.sort(key=lambda key: key not in AGGREGATE_SLIDERS)
 
     for slider_key in offered:
@@ -203,7 +198,6 @@ def apply_weight_fields(char, fields, prefix, base=None):
             continue
         members = (_members(slider_key, unreachable)
                    if slider_key in AGGREGATE_SLIDERS else None)
-        # An untouched aggregate would level its resists to their average
         current = get_slider_value_from_weights(slider_key, shown, members)
         if new_slider_value == _shown_value(current):
             continue

@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The levels a Wakfu pet or mount is worn at, and the lines it gives there."""
+"""Wakfu pet and mount levels and stats."""
 
 import collections
 from types import MappingProxyType
@@ -22,11 +22,10 @@ from types import MappingProxyType
 from . import wakfu_sublimations
 from .wakfu_db import level_value
 
-# Levels.pet and Levels.mount are slot levels; Levels.items is {item id: level}
+# Levels.pet and Levels.mount apply to slots. Levels.items maps item IDs to levels.
 Levels = collections.namedtuple(
     'Levels', 'pet mount items', defaults=(None, None, MappingProxyType({})))
 
-# The level_slot a slot level applies to
 PET = 'PET'
 MOUNT = 'MOUNT'
 
@@ -36,14 +35,13 @@ def is_level(level):
 
 
 def highest_cap(structure, slot):
-    """The highest level any item of this slot can reach, 0 when none levels."""
     return max((item.level_cap for item in structure.get_items_list()
                 if getattr(item, 'level_cap', None) is not None
                 and item.level_slot == slot), default=0)
 
 
 def read_levels(structure, pet=None, mount=None, items=None):
-    """The Levels of a request; ValueError when a level cannot be worn."""
+    """Return Levels for the request. Raise ValueError for invalid levels."""
     for name, slot, level in (('pet', PET, pet), ('mount', MOUNT, mount)):
         if level is None:
             continue
@@ -73,7 +71,7 @@ def read_levels(structure, pet=None, mount=None, items=None):
 
 
 def level_of(levels, item):
-    """The level an item is worn at: None when it does not level."""
+    """Return the equipped level, or None for an item without levels."""
     cap = getattr(item, 'level_cap', None)
     if cap is None:
         return None
@@ -87,7 +85,7 @@ def level_of(levels, item):
 
 
 def lines_at(item, level):
-    """[(stat id, value)] an item gives at a level, its stored lines for None."""
+    """Return (stat ID, value) pairs. None uses the stored stats."""
     if level is None:
         return list(item.stats)
     lines = ((stat_id, level_value(base, per_level, level))
@@ -96,7 +94,7 @@ def lines_at(item, level):
 
 
 def worn_lines(structure, item, level, character):
-    """lines_at, and the lines worth a share of the level of the character who wears it."""
+    """Return item stat pairs including bonuses based on character level."""
     return lines_at(item, level) + [
         (structure.get_stat_by_key(key).id, value)
         for key, value in wakfu_sublimations.item_shares(item.id, character)]

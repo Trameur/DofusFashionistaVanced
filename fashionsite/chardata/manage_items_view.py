@@ -223,7 +223,6 @@ def choose_item(request):
     
     if item_stats['type'] == 'Weapon':
         weapon = structure.get_weapon_by_name(item.name, dofus_touch)
-#        item_stats['one_handed'] = item.is_one_handed
         item_stats['ap'] = weapon.ap
         item_stats['crit_chance'] = weapon.crit_chance
         item_stats['crit_bonus'] = weapon.crit_bonus
@@ -239,7 +238,6 @@ def choose_item(request):
     
     or_items = []
     
-    # Handle artificial items(Gelano, Turquoise Dofus)
     for alt_item in structure.get_items_by_or_name(item.or_name, dofus_touch):
         if alt_item.id != item.id:
             or_items.append({'id': alt_item.id, 'name': alt_item.name})
@@ -248,14 +246,7 @@ def choose_item(request):
     return HttpResponseJson(json.dumps(result))        
 
 def reference_parts(reference, pieces):
-    """Read a "<id> <name>" reference without raising on anything else.
-
-    These two endpoints answer the item manager's own JavaScript, so the field
-    is always there in normal use. It is not there when a crawler sends a bare
-    GET, and it has no space when a name is one word; both used to raise and
-    mail the admins a 500 apiece. A reference that cannot be read now yields
-    Nones, which the views already treat as "no such item".
-    """
+    """Split the item manager reference, then pad missing fields with None."""
     parts = (reference or '').split(' ', pieces - 1)
     return parts + [None] * (pieces - len(parts))
 
@@ -392,7 +383,6 @@ def _convert_json_item_to_item(json_item):
         weapon.ap = int(json_item['ap'])
         weapon.crit_chance = int(json_item['crit_chance'])
         weapon.crit_bonus = int(json_item['crit_bonus'])
-#        item.is_one_handed = json_item['one_handed']
         weapon.weapon_type = structure.get_weapon_type_by_name(json_item['weapon_type']).id
         
         for hit in json_item['hits']:

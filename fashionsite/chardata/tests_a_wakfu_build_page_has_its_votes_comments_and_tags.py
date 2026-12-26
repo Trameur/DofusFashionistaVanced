@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The page of a Wakfu build carries its votes, its comments and its tags."""
+"""A Wakfu build page shows votes, comments and tags."""
 
 from django.contrib.auth import get_user_model
 

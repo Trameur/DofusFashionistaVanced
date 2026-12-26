@@ -9,14 +9,14 @@ import uuid
 
 from django.core.management.base import BaseCommand
 
-from chardata.long_search import boot, lane_kinds, release, work_once
+from chardata.long_search import PlannedStop, boot, lane_kinds, release, work_once
 from chardata.site_stats import refresh_from_worker
 
 logger = logging.getLogger(__name__)
 
 
 def _stop(signum, frame):
-    raise SystemExit(0)
+    raise PlannedStop(0)
 
 
 class Command(BaseCommand):
@@ -34,7 +34,7 @@ class Command(BaseCommand):
         parser.add_argument('--lane-count', action='store_true',
                             help='Print how many lanes SEARCH_LANES asks for, then stop.')
         parser.add_argument('--boot', action='store_true',
-                            help='At container start: free the lease, fail what was running, '
+                            help='At container start: free the lease, recover interrupted searches, '
                                  'drop old rows, then stop.')
 
     def handle(self, *args, **options):

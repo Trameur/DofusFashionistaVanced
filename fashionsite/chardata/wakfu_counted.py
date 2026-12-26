@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""How much of a state, a passive or a worn piece the optimizer and the totals of a build count."""
+"""Which Wakfu effects count in the optimizer and build totals."""
 
 import html
 
@@ -18,9 +18,9 @@ from fashionistapulp import wakfu_sublimations
 
 FULL, PART, NONE = 'full', 'part', 'none'
 TOTALS_ONLY, FIRST_TURN, NEVER = 'totals', 'first', 'never'
-#: A conversion with a most it gives, which its text writes on a line of its own
+# Capped conversions show the cap on a separate line.
 CAPPED_CONVERSION = 7
-#: {what is counted: (the sentence of a page, the mark of a card)}
+# Map each verdict to (effect note, card label).
 WORDS = {
     NONE: (gettext_lazy('The optimizer and the totals of a build do not count this effect.'),
            gettext_lazy('Not counted in builds')),
@@ -36,8 +36,7 @@ WORDS = {
 
 
 def counted(entry, lines):
-    """FULL, PART or NONE for an entry of the generated block and the lines of its text: what the
-    block flags is not counted, nor a line it holds nothing for."""
+    """Return FULL, PART or NONE based on flags and matching effect text lines."""
     held = sum(len(entry[name]) for name in ('lines', 'shares', 'conversions')) if entry else 0
     if not held:
         return NONE if lines else FULL
@@ -47,8 +46,7 @@ def counted(entry, lines):
 
 
 def state_verdicts(state, lines):
-    """The keys of WORDS for a state a sublimation or a worn piece gives, [] when the build
-    tools count all of it."""
+    """Return the WORDS keys for a sublimation or worn item state."""
     block = wakfu_sublimations.load()
     if block is None:
         return []
@@ -79,12 +77,11 @@ def marks(verdicts):
 
 
 def state_notes(state, lines):
-    """What to say under the effects of a state, [] when the build tools count all of it."""
     return notes(state_verdicts(state, lines))
 
 
 def item_notes(item_id, language):
-    """[{name, note}] of the effects of a worn piece the build tools do not count in full."""
+    """Return {'name', 'note'} entries for item effects that are not fully counted."""
     return [{'name': state.name, 'note': note}
             for state in catalogue_data.worn_states(item_id, language)
             for note in state_notes(state.id, state.lines)] + [
@@ -93,8 +90,7 @@ def item_notes(item_id, language):
 
 
 def item_marks(item_id, language):
-    """The marks of the card of a worn piece: its stats count, so an effect left out makes it
-    counted in part."""
+    """Use the partial label when any item effect is omitted from the optimizer."""
     found = {verdict for state in catalogue_data.worn_states(item_id, language)
              for verdict in state_verdicts(state.id, state.lines)}
     if found & {NONE, PART, TOTALS_ONLY} or item_id in data.index(language).uncounted:

@@ -83,7 +83,6 @@ def store_weapon_data(item_id, weapon_name, weapon_data):
                 
             new_item.localized_extras = old_item.localized_extras
             
-            #new_item.is_one_handed = old_item.is_one_handed
             
             update_item(old_item, new_item, new_weapon, False)
 
@@ -106,14 +105,6 @@ def store_weapon_data(item_id, weapon_name, weapon_data):
             print('Could not insert item') 
     
     
-    #===========================================================================
-    # store_weapon_data_field(c, item_id, weapon_name, weapon_data,
-    #                         'weapon_crit_hits', 'crit_chance')
-    # store_weapon_data_field(c, item_id, weapon_name, weapon_data,
-    #                         'weapon_crit_bonus', 'crit_bonus')
-    # store_weapon_data_field(c, item_id, weapon_name, weapon_data,
-    #                         'weapon_ap', 'ap')
-    #===========================================================================
     
 def store_weapon_data_field(c, item_id, weapon_name, weapon_data, table, weapon_data_field):
     new_value = weapon_data.get(weapon_data_field)

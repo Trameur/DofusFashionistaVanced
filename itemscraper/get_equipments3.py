@@ -20,6 +20,10 @@ import pickle
 import os
 import re
 import sys
+import sqlite3
+import tempfile
+from contextlib import closing, contextmanager
+from pathlib import Path
 
 current_directory = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(current_directory)
@@ -174,6 +178,53 @@ def best_roll(first, second):
     # -100. The scrapers do not agree on which end comes first.
     return max(v for v in (first, second) if v is not None)
 
+
+def table_counts(db):
+    tables = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+    return {name: db.execute('SELECT COUNT(*) FROM "%s"' % name.replace('"', '""')).fetchone()[0]
+            for (name,) in tables}
+
+
+def previous_catalogue(path):
+    aliases = []
+    match = re.fullmatch(r'item_db_dumped(_beta|_dofus2)?\.dump', path.name)
+    if match:
+        database = path.with_name('items%s.db' % (match.group(1) or ''))
+        if database.is_file():
+            with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True)) as old:
+                if old.execute("SELECT 1 FROM sqlite_master WHERE name='legacy_item_ids'").fetchone():
+                    aliases.extend(old.execute('SELECT old_id, item FROM legacy_item_ids ORDER BY old_id'))
+    if not path.is_file():
+        return {}, aliases
+    with closing(sqlite3.connect(':memory:')) as old:
+        old.executescript(path.read_text(encoding='utf-8'))
+        counts = table_counts(old)
+        # The Touch pet step restores its own aliases after creating the variants.
+        if path.stem not in ('item_db_dumped_touch', 'item_db_dumped_touchbeta') and 'legacy_item_ids' in counts:
+            aliases.extend(old.execute('SELECT old_id, item FROM legacy_item_ids ORDER BY old_id'))
+    return counts, aliases
+
+
+@contextmanager
+def checked_dump(path, previous):
+    temp = tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False)
+    try:
+        with temp:
+            yield temp
+        with closing(sqlite3.connect(':memory:')) as check:
+            check.executescript(Path(temp.name).read_text(encoding='utf-8'))
+            counts = table_counts(check)
+            # Later steps add their own tables. These two equipment tables are optional.
+            for table in counts.keys() | {'item_class_conditions', 'forgeable_items'}:
+                before, after = previous.get(table, 0), counts.get(table, 0)
+                if after * 10 < before * 9:
+                    raise ValueError(f"warning: {table} fell from {before} rows to {after}")
+        os.replace(temp.name, path)
+    finally:
+        if os.path.exists(temp.name):
+            os.remove(temp.name)
+
+
 # Read the original JSON file
 with open(os.path.join(input_dir, 'transformed_equipment.json'), 'r', encoding='utf-8') as f:
     original_data = json.load(f)
@@ -181,8 +232,15 @@ with open(os.path.join(input_dir, 'transformed_equipment.json'), 'r', encoding='
 with open(os.path.join(input_dir, 'transformed_sets.json'), 'r', encoding='utf-8') as f:
     original_sets = json.load(f)
 
-# Open the .dump file for writing
-with open(dump_output_path, 'w', encoding='utf-8') as f:
+for kind, records in (('item', original_data), ('set', original_sets)):
+    for record in records:
+        name = record.get('name_en')
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(f"warning: missing name_en for {kind} {record.get('ankama_id')}")
+
+dump_path = Path(dump_output_path).absolute()
+previous_counts, previous_aliases = previous_catalogue(dump_path)
+with checked_dump(dump_path, previous_counts) as f:
     # Write initial SQL commands
     f.write("PRAGMA foreign_keys=OFF;\nBEGIN TRANSACTION;\nCREATE TABLE item_types\n             (id INTEGER PRIMARY KEY AUTOINCREMENT, name text);\n")
 
@@ -418,8 +476,7 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
               FOREIGN KEY(item) REFERENCES items(id),
               FOREIGN KEY(stat) REFERENCES stats(id));\n""")
 
-    def _gate(text):
-        """'Strength > 450' -> (stat index, is_max, the value that still fits)."""
+    def _gates(text):
         parts = text.split()
         if len(parts) > 3:
             parts = [" ".join(parts[:-2]), parts[-2], parts[-1]]
@@ -427,9 +484,11 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
             return None
         stat_index = list(STAT_NAME_TO_KEY_LOCAL).index(parts[0]) + 1
         if parts[1] == '<':
-            return (stat_index, 1, int(parts[2]) - 1)
+            return [(stat_index, 1, int(parts[2]) - 1)]
         if parts[1] == '>':
-            return (stat_index, 0, int(parts[2]) + 1)
+            return [(stat_index, 0, int(parts[2]) + 1)]
+        if parts[1] == '=':
+            return [(stat_index, bound, int(parts[2])) for bound in (0, 1)]
         return None
 
     for item in original_data:
@@ -439,11 +498,12 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
                 continue
             branches = []
             for branch in condition_string.split('|'):
-                gates = [_gate(text) for text in branch.split('&')]
-                if any(g is None for g in gates):
+                groups = [_gates(text) for text in branch.split('&')]
+                if None in groups:
+                    print(f"warning: unsupported alternative for item {item_id}: {condition_string}")
                     branches = []
                     break
-                branches.append(gates)
+                branches.append([gate for group in groups for gate in group])
             for number, gates in enumerate(branches):
                 for stat_index, is_max, value in gates:
                     f.write(f"INSERT INTO item_or_conditions VALUES({item_id},{number},{stat_index},{is_max},{value});\n")
@@ -454,6 +514,16 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
     f.write("""CREATE TABLE legacy_item_ids
              (old_id INTEGER PRIMARY KEY, item INTEGER,
               FOREIGN KEY(item) REFERENCES items(id));\n""")
+    physical_ids = set(item_to_id.values())
+    aliases = {}
+
+    def add_alias(old_id, target):
+        if old_id in physical_ids:
+            raise ValueError(f"warning: legacy item id {old_id} for {target} conflicts with an item row")
+        if old_id in aliases and aliases[old_id] != target:
+            raise ValueError(f"warning: conflicting targets for legacy item id {old_id}: {aliases[old_id]} and {target}")
+        aliases[old_id] = target
+
     for item in original_data:
         branch_count = item.get('or_branch_count') or 0
         if branch_count < 2:
@@ -462,7 +532,12 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
         for number in range(1, branch_count):
             old_id = item['ankama_id'] + DUPLICATE_ID_OFFSET * number
             if old_id != item_id:
-                f.write(f"INSERT OR IGNORE INTO legacy_item_ids VALUES({old_id},{item_id});\n")
+                add_alias(old_id, item_id)
+    for old_id, target in previous_aliases:
+        if target in physical_ids or old_id in aliases or old_id in physical_ids:
+            add_alias(old_id, target)
+    for old_id, item_id in aliases.items():
+        f.write(f"INSERT OR IGNORE INTO legacy_item_ids VALUES({old_id},{item_id});\n")
 
     # Write CREATE TABLE for min_rank_to_equip
     f.write("""CREATE TABLE min_rank_to_equip
@@ -694,7 +769,7 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
 
     for item in original_data:
         item_id = item_to_id[id(item)]
-        if 'special_spell_en' in item:
+        if any(f'special_spell_{lang}' in item for lang in LANGUAGES):
             for lang in LANGUAGES:
                 special_spell_key = f'special_spell_{lang}'
                 if special_spell_key in item:
@@ -719,7 +794,7 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
             if lang == 'en':
                 continue
             name_key = f'name_{lang}'
-            if name_key in item:
+            if item.get(name_key) is not None:
                 name = item[name_key]
                 f.write(f"INSERT INTO item_names VALUES({item_id}, '{lang}', '{escape_single_quotes(name)}');\n")
 
@@ -737,7 +812,7 @@ with open(dump_output_path, 'w', encoding='utf-8') as f:
             if lang == 'en':
                 continue
             name_key = f'name_{lang}'
-            if name_key in item:
+            if item.get(name_key) is not None:
                 name = item[name_key]
                 f.write(f"INSERT INTO set_names VALUES({set_id}, '{lang}', '{escape_single_quotes(name)}');\n")
 

@@ -14,12 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Whether a build is played under the Dofus Touch TemporiX rules.
-
-The rules themselves live in fashionistapulp/temporix.py. This only reads the
-switch a build carries in its options, for the pages that need to know it:
-the minimums, the spell panel, the solution and the gallery.
-"""
+"""Read the TemporiX flag on Touch builds and saved solutions."""
 from datetime import date
 
 from chardata.char_blobs import read_char_blob
@@ -34,7 +29,6 @@ def temporix_window():
 
 
 def char_uses_temporix(char):
-    """The switch as the build carries it now: what its next solve will use."""
     if char is None or not getattr(char, 'options', None):
         return False
     options = read_char_blob(char.options, {}, 'options', char)
@@ -42,11 +36,6 @@ def char_uses_temporix(char):
 
 
 def solution_uses_temporix(solution, game_version):
-    """Whether a stored solution was solved under the TemporiX rules.
-
-    Not the same question as the switch: a build switched without being solved
-    again still shows the values of its last solve, and every page that shows
-    those values has to read them the same way.
-    """
+    """Read the flag saved with the solve."""
     options = (getattr(solution, 'input', None) or {}).get('options')
     return temporix.is_on(options, game_version)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The database backup must upload through the boto3 Bucket API it actually gets, not a boto2 one."""
+"""A complete database dump uploads through the boto3 Bucket API."""
 import importlib.util
 import os
 import sys
@@ -11,7 +11,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__),
 
 
 def load_backup_module():
-    """Imports backup_db.py from the repository root, which is not on sys.path from manage.py."""
+    """Load the root script, which is outside manage.py's import path."""
     path = os.path.join(REPO, 'backup_db.py')
     if not os.path.exists(path):
         return None
@@ -23,7 +23,7 @@ def load_backup_module():
 
 
 class ABoto3Bucket(object):
-    """Only the surface a real boto3 Bucket has."""
+    """Expose the boto3 Bucket upload method."""
 
     def __init__(self):
         self.uploaded = []
@@ -50,7 +50,7 @@ class TheBackupCanReachS3(unittest.TestCase):
         self.assertEqual([('/tmp/x.dump.gz', 'x.dump.gz')], bucket.uploaded)
 
     def test_the_old_boto2_call_would_have_failed_here(self):
-        """The positive control: reproduces the bug so the mock above cannot pass by accepting anything."""
+        """The boto2 upload call fails against a boto3 Bucket."""
         bucket = ABoto3Bucket()
         with self.assertRaises(AttributeError):
             bucket.new_key('x.dump.gz')
@@ -61,7 +61,7 @@ class TheBackupCanReachS3(unittest.TestCase):
         self.assertIn('credentials', str(caught.exception))
 
     def test_a_failed_dump_stops_the_run(self):
-        """A short dump used to be uploaded as if it were a backup."""
+        """An incomplete dump must stay off S3."""
         with mock.patch.object(self.backup.subprocess, 'call', return_value=1):
             with mock.patch('builtins.open', mock.mock_open()):
                 with self.assertRaises(RuntimeError) as caught:

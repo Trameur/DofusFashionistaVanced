@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A screen reader names each tick box of the build list and each link field of the comparison
-picker."""
+"""Build list checkboxes and comparison link fields have accessible names."""
 
 import re
 from html import unescape

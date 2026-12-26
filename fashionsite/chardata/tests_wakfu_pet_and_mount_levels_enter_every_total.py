@@ -39,8 +39,7 @@ def companion(ident, type_id, name, lines, level=0):
     }
 
 
-# The cap of each leveled item is the emm of its row; eop is left at 50 so a
-# cap read from the wrong field shows
+# The emm field gives the level cap.
 PET_ROWS = [{'id': 1, 'item': PET_A, 'eoq': 50, 'eop': 50, 'emm': 50},
             {'id': 2, 'item': PET_SMALL, 'eoq': 50, 'eop': 50, 'emm': 25},
             {'id': 3, 'item': PET_FEROX, 'eoq': 50, 'eop': 50, 'emm': 50},
@@ -65,7 +64,7 @@ GATES = [
 
 
 def write_inputs(directory, items, pets, mounts):
-    """The open data dump and the one decoded client of a build; their paths."""
+    """Return the paths to the open data dump and the decoded client."""
     dump = directory / 'transformed_wakfu.json'
     dump.write_text(json.dumps({'version': VERSION, 'equipment': items, 'breeds': BREEDS,
                                 'labels': {}, 'nations': {}}), encoding='utf-8')
@@ -113,7 +112,7 @@ class ACompanionCase(InventedItemsCase):
         return self.build(levels=self.levels(**given)).totals(worn)
 
     def except_for(self, *kept):
-        """Every pet and charm this class adds but those kept."""
+        """Return the IDs of all fixture pets and charms except those kept."""
         return set(PETS) - set(kept)
 
 

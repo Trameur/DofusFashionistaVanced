@@ -22,8 +22,6 @@ def spell(ident, effect_ids, breed=0):
             'effect_ids': effect_ids}
 
 
-# Spell 40 lists effect 500 (which runs group 500) and effect 502. Effect 501 and
-# effect 900 carry the container SPELL 40 and 41 but no spell lists them.
 EFFECTS = [
     effect(500, 330, 'SPELL', 40), effect(501, 20, 'GROUP', 500, [4.0, 0.5]),
     effect(502, 20, 'SPELL', 40, [1.0, 0.0]), effect(503, 20, 'SPELL', 40, [9.0, 0.0]),

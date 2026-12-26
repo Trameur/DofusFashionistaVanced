@@ -8,8 +8,7 @@ WEIGHTS = {'dmg_fire_percent': 1, 'dmg_water_percent': 0.5, 'ap': 100, 'hp': 0.0
 
 
 class AStateReadsASpreadLineWhereItLandsTests(SublimationModelCase):
-    """A helmet with 600 mastery in one element, which the weights land on fire, and a belt
-    with 100 water mastery."""
+    """The build lands the helmet's single-element mastery on fire."""
 
     @classmethod
     def catalogue(cls):

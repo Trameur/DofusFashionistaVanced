@@ -32,8 +32,7 @@ class _Links(HTMLParser):
 
 
 class AGermanWakfuPageKeepsItsLanguageTests(TestCase):
-    """The language of a Wakfu item page is the one in the URL, and German keeps the English
-    game texts the data holds, marked as English."""
+    """Wakfu item pages follow the URL's language and mark English game text in German."""
 
     def setUp(self):
         cache.clear()

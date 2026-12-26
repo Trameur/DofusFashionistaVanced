@@ -121,7 +121,6 @@ def ids(worn):
 
 
 class InventedItemsCase(SimpleTestCase):
-    """A Wakfu database of the items above, built the way update_data_wakfu builds the real one."""
 
     NATIONS = {}
 
@@ -140,7 +139,7 @@ class InventedItemsCase(SimpleTestCase):
         directory = Path(cls.temp.name)
         cls.db = directory / 'items_wakfu.db'
         cls.build_db(directory, cls.catalogue())
-        # A second build without the removed helm flags it removed, keeping its id
+        # An item missing from the next import keeps its ID and is marked removed.
         cls.build_db(directory, [one for one in cls.catalogue() if one['id'] != HELM_REMOVED])
         with mock.patch.object(structure_module, 'get_items_db_path', return_value=str(cls.db)):
             cls.structure = structure_module.Structure('wakfu')
@@ -165,7 +164,7 @@ class InventedItemsCase(SimpleTestCase):
         return self.structure.get_item_by_id(ident)
 
     def best_per_slot(self, weights, forbidden=(), level=LEVEL):
-        """The item each slot would hold if no rule linked the slots."""
+        """Return the best item per slot before applying rules that span slots."""
         from fashionistapulp.wakfu_model import WakfuBuild
         build = WakfuBuild(self.structure, level, weights, forbidden)
         best = {}
@@ -261,7 +260,6 @@ class TheWakfuSolveObeysTheStatRulesTests(InventedItemsCase):
         best = self.best_per_slot({'hp': 1}, forbidden)
         self.assertEqual(3, sum(one.id in CRIT_ITEMS for one in best.values()))
         build, worn = self.solve({'hp': 1}, forbidden=forbidden)
-        # Base 3 and -6 a piece: two pieces stand at -9, a third would stand at -15
         self.assertEqual(2, sum(one.id in CRIT_ITEMS for one in worn.values()))
         self.assertGreater(3 + build.totals(worn)['ferocity'], -10)
 
@@ -330,7 +328,7 @@ class TheWakfuSolveHonoursLocksTests(InventedItemsCase):
 
 
 def stopped_on_time(status):
-    """RowTableProblem.run that gives the solver's answer and then the status CBC leaves after its clock."""
+    """Return a solver wrapper that sets the mock timeout status and a list of calls."""
     from fashionistapulp.wakfu_lpproblem import RowTableProblem
     real = RowTableProblem.run
     calls = []
@@ -417,7 +415,6 @@ class TheWakfuSolveBuildNeedsAnElementAndAReachTests(InventedItemsCase):
 
     def test_a_solve_that_finds_no_set_says_why(self):
         from fashionistapulp import wakfu_solve
-        # Three items of 5 AP each would put the character over the AP cap
         result = wakfu_solve.solve_build(
             self.structure, level=LEVEL, elements=('fire',), reach='melee', allow_legacy=True,
             locked=[(AP_HELM, None), (AP_AMULET, None), (AP_CHEST, None)])
@@ -709,11 +706,10 @@ class TheWakfuBuildCommandNeedsAnElementAndAReachTests(InventedItemsCase):
 
 MIRROR_NEEDED = 'no Wakfu mirror: run update_data_wakfu.py'
 
-# Properties Ankama does not name in itemProperties.json, reviewed by hand: id -> live gear items
-# 4 sits on two items and 9 on five, statless gear included (build 1.93.1.62); neither changes who may wear the item
+# Maps unnamed item property IDs to counts of live gear. Neither limits who can wear the item.
 REVIEWED_UNNAMED_PROPERTIES = {4: 2, 9: 5}
 
-# Every key name anywhere in items.json of build 1.93.1.62; no field says who may wear an item
+# The listed items.json fields do not include a wearer restriction.
 ITEM_KEYS_1_93_1_62 = frozenset((
     'actionId areaShape areaSize baseParameters bindType color definition description '
     'doubleBonusPosition effect en equipEffects es femaleGfxId fr gfxId graphicParameters id '
@@ -820,13 +816,12 @@ class TheWakfuSolveObeysEquipConditionsTests(InventedItemsCase):
                                              forbidden=[STATLESS_RING_Z]))
 
     def test_a_critical_hit_window_holds_with_and_without_the_piece(self):
-        # Base 3: the +6 helm stands at 9, outside the window; the +3 amulet at 6
         self.assertGreaterEqual(3 + self.stat(self.by_id(WINDOW_HELM), 'ferocity'), 8)
         flat = [SWORD_NEEDY] + list(CRIT_ITEMS)
         worn = self.worn_ids(forbidden=flat, class_id=ALPHA)
         self.assertNotIn(WINDOW_HELM, worn)
         self.assertIn(WINDOW_AMULET, worn)
-        # A negative piece may offset the helm: the window is read on the total
+        # Critical hit requirements apply to the build's total.
         self.assertIn(WINDOW_HELM, self.worn_ids(forbidden=[SWORD_NEEDY], class_id=ALPHA))
         self.assertEqual(['condition'], self.rules({'HEAD': WINDOW_HELM}, class_id=ALPHA))
         self.assertEqual([], self.violations({'NECK': WINDOW_AMULET}, class_id=ALPHA))
@@ -948,7 +943,7 @@ class TheRealClassTurnSolveIsLegalTests(RealWakfuDataCase):
         from fashionistapulp.wakfu_criteria import base_values
         from fashionistapulp.wakfu_exclusions import default_exclusions
         structure = get_structure('wakfu')
-        # Ankama class id 8 is the Iop
+        # Ankama class ID 8 is Iop.
         result = wakfu_solve.solve_build(structure, level=245, elements=('fire',), reach='melee',
                                          class_id=8, seconds=75)
         self.assertIsNotNone(result.worn)

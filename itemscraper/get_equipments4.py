@@ -36,19 +36,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'fashionistapulp
 
 from fashionistapulp.fashion_util import normalize_name, safe_icon_name
 
-# One aborted TLS handshake used to take the whole step down; a timeout and retries keep the run going
 REQUEST_TIMEOUT = 30
 
-# Dofus 2's art is on Ankama's own CDN, under the icon id that the dofusdude
-# mirror's urls carry (/img/item/6007-200.png). Same drawing, first hand; the
-# mirror stays as the fallback.
+# The mirror URL carries the icon ID used by Ankama's Dofus 2 CDN.
 ANKAMA_CDN = 'https://static.ankama.com/'
 ANKAMA_DOFUS2_ICON = ANKAMA_CDN + 'dofus/www/game/items/200/%s.png'
 MIRROR_ICON_ID = re.compile(r'/img/item/(\d+)(?:-\d+)?\.png$')
 
 
 def source_urls(item, game_version):
-    """The urls to try for an item's picture, first hand first."""
     urls = []
     if game_version == 'dofus2':
         match = MIRROR_ICON_ID.search(item.get('image_url') or '')
@@ -65,7 +61,7 @@ LOCAL_ICON_SCALES = {'128': '2x', '64': '1x'}
 
 
 def local_icon(item, folder):
-    """The picture of an item in a doduda image export (2x/<icon>.png for the -128 url), or None."""
+    """Return bytes from a doduda image export, or None."""
     for url in (item.get('image_url'), item.get('image_url_fallback')):
         match = _SIZED_ICON.search(url or '')
         if not match:
@@ -81,13 +77,11 @@ def local_icon(item, folder):
 
 
 def sanitize_filename(name):
-    # The runtime looks icons up under safe_icon_name(normalize_name(item)),
-    # so the files must be written under that exact name.
+    # The runtime uses the same filenames to look up icons.
     return safe_icon_name(normalize_name(name))
 
 
 def make_session():
-    """One connection for the whole run, retried when it drops."""
     session = requests.Session()
     retry = Retry(total=3, connect=3, read=3, backoff_factor=1,
                   status_forcelist=(429, 500, 502, 503, 504),
@@ -99,7 +93,6 @@ def make_session():
 
 
 def images_differ(existing_path, new_content, threshold=0.01):
-    """Return True if the difference between images exceeds the threshold."""
     if not os.path.exists(existing_path):
         return True
     try:
@@ -125,9 +118,6 @@ def fetch_image(session, url):
         print(f"Failed to download {url}: {exc}")
         return None, True
     if response.status_code != 200:
-        # The source is up and has nothing there: item 1332 answers 404 on
-        # both Dofus 3 and the beta. That never failed a run before, and it
-        # must not now, or every run reads FAILED and nobody looks any more.
         print(f"Failed to download {url}: HTTP {response.status_code}")
         return None, False
     return response.content, False
@@ -167,7 +157,6 @@ def main():
         data = json.load(f)
 
     current_directory = os.path.dirname(os.path.abspath(__file__))
-    # dofus3 and touch share the root items/ directory.
     version_subdir = '' if game_version in ('dofus3', 'touch') else game_version + '/'
 
     target_directories = [
@@ -191,10 +180,7 @@ def main():
             if original_name != sanitized_name:
                 print(f"Filename modified: {original_name} -> {sanitized_name}")
 
-            # Both directories hold the same file, so it is fetched once. The
-            # next url is another source or another size of the same artwork
-            # (see image_url_fallback in get_equipments2.py), tried only when
-            # this one answered without it: a dropped connection fails the item.
+            # get_equipments2.py sets image_url_fallback to another source or size.
             new_content, connection_failed = None, False
             if args.local_icons:
                 new_content = local_icon(item, args.local_icons)

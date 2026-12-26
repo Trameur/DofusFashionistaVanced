@@ -319,7 +319,7 @@ def solve_build(structure, *, level, elements, reach, class_id=None,
                 mount_level=None, item_levels=None, runes=wakfu_runes.OPTIMISTIC,
                 rune_tier=None, sublimations=wakfu_sublimations.OPTIMISTIC,
                 passives=wakfu_sublimations.SOLVE, opt_in=None, preset=None,
-                content='pvm', minimums=None, point=None):
+                content='pvm', minimums=None, point=None, damage_top=None):
     """Best legal set for a role within `seconds` of wall time.
 
     Without a preset the role is a damage dealer: elements (1 to 4 of fire, water, earth,
@@ -357,6 +357,7 @@ def solve_build(structure, *, level, elements, reach, class_id=None,
     minimums: {stat key: lowest total, base values included} every set keeps, with a preset
     only; no set and INFEASIBLE when nothing reaches them.
     point: {stat key: total} the search starts from, the totals of a set found before.
+    damage_top: the most damage the search of that set saw, which the damage floor counts too.
     """
     started = time.monotonic()
     deadline = started + seconds
@@ -437,7 +438,7 @@ def solve_build(structure, *, level, elements, reach, class_id=None,
                               state=state, aptitudes=aptitudes, battleground=battleground,
                               levels=levels, runes=rune_mode, rune_tier=rune_tier,
                               sublimations=sublimations, passives=passives, opt_in=opt_in,
-                              damage_floor=floor_share, point=point)
+                              damage_floor=floor_share, point=point, damage_top=damage_top)
     unlocks = _unlocks(structure, level, class_id or None, forbidden, state)
     best = model.best
     if best is not None:

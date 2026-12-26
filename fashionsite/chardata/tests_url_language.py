@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The page language comes from the URL slug, not from Accept-Language."""
+"""Localized slugs and prefixes must select the page language."""
 
 import re
 import unicodedata
@@ -44,7 +44,6 @@ TWIGGY_SWORD = {
 
 
 def normalise(value):
-    """Mirrors chardata.encyclopedia_view._normalized_slug closely enough."""
     if not value:
         return ''
     text = unicodedata.normalize('NFKD', value.lower())
@@ -67,7 +66,6 @@ class LanguageFromSlugTest(TestCase):
             'fr')
 
     def test_unknown_slug_returns_none_so_the_caller_keeps_its_language(self):
-        # A stale or hand-edited slug must not silently switch the page.
         self.assertIsNone(
             language_from_slug(TWIGGY_SWORD, 'not-a-real-item', normalise))
 
@@ -76,7 +74,6 @@ class LanguageFromSlugTest(TestCase):
         self.assertIsNone(language_from_slug(TWIGGY_SWORD, None, normalise))
 
     def test_an_ambiguous_slug_answers_in_english(self):
-        """Untranslated proper nouns answer in English."""
         names = {'en': 'Crocodyl', 'de': 'Crocodyl', 'fr': 'Crocodyl',
                  'es': 'Crocodyl', 'pt': 'Crocodyl'}
         self.assertEqual(language_from_slug(names, 'crocodyl', normalise), 'en')
@@ -88,7 +85,6 @@ class LanguageFromSlugTest(TestCase):
         self.assertIn(first, names)
 
     def test_a_translated_name_still_wins_over_english(self):
-        # Ambiguity only decides when the slug matches several languages.
         names = {'en': 'Twiggy Sword', 'fr': 'Epee de Boisaille'}
         self.assertEqual(
             language_from_slug(names, 'epee-de-boisaille', normalise), 'fr')
@@ -156,7 +152,6 @@ class AlternateUrlsTest(TestCase):
             BASE + '/encyclopedia/item/equipment/44-espada-de-maderucha/')
 
     def test_every_alternate_is_distinct(self):
-        # Two languages on one URL tell Google they are the same page
         alternates = build_alternate_urls(self._builder, TWIGGY_SWORD, BASE,
                                           normalise)
         self.assertEqual(len(set(alternates.values())), len(alternates))
@@ -201,14 +196,13 @@ class RedirectTest(TestCase):
         return request
 
     def test_anonymous_visitor_is_never_redirected(self):
-        # Every crawler is anonymous
         request = self._request()
         self.assertIsNone(
             redirect_target_for_user(request, 'es', self.alternates))
 
     def test_request_without_session_cookie_never_touches_the_user(self):
         request = self.factory.get('/encyclopedia/item/equipment/44-twiggy-sword/')
-        request.user = _ExplodingUser()  # accessing it would fail the test
+        request.user = _ExplodingUser()
         self.assertIsNone(explicit_user_language(request))
 
     def test_post_is_never_redirected(self):
@@ -230,7 +224,6 @@ class RedirectTest(TestCase):
                 redirect_target_for_user(request, 'es', self.alternates))
 
     def test_no_redirect_when_the_target_is_the_current_path(self):
-        # Guards against a loop even if the language detection disagrees.
         path = '/encyclopedia/item/equipment/44-epee-de-boisaille/'
         request = self._request(path=path, signed_in_language='fr')
         with _language(request):
@@ -264,7 +257,6 @@ class VaryHeaderTest(TestCase):
         self.assertEqual(response['Vary'].count('Cookie'), 1)
 
 
-# --- test doubles ---------------------------------------------------------
 
 class _AnonymousUser(object):
     is_authenticated = False
@@ -283,7 +275,6 @@ class _ExplodingUser(object):
 
 
 class _language(object):
-    """Stands in for the stored account language without touching the database."""
 
     def __init__(self, request):
         self.request = request
@@ -302,14 +293,12 @@ class _language(object):
 
 
 class EncyclopediaItemPageTest(TestCase):
-    """End to end, as a crawler: no Accept-Language, no cookies."""
 
     FR = '/encyclopedia/item/equipment/44-epee-de-boisaille/'
     ES = '/encyclopedia/item/equipment/44-espada-de-maderucha/'
     EN = '/encyclopedia/item/equipment/44-twiggy-sword/'
 
     def _fetch(self, path):
-        # No HTTP_ACCEPT_LANGUAGE: this is the crawler's request.
         return self.client.get(path)
 
     def _head(self, path):
@@ -343,7 +332,7 @@ class EncyclopediaItemPageTest(TestCase):
 
     @staticmethod
     def _alternate_links(html):
-        """(hreflang, href) pairs in any order, the minifier sorts attributes."""
+        """Return (hreflang, href) pairs regardless of attribute order."""
         pairs = []
         for tag in re.findall(r'<link\b[^>]*hreflang=[^>]*>', html):
             lang = re.search(r'hreflang="([^"]+)"', tag)
@@ -353,7 +342,6 @@ class EncyclopediaItemPageTest(TestCase):
         return pairs
 
     def test_hreflang_targets_are_reciprocal(self):
-        # Google ignores hreflang sets whose members do not point back.
         html = self._head(self.FR)
         targets = self._alternate_links(html)
         self.assertTrue(targets, 'no alternate links found in the page head')
@@ -384,7 +372,6 @@ class EncyclopediaItemPageTest(TestCase):
 
 
 class LocalisedSlugPagesTest(TestCase):
-    """The same rule, applied to monsters, resources and sets."""
 
     @staticmethod
     def _conn():
@@ -399,7 +386,7 @@ class LocalisedSlugPagesTest(TestCase):
             return builder(name)
 
     def _assert_page_is_self_canonical(self, path, expected_fragment):
-        response = self.client.get(path)  # no Accept-Language: a crawler
+        response = self.client.get(path)
         self.assertEqual(response.status_code, 200, path)
         html = response.content.decode('utf-8')
         canonical = re.search(r'<link[^>]*rel="canonical"[^>]*>', html)
@@ -448,7 +435,6 @@ class LocalisedSlugPagesTest(TestCase):
         finally:
             conn.close()
 
-        # Resources without a recipe 404: walk until one is published
         checked = 0
         for ankama_id, subtype, name_en, name_fr in rows:
             path_en = self._localised_path(
@@ -499,7 +485,6 @@ class LocalisedSlugPagesTest(TestCase):
         self.assertTrue(checked, 'no published bilingual set to check')
 
     def test_every_localised_page_type_emits_hreflang(self):
-        # A view that forgets alternate_urls emits no hreflang
         html =self.client.get(
             '/encyclopedia/item/equipment/44-twiggy-sword/'
         ).content.decode('utf-8')
@@ -507,7 +492,6 @@ class LocalisedSlugPagesTest(TestCase):
 
 
 class LocalisedSitemapTest(TestCase):
-    """Localised pages have to be submitted in the sitemaps."""
 
     def test_the_index_lists_a_file_per_submitted_language(self):
         xml = self.client.get('/sitemap.xml').content.decode('utf-8')
@@ -524,7 +508,6 @@ class LocalisedSitemapTest(TestCase):
             200)
 
     def test_the_english_sections_keep_their_names(self):
-        # Already submitted to Search Console
         xml =self.client.get('/sitemap.xml').content.decode('utf-8')
         for section in ('pages', 'items', 'sets', 'resources', 'monsters'):
             self.assertIn('sitemap-%s.xml' % section, xml)
@@ -553,7 +536,6 @@ class LocalisedSitemapTest(TestCase):
 
 
 class InternalLinksStayInLanguageTest(TestCase):
-    """Links on a localised page stay in its language."""
 
     FRENCH = '/encyclopedia/item/equipment/44-epee-de-boisaille/'
     SPANISH = '/encyclopedia/item/equipment/44-espada-de-maderucha/'
@@ -564,12 +546,11 @@ class InternalLinksStayInLanguageTest(TestCase):
 
     @staticmethod
     def _without_hreflang(html):
-        """Drops the hreflang links, which name other languages on purpose."""
         return re.sub(r'<link[^>]*hreflang[^>]*>', '', html)
 
     @staticmethod
     def _without_language_selector(html):
-        """Drops the flag destinations, found by data-next whatever the tag."""
+        """data-next identifies the language flags."""
         return re.sub(r'<[a-z]+[^>]*data-next[^>]*>', '', html)
 
     def test_a_french_page_does_not_link_to_the_english_item(self):
@@ -610,7 +591,6 @@ class InternalLinksStayInLanguageTest(TestCase):
 
 
 class SubmittedUrlsAnswerTest(TestCase):
-    """Every URL in a sitemap answers, sampled on the item sections."""
 
     SAMPLE = 4
 
@@ -658,7 +638,6 @@ class SubmittedUrlsAnswerTest(TestCase):
 
 
 class HubLanguagePrefixTest(TestCase):
-    """Pages with no name of their own carry their language in a prefix."""
 
     HUBS = ('/', '/guides/', '/encyclopedia/', '/encyclopedia/sets/',
             '/encyclopedia/monsters/')
@@ -693,14 +672,12 @@ class HubLanguagePrefixTest(TestCase):
         self.assertIn('/es/encyclopedia/', html)
 
     def test_an_entity_url_never_takes_a_prefix(self):
-        # Entities carry their language in the slug, a typed prefix is moved off
         answer = self.client.get('/es/encyclopedia/item/equipment/44-espada-de-maderucha/')
         self.assertEqual(301, answer.status_code)
         self.assertEqual('/encyclopedia/item/equipment/44-espada-de-maderucha/', answer['Location'])
 
 
 class VersionAndLanguageMatrixTest(TestCase):
-    """Every game version behaves like every other one."""
 
     VERSIONS = tuple(version_keys())
     LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
@@ -710,7 +687,7 @@ class VersionAndLanguageMatrixTest(TestCase):
     @staticmethod
     def _path(version, language, hub):
         path = hub if version == 'dofus3' else '/%s%s' % (version, hub)
-        # Language first: that is the order i18n_patterns builds.
+        # i18n_patterns puts the language prefix first.
         return path if language == 'en' else '/%s%s' % (language, path)
 
     def test_every_version_answers_in_every_language(self):
@@ -734,7 +711,6 @@ class VersionAndLanguageMatrixTest(TestCase):
                                      path)
 
     def test_the_version_survives_a_language_prefix(self):
-        """GameVersionMiddleware finds the version behind a language prefix."""
         from chardata.middleware import GameVersionMiddleware
 
         for version in self.VERSIONS:
@@ -777,7 +753,6 @@ class VersionAndLanguageMatrixTest(TestCase):
 
 
 class UnprefixedUrlsKeepNegotiatingTest(TestCase):
-    """Unprefixed urls still negotiate, though i18n_patterns forces English."""
 
     def _lang_of(self, path, **headers):
         html = self.client.get(path, **headers).content.decode('utf-8')
@@ -794,7 +769,6 @@ class UnprefixedUrlsKeepNegotiatingTest(TestCase):
                         language)
 
     def test_a_crawler_always_gets_the_default_language(self):
-        # No Accept-Language, no cookie: a crawler
         for path in ('/faq/', '/about/', '/encyclopedia/', '/guides/'):
             with self.subTest(path=path):
                 self.assertEqual(self._lang_of(path), 'en')
@@ -809,7 +783,6 @@ class UnprefixedUrlsKeepNegotiatingTest(TestCase):
                         language)
 
     def test_an_entity_url_ignores_the_header_too(self):
-        # The slug carries the language
         for header in ('en', 'fr', 'de'):
             with self.subTest(header=header):
                 self.assertEqual(
@@ -820,7 +793,6 @@ class UnprefixedUrlsKeepNegotiatingTest(TestCase):
 
 
 class EverySubmittedPageIsItsOwnCanonicalTest(TestCase):
-    """Every url of sitemap-pages.xml is its own canonical, on every version."""
 
     @staticmethod
     def _canonical(html):
@@ -852,14 +824,12 @@ class EverySubmittedPageIsItsOwnCanonicalTest(TestCase):
 
 
 class LanguageSelectorTest(TestCase):
-    """The flag has to work for a visitor who is not signed in."""
 
     PAGES = ('/guides/getting-started/',
              '/encyclopedia/item/equipment/44-twiggy-sword/')
 
     @staticmethod
     def _destination(html, language):
-        """The flag's destination, in any attribute order and on any tag."""
         for tag in re.findall(r'<[a-z]+[^>]*>', html):
             if 'id="flag-%s"' % language not in tag:
                 continue
@@ -901,7 +871,6 @@ class LanguageSelectorTest(TestCase):
 
 
 class OneSlugFunctionTest(TestCase):
-    """Published url and lookup build the slug with the same rule."""
 
     def test_the_two_agree_on_every_name_in_the_database(self):
         import sqlite3
@@ -934,12 +903,10 @@ class OneSlugFunctionTest(TestCase):
 
         published = _slugify_name("Coldbruela's Boots", 'item')
         self.assertEqual(_normalized_slug("Coldbruela's Boots"), published)
-        # A slug stays the same when slugified again
         self.assertEqual(_normalized_slug(published), published)
 
 
 class HubAlternatesTest(TestCase):
-    """A hub announces its five languages with hreflang."""
 
     def test_a_hub_announces_its_translations(self):
         for path in ('/encyclopedia/', '/es/encyclopedia/',
@@ -951,7 +918,6 @@ class HubAlternatesTest(TestCase):
 
     def test_the_announced_urls_answer_in_that_language(self):
         html = self.client.get('/es/encyclopedia/').content.decode('utf-8')
-        # Tag by tag: the minifier sorts attributes
         pairs = []
         for tag in re.findall(r'<link\b[^>]*hreflang=[^>]*>', html):
             code = re.search(r'hreflang="([^"]+)"', tag)
@@ -969,7 +935,6 @@ class HubAlternatesTest(TestCase):
                 self.assertEqual(declared.group(1).split('-')[0], language)
 
     def test_no_page_announces_an_alternate_that_is_not_there(self):
-        """Every alternate a page announces answers."""
         announced = 0
         for path in ('/faq/', '/about/', '/es/faq/', '/encyclopedia/',
                      '/fr/guides/'):
@@ -1003,19 +968,16 @@ class HubAlternatesTest(TestCase):
 
 
 class RepeatedVersionVariantTest(TestCase):
-    """A variant is a copy of the live page only if data and picture match."""
 
     def setUp(self):
         from unittest import mock
         from chardata import image_store
         real = image_store._static_exists
-        # Dofus 2 icons hidden, so its pages match Dofus 3 again
         hidden = mock.patch.object(
             image_store, '_static_exists',
             side_effect=lambda path: '/dofus2/' not in path and real(path))
         hidden.start()
         self.addCleanup(hidden.stop)
-        # The sitemap caches its documents in the module
         from fashionsite import urls
         urls._SITEMAP_CACHES.clear()
         self.addCleanup(urls._SITEMAP_CACHES.clear)
@@ -1042,7 +1004,7 @@ class RepeatedVersionVariantTest(TestCase):
                 if repeats_the_live_version(version, *key)]
 
     def _pair(self, version):
-        """(variant, live) urls of a copy both versions publish, or None."""
+        """Return (variant URL, live URL) for a shared item, or None."""
         from chardata.official_site import get_item_link
         for (ankama_type, ankama_id), (_digest, name, _kind) in self._copies(version):
             variant = get_item_link(ankama_type, ankama_id, name,
@@ -1057,7 +1019,6 @@ class RepeatedVersionVariantTest(TestCase):
         return None
 
     def test_a_page_called_a_copy_shows_the_same_picture(self):
-        """Compared on the rendered html."""
         pair =self._pair('beta') or self._pair('dofus2')
         self.assertIsNotNone(pair, 'no variant judged a copy to check')
         variant, live = pair
@@ -1078,7 +1039,6 @@ class RepeatedVersionVariantTest(TestCase):
             'https://dofusfashionista.gg' + live)
 
     def test_a_copy_still_answers(self):
-        # Canonical elsewhere, but still served
         pair =self._pair('beta') or self._pair('dofus2')
         self.assertIsNotNone(pair)
         self.assertEqual(self.client.get(pair[0]).status_code, 200)
@@ -1092,7 +1052,6 @@ class RepeatedVersionVariantTest(TestCase):
         self.assertIn('<loc>https://dofusfashionista.gg%s</loc>' % live, xml)
 
     def test_a_different_picture_alone_makes_a_different_page(self):
-        # Touch and Retro items all have their own render
         for version in ('touch', 'retro'):
             with self.subTest(version=version):
                 copies = self._copies(version)
@@ -1108,7 +1067,6 @@ class RepeatedVersionVariantTest(TestCase):
 
 
 class PageHitPathTest(TestCase):
-    """One page counts as one page, whatever prefixes its url carries."""
 
     def test_prefixes_collapse_to_one_shape(self):
         from chardata.middleware import normalise_path
@@ -1128,7 +1086,6 @@ class PageHitPathTest(TestCase):
                 self.assertEqual(normalise_path(path, 'dofus3'), '/')
 
     def test_a_localised_slug_is_kept(self):
-        # The slug names the page; only the prefixes are noise.
         from chardata.middleware import normalise_path
         self.assertEqual(
             normalise_path('/fr/guides/tacle-et-fuite/', 'dofus3'),
@@ -1141,7 +1098,6 @@ class PageHitPathTest(TestCase):
 
 
 class PrivatePagesStayOutOfSearchTest(TestCase):
-    """A page that is empty unless you are signed in is not content."""
 
     def test_the_project_list_is_not_indexable(self):
         html = self.client.get('/loadprojects/').content.decode('utf-8')
@@ -1152,14 +1108,12 @@ class PrivatePagesStayOutOfSearchTest(TestCase):
         self.assertNotIn('/loadprojects/', xml)
 
     def test_the_public_landing_is_still_submitted(self):
-        # /setup/ is the public "create a project" page
         xml =self.client.get('/sitemap-pages.xml').content.decode('utf-8')
         self.assertIn('<loc>https://dofusfashionista.gg/setup/</loc>', xml)
         self.assertEqual(self.client.get('/setup/').status_code, 200)
 
 
 class SubmittedHubCanonicalIgnoresTheBrowserTests(TestCase):
-    """A submitted url names itself, whatever language the browser asks for."""
 
     HUBS = ('/encyclopedia/', '/encyclopedia/sets/', '/encyclopedia/monsters/')
     HEADERS = ('fr', 'es', 'pt', 'de', 'es-ES,es;q=0.9', '')
@@ -1196,7 +1150,6 @@ class SubmittedHubCanonicalIgnoresTheBrowserTests(TestCase):
                         % (path, header))
 
     def test_the_canonical_never_contradicts_the_hreflang_block(self):
-        """The canonical url is among the page's own alternates."""
         for header in ('es', 'fr', ''):
             html = self.client.get(
                 '/encyclopedia/', HTTP_ACCEPT_LANGUAGE=header
@@ -1217,7 +1170,6 @@ class SubmittedHubCanonicalIgnoresTheBrowserTests(TestCase):
                 % (sorted(alternates[canonical]), canonical))
 
     def test_breadcrumbs_still_follow_the_language_of_the_page(self):
-        """The canonical follows the url; links keep following the page."""
         english = self.client.get(
             '/encyclopedia/item/equipment/44-twiggy-sword/')
         self.assertEqual(english.status_code, 200)
@@ -1240,7 +1192,6 @@ class SubmittedHubCanonicalIgnoresTheBrowserTests(TestCase):
 
 
 class ALanguageSitemapOnlyHoldsThatLanguageTests(TestCase):
-    """A translated sitemap must not submit another language's url."""
 
     HUB = '/encyclopedia/monsters/'
 
@@ -1259,7 +1210,6 @@ class ALanguageSitemapOnlyHoldsThatLanguageTests(TestCase):
                         % (language, path, language))
 
     def test_the_english_sitemap_still_submits_its_hub(self):
-        """No other sitemap submits the unprefixed hub."""
         paths = [l.replace('https://dofusfashionista.gg', '')
                  for l in self._locations('monsters')]
         self.assertIn(self.HUB, paths)
@@ -1276,11 +1226,9 @@ class ALanguageSitemapOnlyHoldsThatLanguageTests(TestCase):
 
 
 class HreflangNamesTheCanonicalTests(TestCase):
-    """Google drops an hreflang group that does not name the page itself."""
 
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
 
-    # ?q=sword&page=2 is canonical at the bare list
     NAMES_ITSELF = (
         '/',
         '/guides/',
@@ -1296,7 +1244,6 @@ class HreflangNamesTheCanonicalTests(TestCase):
         '/guides/resistance-explained/',
     )
 
-    # Lists sort by translated name: page N differs per language
     PUBLISHES_NOTHING = (
         '/encyclopedia/?page=7',
         '/encyclopedia/sets/?page=3',
@@ -1321,7 +1268,6 @@ class HreflangNamesTheCanonicalTests(TestCase):
         return canonical, alternates
 
     def test_a_published_group_contains_the_canonical(self):
-        # Item pages carry their language in the slug, not in a prefix
         checked = 0
         wrong = []
         for url in self.NAMES_ITSELF:
@@ -1347,7 +1293,7 @@ class HreflangNamesTheCanonicalTests(TestCase):
                 'them as translations: %s' % (url, sorted(alternates)))
 
     def test_a_slice_keeps_its_language_flags(self):
-        # The alternates also feed the language flags
+        # The language flags also use the alternate URLs.
         for url in self.PUBLISHES_NOTHING:
             response = self.client.get(url, HTTP_ACCEPT_LANGUAGE='en',
                                        HTTP_USER_AGENT=self.NAVIGATEUR)

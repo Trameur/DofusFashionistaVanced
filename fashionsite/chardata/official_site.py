@@ -67,7 +67,6 @@ def _slugify_name(name, fallback):
 
 
 def _has_pages(game_version):
-    """Whether the resources, monsters and sets of that game have an encyclopedia page."""
     return is_dofus(game_version)
 
 

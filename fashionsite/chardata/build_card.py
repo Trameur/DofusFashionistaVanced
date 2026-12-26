@@ -27,7 +27,7 @@ MAX_CONCURRENT_RENDERS = 2
 RENDER_WAIT_SECONDS = 8
 RENDERS_PER_MINUTE = 30
 MAX_BYTES = 1 << 30
-CAP_CHECK_EVERY = 50
+CAP_CHECK_SECONDS = 300
 BROKEN_SECONDS = 600
 
 ELEMENTS = ('str', 'int', 'cha', 'agi')
@@ -669,16 +669,6 @@ def _prune_siblings(path, token):
                 pass
 
 
-_stores_lock = threading.Lock()
-_stores = {'count': 0}
-
-
-def _store_counted():
-    with _stores_lock:
-        _stores['count'] += 1
-        return _stores['count'] % CAP_CHECK_EVERY == 0
-
-
 def store(path, data, token):
     """Write the card file; False when the disk refused it."""
     temporary = '%s.%d.%d.tmp' % (path, os.getpid(), threading.get_ident())
@@ -695,11 +685,10 @@ def store(path, data, token):
             pass
         return False
     _prune_siblings(path, token)
-    if _store_counted():
-        try:
-            enforce_cap()
-        except OSError:
-            logger.warning('card folder cap check failed', exc_info=True)
+    try:
+        enforce_cap(if_due=True)
+    except OSError:
+        logger.warning('card folder cap check failed', exc_info=True)
     return True
 
 
@@ -745,12 +734,28 @@ def stale_cards(days=UNREAD_DAYS, now=None):
     return [path for path, _, seen in _card_files(root) if seen < cutoff]
 
 
-def enforce_cap(limit=None):
-    """Delete the longest unread cards until the folder is back under 90% of its cap; returns how many went."""
-    limit = limit if limit is not None else getattr(settings, 'BUILD_CARD_MAX_BYTES', MAX_BYTES)
+def enforce_cap(limit=None, *, if_due=False):
+    """The marker's modification time records the last successful check across workers."""
+    from chardata.solver_slots import _try_lock
+
     root = _card_root()
     if root is None:
         return 0
+    descriptor = os.open(os.path.join(root, '.cap-check'), os.O_RDWR | os.O_CREAT, 0o600)
+    with os.fdopen(descriptor, 'r+b') as marker:
+        if not _try_lock(descriptor):
+            return 0
+        checked = os.fstat(descriptor)
+        if if_due and checked.st_size and 0 <= time.time() - checked.st_mtime < CAP_CHECK_SECONDS:
+            return 0
+        removed = _trim_cards(root, limit)
+        marker.write(b'1')
+        return removed
+
+
+def _trim_cards(root, limit):
+    """Delete the longest unread cards until the folder is back under 90% of its cap."""
+    limit = limit if limit is not None else getattr(settings, 'BUILD_CARD_MAX_BYTES', MAX_BYTES)
     files = _card_files(root)
     total = sum(size for _, size, _ in files)
     if total <= limit:

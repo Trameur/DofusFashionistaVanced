@@ -1089,9 +1089,17 @@ def build_into(dump_path, db_path, conn, out_dir, client_dir):
                      (number, stat_name(key), key.lower()))
 
     for set_id, names in sorted(sets.items()):
+        names = {lang: title for lang, title in names.items() if title and title.strip()}
+        named_in, name = canonical_name(names)
+        if not name:
+            counts['set title not found in any language, not shown'] += 1
+            del sets[set_id]
+            continue
+        if named_in != 'en':
+            counts['set missing translation, named in %s' % named_in] += 1
         conn.execute('INSERT INTO sets (id, name, ankama_id, dofustouch)'
                      ' VALUES (?, ?, ?, 0)',
-                     (set_id, names.get('en'), set_id))
+                     (set_id, name, set_id))
         for language, name in sorted(names.items()):
             conn.execute('INSERT INTO set_names (item_set, language, name)'
                          ' VALUES (?, ?, ?)', (set_id, language, name))

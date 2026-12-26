@@ -161,14 +161,11 @@ def _spared_closure(structure, item_ids):
 
 
 def _owned_item_ids(char, structure):
-    from chardata.inventory_solver import get_inventory_solver_settings
+    from chardata.inventory_solver import get_inventory_solver_settings, inventory_item_ids
     mode, folder = get_inventory_solver_settings(char)
     if mode not in ('mixed', 'only') or folder is None:
         return set()
-    from chardata.models import InventoryItem
-    return {structure.current_item_id(item_id) for item_id
-            in InventoryItem.objects.filter(folder=folder)
-            .values_list('item_id', flat=True)}
+    return {structure.current_item_id(item_id) for item_id in inventory_item_ids(folder)}
 
 
 def _forbidden_per_resource(char, structure, locked_ids, keys):

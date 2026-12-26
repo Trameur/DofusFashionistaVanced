@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The importer finds the runes by their effect actions and names the element
-the client gives each one."""
+"""Dracorunes must match the client's effect actions and elements."""
 
 import contextlib
 import io
@@ -28,8 +27,7 @@ def _item(rid, effect_rids):
 
 
 def _dump(folder, items):
-    """items: {item id: [(action, diceSide[, value])]} in the Unity export
-    layout."""
+    """Unity export input maps each item ID to (action, diceSide[, value]) tuples."""
     refs = []
     values = []
     rid = 1000

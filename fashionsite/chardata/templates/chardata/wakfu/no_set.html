@@ -91,14 +91,23 @@
         {% include "chardata/wakfu/shortfalls.html" with shortfalls=closest.shortfalls %}
         {% endif %}
         <div class="wakfu-actions">
+            {% if lower_mark %}
+            <form method="post" action="{% game_url 'search_again' char_id %}"
+                  onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
+                {% csrf_token %}
+                <button type="submit" name="lower_minimums" value="{{ lower_mark }}"
+                        class="button-generic fm-btn-pri wakfu-main-action">{% trans "Lower these minimums and search again" %}</button>
+            </form>
+            {% endif %}
             <form method="post" action="{% game_url 'keep_closest_set' char_id %}">{% csrf_token %}
                 <button type="submit"
-                        class="button-generic fm-btn-pri wakfu-main-action">{% trans "Keep this set" %}</button>
+                        class="button-generic{% if not closest.shortfalls %} fm-btn-pri wakfu-main-action{% endif %}">{% trans "Keep this set" %}</button>
             </form>
             {% if keep_publishes %}
             <span class="wakfu-small">{% trans "Keeping this set will make your build public." %}</span>
             {% endif %}
         </div>
+        {% if closest.shortfalls %}<p class="wakfu-small">{% trans "Each missed minimum becomes what this set reaches. Your other settings stay the same." %}</p>{% endif %}
     </section>
     {% include "chardata/wakfu/limit_note.html" with past_limit=closest.past_limit %}
     {% include "chardata/wakfu/slots.html" with slot_columns=closest.slot_columns is_owner=False %}

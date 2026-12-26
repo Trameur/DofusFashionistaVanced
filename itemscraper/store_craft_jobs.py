@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""store_craft_jobs.py - load the crafted-item -> profession index (from
-get_craft_jobs.py) into items.db and re-dump it, so the encyclopedia can show
-"Craft: <job> (lvl N)" next to each recipe.
-
-Same persistence model as store_drops.py: dofus3 rebuilds items.db from the dump
-at runtime, so the dump is the source of truth (rebuild first, then re-dump);
-every other version's committed items_<ver>.db is the runtime truth (edit in
-place, then re-dump to keep them in sync).
-
-    item_craft_jobs (item internal id, job_ankama_id, level)
-    job_names       (job_ankama_id, language, name)
+"""Store the crafted-item to profession index in the item database and dump.
 
 Usage (from repo root, after get_craft_jobs.py produced the index):
     python itemscraper/store_craft_jobs.py \
@@ -42,10 +32,8 @@ def store_craft_jobs(jobs_path, game_version="dofus3"):
     conn = sqlite3.connect(items_db_path)
     try:
         cursor = conn.cursor()
-        # Every row of an ankama id, not the last one seen: an item gated
-        # behind alternative conditions is flattened into "(#1)" and "(#2)"
-        # rows that craft the same way. Touch and Retro reuse ids across
-        # kinds, so only the equipment rows are eligible.
+        # Alternate item conditions are stored as separate rows with the same Ankama ID.
+        # Touch and Retro reuse Ankama IDs across item types.
         ankama_to_ids = {}
         columns = [row[1] for row in cursor.execute('PRAGMA table_info(items)')]
         query = ("SELECT id, ankama_id FROM items WHERE ankama_id IS NOT NULL"
@@ -67,7 +55,7 @@ def store_craft_jobs(jobs_path, game_version="dofus3"):
         for result_ankama_id_str, info in index.items():
             item_ids = ankama_to_ids.get(int(result_ankama_id_str))
             if not item_ids:
-                continue  # a crafted resource/consumable we don't carry
+                continue
             job_id = info["job_ankama_id"]
             for item_id in item_ids:
                 job_rows.append((item_id, job_id, info.get("level") or 0))

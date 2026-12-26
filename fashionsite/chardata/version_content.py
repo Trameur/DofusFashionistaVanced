@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Tell whether a version's item page repeats the one it is compared with, by its data."""
+"""Find duplicate item pages across game versions."""
 
 import hashlib
 import sqlite3
@@ -48,7 +48,7 @@ def _digest(*parts):
 
 
 def _signatures(version):
-    """(ankama_type, ankama_id) -> digest of everything the page shows."""
+    """Map (Ankama type, Ankama ID) to a digest of the page data."""
     conn = sqlite3.connect(get_items_db_path(version))
     try:
         cursor = conn.cursor()
@@ -57,7 +57,7 @@ def _signatures(version):
         type_names = dict(cursor.execute('SELECT id, name FROM item_types'))
 
         signatures = {}
-        # Pets and mounts share one ankama id across stat variants
+        # Pet and mount variants share an Ankama ID.
         ambiguous = set()
         for item_id, ankama_type, ankama_id, level, kind, item_set, name in cursor.execute(
                 'SELECT id, ankama_type, ankama_id, level, type, item_set, name '
@@ -159,14 +159,13 @@ def _cached_signatures(version):
     try:
         signatures = _signatures(version)
     except Exception:
-        # Unreadable catalogue: the page stays canonical
         signatures = {}
     _CACHE[version] = (now, signatures)
     return signatures
 
 
 def _compared_with(game_version):
-    """The version a page is compared with: its game's main for a beta, else Dofus 3."""
+    """Compare a beta with its main version and other versions with Dofus 3."""
     try:
         if is_beta(game_version):
             return main_of(game_version)
@@ -176,7 +175,7 @@ def _compared_with(game_version):
 
 
 def repeats_the_live_version(game_version, ankama_type, ankama_id):
-    """True when the page repeats its reference one: its main for a beta, else Dofus 3 with the same picture."""
+    """Tell whether the page repeats the version it is compared with."""
     if not game_version or game_version == DEFAULT_VERSION:
         return False
 
@@ -201,7 +200,7 @@ def repeats_the_live_version(game_version, ankama_type, ankama_id):
 
 
 def canonical_version(game_version, ankama_type, ankama_id):
-    """The version whose page is the canonical one, following a beta to its main's."""
+    """Follow a beta to its main version when choosing the canonical page."""
     if repeats_the_live_version(game_version, ankama_type, ankama_id):
         return canonical_version(_compared_with(game_version),
                                  ankama_type, ankama_id)

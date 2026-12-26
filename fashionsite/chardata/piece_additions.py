@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The transcendence rune and the exo a player keeps on a locked piece, options keys {slot: rune id} and {slot: stat key}, kept only while the slot stays locked on that piece; and the additions a piece is barred from, {item id: kinds}."""
+"""Transcendence rune and exo locks by slot, and addition bans by item ID."""
 
 import pickle
 
@@ -26,7 +26,7 @@ def _options(char):
 
 
 def stored(char, key):
-    """The dict the build holds under key, empty when none."""
+    """Read the option as a dict, or return an empty dict."""
     value = _options(char).get(key)
     return dict(value) if isinstance(value, dict) else {}
 
@@ -51,7 +51,6 @@ def _lines(structure, item):
 
 
 def _takes_addition(structure, item):
-    """True when the piece may take a transcendence rune or an exo, as the solver sees its catalogue copy."""
     if item is None:
         return False
     gelano = structure.get_item_by_name('Gelano (#1)')
@@ -65,7 +64,7 @@ def exos_placed(version):
 
 
 def fitting_runes(version, item, rolled=None):
-    """The version's transcendence runes the piece's lines leave room for, none where it takes no rune; rolled is {stat key: value} of the lines that differ."""
+    """Return eligible transcendence runes. rolled maps stat keys to changed values."""
     if not transcendence_slot_count(version):
         return []
     runes = readable_transcendence_runes(version)
@@ -77,14 +76,14 @@ def fitting_runes(version, item, rolled=None):
 
 
 def offered_runes(runes, kept_ids=()):
-    """The highest rune of each stat among runes, plus the runes of kept_ids, in the order of runes."""
+    """Keep the top rune per stat and any requested IDs in input order."""
     best = {stat: group[0]['id'] for stat, group in runes_by_stat(runes).items()}
     wanted = set(best.values()) | {rune_id for rune_id in kept_ids if rune_id}
     return [rune for rune in runes if rune['id'] in wanted]
 
 
 def fitting_exos(version, item):
-    """The stat keys of the exos the piece may carry: no line of that stat."""
+    """Return exo stat keys for stats absent from the item's lines."""
     structure = get_structure(version)
     if not exos_placed(version) or not _takes_addition(structure, item):
         return []
@@ -103,7 +102,7 @@ def _rune_stat(version, rune_id):
 
 
 def valid_transcendence_locks(locks, inclusions, version):
-    """The entries whose slot is locked on a piece that still takes that rune, {slot: rune id}."""
+    """Return {slot: rune ID} for locked pieces that can still take the rune."""
     if not locks or not isinstance(locks, dict):
         return {}
     found = {}
@@ -117,7 +116,7 @@ def valid_transcendence_locks(locks, inclusions, version):
 
 
 def valid_exo_locks(locks, inclusions, version, runes=None):
-    """The entries whose slot is locked on a piece that still takes that exo, one per stat, none beside a locked rune on the piece or on the stat, {slot: stat key}."""
+    """Return {slot: stat key} with one exo per stat and no rune on the same slot or stat."""
     if not locks or not isinstance(locks, dict):
         return {}
     runes = valid_transcendence_locks(runes, inclusions, version)
@@ -134,7 +133,6 @@ def valid_exo_locks(locks, inclusions, version, runes=None):
 
 
 def offered_kinds(version):
-    """The kinds of addition a piece may be barred from in this version."""
     kinds = []
     if readable_runes(version) is not None:
         kinds.append(BANNED_DRACORUNE)
@@ -144,7 +142,7 @@ def offered_kinds(version):
 
 
 def valid_bans(bans, version):
-    """The entries of pieces the version has, each with the kinds it offers, {item id: sorted kinds}."""
+    """Return {item ID: sorted kinds} for known items and supported bans."""
     if not bans or not isinstance(bans, dict):
         return {}
     offered = offered_kinds(version)
@@ -162,7 +160,7 @@ def valid_bans(bans, version):
 
 
 def model_options(options, inclusions, version):
-    """The valid locks and bans of a build's options, for the solver: only the keys it sets."""
+    """Return the valid, nonempty rune locks, exo locks and item bans for the solver."""
     found = {}
     runes = valid_transcendence_locks(options.get(TRANSCENDENCE_LOCKS), inclusions, version)
     if runes:
@@ -177,7 +175,7 @@ def model_options(options, inclusions, version):
 
 
 def forget_stale(char, options):
-    """options without the locks of slots no longer locked on a piece taking them, nor the bars the version cannot read."""
+    """Return options with invalid locks and bans removed."""
     from chardata.lock_forbid import get_inclusions_dict
     if not any(options.get(key) for key in KEYS):
         return options
@@ -192,7 +190,7 @@ def forget_stale(char, options):
 
 
 def drop_changed_locks(char, new_inclusions):
-    """Forgets the rune and the exo of every slot whose lock is gone or holds another piece than the one saved now."""
+    """Clear rune and exo locks when a slot loses or changes its locked item."""
     from chardata.lock_forbid import get_inclusions_dict
     old_inclusions = None
     for key in (TRANSCENDENCE_LOCKS, EXO_LOCKS):
@@ -208,7 +206,7 @@ def drop_changed_locks(char, new_inclusions):
 
 
 def record_lock(char, slot, item_id):
-    """Locks the transcendence rune and the exo the saved solution puts on that slot's piece."""
+    """Copy the saved solution's rune or exo lock for this item."""
     if char.game_version not in TRANSCENDENCE_VERSIONS:
         return
     minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
@@ -228,7 +226,7 @@ def _locked_on(char, slot, item_id):
 
 
 def lock_transcendence(char, slot, item_id, rune_id):
-    """Locks the rune on the slot's locked piece, none when rune_id is None, dropping its exo; True when the slot now holds rune_id."""
+    """Set a rune lock or clear it with None. A new lock clears conflicting exos."""
     from chardata.lock_forbid import get_inclusions_dict
     if not _locked_on(char, slot, item_id):
         return False
@@ -251,7 +249,7 @@ def lock_transcendence(char, slot, item_id, rune_id):
 
 
 def lock_exo(char, slot, item_id, key):
-    """Locks the exo on the slot's locked piece, none when key is None, dropping its rune and another exo of that stat; True when the slot now holds key."""
+    """Set an exo lock or clear it with None. A new lock clears conflicting runes and exos."""
     from chardata.lock_forbid import get_inclusions_dict
     if not _locked_on(char, slot, item_id):
         return False
@@ -282,7 +280,7 @@ def _store(char, runes, exos, inclusions):
 
 
 def bar_addition(char, item_id, kind, barred):
-    """Bars the piece from that kind of addition, or frees it; True when the kind is offered for that piece."""
+    """Set or clear an item ban. Return whether the item exists and the version supports the kind."""
     if kind not in offered_kinds(char.game_version) or get_structure(char.game_version).get_item_by_id(item_id) is None:
         return False
     bans = stored(char, ADDITION_BANS)
@@ -301,7 +299,6 @@ def bar_addition(char, item_id, kind, barred):
 
 
 def lift_bar(char, item_id, kind):
-    """Frees the piece from a bar on that kind, as a lock of that kind on it was just set."""
     bans = stored(char, ADDITION_BANS)
     kinds = [other for other in bans.get(item_id) or () if other != kind]
     if kinds == list(bans.get(item_id) or ()):
@@ -314,7 +311,6 @@ def lift_bar(char, item_id, kind):
 
 
 def _drop_locks_on(char, item_id, kind):
-    """Forgets the locks of that kind on every slot locked on the barred piece."""
     from chardata import dracorune_locks
     from chardata.lock_forbid import get_inclusions_dict
     slots = {slot for slot, locked in get_inclusions_dict(char).items() if locked == item_id}
@@ -331,7 +327,7 @@ def _drop_locks_on(char, item_id, kind):
 
 
 def rune_option_label(rune):
-    """The rune's game name and the line it adds, as the build page names a worn rune."""
+    """Format a rune's game name and its stat bonus."""
     return _('%(item)s: %(changes)s') % {
         'item': rune_name(rune, get_language()),
         'changes': '+%d %s' % (rune['bonus'], _(get_structure().get_stat_by_key(rune['stat_key']).name))}
@@ -342,7 +338,7 @@ def exo_option_label(key):
 
 
 def locked_additions(char):
-    """{slot: [label]} of the locked pieces that keep a transcendence rune or an exo, for the lock section."""
+    """Return {slot: [label]} for locked runes and exos."""
     from chardata.lock_forbid import get_inclusions_dict
     options = _options(char)
     if not options.get(TRANSCENDENCE_LOCKS) and not options.get(EXO_LOCKS):
@@ -359,7 +355,7 @@ def locked_additions(char):
 
 
 def card_controls(char, items):
-    """Grafts on each worn piece the next generation's controls its card shows: the rune and the exo kept when it is locked, and the additions it is barred from."""
+    """Add rune locks, exo locks and ban controls to worn item cards."""
     from chardata.lock_forbid import get_inclusions_dict
     version = char.game_version
     kinds = offered_kinds(version)

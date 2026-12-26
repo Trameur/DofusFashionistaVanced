@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Comparing two builds must not leak a private one, checked on the body as well as the status."""
+"""Build comparison must keep private builds out of the response."""
 from django.contrib.auth.models import User
 from django.test import TestCase
 
@@ -20,7 +20,7 @@ class CompareOnlyShowsWhatYouMaySee(TestCase):
         self.second = self.a_build(OTHER)
 
     def a_build(self, name):
-        # posts publish_choice without publish, as an unchecked box; keeps the build private
+        # An unchecked publish box sends publish_choice without publish.
         self.client.post('/createproject/', {
             'project': name, 'charname': name, 'level': '150',
             'class': 'Iop', 'where_to_go': 'wizard',
@@ -34,8 +34,6 @@ class CompareOnlyShowsWhatYouMaySee(TestCase):
         return self.client.get('/compare_sets/%s/' % '/'.join(str(r) for r in refs))
 
     def test_the_owner_can_compare_their_own_two(self):
-        """The opposite case: without it, a view that 404s on everything would
-        pass every refusal below."""
         response = self.compare(self.private.id, self.second.id)
         self.assertEqual(200, response.status_code)
         body = response.content.decode('utf-8', 'replace')
@@ -56,7 +54,6 @@ class CompareOnlyShowsWhatYouMaySee(TestCase):
         self.assertNotIn(SECRET, response.content.decode('utf-8', 'replace'))
 
     def test_the_encoded_form_still_needs_the_build_to_be_shared(self):
-        """The share link is the other door, and it has its own lock."""
         self.client.force_login(self.stranger)
         refs = ['s%s' % encode_char_id(self.private.id),
                 's%s' % encode_char_id(self.second.id)]

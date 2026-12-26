@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Each pipeline reads the game's own files unless --community-sources sends it back to the outside ones."""
+"""Supported imports use game files by default and honor --community-sources."""
 import contextlib
 import io
 import json

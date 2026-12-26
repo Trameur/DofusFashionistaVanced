@@ -11,11 +11,11 @@
     background-color: #E4E6BC;
 }
 .item-exchange-violations-error {
-    color: #DD0000;
+    color: #b00000;
 }
 
 .item-exchange-violations-warning {
-    color: #DD5500;
+    color: #a34000;
 }
 .item-exchange-header {
     color: #3D200D;

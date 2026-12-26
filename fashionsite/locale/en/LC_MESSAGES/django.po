@@ -7760,6 +7760,10 @@ msgid "The build or the items of the game changed since this search. Tailor a ne
 msgstr ""
 
 #: chardata/templates/chardata/solution.html
+msgid "After the search, single items were replaced where that raised the build score without lowering the best turn. The solver did not compare this set with every other one, so it is not a proof."
+msgstr ""
+
+#: chardata/templates/chardata/solution.html
 msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
 msgstr ""
 
@@ -10002,6 +10006,11 @@ msgstr[1] ""
 #: chardata/exclusions_view.py
 #, python-format
 msgid "You can forbid at most %(count)s resources."
+msgstr ""
+
+#: chardata/templates/chardata/exclusions_tables.html
+#, python-brace-format
+msgid "Allow items made with {resource}"
 msgstr ""
 
 #: chardata/exclusions_view.py

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Crimson Dofus adds its wearer's level in mastery once wherever a build is read."""
+"""The Crimson Dofus must add its wearer's level in mastery once on every page."""
 
 import json
 import os
@@ -38,7 +38,7 @@ class AShareOfTheLevelCountsOnceOnEveryPageTests(ResultPageCase):
             worn, dict(worn, **{self.position: CRIMSON_DOFUS})))
 
     def build_of(self, worn):
-        """A build whose set went through the file import, which counts it from its pieces."""
+        """Return the character with the imported solution."""
         char = make_char(self.owner, LEVEL)
         set_minimal_solution(char, make_solution(
             char, item_per_slot=worn, spread=self.spread(worn)))

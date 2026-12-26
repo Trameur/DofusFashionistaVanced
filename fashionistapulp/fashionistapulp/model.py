@@ -74,6 +74,8 @@ DRACORUNE_LOCKS = 'dracorune_locks'
 TRANSCENDENCE_OPTION = 'transcendence'
 # Goes up when a search stored in a build may no longer hold under the rows below, see solver_rules
 SOLVER_RULES_REVISION = 1
+#: What each missing point of a minimum the closest set gives up last weighs; another minimum missed whole weighs 1
+GIVEN_UP_LAST = {'AP': 0.5, 'MP': 0.5}
 TRANSCENDENCE_KEY_REVISION = 1
 EXO_PLACEMENT_KEY_REVISION = 1
 TRANSCENDENCE_PREFIX = 'trans'
@@ -2654,7 +2656,7 @@ class Model:
         return between
 
     def add_elastic_minimums(self, minimum_stats, level):
-        """The minimums turned into ones a shortfall can make up, as [(name, shortfall, asked, 1 / asked)]; never on a pooled model, ValueError when a minimum has no variable."""
+        """The minimums turned into ones a shortfall can make up, as [(name, shortfall, asked, weight)], the weight being 1 / asked outside GIVEN_UP_LAST; never on a pooled model, ValueError when a minimum has no variable."""
         lp = self.problem.pulp_lp
         self.modify_minimum_stat_constraints({}, level)
         setup = getattr(self, '_dracorune_setup', None)
@@ -2701,7 +2703,8 @@ class Model:
             shortfall = pulp.LpVariable('shortfall_%d' % number, 0)
             lp.addConstraint(pulp.lpSum(multiplier * variable for multiplier, variable in terms)
                              + shortfall >= bound, 'elastic_%d' % number)
-            shortfalls.append((name, shortfall, asked, 1.0 / max(abs(asked), 1)))
+            weight = GIVEN_UP_LAST.get(name) or 1.0 / max(abs(asked), 1)
+            shortfalls.append((name, shortfall, asked, weight))
         return shortfalls
 
     def minimise_shortfall(self, shortfalls):
@@ -2722,7 +2725,51 @@ class Model:
         return sum(weight * (variable.varValue or 0)
                    for _name, variable, _asked, weight in shortfalls)
 
-    def run(self, retries=0, change_of=False, warm_start=None, seed=None, gap=0):
+    _RETRY_SEED_STEP = 101
+
+    def run(self, retries=0, change_of=False, warm_start=None, seed=None, gap=0, time_limit=None):
+        """Solves, again after a crash; when every try crashes, or the shortfall is the objective and no closer set comes in time, a set the solve without runes found stands, unproven."""
+        self._runeless_set = None
+        self._kept_runeless = False
+        try:
+            self._run_tries(retries, change_of, warm_start, seed, gap, time_limit)
+        except pulp.PulpSolverError:
+            if not self._keep_runeless_set():
+                raise
+            logger.warning('Every try of the solve crashed, the set found without runes is kept')
+        else:
+            if self._runeless_set_is_closer() and self._keep_runeless_set():
+                logger.info('No closer set came in time, the one found without runes is kept')
+
+    def _runeless_set_is_closer(self):
+        """Whether a shortfall solve ended on no set, or on one further from the minimums than the set found without runes."""
+        problem = self.problem
+        if (self._runeless_set is None or not getattr(self, '_shortfall_objective', None)
+                or problem.get_status() == 'Infeasible'):
+            return False
+        reached = problem.objective_value
+        return reached is None or reached < problem.start_objective - 1e-6
+
+    def _keep_runeless_set(self):
+        """Whether the solve without runes found a set that holds every row, then read as the solve's own, unproven."""
+        if self._runeless_set is None:
+            return False
+        problem = self.problem
+        lp = problem.pulp_lp
+        for variable in lp.variables():
+            variable.varValue = self._runeless_set.get(variable.name, 0)
+        if not self._solution_holds(()):
+            return False
+        lp.status, lp.sol_status = pulp.LpStatusOptimal, pulp.LpSolutionIntegerFeasible
+        problem.objective_value = pulp.value(lp.objective)
+        problem.best_bound = None
+        self._kept_runeless = True
+        return True
+
+    def _run_tries(self, retries, change_of, warm_start, seed, gap, time_limit):
+        """Solves; after a crash, again on another CBC seed for the time left, vit weighed one more unless the shortfall is the objective."""
+        started = time.monotonic()
+        limit = lpproblem.SOLVER.timeLimit if time_limit is None else time_limit
         if change_of:
             weights = self.input['objective_values']
             self.input['objective_values'] = dict(weights, vit=weights.get('vit', 0) + 1)
@@ -2731,22 +2778,26 @@ class Model:
                 self._rebuild_rune_terms(*self._dracorune_setup)
             self.write_objective_function(self.input['objective_values'], self.input['char_level'],
                                           getattr(self, 'item_terms', None))
+        start, spent = warm_start, 0.0
         try:
-            start, spent = warm_start, 0.0
             if start is None:
-                start, spent = self._runeless_start(seed, gap)
-            limit = lpproblem.SOLVER.timeLimit
-            left = max(1, limit - spent) if spent and limit else None
+                start, spent = self._runeless_start(seed, gap, limit)
+                start = self._runeless_set = self._start_with_passives(start)
+            left = max(1, limit - spent) if spent and limit else time_limit
             self.problem.run(self._start_with_passives(start), seed, gap, time_limit=left)
         except pulp.PulpSolverError:
-            if retries > 0:
-                asked = self.input['objective_values']
-                try:
-                    self.run(retries-1, True, warm_start, seed, gap)
-                finally:
-                    self._back_to_the_asked_weights(asked, self._start_with_passives(warm_start))
-            else:
+            left = limit - (time.monotonic() - started) if limit else None
+            if retries <= 0 or (left is not None and left < lpproblem.MIN_RERUN_SECONDS):
                 raise
+            seed = (seed or 0) + self._RETRY_SEED_STEP
+            if getattr(self, '_shortfall_objective', None):
+                self._run_tries(retries-1, False, start, seed, gap, left)
+                return
+            asked = self.input['objective_values']
+            try:
+                self._run_tries(retries-1, True, start, seed, gap, left)
+            finally:
+                self._back_to_the_asked_weights(asked, self._start_with_passives(start))
         else:
             self._spend_fewest_runes()
 
@@ -2775,12 +2826,11 @@ class Model:
             getattr(self, 'transcendence_columns', None) or {})
         return [self.problem.pulp_vars[name] for name in names if name in self.problem.pulp_vars]
 
-    def _runeless_start(self, seed, gap):
+    def _runeless_start(self, seed, gap, limit):
         """(values, seconds) of a solve with only the forced runes, its set being a start for the rune solve; values is None when it found none."""
         columns = self._rune_columns()
         if not columns:
             return None, 0.0
-        limit = lpproblem.SOLVER.timeLimit
         share = max(1, limit * self._RUNELESS_START_SHARE) if limit else None
         bounds = [(column, column.upBound) for column in columns]
         started = time.monotonic()
@@ -2991,8 +3041,11 @@ class Model:
         return self.problem.search_finished()
 
     def get_search_state(self):
-        """See LpProblem2.get_search_state. Call before return_model."""
-        return self.problem.get_search_state()
+        """See LpProblem2.get_search_state, with kept_runeless when every try crashed. Call before return_model."""
+        state = self.problem.get_search_state()
+        if getattr(self, '_kept_runeless', False):
+            state['kept_runeless'] = True
+        return state
 
 
 class ModelInput(object):

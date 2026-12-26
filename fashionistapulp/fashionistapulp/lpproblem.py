@@ -34,35 +34,27 @@ import platform
 
 logger = logging.getLogger(__name__)
 
-#: Seconds CBC is given before it hands back the best set it has found. Written
-#: once because the solution page quotes it to the reader: a second copy would
-#: let the page promise a limit the solver no longer uses.
+#: CBC time limit in seconds, also shown on the solution page.
 TIME_LIMIT_SECONDS = 90
 
-# Log platform details to confirm solver detection at import time
 logger.debug('System: %s', platform.system())
 logger.debug('Machine: %s', platform.machine())
 
-# Initialize solver variable
 SOLVER = None
 
-# Handle different platforms
 if platform.system() == 'Windows':
-    # Windows implementation
     logger.debug('Detected Windows system. Looking for CBC solver...')
 
-    # Check user home directory for .pulp/pulp.cfg which might contain solver path
+    # PuLP's solver path can be set in ~/.pulp/pulp.cfg.
     pulp_cfg = os.path.join(os.path.expanduser("~"), ".pulp", "pulp.cfg")
     if os.path.exists(pulp_cfg):
         logger.debug('Found PuLP configuration at %s', pulp_cfg)
-        # Use the default solver configured in the .pulp/pulp.cfg file
         try:
             SOLVER = pulp.PULP_CBC_CMD(msg=False, timeLimit=TIME_LIMIT_SECONDS)
             logger.debug('Using CBC solver from configuration')
         except Exception as e:
             logger.warning('Error loading solver from config: %s', e)
 
-    # Try to find CBC in the project directory
     if SOLVER is None:
         try:
             cbc_path = os.path.join(get_fashionista_path(), 'solvers', 'cbc', 'bin', 'cbc.exe')
@@ -71,26 +63,21 @@ if platform.system() == 'Windows':
                 SOLVER = pulp.COIN_CMD(path=cbc_path, timeLimit=TIME_LIMIT_SECONDS)
             else:
                 logger.debug('CBC not found at %s', cbc_path)
-                # Fall back to default solver
                 SOLVER = pulp.PULP_CBC_CMD(msg=False, timeLimit=TIME_LIMIT_SECONDS)
                 logger.debug('Using default PuLP solver')
         except Exception as e:
             logger.warning('Error setting up solver: %s', e)
-            # Last resort - use default solver with no specific configuration
             SOLVER = pulp.PULP_CBC_CMD(msg=False, timeLimit=TIME_LIMIT_SECONDS)
             logger.warning('Using minimal CBC solver')
 
 elif platform.system() == 'Linux' and ('arm' in platform.machine() or 'aarch64' in platform.machine()):
-    # On Raspberry Pi (ARM architecture, both 32-bit and 64-bit)
     cbc_path = '/usr/bin/cbc'
     logger.debug('Detected ARM architecture. Using system-installed CBC at: %s', cbc_path)
     if not os.path.isfile(cbc_path):
         raise FileNotFoundError(f"CBC binary not found at {cbc_path}")
     SOLVER = pulp.COIN_CMD(path=cbc_path, timeLimit=TIME_LIMIT_SECONDS)
 else:
-    # On AWS / other x86_64 Linux. The vendored CBC binary aborts
-    # ("terminate called after throwing an instance of 'CoinError'") on some
-    # Retro models; PuLP's bundled CBC matches the MPS PuLP writes.
+    # The vendored Linux CBC can raise CoinError on Retro models.
     bundled_solver = pulp.PULP_CBC_CMD(msg=False, timeLimit=TIME_LIMIT_SECONDS)
     if bundled_solver.available():
         SOLVER = bundled_solver
@@ -102,15 +89,14 @@ else:
             raise FileNotFoundError(f"CBC binary not found at {cbc_path}")
         SOLVER = pulp.COIN_CMD(path=cbc_path, timeLimit=TIME_LIMIT_SECONDS)
 
-# Confirm which solver is being used
 if hasattr(SOLVER, 'path'):
     logger.debug('Using CBC solver at: %s', SOLVER.path)
 else:
     logger.debug('Using default PuLP solver configuration')
 
-#: CBC runs with -threads only on Linux with PuLP's bundled CBC; the bundled Windows CBC hangs with it
+#: The Windows CBC binary hangs with -threads.
 _THREADS_SUPPORTED = platform.system() == 'Linux' and isinstance(SOLVER, pulp.PULP_CBC_CMD)
-#: Seconds a solve needs left to be run again on one thread after a threaded CBC crash
+#: Minimum seconds remaining for a one-thread retry.
 MIN_RERUN_SECONDS = 5
 
 _threads_wanted = 1
@@ -126,7 +112,7 @@ _GAP_EXIT = re.compile(r'Exiting as integer gap of (\S+)')
 
 
 def read_best_bound(log_text, objective):
-    """The best bound a CBC log gives for a maximised objective that stopped at objective, or None."""
+    """Return CBC's best bound, or None if the log has no usable bound."""
     pairs = _PARTIAL_SEARCH.findall(log_text)[-1:]
     summary_objective = _SUMMARY_OBJECTIVE.search(log_text)
     summary_bound = _SUMMARY_BOUND.search(log_text)
@@ -151,7 +137,7 @@ def read_best_bound(log_text, objective):
 
 @contextlib.contextmanager
 def threads_for(wanted, taker):
-    """Solves in the block ask taker(wanted) for the CBC threads of each solve; yields the list of the threads each was given. One per process."""
+    """Yield the list of CBC thread counts granted within the block."""
     global _threads_wanted, _threads_taker, _threads_failed, _threads_granted
     previous = (_threads_wanted, _threads_taker, _threads_failed, _threads_granted)
     granted = []
@@ -163,14 +149,12 @@ def threads_for(wanted, taker):
 
 
 def _threads_crashed():
-    """The rest of the search under threads_for runs on one thread."""
     global _threads_failed
     _threads_failed = True
 
 
 @contextlib.contextmanager
 def _threads_taken():
-    """The CBC threads of the next solve: one outside threads_for, on a CBC that cannot take the option, or once a threaded solve crashed."""
     if _threads_taker is None or not _THREADS_SUPPORTED:
         _note_granted(1)
         yield 1
@@ -186,7 +170,6 @@ def _note_granted(threads):
 
 
 def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None, threads=1):
-    """A copy of SOLVER writing CBC's log to a file of its own, reading a start, seeding, stopping within a relative gap, cut to time_limit seconds if asked and running threads threads where CBC takes them."""
     solver = copy.copy(SOLVER)
     if time_limit is not None:
         solver.timeLimit = min(time_limit, SOLVER.timeLimit or time_limit)
@@ -197,7 +180,7 @@ def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None, threads=1):
                                                  'randomCbcSeed %d' % seed]
     if warm_start and platform.system() == 'Windows':
         drive, path = os.path.splitdrive(solver.tmpDir)
-        # CBC 2.10 opens "mips C:\..." under its own directory, but reads a path from the drive root
+        # CBC 2.10 resolves mips paths on Windows from its own directory unless rooted.
         if drive and drive.lower() == os.path.splitdrive(os.getcwd())[0].lower():
             solver.tmpDir = path
     solver.optionsDict = dict(SOLVER.optionsDict, warmStart=bool(warm_start),
@@ -224,7 +207,7 @@ def _read_and_remove(path):
 
 
 def _solve(lp, warm_start, seed=None, gap=0, time_limit=None):
-    """Runs CBC on the threads the search may take, again on one thread after a threaded crash, and returns its log."""
+    """Return the CBC log, retrying on one thread after a threaded crash."""
     solver = crashed = None
     log_text = ''
     try:
@@ -244,7 +227,7 @@ def _solve(lp, warm_start, seed=None, gap=0, time_limit=None):
                 solver = _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started)
         if (lp.status == LpStatusInfeasible and limit is not None
                 and time.monotonic() - started >= limit):
-            # CBC 2.10 also writes "Integer infeasible" when its time ends in the preprocessing
+            # CBC 2.10 can report "Integer infeasible" when preprocessing times out.
             lp.status = LpStatusNotSolved
     finally:
         if solver is not None:
@@ -256,7 +239,6 @@ def _solve(lp, warm_start, seed=None, gap=0, time_limit=None):
 
 
 def _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started):
-    """The solver of the solve rerun on one thread for the time the crashed one left; raises the crash when under MIN_RERUN_SECONDS are left or the rerun crashes too."""
     _read_and_remove(crashed.optionsDict['logPath'])
     logger.warning('CBC crashed on %s threads, the solve runs again on one',
                    crashed.optionsDict['threads'])
@@ -283,7 +265,6 @@ class LpProblem2:
     
     def __init__(self):
         self.pulp_vars = {}
-        #self.model_output = open('model.txt', 'w')
         self.pulp_lp = LpProblem("The Whiskas Problem", LpMaximize)
         self.objective_value = None
         self.best_bound = None
@@ -292,7 +273,7 @@ class LpProblem2:
         self.gap = 0
 
     def run(self, warm_start=None, seed=None, gap=0, time_limit=None):
-        """Solve; warm_start is {variable name: value} of a set to start from, zero elsewhere, seed a positive int for another search path, gap the relative distance from the best bound CBC may stop at, and time_limit seconds below the usual limit."""
+        """warm_start maps variable names to values, gap is relative, and time_limit is in seconds."""
         problem_name = '/tmp/problem_%s' % str(uuid.uuid4())
         self.pulp_lp.name = problem_name
         self.gap = gap or 0
@@ -305,7 +286,7 @@ class LpProblem2:
             for variable in self.pulp_lp.variables():
                 variable.varValue = warm_start.get(variable.name, 0)
             self.start_objective = value(objective)
-            # CBC 2.10 prices a mipstart in the wrong sign under "max"
+            # CBC 2.10 reverses the mipstart objective sign on maximisation.
             self.pulp_lp.sense = LpMinimize
             self.pulp_lp.objective = -objective
         try:
@@ -370,38 +351,19 @@ class LpProblem2:
         return LpStatus[self.pulp_lp.status]
 
     def get_solution_status(self):
-        """Did the solver PROVE this is the best set, or only find it?
-
-        `get_status` cannot answer that, and reading it as if it could is the
-        trap: PuLP maps a CBC run stopped by its own time limit back onto
-        LpStatusOptimal. In pulp/apis/coin_api.py, when CBC writes
-        "Stopped on time - objective value X", get_status turns
-        LpStatusNotSolved into LpStatusOptimal and files the truth in
-        `sol_status` instead. So `get_status() == 'Optimal'` is true both for a
-        closed gap and for the best set found before the clock ran out.
-
-        This returns the field that keeps them apart: "Optimal Solution Found"
-        when CBC closed the gap, "Solution Found" when it timed out holding an
-        incumbent. Every solver here runs with TIME_LIMIT_SECONDS, so the second case
-        is reachable on a hard search.
-        """
+        """Return PuLP's solution status, which distinguishes an incumbent from a completed search."""
         return LpSolution[self.pulp_lp.sol_status]
 
     def solution_is_proven(self):
-        """True only when the solver closed the gap, never after a run given a gap. See get_solution_status."""
+        """Return whether CBC closed the gap without a gap tolerance."""
         return self.search_finished() and not getattr(self, 'gap', 0)
 
     def search_finished(self):
-        """True when CBC ended the search itself, on a proof or within the gap it was given, not on its time limit.
-
-        CBC writes "Optimal" in its solution file when it stops within a
-        relative gap, so PuLP sets sol_status to LpSolutionOptimal for that
-        stop as for a proof.
-        """
+        """Return whether CBC stopped with a proof or within the requested gap."""
         return self.pulp_lp.sol_status == LpSolutionOptimal
 
     def get_search_state(self):
-        """The last run's objective, best bound (None once proven or unread), start objective, whether CBC took the start, and non-zero values."""
+        """Return the objective, best bound or None, start objective, start acceptance and nonzero values."""
         return {'objective': self.objective_value,
                 'bound': self.best_bound,
                 'start_objective': self.start_objective,

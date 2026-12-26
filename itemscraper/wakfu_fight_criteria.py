@@ -1,8 +1,4 @@
-"""Reads the criteria of the client's fight effects that compare the stats of the bearer.
-
-A criterion becomes the list of its alternatives, one of which must hold. Each is a tuple of
-conditions that hold together, in the shape the special item block stores them.
-"""
+"""Parse stat conditions on Wakfu fight effects."""
 
 import itertools
 import re
@@ -12,7 +8,7 @@ LEVEL_TERM = 'character level'
 FIRST_TURN = 1
 STATS = ('GetCharac', 'GetCharacMax', 'GetCharacteristicMax')
 MOST_TESTS = 14
-# The most AP a remainder test ("the AP are odd") is written out for
+# Remainder tests expand into comparisons up to this limit.
 MOST_POINTS = 30
 
 _TOKEN = re.compile(
@@ -29,11 +25,11 @@ _HOLDS = {'==': lambda a, b: a == b, '<>': lambda a, b: a != b, '!=': lambda a, 
 
 
 class Unread(ValueError):
-    """A criterion that says something else than a comparison of stats."""
+    """A criterion the stat parser cannot read."""
 
 
 def at_turn(text, turn):
-    """The criterion with each test of the turn number replaced by its answer at `turn`."""
+    """Replace turn tests with True or False for the given turn."""
     def answer(found):
         _open, step, compare, number = found.groups()
         value = turn % int(step) if step else turn
@@ -57,7 +53,7 @@ def _tokens(text):
 
 
 class _Reader:
-    """A recursive reader; `loose` binds an unwritten bracket around the `or` side."""
+    """With loose precedence, or binds before and."""
 
     def __init__(self, text, breeds, loose):
         self.tokens, self.at = _tokens(text), 0
@@ -151,7 +147,7 @@ class _Reader:
         return ('test', (SUM, tuple(sorted(terms.items())), compare, bound))
 
     def total(self):
-        """({key: count}, step) of a sum, step the divisor of a remainder of it."""
+        """Return ({stat key: count}, modulus), with 0 for no modulus."""
         if self.peek()[1] == '(':
             self.take()
             terms, step = self.total()
@@ -218,7 +214,6 @@ def _alternatives(node):
 
 
 def _tied(together):
-    """The tests of an alternative, each group of stats that must be equal written one way."""
     groups, rest = [], []
     for test in together:
         pair = dict(test[1]) if test[0] == SUM and test[2:] == ('==', 0) else {}
@@ -232,11 +227,8 @@ def _tied(together):
 
 
 def alternatives(text, breeds):
-    """[(condition, ...)] one of which must hold for the criterion, or None when it is about
-    anything but the bearer's stats, level and class.
-
-    `and` and `or` side by side without a bracket can be read two ways: the reading kept is the
-    one that holds only where the other does too."""
+    """Return a list of alternative condition tuples, or None if unsupported.
+    All conditions in one tuple must hold."""
     try:
         strict, loose = (_Reader(text, breeds, way).read() for way in (False, True))
     except Unread:

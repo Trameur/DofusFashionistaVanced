@@ -23,7 +23,7 @@ for path in (PROJECT_ROOT, CURRENT_DIRECTORY, os.path.join(PROJECT_ROOT, 'fashio
 from get_spells import (BOMB_EFFECT_ID, CAST_EFFECT_IDS, ELEMENT_ID_TO_TOKEN, PLACED_BY_EFFECT,  # noqa: E402
                         effect_id_of)
 from item_effect_texts import _array, _read, _records  # noqa: E402
-from store_spell_reference import RANGE_CAN_BE_BOOSTED  # noqa: E402
+from store_spell_reference import RANGE_CAN_BE_BOOSTED, _mask_tokens, _state_requirement, _target_states_in  # noqa: E402
 
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 OUTPUT_DIR = os.path.join(PROJECT_ROOT, 'fashionistapulp', 'fashionistapulp', 'given_spell_tables')
@@ -66,9 +66,11 @@ def read_sources(items, item_sets, site_items, site_sets):
 
 def _hits_now(effect):
     """Whether a damage row lands on an enemy with the cast."""
-    masks = [mask.strip() for mask in str(effect.get('target_mask') or '').split(',')]
+    mask = str(effect.get('target_mask') or '')
+    if _state_requirement(mask) or _target_states_in(mask, 'E') or _target_states_in(mask, 'e'):
+        return False
     return (effect.get('triggers') == 'I' and not effect.get('duration') and not effect.get('delay')
-            and not effect.get('random') and not effect.get('group') and 'A' in masks)
+            and not effect.get('random') and not effect.get('group') and 'A' in _mask_tokens(mask))
 
 
 def read_grade(spell, grade):

@@ -19,8 +19,6 @@ def sha1(blob):
     return hashlib.sha1(blob).hexdigest()
 
 
-# Four distinct pieces; bundle a holds p1 p2 side by side and p4 after a gap, bundle b holds
-# p3. The file is p1 p2 p3 p2 p4, so p2 sits twice in it and is fetched once.
 PIECES = {'p1': b'1' * 40, 'p2': b'2' * 30, 'p3': b'3' * 50, 'p4': b'4' * 20}
 BUNDLES = {'a' * 40: b'x' * 5 + PIECES['p1'] + PIECES['p2'] + b'y' * 9 + PIECES['p4'],
            'b' * 40: PIECES['p3']}

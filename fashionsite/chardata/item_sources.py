@@ -14,11 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Item acquisition (recipe, best drop rate) read from the scraped item DB.
-
-Keyed by ankama_id: an item with OR equip conditions is split into one row per
-branch and only the first branch carries the recipe and the drops.
-"""
+"""Read item acquisition data. Only the first OR variant carries recipes and drops."""
 
 import sqlite3
 
@@ -36,10 +32,7 @@ def _table_exists(cursor, name):
 
 
 def get_acquisition_by_ankama_id(ankama_ids, game_version=None):
-    """{ankama_id: {'craftable': bool, 'best_drop_rate': float or None, 'drop_conditions': str}}.
-
-    Ids with no known source are left out.
-    """
+    """Return {ankama_id: {craftable, best_drop_rate, drop_conditions}} for known sources."""
     ankama_ids = [i for i in set(ankama_ids or []) if i is not None]
     if not ankama_ids:
         return {}
@@ -86,10 +79,7 @@ _source_ids_cache = {}
 
 
 def get_source_ankama_ids(game_version=None):
-    """{'craftable': set, 'droppable': set} for the whole version.
-
-    Cached per version: the item DB does not change while the process runs.
-    """
+    """Return {'craftable': set, 'droppable': set} for the game version."""
     if game_version is None:
         game_version = get_current_game_version()
     cached = _source_ids_cache.get(game_version)
@@ -114,13 +104,11 @@ def get_source_ankama_ids(game_version=None):
 
 
 def _rate_text(rate, conditions=''):
-    """The rate as the encyclopedia prints it, with the condition of the drop when it has one."""
     from django.template.defaultfilters import floatformat
     text = ('< %s%%' % floatformat(0.01, 2) if rate < 0.01
             else '%s%%' % floatformat(rate, 2))
     if not conditions:
         return text
-    # Local import: encyclopedia_view reaches this module through the shared builds
     from chardata.encyclopedia_view import _drop_conditions_text, _monster_ui_text
     ui = _monster_ui_text()
     return '%s %s' % (text, _drop_conditions_text(conditions, ui)
@@ -128,7 +116,6 @@ def _rate_text(rate, conditions=''):
 
 
 def acquisition_text(craftable, best_drop_rate, drop_conditions=''):
-    """"Craftable", "Drop rate: 2.50%", or both. Empty when no source is known."""
     from django.utils.translation import gettext as _
     parts = []
     if craftable:
@@ -166,7 +153,6 @@ def format_acquisition_counts(craftable, drop_only, unknown, rarest_rate=None,
 
 
 def summarize_by_ankama_id(entries, game_version=None):
-    """Counts for a build known only as (ankama_id, type name) pairs."""
     sources = get_source_ankama_ids(game_version)
     craftable = drop_only = unknown = 0
     for ankama_id, type_name in entries:
@@ -182,7 +168,7 @@ def summarize_by_ankama_id(entries, game_version=None):
 
 
 def acquisition_summary(result_items):
-    """One line for the whole set: craftable count, drop-only count, rarest rate."""
+    """Return a summary with craftable count, drop-only count and rarest rate."""
     craftable = 0
     drop_only = []
     unknown = 0
@@ -195,8 +181,6 @@ def acquisition_summary(result_items):
             drop_only.append((item.best_drop_rate,
                               getattr(item, 'drop_conditions', '')))
         elif getattr(item, 'type', None) in ('Dofus', 'Pet'):
-            # Dofus come from quests or dungeon bosses and pets from breeding:
-            # neither has a recipe or a drop.
             continue
         else:
             unknown += 1
@@ -207,12 +191,11 @@ def acquisition_summary(result_items):
 
 
 def source_id(item):
-    """The id the source tables know the item by; None on a mount, whose id can be another piece's."""
+    """Mount IDs can overlap IDs in the source tables."""
     return None if getattr(item, 'ankama_type', None) == 'mounts' else getattr(item, 'ankama_id', None)
 
 
 def attach_acquisition(result_items, game_version=None):
-    """Set craftable / best_drop_rate / drop_conditions / acquisition_text on result items."""
     acquisition = get_acquisition_by_ankama_id(
         [source_id(item) for item in result_items], game_version)
     for item in result_items:

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The elemental state a turn's casts leave on the target, the combinations they make of two of them and what they steal from it (Huppermage)."""
+"""Huppermage elemental states, combinations and stat steals."""
 
 import copy
 
@@ -7,17 +7,17 @@ from fashionistapulp.dofus_constants import DAMAGE_TYPE_TO_MAIN_STAT
 
 from chardata.card_hand import with_hand_raise
 
-# Marks in a turn's caster states where the target and its combinations stand, as read_elements counts them
+# Key for the target's elemental state in the turn's caster states.
 ELEMENTS = 'elements'
-# A place nothing tells: casts after it are counted on no state, and make no combination
+# After an unknown state, casts use no state and make no combination.
 UNSURE = -1
 NO_STEAL = (None, 0)
-# (place: 0 for no state, the combinations made, how many of them still raise a spell, the characteristic stolen)
+# (state, combinations made, combinations still boosting a spell, stat stolen). State 0 means no state.
 START = (0, frozenset(), 0, NO_STEAL)
 
 
 def read_elements(castable, table, level_index):
-    """Hangs on a castable what its cast does to the state of the target and reads in it."""
+    """Attach the spell's state changes and effects to its cast data."""
     spell_id = castable.spell_id
     moves, reads = (table[key].get(spell_id) for key in ('moves', 'reads'))
     moves, reads = moves and moves[level_index], reads and reads[level_index]
@@ -30,7 +30,7 @@ def read_elements(castable, table, level_index):
 
 
 def changes_element(castable):
-    """Whether the cast only turns a state of the target into another one."""
+    """Whether the cast changes an existing target state."""
     moves = (getattr(castable, 'elements', None) or {}).get('moves')
     return bool(moves) and moves[0] is None
 
@@ -41,7 +41,7 @@ def reads_element(castable):
 
 
 def can_be_made(castable, now):
-    """Whether the cast is counted from there: one changing the state of the target asks for one that is told."""
+    """A cast that changes the target's state needs a known state."""
     return not changes_element(castable) or now[0] > 0
 
 
@@ -62,13 +62,12 @@ def after_cast(castable, now):
 
 
 def combined_by(castable, now):
-    """[the combinations] this cast makes."""
     moves = (getattr(castable, 'elements', None) or {}).get('moves')
     return moves[now[0]][1] if moves and now[0] != UNSURE else []
 
 
 def lift_at(combinations, now):
-    """(Power, what the damage the target takes is multiplied by, the characteristic stolen) of the combinations made and the steal; a combination made again adds nothing."""
+    """Return (Power, target damage multiplier, stat stolen). Each combination counts once."""
     taken = 1.0
     for one in sorted(now[1]):
         taken *= combinations[one][1] / 100.0
@@ -76,7 +75,7 @@ def lift_at(combinations, now):
 
 
 def lift_stats(lift):
-    """{stat: value} of a lift_at."""
+    """Return {stat: value} for the state bonuses."""
     power, _taken, (stat, value) = lift
     stats = {'pow': power}
     if stat:
@@ -85,7 +84,7 @@ def lift_stats(lift):
 
 
 def face_at(castable, now):
-    """What the cast reads there: the place for one landing the element of the state, else its raise."""
+    """Return ('state', target state), ('raise', damage bonus) or None."""
     elements = getattr(castable, 'elements', None) or {}
     if elements.get('reads'):
         return ('state', max(now[0], 0))
@@ -95,13 +94,12 @@ def face_at(castable, now):
 
 
 def raise_at(castable, combinations):
-    """The base damage this many combinations add to the cast."""
     raises = castable.elements['raises']
     return raises['damage'] * min(combinations, raises['most'])
 
 
 def as_face(castable, face):
-    """The castable as it lands at a face_at."""
+    """Apply the target state or state bonus to a cast."""
     kind, value = face
     if kind == 'raise':
         kept = with_hand_raise(castable, value)
@@ -116,7 +114,7 @@ def as_face(castable, face):
     kept.alternatives = kept.crit_alternatives if kept.crit else kept.plain_alternatives
     kept.hits = kept.alternatives[0] if kept.alternatives else []
     if value and reads.get('steals'):
-        # The steal lands before the hit of the same cast
+        # The stat steal applies before damage from the same cast.
         stat, stolen = reads['steals'][value - 1]
         kept.bonus_stats = dict(castable.bonus_stats or {})
         kept.bonus_stats[stat] = kept.bonus_stats.get(stat, 0) + stolen
@@ -124,14 +122,14 @@ def as_face(castable, face):
 
 
 def faces_to_land(castable):
-    """Every face_at of a cast landing the element of a state, the one with no raise for a cast they raise."""
+    """Return the possible ('state', state) pairs for a cast, or one ('raise', 0) pair."""
     if castable.elements['reads']:
         return [('state', place + 1) for place in range(len(castable.elements['reads']['hits']))]
     return [('raise', 0)]
 
 
 def most_lift(combinations, spells):
-    """The most characteristic the combinations and a steal can add to a cast."""
+    """Maximum stat gain from combinations and a steal."""
     steals = [amount for spell in spells if reads_element(spell)
               for _stat, amount in (spell.elements['reads'] or {}).get('steals') or ()]
     return sum(power for power, _taken in combinations) + max(steals, default=0)
@@ -142,7 +140,7 @@ def combinations_of(spells):
 
 
 def elements_by_cast(spells, order):
-    """[where the target and its combinations stand at each cast of the order] and at its end, None for a class without elemental states."""
+    """Return target states before each cast and at turn end, or None for a class without them."""
     if combinations_of(spells) is None:
         return None
     by_name = {spell.name: spell for spell in spells}
@@ -153,7 +151,6 @@ def elements_by_cast(spells, order):
 
 
 def add_elements(buffed, spells, found, place):
-    """Adds to the stats what the combinations and steals of elements_by_cast give there."""
     if found is not None:
         for stat, value in lift_stats(lift_at(combinations_of(spells), found[place])).items():
             buffed[stat] = buffed.get(stat, 0) + value
@@ -161,9 +158,8 @@ def add_elements(buffed, spells, found, place):
 
 
 class ElementCeilings(object):
-    """No turn lands more than its ceiling: the casts moving what the others are lifted by are taken in order, as often as the AP pays them, and those left land last.
-
-    worth is {casts standing: [(what a cast lands with no lift, what one point of characteristic adds to it, what the most raise adds to it)]}; waits are the casts whose buff asks for a state."""
+    """Damage bounds for casts with elemental states.
+    Each worth entry gives base damage, damage per stat point and the maximum state bonus."""
 
     def __init__(self, spells, costs, limits, caps, copies, tracked, blockers, waits, held_back, worth, room):
         self.spells, self.costs, self.limits, self.caps, self.copies = spells, costs, limits, caps, copies
@@ -175,7 +171,7 @@ class ElementCeilings(object):
         self.hurting = [one for one, (_power, taken) in enumerate(self.combinations) if taken != 100]
         self.hurts = self.combinations[self.hurting[0]][1] / 100.0 if self.hurting else 1.0
         self.moves = [(getattr(spell, 'elements', None) or {}).get('moves') for spell in spells]
-        # {cast leaving a state: whether a combination leaves one too, whether one it makes raises the damage taken}
+        # Map a state-applying cast to whether combinations leave a state or raise damage taken.
         self.movers = {index: (any(made and left for left, made in moves),
                                any(one in self.hurting for _left, made in moves for one in made))
                        for index, moves in enumerate(self.moves)
@@ -190,13 +186,12 @@ class ElementCeilings(object):
 
     @staticmethod
     def _characteristics(spell):
-        """The characteristics its hits read, None when nothing tells."""
+        """Return the stats used by the hits, or None if unknown."""
         if not getattr(spell, 'is_spell', True) or (getattr(spell, 'elements', None) or {}).get('reads'):
             return None
         return {DAMAGE_TYPE_TO_MAIN_STAT.get(row.element) for alternative in spell.alternatives for row in alternative}
 
     def fits(self):
-        """Whether the ceilings read every move the casts make."""
         return (len(self.hurting) <= 1 and self.hurts >= 1.0
                 and all(self.costs[index] > 0 for index in set(self.movers) | set(self.tracked) | set(self.drains))
                 and all(self.copies[index] == 1 for index in tuple(self.drains) + tuple(self.raised))
@@ -248,7 +243,6 @@ class ElementCeilings(object):
         return found
 
     def _open(self, index, combo, position=None):
-        """Whether the cast can still be made beside those standing."""
         if index in self.held_back or any(
                 count and other in self.blockers[index] for other, count in zip(self.tracked, combo)):
             return False
@@ -263,7 +257,7 @@ class ElementCeilings(object):
         return base + point * points + raise_worth * raised
 
     def _steps(self, combo, made, stolen):
-        """({cast: what it lands}, {(AP, whether it leaves a state, whether it can raise the damage taken, its place among those standing): the most such a cast lands})."""
+        """Return damage bounds by cast and by (AP, leaves state, raises damage taken, tracked position)."""
         key = ('steps', combo, made, stolen)
         found = self.kept.get(key)
         if found is None:
@@ -280,7 +274,7 @@ class ElementCeilings(object):
         return found
 
     def _others(self, combo, made, stolen, raising):
-        """[the most the casts moving nothing more land] for each AP."""
+        """Return the damage bound for casts that change no state, indexed by AP."""
         share = min(raising, max(self.raised.values(), default=0))
         key = ('others', combo, made, stolen, share)
         bound = self.kept.get(key)

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""An update writes new images and larger ones, never a smaller image over a stored one."""
+"""An image update may add or enlarge an image but must never shrink it."""
 import contextlib
 import io
 import os

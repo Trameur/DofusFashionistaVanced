@@ -25,8 +25,9 @@ GAME_VERSION = 'dofus2'
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 TABLES = ('Bonuses', 'Breeds', 'CompanionSpells', 'Effects', 'Items', 'ItemSets', 'ItemTypes', 'Jobs', 'Monsters',
           'MountFamily', 'Mounts', 'Recipes', 'SpellLevels', 'SpellStates', 'SpellTypes', 'SpellVariants', 'Spells')
-# First archive of the item icons; each one names the next
+# First archive of each picture chain; each one names the next
 ITEM_ICONS = 'content/gfx/items/bitmap0.d2p'
+MONSTER_ICONS = 'content/gfx/monsters/monsters0.d2p'
 
 
 def _snake(name):
@@ -78,9 +79,8 @@ def _save(path, data):
     os.replace(part, path)
 
 
-def _save_icons(folder, fetch):
+def _save_icons(folder, fetch, name=ITEM_ICONS):
     folder.mkdir(parents=True, exist_ok=True)
-    name = ITEM_ICONS
     read = set()
     while name:
         if name in read:
@@ -95,14 +95,16 @@ def _save_icons(folder, fetch):
                 continue
             path = cytrus_cdn.inside(folder, icon)
             if not path.exists():
-                path.write_bytes(content[offset:offset + size])
+                part = path.with_name(path.name + '.part')
+                part.write_bytes(content[offset:offset + size])
+                os.replace(part, path)
         name = str(PurePosixPath(name).parent / properties['link']) if properties.get('link') else None
 
 
 def client_files():
     """The names, in the client, of the files extract() starts from."""
     return (['data/common/%s.d2o' % table for table in TABLES]
-            + ['data/i18n/i18n_%s.d2i' % lang for lang in LANGUAGES] + [ITEM_ICONS])
+            + ['data/i18n/i18n_%s.d2i' % lang for lang in LANGUAGES] + [ITEM_ICONS, MONSTER_ICONS])
 
 
 def extract(version, out, icons=True, download_manifest=cytrus_cdn.download_manifest, fetch_file=cytrus_cdn.fetch_file):
@@ -122,6 +124,7 @@ def extract(version, out, icons=True, download_manifest=cytrus_cdn.download_mani
         _save(out / ('%s.json' % lang), {'texts': read_texts(fetch('data/i18n/i18n_%s.d2i' % lang))})
     if icons:
         _save_icons(out / 'img' / 'item', fetch)
+        _save_icons(out / 'img' / 'monster', fetch, MONSTER_ICONS)
     for name, rows in client_items.map_release(out).items():
         _save(out / name, rows)
 
@@ -130,7 +133,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--version', required=True, help='Client version, such as 2.73.3.14')
     parser.add_argument('--out', required=True, type=Path, help='itemscraper/raw/<version>')
-    parser.add_argument('--no-icons', action='store_true', help='Leave the item icons out')
+    parser.add_argument('--no-icons', action='store_true', help='Leave the item and monster icons out')
     args = parser.parse_args(argv)
     extract(args.version, args.out, icons=not args.no_icons)
     print('%s is complete' % args.out)

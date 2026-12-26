@@ -388,11 +388,8 @@ def main() -> None:
         if args.from_client:
             step("resource-icons", [PY, "download_resource_icons.py",
                                     "--local-icons", str(args.local_icons.resolve())], cwd=ITEMSCRAPER)
-            step("monster-images", [PY, "download_monster_images.py", "--client-dir", str(local_raw)],
-                 cwd=ITEMSCRAPER)
         elif not local_raw:
             step("resource-icons", [PY, "download_resource_icons.py"], cwd=ITEMSCRAPER)
-            step("monster-images", [PY, "download_monster_images.py"], cwd=ITEMSCRAPER)
 
     if do_data:
         if not local_raw:
@@ -535,6 +532,10 @@ def main() -> None:
     step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER)
 
     if do_images:
+        # Read from monster_names, which the drops and monster steps above write
+        if args.from_client or not local_raw:
+            client_dir = ["--client-dir", str(local_raw)] if args.from_client else []
+            step("monster-images", [PY, "download_monster_images.py", *client_dir], cwd=ITEMSCRAPER)
         step("transcendence-icons", [
             PY, "download_transcendence_icons.py", "--game-version", "beta",
         ], cwd=ITEMSCRAPER)

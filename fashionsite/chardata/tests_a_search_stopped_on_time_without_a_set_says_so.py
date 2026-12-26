@@ -105,7 +105,7 @@ class AStopOnTimeIsNotCalledAProofTests(_StopMixin, TestCase):
         page = self.page(char)
         self.assertIn(PROOF_SENTENCE, page)
         self.assertNotIn('ran out of time after', page)
-        self.assertNotIn('/searchagain/', page)
+        self.assertNotIn('class="infeasible-again"', page)
 
     def test_a_stop_without_a_set_is_never_remembered(self):
         char = self.build()

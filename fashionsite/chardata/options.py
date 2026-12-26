@@ -33,8 +33,7 @@ from fashionistapulp.temporix import version_has_temporix
 from fashionistapulp.translation import get_supported_language
 from chardata.turn_reach import distance_offered, reach_offered
 
-# Display order. The icon is always chardata/<key>.png; the English label is kept
-# so _dofus_label can tell a real translation from an untranslated string.
+# Option icons use chardata/<key>.png.
 DOFUS_DISPLAY = [
     ('cawwot', 'Cawwot', _('Cawwot')),
     ('grofus', 'Grofus', _('Grofus')),
@@ -97,18 +96,15 @@ def get_dofus_not_for_char(char, level=None):
     dofus_for_char = {}
     for (red, item) in DOFUS_OPTIONS.items():
         dofus = s.get_item_by_name(item)
-        # These are Dofus 3 dofus names; some don't exist in other versions (Retro).
         if dofus is not None and dofus.level > level:
             dofus_for_char[red] = item
     return dofus_for_char
 
 
 def _dofus_label(key, english, translated):
-    """The short label, or the dofus's name in the player's language from the game
-    data when the catalog has no translation."""
+    """Fall back to the localized game name when the label is untranslated."""
     text = str(translated)
     language = get_supported_language()
-    # In English the label IS the source text, never a missing translation.
     if text != english or language == 'en':
         return text
     item_name = DOFUS_OPTIONS.get(key)
@@ -120,20 +116,19 @@ def _dofus_label(key, english, translated):
     localized = item.localized_names.get(language)
     if not localized:
         return english
-    # Some languages keep the English word in the full name ("Dofus Vulbis").
     if english.lower() in localized.lower():
         return english
     return localized
 
 
-# Labels are cached per game version, not per language, so they must stay lazy.
+# The label cache is shared across languages.
 _lazy_dofus_label = lazy(_dofus_label, str)
 
 _available_options_cache = {}
 
 
 def get_available_options(structure=None):
-    """Which dofuses, mounts and prysmaradite exist in the current game version, and how many runes it can take."""
+    """Return the available Dofus, mounts, prysmaradite and rune limit."""
     s = structure or get_structure()
     return dict(_cached_available_options(s),
                 dracorune_slots=slot_count(s.game_version, readable_runes(s.game_version)),
@@ -165,7 +160,6 @@ def _cached_available_options(s):
             has_trophy = True
         if shield_type is not None and it.type == shield_type:
             has_shield = True
-        # The slot, not the name alone: a Rhineetle Helmet is no mount
         if it.name and s.get_type_name_by_id(it.type) == 'Pet':
             for token in mounts:
                 if not mounts[token] and token in it.name:
@@ -196,8 +190,7 @@ def _cached_available_options(s):
 
 def get_options(char):
     options = read_char_blob(char.options, {}, 'options', char)
-    # keyed on the stored column, not on what it read back: a char whose
-    # options blob is unreadable still needs these four defaults.
+    # Unreadable saved options still get these defaults.
     if char.options:
         options['dragoturkey'] = options.get('dragoturkey', True)
         options['seemyool'] = options.get('seemyool', True)
@@ -221,7 +214,6 @@ def get_options(char):
     return options
 
 def initial_exo_options(game_version, level):
-    """The exo options a new build starts with."""
     if get_game_version(game_version).exo_per_item:
         count = 1 if level >= 200 else 0
         return {'ap_exo': count, 'mp_exo': count, 'range_exo': 0}
@@ -229,7 +221,6 @@ def initial_exo_options(game_version, level):
 
 
 def initial_build_options(game_version, level):
-    """The options a new build starts with, before the setup page's own choices."""
     options = initial_exo_options(game_version, level)
     options.update({'turq_dofus': level >= 199,
                     'dragoturkey': True,
@@ -264,7 +255,7 @@ def set_options(char, options):
 
 
 def set_setup_choices(char, choices):
-    """Merges {key: value} into the options, None removing the key; unchanged options are not rewritten."""
+    """Merge option values. A value of None removes its key."""
     options = read_char_blob(char.options, {}, 'options', char)
     changed = False
     for key, value in choices.items():

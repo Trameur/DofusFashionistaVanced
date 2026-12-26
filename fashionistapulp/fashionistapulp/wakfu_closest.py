@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The totals nearest to the minimums a player asks for, when no set reaches them all."""
+"""Closest achievable totals when a Wakfu build misses the requested minimums."""
 
 import time
 
@@ -28,7 +28,7 @@ SHORT_COST = -1000
 
 
 class ShortBuild(WakfuBuild):
-    """A WakfuBuild whose `wanted` totals may be missed, at a cost per share missed."""
+    """A Wakfu build with a penalty for the share of each requested total it misses."""
 
     def __init__(self, *args, wanted, **options):
         super().__init__(*args, **options)
@@ -44,7 +44,7 @@ class ShortBuild(WakfuBuild):
             total = self.fight_total_expr(key)
             missable = max(0, required - total.low)
             if key == 'hp':
-                # A percent of life under 0 asks for more raw life than the minimum
+                # A negative life percent raises the raw life needed to reach the minimum.
                 self.problem.setup_variable(SHORT, key, 0, 100 * missable)
                 self._life_minimum(required, [(1, SHORT, key)])
                 continue
@@ -68,9 +68,7 @@ def nearest_minimums(structure, *, level, class_id, preset, elements, minimums, 
                      runes=wakfu_runes.OPTIMISTIC, rune_tier=None,
                      sublimations=wakfu_sublimations.OPTIMISTIC,
                      passives=wakfu_sublimations.SOLVE, reach=None, firm=()):
-    """({stat key: lowest total a set can keep}, None), or (None, reason) when no set at all
-    fits the rest of the choices. firm: keys of minimums every set keeps. The other arguments
-    are those of wakfu_solve.solve_build."""
+    """Return ({stat key: reached minimum}, None), or (None, reason) when no build fits."""
     role = wakfu_presets.role(class_id, preset, elements or (), level, content)
     forbidden, locked, _legacy = _set_up(structure, forbidden, locked, allow_legacy)
     rune_mode, rune_tier = wakfu_runes.read_options(structure, runes, rune_tier)

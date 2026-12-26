@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
+from fashionistapulp.structure import get_structure
 
 logger = logging.getLogger(__name__)
 
@@ -15,6 +16,8 @@ HOLDS = 'holds'
 FIRST_SET = 'first_set'
 SAFEGUARD = 'safeguard'
 CHANGED = 'changed'
+#: Single items replaced after the search, a set no solver compared with every other
+SWAPPED = 'swapped'
 #: A set stored before it kept its settings, on a build saved since
 UNKNOWN = 'unknown'
 
@@ -47,13 +50,15 @@ def settings_key(char, copies=True):
     """The build's settings a search answers, as one short key; copies off gives the key of a search that ignored how many copies of a ring the player owns."""
     from chardata.inventory_solver import (apply_inventory_restriction, get_effective_stat_overrides,
                                            get_inventory_solver_settings, rings_by_copies)
-    from chardata.lock_forbid import get_all_exclusions_ids
+    from chardata.lock_forbid import get_all_exclusions_ids, get_inclusions_dict
+    from chardata.resource_ban import OPTION_KEY, banned_resource_keys, items_the_ban_forbids
     parts = [char.game_version, char.level, char.char_class, char.gender or 0,
              bool(char.allow_points_distribution),
              _own_points(char),
              _ordered(get_effective_stat_overrides(char))]
-    parts += [_ordered(read_char_blob(getattr(char, field), empty, field, char))
-              for field, empty in _BLOBS]
+    blobs = {field: read_char_blob(getattr(char, field), empty, field, char)
+             for field, empty in _BLOBS}
+    parts += [_ordered(value) for value in blobs.values()]
     mode, folder = get_inventory_solver_settings(char)
     if mode == 'only':
         parts.append(_ordered(set(apply_inventory_restriction(
@@ -61,6 +66,14 @@ def settings_key(char, copies=True):
         _once, twice = rings_by_copies(char, folder)
         if twice and copies:
             parts.append(['two copies', twice])
+    if folder is not None and (blobs['options'] or {}).get(OPTION_KEY) and banned_resource_keys(char):
+        forbidden = items_the_ban_forbids(
+            char, get_structure(char.game_version), get_inclusions_dict(char).values())
+        parts.append(['resource bans with inventory', _ordered(forbidden)])
+    if char.char_name:
+        required_name = get_structure(char.game_version).name_a_piece_asks_for(char.char_name)
+        if required_name:
+            parts.append(['required name', required_name])
     return hashlib.sha1(repr(parts).encode('utf-8')).hexdigest()
 
 
@@ -86,12 +99,15 @@ def proof_scope(char, minimal):
     """HOLDS, or why the finished search behind a stored set is no proof on the build's score; None for a search that did not finish."""
     from chardata.fashion_action import prices_spell_modifiers, solves_per_search
     from chardata.presets import counts_damage
-    if getattr(minimal, 'proven', None) is not True:
+    swapped = getattr(minimal, 'swapped', False)
+    if getattr(minimal, 'proven', None) is not True and not swapped:
         return None
     try:
         since = _since_the_search(char, minimal)
         if since is not None:
             return since
+        if swapped:
+            return SWAPPED
         if solves_per_search(char) > 1 or (prices_spell_modifiers() and counts_damage(char)):
             return FIRST_SET
         guard = getattr(minimal, 'guard', None) or {}
@@ -110,11 +126,15 @@ def gap_holds(char, minimal):
     return proof_scope(char, finished) == HOLDS
 
 
-def shown_proof(char, minimal):
+def shown_proof(char, minimal, holds=None):
     """(proven, tolerance) a view may state on the score shown, None for what does not hold on it."""
     proven, tolerance = getattr(minimal, 'proven', None), getattr(minimal, 'tolerance', None)
     if proven is True:
-        return (True, None) if proof_scope(char, minimal) == HOLDS else (None, None)
+        if holds is None:
+            holds = proof_scope(char, minimal) == HOLDS
+        return (True, None) if holds else (None, None)
     if proven is False and tolerance:
-        return (False, tolerance) if gap_holds(char, minimal) else (None, None)
+        if holds is None:
+            holds = gap_holds(char, minimal)
+        return (False, tolerance) if holds else (None, None)
     return proven, None

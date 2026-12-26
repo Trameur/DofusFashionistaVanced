@@ -145,6 +145,10 @@ def admin_tools(request, char_id=0):
     generated = None
     for name in TAB_SECTIONS.get(tab, ()):
         dash[name], made = admin_stats.section(name, period, version, refresh)
+        if dash[name] is None:
+            return HttpResponse('Figures are being prepared. Please reload in a few seconds.',
+                                status=202, headers={'Cache-Control': 'private, no-store',
+                                                     'Retry-After': '5', 'X-Robots-Tag': 'noindex'})
         generated = generated or made
     dash['generated'] = generated or admin_stats.stamp(now)
 

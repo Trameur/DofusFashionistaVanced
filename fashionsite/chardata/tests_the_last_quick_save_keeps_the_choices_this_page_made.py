@@ -23,7 +23,7 @@ class QuickSaveTests(_Forbids):
             var fields = [], requests = [], stub = $, post = $.post;
             var $root = {find: function() { return {remove: function() {}}; }};
             $ = function(selector) {
-                if (selector === '#main_form') return {serialize: function() { return fields; }};
+                if (selector === '#main_form') return {serialize: function() { return new URLSearchParams(fields).toString(); }};
                 if (typeof selector !== 'string' || selector[0] !== '<') return stub(selector);
                 return {attr: function(pair) {
                     fields.push([pair.name, pair.value]);
@@ -31,7 +31,7 @@ class QuickSaveTests(_Forbids):
                 }};
             };
             $.each = function(items, fn) { items.forEach(function(value, i) { fn(i, value); }); };
-            $.post = function(request) { requests.push(request.data); return post(request); };
+            $.post = function(request) { requests.push(Array.from(new URLSearchParams(request.data))); return post(request); };
             window.savesStateEngine = savesStateEngine;
             function noop() {}
             var view = {cell: noop, note: noop, notes: noop, badge: noop, markers: noop, pending: noop,

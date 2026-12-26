@@ -106,7 +106,7 @@ class AClassPageAnswersUnderEveryPrefixTests(_Page):
         self.assertTrue(self._title(self._html('/sharedbuilds/cra/'))
                         .startswith('Cra Builds'))
         titre = self._title(self._html('/fr/sharedbuilds/cra/', 'fr'))
-        self.assertTrue(titre.startswith('Builds Crâ'), titre)
+        self.assertTrue(titre.startswith('Stuffs et builds Crâ'), titre)
         titre = self._title(self._html('/es/sharedbuilds/cra/', 'es'))
         self.assertTrue(titre.startswith('Builds de Ocra'), titre)
 

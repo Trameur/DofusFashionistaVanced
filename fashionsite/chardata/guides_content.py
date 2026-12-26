@@ -24,6 +24,7 @@ from chardata.guide_element_text import ELEMENT_GUIDE
 from chardata.guide_level_text import LEVEL_GUIDE
 from chardata.guide_tables import fill_element_figures, fill_level_figures
 from chardata.guides_slugs import GUIDE_SLUGS
+from chardata.templatetags.head_title import TITLE_LIMIT
 
 logger = logging.getLogger(__name__)
 
@@ -5641,6 +5642,18 @@ def head_title_and_desc(key, language_code, game_version='dofus3', canonical_ver
     if desc in [other[1] for other in others]:
         desc = _NAMED_DESC[lang] % (name, desc)
     return title, desc
+
+
+def results_title(title, game_version='dofus3'):
+    """The title for a results page: one too long gives up what follows its colon and names its version."""
+    lead, colon, _tail = title.partition(': ')
+    if len(title) <= TITLE_LIMIT or not colon:
+        return title
+    lead, name = lead.rstrip(), _version_name(game_version, 'en')
+    main = _version_name(main_of(game_version), 'en')
+    if name in lead:
+        return lead
+    return lead.replace(main, name) if main in lead else '%s · %s' % (lead, name)
 
 
 def list_guides(language_code, game_version='dofus3'):

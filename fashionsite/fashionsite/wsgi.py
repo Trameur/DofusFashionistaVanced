@@ -14,29 +14,25 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""WSGI config for fashionsite; exposes the WSGI callable as application."""
+"""Expose the Fashionista WSGI application."""
 
 import os
 import sys
 import platform
 
-# Config file path per operating system
 if platform.system() == 'Windows':
     config_file_path = os.path.join(os.environ['APPDATA'], 'fashionista', 'config')
 else:
     config_file_path = '/etc/fashionista/config'
 
-# Project root from the config file
 try:
     with open(config_file_path) as f:
-        path = f.read().strip()  # using strip() to remove any leading/trailing whitespace
+        path = f.read().strip()
 except FileNotFoundError:
-    # Fallback: parent of the current folder
     print(f"Configuration file not found: {config_file_path}")
     print("Using default project path as fallback")
     path = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     
-    # Create the config file for later runs
     try:
         os.makedirs(os.path.dirname(config_file_path), exist_ok=True)
         with open(config_file_path, 'w') as f:
@@ -47,10 +43,8 @@ except FileNotFoundError:
 
 print(f"Using project path: {path}")
 
-# Add the project paths to sys.path
-sys.path.append(path)  # Adding the main project directory to sys.path
+sys.path.append(path)
 
-# On Windows, skip the Linux-only paths
 if platform.system() != 'Windows':
     python_dir = 'python%d.%d' % sys.version_info[:2]
     sys.path.append('/home/ec2-user/DofusFashionistaVanced')
@@ -63,7 +57,6 @@ sys.path.append(os.path.join(path, 'fashionsite'))
 
 os.environ['DJANGO_SETTINGS_MODULE'] = 'fashionsite.settings' 
 
-# Start Django
 from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()
 

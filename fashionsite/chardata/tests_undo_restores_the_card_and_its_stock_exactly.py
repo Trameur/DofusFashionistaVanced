@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""POST workshop/uncraft/<id>/ undoes the last craft on a card, stock included."""
+"""POST workshop/uncraft/<id>/ must undo the last craft and restore its stock."""
 
 import sqlite3
 from collections import defaultdict
@@ -117,9 +117,7 @@ class UndoRestoresTheCraftExactlyTests(TestCase):
         self.assertEqual(404, resp.status_code)
 
     def test_undo_does_not_depend_on_the_per_process_default_cache(self):
-        # Gunicorn runs several worker processes, each with its own default
-        # cache; the undo record must not live there or an undo served by a
-        # different worker than the craft would always 404.
+        # Gunicorn workers each have their own default cache.
         wi = self._stock_ready_card(1)
         self.client.post('/workshop/craft/%d/' % wi.id)
         caches['default'].clear()
@@ -135,8 +133,7 @@ class UndoRestoresTheCraftExactlyTests(TestCase):
         self.assertEqual(404, second.status_code)
 
     def test_undo_adds_back_its_own_delta_without_erasing_another_cards_use(self):
-        # WorkshopStock is shared across every card that needs a resource.
-        # Undo must not overwrite what another card did to it meanwhile.
+        # Cards that use the same resource share its stock within a user and game version.
         wi = self._stock_ready_card(2, extra_per_row=20)
         self.client.post('/workshop/craft/%d/' % wi.id)
 
@@ -200,8 +197,6 @@ class UndoRestoresTheCraftExactlyTests(TestCase):
         self.assertEqual(1, wi.quantity)
 
     def test_two_racing_uncrafts_apply_the_restore_only_once(self):
-        # Reproduces the race a review found: two uncraft requests for the
-        # same card both find the undo token before either deletes it.
         wi = self._stock_ready_card(2, extra_per_row=5)
         self.client.post('/workshop/craft/%d/' % wi.id)
 
@@ -278,10 +273,7 @@ class UndoRestoresTheCraftExactlyTests(TestCase):
             user=self.user, game_version='dofus3').exists())
 
     def test_racing_craft_and_uncraft_on_the_same_card_leave_it_consistent(self):
-        # Not a real MySQL deadlock reproduction (sqlite select_for_update is
-        # a no-op); only checks that interleaving the two calls, forced the
-        # same way test_two_racing_uncrafts_apply_the_restore_only_once does,
-        # never crashes and leaves a self-consistent multiplier and stock.
+        # SQLite ignores select_for_update.
         wi = self._stock_ready_card(3, extra_per_row=5)
         self.client.post('/workshop/craft/%d/' % wi.id)
 

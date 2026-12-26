@@ -14,9 +14,9 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu slot rules, from Ankama's data."""
+"""Wakfu equipment slot rules."""
 
-# Character sheet order, from equipmentItemTypes.json equipmentPositions
+# Character sheet order comes from equipmentItemTypes.json.
 SLOTS = (
     'HEAD',
     'NECK',
@@ -32,8 +32,7 @@ SLOTS = (
     'ACCESSORY',
 )
 
-# The ids the open data gives equipment positions in doubleBonusPosition: the ordinals of
-# the client enum fnQ of wakfu-client.jar, which no data file names
+# doubleBonusPosition uses the ordinals of client enum fnQ.
 EQUIPMENT_POSITION_IDS = {
     0: 'HEAD',
     1: 'HAIR',
@@ -62,7 +61,6 @@ EQUIPMENT_POSITION_IDS = {
     24: 'MOUNT',
 }
 
-# The pet and the mount are worn like gear and solved with it
 COMPANION_SLOTS = ('PET', 'MOUNT')
 SOLVED_SLOTS = SLOTS + COMPANION_SLOTS
 
@@ -75,13 +73,13 @@ BLOCKED_BY_TWO_HANDED = 'SECOND_WEAPON'
 # The item_flags value of an item that empties the off hand
 TWO_HANDED_FLAG = 'two_handed'
 
-# One equipped at a time per property, not per rarity (Suni Belt, Nox Greatcoat)
+# The limit is one item per exclusive property. Rarity alone does not set the limit.
 EXCLUSIVE_PROPERTIES = {
     8: 'relic',
     12: 'epic',
 }
 
-# Tiers as the data numbers them; 0 has been the legacy tier since 1.93
+# Tier 0 marks legacy equipment.
 RARITIES = {
     0: 'legacy',
     1: 'unusual',
@@ -101,7 +99,7 @@ def blocks_the_off_hand(disabled_positions):
 
 
 def exclusivity_of(properties):
-    """'relic', 'epic' or None for one item's property list."""
+    """Return 'relic', 'epic' or None for the item's property list."""
     for number, group in EXCLUSIVE_PROPERTIES.items():
         if number in (properties or ()):
             return group

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The exclusions every Dofus version shares are not applied to Wakfu."""
+"""Shared Dofus exclusions leave Wakfu items alone."""
 import os
 
 from django.test import SimpleTestCase

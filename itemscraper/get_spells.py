@@ -559,10 +559,20 @@ class SpellTransformer:
 
         rows = self._merge_rows_ankama_renumbered(rows)
 
+        spell_id = levels[0].get("spell_id") if levels else None
+        class_ranks = (len({level.get("min_player_level") for level in levels}) > 1
+                       and (any(_is_player_breed(level.get("spell_breed")) for level in levels)
+                            or spell_id in self.variant_lookup))
         for row in rows:
             last_value: Optional[str] = None
             for i, value in enumerate(row["ranges"]):
                 if value is None:
+                    if (last_value and class_ranks and not row["heals"]
+                            and (row["triggers"] or "I") == "I"):
+                        kind = "critical" if critical else "normal"
+                        grade = levels[i].get("grade") or i + 1
+                        print(f"Warning: class spell {spell_id} grade {grade} lost a {kind} "
+                              f"{row['element']} hit. Check the carried value {last_value}.")
                     row["ranges"][i] = last_value or "0-0"
                 else:
                     last_value = value
@@ -1215,19 +1225,10 @@ def _is_player_breed(breed_id: Any) -> bool:
     return 1 <= value <= 19
 
 
-def _detect_latest_tag(raw_root: Path) -> Path:
-    if not raw_root.exists():
-        raise FileNotFoundError(f"Raw directory not found: {raw_root}")
-    dirs = [path for path in raw_root.iterdir() if path.is_dir()]
-    if not dirs:
-        raise FileNotFoundError(f"No datacenter dumps found under {raw_root}")
-    return sorted(dirs)[-1]
-
-
 def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-root", type=Path, default=RAW_ROOT, help="Root folder that contains datacenter dumps")
-    parser.add_argument("--tag", help="Specific datacenter tag (sub-folder inside --raw-root). Defaults to the latest one.")
+    parser.add_argument("--tag", required=True, help="Datacenter tag (sub-folder inside --raw-root)")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Destination JSON file")
     parser.add_argument("--names-output", type=Path, default=DEFAULT_NAMES_OUTPUT, help="Destination compact JSON file for localized spell names")
     parser.add_argument("--languages", nargs="+", default=list(LANGUAGES), help="Language files to merge (default: en fr es pt de)")
@@ -1241,7 +1242,7 @@ def parse_args(argv: Optional[Iterable[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[Iterable[str]] = None) -> int:
     args = parse_args(argv)
-    dataset_dir = (args.raw_root / args.tag) if args.tag else _detect_latest_tag(args.raw_root)
+    dataset_dir = args.raw_root / args.tag
     try:
         transformer = SpellTransformer(dataset_dir=dataset_dir, output_path=args.output, languages=args.languages)
         payload = transformer.build()

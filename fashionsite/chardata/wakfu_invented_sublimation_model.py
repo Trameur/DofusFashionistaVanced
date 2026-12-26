@@ -1,9 +1,4 @@
-"""The invented Wakfu catalogue of the rune tests, with sublimations the model can place.
-
-Not a test module: the tests import it. SublimationModelCase swaps the generated block for
-an invented one (wakfu_invented_sublimations.use_block) and solves with the sublimation
-and passive arguments.
-"""
+"""Wakfu rune and sublimation fixtures for solver tests."""
 
 from fashionistapulp import wakfu_legality
 
@@ -20,7 +15,6 @@ __all__ = ['BLUE', 'GREEN', 'RED', 'ALPHA', 'LEVEL', 'FERO_HELM', 'NARROW_LEGS',
 
 
 class SublimationModelCase(ARuneCase):
-    """The rune catalogue with a ferocity helmet and a boots piece of two sockets only."""
 
     @classmethod
     def catalogue(cls):
@@ -34,7 +28,7 @@ class SublimationModelCase(ARuneCase):
 
     def sublimate(self, weights, sublimations='optimistic', passives=None, runes=None,
                   class_id=ALPHA, forbidden=(), **options):
-        """(build, set) of a solve with the sublimation and passive arguments."""
+        """Return (build, solution) with the requested sublimations and passives."""
         from fashionistapulp.wakfu_model import WakfuBuild
         build = WakfuBuild(self.structure, options.pop('level', LEVEL), weights, forbidden,
                            class_id=class_id, runes=runes, sublimations=sublimations,

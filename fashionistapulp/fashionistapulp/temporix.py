@@ -16,7 +16,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Dofus Touch TemporiX mode: no AP, MP, Range or summon cap, and shiny pieces."""
+"""Dofus Touch TemporiX mode removes AP, MP, Range and summon caps and adds shiny items."""
 
 import sqlite3
 from copy import copy
@@ -24,14 +24,14 @@ from copy import copy
 from .fashionista_config import get_items_db_path
 from .game_versions import get_game_version
 
-# Bump when the shiny rules change, stored solves carry it in their options
+# Stored solves carry the shiny rules version in their options.
 RULE_VERSION = 3
 
-# canBeShiny in the client's Item constructor: no weapon, shield, pet or mount
+# The client bars shiny weapons, shields, pets and mounts.
 SHINY_TYPES = frozenset(('Hat', 'Cloak', 'Amulet', 'Ring', 'Belt', 'Boots',
                          'Dofus'))
 
-# TemporiX only, but in the live Touch tables with everything else
+# TemporiX-only items also appear in the live Touch tables.
 TEMPORIX_ONLY_ANKAMA_IDS = {
     # Quest reward, levelled with runes up to rank 1000
     23841: 'Shield of Infinity',
@@ -52,19 +52,18 @@ def version_has_temporix(game_version):
 
 
 def is_on(options, game_version):
-    """Whether a solve or a page runs under the TemporiX rules."""
     return bool((options or {}).get('temporix')) and version_has_temporix(
         game_version)
 
 
 def shiny_value(value):
-    """1.5 times the value rounded up in magnitude: a malus grows too."""
+    """Multiply by 1.5 and round away from zero."""
     magnitude = (3 * abs(value) + 1) // 2
     return magnitude if value >= 0 else -magnitude
 
 
 def droppable_item_ids(structure):
-    """Ids of pieces dropped on TemporiX: only a drop can be shiny."""
+    """Only drops can be shiny."""
     cached = getattr(structure, '_temporix_droppable', None)
     if cached is None:
         cached = set()
@@ -85,31 +84,29 @@ def droppable_item_ids(structure):
 
 
 def can_be_shiny(item, structure):
-    """Whether Ankama can drop this piece shiny."""
     if structure.get_type_name_by_id(item.type) not in SHINY_TYPES:
         return False
     flags = getattr(item, 'flags', None) or ()
-    # Trophies share the Dofus type, and are sold on TemporiX, never dropped
+    # Trophies share the Dofus item type and are sold on TemporiX.
     if 'Trophy' in flags:
         return False
-    # Bound to the character means a quest reward
+    # A character-bound item is a quest reward.
     if 'Linked to the character' in flags:
         return False
     return item.id in droppable_item_ids(structure)
 
 
 def shiny_item(item):
-    """Shiny copy of the piece, the catalogue row is left alone."""
     shiny = copy(item)
     shiny.stats = [(stat_id, shiny_value(value)) for stat_id, value in item.stats]
-    # A shiny roll is perfect, no range
+    # A shiny item always has a perfect roll.
     shiny.stat_ranges = {}
     shiny.shiny = True
     return shiny
 
 
 def shiny_items_by_id(structure):
-    """{item id: shiny copy}, cached on the structure."""
+    """Return {item ID: shiny copy}, cached on the structure."""
     cached = getattr(structure, '_temporix_shiny_items', None)
     if cached is None:
         # Gelano (#1) is the MP exo one, and a shiny piece cannot be forgemaged
@@ -123,7 +120,6 @@ def shiny_items_by_id(structure):
 
 
 def temporix_only_item_ids(structure):
-    """Ids of the TemporiX-only pieces, empty on other versions."""
     ids = set()
     if not version_has_temporix(structure.game_version):
         return ids
@@ -135,7 +131,7 @@ def temporix_only_item_ids(structure):
 
 
 def as_worn(item, structure, options, overridden=False):
-    """Shiny copy when TemporiX is on, a piece with recorded rolls stays as is."""
+    """Keep recorded rolls when applying shiny stats."""
     if (item is None or overridden
             or not is_on(options, structure.game_version)):
         return item

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""robots.txt lets search engines read every Wakfu page the sitemap names, and no page of a build."""
+"""robots.txt allows Wakfu sitemap pages and blocks spell pages for builds."""
 
 import re
 
@@ -19,7 +19,7 @@ PREFIXES = ('/wakfu', '/fr/wakfu', '/es/wakfu', '/pt/wakfu', '/de/wakfu')
 
 
 def _rules(robots):
-    """[(length, allowed, pattern)] of the group every search engine follows."""
+    """List of (length, allowed, pattern) rules from the User-agent: * group."""
     found = []
     for line in robots.split('User-agent: *')[1].splitlines():
         rule = re.match(r'(Allow|Disallow): (\S+)$', line.strip())
@@ -32,7 +32,7 @@ def _rules(robots):
 
 
 def _readable(rules, path):
-    """The longest rule that matches decides, as search engines document it."""
+    """The longest matching robots.txt rule wins. Allow wins ties."""
     matching = [(length, allowed) for length, allowed, pattern in rules if pattern.match(path)]
     return max(matching)[1] if matching else True
 

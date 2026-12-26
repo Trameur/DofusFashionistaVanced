@@ -14,17 +14,13 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Download monster artwork as 96px WebP, named by Ankama id.
+"""Download monster artwork as WebP files named by Ankama ID.
 
-Usage: python download_monster_images.py [--game-version dofus3|touch]
-
-dofus3 artwork comes from the DofusDB mirror, or from the client's own bundle
-with --client-dir (the folder client_data.py writes), touch from the official Touch
-assets CDN, which indexes by monster id. Retro artwork is handled by
-download_retro_monster_artworks.py.
+Usage: python download_monster_images.py [--game-version dofus3|dofus2|touch]
 """
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -52,8 +48,10 @@ DB_PATHS = [
 TOUCH_DB_PATHS = [
     os.path.join(ROOT, 'fashionistapulp', 'fashionistapulp', 'items_touch.db'),
 ]
-# DofusDB names the artwork file by gfxId, not by monster id, so the id -> img
-# mapping has to come from the monsters API.
+DOFUS2_DB_PATHS = [
+    os.path.join(ROOT, 'fashionistapulp', 'fashionistapulp', 'items_dofus2.db'),
+]
+# DofusDB artwork filenames use gfxId.
 DOFUSDB_MONSTERS_URL = 'https://api.dofusdb.fr/monsters?%%24limit=%d&%%24skip=%d'
 PAGE_SIZE = 50
 TOUCH_CONFIG_URL = touch_channels.config_url('login')
@@ -87,7 +85,7 @@ def monster_ids(db_paths):
 
 
 def image_urls(session):
-    """id -> artwork URL for every monster DofusDB knows."""
+    """Map monster IDs to DofusDB artwork URLs."""
     urls = {}
     skip = 0
     while True:
@@ -104,16 +102,38 @@ def image_urls(session):
 
 
 def client_pictures(folder):
-    """id -> the picture of every monster in a client extraction, which names them by gfxId."""
+    """Map monster IDs to existing artwork paths in a client export."""
     with open(os.path.join(folder, 'monsters.json'), encoding='utf-8') as fh:
         rows = [row['data'] for row in json.load(fh)['references']['RefIds'] if row.get('data')]
     paths = {row['id']: os.path.join(folder, 'img', 'monster', '2x', '%d.png' % row['gfxId']) for row in rows}
     return {monster_id: path for monster_id, path in paths.items() if os.path.exists(path)}
 
 
+# The question mark the Dofus 2 client files under the training dummies
+DOFUS2_PLACEHOLDER_SHA256 = '07b7bd26c722289d7547e772cf5ecbadd125767ffc5a85caa883fc2ccc49e907'
+
+
+def _is_dofus2_placeholder(path):
+    with open(path, 'rb') as fh:
+        return hashlib.sha256(fh.read()).hexdigest() == DOFUS2_PLACEHOLDER_SHA256
+
+
+def dofus2_client_pictures(folder):
+    """Map monster IDs to artwork paths: the Dofus 2 client names its pictures by monster ID."""
+    pictures = os.path.join(folder, 'img', 'monster')
+    paths = {int(name[:-4]): os.path.join(pictures, name) for name in os.listdir(pictures)
+             if name.endswith('.png') and name[:-4].isdigit()}
+    return {monster_id: path for monster_id, path in paths.items() if not _is_dofus2_placeholder(path)}
+
+
 def fetch_one(session, monster_id, url, dirs):
     name = '%d.webp' % monster_id
-    if all(os.path.exists(os.path.join(d, name)) for d in dirs):
+    stored = [os.path.join(d, name) for d in dirs if os.path.exists(os.path.join(d, name))]
+    if stored:
+        for directory in dirs:
+            path = os.path.join(directory, name)
+            if path not in stored:
+                image_guard.copy(stored[0], path)
         return 'skip'
     if not url:
         return 'missing'
@@ -141,7 +161,6 @@ def fetch_one(session, monster_id, url, dirs):
 
 
 def monsters_not_in_login(ids):
-    """The ids the login channel's Monsters table does not know; all of them when that table is not saved."""
     path = os.path.join(touch_channels.raw_dir(touch_channels.DEFAULT_CHANNEL), 'Monsters_fr.json')
     try:
         with open(path, encoding='utf-8') as fh:
@@ -163,23 +182,25 @@ def touch_image_urls(session, ids, channel=touch_channels.DEFAULT_CHANNEL):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--game-version', default='dofus3',
-                        choices=['dofus3', 'touch'])
+                        choices=['dofus3', 'dofus2', 'touch'])
     parser.add_argument('--workers', type=int, default=8)
     parser.add_argument('--client-dir', metavar='DIR',
-                        help='dofus3: read the pictures in our own client extraction, ask nothing from DofusDB')
+                        help='dofus3, dofus2: read the pictures in our own client extraction, ask nothing from DofusDB')
     touch_channels.add_channel_argument(parser)
     args = parser.parse_args()
-    if args.client_dir and args.game_version != 'dofus3':
-        parser.error('--client-dir only applies to --game-version dofus3')
+    if args.client_dir and args.game_version not in ('dofus3', 'dofus2'):
+        parser.error('--client-dir only applies to --game-version dofus3 or dofus2')
+    if args.game_version == 'dofus2' and not args.client_dir:
+        parser.error('--game-version dofus2 needs --client-dir')
     if args.channel != touch_channels.DEFAULT_CHANNEL and args.game_version != 'touch':
         parser.error('--channel early only applies to --game-version touch')
 
-    subdir = touch_channels.static_subdir(args.channel) if args.game_version == 'touch' else ''
+    subdir = {'touch': touch_channels.static_subdir(args.channel), 'dofus2': 'dofus2'}.get(args.game_version, '')
     dirs = target_dirs(subdir)
     for directory in dirs:
         os.makedirs(directory, exist_ok=True)
 
-    db_paths = TOUCH_DB_PATHS if args.game_version == 'touch' else DB_PATHS
+    db_paths = {'touch': TOUCH_DB_PATHS, 'dofus2': DOFUS2_DB_PATHS}.get(args.game_version, DB_PATHS)
     if args.game_version == 'touch' and args.channel != touch_channels.DEFAULT_CHANNEL:
         db_paths = [path.replace('items_touch.db', 'items_%s.db' % subdir) for path in db_paths]
     ids = sorted(monster_ids(db_paths))
@@ -193,7 +214,8 @@ def main():
         urls = touch_image_urls(session, ids, args.channel)
         print('touch cdn candidates: %d (missing ones just 403/404)' % len(urls))
     elif args.client_dir:
-        session, urls = None, client_pictures(args.client_dir)
+        read = dofus2_client_pictures if args.game_version == 'dofus2' else client_pictures
+        session, urls = None, read(args.client_dir)
         print('the client has a picture for %d monsters' % len(urls))
     else:
         urls = image_urls(session)

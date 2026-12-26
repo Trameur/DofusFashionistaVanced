@@ -38,14 +38,18 @@ from chardata.translation_util import localized_stat_name
 from chardata.min_stats import (counts_up_to_offered, get_max_stats,
                                 get_min_stats_digested_by_key)
 from chardata.presets import choices_line, guard_facts, guard_line
-from chardata.proof import CHANGED, gap_holds, proof_scope, shown_proof
+from chardata.proof import CHANGED, HOLDS, gap_holds, proof_scope, shown_proof
 from chardata.character_look import (CLASS_TO_BREED, DEFAULT_COLORS,
                                      MOUNT_SLOT, PREVIEW_SIZES, SLOT_TO_NODE,
                                      UNDRAWN_SLOTS, breed_colors,
                                      get_character_look, parse_colors,
-                                     parse_hidden, preview_box, preview_box_for)
+                                     parse_hidden, preview_box, preview_box_for,
+                                     preview_is_on, read_colors)
 from chardata.character_assets import asset_formats, asset_token, preload_links
 from chardata.char_blobs import read_char_blob
+from chardata.gallery_filters import data_revision
+from chardata.inventory_changes import last_changes
+from chardata.inventory_solver import read_solution_rolls
 from chardata.closest_set import closest_set_facts
 from chardata.dracorune_locks import rune_slots
 from chardata import piece_additions, text_build_extras
@@ -73,8 +77,7 @@ from chardata.url_language import SITE_URL
 from chardata.user_settings_view import swap_account
 import chardata.smart_build
 from chardata.search_effort import EFFORT_LEVELS
-from chardata.solution import (gap_percent, get_solution, get_solver_facts,
-                               set_minimal_solution)
+from chardata.solution import gap_percent, get_solution, set_minimal_solution, solver_facts
 from fashionistapulp import weapon_forge
 from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS as SOLVER_TIME_LIMIT_SECONDS
 from chardata.stats_weights import get_stats_weights
@@ -227,28 +230,6 @@ def _search_space_exponent(pool):
                      for taken in range(0, min(available, slots) + 1))
     exponent = len(str(total)) - 1
     return exponent if exponent >= _SEARCH_SPACE_MIN_EXPONENT else None
-
-
-def _stopped_solve(minimal_solution_blob):
-    """The stored solution when its solve stopped on time, else None."""
-    if not minimal_solution_blob:
-        return None
-    try:
-        minimal = pickle.loads(minimal_solution_blob)
-    except Exception:
-        return None
-    return minimal if getattr(minimal, 'proven', None) is False else None
-
-
-def _counted_beyond_the_weights(minimal_solution_blob):
-    """'hits', 'crit' or 'range', what made the solver keep a set another one outscores on the weights alone; '' otherwise."""
-    if not minimal_solution_blob:
-        return ''
-    try:
-        minimal = pickle.loads(minimal_solution_blob)
-    except Exception:
-        return ''
-    return (getattr(minimal, 'beyond_weights', None) or {}).get('counted', '')
 
 
 def _max_search_url(request, char, stopped):
@@ -472,14 +453,21 @@ def _share_lines_beside(char, slot, item, solution):
     return ['  ' + line for line in found]
 
 
-def _share_exo_line(char, solution=None):
+def _share_exo_line(char, solution=None, saved_input=None):
     """The line "Exos: AP 1 / MP 1 / Range 0", or None when they are off as a new build's; where the solve placed each exo on a piece, the exos it placed."""
     from chardata.options import get_options as char_options, initial_exo_options
     from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
-    options = char_options(char)
-    per_item = exo_per_item(char.game_version)
-    defaults = initial_exo_options(char.game_version, char.level)
     placed = getattr(solution, 'placed_exos', None)
+    if saved_input is None:
+        options = char_options(char)
+        level = char.level
+    else:
+        options = saved_input.get('options') or {}
+        level = saved_input.get('char_level')
+        if placed is None and not any(option in options for _, option in _SHARE_EXO_WORDS):
+            return None
+    per_item = exo_per_item(char.game_version)
+    defaults = initial_exo_options(char.game_version, level) if level is not None else {}
     worn = None if placed is None else {key for _item_id, key in placed.values()}
     stat_key = {option: key for key, option in EXO_OPTIONS}
     chips = []
@@ -500,13 +488,29 @@ def _share_exo_line(char, solution=None):
     return '%s: %s' % (_('Exos'), ' / '.join(chips))
 
 
-def _build_share_text(request, char, solution, facts=None, time_limit=None, tolerance=None):
+def _share_base_stats(char, snapshot):
+    if snapshot is None:
+        return get_stats_and_scrolled(char)
+
+    points = getattr(snapshot, 'stats', None) or {}
+    base = (getattr(snapshot, 'input', None) or {}).get('base_stats_by_attr') or {}
+    spent = {name: points.get(key, 0) for name, key in STATS_NAMES}
+    # Manual solutions can store spent points and scrolls as a single total.
+    if points and base and (any(spent.values()) or all(base.get(name) == 0 for name in spent)):
+        return spent, base
+    return None
+
+
+def _build_share_text(request, char, solution, facts=None, time_limit=None, tolerance=None,
+                      include_link=True, snapshot=None):
     """Plain-text summary for Discord / forums; facts is (proven, seconds), time_limit a shortened solve's limit and tolerance a quick search's percent, if known."""
     classe = LOCALIZED_CHARACTER_CLASSES.get(char.char_class,
                                              char.char_class or '')
     title = char.char_name or display_name(char) or classe or 'Build'
+    saved_input = None if snapshot is None else snapshot.input
     # The version must be in the text: Retro and Touch share item names with Dofus 3
-    lines = ['%s - %s %s %d - %s' % (title, classe, _('lvl'), char.level,
+    level = (saved_input or {}).get('char_level') or char.level
+    lines = ['%s - %s %s %d - %s' % (title, classe, _('lvl'), level,
                                      get_game_version(char.game_version).label),
              '']
     try:
@@ -521,9 +525,8 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
             name = getattr(item, 'name', None)
             if getattr(item, 'item_added', False) and name and name != 'NoItem':
                 # The import reads this back in any of the five languages
-                lines.append('%s: %s' % (_(slot),
-                                         getattr(item, 'localized_name', None)
-                                         or name))
+                lines.append('%s: %s' % (_(slot), text_build_extras.piece_name(
+                    get_structure(char.game_version), get_supported_language(), slot, item)))
                 if rolls.get(getattr(item, 'id', None)):
                     if lexicon is None:
                         from chardata.inventory_view import _ocr_stat_lexicon
@@ -549,23 +552,27 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
         logger.exception('Failed to build stats chips for share text (char %s)', char.id)
     # Base stats
     try:
-        spent, scrolled = get_stats_and_scrolled(char)
-        points = ['%s %d' % (localized_stat_name(nom), spent[nom])
-                  for nom, _cle in STATS_NAMES if spent.get(nom)]
-        if points:
-            lines.append('%s: %s' % (_('Points'), ' / '.join(points)))
-        lines.append('%s: %s' % (_('Scrolls'), ' / '.join(
-            '%s %d' % (localized_stat_name(nom), scrolled.get(nom, 0))
-            for nom, _cle in STATS_NAMES)))
+        base_stats = _share_base_stats(char, snapshot)
+        if base_stats is not None:
+            spent, scrolled = base_stats
+            points = ['%s %d' % (localized_stat_name(nom), spent[nom])
+                      for nom, _cle in STATS_NAMES if spent.get(nom)]
+            if points:
+                lines.append('%s: %s' % (_('Points'), ' / '.join(points)))
+            lines.append('%s: %s' % (_('Scrolls'), ' / '.join(
+                '%s %d' % (localized_stat_name(nom), scrolled.get(nom, 0))
+                for nom, _cle in STATS_NAMES)))
     except Exception:
         logger.exception('Failed to build base stats for share text (char %s)',
                          char.id)
     try:
-        exo_line = _share_exo_line(char, solution)
+        exo_line = _share_exo_line(char, solution, saved_input)
         if exo_line:
             lines.append(exo_line)
-        lines += [line for line in (text_build_extras.sex_line(char), text_build_extras.temporix_line(char))
-                  if line]
+        sex_line = text_build_extras.sex_line(char)
+        temporix_line = text_build_extras.temporix_line(
+            char, None if saved_input is None else saved_input.get('options') or {})
+        lines += [line for line in (sex_line, temporix_line) if line]
     except Exception:
         logger.exception('Failed to build the exo line for share text (char %s)',
                          char.id)
@@ -595,11 +602,9 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
     except Exception:
         logger.exception('Failed to add the proof line to share text '
                          '(char %s)', char.id)
-    lines.append('')
-    if char.link_shared:
-        lines.append(generate_link(request, char))
-    else:
-        lines.append('https://dofusfashionista.gg')
+    if include_link:
+        lines.append('')
+        lines.append(generate_link(request, char) if char.link_shared else SITE_URL)
     return '\n'.join(lines)
 
 
@@ -704,27 +709,23 @@ def _get_stat_filter_options():
 
 
 def _get_shared_solution_cache_key(char):
-    modified_marker = 'none'
-    if char.modified_time is not None:
-        modified_marker = str(int(char.modified_time.timestamp() * 1000000))
-    # The rolls of an inventory folder change without the build being saved
-    forge_and_rolls = ((getattr(char, 'weapon_forge', '') or '') + _roll_overrides(char)).encode('utf-8')
-    return 'shared-solution-%s-%s-%s-%s-%s' % (char.pk,
-                                               modified_marker,
-                                               char.gender or 0,
-                                               get_supported_language(),
-                                               hashlib.sha1(forge_and_rolls).hexdigest()[:12])
+    changed = getattr(char, '_solution_changes', {}).get(char.owner_id)
+    parts = (char.pk, char.modified_time, char.gender, char.game_version, char.owner_id,
+             changed, data_revision(char.game_version), get_supported_language(),
+             char.weapon_forge, _roll_overrides(char), hashlib.sha256(char.minimal_solution).digest())
+    return 'shared-solution-' + hashlib.sha256(repr(parts).encode()).hexdigest()
 
 
-def _theoretical_build(char, blob, solution, refresh_base_stats=True):
+def _theoretical_build(char, minimal, solution, refresh_base_stats=True):
     """The banner facts of a set that counts transcendence runes, None when it has none or cannot be read."""
-    minimal = read_char_blob(blob, None, 'minimal_solution', char)
+    if isinstance(minimal, (bytes, bytearray, memoryview)):
+        minimal = read_char_blob(minimal, None, 'minimal_solution', char)
     if minimal is None or not getattr(minimal, 'transcendences', None):
         return None
     return theoretical_build(char, minimal, solution, refresh_base_stats)
 
 
-def _get_shared_solution_params(char, solution=None):
+def _get_shared_solution_params(char, solution=None, minimal=None):
     cache_key = _get_shared_solution_cache_key(char)
     cached_params = cache.get(cache_key)
     if cached_params is not None:
@@ -742,7 +743,8 @@ def _get_shared_solution_params(char, solution=None):
                                      gender=char.gender or 0,
                                      char_name=char.char_name or '')
     cached_params = solution_result.get_params()
-    cached_params['theoretical_build'] = _theoretical_build(char, char.minimal_solution, solution)
+    cached_params['theoretical_build'] = _theoretical_build(
+        char, minimal if minimal is not None else char.minimal_solution, solution)
     cache.set(cache_key, cached_params, SHARED_SOLUTION_CACHE_TIMEOUT)
     return cached_params
 
@@ -777,9 +779,26 @@ def _get_live_vote_data(request, char):
     return vote_data
 
 
+def _read_page_rolls(char):
+    if char.link_shared and not char.deleted:
+        # Never cache a card drawn with these rolls under a later inventory change.
+        char._solution_changes = {char.owner_id: last_changes(char.game_version).get(char.owner_id)}
+    read_solution_rolls(char)
+
+
+def _page_solution(char):
+    if not char.minimal_solution or char.game_version == 'wakfu':
+        return None, None
+    minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+    if not minimal:
+        return None, None
+    _read_page_rolls(char)
+    return minimal, get_solution(char, minimal)
+
+
 def solution(request, char_id, empty=False):
     char = get_char_or_raise(request, char_id)
-    solution = get_solution(char)
+    minimal, solution = _page_solution(char)
     if solution is None:
         if not empty:
             return fashion(request, char_id)
@@ -789,7 +808,8 @@ def solution(request, char_id, empty=False):
             input_['base_stats_by_attr'] = get_base_stats_by_attr(request, char_id)
             input_['char_level'] = char.level
             set_minimal_solution(char, ModelResultMinimal.generate_empty_solution(input_))
-    return _solution(request, char_id, False, char=char, live_solution=solution)
+            minimal, solution = _page_solution(char)
+    return _solution(request, char_id, False, char=char, live_solution=solution, solved_minimal=minimal)
 
 
 def tailoring(request, char_id):
@@ -855,7 +875,7 @@ def _current_score(char, current_solution=None):
 
 
 def _build_generation_history(request, char, current_generation=None, current_score=None,
-                              current_solution=None):
+                              current_solution=None, solved_minimal=None):
     generations = recent_generations(char)
     if current_generation is not None and not any(
             generation.id == current_generation.id for generation in generations):
@@ -863,9 +883,12 @@ def _build_generation_history(request, char, current_generation=None, current_sc
     if current_score is None:
         current_score = _current_score(char, current_solution)
     entries = []
+    shown_blob = (current_generation or char).minimal_solution
     for generation in generations:
+        minimal = (solved_minimal if solved_minimal is not None and generation.minimal_solution == shown_blob
+                   else read_char_blob(generation.minimal_solution, None, 'minimal_solution', char))
         try:
-            solution = get_generation_solution(char, generation)
+            solution = get_generation_solution(char, generation, minimal) if minimal else None
         except Exception:
             solution = None
         compare_id = _generation_compare_id(generation)
@@ -874,7 +897,8 @@ def _build_generation_history(request, char, current_generation=None, current_sc
             'id': generation.id,
             'created_time': generation.created_time,
             'score_url': version_reverse(request, 'generation_score', char.id, generation.id),
-            'preview_items': get_generation_preview_items(generation),
+            'preview_items': (get_generation_preview_items(generation, minimal_solution=minimal)
+                              if minimal is not None else []),
             'view_url': version_reverse(request, 'solution_generation', char.id, generation.id),
             'restore_url': version_reverse(request, 'restore_generation', char.id, generation.id),
             'kept': generation.kept,
@@ -898,6 +922,7 @@ def generation_score(request, char_id, generation_id):
                                    pk=generation_id,
                                    char=char,
                                    game_version=char.game_version)
+    read_solution_rolls(char)
     score = _generation_score(char, get_generation_solution(char, generation), _current_score(char))
     response = JsonResponse({'html': render_to_string('chardata/generation_score.html',
                                                       {'generation': score})})
@@ -911,8 +936,7 @@ def solution_generation(request, char_id, generation_id):
                                    pk=generation_id,
                                    char=char,
                                    game_version=char.game_version)
-    if get_generation_solution(char, generation) is None:
-        raise Http404
+    _read_page_rolls(char)
     return _solution(request, char_id, False, char=char, generation=generation)
 
 
@@ -941,7 +965,7 @@ def restore_generation(request, char_id, generation_id):
 
 
 def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, generation=None,
-              live_solution=None):
+              live_solution=None, solved_minimal=None):
     if char is None:
         char = get_object_or_404(Char, pk=char_id)
 
@@ -955,16 +979,30 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
 
     snapshot_solution = None
     is_generation_snapshot = generation is not None
+    shared_solution = char.link_shared and not is_generation_snapshot
     if generation is not None:
-        snapshot_solution = get_generation_solution(char, generation)
+        solved_minimal = read_char_blob(generation.minimal_solution, None, 'minimal_solution', char)
+        if not solved_minimal:
+            raise Http404
+        snapshot_solution = get_generation_solution(char, generation, solved_minimal)
         if snapshot_solution is None:
             raise Http404
+
+    solver_proven, solver_seconds, solver_pool = solver_facts(solved_minimal)
+    stopped = solved_minimal if solver_proven is False else None
+    solver_scope = (proof_scope(char, solved_minimal)
+                    if solver_proven is True or getattr(solved_minimal, 'swapped', False) else None)
+    holds = gap_holds(char, stopped) if stopped is not None else solver_scope == HOLDS
+    shown_proven, shown_tolerance = shown_proof(char, solved_minimal, holds)
+    page = None if is_generation_snapshot else (
+        solved_minimal, live_solution, (shown_proven, shown_tolerance))
+    gallery_refusal = gallery_refusal_sentence(char, page)
 
     solver_constraints = []
     solver_maximums = []
     solver_closest = None
     if is_guest and char.link_shared and generation is None:
-        solution_params = _get_shared_solution_params(char, live_solution)
+        solution_params = _get_shared_solution_params(char, live_solution, solved_minimal)
     else:
         inclusions = get_all_inclusions_en_names(char)
         exclusions = get_all_exclusions_en_names(char)
@@ -987,31 +1025,21 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
             except Exception:
                 logger.exception('Failed to build the next generation controls (char %s)', char.id)
         solution_params['theoretical_build'] = _theoretical_build(
-            char, generation.minimal_solution if generation is not None else char.minimal_solution,
-            solution, refresh_base_stats=snapshot_solution is None)
+            char, solved_minimal, solution, refresh_base_stats=snapshot_solution is None)
         solver_constraints = _constraints_reached(char, solution)
         solver_maximums = _maximums_reached(char, solution)
-        solver_closest = closest_set_facts(
-            char, read_char_blob(generation.minimal_solution if generation is not None
-                                 else char.minimal_solution, None, 'minimal_solution', char),
-            solution)
+        solver_closest = closest_set_facts(char, solved_minimal, solution)
 
     # "Why this result?" panel. None on solutions pickled before these facts
-    solved_blob = (generation.minimal_solution if generation is not None
-                   else char.minimal_solution)
-    solver_proven, solver_seconds, solver_pool = get_solver_facts(solved_blob)
-    solver_guard = guard_facts(solved_blob) or {}
-    solved_minimal = read_char_blob(solved_blob, None, 'minimal_solution', char)
+    solver_guard = getattr(solved_minimal, 'guard', None)
+    if not isinstance(solver_guard, dict):
+        solver_guard = {}
     solver_aim = getattr(solved_minimal, 'aim', None) or {}
     if solver_seconds is not None:
         # The safeguard's own count already holds the aimed solves
         solver_seconds += solver_guard.get('other_seconds') or solver_aim.get('other_seconds') or 0
-    stopped = _stopped_solve(solved_blob)
     stopped_search = (getattr(stopped, 'search', None) or {}) if stopped is not None else {}
-    stopped_gap = (search_gap(stopped_search)
-                   if stopped is not None and gap_holds(char, stopped) else None)
-    solver_scope = proof_scope(char, solved_minimal)
-    shown_proven, shown_tolerance = shown_proof(char, solved_minimal)
+    stopped_gap = search_gap(stopped_search) if stopped is not None and holds else None
     solver_time_limit = (stopped_search.get('limit') or solver_guard.get('time_limit')
                          or SOLVER_TIME_LIMIT_SECONDS)
     solver_tolerance = gap_percent(shown_tolerance) if shown_tolerance else None
@@ -1052,7 +1080,9 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
             share_text = _build_share_text(
                 request, char, _sol_for_text,
                 facts=(shown_proven, solver_seconds),
-                time_limit=solver_time_limit, tolerance=solver_tolerance)
+                time_limit=solver_time_limit, tolerance=solver_tolerance,
+                include_link=not is_generation_snapshot,
+                snapshot=solved_minimal if is_generation_snapshot else None)
             if char.link_shared:
                 try:
                     og_description = _build_og_description(
@@ -1163,7 +1193,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'link_shared': char.link_shared,
               'publishes_later': char.auto_publish and not char.link_shared,
               # Why the gallery hides this build, if it does
-              'gallery_refusal': gallery_refusal_sentence(char),
+              'gallery_refusal': gallery_refusal,
               'owner_alias': owner_alias,
               'owner_supporter': owner_supporter,
               'is_dueler': chardata.smart_build.char_has_aspect(char, 'duel'),
@@ -1176,15 +1206,15 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'character_asset_version': asset_token() if character_look else '',
               'character_asset_formats': json.dumps(asset_formats()),
               'character_preloads': preload_links(character_look),
-              'canonical_path': shared_build_path(char) if char.link_shared else '',
+              'canonical_path': shared_build_path(char) if shared_solution else '',
               # No hreflang: all five languages share one canonical url
               'hreflang_urls': {},
               # Same guard as canonical_path
               'breadcrumb_jsonld': _shared_build_breadcrumb(
-                  char, seo_class, seo_build, build_class_gallery) if char.link_shared else '',
+                  char, seo_class, seo_build, build_class_gallery) if shared_solution else '',
               'build_jsonld': _shared_build_jsonld(
                   char, seo_class, seo_build, og_description,
-                  _sol_for_text) if char.link_shared else '',
+                  _sol_for_text) if shared_solution else '',
               'preview_box': preview_box_for(request.user) if character_look else None,
               'preview_boxes': json.dumps({percent: preview_box(percent)
                                            for percent in PREVIEW_SIZES}),
@@ -1192,6 +1222,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'class_gallery': build_class_gallery,
               'seo_build': seo_build,
               'share_text': share_text,
+              'private_share_url': SITE_URL,
               'og_description': og_description,
               'dofusbook_export': (not is_guest
                                    and not is_generation_snapshot
@@ -1208,7 +1239,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               # A snapshot passes None: deltas compare against the current build
               'generation_history': [] if is_guest else _build_generation_history(
                   request, char, generation,
-                  None if is_generation_snapshot else build_score, current_solution),
+                  None if is_generation_snapshot else build_score, current_solution, solved_minimal),
               'is_generation_snapshot': is_generation_snapshot,
               'generation_created_time': generation.created_time if generation else None,
               'restore_generation_url': (
@@ -1219,13 +1250,14 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'disable_solution_item_actions': is_generation_snapshot,
               'solver_proven': solver_proven,
               'solver_scope': solver_scope,
+              'solver_swapped': bool(getattr(solved_minimal, 'swapped', False)),
               'solver_unsaid': solver_proven is False and shown_proven is None,
               'solver_aimed': bool(solver_aim.get('kept')),
               'aimed_fight': aimed_fight,
               'aimed_fight_known': aimed_fight_known,
               'ignored_aim': ignored_aim,
               'solver_closest': solver_closest,
-              'solver_counted': _counted_beyond_the_weights(solved_blob),
+              'solver_counted': (getattr(solved_minimal, 'beyond_weights', None) or {}).get('counted', ''),
               'solver_constraints': solver_constraints,
               'solver_maximums': solver_maximums,
               'solver_priorities': solver_priorities,
@@ -1247,9 +1279,10 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
                                                                or max_search_url),
               'stat_filter_options_json': json.dumps(_get_stat_filter_options())}
               
-    if char.link_shared:
+    if shared_solution:
         params['initial_link'] = generate_link(request, char)
         params.update(_build_card_params(char, owner_alias, owner_supporter))
+    if char.link_shared:
         params['comments'] = get_comments_for_build(char, request.user)
         params['comments_json'] = json.dumps(params['comments'])
     else:
@@ -1296,9 +1329,9 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     return response
 
 
-def gallery_refusal_sentence(char):
+def gallery_refusal_sentence(char, page=None):
     """The sentence to show the author, or ''."""
-    return _gallery_sentence_for(char)
+    return _gallery_sentence_for(char, getattr(char, '_solution_changes', None), page)
 
 
 # Named, not only the changed ones: a solve may publish the build while its owner hides it
@@ -1342,10 +1375,7 @@ def solution_linked(request, char_name, encoded_char_id):
         raise Http404
     # Missing or unreadable solution: 404, not 500
     try:
-        from chardata.inventory_solver import get_effective_stat_overrides
-        # This request's page, cache key and share text must see the same folder.
-        char._shared_solution_rolls = get_effective_stat_overrides(char)
-        solution = get_solution(char)
+        minimal, solution = _page_solution(char)
         if solution is None:
             raise Http404
     except Http404:
@@ -1357,7 +1387,8 @@ def solution_linked(request, char_name, encoded_char_id):
 
     # Counted by page_seen_view once a browser reports having shown the page
     request.seen_build = encoded_char_id
-    return _solution(request, char.pk, True, encoded_char_id, char=char, live_solution=solution)
+    return _solution(request, char.pk, True, encoded_char_id, char=char,
+                     live_solution=solution, solved_minimal=minimal)
 
 # robots.txt `Disallow: /*/word/` words, matched at any depth, so also in /s/<name>/
 RESERVED_PATH_WORDS = frozenset((
@@ -1612,9 +1643,13 @@ def set_char_colors(request, char_id):
     char = get_char_or_raise(request, char_id)
     game_version = getattr(request, 'game_version', 'dofus3')
     solution = get_solution(char)
-    defaults = _default_colors(char, get_character_look(char, solution, game_version))
-    wanted = parse_colors(request.POST.get('colors'), defaults)
-    char.colors = '' if wanted == defaults else ','.join(wanted)
+    current = get_character_look(char, solution, game_version)
+    if current is None and preview_is_on():
+        char.colors = ','.join(read_colors(request.POST.get('colors')))
+    else:
+        defaults = _default_colors(char, current)
+        wanted = parse_colors(request.POST.get('colors'), defaults)
+        char.colors = '' if wanted == defaults else ','.join(wanted)
     char.save(update_fields=['colors'])
     look = get_character_look(char, solution, game_version)
     return HttpResponseJson(json.dumps(look or {}))

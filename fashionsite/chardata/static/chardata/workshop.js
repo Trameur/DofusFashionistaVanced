@@ -262,6 +262,12 @@
 
     var cfg = window.WORKSHOP_CONFIG || {};
     var i18n = cfg.i18n || {};
+    var quantityFormatter = new Intl.NumberFormat((document.documentElement || {}).lang || 'en',
+        {useGrouping: true});
+
+    function formatQuantity(quantity) {
+        return quantity < 1000 ? String(quantity) : quantityFormatter.format(quantity);
+    }
 
     function jsonData(id) {
         var el = document.getElementById(id);
@@ -447,13 +453,17 @@
         });
     }
 
+    function liveCards(key) {
+        var entry = resourceIndex[key];
+        return entry ? Object.keys(entry.items).filter(function (itemId) {
+            return !removedIds[itemId];
+        }) : [];
+    }
+
     function liveTotalNeed(key) {
         var entry = resourceIndex[key];
-        if (!entry) {
-            return 0;
-        }
         var total = 0;
-        Object.keys(entry.items).forEach(function (itemId) {
+        liveCards(key).forEach(function (itemId) {
             total += entry.items[itemId] * (multipliers[itemId] || 1);
         });
         return total;
@@ -867,8 +877,7 @@
             extra: extra,
             meta: meta,
             getNeed: getNeed,
-            context: context,
-            usedBy: meta.used_by
+            context: context
         };
         registerRow(key, entry);
         return entry;
@@ -884,7 +893,7 @@
 
         entry.el.setAttribute('data-state', state);
         entry.needIcon.className = 'fm-ico ' + (STATE_ICON[state] || '');
-        entry.needText.textContent = owned + ' / ' + need;
+        entry.needText.textContent = formatQuantity(owned) + ' / ' + formatQuantity(need);
         entry.nameEl.classList.toggle('ws-row-name-done', state === 'done');
 
         if (document.activeElement !== entry.input) {
@@ -896,8 +905,8 @@
             if (state === 'done' && total > owned) {
                 entry.sharedNote.hidden = false;
                 entry.sharedNote.textContent = format(i18n.sharedNote, {
-                    total: total,
-                    missing: stillMissing(total, owned)
+                    total: formatQuantity(total),
+                    missing: formatQuantity(stillMissing(total, owned))
                 });
             } else {
                 entry.sharedNote.hidden = true;
@@ -908,9 +917,9 @@
         if (entry.context === 'list' && entry.extra) {
             var missing = stillMissing(need, owned);
             entry.extra.querySelector('.ws-row-missing').textContent =
-                format(i18n.stillMissingLabel, {count: missing});
+                format(i18n.stillMissingLabel, {count: formatQuantity(missing)});
             entry.extra.querySelector('.ws-row-usedby').textContent =
-                format(i18n.usedByLabel, {count: entry.usedBy || 0});
+                format(i18n.usedByLabel, {count: liveCards(key).length});
         }
     }
 
@@ -992,7 +1001,9 @@
                 statusIcon.className = 'fm-ico fm-ico-warn';
             }
             if (statusText) {
-                statusText.textContent = format(i18n.progress, {done: doneCount, total: rows.length});
+                statusText.textContent = format(i18n.progress, {
+                    done: formatQuantity(doneCount), total: formatQuantity(rows.length)
+                });
             }
         }
     }
@@ -1053,7 +1064,7 @@
 
         if (el) {
             var readyText = format(i18n.summaryReady, {ready: readyCards, total: totalCards});
-            var missingText = format(i18n.summaryMissing, {count: missingResources});
+            var missingText = format(i18n.summaryMissing, {count: formatQuantity(missingResources)});
             el.textContent = totalCards ? (readyText + '  ·  ' + missingText) : '';
         }
 
@@ -1147,7 +1158,7 @@
             });
             if (nextBatch()) {
                 scheduleSave();
-            } else if (!unsavedNames().length) {
+            } else if (!hasUnsavedEdits()) {
                 saveTrouble = null;
                 announce(i18n.saved || '');
             } else {
@@ -1212,10 +1223,14 @@
         showUnsaved();
     }
 
+    function hasUnsavedEdits() {
+        return Object.keys(pendingKeys).length > 0 || Object.keys(pendingQty).length > 0;
+    }
+
     function unsavedNames() {
         return Object.keys(pendingKeys).map(function (key) {
             var row = (rowElsByKey[key] || [])[0];
-            return (row ? row.meta.name : key) + ' (' + (stock[key] || 0) + ')';
+            return (row ? row.meta.name : key) + ' (' + formatQuantity(stock[key] || 0) + ')';
         }).concat(Object.keys(pendingQty).map(function (itemId) {
             return cardsById[itemId].querySelector('.ws-name').textContent.trim()
                 + ' \u00d7 ' + multipliers[itemId];
@@ -1223,7 +1238,7 @@
     }
 
     function settleTrouble() {
-        if (!unsavedNames().length) {
+        if (!hasUnsavedEdits()) {
             saveTrouble = null;
         }
     }
@@ -1432,7 +1447,7 @@
                 owned: owned,
                 missing: stillMissing(needed, owned)
             };
-        });
+        }).filter(function (item) { return item.needed > 0; });
     }
 
     function copyTextToClipboardFallback(text) {
@@ -1554,8 +1569,9 @@
         var active = document.activeElement;
         Array.prototype.forEach.call(list.querySelectorAll('.ws-row'), function (row) {
             var key = row.getAttribute('data-res-key');
-            var gathered = stillMissing(liveTotalNeed(key), stock[key] || 0) === 0;
-            var hide = shoppingRowHidden(hidden, gathered, !!active && row.contains(active));
+            var need = liveTotalNeed(key);
+            var gathered = stillMissing(need, stock[key] || 0) === 0;
+            var hide = !need || shoppingRowHidden(hidden, gathered, !!active && row.contains(active));
             row.hidden = hide;
             if (!hide) {
                 visibleCount++;
@@ -1836,6 +1852,7 @@
 
         function addSearchResult(item) {
             hideResults();
+            input.focus();
             postForm(cfg.addUrl, {item_id: item.id, quantity: 1}).then(function (resp) {
                 if (resp && resp.success) {
                     window.location.reload();

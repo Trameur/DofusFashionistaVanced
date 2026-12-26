@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The Craftable tag appears on exactly the ingredients with their own
-item_recipes rows, matched through items.ankama_id."""
+"""The Craftable tag must match recipe rows by Ankama ID."""
 
 import sqlite3
 
@@ -36,11 +35,7 @@ class TheCraftableSetMatchesItemRecipesTests(SimpleTestCase):
 
 
 def _a_chained_craftable_ingredient(game_version):
-    """(parent_item_id, per_unit_quantity, intermediate_ankama_id) or None.
-
-    The intermediate is an equipment ingredient that carries its own recipe,
-    used by some other item's recipe.
-    """
+    """Return (parent_item_id, per_unit_quantity, intermediate_ankama_id) or None."""
     conn = sqlite3.connect(get_items_db_path(game_version))
     try:
         has_own_recipe = {row[0] for row in conn.execute(

@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A cast whose hit waits for its target to suffer trap damage (Chakra Concentration) lands it when a later move of the
-turn sets off a trap, read from the client's rows: once a turn, whichever side of it the trap was laid."""
+"""Chakra Concentration triggers once per turn when a later move sets off a trap."""
 from types import SimpleNamespace
 from unittest import mock
 
@@ -135,7 +134,7 @@ class TheTurnTests(SimpleTestCase):
             self.assertAlmostEqual(lethal + calamity + self._steal(version), sum(turn), places=5, msg=version)
 
     def _every_order(self, spells, ap):
-        """[(AP spent, names)] of every order of these casts within the AP and their cast limits."""
+        """List of (AP spent, spell names) for cast orders within the AP and cast limits."""
         out = []
 
         def grow(order, spent):

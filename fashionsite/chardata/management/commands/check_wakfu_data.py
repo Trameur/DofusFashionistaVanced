@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Says whether the Wakfu files in place can serve Wakfu, whatever the flag; exit 1 when they cannot."""
+"""Check the Wakfu data even when the flag is off. Exit 1 if it cannot be used."""
 
 from django.conf import settings
 from django.core.management.base import BaseCommand

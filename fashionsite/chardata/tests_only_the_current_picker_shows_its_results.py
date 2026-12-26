@@ -15,7 +15,7 @@ class PickerReplyTests(SimpleTestCase):
     def test_an_item_chosen_during_a_save_survives_the_reply_but_not_discard_or_removal(self):
         source = scripts._read('static', 'chardata', 'setup.js')
         locks = source[source.index('function lockSlotChanges('):source.index('function forbidChanges(')]
-        self.assertEqual([[31, 1], None, None, 47], self._node("""
+        self.assertEqual([[31, 1], None, None, 47, 53], self._node("""
             var window = {}, saved = {pieces: {hat: null}}, clicks = {}, pending = 0, choose, replies = [];
             var data = {slots: ['hat'], images: {}, state: saved};
             var document = {getElementById: function(id) {
@@ -54,6 +54,8 @@ class PickerReplyTests(SimpleTestCase):
             choose(41); clicks['button-remove-hat'](); replies[2]({id: 41});
             seen.push(shown());
             choose(43); choose(47); replies[4]({id: 47}); replies[3]({id: 43});
+            seen.push(shown());
+            choose(53); window.setupLocksRestore(saved, false, true); replies[5]({id: 53});
             seen.push(shown());
             console.log(JSON.stringify(seen));"""))
 

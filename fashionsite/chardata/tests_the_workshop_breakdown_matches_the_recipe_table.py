@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""workshop_breakdown agrees with item_recipes, in a constant number of queries."""
+"""Workshop totals must match the recipe rows with a constant query count."""
 
 import sqlite3
 from collections import defaultdict
@@ -137,8 +137,7 @@ class _CountingConnection:
 class TheBreakdownRunsAConstantNumberOfQueriesTests(SimpleTestCase):
 
     def _query_count(self, item_ids):
-        # The craftable-ankama-id set is cached per version once warm; prime it
-        # here so the measurement reflects its steady-state, per-request cost.
+        # The craftable Ankama ID set is cached per version.
         get_source_ankama_ids('dofus3')
 
         counter = {'n': 0}

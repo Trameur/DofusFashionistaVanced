@@ -173,8 +173,6 @@ urlpatterns = [
     re_path(r'^send/', contact_view.send_email, name='send_email'),
 
     re_path(r'^encyclopedia/$', encyclopedia_view.encyclopedia, name='encyclopedia'),
-    # Same as the unprefixed routes: the slug stops at the next slash,
-    # or /233-kaiser/a/b/ answers 200 and a crawler never runs out.
     re_path(r'^encyclopedia/item/(?P<ankama_type>[^/]+)/(?P<ankama_id>\d+)-(?P<slug>[^/]*)/$',
             encyclopedia_view.encyclopedia_item, name='encyclopedia_item'),
     re_path(r'^encyclopedia/resource/(?P<subtype>[^/]+)/(?P<ankama_id>\d+)-(?P<slug>[^/]*)/$',
@@ -213,9 +211,7 @@ urlpatterns = [
     re_path(r'^spells/(?P<char_id>\d+)/', spells_view.spells, name='spells'),
     re_path(r'^spells_linked/(?P<char_name>.*)/(?P<encoded_char_id>.+)/', spells_view.spells_linked, name='spells_linked'),
 
-    # Guides are global by default (canonical /guides/...), but a few describe a
-    # per-version mechanic (critical hits) and are canonical at their own version
-    # here; the guide view picks content and canonical from request.game_version.
+    # The guide view uses request.game_version for versioned content and canonical URLs.
     re_path(r'^guides/$', guides_view.guides, name='guides'),
     re_path(r'^guides/(?P<slug>[a-z0-9-]+)/$', guides_view.guide, name='guide'),
 ]
@@ -233,7 +229,7 @@ if settings.EXPERIMENTS.get('COMPARE_SETS'):
 
 
 def routes_published_once_per_language():
-    """The routes whose path does not already say which language they are: an id or a player's name says nothing, so they exist once per language under a prefix"""
+    """Return routes with a separate prefix for each language."""
     return [entry for entry in urlpatterns
             if getattr(entry, 'callback', None) is not None
             and 'slug' not in entry.pattern.regex.groupindex]

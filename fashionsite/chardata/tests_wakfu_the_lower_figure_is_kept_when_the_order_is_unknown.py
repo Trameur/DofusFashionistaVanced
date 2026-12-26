@@ -1,5 +1,4 @@
-"""A loss at the start of the fight, on a stat another effect reads at that moment: the order is
-not known, so the lower figure is kept and the result page says so."""
+"""If start-of-fight order is unknown, the result page shows the lower value."""
 
 import sys
 import types

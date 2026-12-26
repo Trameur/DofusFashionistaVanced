@@ -1,4 +1,4 @@
-"""A class's melee and range weights, read from the casts of its best turn."""
+"""Melee and range weights from each class's best turns."""
 from chardata.management.commands.store_default_elements import (
     TOP_LEVEL, element_turns, gear_line, reference_stats, turn_aps)
 from chardata.presets import ELEMENT_DAMAGE
@@ -10,7 +10,7 @@ RANGED_REACH = 4
 
 
 def top_reach(entry):
-    """The longest cast range of the spell's last grade, 0 for a spell cast on its caster."""
+    """Maximum range at the last spell grade, or 0 when missing."""
     ranges = entry.get('range') or []
     if not ranges or not ranges[-1]:
         return 0
@@ -23,7 +23,7 @@ def reach_by_name(game_version, char_class):
 
 
 def boosted_by_name(game_version, char_class):
-    """Whether the range stat lengthens the spell's last grade, None when the version's reference does not say."""
+    """Return {spell name: last-grade range is modifiable}, or None if the reference omits the field."""
     entries = get_spell_reference(game_version).get(char_class) or []
     if not any('modifiable_range' in entry for entry in entries):
         return None
@@ -32,10 +32,8 @@ def boosted_by_name(game_version, char_class):
 
 
 def reach_shares(game_version, char_class, level=TOP_LEVEL):
-    """{'meleeness', 'range_importance'}: damage shares of the best turns, over every element and AP.
-
-    Range counts only the far damage the range stat lengthens: a fixed range gains nothing from it.
-    """
+    """Return damage shares under 'meleeness' and 'range_importance'.
+    The ranged share uses modifiable casts when range data is available."""
     reach = reach_by_name(game_version, char_class)
     boosted = boosted_by_name(game_version, char_class)
     melee = ranged = total = 0.0
@@ -61,7 +59,7 @@ def _cast_worth(stats, spell, game_version, level):
 
 
 def hp_share_fraction(game_version, char_class, level=TOP_LEVEL):
-    """Share of the best turns' damage that is a share of the caster's HP, over every element and AP."""
+    """Fraction of best-turn damage from the caster's HP across all elements and AP totals."""
     spells = {spell.name: spell for spell in castable_spells(char_class, level, game_version)}
     gear = gear_line(game_version, level)
     from_hp = total = 0.0
@@ -82,7 +80,7 @@ def hp_share_fraction(game_version, char_class, level=TOP_LEVEL):
 
 
 def vit_importance(game_version, char_class, level=TOP_LEVEL):
-    """The default Vitality weight raised toward 1 by the HP-share fraction of the best turns."""
+    """Scale the default Vitality weight toward 1 by the HP damage share."""
     from chardata.smart_build import RACE_TO_BUILD_PROFILE
     default = RACE_TO_BUILD_PROFILE['default']['vit_importance']
     fraction = hp_share_fraction(game_version, char_class, level)

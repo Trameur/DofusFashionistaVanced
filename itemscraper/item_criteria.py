@@ -234,7 +234,10 @@ def parse(criteria):
 def read(criteria, item_id):
     """parse(), or None with a warning line: the census test then names the piece."""
     try:
-        return parse(criteria)
+        tree = parse(criteria)
+        if mixed_class_stat_alternative(tree):
+            print('warning: unsupported class or stat alternative for item %s: %s' % (item_id, criteria))
+        return tree
     except CriteriaError as error:
         print('warning: equip criteria of item %s left unread: %s' % (item_id, error))
         return None
@@ -250,6 +253,16 @@ def atoms(tree):
 
 def _is_atom(node):
     return not isinstance(node[1], list)
+
+
+def mixed_class_stat_alternative(tree):
+    if tree is None or _is_atom(tree):
+        return False
+    if tree[0] == 'or':
+        codes = {code for code, _, _ in atoms(tree)}
+        if 'PG' in codes and codes.intersection(STAT_CODES):
+            return True
+    return any(mixed_class_stat_alternative(node) for node in tree[1])
 
 
 def holds(tree, truth):

@@ -100,6 +100,7 @@ class _EveryMinimumMixin(object):
             model_input.minimum_stats['adv_mins'])
         cls.mirrors = [(name, variable.name, hard[name], _at_least(constraints['elastic_%d' % number]))
                        for number, (name, variable, _asked, _weight) in enumerate(shortfalls)]
+        cls.weights = {name: weight for name, _variable, _asked, weight in shortfalls}
         cls.status = None
         if not _solver_available():
             return
@@ -134,6 +135,11 @@ class _EveryMinimumMixin(object):
                 coefficients = dict(coefficients)
                 self.assertEqual(1, coefficients.pop(variable))
                 self.assertEqual(hard, (coefficients, bound))
+
+    def test_only_an_ap_or_mp_weighs_half_of_another_minimum(self):
+        half = {name for name, weight in self.weights.items() if weight == 0.5}
+        self.assertEqual({'AP', 'MP'}, half)
+        self.assertAlmostEqual(1 / 99999, self.weights['HP'])
 
     def test_each_shortfall_is_what_the_set_page_shows_missing(self):
         if self.status is None:

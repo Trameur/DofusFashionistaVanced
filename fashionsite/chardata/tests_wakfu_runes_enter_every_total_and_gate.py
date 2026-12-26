@@ -14,11 +14,10 @@ VERSION = '1.0'
 MELEE, DODGE, TACKLE, NOTHING, INIT, RANGED = 900, 901, 902, 903, 904, 905
 RUNES = (MELEE, DODGE, TACKLE, NOTHING, INIT, RANGED)
 
-# Each tier of the four has exactly one line: (first tier, last tier, base, per level)
+# Each line is (first tier, last tier, base, per level).
 MELEE_LINES = ((0, 0, 1.0, 0.0), (1, 2, 0.0, 1.5), (3, 4, -3.0, 4.5))
 FLAT_LINES = ((0, 0, 1.0, 0.0), (1, 4, 0.0, 3.0))
 SLOPE_TWO = ((0, 0, 1.0, 0.0), (1, 4, 0.0, 2.0))
-# Melee Mastery at tiers 1 to 4, single and doubled; Dodge and Tackle
 MELEE_SINGLE = (1, 3, 10, 15)
 MELEE_DOUBLED = (2, 6, 20, 30)
 FLAT_SINGLE = (3, 6, 9, 12)
@@ -58,14 +57,13 @@ RUNE_ITEMS = [
     rune(INIT, 'Initiative', GREEN, 171, 'INIT', [NECK, BACK], SLOPE_TWO),
     rune(RANGED, 'Distance Mastery', RED, 1053, 'RANGED_DMG', [BACK], MELEE_LINES),
 ]
-# Pieces whose level allows another tier than the 50 of the rest
 EXTRA = [item(LOW_AMULET, AMULET, 'Low Amulet', level=30, hp=500),
          item(HIGH_CHEST, CHEST, 'High Chest', level=70, hp=500),
          item(NARROW_BOOTS, BOOTS, 'Narrow Boots', level=70, hp=500)]
 
 
 def socketed(piece):
-    """The invented piece with the sockets of a real one; a second hand and an emblem have none."""
+    """Copy a fixture item and set its rune socket limits."""
     made = dict(piece)
     none = made['type_id'] in (SHIELD, EMBLEM)
     made['shard_slots'] = [0, 0] if none else [1, SOCKETS.get(made['id'], 4)]
@@ -80,7 +78,7 @@ def client_effects(runes):
 
 
 def write_inputs(directory, items):
-    """The open data dump and the decoded client of a build; their paths."""
+    """Return the open data dump path and the decoded client directory."""
     dump = directory / 'transformed_wakfu.json'
     dump.write_text(json.dumps({'version': VERSION, 'equipment': items, 'breeds': BREEDS,
                                 'labels': {}, 'nations': {}}), encoding='utf-8')
@@ -95,7 +93,6 @@ def write_inputs(directory, items):
 
 
 class ARuneCase(InventedItemsCase):
-    """The invented items with four sockets on every piece but a second hand and an emblem."""
 
     @classmethod
     def catalogue(cls):
@@ -115,7 +112,7 @@ class ARuneCase(InventedItemsCase):
                           **options)
 
     def solve_runes(self, weights, runes='optimistic', rune_tier=None, **options):
-        """(build, set) of a solve with the rune mode given."""
+        """Return the build and its solved set."""
         build = self.build(weights, runes, rune_tier, **options)
         return build, build.build().solve()
 
@@ -128,21 +125,18 @@ class ARuneCase(InventedItemsCase):
                                          rune_tier=worn.rune_tier, **options)
 
     def socket_values(self, worn, positions=None):
-        """Counter-free list of every filled Socket of the set, positions limited if given."""
+        """Return filled sockets in position order, filtered by position if given."""
         return [socket for position, sockets in sorted(worn.runes.items())
                 if positions is None or position in positions
                 for socket in sockets if socket.rune is not None]
 
 
 GATE_OPEN, GATE_CLOSED, GATE_TACKLE = 1410, 1411, 1412
-# The most Dodge the runes give outside HEAD at tier 2: seven positions of four sockets at 6
-# and two rings of four at the doubled 12; HEAD holds four more at 6
 DODGE_OUTSIDE_HEAD = 7 * 4 * 6 + 2 * 4 * 12
 DODGE_WITH_HEAD = DODGE_OUTSIDE_HEAD + 4 * 6
 
 
 class ARuneGateCase(ARuneCase):
-    """Three helmets worth far more than any other, each behind a condition on a rune stat."""
 
     BOUNDS = {GATE_OPEN: 'GetCharac("DODGE") >= %d' % DODGE_OUTSIDE_HEAD,
               GATE_CLOSED: 'GetCharac("DODGE") >= %d' % (DODGE_OUTSIDE_HEAD + 1),
@@ -231,8 +225,6 @@ class ARuneOpensAGatedPieceTests(ARuneGateCase):
         self.assertEqual(DODGE_OUTSIDE_HEAD, outside)
         runes['HEAD'] = head
         self.assertEqual([], wakfu_legality.violations(self.structure, LEVEL, worn, runes=runes))
-        # One socket short outside HEAD: with the four of HEAD the total still reaches the
-        # bound, without them it does not
         runes['NECK'] = runes['NECK'][:-1]
         found = wakfu_legality.violations(self.structure, LEVEL, worn, runes=runes)
         self.assertEqual(1, len(found), found)

@@ -5,11 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Recipe ingredient aggregation.
-
-The recipe tables (`item_recipes`, `item_recipe_ingredient_names`) are written
-into the per-version items DB by `itemscraper/store_item_obtainment.py`.
-"""
+"""Sum ingredients from the per-version item recipe tables."""
 
 import logging
 import sqlite3
@@ -23,7 +19,6 @@ from fashionistapulp.structure import get_structure
 
 logger = logging.getLogger(__name__)
 
-# Ingredient subtypes we host a detail page for, so the ingredient can link back.
 _LOCAL_INGREDIENT_TYPES = {
     'equipment': 'equipment',
     'mounts': 'mount',
@@ -32,7 +27,6 @@ _LOCAL_INGREDIENT_TYPES = {
     'pet': 'pet',
 }
 
-# How many levels deep a "Craftable" tag can keep opening its own sub-recipe.
 MAX_SUBRECIPE_DEPTH = 8
 MAX_SUBRECIPE_KEYS_PER_REQUEST = 40
 
@@ -90,17 +84,7 @@ def _local_item_url(cursor, ankama_id, subtype, game_version):
 
 def aggregate_ingredients(item_quantities, language, game_version='dofus3',
                           unknown_label='Unknown ingredient'):
-    """Sum recipe ingredients across several items.
-
-    `item_quantities` is an iterable of `(item_id, count)` pairs, where `item_id`
-    is a structure item id and `count` is how many of that item are wanted. The
-    returned dict has:
-
-      ingredients        sorted list of {name, quantity, subtype, ankama_id,
-                         local_item_url}, quantity summed across all items
-      items_with_recipe  how many distinct input items had a known recipe
-      recipes_available  False when the recipe tables are missing from the DB
-    """
+    """Return ingredients with summed quantities, items_with_recipe and recipes_available."""
     empty = {'ingredients': [], 'items_with_recipe': 0, 'recipes_available': False}
 
     totals = {}
@@ -156,27 +140,7 @@ def aggregate_ingredients(item_quantities, language, game_version='dofus3',
 
 def workshop_breakdown(item_quantities, language, game_version='dofus3',
                        unknown_label='Unknown ingredient'):
-    """Per-item recipe rows plus per-resource totals, for the workshop cards.
-
-    `item_quantities` is an iterable of `(item_id, count)` pairs, where `item_id`
-    is a `WorkshopItem.item_id` (a structure item id, possibly a retired one:
-    every id is resolved through `Structure.current_item_id` before it is
-    looked up). The returned dict has:
-
-      items               {item_id: [row, ...]}, one entry per input item_id
-                          (its own, unresolved key), 'row' quantities are per
-                          one unit of the item; callers multiply by their own
-                          count client-side
-      resources           sorted list of {name, quantity, subtype, ankama_id,
-                          local_item_url, resource_url, image_url, used_by},
-                          quantity and used_by summed across every item_id
-      items_with_recipe   how many distinct input items had a known recipe
-      recipes_available   False when the recipe tables are missing from the DB
-
-    Each ingredient row is {name, quantity, subtype, ankama_id, local_item_url,
-    resource_url, image_url}. This runs a constant number of SQL statements,
-    regardless of how many items are asked for.
-    """
+    """Return items (rows per unit), resources (totals), items_with_recipe and recipes_available."""
     empty = {'items': {}, 'resources': [], 'items_with_recipe': 0,
              'recipes_available': False}
 
@@ -296,19 +260,7 @@ def workshop_breakdown(item_quantities, language, game_version='dofus3',
 
 
 def expand_subrecipes(keys, game_version, language, unknown_label='Unknown ingredient'):
-    """One level of the recipe for each requested craftable ingredient.
-
-    `keys` is an iterable of (ankama_id, subtype) pairs, at most
-    MAX_SUBRECIPE_KEYS_PER_REQUEST honoured (duplicates dropped). Returns
-    {'<ankama_id>:<subtype>': {'found': bool, 'children': [row, ...]}}, where
-    'found' is False when this ankama_id carries no item_recipes row of its
-    own (the recipe changed since the tag was drawn, or the key was never
-    craftable). Each child row is {name, quantity, subtype, ankama_id,
-    local_item_url, resource_url, image_url, craftable, craftable_item_id}.
-
-    Runs a small constant number of SQL statements, independent of how many
-    keys are asked for.
-    """
+    """Return {'<ankama_id>:<subtype>': {found, children}} for one level of each subrecipe."""
     keys = list(dict.fromkeys(
         (int(a), str(s)) for a, s in keys))[:MAX_SUBRECIPE_KEYS_PER_REQUEST]
     result = {_stock_key(a, s): {'found': False, 'children': []} for a, s in keys}
@@ -325,8 +277,7 @@ def expand_subrecipes(keys, game_version, language, unknown_label='Unknown ingre
         has_names = _table_exists(cursor, 'item_recipe_ingredient_names')
 
         placeholders = ','.join('?' * len(ankama_ids))
-        # One internal item id per ankama_id: duplicate item rows sharing an
-        # ankama_id carry identical recipes (retro, touch), so any one will do.
+        # Item rows with the same Ankama ID share a recipe in Retro and Touch.
         owner_rows = cursor.execute(
             "SELECT i.ankama_id, MIN(i.id) FROM items i "
             "JOIN item_recipes r ON r.item = i.id "

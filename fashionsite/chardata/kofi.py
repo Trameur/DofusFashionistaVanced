@@ -5,11 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Donations sent by the Ko-fi webhook, and the account each one goes to.
-
-The email and the amount are read, never kept. Anyone can type any name on Ko-fi:
-a link gives coffees and a badge, never a name on the public list.
-"""
+"""Link Ko-fi webhook donations to site accounts."""
 import datetime
 import decimal
 import hashlib
@@ -34,7 +30,6 @@ from chardata.public_name import folded_name, looks_like_an_address
 logger = logging.getLogger(__name__)
 
 COUNTED_TYPES = ('Donation', 'Subscription')
-# The transaction every test of the Ko-fi webhooks page carries
 TEST_TRANSACTION = '00000000-1111-2222-3333-444444444444'
 TEST_SETTING = 'kofi_last_test'
 REFUSED_SETTING = 'kofi_last_refused'
@@ -50,12 +45,10 @@ _TRANSACTION = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
 _GENERIC = frozenset((
     '', 'kofi', 'kofisupporter', 'supporter', 'asupporter', 'somebody', 'someone', 'anonymous',
     'anonymoussupporter', 'anonyme', 'anonimo', 'anonym', 'unknown', 'guest', 'none', 'null'))
-# Everyday words of a thank-you message, which some account may also be called
 _COURTESY = frozenset((
     'merci', 'bravo', 'super', 'site', 'thanks', 'thank', 'you', 'love', 'great', 'good', 'work',
     'the', 'and', 'for', 'your', 'gracias', 'obrigado', 'obrigada', 'danke', 'dofus', 'build',
     'builds', 'pour', 'les', 'des', 'est', 'coffee', 'cafe', 'kofi', 'fashionista'))
-# "pseudo:", "my name on the site =": only a separator makes the next word a name
 _SEPARATED = (
     r'\b(?:pseudo|pseudonyme|login|username|user name|nick|nickname|ign|account|compte|name|nom|utilisateur|'
     r'nombre|nome|usuario|cuenta|conta|konto|benutzername|profil|profile|perfil)'
@@ -71,15 +64,14 @@ Mention = namedtuple('Mention', 'user_id start end told')
 
 
 class CountNeeded(ValueError):
-    """The donation has no coffee count yet and none was given."""
+    """The donation needs a coffee count."""
 
 
 class GenericName(ValueError):
-    """The Ko-fi name typed by hand cannot tell one donor from another."""
+    """The Ko-fi name cannot identify one donor."""
 
 
 class NameTaken(ValueError):
-    """The Ko-fi name already goes to `user`, another account."""
 
     def __init__(self, user):
         super().__init__()
@@ -87,16 +79,15 @@ class NameTaken(ValueError):
 
 
 class CapReached(ValueError):
-    """The account's total would pass MAX_COFFEES, so an undo could not give the same total back."""
+    """The account would exceed the coffee cap."""
 
 
 def _text(value):
-    """A posted string on one line, cut and without unprintable characters, '' for anything else."""
+    """Return printable text on one line, or an empty string."""
     if not isinstance(value, str):
         return ''
     words = value[:LONGEST_TEXT].split()
     if len(value) > LONGEST_TEXT:
-        # The last word may be half an address
         words = words[:-1]
     return ''.join(c for c in ' '.join(words) if c.isprintable())
 
@@ -107,7 +98,6 @@ def _is_address(word):
 
 
 def _shortened(text):
-    """The first 500 characters, without a word cut in two that could pass for a name."""
     return text if len(text) <= 500 else text[:501].rpartition(' ')[0]
 
 
@@ -116,7 +106,7 @@ def _without_addresses(text):
 
 
 def coffee_price():
-    """The price of one coffee, None when the setting is not a positive number."""
+    """Return the price per coffee, or None without a positive price."""
     try:
         price = decimal.Decimal(str(settings.KOFI_COFFEE_PRICE).strip().replace(',', '.'))
     except decimal.InvalidOperation:
@@ -129,7 +119,7 @@ def currency():
 
 
 def _coffees(amount, paid_in):
-    """The coffees an amount buys, at least one; None in another currency."""
+    """Return a capped coffee count, or None without a price in the payment currency."""
     amount = decimal.Decimal(str(amount).strip())
     if not amount.is_finite() or not 0 < amount < 10 ** 9:
         raise ValueError('amount')
@@ -153,13 +143,12 @@ def _day(stamp):
 
 
 def _name(value):
-    """A Ko-fi name as it is kept, '' when it holds an address."""
     name = _text(value)
     return name[:100].strip() if _without_addresses(name) == name else ''
 
 
 def read_payment(payload):
-    """The Payment of a verified payload, None for a type that does not count; ValueError if malformed."""
+    """Return a Payment, or None for a payment type that does not count."""
     if payload.get('type') not in COUNTED_TYPES:
         return None
     transaction_id = payload.get('kofi_transaction_id')
@@ -179,7 +168,6 @@ def is_generic(name):
 
 
 def name_key(name):
-    """What a remembered Ko-fi name is stored under: a digest, since a collation folds look-alikes together."""
     return hashlib.sha256(folded_name(name).encode('utf-8')).hexdigest()
 
 
@@ -188,7 +176,6 @@ def _remembered(name):
 
 
 def remember(typed, user):
-    """Sends the next donations under a Ko-fi name typed by hand to the account, never taking it from another."""
     name = _name(typed)
     if is_generic(name):
         raise GenericName()
@@ -203,17 +190,13 @@ def remember(typed, user):
 
 
 def accounts():
-    """Every account with its public name; an address is nobody's public name."""
+    """Return accounts as (ID, public name, folded name) records, excluding email addresses."""
     return [Account(user_id, name, folded_name(name))
             for user_id, name in supporters.every_public_name() if not looks_like_an_address(name)]
 
 
 def _mentions(message, everyone):
-    """The accounts named in the message as whole words, the longest name winning over its parts.
-
-    `told` marks a name given as such: after a label and its separator, or in a profile link.
-    Also answers whether such a place, or a bare @, holds anything but one whole known name.
-    """
+    """Return matched accounts with explicit-name flags, plus a flag for unresolved mentions."""
     text = ' '.join(folded_name(unquote(message)).split())
     shown = {place.end(): place.lastgroup for place in _SHOWN.finditer(text)}
     found, whole = [], set()
@@ -238,7 +221,6 @@ def _mentions(message, everyone):
 
 
 def _ends(text, end, in_link):
-    """Whether the name stopping at `end` is whole, not the start of a longer one like Dark-Sasuke."""
     rest = text[end:]
     if in_link:
         rest = rest.removeprefix('/')
@@ -256,7 +238,6 @@ def _is_everyday(name):
 
 
 def _undecided(name):
-    """Whether a donation under this name still waits or was kept anonymous."""
     key = name_key(name)
     return any(name_key(other) == key for other in KofiDonation.objects.filter(
         state__in=(KofiDonation.WAITING, KofiDonation.ANONYMOUS)).exclude(kofi_name='')
@@ -264,12 +245,7 @@ def _undecided(name):
 
 
 def sure_account(name, message, private=False):
-    """The id of the only account the name and the message point at, None when there is any doubt.
-
-    A remembered name stands for its account as long as the message does not name another one and,
-    unless it was linked by hand, no other account carries it. A private donation needs the account
-    told in the message, or its name linked by hand before.
-    """
+    """Return a single matching account ID, or None when the match is uncertain."""
     generic = is_generic(name)
     if generic and not message:
         return None
@@ -297,17 +273,13 @@ def _pairs(folded):
 
 
 def _spellings(name):
-    """What the query looks for. MySQL's collation folds case and accents by itself, SQLite does not."""
+    """MySQL folds case and accents in this query. SQLite does not."""
     bases = name, unicodedata.normalize('NFC', name), folded_name(name)
     return {spelling for base in bases for spelling in (base, base.lower(), base.upper(), base.title())}
 
 
 def builds_named(names):
-    """{folded name: {owner id: builds}}, the builds whose character or build name is one of the names.
-
-    No index covers these names: one pass over the builds serves every name not looked up lately.
-    A hint for the admin tab, never for sure_account: anyone can name a build after a donor.
-    """
+    """Return {folded name: {owner ID: builds}} for admin suggestions."""
     keys = {'kofi:builds:' + name_key(name): folded_name(name) for name in names if not is_generic(name)}
     known = cache.get_many(keys)
     missing = {folded: {} for key, folded in keys.items() if key not in known}
@@ -324,7 +296,7 @@ def builds_named(names):
 
 
 def candidates(donation, everyone, named=None):
-    """The plausible accounts, best first, as (user id, public name, why); `named` is from builds_named."""
+    """Return (user ID, public name, reason) matches in order of likelihood."""
     generic = is_generic(donation.kofi_name)
     mentioned = {one.user_id: one.told for one in _mentions(donation.message, everyone)[0]}
     owner = _remembered(donation.kofi_name)
@@ -353,7 +325,7 @@ def candidates(donation, everyone, named=None):
 
 
 def record(payment):
-    """Notes a payment once, on the account it surely belongs to, else as an anonymous entry that waits."""
+    """Return the recorded donation, or None for a duplicate transaction."""
     if KofiDonation.objects.filter(transaction_id=payment.transaction_id).exists():
         return None
     user_id = None
@@ -382,11 +354,10 @@ def record(payment):
 
 
 def _give(donation, user, state):
-    """Credits the donation to the account and remembers its Ko-fi name."""
     row, created = supporters.credit(donation.coffees, donation.day, user=user, by_hand=False)
     if row.capped:
         raise CapReached()
-    # Donations linked since the badge last had an end date share that date
+    # Donations linked since the last badge end share that end date.
     since_the_end = KofiDonation.objects.filter(user=user, ended__isnull=False)
     donation.ended = row.ended
     if created or row.ended:
@@ -405,7 +376,6 @@ def _give(donation, user, state):
 
 
 def _count(donation, coffees):
-    """Fills in the count of a donation: its entry's, else its own, else the one given by hand."""
     if donation.entry is not None:
         donation.coffees = donation.entry.coffees
     elif donation.coffees is None:
@@ -415,7 +385,7 @@ def _count(donation, coffees):
 
 
 def link(donation_id, user, coffees=None):
-    """Links a donation to an account by hand; the account's row, None when there is nothing to link."""
+    """Return the credited account row, or None if no donation can be linked."""
     with transaction.atomic():
         donation = (KofiDonation.objects.select_for_update()
                     .filter(Q(state=KofiDonation.WAITING) | Q(entry__isnull=False), pk=donation_id).first())
@@ -430,7 +400,7 @@ def link(donation_id, user, coffees=None):
 
 
 def keep_anonymous(donation_id, coffees=None):
-    """Leaves a waiting donation without an account; the donation, or None."""
+    """Return the anonymous donation, or None if none is waiting."""
     with transaction.atomic():
         donation = (KofiDonation.objects.select_for_update()
                     .filter(pk=donation_id, state=KofiDonation.WAITING).first())
@@ -445,7 +415,7 @@ def keep_anonymous(donation_id, coffees=None):
 
 
 def undo(donation_id, state=KofiDonation.WAITING):
-    """Takes a linked donation off its account and forgets its Ko-fi name; (donation, account) or None."""
+    """Return (donation, account) after unlinking, or None if there is no link."""
     with transaction.atomic():
         donation = (KofiDonation.objects.select_for_update()
                     .filter(pk=donation_id, user__isnull=False).first())
@@ -470,7 +440,6 @@ def note_test():
 
 
 def note_refused(reason):
-    """Logs why a call changed nothing, and keeps the last reason for the admin tab, once a minute at most."""
     logger.warning('ko-fi webhook: %s', reason)
     if cache.add('kofi:refused:' + reason.replace(' ', '-'), 1, 60):
         try:
@@ -480,7 +449,6 @@ def note_refused(reason):
 
 
 def forget_old_texts():
-    """Erases the messages still waiting after MESSAGE_DAYS, and the names never linked after NAME_DAYS."""
     today = timezone.localdate()
     (KofiDonation.objects.filter(day__lte=today - datetime.timedelta(days=MESSAGE_DAYS))
      .exclude(message='').update(message=''))
@@ -498,7 +466,7 @@ def waiting_count():
 
 
 def panel():
-    """What the admin tab shows: the state of the webhook, the waiting donations and the recent links."""
+    """Return the webhook status, waiting donations and recent links."""
     forget_old_texts()
     waiting = list(KofiDonation.objects.filter(state=KofiDonation.WAITING)
                    .order_by('day', 'pk')[:WAITING_SHOWN])

@@ -18,5 +18,5 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         started = time.monotonic()
         stored, skipped = admin_stats.build_snapshots(force=options['force'])
-        self.stdout.write('admin snapshot: %d stored, %d already fresh, %.1f s'
+        self.stdout.write('admin snapshot: %d stored, %d fresh or busy, %.1f s'
                           % (stored, skipped, time.monotonic() - started))

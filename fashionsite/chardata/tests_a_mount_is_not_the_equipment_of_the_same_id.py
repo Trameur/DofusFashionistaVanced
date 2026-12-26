@@ -1,4 +1,4 @@
-"""The mounts of a version sit in a table of their own, with ids that equipment uses too."""
+"""Mounts and equipment can share IDs within a version."""
 import json
 import sys
 import tempfile
@@ -66,7 +66,7 @@ def shared_mounts(version):
 
 
 class AMountSharingAnIdIsNotTheEquipmentOfThatIdTests(TestCase):
-    """Mount 42 of Touch, and the Twiggy Sword, which is 42 too."""
+    """The Golden and Ebony Dragoturkey and Twiggy Sword share Touch ID 42."""
 
     version, shared = 'touch', 11
     mount, sword = '42-golden-and-ebony-dragoturkey', '42-twiggy-sword'

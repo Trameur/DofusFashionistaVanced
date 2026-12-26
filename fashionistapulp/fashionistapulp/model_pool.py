@@ -20,8 +20,7 @@ from queue import Empty, Queue
 from .model import Model
 from .structure import get_current_game_version
 
-# A Model caches its version's structure (items / sets / stats) at construction and
-# setup() never rebuilds it, so models must be pooled per game version.
+# Models cache their version's item, set and stat data at construction.
 _model_queues = defaultdict(Queue)
 
 

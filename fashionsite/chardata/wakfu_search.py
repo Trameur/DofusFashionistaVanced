@@ -163,6 +163,12 @@ def _first_set(asked, deadline, ends, longest=SEARCH_SECONDS):
     return asked.run(deadline, longest=left)
 
 
+def _from_set(solution):
+    """What a search that goes on from a set starts with: its totals, and the most damage seen,
+    so that its floor is not under the one beats() compares the two sets on."""
+    return {'point': collections.Counter(solution.totals), 'damage_top': solution.damage_top}
+
+
 def _go_on(asked, deadline, scale, held):
     """The best set of a search `scale` times as long as the Standard one. It starts from the
     remembered set, else from the one of a Standard search, so that more time never gives a
@@ -174,7 +180,7 @@ def _go_on(asked, deadline, scale, held):
     while not is_finished(best) and ends - time.monotonic() >= GO_ON_SECONDS:
         try:
             found = asked.run(deadline, longest=ends - time.monotonic(),
-                              point=collections.Counter(best.totals))
+                              **_from_set(best))
         except NoSet as none:
             if best is first and none.cause in (TIME, CRASH):
                 return best
@@ -212,7 +218,7 @@ def search(asked, deadline, fresh=False, scale=1):
 
 def search_on(asked, stored, deadline):
     """(the better of the stored set and one searched from its totals, whether it is new)."""
-    found = asked.run(deadline, point=collections.Counter(stored.totals))
+    found = asked.run(deadline, **_from_set(stored))
     found.scale = stored.scale
     if not wakfu_solution.beats(found, stored):
         same = (found.item_per_slot == stored.item_per_slot

@@ -15,16 +15,19 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from django.conf import settings
-from django.db.models import Count, Exists, F, OuterRef, Q
+from django.db.models import Count, Exists, F, Func, OuterRef, Q, TextField
+from django.db.models.functions import SHA256
 from django.core.cache import cache
 from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
-from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.core.paginator import Paginator, EmptyPage, Page, PageNotAnInteger
 from django.http import (Http404, HttpResponsePermanentRedirect,
                          HttpResponseRedirect, JsonResponse)
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
+import copy
+import hashlib
 import logging
 import json
 import pickle
@@ -33,7 +36,7 @@ from chardata import gallery_filters
 from chardata.translation_util import (LOCALIZED_CHARACTER_CLASSES,
                                        localized_stat_name)
 from chardata.data_versions import build_patch_info
-from chardata.models import BuildComment, BuildTag, BuildVote, Char
+from chardata.models import BuildComment, BuildTag, BuildVote, Char, CHAR_BLOBS
 from chardata.official_site import _slugify_name
 from chardata.version_compat import class_exists_in_version
 from chardata.pagination import pagination_items
@@ -45,7 +48,7 @@ from chardata.encoded_char_id import encode_char_id
 from chardata.model_wrappers import (char_build_label, class_label,
                                      translate_build_name)
 from chardata.image_store import get_image_url
-from chardata.inventory_changes import last_changes, last_touched
+from chardata.inventory_changes import last_changes
 from chardata.public_name import shown_names
 from chardata.item_sources import (format_acquisition_counts, source_id,
                                    summarize_by_ankama_id)
@@ -91,20 +94,22 @@ def _get_valid_slots_for_type(type_name):
     return {slot_name}
 
 
-def _meta_cache_key(pk, modified_time, game_version='dofus3', gender=0):
-    modified_marker = 'none'
-    if modified_time is not None:
-        modified_marker = str(int(modified_time.timestamp() * 1000000))
-    return 'shared-build-meta-v5-%s-%s-%s-%s-%s' % (
-        pk, game_version or 'dofus3', modified_marker, gender or 0,
-        get_supported_language())
+def _meta_cache_key(pk, modified_time, game_version='dofus3', gender=0, owner_id=None,
+                    inventory_time=None, revision=None, forge='', solution_stamp=None):
+    parts = (pk, game_version, modified_time, gender, owner_id, inventory_time, forge,
+             solution_stamp, revision or gallery_filters.data_revision(game_version),
+             get_supported_language())
+    return 'shared-build-meta-v8-' + hashlib.sha256(repr(parts).encode()).hexdigest()
 
 
-def _get_shared_build_meta_cache_key(char, changes=None):
+def _get_shared_build_meta_cache_key(char, changes=None, revision=None):
     if changes is None:
         changes = last_changes(char.game_version)
-    return _meta_cache_key(char.pk, last_touched(char.modified_time, char.owner_id, changes),
-                           char.game_version, char.gender)
+    stamp = getattr(char, '_solution_stamp', None)
+    if stamp is None:
+        stamp = hashlib.sha256(bytes(char.minimal_solution).hex().upper().encode()).hexdigest()
+    return _meta_cache_key(char.pk, char.modified_time, char.game_version, char.gender,
+                           char.owner_id, changes.get(char.owner_id), revision, char.weapon_forge, stamp)
 
 
 def _get_preview_items(minimal_solution, structure, game_version):
@@ -160,23 +165,23 @@ def _tolerance_shown(build_meta):
     return gap_percent(tolerance) if tolerance and build_meta.get('solver_proven') is False else None
 
 
-def _get_shared_build_meta(char, changes=None):
-    cache_key = _get_shared_build_meta_cache_key(char, changes)
+def _get_shared_build_meta(char, changes=None, page=None, revision=None):
+    cache_key = _get_shared_build_meta_cache_key(char, changes, revision)
     cached_meta = cache.get(cache_key)
     if cached_meta is not None:
         return cached_meta
-    meta = _open_build(char)
+    meta = _open_build(char, page=page)
     cache.set(cache_key, meta, SHARED_BUILD_META_CACHE_TIMEOUT)
     return meta
 
 
-def _invalid_and_temporix(char, changes):
+def _invalid_and_temporix(char, changes, revision):
     """What the gallery filters ask of a build, without what only its card shows."""
-    meta = cache.get(_get_shared_build_meta_cache_key(char, changes)) or _open_build(char, card=False)
+    meta = cache.get(_get_shared_build_meta_cache_key(char, changes, revision)) or _open_build(char, card=False)
     return meta['is_invalid'], meta.get('temporix', False)
 
 
-def _open_build(char, card=True):
+def _open_build(char, card=True, page=None):
     meta = {
         'has_outdated_slots': False,
         'has_condition_issues': False,
@@ -208,9 +213,9 @@ def _open_build(char, card=True):
         structure = get_structure(game_version)
 
         try:
-            minimal_solution = pickle.loads(char.minimal_solution)
+            minimal_solution = pickle.loads(char.minimal_solution) if page is None else copy.copy(page[0])
             # Same repair as the build page
-            repair_minimal_solution(char, minimal_solution)
+            repaired = repair_minimal_solution(char, minimal_solution)
         except Exception:
             meta['has_outdated_slots'] = True
             meta['is_invalid'] = True
@@ -223,7 +228,8 @@ def _open_build(char, card=True):
         solved_options = solved_input.get('options') or {}
         meta['temporix'] = bool(solved_options.get('temporix'))
         if card:
-            meta['solver_proven'], meta['solver_tolerance'] = shown_proof(char, minimal_solution)
+            meta['solver_proven'], meta['solver_tolerance'] = (
+                shown_proof(char, minimal_solution) if page is None or repaired else page[2])
             meta['preview_items'] = _get_preview_items(
                 minimal_solution, structure, game_version)
         acquisition_entries = []
@@ -248,7 +254,7 @@ def _open_build(char, card=True):
                 counts['craftable'], counts['drop_only'], counts['unknown'])
 
         try:
-            solution = get_solution(char)
+            solution = get_solution(char) if page is None else page[1]
         except Exception:
             solution = None
 
@@ -550,6 +556,21 @@ def shared_builds_for_class(request, class_slug, level_range=None):
     return _gallery(request, forced_class=char_class, forced_levels=levels)
 
 
+def _page_cards(page_ids, game_version, changes, revision):
+    rows = _shared_chars(game_version).filter(id__in=page_ids).select_related('owner')
+    # A continuation can change the proof without touching modified_time. HEX gives SQLite text too.
+    stamp = SHA256(Func('minimal_solution', function='HEX', output_field=TextField()))
+    chars = rows.defer(*CHAR_BLOBS).annotate(_solution_stamp=stamp).in_bulk()
+    keys = {pk: _get_shared_build_meta_cache_key(char, changes, revision)
+            for pk, char in chars.items()}
+    cached = cache.get_many(keys.values())
+    meta = {pk: cached[key] for pk, key in keys.items() if key in cached}
+    for char in rows.filter(id__in=chars.keys() - meta.keys()):
+        chars[char.pk] = char
+        meta[char.pk] = _get_shared_build_meta(char, changes, revision=revision)
+    return [chars[pk] for pk in page_ids if pk in meta], meta
+
+
 def shared_builds(request):
     """Display a page with all shared builds, with search and filter options."""
     return _gallery(request)
@@ -685,43 +706,31 @@ def _gallery(request, forced_class=None, forced_levels=None):
         builds = builds.order_by('-view_count', '-modified_time')
 
     # Sort and paginate on ids only, full rows drag the blobs through the MySQL sort buffer
-    def _fetch_page_chars(page_ids):
-        rows = _shared_chars(game_version).filter(id__in=page_ids).select_related('owner')
-        chars_by_id = {char.id: char for char in rows}
-        return [chars_by_id[i] for i in page_ids if i in chars_by_id]
-
     changes = last_changes(game_version)
+    revision = gallery_filters.data_revision(game_version)
 
     def _rows_to_check():
-        rows = builds.values_list('id', 'modified_time', 'gender', 'owner_id')
-        return _most_voted_rows([(pk, last_touched(modified_time, owner_id, changes), gender)
-                                 for pk, modified_time, gender, owner_id in rows], order_by)
+        rows = builds.values_list('id', 'modified_time', 'gender', 'owner_id', 'weapon_forge')
+        return _most_voted_rows(rows, order_by)
 
     builds_data = []
     complete = True
     if game_version == 'wakfu' and (hide_invalid or role_filter or level_of_the_set):
         from chardata.wakfu_builds import filter_facts
-        id_rows = _rows_to_check()
-        facts = {}
-        for row_id, row_touched, row_gender in id_rows:
-            cached = cache.get(_meta_cache_key(row_id, row_touched, game_version, row_gender))
-            if cached is not None:
-                facts[row_id] = cached
-        for char in _shared_chars(game_version).filter(
-                id__in=[row[0] for row in id_rows if row[0] not in facts]):
-            facts[char.id] = filter_facts(char)
 
-        def _passes_filters(row_id):
-            meta = facts.get(row_id)
-            if meta is None or hide_invalid and meta['is_invalid']:
-                return False
-            if role_filter and meta.get('role') != role_filter:
-                return False
-            return not level_of_the_set or (
-                (lowest is None or meta.get('level', 0) >= lowest)
-                and (highest is None or meta.get('level', 0) <= highest))
+        def check(char):
+            meta = cache.get(_get_shared_build_meta_cache_key(char, changes, revision)) or filter_facts(char)
+            return meta['is_invalid'], meta.get('role'), meta.get('level', 0)
 
-        listed = [row[0] for row in id_rows if _passes_filters(row[0])]
+        def keeps(invalid, role, level):
+            return (not (hide_invalid and invalid)
+                    and (not role_filter or role == role_filter)
+                    and (lowest is None or level >= lowest)
+                    and (highest is None or level <= highest))
+
+        listed, complete = gallery_filters.kept_ids(
+            _rows_to_check(), game_version, keeps, check, page_number, SHARED_BUILDS_PAGE_SIZE,
+            changes, _shared_chars(game_version), revision)
     elif hide_invalid or temporix_filter:
         def keeps(invalid, temporix):
             return not (hide_invalid and invalid
@@ -730,8 +739,8 @@ def _gallery(request, forced_class=None, forced_levels=None):
 
         listed, complete = gallery_filters.kept_ids(
             _rows_to_check(), game_version, keeps,
-            lambda char: _invalid_and_temporix(char, changes), page_number, SHARED_BUILDS_PAGE_SIZE,
-            changes, _shared_chars(game_version))
+            lambda char: _invalid_and_temporix(char, changes, revision), page_number, SHARED_BUILDS_PAGE_SIZE,
+            changes, _shared_chars(game_version), revision)
     elif order_by in _VOTE_ORDERS:
         listed = MostVotedFirst(builds, _VOTE_ORDERS[order_by])
     else:
@@ -742,10 +751,13 @@ def _gallery(request, forced_class=None, forced_levels=None):
     except PageNotAnInteger:
         builds_page = paginator.page(1)
     except EmptyPage:
-        builds_page = paginator.page(paginator.num_pages)
+        requested = int(page_number)
+        if not complete and requested > paginator.num_pages:
+            builds_page = Page([], requested, paginator)
+        else:
+            builds_page = paginator.page(paginator.num_pages)
 
-    page_chars = _fetch_page_chars(list(builds_page.object_list))
-    meta_by_id = {char.id: _get_shared_build_meta(char, changes) for char in page_chars}
+    page_chars, meta_by_id = _page_cards(list(builds_page.object_list), game_version, changes, revision)
 
     count_votes(page_chars)
 
@@ -767,20 +779,22 @@ def _gallery(request, forced_class=None, forced_levels=None):
                     .annotate(cnt=Count('id'))):
             comment_counts[row['build_id']] = row['cnt']
 
+    from chardata.solution_view import _shared_build_slug
     for char in page_chars:
         # Unreadable stored solution, no page to link to
         if meta_by_id.get(char.id, {}).get('cannot_render'):
             continue
         encoded_id = encode_char_id(int(char.id))
-        char_name = char.char_name or 'shared'
-        link = request.build_absolute_uri(version_reverse(request, 'solution_linked',
-                                                           char_name, encoded_id))
+        link = request.build_absolute_uri(version_reverse(
+            request, 'solution_linked', _shared_build_slug(char), encoded_id))
 
         creator_name = names.get(char.owner_id)
 
-        build_name_translated = char_build_label(char)
-
         build_meta = meta_by_id[char.id]
+        if game_version == 'wakfu':
+            char._gallery_level = build_meta['level']
+            char._gallery_role = build_meta['role']
+        build_name_translated = char_build_label(char)
         builds_data.append({
             'char': char,
             'link': link,
@@ -790,8 +804,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
             'solver_proven': build_meta.get('solver_proven'),
             'solver_tolerance': _tolerance_shown(build_meta),
             'temporix': build_meta.get('temporix', False),
-            # The meta cache key does not follow the data version
-            'patch': build_patch_info(char),
+            'patch': build_patch_info(char, has_solution=True),
             'preview_items': build_meta['preview_items'],
             'compact_stats': build_meta['compact_stats'],
             'stats_in_fight': build_meta.get('stats_in_fight', False),
@@ -894,8 +907,10 @@ def _gallery(request, forced_class=None, forced_levels=None):
         'builds': builds_data,
         'page_obj': builds_page,
         # Every tenth page plus neighbours, so any page is a few clicks away
-        'page_links': pagination_items(builds_page),
+        'page_links': pagination_items(builds_page) if builds_page.object_list else [],
         'complete': complete,
+        'nobody_shared': not builds_data and not _shared_chars(game_version).exists(),
+        'previous_page': min(builds_page.number - 1, paginator.num_pages),
         'canonical_url': canonical_url,
         'breadcrumb_jsonld': json.dumps({
             '@context': 'https://schema.org',

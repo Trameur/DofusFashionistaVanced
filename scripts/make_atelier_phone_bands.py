@@ -1,16 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Cut the phone bands from the shipped header bands.
+"""Create tablet (_m.webp) and phone (_s.webp) header bands.
 
 Usage: py scripts/make_atelier_phone_bands.py [--bands-dir DIR]
-
-Every version of the registry is cut, staged ones included. With --bands-dir the cuts read and write DIR instead of the site's bands folder.
-
-band_<version>_<theme>_m.webp (tablets, 761 to 900 px): the right 2212 px of the header band, WebP quality 86. Up to 900 px the band link is at
-most 874 px wide and 120 px high, so `cover` shows at most 2185 of the 300 px band's source columns, anchored right.
-
-band_<version>_<theme>_s.webp (phones, up to 760 px): the game scene that lies left of the wordmark in the header band, followed by the
-wordmark layer of the theme (scripts/atelier_band_wordmarks, the Gabriola wordmark of the header bands) pasted small at the right. Only
-pixels of the header band and of the wordmark layer are used, scaled and composited, nothing is drawn.
 """
 import importlib.util
 import os
@@ -34,7 +25,7 @@ REGISTRY = os.path.join(HERE, '..', 'fashionistapulp', 'fashionistapulp', 'game_
 
 
 def registry_versions():
-    """Every key of the version registry, staged ones included, in page order."""
+    """Return version keys in page order, including staged versions."""
     spec = importlib.util.spec_from_file_location('band_game_versions', REGISTRY)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -43,7 +34,7 @@ def registry_versions():
 
 
 def cut(band, theme):
-    """The tablet cut and the phone cut of one header band, as images."""
+    """Return the tablet and phone images in that order."""
     tablet = band.crop((band.width - WIDTH, 0, band.width, band.height))
     scene = band.crop((SCENE_END - SMALL_WIDTH, 0, SCENE_END, band.height))
     mark = Image.open(os.path.join(WORDMARKS, 'wordmark_%s.png' % WORDMARK_STYLE[theme])).convert('RGBA')

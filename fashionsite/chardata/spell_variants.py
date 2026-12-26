@@ -1,11 +1,6 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Which spells are the two faces of one variant.
-
-A class spell comes as a pair and the player arms one of the two before the
-fight, so one turn can never hold both. Data file: spell_variants.json, one
-table each for dofus3, beta and dofus2 (regenerate with
-itemscraper/store_spell_variants.py). Touch and Retro never had variants.
-"""
+"""Spell variant pairs from spell_variants.json."""
+# A player equips one spell from each pair. Touch and Retro have no variants.
 import json
 import os
 
@@ -22,7 +17,7 @@ def _load():
 
 
 def get_variant_by_spell_id(game_version):
-    """{spell id: variant id}, empty for a version without variants."""
+    """Return {spell ID: variant ID}, or an empty dict when the version has no variants."""
     return _load().get(game_version) or {}
 
 

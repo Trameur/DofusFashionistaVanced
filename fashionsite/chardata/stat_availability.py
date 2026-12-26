@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Stats a version cannot give, read from its catalogue rather than hand-listed, so the pages stop offering them."""
+"""Find stats absent from a game's items and set bonuses."""
 import sqlite3
 
 from fashionistapulp.fashionista_config import get_items_db_path
@@ -25,7 +25,6 @@ _CACHE = {}
 
 
 def stats_with_no_source(game_version):
-    """Stat keys no item and no set bonus of this version can grant."""
     if game_version in _CACHE:
         return _CACHE[game_version]
 
@@ -45,7 +44,6 @@ def stats_with_no_source(game_version):
             for (stat_id,) in rows:
                 granted.add(stat_id)
     except sqlite3.Error:
-        # Unreadable database: offer everything rather than hide the page.
         _CACHE[game_version] = frozenset()
         return _CACHE[game_version]
     finally:
@@ -57,10 +55,7 @@ def stats_with_no_source(game_version):
     _CACHE[game_version] = missing
     return missing
 
-# model.py hands items with a special effect extra objective weight from
-# stats no item carries directly: weighting HP steers the Emerald Dofus,
-# weighting Dodge steers the Ochre. Only the versions with an effect table get
-# those terms, so only there can a stat with no item source still be inert.
+# Versions with an effect table can use weights for stats absent from item lines.
 def stats_not_worth_offering(game_version):
     if game_version in versions_with_effect_table():
         return frozenset()

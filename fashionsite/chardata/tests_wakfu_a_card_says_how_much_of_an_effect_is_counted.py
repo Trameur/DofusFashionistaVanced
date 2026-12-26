@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A card of the encyclopedia carries a mark when the page behind it says something is left out."""
+"""Encyclopedia cards must mark effects the item page counts only in part."""
 import collections
 import html
 import os
@@ -63,7 +63,7 @@ class TheCardsOfTheGameTests(TestCase):
         return html.unescape(response.content.decode('utf-8'))
 
     def marks(self, path, name):
-        """The marks of the cards of a list whose name is the one given."""
+        """Return the counted-effect labels on the first card matching name."""
         cards = self.page(path).split('<div class="encyclopedia-card brown-box">')[1:]
         found = [one for one in cards if name in one]
         self.assertTrue(found, path)

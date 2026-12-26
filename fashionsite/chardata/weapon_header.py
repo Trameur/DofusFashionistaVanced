@@ -1,15 +1,9 @@
 # -*- coding: utf-8 -*-
-"""AP cost, critical rate and heal line of a weapon, worded the same way in the
-encyclopedia and the picker.
-
-Retro states the rate the way the game does, one hit in X: its data holds 30,
-50, even 200, and -1 for a weapon that cannot crit. Dofus 2 turned the same
-field into a percentage and every later version kept that.
-"""
+"""Format weapon costs, critical rates and hits for the encyclopedia and picker."""
 from django.utils.translation import gettext as _
 from fashionistapulp.game_versions import main_game
 
-# Retro and Touch heal lines carry no element in the game, so none is printed
+# Retro and Touch weapon heals have no element.
 _ELEMENTLESS_HEAL_BY_VERSION = {'dofus3': False, 'beta': False, 'dofus2': False,
                                 'touch': True, 'retro': True}
 _ZERO_CRIT_HIDDEN_BY_VERSION = {'dofus3': True, 'beta': True, 'dofus2': True,
@@ -23,12 +17,7 @@ _ELEMENTLESS_HEAL_VERSIONS = {version for version, elementless
 
 
 def format_weapon_header(game_version, weapon_type, ap, crit_chance, crit_bonus):
-    """The header line of a weapon's damage block, empty when it says nothing.
-
-    Four Retro items are typed as weapons while the game's own files hold -1 for
-    every weapon parameter, so their AP cost is unknown. Writing an unknown cost
-    as a number answered 500 on the item picker, so it is left out instead.
-    """
+    """Retro stores critical rates as X for a 1/X chance. Its data uses -1 for no crit."""
     retro = main_game(game_version) == 'retro'
     values = {'weapon_type': weapon_type, 'AP': ap,
               'crit_chance': crit_chance, 'crit_bonus': crit_bonus}
@@ -67,12 +56,6 @@ def format_heal_hit(game_version, min_dam, max_dam, element, localized_elements)
 
 
 def format_weapon_hit(game_version, hit, localized_elements):
-    """One line of a weapon's damage block.
-
-    The solution page has worded these for years; the encyclopedia had only the
-    elemental cases and printed the internal token for the rest, so a Treestaff
-    read "1 to 1 (removes_ap)" on its own page and "Removes 1 AP" in a build.
-    """
     element = getattr(hit, 'element', None)
     lo, hi = hit.min_dam, hit.max_dam
     span = {'min': lo, 'max': hi}

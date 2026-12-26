@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A stat that took the value of its class, element count and scenario in place of its own builds' records that it
-did, and which group it was, whatever the bounds, the unit or the damped step did to the value afterwards."""
+"""A borrowed stat value records its class, element count, and scenario group."""
 import json
 
 from django.test import SimpleTestCase

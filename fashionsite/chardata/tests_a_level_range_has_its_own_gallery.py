@@ -43,7 +43,7 @@ class ALevelRangeHasItsOwnGalleryTests(_Page):
             if data.get('@type') == 'BreadcrumbList')['itemListElement']
         self.assertEqual(4, len(trail))
         self.assertEqual(SITE + '/sharedbuilds/cra/', trail[2]['item'])
-        self.assertIn('Builds Cr\u00e2 niveau 150-199',
+        self.assertIn('Stuffs et builds Cr\u00e2 niveau 150-199',
                       self._title(self._html('/fr/sharedbuilds/cra/level-150-199/', 'fr')))
 
     def test_the_class_page_links_the_ranges_that_have_a_page(self):

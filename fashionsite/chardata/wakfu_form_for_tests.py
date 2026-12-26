@@ -5,13 +5,13 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The fields a browser posts from the Wakfu creation page, for the tests."""
+"""Form data for Wakfu build creation tests."""
 
 from fashionistapulp.wakfu_slots import RARITIES
 
 
 def wakfu_form(**changes):
-    """A valid damage build; a field given as None is left out of the post."""
+    """Build a valid damage form, omitting fields passed as None."""
     form = {
         'charname': '', 'project': '', 'level': '110', 'class': '8', 'role': 'damage',
         'reach': 'melee', 'target': 'single', 'element': ['fire'], 'content': 'pvm',

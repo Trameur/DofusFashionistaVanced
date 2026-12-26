@@ -1,8 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""One door for every build site the server can read.
-
-Not read: DofusRoom (its own item ids).
-"""
+"""Import builds from supported links."""
 
 import urllib.parse
 
@@ -28,11 +25,10 @@ def _dofus_stuffer_recognises(url):
             and dofusbook_import.parse_stuffer_link(url) is not None)
 
 
-#: (site switch, recognise, read, hosts; a paste is counted under the first)
+#: (site switch, recogniser, reader, hosts). The first host is used in paste counts.
 READERS = (
     (build_sites.DOFUSBOOK, _dofusbook_recognises, dofusbook_import.read_build,
      ('dofusbook.net',)),
-    # Same link as DofusBook's, so under the same switch
     (build_sites.DOFUSBOOK, _roxxsolver_recognises, dofusbook_import.read_build,
      ('roxxsolver.com',)),
     (build_sites.DOFUS_STUFFER, _dofus_stuffer_recognises,
@@ -44,12 +40,11 @@ READERS = (
      dofusdb_import.read_build, ('dofusdb.fr',)),
 )
 
-#: site switch: (name, {game version its links are read as: home page})
 PARTNERS = {
     build_sites.DOFUSBOOK: ('DofusBook', {
         version: 'https://%s/' % host
         for version, host in dofusbook_export.HOSTS.items()}),
-    # The address their own share links give
+    # Dofus-Stuffer share links use this address.
     build_sites.DOFUS_STUFFER: ('Dofus-Stuffer', dict.fromkeys(
         set(dofusbook_import.STUFFER_HOSTS.values()),
         'http://www.dofus-stuffer.is-great.net/')),
@@ -66,12 +61,11 @@ def _readers():
 
 
 def recognises(url):
-    """Whether an enabled reader takes this link (short links count)."""
     return any(reconnait(url) for reconnait, _lit, _hotes in _readers())
 
 
 def site_of(url):
-    """The host a paste of this link is counted under, or None when no enabled reader takes it."""
+    """Return the host used in paste counts, or None."""
     for reconnait, _lit, hotes in _readers():
         if reconnait(url):
             return hotes[0]
@@ -79,7 +73,7 @@ def site_of(url):
 
 
 def read(url, opener=None):
-    """The build behind the link; raises ImportError_, 'not_a_link' when no reader takes it."""
+    """Raise ImportError_ with code not_a_link when no reader matches."""
     for reconnait, lit, _hotes in _readers():
         if reconnait(url):
             return lit(url, opener=opener)
@@ -87,12 +81,11 @@ def read(url, opener=None):
 
 
 def readable_sites():
-    """The hosts of the enabled readers, in reader order."""
     return [hote for _r, _l, hotes in _readers() for hote in hotes]
 
 
 def partner_sites(game_version):
-    """[{name, url, host}] per enabled site whose links read as that version, in reader order."""
+    """Return [{name, url, host}] in reader order for the game version."""
     partners, listed = [], set()
     for site, _recognise, _read, _hosts in READERS:
         name, homes = PARTNERS[site]

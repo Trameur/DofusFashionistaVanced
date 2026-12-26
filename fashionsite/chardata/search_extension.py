@@ -37,7 +37,7 @@ def extend(job, request, char):
     from chardata import fashion_action
     from chardata.long_search import mark_stored, this_run
     current = Char.objects.filter(pk=char.pk).first()
-    if current is None or not current.minimal_solution:
+    if current is None or not current.minimal_solution or current.weapon_forge != char.weapon_forge:
         return False
     blob = current.minimal_solution
     minimal = read_char_blob(blob, None, 'minimal_solution', current)

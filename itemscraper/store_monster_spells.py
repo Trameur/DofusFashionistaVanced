@@ -16,7 +16,7 @@
 
 """Store the spells each monster casts, from the datacenter dump.
 
-    python store_monster_spells.py [--game-version dofus3|beta|dofus2] [--tag 3.6.8.8]
+    python store_monster_spells.py [--game-version dofus3|beta|dofus2] --tag 3.6.8.8
 """
 
 import argparse
@@ -32,7 +32,6 @@ ROOT = os.path.dirname(CURRENT_DIR)
 if CURRENT_DIR not in sys.path:
     sys.path.append(CURRENT_DIR)
 
-from version_tags import latest_tag as _latest_tag  # noqa: E402  (sys.path set above)
 from untranslated_tag import clean_description, clean_display_name  # noqa: E402
 from get_spells import (  # noqa: E402
     BEST_ELEMENT_DESCRIPTION_TOKENS, BOMB_EFFECT_ID, CLIENT_ONLY_FLAG, ELEMENT_ID_TO_TOKEN,
@@ -478,17 +477,13 @@ def damage_rows(level, kinds, effects, monsters):
     return rows + [(CRITICAL_ONLY, hit) for hit in critical]
 
 
-def latest_tag():
-    return _latest_tag(RAW_ROOT)
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--game-version', default='dofus3', choices=sorted(DB_FILES))
-    parser.add_argument('--tag', help='datacenter dump to read, default the latest')
+    parser.add_argument('--tag', required=True, help='datacenter dump for this game version')
     args = parser.parse_args()
 
-    dump_dir = os.path.join(RAW_ROOT, args.tag or latest_tag())
+    dump_dir = os.path.join(RAW_ROOT, args.tag)
     if not os.path.isdir(dump_dir):
         raise SystemExit('no such dump: %s' % dump_dir)
     print('%s: reading %s' % (args.game_version, dump_dir))

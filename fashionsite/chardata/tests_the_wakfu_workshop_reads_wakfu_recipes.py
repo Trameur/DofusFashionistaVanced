@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu workshop adds up the recipes of Wakfu."""
+"""The Wakfu workshop must use Wakfu recipes."""
 
 import contextlib
 

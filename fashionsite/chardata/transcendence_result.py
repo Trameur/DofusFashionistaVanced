@@ -2,13 +2,12 @@
 """What the transcendence runes of a build page hold up: its count and the minimums it would fail without them."""
 
 import logging
-import pickle
 
 from django.utils.translation import gettext
 
 from chardata.closest_set import minimum_rows
 from chardata.presets import effective_hp, short_of_floors
-from chardata.solution import get_solution_from_minimal
+from chardata.solution import get_solution_from_minimal, working_copy
 from chardata.translation_util import localized_stat_name
 from fashionistapulp.structure import get_structure
 
@@ -22,7 +21,7 @@ def theoretical_build(char, minimal, solution, refresh_base_stats=True):
     if not count:
         return None
     try:
-        bare = pickle.loads(pickle.dumps(minimal))
+        bare = working_copy(minimal)
         bare.transcendences = None
         without = get_solution_from_minimal(char, bare, refresh_base_stats=refresh_base_stats)
         names = _named(_rows_met_only_with(char, solution, without)

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Makabra items grow from level 0 with no cap in the client; Ankama's site stops at 100."""
+"""Makabra items must use the level 100 cap from Ankama's site."""
 import json
 import os
 

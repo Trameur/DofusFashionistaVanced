@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The compare error, the comment mail of an unnamed build, the installed app and the maintenance page
-speak the reader's language."""
+"""Compare errors, comment mail, app text, and maintenance pages use the reader's language."""
 import json
 import os
 from unittest import mock

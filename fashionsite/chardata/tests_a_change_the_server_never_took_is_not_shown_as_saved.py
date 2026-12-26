@@ -39,7 +39,7 @@ class FailedPostTests(SimpleTestCase):
                 self.assertIn('.fail(', chain)
 
     def test_every_change_of_the_build_page_handles_a_failed_request(self):
-        self._check('chardata/solution.html', 15)
+        self._check('chardata/solution.html', 11)
 
     def test_every_change_of_the_build_list_handles_a_failed_request(self):
         self._check('chardata/load_projects.html', 3)

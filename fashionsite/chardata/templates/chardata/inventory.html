@@ -128,12 +128,12 @@
             {% comment %}Shared by both entry points, so it sits outside them
             both. Inside the screenshot box it disappeared with it.{% endcomment %}
             <div class="inv-ocr-box" id="inv-ocr-result" style="display:none;">
-                <div class="inv-section-title">{{ t.ocr_pick_item }}</div>
-                <select class="pretty-input" id="inv-ocr-item-select"></select>
+                <div class="inv-section-title" id="inv-ocr-item-label">{{ t.ocr_pick_item }}</div>
+                <select class="pretty-input" id="inv-ocr-item-select" aria-labelledby="inv-ocr-item-label"></select>
                 <div class="inv-section-title inv-section-title-spaced">{{ t.ocr_stats }}</div>
                 <div id="inv-ocr-stats"></div>
                 <div class="inv-editor-actions">
-                    <select class="pretty-input" id="inv-ocr-add-stat"></select>
+                    <select class="pretty-input" id="inv-ocr-add-stat" aria-label="{{ t.editor_add_stat }}"></select>
                     <button type="button" class="button-generic" id="inv-ocr-add">{{ t.ocr_add }}</button>
                     <span class="inv-feedback" id="inv-ocr-feedback" style="display:none;">{{ t.item_added }}</span>
                 </div>

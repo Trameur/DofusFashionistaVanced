@@ -7,13 +7,7 @@ from django.core.cache import cache
 
 
 class RateLimitedErrorFilter(logging.Filter):
-    """Pass each unique error signature at most once per RATE_LIMIT_SECONDS.
-
-    Attached to the `mail_admins` handler so we don't flood the inbox when the
-    same exception fires hundreds of times. Signature is derived from the
-    exception class and the bottom frame (file:lineno), same bug = same
-    signature regardless of incidental data (user id, URL params, etc.).
-    """
+    """Rate-limit errors by exception and traceback location, or by log message."""
 
     RATE_LIMIT_SECONDS = 3600
 
@@ -25,9 +19,6 @@ class RateLimitedErrorFilter(logging.Filter):
                 return False
             cache.set(cache_key, True, self.RATE_LIMIT_SECONDS)
         except Exception:
-            # The rate-limiter must never swallow an error email: a cache hiccup
-            # (or a malformed record) should make us send, not go blind to a
-            # production error. Fail open.
             return True
         return True
 

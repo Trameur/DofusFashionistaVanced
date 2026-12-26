@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu equip conditions: read the client's text, derive solver rows, evaluate on a set."""
+"""Parsing, solver constraints and evaluation for Wakfu equip conditions."""
 
 import collections
 import dataclasses
@@ -23,7 +23,6 @@ import re
 
 EVALUATED, HISTORY, STATE, IMPOSSIBLE = 'evaluated', 'history', 'state', 'impossible'
 
-# Every function and literal the client's EQUIP texts use, in exactly one class
 FUNCTIONS = {
     'HasAnotherSameEquipment': EVALUATED, 'GetCharac': EVALUATED,
     'GetCharacMax': EVALUATED, 'GetCharacteristicMax': EVALUATED,
@@ -40,7 +39,7 @@ FUNCTIONS = {
 STAT_FUNCTIONS = ('GetCharac', 'GetCharacMax', 'GetCharacteristicMax')
 LEVEL_FUNCTIONS = ('GetLevel', 'GetRealLevel')
 
-# Function -> (label key, label key under not); state functions use STATE_OPTIONS
+# Labels are keyed by function and polarity. State functions use STATE_OPTIONS.
 LABEL_KEYS = {
     'GetCraftLevel': ('critere.craftLevel', None),
     'HasCraft': ('critere.hasCraft', None),
@@ -50,7 +49,7 @@ LABEL_KEYS = {
     'False': ('critere.false', None),
 }
 
-# What each kind of a client record says about wearing it (client enum fnG)
+# Client equip condition kinds come from enum fnG.
 REVIEWED_KINDS = {
     'EQUIP': 'enforced',
     'USE': 'does not bear on wearing',
@@ -62,7 +61,7 @@ REVIEWED_KINDS = {
     'DELETE': 'does not bear on wearing',
 }
 
-# Item properties, named by the client enum foe
+# Item properties come from client enum foe.
 REVIEWED_PROPERTIES = {
     1: 'TREASURE', 4: 'NO_ENU_DROP', 7: 'SHOP_ITEM', 8: 'EXCLUSIVE_EQUIPMENT_ITEM',
     9: 'CREATE_EVENT_ON_DROP', 12: 'EXCLUSIVE_EQUIPMENT_ITEM_2',
@@ -221,7 +220,7 @@ class _Parser:
 
 
 def parse(text):
-    """The tree of one client criterion text; CriteriaError on anything else."""
+    """Return the client criterion tree or raise CriteriaError."""
     if text is None or not str(text).strip():
         raise CriteriaError('an empty criterion')
     return _Parser(str(text)).parse()
@@ -239,7 +238,7 @@ def _walk(node):
 
 
 def functions(node):
-    """Names of every call in a tree, plus True or False for a literal."""
+    """Return call names and the True or False literals in the tree."""
     names = set()
     for one in _walk(node):
         if isinstance(one, Call):
@@ -250,7 +249,6 @@ def functions(node):
 
 
 def is_history(node):
-    """True when every leaf of the subtree is a history atom."""
     if isinstance(node, Call):
         return classify(node.name) == HISTORY
     if isinstance(node, Compare):
@@ -314,7 +312,7 @@ def _whole(name, value):
 
 
 def player_state(structure=None, **given):
-    """A PlayerState from named values; ValueError on a bad name or value."""
+    """Build a PlayerState from named values, raising ValueError for invalid input."""
     state = {}
     for name, value in given.items():
         option = _OPTION_BY_NAME.get(name)
@@ -355,7 +353,7 @@ def player_state(structure=None, **given):
 def _citizenship(state, nation):
     start = _OPTION_BY_NAME['citizenship'].start
     if nation is None:
-        # The call names no nation: the points held toward the own nation
+        # A PvP rank check with no nation uses the player's own nation.
         if not state.nation:
             return start
         nation = state.nation
@@ -363,7 +361,6 @@ def _citizenship(state, nation):
 
 
 def state_value(state, call):
-    """The value a state function reads on a build's state; HasPvpRank gives a bool."""
     name = call.name
     if name == 'GetWakfuGauge':
         return state.wakfu_gauge
@@ -394,7 +391,7 @@ def state_holds(conditions, state):
 
 
 def unlocking(conditions, state):
-    """{option or (option, nation): bound} for each condition the state fails, else None."""
+    """Return {option or (option, nation): bound} for failed conditions, or None."""
     out = {}
     for condition in conditions:
         if _OPERATORS[condition.operator](_held(state, condition), condition.value):
@@ -406,7 +403,7 @@ def unlocking(conditions, state):
 
 
 def state_unlocks(items, state):
-    """[(item id, unlocking)] of the items the state keeps out, highest level first."""
+    """Return [(item ID, unlocking)] for blocked items, highest level first."""
     out = []
     for item in items:
         conditions = getattr(item, 'state_conditions', ())
@@ -427,7 +424,7 @@ def _bound(table, key, value, keep):
 
 
 def derive(tree, *, stat_keys, breed_names, item_ids):
-    """The solver rows one text asks for; CriteriaError on a shape it refuses."""
+    """Return the solver rows, or raise CriteriaError for unsupported trees."""
     unusable = same_item = False
     classes = []
     min_stats, max_stats = {}, {}
@@ -554,7 +551,7 @@ Env = collections.namedtuple('Env', 'level breed state totals piece_id other_ids
 
 
 def evaluate(tree, env):
-    """Whether a text holds for a build; history atoms hold under either polarity."""
+    """History conditions hold under either polarity."""
     if is_history(tree):
         return True
     if isinstance(tree, Const):
@@ -595,13 +592,13 @@ def evaluate(tree, env):
 
 
 def failing_atoms(tree, env):
-    """The false conjuncts of a top And, or the tree itself when it is false."""
+    """Return failed top-level And terms, or the whole tree when it fails without a top-level And."""
     parts = tree.children if isinstance(tree, And) else (tree,)
     return [part for part in parts if not evaluate(part, env)]
 
 
 def base_values(structure, class_id=None):
-    """{stat key: (low, high)} a bare character starts with, from the breed table."""
+    """Return {stat key: (low, high)} for base values in the breed table."""
     bases = structure.get_breed_base_values()
     if not bases:
         raise ValueError('the catalogue has no breed table')

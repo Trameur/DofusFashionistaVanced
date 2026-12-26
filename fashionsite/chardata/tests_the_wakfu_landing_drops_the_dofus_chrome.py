@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu landing carries no Dofus class drawing, Dofus stats or Dofus keywords."""
+"""The Wakfu landing page omits Dofus art, stats and keywords."""
 import ast
 import os
 

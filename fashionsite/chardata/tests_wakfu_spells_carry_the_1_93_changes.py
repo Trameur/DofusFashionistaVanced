@@ -16,8 +16,7 @@ ROUBLARD_CLASS = 13
 
 
 class WakfuSpellsCarryThe193ChangesTests(SimpleTestCase):
-    """The Wakfu spell tables hold the costs, ranges and always-landing damage of the 1.93
-    notes, which 1.94 left as they were."""
+    """Spell costs, ranges and guaranteed damage match the 1.93 patch notes."""
 
     def setUp(self):
         from fashionistapulp.fashionista_config import get_items_db_path
@@ -46,7 +45,7 @@ class WakfuSpellsCarryThe193ChangesTests(SimpleTestCase):
 
 
 class TheNotesCheckNamesWhatTheTablesContradictTests(SimpleTestCase):
-    """noted_mismatches reports each figure the tables hold against the notes."""
+    """Report spell values that differ from the patch notes."""
 
     def setUp(self):
         self.conn = sqlite3.connect(':memory:')

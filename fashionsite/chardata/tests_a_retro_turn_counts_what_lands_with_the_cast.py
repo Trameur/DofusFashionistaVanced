@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A Retro turn tells the damage over turns from the cast's own, keeps a critical-only row off the plain hit and reads every buff the game does not draw."""
+"""Retro turns distinguish damage over time, critical-only effects, and buffs."""
 from django.test import SimpleTestCase
 
 from chardata.spell_buffs import get_damage_spells_for_version
@@ -8,11 +8,10 @@ from chardata.spell_combo import Castable, best_turn, castable_spells
 VERSIONS = ('retro', 'retrobeta')
 WATER_HIT, FIXED_DAMAGE, FIXED_CRITICAL, STRENGTH_STEAL = 96, 112, 115, 271
 
-#: Their damage rows carry a duration, and their cards say "plusieurs tours" or name a poison
-# 131 and 197 heal at each turn
+#: These spells have timed effects. Spells 131 and 197 heal each turn.
 OVER_TURNS = {119, 164, 196, 181, 66, 131, 197}
 
-#: {spell id: {stat: value at the last rank}}
+#: {spell ID: {stat: value at the last rank}}
 FIXED_BUFFS = {180: {'dam': 60}, 104: {'ch': 10}, 75: {'ch': 10}, 99: {'dam': 10}, 447: {'dam': 8},
                145: {'dam': 3}, 701: {'dam': 11, 'ch': 11},
                8: {'str': 20}, 68: {'str': 25, 'agi': 25}, 432: {'agi': 20}}

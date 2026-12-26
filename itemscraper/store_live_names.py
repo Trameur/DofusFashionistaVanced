@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""store_live_names.py - give a beta the names its own files still hold in French.
-
-A beta ships some names before Ankama translates them: the French text sits in
-every language. The live version of the same game has the translated name of the
-same id, taken only when the French text is the same on both sides.
+"""Fill beta names with translations from the live game.
 
 Usage (from itemscraper/):
     python store_live_names.py --game-version retrobeta
@@ -25,13 +21,13 @@ from store_item_obtainment import _save_db_to_dump, get_items_db_path  # noqa: E
 from store_retro_pet_bonuses import VARIANT_ID_BASE  # noqa: E402
 
 LANGUAGES = ('en', 'es', 'pt', 'de')
-# (label, names table, its owner column, owner table with the English name)
+# The owner table holds the English name.
 OWNED = (('items', 'item_names', 'item', 'items'), ('sets', 'set_names', 'item_set', 'sets'))
 INGREDIENTS = 'item_recipe_ingredient_names'
 
 
 def _owned_names(conn, names, column, owner):
-    """{ankama id: {language: name}} of the owners whose ankama id is theirs alone, a pet's bonus variants aside."""
+    """Return {Ankama ID: (row ID, {language: name})} for unique items or sets, excluding pet variants."""
     found, rows_of = {}, {}
     for row_id, ankama_id, name in conn.execute(
             'SELECT id, ankama_id, name FROM %s WHERE id < ?' % owner, (VARIANT_ID_BASE,)):
@@ -53,7 +49,7 @@ def _ingredient_names(conn):
 
 
 def translated_since(beta, live):
-    """[(row, language, name)] of the names the beta holds in French and the live version translates."""
+    """Return (row, language, live name) for beta entries that still use the matching French name."""
     out = []
     for key, (row, names) in beta.items():
         _live_row, live_names = live.get(key, (None, {}))
@@ -67,7 +63,7 @@ def translated_since(beta, live):
 
 
 def store_live_names(beta, live):
-    """Writes them on the open beta database; returns {kind: names written}."""
+    """Return the number of updated beta names by kind."""
     written = {}
     for label, names, column, owner in OWNED:
         found = translated_since(_owned_names(beta, names, column, owner),

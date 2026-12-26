@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A solved Wakfu model holds its values and not its rows, and CBC reads the same model for it."""
+"""Releasing solver rows preserves the CBC model and the answer."""
 
 from unittest import mock
 
@@ -27,7 +27,7 @@ def problem():
 
 class AWakfuSolveLetsItsModelGoTests(SimpleTestCase):
     def solved(self, handed_over):
-        """(problem after its run, text of the model CBC was given)."""
+        """Return (solved problem, model text sent to CBC)."""
         made = problem()
         texts = []
         solve = wakfu_lpproblem._solve

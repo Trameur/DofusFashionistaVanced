@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
-"""Read the Wakfu client's item, breed, effect, set, state, ability, spell, pet, mount, monster
-and loot list tables, its labels, and its names and texts.
+"""Read game tables and localized texts from Wakfu client jars.
 
     python itemscraper/wakfu_client.py <35.jar>
-
-Each reader follows the layout of one client class. A table that does not end
-where its own header says stops the update: a silent misread would feed wrong
-conditions to every solve.
 """
 
 from __future__ import annotations
@@ -37,19 +32,14 @@ ItemRecord = collections.namedtuple(
     defaults=((),))
 BreedRecord = collections.namedtuple('BreedRecord', 'id name base')
 
-# Characteristic of each of the breed record's integer fields f1 to f12, in read order
+# Breed fields f1 through f12 map to these characteristics in order.
 BREED_FIELDS = ('HP', 'AP', 'MP', 'WP', 'INIT', 'FEROCITY', 'FUMBLE_RATE',
                 'WISDOM', 'TACKLE', 'DODGE', 'PROSPECTION',
                 'KO_TIME_BEFORE_DEATH')
 
 
-# One row per read of a record class, in read order: (client field, kind). A
-# kind ending in [] is an i32 count, then that many elements. A field is named
-# for what it means only where the data proves it; the others keep the
-# client's own field name.
-# Every table has an unreferenced twin class that returns the same type id:
-# the layouts below are the referenced one (aNy, not fGK, which breaks almost
-# every record of 68).
+# An array starts with an i32 element count.
+# These layouts use the referenced client classes. Unreferenced twins share table IDs.
 STATIC_EFFECT_LAYOUT = (  # 68, aNy
     ('id', 'i32'), ('action_id', 'i32'), ('container_id', 'i32'),
     ('short_esK', 'i16'), ('area_size', 'i32[]'), ('area_shape', 'i16'),
@@ -71,13 +61,11 @@ STATIC_EFFECT_LAYOUT = (  # 68, aNy
     ('ints_etz', 'i32[]'), ('flag_etA', 'bool'), ('flag_etB', 'bool'),
     ('flag_etC', 'bool'), ('flag_etD', 'bool'), ('flag_etE', 'bool'),
 )
-# The seven trigger lists handed to the effect constructor, in field order (esV 1028 is the
-# start of combat, esV 1001 the start of each turn)
+# In the esV trigger list, 1028 is the start of combat and 1001 is the start of a turn.
 TRIGGER_FIELDS = ('ints_esQ', 'ints_esR', 'ints_esS', 'ints_esT', 'ints_esU', 'ints_esV',
                   'ints_esW')
 EFFECT_GROUP_LAYOUT = (('id', 'i32'), ('effect_ids', 'i32[]'))  # 29, aKX
-# 67, aNx. efW lists the effects of the state: the STATE effects of table 68
-# on all 6129 states. bcw is a text key (for example malus_portee).
+# efW lists table 68 effects for the state. bcw is a text key.
 STATE_LAYOUT = (
     ('id', 'i32'), ('aYh', 'i16'), ('ess', 'i32[]'), ('aOC', 'i32[]'),
     ('est', 'i32[]'), ('esu', 'bool'), ('esv', 'bool'), ('esw', 'bool'),
@@ -87,7 +75,7 @@ STATE_LAYOUT = (
     ('esH', 'bool'), ('esI', 'bool'), ('bcw', 'text'), ('esJ', 'bool'),
     ('atM', 'i16'),
 )
-# 135, aJX. The ability's category is the one whose ability list holds it.
+# The ability belongs to the category whose list contains it.
 ABILITY_LAYOUT = (
     ('id', 'i32'), ('category', 'i32'), ('ddL', 'i32'), ('cgI', 'i32'),
     ('effect_ids', 'i32[]'),
@@ -95,21 +83,13 @@ ABILITY_LAYOUT = (
 ABILITY_CATEGORY_LAYOUT = (  # 136, aJY
     ('id', 'i32'), ('unlock_levels', 'i32[]'), ('ability_ids', 'i32[]'),
 )
-# The reader method of each kind
 KIND_READERS = {'i8': 'i8', 'bool': 'boolean', 'i16': 'i16', 'i32': 'i32',
                 'i64': 'i64', 'f32': 'f32', 'f64': 'f64', 'text': 'text',
                 'i32[]': 'i32s', 'i64[]': 'i64s', 'f32[]': 'f32s', 'i16[]': 'i16s',
                 'text[]': 'texts'}
 
-# Tables 66, 117, 144, 42 and 39 hold records inside records. One row per read
-# of a record class, keyed by the client's class name: (field, kind), or
-# (field, 'array', class) for an i32 count then that many records, or
-# (field, 'map', key kind, class) for a count then a key and a record per
-# entry. The first row of a table's own class is its id. A field is named for
-# what it means only where the data proves it (against the encyclopedia
-# harvest for the spell fields, against the item table for the drop fields);
-# the others keep the client's field name. Each table's own class is the
-# referenced one: its unreferenced twin has another layout.
+# Nested arrays start with an i32 count. Maps store an i32 count, then pairs of keys and records.
+# The first field of each top-level record is its ID.
 NESTED_LAYOUTS = {
     'aNt': (
         ('id', 'i32'), ('efZ', 'i32'), ('icon', 'i32'), ('max_level', 'i16'), ('breed', 'i16'),
@@ -245,9 +225,6 @@ MOUNT_CLASS = 'aMq'  # 144
 MONSTER_CLASS = 'aMd'  # 42
 LOOT_LIST_CLASS = 'aMa'  # 39
 
-# What each reader hands back. The effect fields not named here are read to
-# keep the record aligned and dropped: 178344 records of 57 fields would not
-# fit in memory as dicts.
 EffectRecord = collections.namedtuple(
     'EffectRecord', 'id action_id container_id container_type root_container_type'
                     ' normal_or_critical area_shape area_size params criterion'
@@ -256,8 +233,7 @@ EffectRecord = collections.namedtuple(
                     ' chance chance_per_level',
     defaults=('', None, None, (), 0, True, 0, 0, 0, 100.0, 0.0))
 GroupRecord = collections.namedtuple('GroupRecord', 'id effect_ids')
-# max_level is the stack cap the client holds for the state (aYh); cumulable is the flag
-# the tooltip reads to word a level as "+N" (esA)
+# max_level is the stack cap. The cumulable flag controls the +N tooltip format.
 StateRecord = collections.namedtuple('StateRecord', 'id bcw effect_ids max_level cumulable',
                                      defaults=(False,))
 AbilityRecord = collections.namedtuple(
@@ -265,27 +241,23 @@ AbilityRecord = collections.namedtuple(
 AbilityCategoryRecord = collections.namedtuple(
     'AbilityCategoryRecord', 'id unlock_levels ability_ids')
 SetRecord = collections.namedtuple('SetRecord', 'id elG item_ids bonuses')
-# ap, mp, wp: the costs (the client's floats); range_min and range_max in cells;
-# element is the client's code (FIRE 1, WATER 2, EARTH 3, AIR 4, none 9); kind is the
-# client's spell kind (ACTIVE 0, PASSIVE_FROM_1 1, PASSIVE_FROM_0 2, read by wakfu_client_code)
+# Spell costs are floats and range is in cells. Elements are fire 1, water 2, earth 3, air 4 and none 9.
+# wakfu_client_code reads kinds 0 (active), 1 (passive from 1) and 2 (passive from 0).
 SpellRecord = collections.namedtuple(
     'SpellRecord', 'id breed ap mp wp range_min range_max element unlock_level'
                    ' max_level effect_ids icon kind casts_per_target casts_per_turn cooldown')
-# What a spell takes of a class resource, as (client characteristic id, value, value per level):
-# base, then one tuple for each case that replaces it
+# Resource costs use (client characteristic ID, value, value per level). Cases replace the base cost.
 SpellCostRecord = collections.namedtuple('SpellCostRecord', 'id base cases')
-# emm is the level cap, the client clamps with it; eop divides the per level step
+# emm is the level cap. eop divides the per-level step.
 PetRecord = collections.namedtuple('PetRecord', 'id item eoq eop emm')
 MountRecord = collections.namedtuple('MountRecord', 'id item eop emm eoq')
 DropRecord = collections.namedtuple('DropRecord', 'item rate quantity_min quantity_max')
 HarvestRecord = collections.namedtuple('HarvestRecord', 'loot_list condition')
-# characteristics: [(client characteristic name, base, gain per level)] of those that are not
-# 0 at every level. spells and states: [(id, level)], where -1 is the monster's own level
+# Characteristics use (name, base, gain per level). Spell and state level -1 uses the monster level.
 MonsterRecord = collections.namedtuple(
     'MonsterRecord', 'id family drops harvests picture properties level_min level_max'
                      ' characteristics spells states',
     defaults=((), 0, 0, (), (), ()))
-# The base and the gain per level the client reads for each characteristic of a monster
 MONSTER_CHARACTERISTICS = (
     ('HP', 'egr', 'emx'), ('WP', 'egu', 'emy'), ('AP', 'egs', 'emz'), ('MP', 'egt', 'emA'),
     ('RANGE', 'emp', 'emB'), ('INIT', 'egv', 'emC'), ('BLOCK', 'emr', 'emE'),
@@ -310,7 +282,7 @@ def _signed_byte(value):
 
 
 class Reader:
-    """Every primitive but float and string bytes is offset by a rolling byte."""
+    """Read primitives offset by a rolling byte, except floats and string bytes."""
 
     def __init__(self, buf, base, k, j):
         self.buf, self.base, self.k, self.j = buf, base, k, j
@@ -396,7 +368,7 @@ class Reader:
 
 
 def read_container(buf, type_id):
-    """(entries [(id, offset, size, seed)], indexes, Reader on the records)."""
+    """Return ([(ID, offset, size, seed)], indexes, record reader)."""
     if len(buf) < 4:
         raise TableError('the table is shorter than its header')
     seed = struct.unpack_from('<i', buf, 0)[0] + SEED_OFFSET
@@ -425,7 +397,7 @@ def _table(jar_path, entry_name):
 
 
 def _read_item(reader):
-    """The item record of client class aLO."""
+    """Read client class aLO."""
     ident = reader.i32()
     reader.i16()
     gfx = reader.i32()
@@ -484,7 +456,7 @@ def _read_item(reader):
 
 
 def read_items(jar_path):
-    """{item id: ItemRecord} from the item table of a client jar (35.jar)."""
+    """Return {item ID: ItemRecord} from 35.jar."""
     buf = _table(jar_path, '%d.bin' % ITEM_TABLE)
     entries, _indexes, reader = read_container(buf, ITEM_TABLE)
     out = {}
@@ -501,7 +473,7 @@ def read_items(jar_path):
 
 
 def _read_breed(reader):
-    """The breed record of client class aKe."""
+    """Read client class aKe."""
     ident = reader.i32()
     name = reader.text()
     fields = [reader.i32() for _ in range(14)]
@@ -519,7 +491,7 @@ def _read_breed(reader):
 
 
 def read_breeds(jar_path):
-    """[BreedRecord] from the breed table of a client jar (86.jar)."""
+    """Return breed records from 86.jar."""
     buf = _table(jar_path, '%d.bin' % BREED_TABLE)
     entries, _indexes, reader = read_container(buf, BREED_TABLE)
     if not entries:
@@ -538,12 +510,11 @@ def read_breeds(jar_path):
 
 
 def _read_layout(reader, layout):
-    """{field: value} of one record whose rows are `layout`."""
     return {name: getattr(reader, KIND_READERS[kind])() for name, kind in layout}
 
 
 def _read_records(jar_path, table_id, read_one, label):
-    """[record] in entry order; raises unless each ends at its declared size."""
+    """Return records in entry order. Each must match its declared size."""
     buf = _table(jar_path, '%d.bin' % table_id)
     entries, _indexes, reader = read_container(buf, table_id)
     out = []
@@ -560,7 +531,6 @@ def _read_records(jar_path, table_id, read_one, label):
 
 
 def _read_nested(reader, cls):
-    """{field: value} of one record of a class of NESTED_LAYOUTS, nested records included."""
     values = {}
     for row in NESTED_LAYOUTS[cls]:
         name, kind = row[0], row[1]
@@ -578,7 +548,7 @@ def _read_nested(reader, cls):
 
 
 def _read_effect(reader):
-    """The effect record of client class aNy."""
+    """Read client class aNy."""
     row = _read_layout(reader, STATIC_EFFECT_LAYOUT)
     return EffectRecord(
         row['id'], row['action_id'], row['container_id'],
@@ -592,39 +562,39 @@ def _read_effect(reader):
 
 
 def _target_mask(values):
-    """The effect's target filter; the client keeps one, so a second one is a format change."""
+    """The client stores at most one target filter per effect."""
     if len(values) > 1:
         raise ValueError('effect target filter holds %d values' % len(values))
     return values[0] if values else 0
 
 
 def _read_group(reader):
-    """The effect group record of client class aKX."""
+    """Read client class aKX."""
     row = _read_layout(reader, EFFECT_GROUP_LAYOUT)
     return GroupRecord(row['id'], row['effect_ids'])
 
 
 def _read_state(reader):
-    """The state record of client class aNx."""
+    """Read client class aNx."""
     row = _read_layout(reader, STATE_LAYOUT)
     return StateRecord(row['id'], row['bcw'], row['efW'], row['aYh'], row['esA'])
 
 
 def _read_ability(reader):
-    """The ability record of client class aJX."""
+    """Read client class aJX."""
     row = _read_layout(reader, ABILITY_LAYOUT)
     return AbilityRecord(row['id'], row['category'], row['ddL'], row['cgI'],
                          row['effect_ids'])
 
 
 def _read_ability_category(reader):
-    """The fixed ability category record of client class aJY."""
+    """Read client class aJY."""
     row = _read_layout(reader, ABILITY_CATEGORY_LAYOUT)
     return AbilityCategoryRecord(row['id'], row['unlock_levels'], row['ability_ids'])
 
 
 def _read_set(reader):
-    """The item set record of client class aLT: a map of pieces needed to effect ids."""
+    """Read client class aLT, with set piece counts mapped to effect IDs."""
     ident = reader.i16()
     elg = reader.i32()
     item_ids = reader.i32s()
@@ -638,13 +608,12 @@ def _read_set(reader):
 
 
 def _read_spell(reader):
-    """The spell record of client class aNt, nested records read and dropped."""
+    """Read client class aNt."""
     row = _read_nested(reader, SPELL_CLASS)
     return SpellRecord(*(row[name] for name in SpellRecord._fields))
 
 
 def _read_spell_cost(reader):
-    """The class resource costs of a spell record."""
     row = _read_nested(reader, SPELL_CLASS)
 
     def costs(entries):
@@ -655,19 +624,19 @@ def _read_spell_cost(reader):
 
 
 def _read_pet(reader):
-    """The pet record of client class aMy."""
+    """Read client class aMy."""
     row = _read_nested(reader, PET_CLASS)
     return PetRecord(*(row[name] for name in PetRecord._fields))
 
 
 def _read_mount(reader):
-    """The mount record of client class aMq."""
+    """Read client class aMq."""
     row = _read_nested(reader, MOUNT_CLASS)
     return MountRecord(*(row[name] for name in MountRecord._fields))
 
 
 def _read_monster(reader):
-    """The monster record of client class aMd: its inline drops and harvest entries."""
+    """Read client class aMd, including inline drop and harvest records."""
     row = _read_nested(reader, MONSTER_CLASS)
     drops = [DropRecord(one['item'], one['rate'], one['quantity_min'], one['quantity_max'])
              for one in row['enH']]
@@ -682,7 +651,7 @@ def _read_monster(reader):
 
 
 def _read_loot_list(reader):
-    """The loot list record of client class aMa; a row's target is a list id when is_list."""
+    """Read client class aMa. A target with is_list set points to a loot list."""
     row = _read_nested(reader, LOOT_LIST_CLASS)
     rows = [LootRow(one['id'], one['target'], one['is_list'], one['rate'],
                     one['quantity_min'], one['quantity_max']) for one in row['emg']]
@@ -690,69 +659,68 @@ def _read_loot_list(reader):
 
 
 def read_effects(jar_path):
-    """[EffectRecord] from the static effect table (68.jar)."""
+    """Return effect records from 68.jar."""
     return _read_records(jar_path, STATIC_EFFECT_TABLE, _read_effect, 'effect')
 
 
 def read_effect_groups(jar_path):
-    """[GroupRecord] from the effect group table (29.jar)."""
+    """Return effect group records from 29.jar."""
     return _read_records(jar_path, EFFECT_GROUP_TABLE, _read_group, 'effect group')
 
 
 def read_item_sets(jar_path):
-    """[SetRecord] from the item set table (36.jar)."""
+    """Return item set records from 36.jar."""
     return _read_records(jar_path, ITEM_SET_TABLE, _read_set, 'item set')
 
 
 def read_states(jar_path):
-    """[StateRecord] from the state table (67.jar)."""
+    """Return state records from 67.jar."""
     return _read_records(jar_path, STATE_TABLE, _read_state, 'state')
 
 
 def read_abilities(jar_path):
-    """[AbilityRecord] from the ability table (135.jar)."""
+    """Return ability records from 135.jar."""
     return _read_records(jar_path, ABILITY_TABLE, _read_ability, 'ability')
 
 
 def read_ability_categories(jar_path):
-    """[AbilityCategoryRecord] from the fixed ability category table (136.jar)."""
+    """Return ability category records from 136.jar."""
     return _read_records(jar_path, ABILITY_CATEGORY_TABLE, _read_ability_category,
                          'ability category')
 
 
 def read_spells(jar_path):
-    """[SpellRecord] from the spell table (66.jar)."""
+    """Return spell records from 66.jar."""
     return _read_records(jar_path, SPELL_TABLE, _read_spell, 'spell')
 
 
 def read_spell_costs(jar_path):
-    """[SpellCostRecord] of the spells that take a class resource, from the spell table."""
+    """Return only spells with class resource costs, as SpellCostRecord entries."""
     return [record for record in _read_records(
         jar_path, SPELL_TABLE, _read_spell_cost, 'spell') if record.base or any(record.cases)]
 
 
 def read_pets(jar_path):
-    """[PetRecord] from the pet table (117.jar)."""
+    """Return pet records from 117.jar."""
     return _read_records(jar_path, PET_TABLE, _read_pet, 'pet')
 
 
 def read_mounts(jar_path):
-    """[MountRecord] from the mount table (144.jar)."""
+    """Return mount records from 144.jar."""
     return _read_records(jar_path, MOUNT_TABLE, _read_mount, 'mount')
 
 
 def read_monsters(jar_path):
-    """[MonsterRecord] from the monster table (42.jar)."""
+    """Return monster records from 42.jar."""
     return _read_records(jar_path, MONSTER_TABLE, _read_monster, 'monster')
 
 
 def read_loot_lists(jar_path):
-    """[LootListRecord] from the loot list table (39.jar)."""
+    """Return loot list records from 39.jar."""
     return _read_records(jar_path, LOOT_LIST_TABLE, _read_loot_list, 'loot list')
 
 
 def _decode_escapes(text):
-    """Decode the tab, newline, return, form feed and unicode escapes; any other one is itself."""
     if '\\' not in text:
         return text
     out = []
@@ -779,7 +747,7 @@ def _decode_escapes(text):
 
 
 def _properties(jar_path, language):
-    """{key: text} of texts_<language>.properties, read as java.util.Properties.load reads it."""
+    """Return {key: text} from texts_<language>.properties in the jar."""
     name = 'texts_%s.properties' % language
     try:
         with zipfile.ZipFile(jar_path) as jar:
@@ -792,7 +760,6 @@ def _properties(jar_path, language):
 
 
 def read_properties(path):
-    """{key: text} of a .properties file on disk."""
     try:
         with open(path, encoding='utf-8') as handle:
             return parse_properties(handle.read())
@@ -801,7 +768,7 @@ def read_properties(path):
 
 
 def parse_properties(body):
-    """{key: text} of a .properties text, read as java.util.Properties.load reads it."""
+    """Return {key: text} from Java .properties text."""
     blank = ' \t\f'
     lines = re.split(r'\r\n|\r|\n', body)
     out = {}
@@ -824,7 +791,7 @@ def parse_properties(body):
     return out
 
 
-# What content.<number>.<id> names in the language file
+# Language file content keys use content.<family number>.<id>.
 TEXT_FAMILIES = {
     'spell_names': 3, 'spell_descriptions': 4, 'monster_names': 7, 'state_names': 8,
     'area_names': 6, 'state_descriptions': 9, 'action_texts': 10, 'set_names': 20, 'effect_texts': 33,
@@ -833,8 +800,7 @@ TEXT_FAMILIES = {
     'sidekick_item_descriptions': 16, 'achievement_names': 62, 'instance_names': 77,
 }
 TEXT_KEY = re.compile(r'content\.(\d+)\.(\d+)')
-# Families the language file keys by name: the key prefix each one takes, and breed.<number>
-# naming a class
+# Class names use breed.<class number>.
 KEY_FAMILIES = {'aptitude_texts': ('aptitude.', 'aptitudes.'),
                 'rarity_names': ('item.rarity.',),
                 'enchantment_texts': ('enchantment.',),
@@ -857,10 +823,7 @@ FIGHTER_WORDS = frozenset((
 
 
 def read_labels(jar_path, language):
-    """({label key: text}, {nation id: name}) of one language jar.
-
-    The labels are the critere.* keys, LABEL_KEYS and the FIGHTER_WORDS, each under its own key.
-    """
+    """Return ({label key: text}, {nation ID: name}) for a language jar."""
     labels, nations = {}, {}
     for key, text in _properties(jar_path, language).items():
         if key.startswith('critere.') or key in LABEL_KEYS or key in FIGHTER_WORDS:
@@ -873,11 +836,7 @@ def read_labels(jar_path, language):
 
 
 def read_texts(jar_path, language):
-    """{family: {id or key: text}} of the ALL_TEXT_FAMILIES of one language jar, texts as parsed.
-
-    A content.<number>.<id> family is keyed by the id, breed_names by the class number, and the
-    other key families by the whole key.
-    """
+    """Return {family: {ID or full key: text}}. Class names use class numbers as IDs."""
     family_of = {number: family for family, number in TEXT_FAMILIES.items()}
     out = {family: {} for family in ALL_TEXT_FAMILIES}
     for key, text in _properties(jar_path, language).items():

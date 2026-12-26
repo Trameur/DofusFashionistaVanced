@@ -30,7 +30,6 @@ THRESHOLD = 1
 
 
 def _beats(new_tuple, old_tuple):
-    """Whether a solve result is worth more than the one remembered: proven, or scoring higher."""
     new = new_tuple[2]
     old = old_tuple[2] if old_tuple else None
     if new is None:
@@ -102,8 +101,6 @@ class DatabaseSolutionMemory(object):
             return None
         else:
             todays_state.update(count_hit=F('count_hit')+1)
-            # A memoized solve that no longer reads back is a cache miss, not a
-            # crash: the solver can always compute it again.
             return read_char_blob(memoized_solution.stored, None, 'memoized solution')
         
     def put(self, model_input, result_tuple):
@@ -114,7 +111,6 @@ class DatabaseSolutionMemory(object):
         counter = SolutionCounter.objects.filter(input_hash=input_hash).first()
 
         if counter.get_count >= THRESHOLD:
-            # Guard against race conditions.
             already_present = SolutionMemory.objects.filter(input_hash=input_hash).exists()
             if not already_present:
                 solution = SolutionMemory(input_hash=input_hash,
@@ -123,7 +119,6 @@ class DatabaseSolutionMemory(object):
                 solution.save()
 
     def keep_better(self, model_input, result_tuple, create):
-        """Replaces the remembered result for model_input when result_tuple beats it; create allows a first one."""
         input_hash = model_input.cache_key()
         remembered = SolutionMemory.objects.filter(input_hash=input_hash).first()
         if remembered is None:

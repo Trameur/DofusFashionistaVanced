@@ -58,7 +58,8 @@ def destroy_account(user_pk):
             username=user.username,
             alias=(alias_row.alias or '') if alias_row else '',
             address=user.email or '',
-            build_ids=list(Char.objects.filter(owner=user).values_list('pk', flat=True)))
+            build_ids=list(Char.objects.select_for_update().filter(owner=user)
+                           .order_by('pk').values_list('pk', flat=True)))
         social_ids = [str(pk) for pk in
                       UserSocialAuth.objects.filter(user=user).values_list('pk', flat=True)]
         # Typed by the owner, so gone with the account; the rest of a build goes at the purge

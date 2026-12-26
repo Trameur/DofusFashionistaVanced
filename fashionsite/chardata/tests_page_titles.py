@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A page published once per game version must not share a title or description across those five copies."""
+"""Game versions of the same page have distinct titles and descriptions."""
 import re
 from html import unescape
 
@@ -11,18 +11,15 @@ NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
 
 
 def sans_version(chemin):
-    """The path with its game version removed, and the version."""
+    """Tuple of the path without its version prefix and the game version."""
     morceaux = [m for m in chemin.split('/') if m]
     if morceaux and morceaux[0] in VERSIONS:
         reste = morceaux[1:]
-        # without this case /beta/ reduces to '//' and never groups with '/',
-        # so the home page family would silently vanish from the comparison
         return ('/' + '/'.join(reste) + '/') if reste else '/', morceaux[0]
     return chemin, 'dofus3'
 
 
 class EveryVersionOfAListNamesItselfDifferentlyTests(TestCase):
-    """/setup/ and /sharedbuilds/ used to share one title and description across all five versions."""
 
     def _page(self, url):
         reponse = self.client.get(url, HTTP_ACCEPT_LANGUAGE='en',
@@ -41,14 +38,14 @@ class EveryVersionOfAListNamesItselfDifferentlyTests(TestCase):
         return (titre.group(1).strip() if titre else ''), description
 
     def _familles(self):
-        """Paths published in every game version, from the site's own sitemap."""
+        """Sitemap paths grouped by page and version, limited to pages served in every version."""
         reponse = self.client.get('/sitemap-pages.xml')
         self.assertEqual(reponse.status_code, 200, 'no sitemap to read')
         xml = reponse.content.decode('utf-8', 'replace')
         groupes = {}
         for loc in re.findall('<loc>([^<]*)</loc>', xml):
             chemin = re.sub('^https?://[^/]*', '', loc)
-            # a shared build has only one address, not five, so it never forms a family
+            # A shared build has only one URL.
             if '/s/' in chemin:
                 continue
             racine, version = sans_version(chemin)
@@ -73,13 +70,10 @@ class EveryVersionOfAListNamesItselfDifferentlyTests(TestCase):
         self.assertFalse(
             collisions, 'these versions answer with one title '
             '(family, versions, title): %s' % collisions[:4])
-        # without this count an empty sitemap would pass by comparing nothing at all
         self.assertGreaterEqual(verifiees, 4,
                                 'only %d versioned families found' % verifiees)
 
     def test_five_versions_of_a_page_do_not_share_one_description(self):
-        # title and description are two halves of the same result; fixing only
-        # one still leaves four of five interchangeable under it
         collisions = []
         for racine, versions in sorted(self._familles().items()):
             vues = {}
@@ -96,7 +90,6 @@ class EveryVersionOfAListNamesItselfDifferentlyTests(TestCase):
             '(family, versions, description): %s' % collisions[:4])
 
     def test_the_version_shown_is_the_version_asked_for(self):
-        """Distinct titles are not enough: a Retro page must say Retro, not merely differ from Beta's."""
         faux = []
         for racine, versions in sorted(self._familles().items()):
             for version, chemin in sorted(versions.items()):
@@ -111,7 +104,7 @@ class EveryVersionOfAListNamesItselfDifferentlyTests(TestCase):
 
 class HomeMetadataTests(TestCase):
 
-    # (words the title and description must carry, the create button's label)
+    # (required title and description words, create button label)
     LANGUAGES = {
         'en': (('set builder', 'optimizer'), 'Create a build'),
         'fr': (('créateur', 'optimiseur'), 'Créer un build'),

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A locked or forbidden piece that left the game is named on the page and can be let go."""
+"""Items removed from Wakfu are named and can be unlocked or unbanned."""
 
 from chardata import wakfu_build_options
 from chardata.wakfu_solution_for_tests import ResultPageCase

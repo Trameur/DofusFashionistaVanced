@@ -12,8 +12,7 @@ ELEMENTAL_CONCENTRATION = 5449
 
 
 def spread_set():
-    """Two pieces whose resistance lines the weights of an empty build land worse than
-    another order."""
+    """Return (catalogue, items by slot) with resistance lines that benefit from reordering."""
     helmet = piece(1, HELMET, res_water_percent=300, dmg_fire_percent=50,
                    spread=[('res_in_percent', 100, 1), ('res_in_percent', 100, 3),
                            ('res_in_percent', 100, 2)])
@@ -24,19 +23,18 @@ def spread_set():
 
 
 def legal(item):
-    """The piece as an object the legality check reads, which a tuple is not."""
+    """Wrap the item for the legality check."""
     return SimpleNamespace(**{**item._asdict(), 'removed': False})
 
 
 class LegalCatalogue(Catalogue):
-    """The catalogue with the lookups the legality check reads."""
 
     def get_item_by_id(self, item_id):
         return next((legal(one) for one in self.pieces if one.id == item_id), None)
 
 
 def kept_round(role, catalogue, pieces):
-    """The round a solve would keep: the set landed from the empty weights."""
+    """Return the model round for the set using empty weights."""
     from fashionistapulp import wakfu_value
     from fashionistapulp.wakfu_model import WakfuBuild, WakfuSet
     worn = WakfuSet(pieces)
@@ -178,7 +176,7 @@ class TheSolveLandsSpreadLinesOnTheBestOrderTests(SimpleTestCase):
         self.assertEqual(landed.totals, landed.worn.totals)
 
     def two_element_mastery(self, elements, *rows):
-        """The kept round of a role whose value reads its first element alone."""
+        """Return the original and relanded rounds for a role valued on its first element."""
         from fashionistapulp import wakfu_value
         helmet = piece(4, HELMET, spread=list(rows))
         catalogue = Catalogue(helmet)

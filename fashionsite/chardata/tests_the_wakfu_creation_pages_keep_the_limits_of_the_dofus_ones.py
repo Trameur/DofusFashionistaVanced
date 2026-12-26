@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Who may create a Wakfu build, how many, and what the pages carry."""
+"""Wakfu build creation follows Dofus access rules and limits."""
 
 from unittest import mock
 

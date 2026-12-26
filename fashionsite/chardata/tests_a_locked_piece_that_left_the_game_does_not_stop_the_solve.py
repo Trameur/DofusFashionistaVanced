@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""A build locked on a piece the data no longer holds still gets its result."""
+"""A build can still be solved with a lock on a missing item."""
 from django.test import SimpleTestCase
 
 from fashionistapulp.modelresult import ModelResultMinimal

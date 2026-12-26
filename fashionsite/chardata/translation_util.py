@@ -21,28 +21,16 @@ from django.utils.translation import pgettext
 from fashionistapulp.game_versions import main_game
 
 
-# A stat whose name the versions do not agree on. Dofus 3 calls the percent
-# trap stat Trap Power and Dofus 2 Traps (Power), both characteristics; Retro's
-# effect 226 is a plain percentage, "+X% de dommages aux pieges", so calling it
-# Power there says the wrong thing about what it does. The catalogue carries
-# the version as the context, and the version that says nothing keeps the
-# default: pgettext returns the msgid untouched when the context is missing,
-# so only the pairs listed here may go through it.
+# Retro effect 226 gives percent trap damage. Dofus 2 and 3 use a characteristic.
+# The translation catalog uses the game version as context.
 VERSION_STAT_NAMES = {
     ('retro', '% Trap Damage'),
-    # Same argument one stat over, and it took longer to notice because this
-    # one is a headline stat. Retro's effect 138 is "Augmente les dommages de
-    # X%", a plain percentage, where Dofus 3 and Dofus 2 read "X Puissance", a
-    # characteristic. Both land in the model's `pow`, which is right -- 1.29
-    # adds that percentage to the characteristic in the same multiplier -- but
-    # a Retro player reading "Power 10" on an item whose tooltip says
-    # "Augmente les dommages de 10%" has no way to connect the two.
+    # Retro effect 138 gives percent damage. The model stores it under pow.
     ('retro', 'Power'),
 }
 
 
 def localized_stat_name(name, game_version=None):
-    """The stat's name as the running version's own game words it."""
     if game_version is None:
         from fashionistapulp.structure import get_current_game_version
         game_version = get_current_game_version()
@@ -58,14 +46,13 @@ COUNTED_STAT_NAMES = frozenset((
 
 
 def singular_stat_label(name, count):
-    """The singular wording of a counted stat when the count is one or minus one, else None."""
+    """Return the singular label for 1 or -1, or None."""
     if name in COUNTED_STAT_NAMES and abs(count) == 1:
         return pgettext('one', name)
     return None
 
 
 def stat_label_for_count(name, count, game_version=None):
-    """The stat's name, in the singular when the count is one or minus one."""
     return singular_stat_label(name, count) or localized_stat_name(name, game_version)
 
 

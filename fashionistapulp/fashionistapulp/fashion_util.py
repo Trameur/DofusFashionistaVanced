@@ -18,20 +18,18 @@ import re
 
 import unidecode
 
-# Our own numbering of same-named items, which is not part of the game name.
+# The (#N) suffix is local and is not part of the game name.
 _DISAMBIGUATION = re.compile(r'\s*\(#\d+\)\s*$')
 
 
 def _comparable_name(name):
-    """The name stripped of what versions spell differently: Retro writes
-    Crystaloball where Dofus 3 writes Crystal O'Ball."""
+    """Normalize names such as Retro's Crystaloball and Dofus 3's Crystal O'Ball."""
     flat = _DISAMBIGUATION.sub('', name or '').casefold()
     return re.sub(r'[^a-z0-9]', '', unidecode.unidecode(flat))
 
 
 def is_same_item_name(name, other):
-    """Whether two versions naming an ankama id mean the same item. Only Dofus 3
-    and the Beta share an id space; elsewhere ids are reused, so the name decides."""
+    """Compare item names across versions that can reuse the same item ID."""
     if not name or not other:
         return False
     return _comparable_name(name) == _comparable_name(other)
@@ -45,7 +43,7 @@ def normalize_name(s):
 
 
 def safe_icon_name(s):
-    """Strips the characters Windows forbids in a filename (e.g. "Wand Else?")."""
+    """Strip characters Windows forbids in file names."""
     return ''.join(c for c in s if c not in '<>:"/\\|?*').strip()
 
 

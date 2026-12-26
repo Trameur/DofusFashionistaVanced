@@ -793,6 +793,8 @@ urlpatterns = [
             character_assets.pose_view, name='character_pose_versioned'),
     re_path(r'^character/poses/(?P<bone_id>[\w-]+)\.json$',
             character_assets.pose_view, name='character_pose'),
+    re_path(r'^character/mount/(?P<bone_id>\d+)/mount-v(?P<fmt>\d+)\.json$',
+            character_assets.mount_manifest_view),
     re_path(r'^character/mount/(?P<bone_id>\d+)/parts-v(?P<fmt>\d+)\.json$',
             character_assets.mount_manifest_view,
             name='character_mount_versioned'),

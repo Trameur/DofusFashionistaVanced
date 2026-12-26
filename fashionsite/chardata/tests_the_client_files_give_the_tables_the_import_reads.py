@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The files Ankama serves to its launcher, written in the layout the import scripts read."""
+"""Client files must produce the tables the import scripts read."""
 import contextlib
 import io
 import json

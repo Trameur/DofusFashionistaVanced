@@ -205,6 +205,18 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
     border-radius: 10px 10px 0px 0px;
 }
 
+button.item-exchange-name {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
 .solution-item-expand-content, .solution-set-expand-content, .item-exchange-stats, .item-exchange-comparison {
     border-radius: 0px 0px 10px 10px;
 }

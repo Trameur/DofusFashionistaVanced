@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The strings of the Wakfu encyclopedia pages, read in the five catalogues."""
+"""Each Wakfu encyclopedia string appears once in each catalogue."""
 import collections
 import os
 import re
@@ -16,7 +16,6 @@ from django.test import SimpleTestCase
 LANGUAGES = ('fr', 'en', 'es', 'pt', 'de')
 ENTRY = re.compile(r'^(msgctxt "(?:.*)"\n)?msgid ((?:"(?:.*)"\n)+)', re.M)
 FIRST, LAST = 'At level %(level)s', 'Sublimation scrolls'
-# Words the language writes as English does
 SAME_WORD = {
     'fr': {'Runes', 'Sublimations'},
     'es': set(),
@@ -32,7 +31,7 @@ def catalogue(language):
 
 
 def entries(text):
-    """(context, msgid) of every live entry, in order."""
+    """Return (context, msgid) pairs for active entries in catalogue order."""
     return [(found.group(1) or '', ''.join(re.findall(r'"(.*)"', found.group(2))))
             for found in ENTRY.finditer(text)]
 

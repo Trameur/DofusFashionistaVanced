@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu routes, included under /wakfu/ only while the WAKFU flag is on."""
+"""Routes mounted at /wakfu/ when the WAKFU flag is on."""
 
 from django.conf import settings
 from django.urls import re_path
@@ -89,7 +89,7 @@ urlpatterns = [
     re_path(r'^infeasible/(?P<char_id>\d+)/$', wakfu_solution_view.infeasible,
             name='infeasible'),
     re_path(r'^solution/(?P<char_id>\d+)/$', wakfu_solution_view.solution, name='solution'),
-    # The name the views shared with Dofus link a build by
+    # Shared Dofus and Wakfu views use this route name for build links.
     re_path(r'^solution/(?P<char_id>\d+)/$', wakfu_solution_view.solution, name='solution_2'),
     re_path(r'^s/(?P<char_name>.*)/(?P<encoded_char_id>[^/]+)/card-(?P<size>[a-z]+)-(?P<language>[a-z]{2})\.png$',
             build_card_view.build_card_image, name='build_card_image'),
@@ -111,7 +111,6 @@ urlpatterns = [
     re_path(r'^remove/(?P<char_id>\d+)/$', wakfu_solution_view.remove, name='remove'),
 ]
 
-# The tools around a build; the views are the ones of Dofus unless the module says wakfu
 urlpatterns += [
     re_path(r'^random/$', home_view.random_build, name='random_build'),
     re_path(r'^loadprojects/$', views.load_projects, name='load_projects'),
@@ -125,7 +124,7 @@ urlpatterns += [
             name='duplicate_my_project'),
     re_path(r'^duplicatesomeonesproject/(?P<encoded_char_id>[^/]+)/$',
             projects_view.duplicate_someones_project, name='duplicate_someones_project'),
-    # Both refuse with a message: Wakfu has one version and no other game takes its builds
+    # Wakfu has one version and its builds cannot move to another game.
     re_path(r'^copytoversion/(?P<char_id>\d+)/$', projects_view.copy_my_build_to_version,
             name='copy_to_version'),
     re_path(r'^copysharedtoversion/(?P<encoded_char_id>[^/]+)/$',
@@ -211,7 +210,6 @@ if settings.EXPERIMENTS.get('COMPARE_SETS'):
                 name='compare_set_search_proj_name'),
     ]
 
-# Wakfu routes with no Dofus route of that name, with the reason
 WAKFU_ONLY = {
     'encyclopedia_sublimations': 'Dofus has no sublimation',
     'encyclopedia_sublimation': 'Dofus has no sublimation',
@@ -238,13 +236,12 @@ WAKFU_ONLY = {
     'setup_spells': 'the elements each range of a class has a spell for',
 }
 
-# Paths under /wakfu/ the sitemap lists, once per sitemap language
+# The sitemap lists each path once per supported language.
 SITEMAP_PATHS = ('/', '/encyclopedia/', '/setup/', '/sharedbuilds/', '/guides/', '/credits/', '/spells/',
                  '/encyclopedia/sets/', '/encyclopedia/sublimations/', '/encyclopedia/runes/',
                  '/encyclopedia/states/', '/encyclopedia/pets/', '/encyclopedia/mounts/',
                  '/encyclopedia/sidekicks/')
 
-# Dofus routes that Wakfu pages share by name, with the reason
 WAKFU_SITE_ROUTES = {
     'about': 'the site help page, one for every game; it links the Wakfu credits',
     'check_your_email': 'one account for every game',
@@ -267,7 +264,6 @@ WAKFU_SITE_ROUTES = {
     'thankyou': 'the contact form confirmation',
     'user_settings': 'one account for every game',
 }
-# Dofus routes a later Wakfu page will serve
 WAKFU_PLANNED = {
     'encyclopedia_monster',
     'encyclopedia_monsters',
@@ -315,7 +311,6 @@ WAKFU_PLANNED = {
     'compare_turns',
     'shared_builds_class_level',
 }
-# Dofus routes with no Wakfu counterpart, with the reason
 WAKFU_NOT_APPLICABLE = {
     'best_combo': 'the spells page of a Wakfu build computes its best turn itself',
     'best_combo_linked': 'the spells page of a Wakfu build computes its best turn itself',

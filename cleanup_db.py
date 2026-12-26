@@ -51,7 +51,6 @@ def main():
     remove_cached_solutions()
 
 def remove_deleted_chars():
-    # Removing deleted projects.
     end_date = date_with_days_ago(KEEP_DELETED_FOR_DAYS)
     print_with_time('Removing projects deleted before %s' % end_date)
     
@@ -62,7 +61,6 @@ def remove_deleted_chars():
     delete_char_projects(char_ids_to_delete)
         
 def remove_orphan_chars():
-    # Removing old projects without owners.
     end_date = date_with_days_ago(KEEP_ORPHAN_FOR_DAYS)
     print_with_time('Removing orphan projects modified before %s' % end_date)
     
@@ -73,7 +71,6 @@ def remove_orphan_chars():
     delete_char_projects(char_ids_to_delete)
 
 def remove_cached_solutions():
-    # Removing cached solutions used only a few times and not very recently. 
     end_date = date_with_days_ago(KEEP_ANY_SOLUTIONS_CACHED_FOR_DAYS)
     print_with_time('Removing cached solutions less than %d times, and not since %s'
                     % (CACHED_SOLUTION_CONSOLIDATES_AFTER_TIMES, end_date))

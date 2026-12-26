@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A saved transcendence rune its piece can no longer take is shown without it, with a warning, and the totals leave its bonus out."""
+"""Invalid saved runes trigger a warning and are left out of totals."""
 from unittest import mock
 
 from chardata.dracorune_fixtures import BetaModelTestCase, element_key, element_move, runes, stat_id

@@ -1,31 +1,31 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """The gallery filters that open each stored set: every answer is kept for the whole host, and a request adds a bounded number of them."""
 import os
+from contextlib import nullcontext
 
 from chardata import turn_limits
-from chardata.inventory_changes import last_touched
-from chardata.models import Char
+from chardata.data_versions import current_data_version
 from chardata.solver_slots import SolverRefused, gallery_turn
 from fashionistapulp.fashionista_config import get_items_db_path
 
-INVALID = 1
-TEMPORIX = 2
-GONE = 4
-_FLAG_BITS = 3
-_RULES = 1
+_RULES = 3
+_MAX_KEPT = 65536
 # Shorter than the day an inventory change is remembered
 _KEPT_SECONDS = 23 * 60 * 60
 _BUILDS_PER_QUERY = 50
 
 
-def _key(game_version):
+def data_revision(game_version):
     items = os.stat(get_items_db_path(game_version))
-    return 'gallery-flags-%d-%s-%d-%d' % (_RULES, game_version, items.st_size, items.st_mtime_ns)
+    return '%s-%d-%d' % (current_data_version(game_version), items.st_size, items.st_mtime_ns)
 
 
-def _mark(modified_time, gender):
-    moment = int(modified_time.timestamp() * 1000000) if modified_time else 0
-    return moment * 2 + (gender == 1)
+def _key(game_version, revision=None):
+    return 'gallery-flags-%d-%s-%s' % (_RULES, game_version, revision or data_revision(game_version))
+
+
+def _mark(modified_time, gender, owner_id, forge, changes):
+    return modified_time, gender, owner_id, forge, changes.get(owner_id)
 
 
 def _builds_to_list(page_number, page_size, everything):
@@ -50,12 +50,11 @@ class _Walk(object):
     def go_on(self):
         while self.at < len(self.rows):
             pk, mark = self.rows[self.at]
-            code = self.known.get(pk)
-            if code is None or code >> _FLAG_BITS != mark:
+            saved, facts = self.known.get(pk, (None, None))
+            if saved != mark:
                 break
             self.at += 1
-            flags = code & (1 << _FLAG_BITS) - 1
-            if not flags & GONE and self.keeps(bool(flags & INVALID), bool(flags & TEMPORIX)):
+            if facts is not None and self.keeps(*facts):
                 self.ids.append(pk)
 
     def is_complete(self):
@@ -63,47 +62,51 @@ class _Walk(object):
 
     def unchecked(self):
         return [place for place in range(self.at, len(self.rows))
-                if self.known.get(self.rows[place][0], -1) >> _FLAG_BITS != self.rows[place][1]]
+                if self.known.get(self.rows[place][0], (None,))[0] != self.rows[place][1]]
 
 
-def _forget_changed(known, game_version, changes):
-    """Drops what was read before an inventory change: once the change is forgotten it would look current again."""
-    builds = Char.objects.filter(owner_id__in=list(changes), game_version=game_version)
-    for pk, modified_time, gender, owner_id in builds.values_list('id', 'modified_time', 'gender', 'owner_id'):
-        if known.get(pk, -1) >> _FLAG_BITS != _mark(last_touched(modified_time, owner_id, changes), gender):
-            known.pop(pk, None)
+def _forget_changed(known, changes):
+    """Drop older answers before the inventory change itself expires."""
+    for pk, (mark, facts) in list(known.items()):
+        _modified, _gender, owner_id, _forge, inventory_time = mark
+        if facts is None or inventory_time != changes.get(owner_id):
+            del known[pk]
 
 
-def _check(walk, enough, check, spent, changes, visible):
+def _check(walk, enough, check, begun, changes, visible):
     places = walk.unchecked()
     for start in range(0, len(places), _BUILDS_PER_QUERY):
         part = places[start:start + _BUILDS_PER_QUERY]
         chars = visible.in_bulk([walk.rows[place][0] for place in part])
         for place in part:
-            if spent() >= (turn_limits.QUICK_CPU_SECONDS if len(walk.ids) >= enough
-                           else turn_limits.REQUEST_CPU_SECONDS):
-                return
+            if begun is not None:
+                limit = turn_limits.QUICK_CPU_SECONDS if len(walk.ids) >= enough else turn_limits.REQUEST_CPU_SECONDS
+                if turn_limits.cpu_clock() - begun >= limit:
+                    return
             pk, mark = walk.rows[place]
             char = chars.get(pk)
-            flags = GONE
+            facts = None
             if char is not None:
-                mark = _mark(last_touched(char.modified_time, char.owner_id, changes), char.gender)
+                mark = _mark(char.modified_time, char.gender, char.owner_id, char.weapon_forge, changes)
                 walk.rows[place] = (pk, mark)
-                invalid, temporix = check(char)
-                flags = INVALID * bool(invalid) | TEMPORIX * bool(temporix)
-            walk.known[pk] = mark << _FLAG_BITS | flags
+                facts = check(char)
+            walk.known[pk] = mark, facts
             walk.go_on()
 
 
-def kept_ids(builds, game_version, keeps, check, page_number, page_size, changes, visible):
-    """(ids, complete): of these (id, touched, gender), those keeps(invalid, temporix) wants, in their order.
+def kept_ids(builds, game_version, keeps, check, page_number, page_size, changes, visible, revision=None):
+    """Return the matching ids in order up to the first unchecked build, and whether the list is complete.
 
-    check(char) tells (invalid, temporix) of a build no request has checked since its last change, those of inventories in changes included.
-    Without the time to check them all, the ids stop before the first build still unchecked.
+    check(char) returns the language-independent facts for keeps, regardless of the filters in use.
     """
-    rows = [(pk, _mark(moment, gender)) for pk, moment, gender in builds]
-    begun = turn_limits.cpu_clock()
-    key = _key(game_version)
+    wakfu = game_version == 'wakfu'
+    if wakfu:
+        visible = visible.only('game_version', 'modified_time', 'gender', 'owner_id',
+                               'weapon_forge', 'minimal_solution')
+    rows = [(pk, _mark(moment, gender, owner_id, forge, changes))
+            for pk, moment, gender, owner_id, forge in builds]
+    begun = None if wakfu else turn_limits.cpu_clock()
+    key = _key(game_version, revision)
 
     def walk_what_is_known():
         walk = _Walk(rows, turn_limits.read_shared([key]).get(key) or {}, keeps)
@@ -113,12 +116,15 @@ def kept_ids(builds, game_version, keeps, check, page_number, page_size, changes
     walk = walk_what_is_known()
     if not walk.is_complete():
         try:
-            with gallery_turn():
-                walk = walk_what_is_known()
+            with (nullcontext() if wakfu else gallery_turn()):
+                if not wakfu:
+                    walk = walk_what_is_known()
                 if not walk.is_complete():
                     _check(walk, _builds_to_list(page_number, page_size, len(rows) + 1), check,
-                           lambda: turn_limits.cpu_clock() - begun, changes, visible)
-                    _forget_changed(walk.known, game_version, changes)
+                           begun, changes, visible)
+                    _forget_changed(walk.known, changes)
+                    if len(walk.known) > _MAX_KEPT:
+                        walk.known = dict(list(walk.known.items())[-_MAX_KEPT:])
                     turn_limits.keep_shared(key, walk.known, _KEPT_SECONDS)
         except SolverRefused:
             pass

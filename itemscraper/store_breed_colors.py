@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Add the game's own looks and default colours to breed_looks.json.
-
-The client carries the colours per breed and per gender in breeds.json. Six of
-them, one per ColorGray slot the art uses; the preview was inventing five, so
-every piece in slot 6 stayed grey.
-
-When the dump also holds heads.json (the client's HeadsDataRoot), every breed
-and gender gets its look too: skeleton, body skin and scale from the breed's
-maleLook or femaleLook, the head of order 0 and the number of heads.
+"""Add client looks and default colours to breed_looks.json.
 
     python itemscraper/store_breed_colors.py [--tag 3.6.8.8]
 """
@@ -42,7 +34,7 @@ def _table(path):
 
 
 def hex_colours(raw):
-    """The client stores them as packed ints; -1 means the slot has no colour."""
+    """The client packs colours into integers and uses -1 for an empty slot."""
     out = []
     for value in (raw or {}).get('Array') or []:
         out.append(None if value < 0 else '%06x' % (value & 0xFFFFFF))
@@ -50,7 +42,7 @@ def hex_colours(raw):
 
 
 def parse_breed_look(raw):
-    """`{1|6245||50}` -> (bones, body skin, scale), or None."""
+    """Parse {1|6245||50} as (bones, body skin, scale), or return None."""
     fields = (raw or '').strip('{}').split('|')
     if len(fields) < 4 or not fields[0].isdigit() or not fields[1].isdigit():
         return None
@@ -58,7 +50,7 @@ def parse_breed_look(raw):
 
 
 def breed_looks(breeds, heads):
-    """{'<breed>-<gender>': look} for every breed and gender with a look and a head."""
+    """Return looks keyed by "<breed>-<gender>"."""
     looks = {}
     for breed_id, breed in breeds.items():
         for gender, field in ((0, 'maleLook'), (1, 'femaleLook')):

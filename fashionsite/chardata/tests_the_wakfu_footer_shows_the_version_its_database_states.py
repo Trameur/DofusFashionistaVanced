@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The data version of Wakfu is read from its database, never typed."""
+"""The Wakfu footer shows the version from its database."""
 import os
 import sqlite3
 import tempfile

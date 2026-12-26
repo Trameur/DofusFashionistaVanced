@@ -190,7 +190,7 @@ class ADofus2CharacterHasTheBodyItsClientDraws(SimpleTestCase):
 class AVersionStandsInTheBodyOfItsOwnGame(SimpleTestCase):
 
     def _look(self, version, baked=True, char_class='Iop', colors='', solution=None):
-        def has(name):
+        def has(name, stamps):
             return baked and str(name).startswith('dofus2-')
         with mock.patch.multiple(character_look, has_pose=has, has_skin=has):
             return character_look.get_character_look(
@@ -216,8 +216,8 @@ class AVersionStandsInTheBodyOfItsOwnGame(SimpleTestCase):
     def test_a_rider_keeps_the_body_that_can_sit(self):
         mount = {'bone': 9, 'colors': [], 'scale': 100, 'slot': character_look.RIDER_SLOT}
         pet = SimpleNamespace(slot='pet', id=1, item_added=True)
-        with mock.patch.multiple(character_look, mount_look=lambda *_row: mount, has_bone=lambda _bone: True,
-                                 get_structure=mock.DEFAULT):
+        with mock.patch.multiple(character_look, mount_look=lambda *_row: mount,
+                                 has_bone=lambda *args, **kwargs: True, get_structure=mock.DEFAULT):
             look = self._look('dofus2', solution=SimpleNamespace(item_list=[pet]))
         self.assertEqual((character_look.RIDER_BONES, 80, 6), (look['bones'], look['body'], len(look['colors'])))
 
@@ -226,7 +226,7 @@ class AVersionStandsInTheBodyOfItsOwnGame(SimpleTestCase):
         worn = SimpleNamespace(item_list=[SimpleNamespace(slot='hat', id=1, item_added=True)])
         for skin, hidden in ((7, []), ('7', ['Oreille_1'])):
             with self.subTest(skin=skin), mock.patch.object(character_look, '_covers', covers), \
-                    mock.patch.object(character_look, 'art_of', lambda number, _version: (
+                    mock.patch.object(character_look, 'art_of', lambda number, _version, stamps: (
                         'dofus2-7' if number == 7 else 7)), \
                     mock.patch.object(character_look, 'get_structure') as structure:
                 structure.return_value.get_item_by_id.return_value = SimpleNamespace(skin=skin)

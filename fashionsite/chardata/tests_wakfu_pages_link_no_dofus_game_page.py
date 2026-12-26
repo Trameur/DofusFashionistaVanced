@@ -5,9 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu page links the Wakfu site, the shared site pages and each game's home, no Dofus page.
-
-The version switcher is the one way out: it leads to another game's home, item list or creation page."""
+"""Only the version switcher links to another game's feature pages."""
 from html.parser import HTMLParser
 
 from django.test import TestCase
@@ -36,7 +34,7 @@ FAMILY_PAGES = tuple('/%swakfu/encyclopedia/%s/' % (prefix, one)
 
 
 def _resolve(path):
-    """The match of a path under the language its prefix names."""
+    """Return the URL match for any site language, or None."""
     for code, _name in settings.LANGUAGES:
         with translation.override(code):
             try:
@@ -47,7 +45,7 @@ def _resolve(path):
 
 
 class _Targets(HTMLParser):
-    """The local addresses a page points at, those of the version switcher apart."""
+    """Collect local links and version switcher links in separate sets."""
 
     ATTRIBUTE = {'a': 'href', 'link': 'href', 'form': 'action'}
 

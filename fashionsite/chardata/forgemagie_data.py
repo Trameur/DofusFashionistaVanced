@@ -21,7 +21,7 @@ from fashionistapulp.game_versions import main_game
 # Max over/exo weight on one stat, every version
 OVER_WEIGHT_CAP = 101
 
-# Over weight on one line past which a point only lands on a critical (~1%)
+# Beyond this extra weight per line, only a critical success adds a point.
 _ONE_PERCENT_OVER_WEIGHT = {
     'modern': 30,
     'dofus2': 30,
@@ -33,7 +33,7 @@ MAGEABLE_TYPES = ['Weapon', 'Shield', 'Hat', 'Cloak', 'Amulet', 'Ring',
                   'Belt', 'Boots']
 
 
-# tiers: (prefix, bonus), ('Pa', 3) is Rune Pa Xxx for +3. approx: density guessed
+# Tiers are (rune prefix, bonus) pairs. approx marks an estimated density.
 def _stat(density, rune, tiers, approx=False):
     return {
         'density': density,
@@ -97,18 +97,17 @@ _MODERN_STATS = {
     'perspedam': _stat(15, 'Do Per So', [('', 1)]),
     'respermee': _stat(10, 'Ré Per Mé', [('', 1)]),
     'resperran': _stat(10, 'Ré Per Di', [('', 1)]),
-    # No "Ré Per Ar" rune exists in game: % weapon resist cannot be maged.
+    # Percent weapon resistance has no smithmagic rune.
     'resperwea': _stat(15, '', [], approx=True),
 }
 
-# Touch: no % per attack type, trap or reflect; no Ra tier on resists, So, damages
+# Touch has no runes for percent attack type, trap or reflect stats.
 _TOUCH_STATS = dict(_MODERN_STATS)
 for _key in ('permedam', 'perrandam', 'perweadam', 'perspedam',
              'respermee', 'resperran', 'resperwea',
              'ref', 'trapdam', 'trapdamper'):
     del _TOUCH_STATS[_key]
 _TOUCH_STATS.update({
-    # Touch forked at 2.14 but has the modern Vi, Cri and So weights
     'vit': _stat(0.2, 'Vi', [('', 5), ('Pa', 15), ('Ra', 50)]),
     'wis': _stat(1, 'Sa', _STANDARD_TIERS),
     'ch': _stat(10, 'Cri', [('', 1)]),
@@ -131,7 +130,7 @@ _TOUCH_STATS.update({
 
 _TOUCHBETA_STATS = dict(_TOUCH_STATS)
 
-# Dofus 2: modern weights, but no Ra rune on elemental and crit resists, no Pa on reflect
+# Dofus 2 has no Ra rune for elemental or critical resist or Pa rune for reflect.
 _DOFUS2_STATS = dict(_MODERN_STATS)
 _DOFUS2_STATS.update({
     'ref': _stat(10, 'Do Ren', [('', 1)]),
@@ -145,7 +144,7 @@ _DOFUS2_STATS.update({
     'resperran': _stat(15, 'Ré Per Di', [('', 1)]),
 })
 
-# 1.29: no Power, Lock, AP/MP reduction or dodge runes; 'pow' is the % damage line (Do Per)
+# In Retro, pow is the percent damage stat (Do Per).
 _RETRO_STATS = {
     'vit': _stat(0.25, 'Vi', [('', 3), ('Pa', 10), ('Ra', 30)]),
     'str': _stat(1, 'Fo', _STANDARD_TIERS),
@@ -185,9 +184,8 @@ _RETRO_STATS = {
     'dodge': _stat(4, '', [], approx=True),
 }
 
-# Runes that raise no stat (ankama ids 10057 and 7508), not in our item tables
+# These runes raise no stats and are absent from the item tables.
 _HUNTING = {'key': 'hunting', 'weight': 5, 'mageable': True}
-# Touch hunting weight comes from a player report, no first-party source
 _HUNTING_TOUCH = {'key': 'hunting', 'weight': 2, 'mageable': True}
 _HUNTING_UNKNOWN = {'key': 'hunting', 'weight': None, 'mageable': True}
 # Signature rune goes in at craft time, never through smithmagic
@@ -223,7 +221,6 @@ def get_ruleset(game_version):
 
 
 def get_one_percent_over_weight(game_version):
-    """Extra weight on a line past which only a critical success grants it."""
     return _ONE_PERCENT_OVER_WEIGHT[get_ruleset(game_version)]
 
 

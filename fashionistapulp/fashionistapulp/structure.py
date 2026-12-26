@@ -59,12 +59,11 @@ from django.utils.translation import gettext as _
 
 
 
-# Keep serving the previous database if a rebuild failed
 load_items_db_from_dump(strict=False)
 
 
 def _with_crit_bonus(hit, crit_bonus):
-    """The hit with the crit bonus, except rows counting cells or points (pull, AP steal)."""
+    """Add the critical bonus to damage rolls, leaving cell and point effects alone."""
     if hit.element in NON_ELEMENTAL_HIT_TYPES:
         return DamageDigest(hit.min_dam, hit.max_dam, hit.element,
                             hit.steals, hit.heals)
@@ -78,7 +77,6 @@ _current_game_version = threading.local()
 
 
 def _stable(value):
-    """A repr that does not depend on how a dict happened to be filled."""
     if isinstance(value, dict):
         return tuple(sorted((repr(k), _stable(v)) for k, v in value.items()))
     if isinstance(value, (set, frozenset)):
@@ -88,7 +86,7 @@ def _stable(value):
     return repr(value)
 
 
-# Ankama numbers a repeated name: "Ecaflip Paw" through "Ecaflip Paw 11"
+# Ankama numbers repeated names, such as Ecaflip Paw through Ecaflip Paw 11.
 _A_NUMBER_ANKAMA_APPENDED = re.compile(r'^(.*?) \d{1,2}$')
 
 
@@ -98,13 +96,12 @@ def _the_name_without_ankamas_number(name):
 
 
 def level_to_wear(item):
-    """The character level a piece needs: its own, or its required spell rank's."""
+    """Return the highest of the item level and any required spell rank levels."""
     return max([item.level or 0] + [min_level for _spell, _rank, min_level
                                     in getattr(item, 'spell_conditions', ())])
 
 
 def fits_the_class(item, char_class):
-    """Whether a character of this class can wear the piece."""
     if getattr(item, 'unusable', False):
         return False
     classes = getattr(item, 'classes', ())
@@ -112,19 +109,18 @@ def fits_the_class(item, char_class):
 
 
 def fits_the_level(item, char_level):
-    """Whether a character of this level can wear the piece."""
     highest = getattr(item, 'max_level', None)
     return (level_to_wear(item) <= char_level
             and (highest is None or char_level <= highest))
 
 
 def name_fits(char_name, wanted):
-    """The game's PN~: the character's name, whatever its case."""
+    """Compare names without case for the PN~ condition."""
     return (char_name or '').strip().lower() == wanted.lower()
 
 
 def fits_the_wearer(item, gender=None, char_name=None):
-    """Whether a character of this sex (0 male, 1 female) and name can wear the piece; None is not checked."""
+    """Wearer sex is 0 for male or 1 for female. None skips that check."""
     sexes = getattr(item, 'sexes', ())
     if gender is not None and sexes and gender not in sexes:
         return False
@@ -135,7 +131,7 @@ def fits_the_wearer(item, gender=None, char_name=None):
 
 
 def _what_makes_two_rows_one_item(item):
-    """Everything about a row except its id and Ankama's number on the name."""
+    """Return the fields used to match duplicate rows, omitting Ankama's name suffix."""
     return (_the_name_without_ankamas_number(item.name),
             item.dofus_touch, item.level, item.type, item.set,
             item.ankama_type, item.is_one_handed,
@@ -194,7 +190,6 @@ class Structure:
         self._unique_items_by_type_and_level_cache = {}
         self.legacy_item_ids = {}
         self.conn = sqlite3.connect(get_items_db_path(game_version))
-        # A half-written catalogue raises here, still close the db (Windows locks the file)
         try:
     
             self.read_sets_table()
@@ -230,9 +225,7 @@ class Structure:
             self.read_item_max_caps_table()
             self.read_set_extra_lines_table()
             self.add_given_spell_lines()
-    #       self.read_weapon_is_onehanded_table()
             self.read_weapon_hits_table()
-            #self.insert_turquoises()
             self.insert_gelanos()
             self.build_indexes()
             self.separate_items()
@@ -288,16 +281,14 @@ class Structure:
 
             if not dofus_touch:
                 self.items_dict[item_id] = item
-                #assert item.name not in self.items_dict_name, "%s DUPLICATED" % item.name
                 self.items_dict_name[item.name] = item
                 by_ankama = self.items_dict_ankama
             else:
                 self.dt_items_dict[item_id] = item
-                #assert item.name not in self.dt_items_dict_name, "%s DUPLICATED" % item.name
                 self.dt_items_dict_name[item.name] = item
                 by_ankama = self.dt_items_dict_ankama
             if ankama_id is not None:
-                # Mounts reuse equipment ankama ids, pet variants share the pet's
+                # Mounts reuse equipment IDs, and pet variants share the pet ID.
                 variant = variant_base is not None and item_id >= variant_base
                 if ((ankama_type != 'mounts' and not variant)
                         or ankama_id not in by_ankama):
@@ -411,7 +402,7 @@ class Structure:
 
     def read_stats_of_item_table(self):
         c = self.conn.cursor()
-        # Only the versions built by get_equipments3 carry the roll range.
+        # Only databases built with get_equipments3 store roll ranges.
         has_range = any(row[1] == 'min_value'
                         for row in c.execute('PRAGMA table_info(stats_of_item)'))
         columns = ('item, stat, value, min_value, max_value' if has_range
@@ -426,7 +417,6 @@ class Structure:
                 item.stat_ranges[stat_id] = (entry[3], entry[4])
             
     def read_item_type_position_table(self):
-        """Where each Wakfu item type is worn (Dofus uses TYPE_NAME_TO_SLOT_NUMBER)."""
         self.type_positions = []
         if not self._table_exists(ITEM_TYPE_POSITION_TABLE):
             return
@@ -437,11 +427,10 @@ class Structure:
                 ' position' % ITEM_TYPE_POSITION_TABLE)]
 
     def get_type_positions(self):
-        """[(type id, position)], empty for every version but Wakfu."""
+        """Return [(type ID, position)] for Wakfu, or an empty list."""
         return getattr(self, 'type_positions', [])
 
     def read_item_rarity_table(self):
-        """Wakfu's rarity tier. No Dofus version has the table at all."""
         if not self._table_exists(ITEM_RARITY_TABLE):
             return
         c = self.conn.cursor()
@@ -452,7 +441,7 @@ class Structure:
                 item.rarity = rarity
 
     def read_item_picture_table(self):
-        """Wakfu gfx id of an item's picture, many items share one."""
+        """The Wakfu gfx ID can be shared by multiple items."""
         if not self._table_exists(ITEM_PICTURE_TABLE):
             return
         c = self.conn.cursor()
@@ -463,7 +452,6 @@ class Structure:
                 item.picture = gfx
 
     def read_stat_element_count_table(self):
-        """How many elements a Wakfu mastery line spreads over."""
         if not self._table_exists(STAT_ELEMENT_COUNT_TABLE):
             return
         c = self.conn.cursor()
@@ -483,7 +471,6 @@ class Structure:
             item.element_spread.append((stat_id, value, elements))
 
     def read_item_level_tables(self):
-        """The level cap and the lines that level of a Wakfu pet or mount."""
         if (self.game_version != 'wakfu' or not self._table_exists(ITEM_LEVEL_CAP_TABLE)
                 or not self._table_exists(ITEM_LEVEL_LINE_TABLE)):
             return
@@ -511,7 +498,6 @@ class Structure:
             item.level_lines = tuple(rows)
 
     def read_wakfu_shard_tables(self):
-        """The runes of Wakfu, and the sockets each piece can hold."""
         self.shards = {}
         if self.game_version != 'wakfu':
             return
@@ -573,7 +559,7 @@ class Structure:
                 item.stats.append((stat_id, value))   
                 
     def insert_gelanos(self):
-        # Synthesized because the scrapers can't see its exo branch, Dofus only
+        # This Dofus exo branch is absent from the scraped data.
         if not get_game_version(self.game_version).dofus:
             return
         for old_id, name in GELANO_DEPLOYED_IDS.get(self.game_version, {}).items():
@@ -721,7 +707,7 @@ class Structure:
                 item.classes = tuple(sorted(set(classes)))
 
     def read_item_spell_conditions_table(self):
-        """(spell id, rank, player level of that rank) a piece needs, Touch's Pt= condition."""
+        """Touch's Pt= condition stores (spell ID, rank, required player level)."""
         if not self._table_exists('item_spell_conditions'):
             return
         c = self.conn.cursor()
@@ -734,7 +720,6 @@ class Structure:
                                          + ((spell_id, rank, min_level),))
 
     def read_wear_limit_tables(self):
-        """Highest level, unusable pieces and pieces that cannot be worn together."""
         c = self.conn.cursor()
         if self._table_exists('max_level_to_equip'):
             for item_id, value in c.execute(
@@ -748,7 +733,7 @@ class Structure:
                 if item is not None:
                     item.unusable = True
         if self._table_exists('items_not_worn_together'):
-            # not_worn_with goes both ways, own_not_worn_with is what the piece's own criteria name
+            # own_not_worn_with lists this item's bans. not_worn_with also includes reciprocal bans.
             own, pairs = set(), set()
             for item_id, other_id in c.execute(
                     'SELECT item, other FROM items_not_worn_together'):
@@ -766,7 +751,6 @@ class Structure:
                             getattr(item, 'own_not_worn_with', ()) + (other_id,))
 
     def read_wakfu_criteria_tables(self):
-        """What the Wakfu client says about wearing a piece, Wakfu databases only."""
         if self.game_version != 'wakfu':
             return
         c = self.conn.cursor()
@@ -819,7 +803,6 @@ class Structure:
                                                  ' FROM criteria_labels')}
 
     def read_wakfu_aptitude_tables(self):
-        """The client's aptitude and set bonus records, raw; empty without them."""
         self.aptitude_abilities = {}
         self.aptitude_categories = {}
         self.aptitude_ability_names = {}
@@ -857,7 +840,6 @@ class Structure:
             self.aptitude_set_members.setdefault(item_set, []).append(item)
 
     def _read_aptitude_effects(self, c):
-        """Effects rooted in an ability or a set, then the states they apply."""
         def take(rows):
             fresh = []
             for row in rows:
@@ -902,11 +884,11 @@ class Structure:
             pending = fresh
 
     def get_breed_names(self):
-        """{breed id: name}, empty on a catalogue without the breed table."""
+        """Return {breed ID: name}, empty without the breed table."""
         return dict(getattr(self, 'breed_names', {}))
 
     def get_breed_base_values(self):
-        """{breed id: {stat key: value}}, empty on a catalogue without the table."""
+        """Return {breed ID: {stat key: value}}, empty without the breed table."""
         return {breed: dict(values) for breed, values
                 in getattr(self, 'breed_base_values', {}).items()}
 
@@ -915,15 +897,15 @@ class Structure:
                              in getattr(self, 'nation_names', {})}))
 
     def get_nation_names(self):
-        """{(nation id, language): name}"""
+        """Return {(nation ID, language): name}."""
         return dict(getattr(self, 'nation_names', {}))
 
     def get_criteria_labels(self):
-        """{(label key, language): text}"""
+        """Return {(label key, language): text}."""
         return dict(getattr(self, 'criteria_labels', {}))
 
     def read_forgeable_items_table(self):
-        """The pieces a smithmagic rune can go on, read on exo_per_item versions."""
+        """Only versions with per-item exos have a forgeable item list."""
         c = self.conn.cursor()
         weapon_keys = {}
         if self._table_exists('weapon_weapontype'):
@@ -948,7 +930,6 @@ class Structure:
             item.forgeable = forgeable_type(type_name, weapon_keys.get(item.id))
 
     def read_wearer_tables(self):
-        """The sex and the character names a piece asks for."""
         c = self.conn.cursor()
         self.wearer_restricted_items = []
         if self._table_exists('item_sex_conditions'):
@@ -970,12 +951,12 @@ class Structure:
             key=lambda item: item.id)
 
     def barred_to_the_wearer(self, gender=None, char_name=None):
-        """Ids of the pieces a character of this sex and name cannot wear."""
+        """Return item IDs barred by sex or character name."""
         return [item.id for item in getattr(self, 'wearer_restricted_items', ())
                 if not fits_the_wearer(item, gender, char_name)]
 
     def name_a_piece_asks_for(self, char_name):
-        """char_name as a piece's condition spells it, '' when no piece asks for it."""
+        """Return the condition's spelling of char_name, or an empty string."""
         return next((name for item in getattr(self, 'wearer_restricted_items', ())
                      for name in getattr(item, 'names', ())
                      if name_fits(char_name, name)), '')
@@ -1014,7 +995,7 @@ class Structure:
             item.localized_extras[language] = lines
     
     def read_spell_tooltips_table(self):
-        """Spells named in the extra lines, from store_spell_tooltips.py (table may be absent)."""
+        """Read named spell details from the optional spell tooltips table."""
         c = self.conn.cursor()
         try:
             rows = c.execute(
@@ -1038,16 +1019,10 @@ class Structure:
                 if item is not None:
                     item.flags.append(entry[1])
         except Exception:
-            pass  # old DB without item_flags table
+            pass  # Older databases may omit item_flags.
 
-#     def read_weapon_is_onehanded_table(self):
-#         c = self.conn.cursor()
-#         for entry in c.execute('SELECT item FROM weapon_is_onehanded'):
-#             item_id = entry[0]
-#             item = self.items_dict[item_id]
-#             item.is_one_handed = True
     def _weapon_key(self, item_id, is_dofus_touch, item_name):
-        """Ankama id if any: "(#N)" branches share a weapon, same-name Retro items don't, nor a mount its id's sword."""
+        """Return a weapon key shared by equip branches and distinct for same-name Retro items."""
         items = self.dt_items_dict if is_dofus_touch else self.items_dict
         item = items.get(item_id)
         ankama_id = getattr(item, 'ankama_id', None) if item is not None else None
@@ -1069,7 +1044,6 @@ class Structure:
         return item_name, w
 
     def get_weapon_for_item(self, item):
-        """Weapon of this exact item, get_weapon_by_name only knows the first per name."""
         if item is None:
             return None
         is_dofus_touch = self._is_item_dofus_touch(item.id)
@@ -1102,16 +1076,12 @@ class Structure:
             crit_bonus = entry[1]
             item_name, w = self._get_item_name_and_weapon_by_id(item_id)
             w.crit_bonus = crit_bonus
-            #else:
-                #print '%s is missing weapon crit bonus' % item_name
 
         for entry in c.execute('SELECT item, value FROM weapon_crit_hits'):
             item_id = entry[0]
             crit_chance = entry[1]
             item_name, w = self._get_item_name_and_weapon_by_id(item_id)
             w.crit_chance = crit_chance
-            #else:
-                #print '%s is missing crit_chance' % item_name
 
         for entry in c.execute('SELECT item, value FROM weapon_ap'):
             item_id = entry[0]
@@ -1119,7 +1089,7 @@ class Structure:
             item_name, w = self._get_item_name_and_weapon_by_id(item_id)
             w.ap = ap
                 
-        # Uses per turn. None in Retro and in old dumps
+        # Uses per turn is None in Retro and older dumps.
         has_uses = any(row[0] == 'weapon_uses_per_turn' for row in c.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table'"
             " AND name = 'weapon_uses_per_turn'"))
@@ -1146,12 +1116,10 @@ class Structure:
             w.weapon_type = weapon_type
                 
         rate = weapon_forge.applied_rate(self.game_version, 'damage', weapon_forge.STRONG)
-        # By key: the name index only holds the first weapon under each name.
         for weapon_name, w in itertools.chain(iter(self.weapons_by_key.items()),
                                               iter(self.dt_weapons_by_key.items())):
             w.has_crits = (w.crit_bonus is not None)
-            # Some weapons have no crit or type at all (magnifying glass,
-            # fishing rod...).
+            # Some weapons have no critical hit data or weapon type.
             if not w.has_crits and w.crit_chance is not None:
                 logger.debug('%s is missing crit_bonus', weapon_name)
             if w.crit_chance is None and w.has_crits:
@@ -1296,7 +1264,6 @@ class Structure:
             item_set.localized_extras.setdefault(num_items, {})[language] = lines
 
     def add_given_spell_lines(self):
-        """Adds to the items and set bonuses that give a castable spell the line naming it."""
         languages = ('en',) + tuple(NON_EN_LANGUAGES)
         by_item = item_card_lines(self.game_version, languages)
         for item in list(self.items_dict.values()) + list(self.dt_items_dict.values()) if by_item else ():
@@ -1325,7 +1292,7 @@ class Structure:
             self.stats_list_names_sorted = [stat.name for stat in
                 sorted(self.stats_list, key=lambda stat: STAT_ORDER[stat.key])]
         else:
-            # STAT_ORDER is Dofus only, keep the data order
+            # STAT_ORDER applies only to Dofus.
             self.stats_list_names_sorted = [
                 stat.name for stat in sorted(self.stats_list,
                                              key=lambda stat: stat.id)]
@@ -1337,7 +1304,6 @@ class Structure:
         return not item.removed
 
     def separate_items(self):
-        # Level range from the data, Wakfu runs 0 to 245
         levels = {item.level for item in itertools.chain(
             self.items_list, self.dt_items_list)}
         self._unique_items_by_type_and_level_cache = {}
@@ -1405,7 +1371,7 @@ class Structure:
                     self.types[level_to_wear(item)][self.get_type_name_by_id(item.type)].append(item)
                 item.or_name = item.name
 
-        # A level carries everything the levels below it carry.
+        # A level includes the lines of all lower levels.
         climbing = range(self._level_floor + 1, self._level_ceiling + 1)
         for t in self.types_list:
             for level in climbing:
@@ -1427,7 +1393,7 @@ class Structure:
                     self._dt_unique_items_ids_with_type[item.id] = t
         
     def _or_sibling_local_name(self, item, language):
-        """Name of a sibling branch, for runtime branches with no item_names row."""
+        """Look up the name of a branch that has no item_names row."""
         if item.or_name == item.name:
             return None
         group = (self.dt_or_items if item.dofus_touch else self.or_items)
@@ -1447,7 +1413,7 @@ class Structure:
                     item.localized_names[lang] = (sibling_name if sibling_name
                                                   else '[!] %s' % item.or_name)
                 elif item.or_name != item.name:
-                    # The "(#N)" tag only groups the branches of an OR item.
+                    # The "(#N)" suffix groups equip condition branches of the same item.
                     item.localized_names[lang] = self.get_or_item_name(
                         item.localized_names[lang])
 
@@ -1461,7 +1427,6 @@ class Structure:
         self._dt_unique_items_names_with_ids = {}
         self._unique_items_names_with_ids['en'] = {}
         self._dt_unique_items_names_with_ids['en'] = {}
-        # Same, but a name shared by two pieces keeps both ids
         self._unique_items_ids_by_name = {'en': {}}
         self._dt_unique_items_ids_by_name = {'en': {}}
         for lang in NON_EN_LANGUAGES:
@@ -1511,7 +1476,6 @@ class Structure:
                                 item_name, []).append(item.id)
     
     def index_the_rows_that_are_one_item(self):
-        """Group the rows Ankama lists more than once for the same piece."""
         rows_by_identity = {}
         for item in self.get_concatenated_items_lists():
             rows_by_identity.setdefault(
@@ -1525,7 +1489,7 @@ class Structure:
                 self._rows_of_the_same_item[item_id] = group
 
     def get_rows_of_the_same_item(self, item_id):
-        """Every row of this piece, this one included; () when there is only one."""
+        """Return all IDs of the same item, or () for a single row."""
         return self._rows_of_the_same_item.get(item_id, ())
 
     def post_process_set_names(self):
@@ -1561,7 +1525,7 @@ class Structure:
             return self._unique_items_names_with_ids[language]
     
     def get_all_unique_items_ids_by_name(self, language, dofus_touch=False):
-        """{name in that language: every piece id with that name}."""
+        """Return {localised name: list of item IDs}."""
         if dofus_touch:
             return self._dt_unique_items_ids_by_name[language]
         return self._unique_items_ids_by_name[language]
@@ -1576,11 +1540,10 @@ class Structure:
                 if not self.get_item_by_id(item_id).removed]
 
     def is_hidden_set(self, item_set):
-        """True when every piece of the set is hidden; a set without a piece is not."""
+        """Return whether a nonempty set has only hidden pieces."""
         return bool(item_set.items) and not self.get_available_set_items(item_set)
 
     # TODO: This is bizarre. Also, it seems Turtle Set does not like this.
-    # Update: Turtle set is fixed, but now Gelano doesn't work.
     def get_number_of_items_in_set_by_id(self, set_id):
         item_names = set()
         for item_id in self.get_set_by_id(set_id).items:
@@ -1622,7 +1585,7 @@ class Structure:
         return self.stats_list
 
     def get_used_stat_keys(self):
-        # Stat keys on an item or set bonus of this version (PVP resists are Retro only)
+        # PvP resistances appear only in Retro.
         if self._used_stat_keys is None:
             used = set()
             for item in itertools.chain(self.items_list, self.dt_items_list):
@@ -1697,14 +1660,13 @@ class Structure:
             return self.dt_items_dict.get(item_id)
         found = self.items_dict.get(item_id, None)
         if found is None:
-            # Old builds can store a retired row id
+            # Stored builds may reference retired item IDs.
             moved = self.legacy_item_ids.get(item_id)
             if moved is not None:
                 return self.items_dict.get(moved, None)
         return found
 
     def current_item_id(self, item_id):
-        """The live id for a stored id: itself, or the item a retired id moved to."""
         try:
             if item_id in self.items_dict or item_id in self.dt_items_dict:
                 return item_id
@@ -1754,7 +1716,7 @@ class Structure:
         return [self.get_item_by_id(item_id)]
 
     def get_set_by_id(self, set_id):
-        # sets_dict first: synthetic touch set ids collide (1 is Gobball Set and Jellix Set)
+        # Synthetic Touch set IDs can collide. ID 1 names both Gobball Set and Jellix Set.
         if set_id in self.sets_dict:
             return self.sets_dict.get(set_id)
         return self.dt_sets_dict.get(set_id)
@@ -1787,7 +1749,7 @@ class Structure:
         weapons = (self.dt_weapons_dict_by_name if dofus_touch
                    else self.weapons_dict_by_name)
         if name in or_items:
-            # An OR item is only stored under its branches ("Ice Daggers (#1)").
+            # OR items are stored under branch names such as "Ice Daggers (#1)".
             name = or_items[name][0].name
         return weapons.get(name)
         

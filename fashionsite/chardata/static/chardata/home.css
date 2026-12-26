@@ -176,6 +176,7 @@
     overflow: hidden;
 }
 
+.loading-status,
 .version-game-name,
 .version-full,
 .version-sep {

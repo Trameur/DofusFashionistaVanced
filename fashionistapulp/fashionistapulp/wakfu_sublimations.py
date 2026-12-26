@@ -14,11 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu sublimations, gear states and class passives: the one place their rules live.
-
-The numbers come from the generated block wakfu_special_items (client tables 66, 67, 68
-and 29, items.json type 812 and the client code); nothing here types one of them.
-"""
+"""Rules for Wakfu sublimations, gear states and class passives."""
 
 import collections
 import math
@@ -35,27 +31,21 @@ PASSIVE_MODES = (SOLVE, NONE)
 KIND_NORMAL, KIND_RELIC, KIND_EPIC = 'normal', 'relic', 'epic'
 SPECIAL_KINDS = (KIND_RELIC, KIND_EPIC)
 
-# What a chosen source is: a sublimation item, a worn piece with state lines, a passive
 SUBLIMATION, GEAR, PASSIVE = 'sublimation', 'gear', 'passive'
 
-# The families a player may opt into
 OPT_IN_FAMILIES = 'EFGH'
 #: What the client runs under "elemental masteries are set to 0"
 ZEROED_MASTERY_ACTIONS = frozenset((560, 561, 562, 563))
 
-# The function of a condition that reads the totals at the start of the first turn, after
-# every effect of the start of the fight
+# This condition reads totals after all start-of-fight effects.
 LATE = 'GetCharacLate'
-# A sum of stats, each with its count, one of which may be the character's level; the level a
-# state is counted at; alternatives, each a tuple of conditions that hold together
+# A stat sum can include character level. Each alternative groups conditions that must all hold.
 SUM, STATE_LEVEL, ANY = 'GetCharacSum', 'StateLevel', 'any'
 LEVEL_TERM = 'character level'
 WEAPON = 'HasWeaponType'
 _WEAPON_KEY = 'weapons of type '
 
-# summed: the levels added up, cap: the state's own (None for none), counted: the level the
-# fight reads, condition: whether its lines are free of conditions or one of the guarded
-# ones holds, lines: {key: value} it gives
+# State reports give total level, cap, counted level, condition result and {stat key: value}.
 StateReport = collections.namedtuple(
     'StateReport', 'summed cap counted family condition lines')
 
@@ -74,7 +64,7 @@ _OPERATORS = {
 
 
 def load():
-    """The generated block module, or None where it has not been written."""
+    """Return the generated data module, or None if it is missing."""
     try:
         from . import wakfu_special_items
     except ImportError:
@@ -83,10 +73,7 @@ def load():
 
 
 def read_options(structure, sublimations, passives):
-    """(mode, passive mode) of the sublimations and passives arguments; ValueError on a bad one.
-
-    None means NONE for both. The structure is not read: the modes name no count.
-    """
+    """Return (sublimation mode, passive mode), raising ValueError for invalid options."""
     if sublimations is None:
         mode = NONE
     elif sublimations in MODES:
@@ -105,7 +92,7 @@ def read_options(structure, sublimations, passives):
 
 
 def read_opt_in(opt_in):
-    """{family: rate} of an opt-in argument, whole families E to H and rates in [0, 1]."""
+    """Return {family: rate} for families E to H, with rates from 0 to 1."""
     out = {}
     for family, rate in dict(opt_in or {}).items():
         if family not in OPT_IN_FAMILIES or len(family) != 1:
@@ -118,22 +105,16 @@ def read_opt_in(opt_in):
 
 
 def value_at(p0, p1, e):
-    """The value of a line p0 + p1 * e, the way the client rounds it."""
     return level_value(p0, p1, e)
 
 
 def counted_level(levels, cap):
-    """The level a state counts at: the levels added up, held under its cap when it has one."""
     total = sum(levels)
     return total if cap is None else min(total, cap)
 
 
 def pattern_fits(pattern, colours):
-    """True when the sockets, in order, hold the pattern (the client's fpM.a).
-
-    Some start i has a socket i + j for every j, none wrapping past the last one, whose
-    colour is WHITE or equals the pattern's, a pattern colour of 0 matching any.
-    """
+    """Patterns use consecutive sockets. White sockets and pattern colour 0 match any colour."""
     pattern = tuple(pattern or ())
     colours = tuple(colours or ())
     for start in range(len(colours) - len(pattern) + 1):
@@ -144,24 +125,21 @@ def pattern_fits(pattern, colours):
 
 
 def colour_needs(pattern):
-    """Counter {colour: sockets} the pattern asks for, a joker (0) asking for none."""
+    """Return a Counter by socket colour, ignoring the wildcard 0."""
     return collections.Counter(colour for colour in (pattern or ()) if colour)
 
 
 def slots_open(level):
-    """How many passive slots a character of this level has."""
     block = load()
     return sum(1 for need in block.PASSIVE_SLOT_LEVELS if need <= level) if block else 0
 
 
 def active_slots_open(level):
-    """How many active slots a character of this level has, 0 where the block does not say."""
     return sum(1 for need in getattr(load(), 'ACTIVE_SLOT_LEVELS', ()) if need <= level)
 
 
 def cast_limits():
-    """{spell id: casts in one turn on one target, None where the game sets no limit}, or None
-    where the block does not hold them."""
+    """Return {spell ID: casts per target per turn}, with None for no limit or missing data."""
     limits = {}
     for ident, (turn, target, cooldown) in getattr(load(), 'SPELL_CASTS', {}).items():
         limits[ident] = 1 if cooldown else min(
@@ -170,16 +148,13 @@ def cast_limits():
 
 
 def passive_of_class(entry, class_id, block=None):
-    """True when a passive entry is one of the breed's own or one every class can take."""
     block = block or load()
     generic = getattr(block, 'GENERIC_BREED', None)
     return entry['breed'] == class_id or (generic is not None and entry['breed'] == generic)
 
 
 def passives_of(class_id, level):
-    """[spell id] of the passives a breed has unlocked at this level, in unlock order.
-
-    The breed's own and those every class can take share the same slots."""
+    """Return unlocked passive spell IDs in unlock order, including shared passives."""
     block = load()
     if block is None:
         return []
@@ -189,11 +164,7 @@ def passives_of(class_id, level):
 
 
 def special_kind(item):
-    """KIND_RELIC or KIND_EPIC for a piece that takes that special sublimation, else None.
-
-    The client lets a relic sublimation on a piece of the relic rarity and an epic one on a
-    piece of the epic rarity, whatever its flags say.
-    """
+    """Return the special sublimation kind for the item's rarity, or None."""
     block = load()
     rarity = getattr(item, 'rarity', None)
     if block is None or rarity is None:
@@ -232,10 +203,7 @@ def _one_condition(condition, totals, level, class_id, weapon_types, at=None):
 
 
 def _text_holds(text, totals):
-    """A condition kept as the client's text: stat compared with stat, joined by `and`.
-
-    Anything else does not hold, so a line is never counted on a test that was not read.
-    """
+    """Read a client condition formed by stat comparisons joined by and."""
     for part in (part.strip() for part in text.split(' and ')):
         match = _STAT_COMPARE.fullmatch(part)
         if match is None:
@@ -249,11 +217,7 @@ def _text_holds(text, totals):
 
 def condition_holds(conditions, totals, level, class_id, weapon_types=(), turn_totals=None,
                     at=None):
-    """[bool] for each of a state's or passive's conditions, read on `totals`.
-
-    A late condition (LATE) reads `turn_totals`, the totals once the start of the fight has
-    been applied, and does not hold while there are none. `at` is the level the state is
-    counted at, for the lines it gives at some levels only."""
+    """Return one bool per condition. Late conditions read the start-of-turn totals."""
     return [(_one_condition(condition, turn_totals, level, class_id, weapon_types, at)
              if turn_totals is not None else False) if condition[0] == LATE
             else _one_condition(condition, totals, level, class_id, weapon_types, at)
@@ -265,31 +229,26 @@ def _types(value):
 
 
 def weapon_key(types):
-    """The key a clause reads the count of worn weapons of these types by."""
     return _WEAPON_KEY + ' '.join(str(one) for one in sorted(types))
 
 
 def weapon_types(key):
-    """The item types of a weapon_key, None for any other key."""
     if not isinstance(key, str) or not key.startswith(_WEAPON_KEY):
         return None
     return tuple(int(one) for one in key[len(_WEAPON_KEY):].split())
 
 
 def late_conditions(entry):
-    """The indexes of the conditions of an entry that read the totals of the first turn."""
     return {at for at, condition in enumerate(entry['conditions']) if condition[0] == LATE}
 
 
-# What a condition is to the model: a test on the character alone, a comparison of stat
-# totals, or something the model does not read
 STATIC, CLAUSES, UNSUPPORTED = 'static', 'clauses', 'unsupported'
 _STAT_FUNCTIONS = ('GetCharac', 'GetCharacMax', 'GetCharacteristicMax', LATE, SUM)
 _CHARACTER_FUNCTIONS = ('GetLevel', 'IsBreed')
 
 
 def text_clauses(text):
-    """[(left key, operator, other key or None, number or None)] of a text condition, or None."""
+    """Return [(left key, operator, other key or None, number or None)], or None."""
     found = []
     for part in (part.strip() for part in text.split(' and ')):
         match = _STAT_COMPARE.fullmatch(part)
@@ -302,7 +261,7 @@ def text_clauses(text):
 
 
 def condition_kind(condition):
-    """STATIC, CLAUSES or UNSUPPORTED for a condition of a state or a passive."""
+    """Return STATIC, CLAUSES or UNSUPPORTED for a condition."""
     function, key, operator, _value = condition
     if function == 'text':
         return CLAUSES if text_clauses(key) is not None else UNSUPPORTED
@@ -316,9 +275,7 @@ def condition_kind(condition):
 
 
 def condition_clauses(condition, level=0):
-    """[({stat key: coefficient}, operator, bound)] that hold together exactly when a
-    CLAUSES condition holds for a character of `level`; the operator is '>=' or '<=' and the
-    sum is of whole totals."""
+    """Return [({stat key: coefficient}, operator, bound)] with >= or <= on whole stat totals."""
     function, key, operator, value = condition
     if function == WEAPON:
         worn = {weapon_key(_types(value)): 1}
@@ -347,14 +304,12 @@ def condition_clauses(condition, level=0):
 
 
 def opposite_clause(clause):
-    """The clause that holds exactly when `clause` does not, on whole totals."""
     coefficients, operator, bound = clause
     return ((coefficients, '<=', bound - 1) if operator == '>='
             else (coefficients, '>=', bound + 1))
 
 
 def read_at_level(entry, guards, at):
-    """Whether a line of a state counts at the level `at`, its other conditions apart."""
     return all(_OPERATORS[operator](at, value) for function, _key, operator, value
                in (entry['conditions'][one] for one in guards) if function == STATE_LEVEL)
 
@@ -364,30 +319,22 @@ def _guarded(guards, holds):
 
 
 def share_at(p0, p1, e):
-    """The share of a source a conversion moves, undoing the float32 storage of its params."""
+    """Return the conversion share with float32 storage rounding removed."""
     return round(float(effect_value((p0, p1), 0, e)), 6)
 
 
 def level_share(p0, p1, at, level):
-    """The amount of a share of the character level: floor(level x (p0 + p1 x at) / 100)."""
     return math.floor(round(level * share_at(p0, p1, at) / 100, 6))
 
 
 def item_shares(item, level):
-    """[(stat key, value)] of the lines of an item that are a share of its wearer's level."""
+    """Return [(stat key, value)] for item bonuses based on wearer level."""
     return [(key, level_share(percent, 0, 0, level))
             for key, percent in getattr(load(), 'ITEM_SHARES', {}).get(item, ())]
 
 
 def _lines_of(entry, at, holds, totals, level, late_pass=None):
-    """Counter {key: value} of the lines, the shares and the conversions of an entry read at
-    `at`.
-
-    A conversion moves floor(source total x share) from start_totals; one that takes
-    from its own key never takes more than that total holds, and one with a cap never moves
-    more than floor(cap x level). A share of the level is floored too. Each child is floored
-    alone. late_pass False leaves out what a late condition guards, True keeps only that.
-    """
+    """Return a Counter of stat lines, level shares and conversions at the counted level."""
     out = collections.Counter()
     if at <= 0:
         return out
@@ -427,25 +374,21 @@ def _report(entry, summed, counted, holds, lines):
 
 
 def zeroes_masteries(entry):
-    """Whether a state sets the elemental masteries to 0, a cost no line of it carries."""
     return any(ident in ZEROED_MASTERY_ACTIONS for _family, ident, _why in entry['uncounted'])
 
 
 def is_offered(item, block):
-    """Whether the search proposes a sublimation: the client has a record of its scroll, and its
-    state does not set the masteries to 0."""
     return item not in getattr(block, 'UNRECORDED_SCROLLS', ()) and not zeroes_masteries(
         block.STATES[block.SUBLIMATIONS[item][0]])
 
 
 def is_plain(entry):
-    """Whether every line of a worn piece's state is a fixed one, the only ones the search reads."""
     return not (entry['conditions'] or entry['conversions'] or any(
         guards for *_rest, guards in entry['lines'] + entry.get('shares', [])))
 
 
 def sources_of(choices, block=None):
-    """({state: [levels]}, [passive id]) of the chosen sublimations, gear and passives."""
+    """Return ({state: [levels]}, [passive IDs]) for the selected effects."""
     block = block or load()
     levels = collections.defaultdict(list)
     spells = []
@@ -462,7 +405,7 @@ def sources_of(choices, block=None):
 
 
 def placed_lines(entry, at):
-    """Counter {key: value} of the lines a source gives as soon as it is on."""
+    """Return a Counter of the stats a source grants on placement."""
     out = collections.Counter()
     for number in entry.get('placed', ()) if at > 0 else ():
         _family, key, p0, p1, _guards = entry['lines'][number]
@@ -471,7 +414,7 @@ def placed_lines(entry, at):
 
 
 def _counted_sources(choices, level, block):
-    """[(report key, entry, levels added up, level counted)] of the chosen sources."""
+    """Return [(report key, entry, summed level, counted level)] for selected effects."""
     levels, spells = sources_of(choices, block)
     return [(state, block.STATES[state], sum(levels[state]),
              counted_level(levels[state], block.STATES[state]['cap']))
@@ -480,8 +423,7 @@ def _counted_sources(choices, level, block):
 
 
 def start_totals(choices, sheet_totals, level):
-    """The totals the start of the fight finds: the sheet's and the lines with no trigger, on
-    as soon as their state is."""
+    """Return the sheet stats plus state lines with no trigger."""
     out = collections.Counter(sheet_totals)
     block = load()
     for _key, entry, _summed, at in _counted_sources(choices, level, block) if block else ():
@@ -490,14 +432,7 @@ def start_totals(choices, sheet_totals, level):
 
 
 def fight_lines(choices, sheet_totals, level, class_id, opt_in=None, weapon_types=()):
-    """({key: value}, {state: StateReport}) the chosen sources give at the start of a fight.
-
-    choices: (kind, id) pairs, kind SUBLIMATION (an item id), GEAR (a worn piece's id) or
-    PASSIVE (a spell id). The conditions and the conversions read start_totals of
-    `sheet_totals`, the sheet totals of the set; level is the character's. A state is keyed by
-    its id and a passive by (PASSIVE, spell id), its lines read at the character's level. The block gives no value
-    for the lines of the families E to H, so an opt-in rate (read_opt_in) changes nothing yet.
-    """
+    """Return ({stat key: value}, {state: StateReport}). Passive reports use (PASSIVE, spell ID) keys."""
     block = load()
     read_opt_in(opt_in)
     total = collections.Counter()
@@ -528,12 +463,7 @@ def fight_lines(choices, sheet_totals, level, class_id, opt_in=None, weapon_type
 
 
 def most_added(key, level=None):
-    """The most a set can add to `key` through the fixed lines of its states and passives.
-
-    The sum over the states of the most each adds (a state at the level its cap allows, or
-    at the highest level it is given) and, with a `level`, of the best passives its open
-    slots hold. Conversions are left out, as their size depends on the sheet totals.
-    """
+    """Return the maximum fixed bonus from states and passives, excluding conversions."""
     block = load()
     if block is None:
         return 0

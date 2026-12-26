@@ -1,12 +1,15 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """What the failure page shows: why no set was found, and the set closest to the build's minimums."""
+import hashlib
+import json
 import logging
 import math
 import time
 
 from chardata.data_versions import current_data_version
 from chardata.lock_forbid import get_inclusions_dict
-from chardata.min_stats import get_max_stats, get_min_stats_digested
+from chardata.min_stats import (MAXIMUMS_KEY, get_max_stats, get_min_stats,
+                                get_min_stats_digested, set_min_stats)
 from chardata.translation_util import localized_stat_name
 from chardata.wear_conditions import reasons_the_build_cannot_wear, retired_lock_text, still_locked_text
 from fashionistapulp.dofus_constants import percent_resist_cap, slots_for
@@ -125,17 +128,19 @@ def _placed_on_their_slots(item_per_slot, placed):
     return found
 
 
-def _row(name, asked, reached, advanced=False):
+def _row(stat_name, name, asked, total, advanced=False):
+    reached = int(round(total))
     missing = max(asked - reached, 0)
     percent = None
     if asked > 0:
         percent = max(0, min(100, math.floor(100.0 * reached / asked)))
-    return {'name': name, 'asked': asked, 'reached': reached, 'missing': missing,
+    return {'stat': stat_name, 'holds': math.floor(total),
+            'name': name, 'asked': asked, 'reached': reached, 'missing': missing,
             'percent': percent, 'met': reached >= asked, 'advanced': advanced}
 
 
 def minimum_rows(char, solution):
-    """[{name, asked, reached, missing, percent, met, advanced}] for each minimum the build asks, read on solution."""
+    """[{stat, holds, name, asked, reached, missing, percent, met, advanced}] for each minimum the build asks, read on solution; holds is the highest whole minimum it meets."""
     minimums = get_min_stats_digested(char)
     totals = solution.get_stats_total()
     structure = get_structure()
@@ -144,8 +149,7 @@ def minimum_rows(char, solution):
         asked = minimums.get(stat.name)
         if not isinstance(asked, int) or isinstance(asked, bool) or stat.key not in totals:
             continue
-        rows.append(_row(localized_stat_name(stat.name), asked,
-                         int(round(totals[stat.key]))))
+        rows.append(_row(stat.name, localized_stat_name(stat.name), asked, totals[stat.key]))
     advanced = minimums.get('adv_mins') or {}
     cap = percent_resist_cap(structure.game_version)
     for stat in structure.get_adv_mins():
@@ -159,12 +163,12 @@ def minimum_rows(char, solution):
             key = structure.get_stat_by_name(name).key
             value = totals.get(key, 0)
             reached += min(value, cap) if percent_sum else value
-        rows.append(_row(str(stat['local_name']), asked, int(round(reached)), True))
+        rows.append(_row(stat['name'], str(stat['local_name']), asked, reached, True))
     return rows
 
 
 def maximum_rows(char, solution):
-    """[{name, asked, reached, missing, percent, met, advanced, maximum}] for each absolute maximum, missing being what goes over."""
+    """[{stat, holds, name, asked, reached, missing, percent, met, advanced, maximum}] for each absolute maximum, missing being what goes over and holds the lowest whole maximum it keeps."""
     totals = solution.get_stats_total()
     rows = []
     for name, entry in sorted(get_max_stats(char).items()):
@@ -172,11 +176,65 @@ def maximum_rows(char, solution):
         if entry['mode'] != MAXIMUM_ABSOLUTE or stat is None or stat.key not in totals:
             continue
         reached = int(round(totals[stat.key]))
-        rows.append({'name': localized_stat_name(name), 'asked': entry['value'],
+        rows.append({'stat': name, 'holds': math.ceil(totals[stat.key]),
+                     'name': localized_stat_name(name), 'asked': entry['value'],
                      'reached': reached, 'missing': max(reached - entry['value'], 0),
                      'percent': None, 'met': reached <= entry['value'], 'advanced': False,
                      'maximum': True})
     return rows
+
+
+def _is_broken(row):
+    if row.get('maximum'):
+        return row['holds'] > row['asked']
+    return row['holds'] < row['asked']
+
+
+def limits_within_reach(char, rows):
+    """The build's stored minimums and maximums with each one the rows break moved to what they hold, None when they break none or cannot read one."""
+    stored = dict(get_min_stats(char))
+    advanced = dict(stored.get('adv_mins') or {})
+    if any(isinstance(value, float) for value in (*stored.values(), *advanced.values())):
+        return None
+    broken = [row for row in rows if _is_broken(row)]
+    if not broken:
+        return None
+    maximums = get_max_stats(char)
+    for row in broken:
+        if row.get('maximum'):
+            maximums[row['stat']]['value'] = row['holds']
+            continue
+        minimums = advanced if row['advanced'] else stored
+        if row['asked'] > 0 >= row['holds']:
+            del minimums[row['stat']]
+        else:
+            minimums[row['stat']] = row['holds']
+    if 'adv_mins' in stored:
+        stored['adv_mins'] = advanced
+    if maximums:
+        stored[MAXIMUMS_KEY] = maximums
+    return stored
+
+
+def limits_mark(limits):
+    """What the failure page's button posts, so that it saves only the limits that page was drawn with."""
+    return hashlib.sha256(json.dumps(limits, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def move_limits_to_the_closest_set(request, char):
+    """Saves limits_within_reach of the closest set the failure page shows; the failure, None when nothing was saved."""
+    from chardata.solution import get_solution_from_minimal
+    model_input = current_input(request, char)
+    entry = read_failure(request, char, model_input) if model_input is not None else None
+    if entry is None or entry.get('state') != 'found':
+        return None
+    solution = get_solution_from_minimal(char, closest_minimal(entry, model_input),
+                                         refresh_base_stats=False)
+    limits = limits_within_reach(char, minimum_rows(char, solution) + maximum_rows(char, solution))
+    if limits is None or request.POST.get('lower_minimums') != limits_mark(limits):
+        return None
+    set_min_stats(char, limits)
+    return entry
 
 
 def _locked_item(structure, value, slot):
@@ -249,6 +307,8 @@ def failure_context(request, char):
             solution = get_solution_from_minimal(char, minimal, refresh_base_stats=False)
             rows = minimum_rows(char, solution)
             maximums = maximum_rows(char, solution)
+            lowered = limits_within_reach(char, rows + maximums)
+            lower_mark = limits_mark(lowered) if lowered is not None else None
         except Exception:
             logger.exception('could not show the closest set of char %s', char.id)
             context['closest_state'] = 'error'
@@ -261,6 +321,8 @@ def failure_context(request, char):
                        maximum_count=len(maximums),
                        kept_count=sum(1 for row in maximums if row['met']),
                        all_met=all(row['met'] for row in rows + maximums),
+                       lower_mark=lower_mark,
+                       raises_a_maximum=any(_is_broken(row) for row in maximums),
                        closest_proven=entry.get('closest_proven') is True,
                        closest_seconds=entry.get('closest_seconds'))
     elif entry.get('state') == 'locks':

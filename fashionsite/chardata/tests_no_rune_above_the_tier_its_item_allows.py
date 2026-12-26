@@ -6,7 +6,7 @@ from chardata.tests_wakfu_runes_enter_every_total_and_gate import (
     EXTRA, HIGH_CHEST, LOW_AMULET, MELEE, NARROW_BOOTS, RED, ARuneCase, socketed)
 from fashionistapulp import wakfu_legality, wakfu_runes
 
-# (piece level, highest tier it allows), from the requirement list of the game's runes
+# (Item level, highest rune tier allowed) from the game's rune requirements.
 LEVELS = ((0, 1), (35, 1), (36, 2), (50, 2), (51, 3), (65, 3), (66, 4), (215, 10),
           (216, 11), (245, 11))
 
@@ -52,8 +52,6 @@ class NoRuneAboveTheTierItsItemAllowsTests(SimpleTestCase):
 
 
 class NoRuneAboveTheTierItsItemAllowsInASolveTests(ARuneCase):
-    """Invented runes with four tiers, asked for at 36, 51 and 66, on pieces of level 30, 50
-    and 70."""
 
     WEIGHTS = {'melee_dmg': 1, 'hp': 1}
 

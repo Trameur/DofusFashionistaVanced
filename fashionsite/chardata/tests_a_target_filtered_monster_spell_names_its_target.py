@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A monster spell row the client limits to one monster (F<id>) or keeps off one
-(f<id>) names that monster."""
+"""Monster spell rows name the monster included by F<id> or excluded by f<id>."""
 import html
 import sqlite3
 

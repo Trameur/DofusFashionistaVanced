@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Every fan constant of the Wakfu modules has a credit line, and every credit line a constant."""
+"""Every Wakfu fan constant and credit line must have a matching entry."""
 import html
 import re
 

@@ -28,7 +28,6 @@ LANGUAGES = ['en', 'fr', 'es', 'pt', 'de']
 DEFAULT_API_BASE = "https://api.dofusdu.de/dofus3/v1/"
 RAW_DIR = Path(__file__).resolve().parent / "raw"
 
-# Endpoints
 endpoints = {
     "equipment": "/items/equipment/all",
     "resources": "/items/resources/all",
@@ -88,7 +87,7 @@ def rebuild_from_release(repo, tag, api_base, work_dir, categories):
 
 
 def rebuild_from_mapped(mapped_dir, api_base, work_dir, categories):
-    """The pages from the MAPPED_* files that doduda map wrote in mapped_dir, nothing downloaded."""
+    """Save pages rebuilt from the MAPPED_* files written by doduda map."""
     mapped_dir = Path(mapped_dir)
     missing = [name for name in release_items.ASSETS if not (mapped_dir / name).is_file()]
     if missing:

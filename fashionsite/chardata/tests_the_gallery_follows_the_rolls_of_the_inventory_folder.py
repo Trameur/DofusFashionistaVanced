@@ -71,9 +71,9 @@ class TheGalleryFollowsTheRollsTests(TestCase):
         opened = []
         real = shared_builds_view._open_build
 
-        def open_build(char, card=True):
+        def open_build(char, card=True, page=None):
             opened.append((char.name, card))
-            return real(char, card)
+            return real(char, card, page)
 
         with mock.patch.object(shared_builds_view, '_open_build', open_build):
             for query in ('', '?hide_invalid=1'):
@@ -111,9 +111,9 @@ class TheGalleryFollowsTheRollsTests(TestCase):
         opened = []
         real = shared_builds_view._open_build
 
-        def open_build(char, card=True):
+        def open_build(char, card=True, page=None):
             opened.append((char.name, card))
-            return real(char, card)
+            return real(char, card, page)
 
         with mock.patch.object(shared_builds_view, '_open_build', open_build):
             self.vitality('?hide_invalid=1')

@@ -34,10 +34,10 @@ PACE = 0.35
 TITLE = re.compile(r'<title>(.*?)</title>', re.S)
 
 
-def set_name(reader, language, set_id):
+def set_name(reader, language, set_id, retry=True):
     """The set's name in one language, or None when the page is not there."""
     url = 'https://www.wakfu.com/%s/%d' % (PATHS[language], set_id)
-    page = read_page(reader, url, timeout=45)
+    page = read_page(reader, url, timeout=45, retry=retry)
     if page is None:
         return None
     found = TITLE.search(page)
@@ -81,20 +81,23 @@ def main(argv=None):
     missing = []
     for number, set_id in enumerate(ids, start=1):
         key = str(set_id)
-        if known.get(key):
-            continue
-        names = {}
+        cached = known.get(key) or {}
+        names = dict(cached)
         for language in PATHS:
-            name = set_name(reader, language, set_id)
+            if (names.get(language) or '').strip():
+                continue
+            name = set_name(reader, language, set_id, retry=key not in known)
             if name:
                 names[language] = name
             time.sleep(PACE)
-        if not names:
+        if not any(names.values()):
             missing.append(set_id)
             print('  set %-5s no page in any language' % set_id)
             continue
+        if names == cached:
+            continue
         for absent, instead in FALLBACK.items():
-            if names.get(instead):
+            if names.get(instead) and not names.get(absent):
                 names[absent] = names[instead]
         known[key] = names
         if number % 20 == 0:

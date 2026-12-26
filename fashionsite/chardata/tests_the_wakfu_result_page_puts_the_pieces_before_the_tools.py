@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu result page: the order of its parts, its one main action and where the others are."""
+"""The Wakfu result page puts gear first and highlights one main action."""
 
 import dataclasses
 import html
@@ -38,7 +38,7 @@ class TheWakfuResultPageOrderTests(ResultPageCase):
         set_minimal_solution(self.char, make_solution(self.char, **facts))
 
     def page(self, path=None):
-        """The main part of the page, every attribute quoted."""
+        """Return the HTML from the build section onward with selected attributes quoted."""
         text = re.sub(r'(\s(?:id|class|href|action))=([^\s">]+)', r'\1="\2"', self.text(path))
         return text[text.index('wakfu-solution wakfu-build'):]
 

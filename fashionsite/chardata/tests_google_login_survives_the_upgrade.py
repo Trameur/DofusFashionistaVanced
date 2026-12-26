@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-"""A Google login goes through the real begin view, the real social pipeline and the real
-complete view, with only the two HTTP calls to Google replaced."""
+"""Google sign-in follows the real views and social pipeline with two mocked HTTP calls."""
 import time
 from unittest import mock, skipUnless
 from urllib.parse import parse_qs, urlparse

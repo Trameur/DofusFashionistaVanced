@@ -74,16 +74,22 @@ def _state_lines(source, state, level):
         source, game_text.effects_of_container(source.conn, 'STATE', state), level))
 
 
-def _levels_shown(conn, state, max_level):
+def _levels_shown(effects, max_level):
     """Every level of a state that has few, else its ends and the levels its text turns at."""
     if max_level <= EVERY_LEVEL_UP_TO:
         return list(range(1, max_level + 1))
     levels = {1, max_level}
-    for effect in game_text.effects_of_container(conn, 'STATE', state):
+    for effect in effects:
         for one in (effect.min_level, effect.max_level):
             if one and 1 < one < max_level:
                 levels.add(one)
     return sorted(levels)
+
+
+def _state_steps(source, state, max_level):
+    effects = game_text.effects_of_container(source.conn, 'STATE', state)
+    return _steps(_levels_shown(effects, max_level),
+                  lambda level: tuple(game_text.effect_lines(source, effects, level)))
 
 
 def _steps(levels, lines_at):
@@ -309,8 +315,7 @@ def sublimation_detail(state, language):
                              'ingredient_ankama_id, name', language)
         return SublimationDetail(
             one, game_text.tidy(described.get(one.scrolls[-1].item) or ''),
-            _steps(_levels_shown(conn, state, one.max_level),
-                   lambda level: _state_lines(source, state, level)),
+            _state_steps(source, state, one.max_level),
             tuple(scroll._replace(recipe=_scroll_recipe(conn, source, scroll.item, names,
                                                         by_id))
                   for scroll in one.scrolls))
@@ -326,8 +331,7 @@ def state_detail(state, language):
         source = game_text.TextSource(conn, language)
         return StateDetail(
             one, source.state_description(state) or '',
-            _steps(_levels_shown(conn, state, one.max_level),
-                   lambda level: _state_lines(source, state, level)),
+            _state_steps(source, state, one.max_level),
             tuple(by_id[item] for item in held.items_of.get(state, ()) if item in by_id),
             tuple(holder for holder in held.states_of.get(state, ())))
 

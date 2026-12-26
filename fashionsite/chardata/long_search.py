@@ -697,11 +697,11 @@ def _input_key(char):
         return key_now(char)
     model_input = current_input(_stand_in(char), char)
     return None if model_input is None else (
-        model_input.cache_key(), search_turn(char), guard_plan(char))
+        model_input.cache_key(), search_turn(char), guard_plan(char), char.weapon_forge)
 
 
 def _unchanged(job, char, key, current):
-    """Whether the build is still the one the job started on: there, same owner, same solve input, best turn and safeguard, job still in this run."""
+    """Whether the build is still the one the job started on: there, same owner, same solve input, best turn, safeguard and forge, job still in this run."""
     if current is None or current.deleted or current.owner_id != char.owner_id:
         return False
     if not this_run(job).exists():
@@ -743,7 +743,8 @@ def _solve(job, request, char, args, store, fresh):
                 fashion_action.deadline_in(fashion_action.GUARD_BUDGET_SECONDS), store=store)
     with fashion_action.longer_search(_scale_now(job, char)):
         return fashion_action._fashion(request, char.id, char, bool(args.get('spells')),
-                                       args.get('seed'), store=store, fresh=fresh)
+                                       args.get('seed'), store=store, fresh=fresh,
+                                       level=job.level, worker=getattr(job, 'worker_beat', None))
 
 
 def _failures_key(char):
@@ -933,6 +934,7 @@ class _Beat(threading.Thread):
         self.clock = clock
         self.ends = clock() + cap_seconds(job)
         self.done = threading.Event()
+        self.cancelled = threading.Event()
 
     def run(self):
         try:
@@ -953,6 +955,7 @@ class _Beat(threading.Thread):
                                              state=LongSearch.RUNNING)
             if not mine.update(beat=now) and not mine.exists():
                 # Deleted with its account, queued or run again: the other lanes no longer see it run
+                self.cancelled.set()
                 stop_solver()
             LongSearchLease.objects.filter(pk=_lease_id(self.lane),
                                            holder=self.holder).update(beat=now)
@@ -981,6 +984,10 @@ def _record_threads(job, granted):
         logger.warning('the threads of a long search could not be stored', exc_info=True)
 
 
+class PlannedStop(SystemExit):
+    """The supervisor asked the lane to stop."""
+
+
 def work_once(holder, lane=0, free_versions=False):
     """Runs the lane's next queued search if this worker holds the lane's lease; True when one ran."""
     close_old_connections()
@@ -994,18 +1001,26 @@ def work_once(holder, lane=0, free_versions=False):
     from chardata.search_effort import threads_of
     from fashionistapulp import lpproblem
     beat = _Beat(holder, job)
+    job.worker_beat = beat
     beat.start()
-    ended = False
+    ended = stopping = False
     try:
         with lpproblem.threads_for(threads_of(job.level), solver_threads.take) as granted:
             run(job, free_versions)
         ended = True
         _record_threads(job, granted)
+    except PlannedStop:
+        stopping = True
+        raise
     finally:
         beat.done.set()
         beat.join()
         if not ended:
             stop_solver()
-            release(holder, job.pk, lane, job.tries)
+            if stopping:
+                _retry_or_fail(this_run(job), timezone.now(), holder, lane)
+                release(holder, lane=lane)
+            else:
+                release(holder, job.pk, lane, job.tries)
         close_old_connections()
     return True

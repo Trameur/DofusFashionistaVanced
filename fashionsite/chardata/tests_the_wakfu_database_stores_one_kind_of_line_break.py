@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A dump written in text mode on Windows reads a stored CR LF back as two line breaks."""
+"""Wakfu database text must store line breaks as LF."""
 import os
 import sqlite3
 import sys

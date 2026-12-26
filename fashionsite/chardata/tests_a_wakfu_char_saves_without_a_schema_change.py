@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A build of Wakfu is an ordinary Char row, found only under its own version."""
+"""A Wakfu build uses a Char row scoped to its game version."""
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.http import Http404

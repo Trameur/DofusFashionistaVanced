@@ -33,6 +33,7 @@ Pipeline steps:
     stats/starting      store_starting_stats.py -> starting_stats/dofus2.json
     items/weapon-conversions store_weapon_conversions.py -> weapon_conversions/dofus2.json
     items/transcendence store_transcendence_runes.py -> transcendence/dofus2.json
+    monster-images      download_monster_images.py -> static monsters/dofus2/96/
     spell-icons         store_dofus2_spell_icons.py -> spells/dofus2/ (the renamed ones)
     resize              resize_images.py      -> 60x60 thumbnails
 """
@@ -200,8 +201,8 @@ def main() -> None:
     parser.add_argument("--images-only", action="store_true", help="Only run image steps")
     parser.add_argument("--no-resize", action="store_true", help="Skip 60x60 resize step")
     parser.add_argument("--from-client", action="store_true", default=True,
-                        help="The default: read the data and the resource icons of the version in the files Ankama serves "
-                             "to its launcher, nothing asked from dofusdude")
+                        help="The default: read the data, resource icons and monster pictures of the version in the files "
+                             "Ankama serves to its launcher, nothing asked from dofusdude")
     parser.add_argument("--community-sources", dest="from_client", action="store_false",
                         help="Go back to dofusdude for what the client gives")
     args = parser.parse_args()
@@ -421,6 +422,10 @@ def main() -> None:
     step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER)
 
     if do_images:
+        # Read from monster_names, which the drops and monster steps above write
+        if args.from_client:
+            step("monster-images", [PY, "download_monster_images.py", "--game-version", "dofus2",
+                                    "--client-dir", str(ITEMSCRAPER / "raw" / version)], cwd=ITEMSCRAPER)
         # No spell image archive in the Dofus 2 release: icons come from the Dofus 3 pool by id
         step("spell-icons", [PY, "store_dofus2_spell_icons.py"], cwd=ITEMSCRAPER)
 

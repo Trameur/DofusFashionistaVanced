@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""get_craft_jobs.py - build the crafted-item -> profession index from the raw
-dofusdude dump, so the encyclopedia can show "Craft: <job> (lvl N)" on item pages.
-
-recipes.json carries jobId + resultLevel per crafted item, jobs.json maps job ids
-to nameIds, and the <lang>.json files localize the names. Reuses the datacenter
-and translation loaders from get_monsters.py, which already handle both the
-dofus3/beta Unity serialization and the Dofus 2 / Touch plain-list format.
-
-Output: {result_ankama_id: {"job_ankama_id", "level", "names": {lang: name}}}
+"""Build the crafted-item to profession index.
 
 Usage (from repo root):
     python itemscraper/get_craft_jobs.py --dataset-dir itemscraper/raw/<version> \
@@ -32,8 +24,7 @@ DEFAULT_OUTPUT = Path("itemscraper/transformed_craft_jobs.json")
 
 
 def _load_recipes(path: Path):
-    """recipes.json has no per-recipe id key, so resolve the raw records
-    directly (Unity RefIds or a plain list) instead of an {id: record} map."""
+    """Return recipe records from a Unity RefIds export or a plain list."""
     data = _load_json(path)
     if isinstance(data, list):
         return [r for r in data if isinstance(r, dict)]
@@ -44,9 +35,7 @@ def _load_recipes(path: Path):
 def build_craft_jobs_index(dataset_dir: Path,
                            languages: Sequence[str] = LANGUAGES,
                            jobs_file: Path | None = None) -> Dict[str, Any]:
-    # The Dofus 2 release ships no jobs.json, but job ids have been stable since
-    # the 2.44 profession merge, so its pipeline borrows the dofus3 id->nameId
-    # table while the names still come from the dataset's own language files.
+    # Dofus 2 has no jobs.json and shares job IDs with Dofus 3.
     jobs = _load_datacenter_table(jobs_file or (dataset_dir / "jobs.json"))
     translations = _load_translations(dataset_dir, languages)
 

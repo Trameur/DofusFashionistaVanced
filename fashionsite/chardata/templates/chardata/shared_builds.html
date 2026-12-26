@@ -29,9 +29,11 @@
 <div class="shared-builds-container">
     <h1 align="center">{% if class_title %}{{ class_title }}{% else %}{% trans "Shared Builds" %}{% endif %}</h1>
     
+    {% if not nobody_shared %}
     <p class="text" align="center">
         {% if class_introduction %}{{ class_introduction }}{% elif current_game_version == 'wakfu' %}{% trans "Wakfu builds shared by players. Filter by class, level and role, open one, then copy it to make it yours." %}{% else %}{% trans "Browse and discover builds shared by the community. Click on any build to view details." %}{% endif %}
     </p>
+    {% endif %}
 
     {# The most-used page has no version prefix, only Dofus 3 links it #}
     {% if current_game_version == 'dofus3' %}
@@ -76,6 +78,7 @@
     </nav>
     {% endif %}
 
+    {% if not nobody_shared %}
     <div class="filters-section">
         <h2>{% trans "Search & Filter" %}</h2>
         <form method="get" action="{% game_url 'shared_builds' %}">
@@ -215,6 +218,7 @@
             </div>
         </form>
     </div>
+    {% endif %}
     
     {% if builds %}
         {% if not complete %}
@@ -376,12 +380,14 @@
                         <button class="vote-btn {% if build.user_liked %}active{% endif %}" 
                                 onclick="vote({{ build.char.id }}, 'like', this)"
                                 data-build-id="{{ build.char.id }}"
+                                aria-pressed="{{ build.user_liked|yesno:'true,false' }}"
                                 data-vote-type="like">
                             <span class="fm-st fm-st-like" aria-hidden="true"></span> {% trans "Like" %}
                         </button>
                         <button class="vote-btn {% if build.user_favorited %}active{% endif %}"
                                 onclick="vote({{ build.char.id }}, 'favorite', this)"
                                 data-build-id="{{ build.char.id }}"
+                                aria-pressed="{{ build.user_favorited|yesno:'true,false' }}"
                                 data-vote-type="favorite">
                             <span class="fm-st fm-st-fav" aria-hidden="true"></span> {% trans "Favorite" %}
                         </button>
@@ -439,12 +445,21 @@
         {% endif %}
     {% else %}
         <div class="no-builds">
-            {% if complete %}
+            {% if nobody_shared %}
+            <p>{% trans "Nobody has shared a build yet. Yours could be the first one here." %}</p>
+            <a href="{% game_url 'setup' %}" class="filter-button button-generic" style="display: inline-block; text-decoration: none;">{% trans "Create a build" %}</a>
+            {% elif complete %}
             {% trans "No shared builds found matching your criteria. Try adjusting your filters." %}
             {% else %}
             {% trans "This filter is still being prepared. Reload the page in a moment to see its builds." %}
             {% endif %}
         </div>
+        {% if page_obj.number > 1 %}
+        <div class="pagination">
+            <a href="{% querystring page=1 %}">{% trans "First" %}</a>
+            <a href="{% querystring page=previous_page %}">{% trans "Previous" %}</a>
+        </div>
+        {% endif %}
     {% endif %}
 
     {% if next_guides %}
@@ -562,7 +577,7 @@ function vote(buildId, voteType, button) {
         success: function(response) {
             if (response.success) {
                 // Toggle active class
-                $(button).toggleClass('active');
+                $(button).toggleClass('active').attr('aria-pressed', String(!isActive));
                 
                 // Update counts
                 $('#like-count-' + buildId).text(response.like_count);

@@ -36,6 +36,7 @@ services:
     build: .
     container_name: fashionista_web
     restart: unless-stopped
+    stop_grace_period: 120s
     mem_limit: 4608m
     logging:
       driver: "json-file"

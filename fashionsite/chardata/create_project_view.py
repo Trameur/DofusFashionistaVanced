@@ -53,25 +53,27 @@ from chardata.options import initial_build_options, set_options
 from chardata.options_view import posted_turn_choice, turn_reach_choice
 from chardata.presets import (DEFAULT_PRIORITY, FOCUS_LIMIT, GUARD_DEFAULT_PERCENT,
                               GUARD_PERCENTS, apply_edit_choices, apply_setup_choices,
-                              mode_boxes, move_priority_push, option_column_modes,
+                              default_build_weights, mode_boxes, move_priority_push, option_column_modes,
                               posted_choices, posted_guard, posted_weights_only,
                               preset_minimums, priorities, setup_boxes, setup_columns, setup_recipes,
                               shown_play_mode, stored_choices, stored_guard, weights_only,
-                              weights_only_offered, within_focus_limit)
+                              weights_only_offered, weights_follow_a_preset, within_focus_limit)
 from chardata.setup_edits import apply_edit_weight_groups, apply_touched_fields
 from chardata.setup_options import (apply_edit_dofus_group, apply_edit_option_groups,
                                     apply_option_groups, creation_scroll, edit_options_context,
                                     edit_options_state, more_options_context)
-from chardata.setup_preview import edit_panel_context, edit_state, panel_context
+from chardata.setup_preview import (detail_edits, edit_panel_context, edit_state, merged_details,
+                                    panel_context, weight_snapshot)
 from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
                                   ASPECT_TO_NAME)
 from chardata.supporters import is_supporter
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES, localized_stat_name
 from chardata.build_saves import locks_the_build
-from chardata.util import (build_section_url, json_for_script, on_off_to_bool, posted_gender, set_response, safe_int,
-                           get_char_or_raise, TESTER_USERS, HttpResponseText,
+from chardata.util import (base_stat_rows, build_section_url, json_for_script, on_off_to_bool, posted_gender,
+                           set_response, safe_int, get_char_or_raise, TESTER_USERS, HttpResponseText,
                            remove_cache_for_char, version_reverse)
+from chardata.wizard_sliders import _shown_value
 from chardata.version_compat import (filter_classes_for_version,
                                      class_exists_in_version,
                                      first_class_with_data)
@@ -172,9 +174,9 @@ def setup(request, char_id=0):
                 if can_create else None)
     else:
         more = edit_options_context(request, char)
-    base = base_stats_section(char, game_version, not is_new_char) if more else None
     locks = None if is_new_char else lock_section(request, char)
     state = _get_state_from_char(char, request)
+    base = base_stats_section(char, game_version, not is_new_char, state.get('base')) if more else None
     forbids = None if is_new_char else forbid_section(char, state['forbids'])
 
     return set_response(request,
@@ -267,34 +269,52 @@ def save_project(request, char_id=0):
     char_id = int(char_id)
     char = get_char_or_raise(request, char_id)
     
-    state = _get_state_from_post(request, char.game_version or 'dofus3')
-    if not within_focus_limit(state['char_build_aspects_set']):
-        return JsonResponse({'error': _too_many_focus_boxes()}, status=400)
+    edits = detail_edits(request.POST)
 
-    priority, play_mode = posted_choices(request.POST, char)
-    guard_pct = posted_guard(request.POST, char)
-    written = preset_minimums(char)
+    def changed(group):
+        return edits is None or group in edits
+
+    posted = _get_state_from_post(request, char.game_version or 'dofus3')
+    build = any(changed(key) for key in ('class', 'aspects', 'priority', 'play_mode'))
+    recompute = request.POST.get('reapply') == 'reapply'
+    snapshot = request.POST.get('reapply_if_weights')
+    if recompute and snapshot is not None and snapshot != weight_snapshot(char):
+        recompute = weights_follow_a_preset(char)
+    choices = recompute or build or any(changed(key) for key in ('level', 'guard_pct', 'weights_only'))
+    written = preset_minimums(char) if choices else None
+    state = dict(posted, char_class=char.char_class, char_level=char.level)
+    if choices:
+        if not recompute and build:
+            priority_before = stored_choices(char)[0]
+            boxes_before = get_char_aspects(char)
+        char_class, level, boxes, priority, play_mode, _ = merged_details(
+            char, edits, posted['char_class'], posted['char_level'], posted['char_build_aspects_set'],
+            *posted_choices(request.POST, char))
+        if changed('aspects') and not within_focus_limit(boxes):
+            return JsonResponse({'error': _too_many_focus_boxes()}, status=400)
+        state.update(char_class=char_class, char_level=level)
     with transaction.atomic():
-        _save_state_to_char(state, char)
+        _save_state_to_char(state, char, edits)
         if 'gender' in request.POST:
             char.gender = posted_gender(request.POST.get('gender'))
-        unlocked = remove_invalid_inclusions(char, state['char_level'], char.char_class)
+        unlocked = remove_invalid_inclusions(char, char.level, char.char_class)
 
-        recompute = request.POST.get('reapply') == 'reapply'
-        keep = not recompute and request.POST.get('keep_choices') == '1'
-        priority_before = stored_choices(char)[0]
-        boxes_before = get_char_aspects(char)
-        apply_edit_choices(char, state['char_build_aspects_set'], priority, play_mode,
-                           recompute, guard_pct=guard_pct, keep=keep, written=written,
-                           weights_only=posted_weights_only(request.POST, char))
-        if not recompute:
-            priority_now = stored_choices(char)[0]
-            moved = priority_now != priority_before or set(get_char_aspects(char)) != set(boxes_before)
-            if moved and {priority_before, priority_now} != {DEFAULT_PRIORITY}:
-                move_priority_push(char, priority_before, boxes_before)
+        if choices:
+            keep = request.POST.get('keep_choices') == '1' if edits is None else build
+            guard = posted_guard(request.POST, char) if changed('guard_pct') else None
+            only = posted_weights_only(request.POST, char) if changed('weights_only') else None
+            apply_edit_choices(char, boxes, priority, play_mode, recompute, keep=keep,
+                               written=written, guard_pct=guard, weights_only=only)
+            if not recompute and build:
+                priority_now = stored_choices(char)[0]
+                moved = priority_now != priority_before or set(get_char_aspects(char)) != set(boxes_before)
+                if moved and {priority_before, priority_now} != {DEFAULT_PRIORITY}:
+                    move_priority_push(char, priority_before, boxes_before)
         apply_edit_option_groups(request, char)
-        _store_turn_choice(request, char)
-        store_posted_aim(char, request.POST)
+        if changed('turn'):
+            _store_turn_choice(request, char)
+        if changed('aim'):
+            store_posted_aim(char, request.POST)
         apply_edit_dofus_group(request, char)
         forbid_notes = apply_edit_forbid_group(char, request.POST)
         locked = apply_edit_lock_group(char, request.POST)
@@ -306,6 +326,14 @@ def save_project(request, char_id=0):
         remove_cache_for_char(char_id)
 
     state = _get_state_from_char(char, request)
+    if edits is not None and (
+            posted['char_level'] != char.level or posted['char_class'] != char.char_class
+            or posted['char_build_aspects_set'] != {key for key, on in state['char_build_aspects'].items() if on}
+            or request.POST.get('priority', state['priority']) != state['priority']
+            or request.POST.get('play_mode', state['play_mode']) != state['play_mode']):
+        defaults = default_build_weights(char)
+        state['weights']['defaults'] = {key: _shown_value(defaults.get(key, 0))
+                                        for key in state['weights']['weights']}
     if locked:
         state['locks'].update(locked)
     if unlocked:
@@ -450,7 +478,7 @@ def _store_turn_choice(request, char):
     if choice:
         set_options(char, choice)
 
-def live_checks(request, char, lock_notes):
+def live_checks(request, char, lock_notes, base_rows=None):
     """What the build details page flags without a solve: minimums above their cap, maximums under their minimum, locks the build cannot wear, settings changed since the set."""
     weights = []
     over = minimums_above_their_cap(char)
@@ -469,7 +497,7 @@ def live_checks(request, char, lock_notes):
                       for entry in conflicts)))
     return {'weights': weights,
             'locks': sorted(lock_notes),
-            'changed': settings_changed_since_the_set(request, char) is True}
+            'changed': settings_changed_since_the_set(request, char, base_rows) is True}
 
 # TODO: This state should be a class.
 def _get_state_from_char(char, request=None):
@@ -496,12 +524,13 @@ def _get_state_from_char(char, request=None):
         state['named_by_us'] = named_by_the_site(char)
         state['more'] = edit_options_state(char)
         state['weights'] = edit_state(char)
-        state['base'] = section_state(char)
+        base_rows = base_stat_rows(char)
+        state['base'] = section_state(char, base_rows)
         state['locks'] = lock_section_state(char)
         state['forbids'] = forbid_section_state(char)
         state['gender'] = 1 if char.gender == 1 else 0
         if request is not None:
-            state['checks'] = live_checks(request, char, state['locks']['notes'])
+            state['checks'] = live_checks(request, char, state['locks']['notes'], base_rows)
     return state
 
 def _get_state_from_post(request, game_version):
@@ -525,14 +554,19 @@ def _get_state_from_post(request, game_version):
             'char_build_aspects_set': aspects_set,
             'where_to_go': where_to_go}
 
-def _save_state_to_char(state, char):
-    # The page fills this with the character name and level, and the name can be blank
-    char.name = cleaned_at_creation(state['proj_name'],
-                                    state.get('char_class'),
-                                    state.get('char_level'))
-    char.char_name = state['char_name']
+def _save_state_to_char(state, char, edits=None):
+    proposed = edits is not None and 'proposed' in edits and named_by_the_site(char)
+    if edits is None or 'charname' in edits:
+        char.char_name = state['char_name']
     char.level = state['char_level']
     requested_class = state['char_class']
+    if edits is None or 'project' in edits:
+        char.name = cleaned_at_creation(state['proj_name'], requested_class, char.level)
+    elif proposed:
+        name = '%s %s' % ((char.char_name or '').strip(), char.level)
+        char.name = cleaned_at_creation(name, requested_class, char.level)
+    if edits is not None and 'class' not in edits:
+        return
     char_version = getattr(char, 'game_version', None) or 'dofus3'
     if (requested_class in CHARACTER_CLASSES
             and class_exists_in_version(requested_class, char_version)):

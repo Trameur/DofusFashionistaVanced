@@ -17,8 +17,6 @@ TEAM_WITH_CASTER = 4
 OTHER_TEAM = 8
 TEAM_WITHOUT_CASTER = 128
 
-#: Armor rows of the class spells of the item database (build 1.94.3.65), without (measured
-#: on build 1.93.1) and with the stored trigger bytes
 DATABASE_ARMOR_ROWS = 253
 UNITS_WITHOUT_BYTES = {'caster': 82, 'team': 100, 'own summon': 10, 'targeted': 3, 'unknown': 54}
 OUTPUTS_WITHOUT_BYTES = {'allies': 85, 'caster': 82, 'allies+caster': 9, 'allies+enemies': 3,
@@ -29,7 +27,7 @@ OUTPUTS_WITH_BYTES = {'allies': 85, 'caster': 127, 'allies+caster': 9, 'allies+e
 
 
 def params(*values):
-    """Group parameters, one value per slot, each as the (base, per level) pair the table stores."""
+    """Return alternating base and per-level values, one pair per slot."""
     out = []
     for value in values:
         out += [value, 0]
@@ -48,7 +46,7 @@ def listener_lists(index=0):
 
 
 def database(effects, groups=(), roots=(), range_min=1, range_max=4, with_bytes=False, passive=False):
-    """A table of one spell, number 1, with the given effects, groups ({group: [children]}) and roots."""
+    """Return a database with one spell. Groups map group IDs to child effects."""
     conn = sqlite3.connect(':memory:')
     extra = ', trigger_side integer, trigger_target integer, trigger_caster integer' if with_bytes else ''
     conn.execute('create table effects (id integer primary key, action integer, area_shape integer, '

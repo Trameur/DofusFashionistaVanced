@@ -16,9 +16,9 @@ except ImportError:
 ROUND = [[], [], [], [], [], [1003], []]
 HERD_PROTECTOR = 7005
 TOP = 245
-# Its two action points come on every other turn, the second one the first time
+# State 4570 grants AP on alternating turns.
 LEFT_OUT = {('state', 4570)}
-# (passive, stat, value at level 245) as the client's own text gives them
+# (passive ID, stat, value at level 245) from client text
 FIXED = ((7005, 'final_dmg_in_percent', -20), (6992, 'final_dmg_in_percent', 25),
          (6992, 'armor_given_percent', -100), (4795, 'hp', 735),
          (8677, 'final_heal_in_percent', 25))

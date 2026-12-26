@@ -2,6 +2,7 @@
 """The lines a copied build carries beside its pieces and rolls: sex, TemporiX, weapon element, runes, placed exos."""
 
 import re
+import weakref
 from functools import lru_cache
 
 from django.utils.translation import gettext as _
@@ -26,15 +27,48 @@ _TRANSCENDENCE = re.compile(
 _EXO_LINE = re.compile(r'exo\s*:\s*(\S.*)$', re.I)
 
 
+_SHARED_NAMES = weakref.WeakKeyDictionary()
+
+
+def _shared_names(structure, language):
+    """Levels of pieces sharing both a translated name and a slot in this catalogue."""
+    from chardata.forgemagie_view import _normalized_text, _search_level, _search_types
+    known = _SHARED_NAMES.setdefault(structure, {})
+    if language in known:
+        return known[language]
+    levels = {}
+    top = _search_level(structure)
+    for kind in _search_types(structure, True):
+        for item in structure.get_unique_items_by_type_and_level(kind, top):
+            if not item.removed:
+                name = structure.get_item_name_in_language(item, language)
+                levels.setdefault((kind, _normalized_text(name)), []).append(item.level)
+    known[language] = {key: values for key, values in levels.items() if len(values) > 1}
+    return known[language]
+
+
+def piece_name(structure, language, kind, item):
+    from chardata.forgemagie_view import _normalized_text
+    name = getattr(item, 'localized_name', None) or item.name
+    levels = _shared_names(structure, language).get((kind, _normalized_text(name)))
+    if not levels:
+        return name
+    number = ' #%d' % item.id if levels.count(item.level) > 1 else ''
+    return '%s (%s %d%s)' % (name, _('lvl'), item.level, number)
+
+
 def sex_line(char):
     """"Sex: Female", None for a male build, which a pasted text is by default."""
     return '%s: %s' % (_('Sex'), _('Female')) if char.gender == 1 else None
 
 
-def temporix_line(char):
-    from chardata.options import get_options
-    return (TEMPORIX_LINE if version_has_temporix(char.game_version)
-            and get_options(char).get('temporix') else None)
+def temporix_line(char, options=None):
+    if not version_has_temporix(char.game_version):
+        return None
+    if options is None:
+        from chardata.options import get_options
+        options = get_options(char)
+    return TEMPORIX_LINE if options.get('temporix') else None
 
 
 def weapon_lines(char):
@@ -208,7 +242,7 @@ def read(line, version, item, under_our_header):
     exo = _EXO_LINE.match(line) if under_our_header else None
     if exo:
         from chardata.text_build_import import _lit_exos
-        options = [(option, count) for option, count in _lit_exos(exo.group(1)).items() if count]
+        options = [(option, count) for option, count in _lit_exos(exo.group(1))[0].items() if count]
         if len(options) == 1:
             option, count = options[0]
             return 'exo', option[:-len('_exo')] if count == 1 else None

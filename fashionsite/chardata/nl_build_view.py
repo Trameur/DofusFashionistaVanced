@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Build generator driven by a free-text request, parsed by nl_parser."""
+"""Build generation from free-text requests."""
 
 from django.http import HttpResponseRedirect
 from django.utils.translation import gettext as _, get_language
@@ -24,7 +24,7 @@ from chardata.util import (set_response, version_free_canonical,
                            version_reverse)
 
 
-# Clicking a chip fills the box, so every example must itself parse to a class.
+# Each example must name a class the parser recognizes.
 EXAMPLE_QUERIES_BY_LANG = {
     'en': ['Iop 200 earth PvM', 'Cra agi pvp level 150', 'Eniripsa fire healer',
            'Enutrof farm drop 100'],
@@ -58,7 +58,6 @@ def _aspect_labels(aspects):
 
 
 def _interpretation(parsed, confirmed):
-    """Human-readable echo of what the parser understood."""
     if confirmed:
         cls = parsed['char_class']
         return {
@@ -131,7 +130,6 @@ def smart_build(request):
         return HttpResponseRedirect(version_reverse(request, 'tailoring', char.id))
 
     return set_response(request, 'chardata/smart_build.html', {
-        # Same page under every version, only the footer's version line changes; canonical at the unversioned address
         'canonical_path': version_free_canonical('smart_build'),
         'query': '',
         'examples': _example_queries(),

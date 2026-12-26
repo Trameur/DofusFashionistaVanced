@@ -14,20 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""One URL slug per guide and language.
-
-Written down rather than derived at import time: computing a slug from the
-title would mean an editorial tweak to a title silently moves a published URL
-and drops whatever ranking it had.
-
-The English slug is the guide key itself, so the URLs already indexed do not
-move. The others were derived from the localised titles, then adjusted where a
-mechanical cut read badly or where two languages landed on the same string.
-
-Two rules the tests enforce: every guide has a slug in every language it is
-translated into, and no two entries share a slug -- the slug is what tells the
-view which language to serve, so a duplicate would make the URL ambiguous.
-"""
+"""Stable guide URL slugs by language. The English slug is the guide key."""
 
 GUIDE_SLUGS = {
     'getting-started': {

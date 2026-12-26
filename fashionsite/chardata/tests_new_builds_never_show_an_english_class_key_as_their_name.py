@@ -1,7 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Quick start and import both go through create_build; neither should
-leave the raw English class key where the reader's language expects a
-localized name."""
+"""Quick start and import display localized class names for new builds."""
 
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase

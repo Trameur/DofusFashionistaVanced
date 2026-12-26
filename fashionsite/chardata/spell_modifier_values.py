@@ -1,9 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What the spell modifiers of each piece add to a build's best turn, priced in its objective.
-
-A piece is worth its best_turn gain on a set of the build, at each AP from the one that set
-reaches, times the lowest price the weights pay for a point of that turn through a damage stat.
-"""
+"""Value equipment spell modifiers by their gain in best-turn damage."""
 
 import copy
 from itertools import combinations
@@ -18,16 +14,13 @@ from fashionistapulp.structure import (fits_the_class, get_current_game_version,
                                        level_to_wear)
 
 CHARACTERISTICS = ('str', 'int', 'cha', 'agi')
-# A characteristic is played when it weighs at least this share of the heaviest one
 PLAYED_SHARE = 0.7
-# The damage stats a turn is priced through, each raised by its step
 PRICE_STEPS = (('pow', 20), ('ch', 5), ('cridam', 10), ('dam', 10), ('perspedam', 5))
 CHARACTERISTIC_STEP = 20
 ELEMENT_DAMAGE_STEP = 10
-# AP totals priced from the one reached when the version has no AP cap
 UNCAPPED_TIERS = 6
 GAINS_KEPT = 5000
-# The panel rounds its cast and delayed totals apart
+# The spells panel rounds immediate and delayed damage separately.
 PANEL_ROUNDING = 2
 
 _CHANGERS = {}
@@ -43,7 +36,6 @@ def played_characteristics(weights):
 
 
 def ap_tiers(game_version, reached_ap, temporix=False):
-    """The AP totals priced: from the one the set reaches up to the cap."""
     lowest = max(int(reached_ap or 0), 1)
     cap = get_stat_maximum(game_version, temporix=temporix).get('AP')
     highest = cap if cap else lowest + UNCAPPED_TIERS - 1
@@ -51,15 +43,13 @@ def ap_tiers(game_version, reached_ap, temporix=False):
 
 
 def _reads(castable):
-    """What best_turn reads of a cast that a modifier can change."""
     rows = [[(row.min_dam, row.max_dam) for row in alternative]
             for alternative in (castable.plain_alternatives + castable.crit_alternatives)]
     return (castable.cost, castable.limit, sorted((castable.bonus_stats or {}).items()), rows)
 
 
 def turn_changers(game_version, char_class, level):
-    """[(item ids, {spell id: [SpellModifier]})] for the pieces the class can wear whose
-    modifiers change a cast of its turn."""
+    """Return [(item IDs, {spell ID: [SpellModifier]})] for spells changed by wearable items."""
     key = (game_version, char_class, level)
     if key in _CHANGERS:
         return _CHANGERS[key]
@@ -96,7 +86,7 @@ def _castables(game_version, char_class, level, weapon, modifiers=None, reach=MI
 
 
 def _raises(elements):
-    """(stat keys, step) of each way turn_prices raises the turn."""
+    """Return [(stat keys, step)] for the damage price checks."""
     out = [(tuple(elements), CHARACTERISTIC_STEP)] if elements else []
     out += [((ELEMENT_DAMAGE[element],), ELEMENT_DAMAGE_STEP) for element in elements]
     return out + [((key,), step) for key, step in PRICE_STEPS]
@@ -104,8 +94,7 @@ def _raises(elements):
 
 def turn_prices(game_version, char_class, level, stats, elements, ap, weapon=None,
                 reach=MIXED, distance=MIN_DISTANCE):
-    """(best turn, {stat keys: its gain per unit}), the gains read on the casts of that turn;
-    the played characteristics are raised together."""
+    """Return (best-turn damage, {stat keys: damage gained per point})."""
     spells = _castables(game_version, char_class, level, weapon, reach=reach, distance=distance,
                         range_total=range_of(stats))
     base, order = best_turn(stats, spells, ap, game_version=game_version, caster_level=level,
@@ -123,7 +112,6 @@ def turn_prices(game_version, char_class, level, stats, elements, ap, weapon=Non
 
 
 def turn_price(weights, per_unit):
-    """The lowest objective value the weights pay for one point of turn through a damage stat."""
     prices = [sum((weights or {}).get(key) or 0 for key in keys) / gain
               for keys, gain in per_unit.items() if gain > 0]
     prices = [price for price in prices if price > 0]
@@ -140,8 +128,7 @@ def _modifiers(*changers):
 
 def item_gains(game_version, char_class, level, stats, elements, ap, weapon=None,
                reach=MIXED, distance=MIN_DISTANCE):
-    """({item id: turn gain}, {(item id, item id): turn lost worn together}, the per unit gains
-    of turn_prices) at one AP total."""
+    """Return ({item ID: damage gain}, {(item ID, item ID): overlap loss}, gains per stat point)."""
     worn_weapon = getattr(weapon, 'weapon', None)
     key = (game_version, char_class, level, tuple(sorted(stats.items())), elements, ap,
            getattr(worn_weapon, 'id', None), getattr(worn_weapon, 'element_maged', None),
@@ -181,8 +168,7 @@ def item_gains(game_version, char_class, level, stats, elements, ap, weapon=None
 
 def modifier_values(game_version, char_class, level, weights, stats, temporix=False,
                     weapon=None, reach=MIXED, distance=MIN_DISTANCE):
-    """({item id: {AP: objective value}}, {(item id, item id): {AP: objective value}}) on stats,
-    the stats of a set of the build, and weapon, its WeaponCastable or None."""
+    """Return (item values, pair overlap values), each keyed by item or pair and then by AP."""
     if not char_class or not level or not stats:
         return {}, {}
     elements = played_characteristics(weights)
@@ -213,7 +199,6 @@ def credited(modifier_values, modifier_overlaps, worn, ap):
 
 
 class _WithoutModifiers(object):
-    """solution with the pieces of item_ids carrying no spell modifier."""
 
     def __init__(self, solution, item_ids):
         self._solution = solution
@@ -226,7 +211,7 @@ class _WithoutModifiers(object):
 
 
 def _unmodified(piece):
-    # worn_spell_modifiers skips a piece without an Ankama id
+    # worn_spell_modifiers skips items without an Ankama ID.
     hidden = copy.copy(piece)
     hidden.ankama_id = None
     return hidden
@@ -237,7 +222,6 @@ def _panel_total(combo):
 
 
 def true_gain(char, solution, game_version, item_ids):
-    """The spells panel's best turn on solution less the same with no spell modifier from item_ids."""
     from chardata.spells_view import _best_combo
     return (_panel_total(_best_combo(char, solution, game_version,
                                      note_without_buffs=False, count_reach=False))
@@ -247,7 +231,7 @@ def true_gain(char, solution, game_version, item_ids):
 
 
 def pays_at_the_true_turn(char, priced_input, found, reference):
-    """Whether the priced pieces of found, a set solved on priced_input, add their credit to the panel's best turn."""
+    """Check whether the panel damage gain covers the solver credit."""
     from chardata.spells_view import _weapon_castable
     game_version = get_current_game_version()
     values = priced_input.modifier_values or {}

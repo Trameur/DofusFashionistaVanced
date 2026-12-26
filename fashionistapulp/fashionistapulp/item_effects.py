@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Special item effects as stat equivalents, one generated table per game version."""
+"""Stat equivalents for special item effects by game version."""
 
 import hashlib
 import json
@@ -31,12 +31,11 @@ PSEUDO_KEYS = ('final', 'played_char')
 STAT_KEYS = ELEMENT_KEYS + ('hp', 'ap', 'mp', 'ch', 'pow', 'dam', 'perspedam', 'lock', 'dodge',
                             'apres', 'mpres', 'apred', 'mpred', 'pshdam')
 EQUIVALENT_KEYS = frozenset(PSEUDO_KEYS + STAT_KEYS)
-# No evaluator measures shields, heals or damage reductions: only an HP loss is paid
+# Cost-only stats count only when negative.
 COST_ONLY_KEYS = ('hp',)
-# No evaluator sees the gains of an estimated entry: only its losses are paid
+# An estimated effect is omitted if any stat gain is positive.
 COST_ONLY_STATUSES = ('estimated',)
 
-# Worth depends on the wearer's class, which effect_term does not read
 CLASS_BOUND_RULES = ('class_item_spell_modifiers',)
 
 _MARKUP = [(re.compile(r'<sprite name="[^"]*">\s*'), ''),
@@ -60,7 +59,7 @@ def _normalized_lines(lines):
 
 
 def canonical_text(lines):
-    """The effect's wording without markup, bullets, a title line or line breaks."""
+    """Strip markup, bullets, headings and line breaks from effect text."""
     kept = []
     for index, line in enumerate(_normalized_lines(lines)):
         line = _BULLET.sub('', line)
@@ -88,17 +87,16 @@ def _load(directory, version, cache):
 
 
 def load_effect_table(version):
-    """The version's own table, or None: never another version's."""
     return _load(TABLE_DIR, version, _tables)
 
 
 def load_client_rows(version):
-    """The fingerprints of the client's item effect rows (itemscraper/store_item_effect_rows.py), or None."""
+    """Return client item effect fingerprints, or None."""
     return _load(CLIENT_ROWS_DIR, version, _client_rows)
 
 
 def items_with_other_rows(table, client_rows):
-    """'<id> <name>' of each item worth something in the table whose client rows are not the ones it was measured on."""
+    """Return "<id> <name>" strings for valued items with different client effect rows."""
     return ['%s %s' % (key, entry['name']['en']) for key, entry in ((table or {}).get('items') or {}).items()
             if (entry.get('equivalents') or entry.get('damage_without_amount'))
             and entry.get('rows') != client_rows['items'].get(key)]
@@ -117,7 +115,6 @@ def versions_with_effect_table():
 
 
 def played_characteristics(weights):
-    """Characteristics weighted at least PLAYED_SHARE times the heaviest one."""
     top = max(weights.get(key, 0) for key in ELEMENT_KEYS)
     return [key for key in ELEMENT_KEYS
             if weights.get(key, 0) > 0 and weights.get(key, 0) >= PLAYED_SHARE * top]
@@ -138,7 +135,7 @@ def is_valued(entry):
 
 
 def counted_equivalents(entry, played):
-    """The equivalents that count for a bearer of `played`: an estimate counts when all of it is a cost."""
+    """Return {stat key: equivalent value} for the played characteristics."""
     by_count = (entry.get('equivalents_by_elements') or {}).get(str(len(played)))
     amounts = {stat: amount for stat, amount in (entry['equivalents'] if by_count is None else by_count).items()
                if stat != 'sets'}
@@ -148,7 +145,6 @@ def counted_equivalents(entry, played):
 
 
 def effect_term(entry, weights, level):
-    """Objective weight of wearing the item: its stat equivalents times the build's weights."""
     if not is_valued(entry):
         return 0
     played = played_characteristics(weights)

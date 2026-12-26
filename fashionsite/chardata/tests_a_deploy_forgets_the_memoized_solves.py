@@ -32,4 +32,4 @@ class ADeployForgetsTheMemoizedSolvesTests(TestCase):
         self.assertLess(script.index('manage.py migrate'),
                         script.index('manage.py clear_solution_cache'))
         self.assertLess(script.index('manage.py clear_solution_cache'),
-                        script.index('exec gunicorn'))
+                        script.index('exec python supervise_web.py'))

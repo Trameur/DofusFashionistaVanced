@@ -14,11 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Reading the pickled columns of a Char without taking the page down.
-
-Its own module, and deliberately importing nothing from the project: every
-reader of these columns lives lower in the import graph than chardata.util.
-"""
+"""Read pickled character fields."""
 
 import logging
 import pickle
@@ -27,14 +23,7 @@ logger = logging.getLogger(__name__)
 
 
 def read_char_blob(blob, default, field, char=None):
-    """A pickled char column, or the default when it no longer reads back.
-
-    These columns hold pickles of objects that have been renamed and moved
-    over the years, and one that fails used to raise straight out of whatever
-    page read it: the public gallery answered 500 for every visitor because a
-    single shared build had an unreadable minimum_stats. A build that lost its
-    minimums is worth more to its owner than a page nobody can open.
-    """
+    """Return the unpickled field, or the default if it cannot be read."""
     if not blob:
         return default
     try:

@@ -23,17 +23,15 @@ import json
 import sys
 from subprocess import call
 
-# Determine the correct python command
 PYTHON_CMD = sys.executable if platform.system() != "Windows" else "python"
 
-# Configuration folder for the operating system
 if platform.system() == 'Windows':
     CONFIG_DIR = os.path.join(os.environ['APPDATA'], 'fashionista')
 else:
     CONFIG_DIR = '/etc/fashionista'
 
 def load_config():
-    """Load the database configuration from a JSON file."""
+    """Read gen_config.json as JSON."""
     config_file_path = os.path.join(CONFIG_DIR, 'gen_config.json')
     try:
         with open(config_file_path, 'r') as config_file:
@@ -44,9 +42,8 @@ def load_config():
         exit(1)
 
 def main():
-    # Load database credentials
     config = load_config()
-    db_user = config.get('mysql_USER', 'root')  # Default to 'root' if not specified
+    db_user = config.get('mysql_USER', 'root')
     db_password = config.get('mysql_PASSWORD', '')
     db_name = 'fashionista'
 

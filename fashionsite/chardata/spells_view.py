@@ -84,7 +84,6 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
     shared_spells = without_unworn_item_spells(every_shared_spell, [solution])
     unworn = [spell for spell in every_shared_spell if spell not in shared_spells]
     reference = reference_by_spell_id(game_version, char_class)
-    # The item spells every class casts have their own block
     shared_reference = reference_by_spell_id(game_version, 'default')
     partenaires = _variant_partner_names(
         class_spells + shared_spells, game_version,
@@ -112,7 +111,6 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
             web_digest['reference'] = _reference_digest(
                 entry, modifiers.get(spell_id))
         digests.append(web_digest)
-    # Spells that neither hurt nor buff
     shown ={getattr(spell, 'spell_id', None) for spell in class_spells}
     for spell_id, entry in reference.items():
         if spell_id not in shown:
@@ -135,7 +133,6 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
         percents = reach_percents.get(web_digest.get('canonical', WEAPON_REACH))
         if percents:
             web_digest['reach_percent'] = percents
-    # Local import: solution_view imports _best_combo from here
     from chardata.solution_view import pieces_above_the_character_level
     hors_niveau = pieces_above_the_character_level(char, solution)
     digests_json = jsonpickle.encode(digests, unpicklable=False)
@@ -155,7 +152,7 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                          'pieces_above_level_text': ', '.join(
                              '%s %s' % (piece['name'], piece['level'])
                              for piece in hors_niveau),
-                         # Retro states a critical rate as the X of 1/X.
+                         # Retro stores critical rates as X for a 1/X chance.
                          'crit_is_fraction': main_game(game_version) == 'retro',
                          'heal_rounding': _heal_rounding(game_version) or '',
                          'char_stats_json': stats_json,
@@ -168,7 +165,6 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
                          'canonical_path': (
                              spells_linked_path(char, encoded_char_id)
                              if char.link_shared and encoded_char_id else ''),
-                         # The url carries the version, not the language
                          'hreflang_urls': {},
                          'no_class_spells': len(class_spells) == 0,
                          'names_are_english': _names_are_english(
@@ -177,7 +173,7 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
 
 
 def _turns_of_the_page(request, char, solution, game_version):
-    """The two panels, a slow turn 'waiting' for the page to ask for it alone."""
+    """Return both panels, with a waiting marker for a turn the page requests separately."""
     from chardata.middleware import looks_like_a_robot
     from chardata.turn_limits import PAGE_CPU_SECONDS, SearchStopped, at_most
     from chardata.turn_requests import quick_searches
@@ -229,7 +225,6 @@ def _variant_partner_names(spells, game_version, entries=()):
 
 
 def _reference_digest(entry, modifiers=None):
-    """What the game says about a spell, in the reader's language."""
     language = get_supported_language()
     digest = {'description': localized(entry, 'description', language),
               'kind': localized(entry, 'kind', language),
@@ -249,7 +244,6 @@ _CAST_KEYS = ('ap', 'per_turn', 'per_target', 'cooldown')
 
 
 def _modified_ranks(digest, modifiers):
-    """The cost, limits and range of each rank once the worn items apply."""
     lists = [digest.get(key) for key in _CAST_KEYS]
     out = {key: list(values) for key, values in zip(_CAST_KEYS, lists)
            if values}
@@ -266,7 +260,7 @@ def _modified_ranks(digest, modifiers):
 
 
 def _item_notes(modifiers, game_version):
-    """['Item: -1 AP, +1 per turn'], one line per worn item changing the spell."""
+    """Return one formatted note per worn item that modifies the spell."""
     phrases = {}
     for modifier in modifiers or ():
         phrase = _modifier_phrase(modifier, game_version)
@@ -289,7 +283,6 @@ def _modifier_phrase(modifier, game_version):
     if modifier.kind == 'cooldown_set':
         return '%s %d' % (_('Cooldown'), modifier.amount)
     if modifier.kind == 'critical':
-        # Retro counts critical hits as the X of 1/X, not in percent
         if main_game(game_version) == 'retro':
             return '%s %s' % (value, _('crit'))
         return '%s%% %s' % (value, _('crit'))
@@ -308,7 +301,6 @@ def _modifier_phrase(modifier, game_version):
 
 def _create_reference_web_digest(entry, game_version, char_level=None,
                                  modifiers=None):
-    """A spell that neither hurts nor buffs, with no damage table."""
     language = get_supported_language()
     name = localized(entry, 'name', language)
     levels = entry.get('levels') or [1]
@@ -332,7 +324,7 @@ def _create_reference_web_digest(entry, game_version, char_level=None,
             'item_stats': bonus_stats(modifiers)}
 
 
-# Retro and Touch spell icons are filed under their French names
+# Retro and Touch spell icon filenames use French names.
 SPELL_ICON_LANGUAGE = {'dofus3': 'en', 'beta': 'en', 'dofus2': 'en',
                        'retro': 'fr', 'touch': 'fr'}
 SPELL_ICON_LANGUAGE['touchbeta'] = SPELL_ICON_LANGUAGE['touch']
@@ -342,12 +334,11 @@ _shared_icon_names = {}
 
 
 def _icon_language(game_version):
-    """The language a version's spell icons are filed under: its own entry, then its main game's."""
     return SPELL_ICON_LANGUAGE.get(game_version, SPELL_ICON_LANGUAGE.get(main_game(game_version), 'en'))
 
 
 def _shared_icon_name_keepers(game_version):
-    """{name: lowest id} for the names several spells share; the others are filed as "<name> (<id>)"."""
+    """Return {name: lowest ID} for shared names. Other spells use '<name> (<id>)'."""
     if game_version not in _shared_icon_names:
         langue = _icon_language(game_version)
         ids_by_name = {}
@@ -374,7 +365,6 @@ def _spell_icon_name(name, spell_id, game_version):
 
 
 def _reference_icon_name(entry, shown_name, game_version=None):
-    """The icon file's name, in the language that version files them under."""
     langue = _icon_language(game_version)
     name = localized(entry, 'name', langue) or shown_name
     return _spell_icon_name(name, entry.get('id'), game_version)
@@ -393,7 +383,6 @@ def _create_weapon_web_digest(weapon):
         get_current_game_version(), getattr(weapon, 'conversions', None),
         kinds=('steal', 'heal')) if getattr(weapon, 'forge_explicit', False) else [])
     web_digest['image_url'] = static(get_image_url(weapon.type, weapon.name))
-    # Same fields as a spell's reference
     web_digest['reference'] = {
         'description': '',
         'kind': getattr(weapon, 'weapon_type', '') or '',
@@ -446,7 +435,6 @@ def _spell_reference_by_id(game_version):
 
 
 def _linked_spell_id(spell, game_version):
-    """Id of the spell this one shares a slot with, looked up in its own class."""
     spell_id = getattr(spell, 'spell_id', None)
     for spells in get_damage_spells_for_version(game_version).values():
         if spell_id is None or not any(
@@ -459,7 +447,7 @@ def _linked_spell_id(spell, game_version):
 
 
 def _localized_spell_name(name, language, game_version, spell_id=None):
-    # Retro and Touch name maps are keyed by the French name
+    # Retro and Touch name maps use French names as keys.
     version_names = None
     if main_game(game_version) == 'retro':
         version_names = retro_spell_module(game_version).RETRO_SPELL_NAMES
@@ -468,7 +456,7 @@ def _localized_spell_name(name, language, game_version, spell_id=None):
     if version_names is not None:
         names = version_names.get(name)
         if not names and spell_id is not None:
-            # The name map holds the damage spells only, the reference every class spell
+            # The name map holds damage spells only. The reference holds all class spells.
             entry = _spell_reference_by_id(game_version).get(spell_id)
             if entry is not None and (entry.get('name') or {}).get('fr') == name:
                 names = entry['name']
@@ -481,7 +469,6 @@ def _localized_spell_name(name, language, game_version, spell_id=None):
         if given:
             return given
         entry = _spell_reference_by_id(game_version).get(spell_id)
-        # A spell named after its item (Ebony Dofus) keeps its own map entry
         if entry is not None and localized(entry, 'name', 'en') == name:
             return localized(entry, 'name', language) or name
     return get_localized_spell_name(name, language)
@@ -491,7 +478,6 @@ _own_spell_icons = {}
 
 
 def _own_spell_icon_names(game_version):
-    """Spells the version has its own icon for; the rest use the Dofus 3 folder."""
     if game_version not in _own_spell_icons:
         _own_spell_icons[game_version] = frozenset(
             name[:-4] for name in list_static_dir('chardata/spells/' + game_version)
@@ -500,7 +486,7 @@ def _own_spell_icon_names(game_version):
 
 
 def _spell_image_url(spell_name, game_version):
-    # Same escaped stem the scrapers write (Windows reserves names like Con)
+    # The scraper and viewer share the filename escaping for Windows reserved names.
     stem = safe_asset_stem(spell_name)
     if game_version in ('retro', 'touch'):
         spell_dir = 'chardata/spells/%s/' % game_version
@@ -517,7 +503,6 @@ def _spell_image_url(spell_name, game_version):
 
 
 def _weapon_castable(solution, reach=MIXED, distance=MIN_DISTANCE):
-    """The equipped weapon as one more thing the turn can spend its AP on, None when out of reach."""
     from chardata.spell_combo import WeaponCastable
     weapons = (getattr(solution, 'items', None) or {}).get('Weapon') or []
     if not weapons:
@@ -537,7 +522,7 @@ WEAPON_REACH = object()
 
 
 def _reach_percents(char, solution, game_version, modifiers):
-    """{spell name, or WEAPON_REACH: [% per rank]} the spell table raises a hit by, as the best turn does: only what its reach keeps, {} in a Mixed turn."""
+    """Return reach percentages by spell and rank, or an empty dict for mixed reach."""
     from chardata.spell_combo import castable_spells
     reach, distance = turn_reach(char), turn_distance(char)
     stats = at_reach(dict(solution.get_stats_total()), reach, game_version)
@@ -563,7 +548,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
                 boosts=None, per_spell=False, same_casts_on=(), count_turns=False,
                 count_reach=True, start=None, search=True):
-    """Best cast order for one turn, on the target when one is given, or None when there is nothing to say; boosts are ally stat points added after the ticked buffs, per_spell adds each spell's one-cast damage on a target, same_casts_on the total of these casts on other targets, count_turns the turns that take all the target's HP; count_reach False leaves out % Melee and % Ranged, as the search prices a turn; start is one of spell_combo.starting_values, the default one when it is not; with search False the panel is 'waiting': its notes, and blank casts that keep its place."""
+    """Return the best cast order and damage breakdown, or a waiting panel when search is off."""
     from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
@@ -584,7 +569,6 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         stats[stat] = stats.get(stat, 0) + delta
     for stat, delta in (boosts or {}).items():
         stats[stat] = stats.get(stat, 0) + delta
-    # AP cap of the stored solve, like the stats
     from chardata.temporix_mode import solution_uses_temporix
     ap = combat_ap(stats.get('ap'), game_version,
                    temporix=solution_uses_temporix(solution, game_version))
@@ -628,7 +612,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         return None
     language = get_supported_language()
     by_name = {spell.name: spell for spell in spells}
-    # best_turn counts delayed damage, the panel shows it apart
+    # The solver counts delayed damage. The panel lists it separately.
     later = delayed_damage(stats, spells, order, standing=standing,
                            game_version=game_version, target=target)
     moments = delayed_moments(spells, order)
@@ -659,7 +643,6 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         if name in counted:
             damage += held - late_by_cast[index]
         running += damage
-        # Round the running total once, each cast is the difference
         before = shown
         shown = int(round(running))
         late_shown = int(round(held))
@@ -707,7 +690,6 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                       'limit_title': limit_notes.get(index, ('', ''))[1]})
         earlier[name] = earlier.get(name, 0) + 1
     late = []
-    # Same rounding as the casts above
     cumul_differe = 0.0
     montre_differe = 0
     for name in sorted(later):
@@ -788,7 +770,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 if note_without_buffs else ''),
             'rank_note': str(_RANK_NOTES['highest' if au_plus_haut
                                          else 'picked']),
-            # standing holds the buffs really in force, not every ticked box
+            # standing holds active buffs, which can differ from the checked buffs.
             'buff_note': str(_BUFF_NOTES['on' if standing else 'off']),
             'melee_note': _melee_note(stats, target),
             'reach': reach,
@@ -819,7 +801,6 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
 
 def _turns_to_take(stats, spells, ap, shown, shown_total, standing, game_version, pushback,
                    caster_level, target, marked, reach, distance, again):
-    """The turns these spells need to take the target's HP, as fight_turns.turns_of_casts, kept in the best_turn cache, None when they take too long to search; shown is the panel's turn."""
     from chardata.spell_combo import (BEST_TURN_CACHE_SECONDS, _turn_key, _variant_partners, best_turn,
                                       delayed_damage, delayed_moments)
     from chardata.turn_limits import checkpoint, kept_answer
@@ -856,7 +837,7 @@ def _turns_to_take(stats, spells, ap, shown, shown_total, standing, game_version
 
 def _per_spell_damage(stats, spells, standing, game_version, pushback, caster_level, target,
                       marked, reach, distance):
-    """{spell name: {'raw', 'on_target', 'raw_delayed', 'on_target_delayed'}} of one cast of each damage spell, as best_turn counts a cast: the delayed parts land after this turn and are not in raw and on_target."""
+    """Return raw and target damage by spell, with delayed damage in separate fields."""
     from chardata.spell_combo import one_cast_damage
     found = {}
     for castable in spells:
@@ -877,13 +858,13 @@ def _per_spell_damage(stats, spells, standing, game_version, pushback, caster_le
 
 
 def _heal_rounding(game_version):
-    """defense_turn.heal_rounding, for the page script to round a heal as the server does."""
+    """The page script uses this rounding rule for heals."""
     from chardata.defense_turn import heal_rounding
     return heal_rounding(game_version)
 
 
 def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers, search=True):
-    """best_defensive_turn of these arguments, kept in the best_turn cache: a search can take seconds. {} when there is none, None when search is False and the cache has no answer."""
+    """Return a cached or computed defensive turn, {}, or None if search is deferred."""
     import hashlib
     from django.core.cache import caches
     from chardata import defense_turn
@@ -904,7 +885,6 @@ def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers, 
 
 
 def _defense_section(row):
-    """Where the panel lists a row the defensive total leaves out: later, lasting, ally or conditional."""
     from chardata import defense_turn
     if row['group'] == 'ally':
         return 'ally'
@@ -918,7 +898,7 @@ def _defense_section(row):
     return 'conditional'
 
 
-# What a protection does to each hit, kinds only Dofus Retro words
+# Retro has its own protection labels.
 _PROTECTION_VALUES = {
     'hit_reduction': _lazy('-%(value)s per hit'),
     'hit_reflected': _lazy('%(value)s returned per hit'),
@@ -928,7 +908,6 @@ _PROTECTION_VALUES = {
 
 
 def _protection_value(row):
-    """The amount of a protection that is no number of HP, '' for one without any."""
     label = _PROTECTION_VALUES.get(row['kind'])
     if label is None:
         return ''
@@ -940,7 +919,7 @@ WAITING_CASTS = 7
 
 
 def _best_defense(char, solution, game_version, search=True):
-    """The best turn of heals and shields on the caster, as the panel beside the damage turn shows it, None for a version without one. With search False and no cached turn, the panel is 'waiting': its lists, and blank casts that keep its place."""
+    """Return the defensive panel, a waiting panel, or None for unsupported versions."""
     from chardata import defense_turn
     from chardata.spell_combo import combat_ap
     from chardata.temporix_mode import solution_uses_temporix
@@ -1016,7 +995,7 @@ def _best_defense(char, solution, game_version, search=True):
 
 
 def _target_fields(target, total, raw_total, reach_counted=False):
-    """The payload fields a target adds: who it is, the raw total, what is counted and what is not; reach_counted when the turn is made at one reach."""
+    """Return the target, raw total and notes on modifiers included in the total."""
     from chardata.targets import ELEMENTS
     from fashionistapulp.combat.rules import load_rules
     rules = load_rules(target.version)
@@ -1080,7 +1059,6 @@ def _target_fields(target, total, raw_total, reach_counted=False):
 
 
 def _build_uncounted(target, reach_counted=False):
-    """The '<label> <value>' lines of a build target no stage counts: received melee and ranged % unless the turn is made at one reach, received weapon % and PvP lines when its version does not count them."""
     from fashionistapulp.combat.rules import load_rules
     counted = _RECEIVED_AT if reach_counted else ()
     if load_rules(target.version).weapon_received() is not None:
@@ -1121,19 +1099,16 @@ def _limit_notes(spells, order, times_cast, ap):
             continue
         if (sum(cast_cost(castable, cast) for cast in range(combien + 1))
                 - rendus[nom] > ap):
-            # Out of AP anyway
             continue
         notes[index] = ('%d/%d' % (combien, limite), str(_LIMIT_NOTE))
     return notes
 
 
 def _received_label(stats):
-    """The name of the resistance to the reach the stats are marked with."""
     return str(_TARGET_FIELD_LABELS[_RECEIVED_AT[0 if stats[HIT_REACH] == MELEE else 1]])
 
 
 def _melee_note(stats, target=None):
-    """The sentence on % melee and % ranged: which ones a turn made at one reach counts, else that the build's are not counted; '' when there is none."""
     if HIT_REACH in stats:
         counted = [str(_REACH_STATS[stats[HIT_REACH]])] if dealt_at_reach(stats) else []
         if target is not None and received_at_reach(stats, target):
@@ -1145,7 +1120,6 @@ def _melee_note(stats, target=None):
 
 
 def _hand_note(char, game_version, language):
-    """The sentence naming the spells of the class whose hits are those of the cards held, which no turn counts, or ''."""
     names = [_localized_spell_name(spell.name, language, game_version, spell.spell_id)
              for spell in get_damage_spells_for_version(game_version).get(char.char_class) or ()
              if getattr(spell, 'held_hand', False) and char.level >= spell.level_req[0]]
@@ -1153,7 +1127,6 @@ def _hand_note(char, game_version, language):
 
 
 def _ap_left_out_note(char, game_version):
-    """The sentence naming the AP the class's spells give under a condition no turn assumes, or ''."""
     on_touch = main_game(game_version) == 'touch'
     said = (_TOUCH_AP_LEFT_OUT_NOTES if on_touch else _AP_LEFT_OUT_NOTES).get(char.char_class)
     if not said or not (on_touch or main_game(game_version) in _MODERN_GAMES):
@@ -1174,13 +1147,11 @@ def _ap_left_out_note(char, game_version):
 
 
 def _left_out_note(char, game_version, language):
-    """What the turn of the class leaves out whatever its target, or ''."""
     return ' '.join(note for note in (_hand_note(char, game_version, language),
                                       _ap_left_out_note(char, game_version)) if note)
 
 
 def _protections_note(solutions, game_version):
-    """The sentence naming the worn items and sets whose own spell protects their wearer or gives a spell no turn casts, or ''."""
     from chardata.item_protections import worn_protections
     language = get_supported_language()
     names = dict.fromkeys(name for solution in solutions
@@ -1190,7 +1161,6 @@ def _protections_note(solutions, game_version):
 
 
 def _protection_amount(kind, amount, level, stats, game_version):
-    """What an amount of item_protections gives, worded for this build."""
     from django.utils.translation import ngettext
     from chardata.defense_turn import percent_of_level
     if kind == 'shield_percent_level':
@@ -1208,7 +1178,7 @@ def _protection_amount(kind, amount, level, stats, game_version):
 
 
 def _protections_by_turn(solution, level, stats, game_version):
-    """{'worn': the worn items with what they give on the turns that alone decide it, 'by_fight': the names of those the fight decides}, None when no turn alone decides any."""
+    """Return worn protections by turn and names of fight-dependent protections."""
     from chardata.item_protections import decided_by_the_fight, protection_turns, worn_protection_spells
     turns, by_fight = protection_turns(game_version), decided_by_the_fight(game_version)
     items, others = [], []
@@ -1229,7 +1199,6 @@ def _protections_by_turn(solution, level, stats, game_version):
 
 
 def _item_effects_note(solutions, game_version):
-    """The sentence naming the worn items whose special effects would change the total, or ''."""
     from fashionistapulp.item_effects import EQUIVALENT_KEYS, load_effect_table
     entries = ((load_effect_table(game_version) or {}).get('items') or {}).values()
     final_by_id = {}
@@ -1261,7 +1230,7 @@ def _item_effects_note(solutions, game_version):
 
 
 def _set_effects_left_out(worn, sets, final_by_id):
-    """[(set name, whether its effect is worth final damage)] of the worn sets giving an effect of final_by_id that no worn piece gives by itself."""
+    """Return (set name, affects final damage) pairs for effects unique to the worn sets."""
     if not worn or not sets or not final_by_id:
         return []
     from chardata.own_value import _given_passives
@@ -1281,7 +1250,6 @@ def _set_effects_left_out(worn, sets, final_by_id):
 
 
 def _cast_note(castable, name, later, damage, game_version=None, cast=0):
-    """Why a cast shows zero, or which group the cast after `cast` earlier ones counted, or ''."""
     from chardata.spell_combo import cast_label
     if int(round(damage)):
         if getattr(castable, 'counts_both_runs', False):
@@ -1304,7 +1272,6 @@ def _cast_note(castable, name, later, damage, game_version=None, cast=0):
 
 
 def _with_counter_note(note, castable, counted_at, game_version=None):
-    """The note, plus the counter value the cast was counted at when it is not the start one and changed the cast."""
     from chardata.spell_combo import counter_face
     counter = getattr(castable, 'counter', None) or {}
     value = counted_at.get(counter.get('id'))
@@ -1320,7 +1287,6 @@ def _with_counter_note(note, castable, counted_at, game_version=None):
 
 
 def _counter_label(counter, value, castable, game_version=None):
-    """What the counter's value is shown as: a counter only a mark's hit feeds by the group of the cast it picks, else ''."""
     if not counter.get('fed'):
         return _localized_aggregate_label('Counter %s=%s' % (counter['id'], value), game_version)
     from chardata.spell_combo import counter_holds
@@ -1331,7 +1297,6 @@ def _counter_label(counter, value, castable, game_version=None):
 
 
 def _with_hand_note(note, cast):
-    """The note, plus the base damage the cards held add to the cast."""
     raised = getattr(cast, 'hand_raise', 0)
     if not raised:
         return note
@@ -1340,7 +1305,6 @@ def _with_hand_note(note, cast):
 
 
 def _with_elements_note(note, cast, places, last, language):
-    """The note, plus the new combination the cast makes, the characteristic it steals and what the combinations before it add to its base damage."""
     from chardata.elemental_states import combined_by
     if not places:
         return note
@@ -1362,7 +1326,6 @@ def _with_elements_note(note, cast, places, last, language):
 
 
 def _with_set_off_note(note, set_off, by_name, language, game_version):
-    """The note, plus the spells cast before whose mark on the target this cast sets off."""
     for name, times in set_off:
         added = str(_CAST_NOTES['set off']) % {
             'spell': _localized_spell_name(name, language, game_version, by_name[name].spell_id), 'times': times}
@@ -1371,7 +1334,6 @@ def _with_set_off_note(note, set_off, by_name, language, game_version):
 
 
 def _gauge_state(gauge, value, language, game_version):
-    """The game's name of a Suffering level, a Rage value, the beast form, Sober or Drunk, '' for a caster in none."""
     if gauge['reads'] == 'life':
         level = next(place for place, (least, _final) in enumerate(gauge['final']) if value >= least)
         return _('Suffering %(level)s') % {'level': level} if level else ''
@@ -1384,7 +1346,6 @@ def _gauge_state(gauge, value, language, game_version):
 
 
 def _with_gauge_note(note, castable, values, last, language, game_version):
-    """The note, plus the Suffering, Rage or form the cast leaves its caster in when the next casts gain by it."""
     from chardata.spell_combo import caster_gauge, gauge_final, gauge_of
     if not values or last or values[0] == values[1]:
         return note
@@ -1399,13 +1360,12 @@ def _with_gauge_note(note, castable, values, last, language, game_version):
 
 
 def _asked_start(values):
-    """The starting life, Rage or drunkenness a request asks for, None without one."""
     asked = values.get('start') or ''
     return int(asked) if asked.isdecimal() and len(asked) < 4 else None
 
 
 def _start_choice(game_version, char_class, start, language):
-    """{'label', 'options': [{'value', 'label', 'selected'}]} of what the caster can start the turn with, None for a class whose hits read neither its life, its Rage nor its drunkenness."""
+    """Return a label and {value, label, selected} options, or None without a starting state."""
     from chardata.spell_combo import caster_gauge, starting_values
     values = starting_values(game_version, char_class)
     if not values:
@@ -1429,7 +1389,6 @@ def _start_choice(game_version, char_class, start, language):
 
 
 def _with_ap_back_note(note, castable, gain=None):
-    """The note, plus the AP the cast gave when it gave some, and what it takes on the next turn."""
     from chardata.spell_combo import ap_back
     gain = ap_back(castable) if gain is None else gain
     if not gain:
@@ -1443,7 +1402,6 @@ def _with_ap_back_note(note, castable, gain=None):
 
 
 def _with_assumed_state_note(note, castable, last, language, game_version):
-    """The note, plus the spell whose state the cast is counted in; a buff on the last cast raises nothing."""
     from chardata.spell_combo import assumed_states_relied_on
     for relied_on in assumed_states_relied_on(castable, last):
         names = _spell_reference_by_id(game_version)[relied_on['spell_id']]
@@ -1453,7 +1411,6 @@ def _with_assumed_state_note(note, castable, last, language, game_version):
 
 
 def _with_first_turn_note(note, castable, made):
-    """The note, plus the turn of the fight the spell waits for, on its first cast alone."""
     turn = getattr(castable, 'first_turn', None)
     if not turn or made:
         return note
@@ -1462,7 +1419,7 @@ def _with_first_turn_note(note, castable, made):
 
 
 def _begun_by_cast(spells, order, standing):
-    """{place: a spell giving the state the cast needs}, where neither an earlier cast nor a ticked buff gave it."""
+    """Map cast positions to spells that supply a missing starting state."""
     from chardata.spell_combo import held_states_by_cast
     by_name = {spell.name: spell for spell in spells}
     given = set().union(*(getattr(spell, 'gives_states', ()) for spell in spells
@@ -1480,7 +1437,6 @@ def _begun_by_cast(spells, order, standing):
 
 
 def _with_begun_state_note(note, giver, language, game_version):
-    """The note, plus the spell to have cast on an earlier turn, on the first cast in need of its state."""
     if giver is None:
         return note
     names = _spell_reference_by_id(game_version).get(giver.spell_id)
@@ -1490,7 +1446,6 @@ def _with_begun_state_note(note, giver, language, game_version):
 
 
 def _with_condition_note(note, castable, last, game_version):
-    """The note, plus what has to be true in the fight for the figure counted; a boost on the last cast raises nothing."""
     condition, raises = _COUNTED_UNDER.get(castable.spell_id, ('', False)) if castable.is_spell else ('', False)
     if (not condition or main_game(game_version) not in _MODERN_GAMES
             or raises and (last or not castable.buffs)):
@@ -1500,7 +1455,6 @@ def _with_condition_note(note, castable, last, game_version):
 
 
 def _taken_line(taken, stacks, language, percent=None):
-    """Ankama's damage taken line at the multiplier stacks of it make, '' without one."""
     lang = (language or 'en').split('-')[0].lower()
     template = taken.text.get(lang) or taken.text.get('en') or ''
     if not template:
@@ -1516,7 +1470,6 @@ def _taken_line(taken, stacks, language, percent=None):
 
 
 def _taken_notes(castable, under, language, game_version, stats):
-    """The damage taken a cast puts on the target, then each one its hits land under."""
     from chardata.spell_combo import damage_taken_odds
     notes = []
     taken = getattr(castable, 'taken', None)
@@ -1537,7 +1490,6 @@ def _taken_notes(castable, under, language, game_version, stats):
 
 
 def _buff_casts(spells, order):
-    """Spells the turn casts that only buff, with no hit of their own."""
     lances = {name for name, _damage in order}
     return {spell.name for spell in spells
             if spell.name in lances
@@ -1547,12 +1499,10 @@ def _buff_casts(spells, order):
 
 
 def _counts_its_late(castable):
-    """Whether the total counts the spell's delayed hit: a growing spell whose recast replaces it."""
     return bool(getattr(castable, 'recasts', None)) and not getattr(castable, 'late_once', False)
 
 
 def _late_share(castable, name, later, times_cast, cast):
-    """What the cast after `cast` earlier ones leaves for later on the panel: the spell's mean, all of it on the first cast when only that one lays it, none for a spell whose delayed hit the total counts."""
     if _counts_its_late(castable):
         return 0.0
     if getattr(castable, 'late_once', False):
@@ -1561,7 +1511,6 @@ def _late_share(castable, name, later, times_cast, cast):
 
 
 def _burst_total(stats, spells, order, standing, game_version, target=None, more=0.0):
-    """Total as the panel shows it: the turn minus what lands later and is not counted, plus more."""
     from chardata.spell_combo import delayed_damage
     later = delayed_damage(stats, spells, order, standing=standing,
                            game_version=game_version, target=target)
@@ -1582,7 +1531,7 @@ def _burst_total(stats, spells, order, standing, game_version, target=None, more
 
 def _same_casts_on(others, stats, spells, order, ap, standing, game_version, pushback, caster_level,
                    target, target_states):
-    """[the panel's total of these casts on each other target, None for one worn by hits the total cannot place], None when the casts replayed on their own target are not the ones shown."""
+    """Return damage totals per target, or None if the shown casts cannot be replayed."""
     from chardata.spell_combo import same_turn
     from chardata.wearing import let_through
 
@@ -1612,7 +1561,6 @@ def _same_casts_on(others, stats, spells, order, ap, standing, game_version, pus
 def _without_buffs_note(stats, spells, order, ap, standing, game_version,
                         pushback, caster_level, shown_total=None, target=None,
                         target_states=None):
-    """The same turn without the buffs it casts, on the panel's scale."""
     from chardata.spell_combo import best_turn
     buffs = _buff_casts(spells, order)
     if not buffs:
@@ -1627,14 +1575,13 @@ def _without_buffs_note(stats, spells, order, ap, standing, game_version,
     if not ordre:
         return ''
     montre = _burst_total(stats, restants, ordre, standing, game_version, target)
-    # The turn is chosen with its late damage; this turn alone may favour no buff
     if shown_total is not None and montre >= shown_total:
         return ''
     return str(_WITHOUT_BUFFS_NOTE) % {'damage': montre}
 
 
 def _reach(level_req, char_level):
-    """Has the spell, and highest reachable rank; a None level allows all."""
+    """Return availability and highest rank. None for the level allows all ranks."""
     from chardata.spell_buffs import _decide_spell_level
     levels = list(level_req or [1])
     if char_level is None:
@@ -1671,7 +1618,6 @@ def _scored_faces_by_rank(spell, digest):
         return None
     from chardata.spell_combo import Castable
     waiting = set(getattr(spell, 'conditional', None) or {})
-    # Copy where only the waiting rows land
     later_spell = None
     if waiting:
         width = max([len(rows) for rows in
@@ -1708,7 +1654,6 @@ _NAMES_LEFT_ENGLISH = {}
 
 
 def _languages_left_english(game_version):
-    """Languages whose spell names all equal the English ones."""
     if game_version in _NAMES_LEFT_ENGLISH:
         return _NAMES_LEFT_ENGLISH[game_version]
     if main_game(game_version) == 'touch':
@@ -1744,7 +1689,7 @@ def _hp_share_text(row, rank, language):
 
 
 def _hp_share_digest(entry, ranks, language):
-    """{'normal': [[row, ...] per rank], 'critical': same or None} as the page draws them."""
+    """Return normal rows by rank and optional critical rows."""
     if not entry:
         return None
     from chardata.spell_combo import HP_SHARE_ELEMENTS, HpShare, counted_at_full_hp
@@ -1775,7 +1720,7 @@ def _hp_share_digest(entry, ranks, language):
 
 
 def _damage_taken_digest(entry, level_req, language):
-    """{'normal', 'critical', 'waits'}: per rank, Ankama's damage taken line and its wait."""
+    """Return damage taken text by rank under normal, critical and waits."""
     if not entry:
         return None
     from chardata.spell_combo import DamageTaken, damage_taken_rank
@@ -1796,7 +1741,6 @@ def _damage_taken_digest(entry, level_req, language):
 
 
 def _hp_share_rows_at_full_hp(castable):
-    """The rows of shares of HP a cast deals at full HP, at its rank."""
     from chardata.spell_combo import lands_at_full_hp
     entry = getattr(castable, 'hp_share', None)
     if not entry:
@@ -1812,7 +1756,7 @@ def _hp_share_rows_at_full_hp(castable):
 
 
 def _hp_share_lines(castable, language):
-    """(counted, not counted) Ankama lines of the shares of HP a cast deals at full HP."""
+    """Return two lists, counted and uncounted HP-based damage lines."""
     from chardata.spell_combo import counted_at_full_hp
     rank = getattr(castable, 'hp_share_level', 0)
     counted, uncounted = [], []
@@ -1832,7 +1776,7 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
     web_digest['name'] = _localized_spell_name(
         spell.name, current_language, game_version,
         getattr(spell, 'spell_id', None))
-    # 'name' is translated; the combo endpoint matches on the untranslated name.
+    # The combo endpoint matches the untranslated spell name.
     web_digest['canonical'] = spell.name
     web_digest['level'] = spell.level_req
     web_digest.update(_reach(spell.level_req, char_level))
@@ -1850,7 +1794,6 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
     web_digest['aggregates'] = convert_aggregates(
         digest.aggregates, game_version,
         digest.non_crit_dams[0] if digest.non_crit_dams else None)
-    # Rows that always land, outside the aggregate groups
     web_digest['always_land'] = _always_land_by_rank(spell, digest)
     web_digest['scored'] = _scored_faces_by_rank(spell, digest)
     web_digest['is_linked'] = (
@@ -1860,7 +1803,7 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
                               _linked_spell_id(spell, game_version))
     ) if spell.is_linked else None
     web_digest['special'] = spell.special
-    # AP each cast of the turn adds to the next one's cost, per rank
+    # Cost increases are AP per cast, by rank.
     web_digest['ap_growth'] = (getattr(spell, 'casting', None) or {}).get('ap_growth')
     web_digest['ap_growth_cap'] = (getattr(spell, 'casting', None) or {}).get('ap_growth_cap')
     web_digest['conditional'] = {
@@ -1869,7 +1812,6 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
     web_digest['delayed'] = {
         str(index): str(_DELAYED_LABELS.get(when, when))
         for index, when in (getattr(spell, 'delayed', None) or {}).items()}
-    # A critical hit can have its own row list
     crit_delayed = getattr(spell, 'delayed_crit', None)
     web_digest['delayed_crit'] = (
         {str(index): str(_DELAYED_LABELS.get(when, when))
@@ -1903,7 +1845,6 @@ def best_combo_linked_json(request, encoded_char_id):
 @require_GET
 @never_cache
 def best_defense_json(request, char_id):
-    """The defensive panel of the reader's own build, for a spells page that came without it."""
     return _best_defense_answer(request, get_char_or_raise(request, char_id))
 
 
@@ -1922,7 +1863,7 @@ def _best_defense_answer(request, char):
 
 
 def _best_defense_response(request, char):
-    """{'html': the panel}, empty without one."""
+    """Return JSON with the rendered panel as html."""
     from django.http import JsonResponse
     from django.template.loader import render_to_string
     solution = get_solution(char)
@@ -1949,14 +1890,14 @@ _BOOST_NAMES = {'str': 'Strength', 'int': 'Intelligence', 'cha': 'Chance', 'agi'
 
 
 def custom_target_rows():
-    """[{'key', 'name', 'icon'}] of the elements of a typed target, in the order its token reads them."""
+    """Return {key, name, icon} rows in target token order."""
     from chardata.targets import ELEMENTS
     return [{'key': element, 'name': _CUSTOM_ELEMENT_NAMES[element],
              'icon': _CUSTOM_ELEMENT_ICONS.get(element, '')} for element in ELEMENTS]
 
 
 def boost_fields(game_version):
-    """[{'stat', 'label', 'min', 'max'}] of the ally boosts this version's buff spells make possible, in the order the box lists them."""
+    """Return {stat, label, min, max} rows for ally boosts."""
     from chardata.spell_combo import BOOST_FLOOR, BOOST_LIMIT, boostable_stats
     from chardata.translation_util import localized_stat_name
     stats = sorted(boostable_stats(game_version),
@@ -1974,7 +1915,6 @@ def boost_fields(game_version):
 
 
 def target_version(game_version):
-    """The version when a turn can be cast on a monster of it, else an empty string."""
     from chardata.targets import TARGET_VERSIONS
     from fashionistapulp.combat.rules import RecordError, load_rules
     try:
@@ -1988,7 +1928,6 @@ def target_version(game_version):
 @require_GET
 @never_cache
 def build_targets_json(request):
-    """The viewer's own builds of this version, for the target picker."""
     from django.http import JsonResponse
     from chardata.targets import own_build_targets
     game_version = getattr(request, 'game_version', 'dofus3')
@@ -2001,7 +1940,6 @@ def build_targets_json(request):
 @cache_control(max_age=3600)
 @vary_on_headers('Cookie', 'Accept-Language')
 def monster_targets_json(request):
-    """Monsters of this version whose name holds the query, with their grades, for the target picker."""
     from django.http import JsonResponse
     from chardata.targets import search_monsters
     query = (request.GET.get('q') or '')[:60]
@@ -2092,7 +2030,7 @@ def spells(request, char_id=0):
     return _spells(request, char, False, char_id)
 
 def spells_linked_path(char, encoded_char_id):
-    """Canonical url of a shared build's spell page, same slug as base.html."""
+    """Use the same shared-build slug as base.html."""
     from urllib.parse import quote
     prefix = ('' if char.game_version in (None, '', 'dofus3')
               else '/' + char.game_version)
@@ -2117,7 +2055,6 @@ def spells_linked(request, char_name, encoded_char_id):
     return _spells(request, char, True, char_id, encoded_char_id)
     
 def _raised_ranks(ranks, modifiers):
-    """Damage rows per rank with the worn items' base damage, as copies."""
     amount = base_damage_bonus(modifiers)
     if not ranks or not amount:
         return ranks
@@ -2142,25 +2079,25 @@ _BEST_ELEMENT = 'Hit in best element'
 _WORST_ELEMENT = 'Hit in worst element'
 # Retro's Bluff hits in Air or Water at random: one roll, not two hits
 _RANDOM_ELEMENT = 'Hit in one random element'
-# Topkaj draws one of its effect groups: faces of one value each
+# Topkaj draws one effect group.
 _DRAWN = 'Drawn at random'
-# Bluff hits in every suit of the hand it draws; must match DRAWN_HAND_LABEL in itemscraper/generate_damage_spells.py
+# Bluff hits in every suit drawn. Keep this label in sync with DRAWN_HAND_LABEL.
 _DRAWN_HAND = 'Each element hits if one of its cards is drawn'
 _PORTAL = 'Through a portal'
-# Ebony Dofus poisons in the attack's element only: its five rows are one hit
+# Ebony Dofus poisons only in the attack's element.
 _ATTACK_ELEMENT = 'Poison in the element of the attack'
 _STACK_LABEL = re.compile(r'^Stack (\d+)(?: - (.+))?$')
 _MP_LABEL = re.compile(r'^(\d+) MP used this turn$')
 _STATE_LABEL = re.compile(r'^State (!?\d+(?:,!?\d+)*)(?: - (.+))?$')
 _COUNTER_LABEL = re.compile(r'^Counter (\d+)([=<>])(\d+)(?: - (.+))?$')
-# Faces of a hit split on the target, written by the generator's TARGET_CONDITIONS
+# The spell generator writes these labels from TARGET_CONDITIONS.
 _WITH_SHIELD = 'Target with shield points'
 _WITHOUT_SHIELD = 'Target without shield points'
 _NOT_A_SUMMON = 'Target that is not a summon'
 _A_SUMMON = 'Target that is a summon'
 _HP_UNDER_LABEL = re.compile(r'^Target with less than (\d+)% of its HP$')
 _HP_AT_LEAST_LABEL = re.compile(r'^Target with (\d+)% of its HP or more$')
-# Heads the generator writes over the rows of a thing the spell places
+# The spell generator uses these headings for placed effects.
 _PLACED_HEADS = {
     'Trap damage': _lazy('Trap damage'),
     'Trap heals': _lazy('Trap heals'),
@@ -2172,7 +2109,6 @@ _PLACED_HEADS = {
 
 
 def _localized_state_label(token, game_version):
-    """State ids under their game names; '' when one is unknown."""
     language = get_supported_language()
     needed, absent = [], []
     for part in token.split(','):
@@ -2191,7 +2127,6 @@ def _localized_state_label(token, game_version):
 
 
 def _localized_aggregate_label(label, game_version=None):
-    """Generator labels are English and built by hand: translate by shape."""
     if label == _BEST_ELEMENT:
         return _('Hit in best element')
     if label == _WORST_ELEMENT:
@@ -2253,14 +2188,12 @@ def _localized_aggregate_label(label, game_version=None):
     if match:
         head = str(_PLACED_HEADS[match.group(1)])
         rest = match.group(2)
-        # A state this version cannot name leaves the head alone
         if rest:
             rest = _localized_aggregate_label(rest, game_version)
         return '%s - %s' % (head, rest) if rest else head
     return _(label)
 
 
-# Lazy: gettext at import would freeze the first language served
 _COUNTED_LATE_NOTE = _lazy('Delayed hit, lands %(when)s: counted in the total.')
 
 _DELAYED_LABELS = {
@@ -2314,10 +2247,9 @@ _EVERY_SO_MANY_TURNS = _lazy('Every %(every)s turns from turn %(first)s: %(amoun
 _ITEM_FINAL_DAMAGE_NOTE = _lazy('Special effects of worn items, such as final '
                                 'damage, are not counted here: %(items)s.')
 
-# worn_spell_modifiers applies these to the spells
 _RULES_THE_TURN_APPLIES = ('class_item_spell_modifiers',)
 
-# The table's hp is effective HP from shields, heals and reductions, not max HP
+# HP here is effective HP from shields, heals and reductions.
 _EQUIVALENTS_WITHOUT_DAMAGE = ('hp', 'mp', 'lock', 'dodge', 'apres', 'mpres',
                                'apred', 'mpred')
 
@@ -2403,11 +2335,10 @@ _RANK_NOTES = {
     'picked': _lazy('Spells at the levels picked above.'),
 }
 
-# Not modelled: on some spells a critical failure also ends the turn
+# Some spells end the turn on critical failure. The model omits that effect.
 UNFINISHED_NOTE = _lazy('The search stopped at its time limit: a better turn may exist.')
 _CRIT_FAILURE_NOTE = _lazy('Critical failure is not counted; it only exists in Dofus Retro.')
 
-# Castable.limit is the lowest of per turn, per target and cooldown
 _LIMIT_NOTE = _lazy('at the most one turn on one target allows')
 
 _ITEM_NOTE = _lazy('%(item)s: %(changes)s')
@@ -2438,7 +2369,7 @@ _CAST_NOTES = {
                        "steal only lands on a target standing in the Bellaura"),
 }
 
-# {spell id: (key of _CAST_NOTES, whether only its boost needs it)}
+# Map spell IDs to (cast note key, boost-only condition).
 _COUNTED_UNDER = {
     13300: ('telefrag consumed', False),   # Xelor, Knell
     33211: ('in the bellaura', False),   # Bellaphone, Azure Lance
@@ -2570,7 +2501,7 @@ _CONDITIONAL_LABELS = {
 }
 
 
-# Labels meaning one row of the group lands; a "Stack N - " prefix may precede
+# These labels mean one row lands. A 'Stack N - ' prefix may appear.
 _ONE_LANDS = {
     _BEST_ELEMENT: 'best',
     _WORST_ELEMENT: 'worst',
@@ -2598,7 +2529,6 @@ def _one_lands_kind(label):
 
 
 def _held_hand_runs(aggregates):
-    """The element faces of the hits a held hand lands: each its label's group and the unnamed ones after it."""
     runs = []
     for label, indices in aggregates:
         match = _STATE_LABEL.match(label or '')
@@ -2612,7 +2542,6 @@ def _held_hand_runs(aggregates):
 
 
 def _merge_faces_of_one_hit(aggregates, rows):
-    """Merge the per-element faces of one hit into a single group."""
     from chardata.spell_combo import element_runs
     runs = element_runs(aggregates, rows) + _held_hand_runs(aggregates)
     head_of, merged_head = {}, {}
@@ -2644,7 +2573,6 @@ def _merge_faces_of_one_hit(aggregates, rows):
 
 
 def convert_aggregates(aggregates, game_version=None, rows=None):
-    """Aggregates as the page reads them; no merge without rows."""
     if aggregates is None:
         return None
     if rows:

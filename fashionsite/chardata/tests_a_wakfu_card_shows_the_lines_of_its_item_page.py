@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A card of the Wakfu item list shows the game's lines, the same ones as the item page."""
+"""A Wakfu item card shows the same stat lines as its item page."""
 import json
 import os
 import re

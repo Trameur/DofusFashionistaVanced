@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Item names typed loosely: words in another order, a letter off, a type word."""
+"""Match loosely typed item names."""
 
 import collections
 import re
@@ -9,16 +9,12 @@ from chardata.text_build_dressing import slot_of
 
 _MOT = re.compile(r'[^\W_]+')
 
-# Short words a reader leaves out or adds: "de", "of", "pa"
 MOT_COURT = 3
 
-# Words a line may hold past the longest name and still name one item
 MOTS_EN_PLUS = 2
 
-# Item names of one type that make a word theirs, though a spell holds it: "ivory", a colour of mounts
 MIN_NOMS_D_UN_TYPE = 20
 
-# Words a kind of mount stands beside, "Muldo Ivoire", "Muldo Ocre"; a colour stands beside the few kinds
 MIN_COULEURS = 10
 
 DIMINUTIFS = ('ita', 'ito', 'illa', 'illo', 'ica', 'ico', 'inha', 'inho')
@@ -27,18 +23,15 @@ _CACHE = {}
 
 
 def mots(texte):
-    """The normalised words of a name or a line."""
     return _MOT.findall(_normalized_text(texte))
 
 
 def _longs(texte):
-    """The long words of a name, in order."""
     liste = mots(texte) if isinstance(texte, str) else texte
     return [mot for mot in liste if len(mot) > MOT_COURT and not mot.isdigit()]
 
 
 def _une_lettre(court, long_):
-    """True when long_ is court with one letter added or changed."""
     if len(long_) - len(court) not in (0, 1):
         return False
     i = 0
@@ -50,7 +43,6 @@ def _une_lettre(court, long_):
 
 
 def _deux_lettres_echangees(a, b):
-    """True when the words differ by two neighbours swapped: "mjaor", "major"."""
     if len(a) != len(b):
         return False
     ecarts = [i for i in range(len(a)) if a[i] != b[i]]
@@ -59,7 +51,6 @@ def _deux_lettres_echangees(a, b):
 
 
 def _diminutif(base, mot):
-    """True when mot is base with a diminutive ending: "vara", "varita"."""
     if len(base) < 4 or base[-1] not in 'aeo':
         return False
     racine = base[:-1]
@@ -67,7 +58,6 @@ def _diminutif(base, mot):
 
 
 def proches(a, b):
-    """Two words that name the same thing in a typed item name."""
     if a == b:
         return True
     court, long_ = sorted((a, b), key=len)
@@ -81,7 +71,6 @@ def proches(a, b):
 
 
 def _cles(mot):
-    """The keys two near words share: the word less one letter, or its start."""
     cles = {mot}
     cles.update(mot[:i] + mot[i + 1:] for i in range(len(mot)))
     cles.update(('<', mot[:len(mot) - n]) for n in (0, 1, 2) if len(mot) - n >= 4)
@@ -89,12 +78,7 @@ def _cles(mot):
 
 
 class Noms:
-    """Every item name of a version in every language, by word.
-
-    entrees: (item id, type name, [names]); mots_de_type: {word: {type names}};
-    panoplies: the set names; portables: those with a piece in entrees;
-    ordinaires: the words that alone never name an item.
-    """
+    """Word index of item names in every language."""
 
     def __init__(self, entrees, mots_de_type, panoplies=(), ordinaires=(), portables=()):
         self.panoplies = [set(mots(nom)) for nom in panoplies]
@@ -121,18 +105,15 @@ class Noms:
                 self.voisins.setdefault(cle, set()).add(mot)
 
     def porte(self, mot):
-        """True when an item or set name of the version holds the word."""
         return mot in self.par_mot or any(mot in panoplie for panoplie in self.panoplies)
 
     @staticmethod
     def _sans_mot_de_panoplie(panoplies):
-        """The long words of each set name, less those that one name in ten holds, "panoplie", "conjunto"."""
         compte = collections.Counter(mot for panoplie in panoplies for mot in panoplie)
         return [{mot for mot in panoplie if len(mot) > MOT_COURT and compte[mot] * 10 <= len(panoplies)}
                 for panoplie in panoplies]
 
     def _equivalents(self, mot):
-        """The words of the names that a typed word can stand for."""
         candidats = set()
         for cle in _cles(mot):
             candidats |= self.voisins.get(cle, set())
@@ -145,16 +126,14 @@ class Noms:
                     len(autre) <= MOT_COURT and _une_lettre(*sorted((mot, autre), key=len))))}
 
     def _couvre(self, ligne, nom, type_name, equivalents):
-        """(rank, enough to name it), or None if a long name word lacks its line word."""
+        """Return (rank, meets match threshold), or None if the name does not match."""
 
         def de_type(mot):
             return type_name in self.mots_de_type.get(mot, ())
 
         def cherche(i, libres):
-            # (rank, rank tie-break, then long words spelt the same, read by spelling, read)
             if i == len(nom):
                 if all(len(m) <= MOT_COURT or de_type(m) for m in libres):
-                    # A single letter left out costs nothing: "glourdorak's", "l'ours"
                     return (-sum(1 for m in libres if len(m) > 1), 0, 0, 0, 0)
                 return None
             cible = nom[i]
@@ -193,14 +172,12 @@ class Noms:
             return None
         egaux, epeles, lus = resultat[2:]
         if sum(1 for m in nom if len(m) > MOT_COURT) == 1 and lus == 1:
-            # A one-word name next to short words: "gelano pa/pm"
             ok = egaux == 1
         else:
             ok = epeles >= 1 and lus >= 2
         return resultat[:2], ok
 
     def item(self, ligne):
-        """The one item id a loosely typed line names, or None."""
         liste = mots(ligne)
         if sum(1 for m in liste if len(m) > 1) < 2 or len(liste) > self.mots_max:
             return None
@@ -208,7 +185,6 @@ class Noms:
         equivalents = {mot: self._equivalents(mot) for mot in set(liste)}
         numeros = {mot: set().union(*(self.par_mot[autre] for autre in equivalents[mot])) for mot in longs}
         a_lire = [numeros[mot] for mot in longs if mot not in self.mots_de_type]
-        # The name holds every long word of the line but its type word
         candidats = (set.intersection(*a_lire) if a_lire
                      else min(numeros.values(), key=len, default=None))
         if not candidats:
@@ -233,10 +209,7 @@ class Noms:
         return None
 
     def sans_type(self, ligne, dofus_d_abord=True):
-        """(item id or None, True when the line is the whole rest of a name less its type word).
-
-        dofus_d_abord: a Dofus wins over the other items that hold the line.
-        """
+        """Return (item ID or None, whether the line matches a name without its type word)."""
         liste = mots(ligne)
         longs = {m for m in liste if len(m) > MOT_COURT and not m.isdigit()}
         if not longs.difference(self.mots_de_type):
@@ -255,7 +228,6 @@ class Noms:
         return trouves.pop(), True
 
     def _dofus(self, liste, longs, numeros):
-        """The Dofus whose name less "Dofus" is the line, the first of those that share a full name, or None."""
         restes = [n for n in numeros if self.noms[n][1] == 'Dofus' and self._est_le_reste(liste, n)]
         if (not restes or longs in self.panoplies_nues
                 or all(mot in self.ordinaires and not self._mot_d_objets(mot) for mot in longs)):
@@ -267,12 +239,10 @@ class Noms:
         return None if any(noms.isdisjoint(par_dofus[premier]) for noms in par_dofus.values()) else premier
 
     def _mot_d_objets(self, mot):
-        """True when many items of one type hold the word."""
         types = dict(self.noms[n][:2] for n in self.par_mot.get(mot, ()))
         return max(collections.Counter(types.values()).values(), default=0) >= MIN_NOMS_D_UN_TYPE
 
     def _genres_de_monture(self):
-        """The words that name a kind of mount: they stand with one more word in many names, "Muldo Ivoire"."""
         if self._genres is None:
             autres = {}
             for _id, type_name, nom in self.noms:
@@ -284,7 +254,6 @@ class Noms:
         return self._genres
 
     def types_nommes(self, ligne):
-        """The item types a line made only of slot words names, "Monture", "Mes Dofus", "Muldo", or an empty set."""
         types = set()
         for mot in mots(ligne):
             type_name = slot_of(mot)
@@ -299,7 +268,7 @@ class Noms:
         return types
 
     def _couleurs_des_dofus(self):
-        """{word: the words that name the same Dofus in every language}, "purpur" with "crimson"."""
+        """Map each colour word to its equivalents in the same Dofus name."""
         if self._couleurs is None:
             par_dofus = {}
             for item_id, type_name, nom in self.noms:
@@ -313,10 +282,7 @@ class Noms:
         return self._couleurs
 
     def deux_couleurs(self, couleur, voisin, item_id=None, avant=False):
-        """(True when a mount joins the colour to those of the piece beside it, the id of that mount or None).
-
-        item_id: the mount the piece beside names, if read; avant: the colour is written first, "Ivory / Crimson Dragoturkey".
-        """
+        """Return (whether the colours can name one mount, matching item ID or None)."""
         ecrits = _longs(couleur)
         if len(ecrits) != 1:
             return False, None
@@ -348,7 +314,7 @@ class Noms:
         for autres in voisins:
             if set(longs) <= set(autres):
                 return False, None
-            # Touch has a "Dragoperu Marfim e Marfim": a name with one word twice does not tell its colours
+            # Touch has a mount named "Dragoperu Marfim e Marfim".
             if len(set(autres)) < len(autres):
                 continue
             couleurs = []
@@ -356,7 +322,6 @@ class Noms:
             for mot in autres:
                 voisines = set().union(*(self._couleurs_des_dofus().get(p, {p}) for p in self._equivalents(mot) | {mot}))
                 voisines &= mots_de_monture
-                # "Dragodinde" with the colour is a whole mount: the word is its kind, not a second colour
                 if any({p}.union(longs) == set(nom) for p in voisines for nom in noms):
                     genre = True
                 elif voisines:
@@ -375,7 +340,6 @@ class Noms:
 
 
 def noms_de(cle, structure, construit):
-    """The word index of a version, built once per loaded structure."""
     garde = _CACHE.get(cle)
     if garde is None or garde[0] is not structure:
         garde = (structure, construit())

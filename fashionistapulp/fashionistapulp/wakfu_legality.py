@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Check a Wakfu set against every rule, from the database and not from the solver's constraints."""
+"""Check Wakfu equipment against the catalogue's equip rules."""
 
 import collections
 
@@ -34,7 +34,6 @@ FORBIDDEN = 'forbidden'
 LOCK = 'lock'
 SAME_ITEM = 'same item'
 TWO_HANDED = 'two-handed'
-# Rule names; the flags they police come from EXCLUSIVE_PROPERTIES
 RELIC = 'one relic'
 EPIC = 'one epic'
 CAP = 'cap'
@@ -97,7 +96,7 @@ class _Rules:
 
 
 def _pairs(worn):
-    """[(position, item)] of a mapping, whose values may be lists, or of an iterable of pairs."""
+    """Return [(position, item)] from pairs or a mapping with single items or lists."""
     entries = worn.items() if hasattr(worn, 'items') else worn
     out = []
     for position, held in entries:
@@ -109,12 +108,7 @@ def _pairs(worn):
 
 
 def aptitude_violations(structure, level, aptitudes):
-    """[(rule, text)] of a {ability id: points} that breaks a cap or a budget.
-
-    Read from the raw rows of the abilities and their categories: an ability's
-    cap is its own, or its category's budget when it has none, and a
-    category's budget is the number of its unlock levels the level reached.
-    """
+    """Return [(rule, text)] for aptitude caps and category budgets exceeded."""
     found = []
     spent = collections.Counter()
     for ident, points in sorted((aptitudes or {}).items(), key=lambda one: str(one[0])):
@@ -149,7 +143,7 @@ def _budget(structure, category, level):
 
 
 def _aptitude_lines(structure, level, aptitudes, battleground):
-    """Counter of the stat lines the aptitude points give."""
+    """Return a Counter of stats granted by aptitude points."""
     lines = collections.Counter()
     if not aptitudes:
         return lines
@@ -163,7 +157,7 @@ def _aptitude_lines(structure, level, aptitudes, battleground):
 
 
 def _tier_reader(structure, level, battleground):
-    """A function: item ids worn -> Counter of the set bonus lines they reach."""
+    """Return a function from worn item IDs to set bonus stats, or None outside battlegrounds."""
     if not battleground:
         return None
     table = wakfu_aptitudes.table(structure, level, True)
@@ -179,11 +173,7 @@ def _tier_reader(structure, level, battleground):
 
 
 def companion_levels(pairs, levels):
-    """({item id: level to read it at}, [(rule, text)]) for the worn items.
-
-    An item that does not level is read at None. A level that cannot be worn is
-    reported and read at the item's cap.
-    """
+    """Return ({item ID: level or None}, [(rule, text)]) for worn items."""
     given = levels or {}
     read = {}
     found = []
@@ -207,11 +197,7 @@ def companion_levels(pairs, levels):
 
 
 def rune_violations(structure, held, runes, rune_tier=None):
-    """[(rule, text)] of the runes of a set; held: {position: [worn items]}.
-
-    Every field is read from the catalogue: the rune table, the piece's socket count and
-    its level.
-    """
+    """Return [(rule, text)] for rune rules that a build breaks."""
     found = []
     for position, sockets in sorted((runes or {}).items()):
         filled = wakfu_runes.entries(sockets)
@@ -256,7 +242,7 @@ def rune_violations(structure, held, runes, rune_tier=None):
 
 
 def _by_position(given):
-    """{position: [ids]} of a mapping whose values may be one id or several."""
+    """Return {position: [IDs]} from single IDs or lists."""
     out = collections.defaultdict(list)
     for position, held in (given.items() if hasattr(given, 'items') else (given or ())):
         if isinstance(held, (list, tuple, set, frozenset)):
@@ -267,13 +253,12 @@ def _by_position(given):
 
 
 def _rendered_colours(sockets):
-    """The colours of the sockets of a piece, in order, filled or not."""
     return [socket.colour if isinstance(socket, wakfu_runes.Socket) else tuple(socket)[0]
             for socket in sockets or ()]
 
 
 def _placed(block, ident, normal, found):
-    """The block row of a chosen sublimation, or None after reporting why it cannot be."""
+    """Return the sublimation row, or report a violation and return None."""
     row = block.SUBLIMATIONS.get(ident) if block else None
     if row is None:
         found.append((SUBLIMATION_UNKNOWN,
@@ -287,12 +272,7 @@ def _placed(block, ident, normal, found):
 
 
 def sublimation_violations(held, sublimations, specials, runes):
-    """[(rule, text)] of the sublimations of a set; held: {position: [worn items]}.
-
-    sublimations and specials: {position: sublimation item id, or several}. A normal
-    sublimation needs sockets in the pattern's colours, one per piece; a relic or epic one
-    needs a piece of the matching rarity, one per piece and one of each kind in the set.
-    """
+    """Return [(rule, text)] for normal and special sublimations."""
     found = []
     block = wakfu_sublimations.load()
     normals = _by_position(sublimations)
@@ -346,7 +326,7 @@ def _pattern_violations(ident, pattern, piece, position, sockets):
 
 
 def passive_violations(level, class_id, passives):
-    """[(rule, text)] of the passives chosen: known, of the class, unlocked, in the slots."""
+    """Return [(rule, text)] for invalid passive choices."""
     found = []
     block = wakfu_sublimations.load()
     chosen = collections.Counter(passives or ())
@@ -379,13 +359,7 @@ def _state_entry(block, key):
 
 
 def state_violations(reported, computed):
-    """[(rule, text)] where a reported state differs from the one the checker computed.
-
-    reported, computed: {state: StateReport}. A reported level must equal the cap-held sum
-    of the levels chosen, a state with guards must give the lines its conditions allow
-    on the checker's sheet totals, in both directions, and a state the checker computes
-    must be reported.
-    """
+    """Return [(rule, text)] for differences between reported and computed states."""
     found = []
     block = wakfu_sublimations.load()
     for key, report in sorted((reported or {}).items(), key=lambda one: str(one[0])):
@@ -410,11 +384,7 @@ def state_violations(reported, computed):
 
 
 def _gear_totals(structure, level, wearing, read, spread=None):
-    """Counter {stat key: total} of the lines of the worn pieces.
-
-    spread: {stat key: total} the lines spread over elements landed on, as the solver chose
-    them; each such line then counts on those elements and not on its generic stat.
-    """
+    """Return a Counter of worn gear stats, placing spread lines on the chosen elements."""
     totals = collections.Counter()
     for item in wearing:
         for stat_id, value in wakfu_companions.worn_lines(
@@ -433,7 +403,7 @@ def _gear_totals(structure, level, wearing, read, spread=None):
 
 
 def _sheet_lines(structure, level, wearing, held, aptitudes, battleground, runes):
-    """(Counter of the aptitude, set tier and rune lines, tier reader, lines by position)."""
+    """Return (sheet stat Counter, set tier reader, stats by position)."""
     lines = _aptitude_lines(structure, level, aptitudes, battleground)
     tiers = _tier_reader(structure, level, battleground)
     lines.update(tiers({item.id for item in wearing}) if tiers else {})
@@ -445,7 +415,7 @@ def _sheet_lines(structure, level, wearing, held, aptitudes, battleground, runes
 
 
 def _fight_choices(block, pairs, sublimations, specials, passives):
-    """[(kind, id)] of the chosen sources, as wakfu_sublimations.fight_lines takes them."""
+    """Return [(kind, ID)] for fight effects from gear, sublimations and passives."""
     choices = [(wakfu_sublimations.SUBLIMATION, ident)
                for given in (sublimations, specials)
                for ids in _by_position(given).values() for ident in ids]
@@ -457,11 +427,7 @@ def _fight_choices(block, pairs, sublimations, specials, passives):
 
 def _fights(structure, level, class_id, pairs, extra, sublimations, specials, passives,
             opt_in):
-    """{breed: (Counter of the fight lines, {state: StateReport})} of the chosen sources.
-
-    extra: Counter of the sheet totals the base values are added to. With no class every
-    breed is read. Gear states count whenever a sublimation or passive argument is given.
-    """
+    """Return {breed: (fight stat Counter, {state: StateReport})}."""
     block = wakfu_sublimations.load()
     if block is None:
         return {}
@@ -481,13 +447,7 @@ def _fights(structure, level, class_id, pairs, extra, sublimations, specials, pa
 def warnings(structure, level, worn, class_id=None, aptitudes=None, battleground=False,
              levels=None, runes=None, sublimations=None, specials=None, passives=None,
              opt_in=None, spread=None):
-    """[(ORDER, text)] where another counted line on a key could flip a state condition.
-
-    The client runs a condition when the start-of-combat trigger fires, and which other
-    start-of-combat effects ran first is not known; the checker reads the totals before any of
-    them, the lines with no trigger added. A warning is never a violation. The arguments are
-    those of violations.
-    """
+    """Return [(ORDER, text)] for start-of-combat conditions another effect could flip."""
     if runes is None:
         runes = getattr(worn, 'runes', None)
     if sublimations is None:
@@ -560,29 +520,7 @@ def violations(structure, level, worn, forbidden=(), locked=(), minimums=None,
                class_id=None, state=None, aptitudes=None, battleground=False,
                levels=None, runes=None, rune_tier=None, sublimations=None,
                specials=None, passives=None, opt_in=None, states=None, spread=None):
-    """[(rule, text)] of every rule a set breaks; an empty list is a legal set.
-
-    worn: {position: item}, or an iterable of (position, item); a position
-    may hold a list, which is how a set with two items in one slot is written.
-    locked: (item id, position or None) pairs. minimums: {stat key: lowest
-    total, base values included}. class_id: the breed, none for a build with
-    no class. state: the PlayerState the player-state conditions are read
-    against, the game's start values by default. aptitudes: {ability id:
-    points} the set is worn with, None for none; their lines and those of the
-    set bonus tiers of a battleground count in every total checked. levels:
-    {item id: level} the worn pets and mounts are read at, as WakfuSet.levels
-    gives it; a leveled item missing from it is read at its cap. runes:
-    {position: iterable of (colour, rune id, tier)}, WakfuSet.runes when it is None;
-    their lines count in every total checked. rune_tier: the highest tier a socket
-    may hold. sublimations, specials: {position: sublimation item id} of the normal and of
-    the relic or epic sublimations, passives: [spell id], opt_in: {family: rate}, states:
-    {state: StateReport} as the solver reports it; each is read from the WakfuSet when it
-    is None. With none of the first three the set has no sublimation part, and the fight
-    totals are the sheet totals. The caps read the sheet totals, the minimums the fight
-    totals, the item conditions both. spread: {stat key: total} the lines spread over
-    elements landed on, WakfuSet.spread_landing when it is None; the states then read them
-    on the elements, as the solver does, and None reads them on their generic stat.
-    """
+    """Return [(rule, text)] for equipment violations, or [] for a legal set."""
     rules = _Rules(structure)
     found = []
     pairs = []
@@ -600,7 +538,7 @@ def violations(structure, level, worn, forbidden=(), locked=(), minimums=None,
         states = getattr(worn, 'states', None)
     if spread is None:
         spread = getattr(worn, 'spread_landing', None)
-    # Every field is read from the catalogue, never from the object passed in
+    # The checker uses the catalogue row for each worn item.
     for position, given in _pairs(worn):
         item = structure.get_item_by_id(given.id)
         if item is None:
@@ -727,7 +665,6 @@ def violations(structure, level, worn, forbidden=(), locked=(), minimums=None,
 
 
 def _show(node):
-    """A failing atom in the text it was written in, close enough to read."""
     if isinstance(node, wakfu_criteria.Compare):
         return '%s %s %s' % (_show(node.call), node.op, node.value)
     if isinstance(node, wakfu_criteria.Call):
@@ -740,7 +677,6 @@ def _show(node):
 
 
 def _rule_of(node):
-    """The rule a failing conjunct of an EQUIP text breaks."""
     while isinstance(node, wakfu_criteria.Hidden):
         node = node.child
     names = wakfu_criteria.functions(node)
@@ -763,15 +699,7 @@ def _rule_of(node):
 
 def _conditions(structure, pairs, level, class_id, state, lines=None, tiers=None,
                 levels=None, runes=None, fights=None):
-    """Each worn piece's own EQUIP text, judged with and without the piece.
-
-    lines: Counter of the aptitude lines. tiers: item ids worn -> Counter of
-    the set bonus lines, so the reading without a piece drops its tiers too.
-    levels: {item id: level} each piece is read at, as companion_levels gives it.
-    runes: {position: Counter of the lines its runes give}, which belong to the piece
-    worn there, so the reading without a piece leaves them out too.
-    fights: {breed: Counter} of the fight lines, which the second reading adds to the sheet.
-    """
+    """Check each item's EQUIP text with and without the item and its bonuses."""
     bases = structure.get_breed_base_values()
     names = structure.get_breed_names()
     breeds = [class_id] if class_id is not None else sorted(bases)

@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""store_item_corrections.py - apply item_corrections.json to items.db.
-
-Last pipeline step of every update_data*.py: hand-verified fixes for upstream
-data errors, keyed by ankama_id per game version, so they survive re-scrapes.
+"""Apply item_corrections.json to items.db.
 
 Usage (from itemscraper/):
     python store_item_corrections.py --game-version dofus3
@@ -25,7 +22,7 @@ CORRECTIONS_PATH = os.path.join(
 
 
 def apply_corrections(conn, corrections):
-    """Apply {ankama_id: fix} entries. Returns the number of changes."""
+    """Apply {ankama_id: fix} entries and return the change count."""
     cursor = conn.cursor()
     stat_ids = {key: sid for sid, key in
                 cursor.execute('SELECT id, key FROM stats')}

@@ -1,6 +1,4 @@
-"""
-Automated functional tests for DofusFashionistaVanced.
-Requires the dev server to be running (default: http://localhost:8000).
+"""Run site checks against a running server.
 
 Usage:
     python test_website.py
@@ -15,7 +13,6 @@ import json
 import re
 import requests
 
-# ── ANSI colour helpers ───────────────────────────────────────────────────────
 GREEN  = "\033[92m"
 RED    = "\033[91m"
 YELLOW = "\033[93m"
@@ -45,7 +42,6 @@ def skip(name, reason=""):
 def section(title):
     print(f"\n{BOLD}{CYAN}--- {title} ---{RESET}")
 
-# ── Shared session ────────────────────────────────────────────────────────────
 session = requests.Session()
 
 def get(path, **kw):
@@ -57,14 +53,13 @@ def post(path, data=None, **kw):
     return session.post(BASE + path, data=data, allow_redirects=True, timeout=timeout, **kw)
 
 def csrf():
-    """Extract the current CSRF token from the session cookie jar."""
+    """Read the CSRF token from the session cookie."""
     return session.cookies.get("csrftoken", "")
 
 def get_csrf_from_page(html):
     m = re.search(r'csrfmiddlewaretoken.*?value="([^"]+)"', html)
     return m.group(1) if m else ""
 
-# ── Individual checks ─────────────────────────────────────────────────────────
 
 def check_status(name, path, expected=200, **kw):
     try:
@@ -125,7 +120,6 @@ def check_json(name, path):
         fail(name, str(e))
         return None
 
-# ── Test groups ───────────────────────────────────────────────────────────────
 
 def test_pages():
     section("Page availability")
@@ -222,7 +216,6 @@ def test_encyclopedia():
                    "encyclopedia-page-link")
     check_contains("Search results for 'bouftou'", "/encyclopedia/?search=bouftou",
                    "encyclopedia")
-    # Ensure a known item page loads, find a real ankama_id from search
     try:
         r = get("/encyclopedia/?search=Bouftou+Amulet")
         m = re.search(r'/encyclopedia/item/([^/]+)/(\d+)-([^/]+)/', r.text)
@@ -251,7 +244,6 @@ def test_shared_builds():
 
 def test_spell_simulator():
     section("Spell simulator")
-    # The spells view needs a char_id; /spells/1/ redirects or errors gracefully
     try:
         r = get("/spells/1/")
         if r.status_code in (200, 302, 404):
@@ -275,17 +267,9 @@ def test_i18n():
             fail(f"Language '{lang}'", str(e))
 
 def test_optimizer_flow():
-    """
-    Light smoke-test of the optimizer flow:
-      1. GET /setup/ to seed CSRF cookie
-      2. POST /createproject/ to create an anonymous build
-      3. POST /fashion/{id}/ to trigger the optimizer
-      4. GET /solution/{id}/ to load the result page
-    Uses minimal params (level 200, Sacrieur, AP-only target) so PuLP is fast.
-    """
+    """An anonymous build can be optimized and its result page loads."""
     section("Optimizer flow (smoke test)")
     try:
-        # Step 1: get CSRF
         r = get("/setup/")
         if r.status_code != 200:
             skip("Optimizer flow", f"/setup/ returned {r.status_code}")
@@ -296,12 +280,11 @@ def test_optimizer_flow():
             return
         ok("CSRF token obtained")
 
-        # Step 2: create project
         r = post("/createproject/", data={
             "csrfmiddlewaretoken": token,
             "char_name": "test_auto",
             "char_level": "200",
-            "char_class": "1",   # Feca (index 1)
+            "char_class": "1",
             "game_version": "dofus3",
         })
         if r.status_code not in (200, 302):
@@ -309,7 +292,6 @@ def test_optimizer_flow():
             return
         ok("Create project POST accepted")
 
-        # Extract char_id from the response URL or body
         char_id = None
         m = re.search(r'/(?:setup|stats|solution)/(\d+)/', r.url or "")
         if not m:
@@ -321,8 +303,7 @@ def test_optimizer_flow():
             return
         ok(f"char_id = {char_id} extracted")
 
-        # Step 3: trigger optimizer
-        r2 = get(f"/setup/") # refresh CSRF
+        r2 = get(f"/setup/")
         token2 = get_csrf_from_page(r2.text) or token
         r = post(f"/fashion/{char_id}/", data={
             "csrfmiddlewaretoken": token2,
@@ -332,7 +313,6 @@ def test_optimizer_flow():
             return
         ok("Optimizer run accepted")
 
-        # Step 4: solution page
         r = get(f"/solution/{char_id}/", timeout=30)
         if r.status_code == 200:
             if "solution" in r.text.lower() or "item" in r.text.lower():
@@ -349,10 +329,8 @@ def test_error_pages():
     check_status("403 page", "/403/")
     check_status("404 page", "/404/")
     check_status("500 page", "/500/")
-    # A genuinely missing page should return 404
     r = check_status("Unknown URL -> 404", "/this-page-does-not-exist/", expected=404)
 
-# ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
     global BASE
@@ -369,7 +347,6 @@ def main():
     print(f"\n{BOLD}DofusFashionistaVanced, automated tests{RESET}")
     print(f"Target: {CYAN}{BASE}{RESET}\n")
 
-    # Quick connectivity check
     try:
         r = requests.get(BASE + "/", timeout=5)
     except Exception as e:

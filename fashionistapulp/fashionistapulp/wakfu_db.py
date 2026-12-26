@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu-only tables: rarity, spread lines, types, pictures, spells, effects, pets, monsters."""
+"""SQLite tables for Wakfu client data and encyclopedia records."""
 
 import collections
 import json
@@ -61,24 +61,21 @@ SCHEMA = (
              (item_type INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (item_type, language),
               FOREIGN KEY(item_type) REFERENCES item_types(id))""",
-    # gfx is Ankama's gfxId, shared by many items, not the skin column
+    # gfx is Ankama's shared gfxId, distinct from skin.
     """CREATE TABLE item_picture
              (item INTEGER PRIMARY KEY, gfx INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))""",
-    # The highest level of a pet or mount (emm of the client tables) or of a Makabra item
+    # Companion level caps come from the client field emm.
     """CREATE TABLE item_level_caps
              (item INTEGER PRIMARY KEY, slot TEXT, cap INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))""",
-    # line is the index in the dump's lines; the value at level L is
-    # base + per_level * L, see level_value
+    # line is the index in the dump's lines.
     """CREATE TABLE item_level_lines
              (item INTEGER, line INTEGER, stat INTEGER, base REAL, per_level REAL,
               PRIMARY KEY (item, line),
               FOREIGN KEY(item) REFERENCES items(id),
               FOREIGN KEY(stat) REFERENCES stats(id))""",
-    # A rune: colour is the client's colour code (RED 1, GREEN 2, BLUE 3), action the
-    # action of its lines, stat the stats id of its characteristic, NULL when the
-    # action gives none (400)
+    # Client rune colours are red 1, green 2 and blue 3. Action 400 has no stat ID.
     """CREATE TABLE shards
              (id INTEGER PRIMARY KEY, colour INTEGER, action INTEGER, stat INTEGER,
               FOREIGN KEY(stat) REFERENCES stats(id))""",
@@ -86,28 +83,26 @@ SCHEMA = (
              (shard INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (shard, language),
               FOREIGN KEY(shard) REFERENCES shards(id))""",
-    # position is a name of wakfu_slots; the rune counts twice on it
+    # Rune bonuses double at the named wakfu_slots position.
     """CREATE TABLE shard_double_positions
              (shard INTEGER, position TEXT,
               PRIMARY KEY (shard, position),
               FOREIGN KEY(shard) REFERENCES shards(id))""",
-    # A rune of level L holds sum(cost[:L]) shards; the piece needs item_level
+    # A level L rune holds sum(cost[:L]) shards and requires item_level.
     """CREATE TABLE shard_levels
              (shard INTEGER, level INTEGER, cost INTEGER, item_level INTEGER,
               PRIMARY KEY (shard, level),
               FOREIGN KEY(shard) REFERENCES shards(id))""",
-    # One line runs at the rune levels min_level..max_level (the client effect's
-    # range); its value at level L is level_value(base, per_level, L)
+    # min_level and max_level are the inclusive rune tiers for the effect.
     """CREATE TABLE shard_lines
              (shard INTEGER, effect INTEGER, min_level INTEGER, max_level INTEGER,
               base REAL, per_level REAL,
               PRIMARY KEY (shard, effect),
               FOREIGN KEY(shard) REFERENCES shards(id))""",
-    # The fewest and the most sockets the item can have
     """CREATE TABLE item_shard_slots
              (item INTEGER PRIMARY KEY, minimum INTEGER, maximum INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))""",
-    # Costs and range never vary with the spell level
+    # Spell costs and range do not vary with spell level.
     """CREATE TABLE spells
              (id INTEGER PRIMARY KEY, class INTEGER, element TEXT,
               ap INTEGER, mp INTEGER, wp INTEGER, range TEXT)""",
@@ -115,35 +110,27 @@ SCHEMA = (
              (spell INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (spell, language),
               FOREIGN KEY(spell) REFERENCES spells(id))""",
-    # conditional: row marked ": -" by Ankama, an alternative, never added up
-    # critical: a damage row's value on a critical hit, NULL when the two texts do not pair
+    # conditional marks an alternative with ": -" in the text. Alternatives do not stack.
+    # critical is NULL when the normal and critical texts do not pair.
     """CREATE TABLE spell_effects
              (spell INTEGER, level INTEGER, position INTEGER, kind TEXT,
               element TEXT, value INTEGER, is_percent INTEGER,
               conditional INTEGER, critical INTEGER,
               PRIMARY KEY (spell, level, position),
               FOREIGN KEY(spell) REFERENCES spells(id))""",
-    # normal and critical as harvested, which wakfu_turn reads; the shown ones as a page writes
-    # them, with the words of the icons and the numbers of a level 245 character
+    # wakfu_turn reads the raw normal and critical text.
+    # The shown columns include icon labels and level 245 values.
     """CREATE TABLE spell_text
              (spell INTEGER, language TEXT, normal TEXT, critical TEXT,
               shown TEXT, shown_critical TEXT,
               PRIMARY KEY (spell, language),
               FOREIGN KEY(spell) REFERENCES spells(id))""",
-    # The client's effects: only those an item (worn or used), a set bonus, a
-    # state or an ability reaches, groups expanded. params is the client's
-    # float list as JSON; effect_value() turns it into a number at a level.
-    # criterion is the client's condition on the effect, empty when none.
-    # container_type is the client's name (ITEM_EQUIP, ITEM_USE, SET, STATE,
-    # ABILITY, GROUP), normal_or_critical splits a use effect's two outcomes.
-    # display is the client's flag that shows or hides the effect's line,
-    # record_order the effect's place among the records of the client's effect
-    # table, target_mask the first value of the record's 64-bit target filter
-    # (0 when the record holds none), triggers the record's seven trigger lists
-    # as a JSON array of arrays, trigger_side, trigger_target and trigger_caster the
-    # record's three trigger bytes (0 when unset), min_level and max_level the
-    # levels of its container the effect holds for, chance and chance_per_level the
-    # percentage it runs at: chance + chance_per_level * level
+    # params is JSON float data. criterion is client condition text or an empty string.
+    # container_type is the client name. normal_or_critical selects an item-use outcome.
+    # record_order is the client effect table order. display is its visibility flag.
+    # target_mask is the first 64-bit target filter value, or 0.
+    # triggers encodes seven lists as a JSON array. The three trigger bytes default to 0.
+    # chance + chance_per_level * level is a percentage.
     """CREATE TABLE effects
              (id INTEGER PRIMARY KEY, action INTEGER, container_type TEXT,
               container INTEGER, root_container_type TEXT,
@@ -153,92 +140,68 @@ SCHEMA = (
               trigger_target INTEGER, trigger_caster INTEGER,
               min_level INTEGER, max_level INTEGER,
               chance REAL, chance_per_level REAL)""",
-    # An effect whose id is a group id runs the group's effects, in order
+    # An effect with a group ID runs that group's effects in order.
     """CREATE TABLE effect_groups
              (group_id INTEGER, position INTEGER, effect INTEGER,
               PRIMARY KEY (group_id, position),
               FOREIGN KEY(effect) REFERENCES effects(id))""",
-    # key is the client's text key (for example malus_portee); the state's
-    # effects are the effects rows with container_type STATE and container = id
-    # max_level is the client's stack cap, cumulable its flag for a state whose
-    # levels add up
+    # A state's effects use container_type STATE and its ID as container.
+    # For cumulable states, levels add up to max_level.
     """CREATE TABLE states
              (id INTEGER PRIMARY KEY, key TEXT, max_level INTEGER, cumulable INTEGER)""",
-    # category: the fixed ability category that lists the ability. ddl and cgi
-    # are the client's ddL and cgI, not understood yet. Its effects are the
-    # effects rows with container_type ABILITY
+    # category is the ability's fixed client category. Its effects use container_type ABILITY.
     """CREATE TABLE abilities
              (id INTEGER PRIMARY KEY, category INTEGER, ddl INTEGER,
               cgi INTEGER,
               FOREIGN KEY(category) REFERENCES ability_categories(id))""",
-    # Both lists are JSON arrays of integers. The two have different lengths
-    # and are not paired: unlock_levels are character levels, ability_ids the
-    # abilities of the category
+    # The JSON arrays are independent: unlock_levels lists character levels and ability_ids lists abilities.
     """CREATE TABLE ability_categories
              (id INTEGER PRIMARY KEY, unlock_levels TEXT, ability_ids TEXT)""",
-    # Every set of the client, whether or not it has a bonus or a name: the
-    # sets table above only holds the sets the encyclopedia names
+    # The client set table includes unnamed sets and sets without bonuses.
     """CREATE TABLE client_sets
              (id INTEGER PRIMARY KEY, item_count INTEGER)""",
-    # The pieces of a client set in the client's own order. item is the id in
-    # the client's item table, as the client lists it, and is never NULL; a few
-    # pieces of admin and test sets are in no item table, so there is no foreign
-    # key (items holds gear only) and "not in the client item table" is a query
+    # item is the client item ID, which can be absent from the equipment table.
     """CREATE TABLE client_set_members
              (item_set INTEGER, position INTEGER, item INTEGER,
               PRIMARY KEY (item_set, position),
               FOREIGN KEY(item_set) REFERENCES client_sets(id))""",
-    # A bonus applies from `pieces` worn pieces on, and the bonuses of the
-    # lower tiers still apply (cumulative)
+    # Set bonuses start at pieces worn and stack with lower tiers.
     """CREATE TABLE set_bonuses
              (item_set INTEGER, pieces INTEGER, effect INTEGER,
               PRIMARY KEY (item_set, pieces, effect),
               FOREIGN KEY(item_set) REFERENCES client_sets(id),
               FOREIGN KEY(effect) REFERENCES effects(id))""",
-    # There is no table of spell levels. A client spell holds unlock_level and
-    # max_level, client_spell_effects lists its effects, and the value of an
-    # effect at a level L is effect_value(params, i, L) below
-    # The client's spells, class and monster ones alike, apart from the spells
-    # table above, which holds the encyclopedia's class spells and is owned
-    # by another writer. breed is 0, -1 or -2 on the spells no class owns.
-    # ap, mp and wp are the client's costs, range_min and range_max in cells,
-    # element the client's code (FIRE 1, WATER 2, EARTH 3, AIR 4, none 9),
-    # unlock_level the character level that gives the spell
+    # Spell level values come from the effect parameters.
+    # client_spells includes class and monster spells. breed can be 0, -1 or -2 for unowned spells.
+    # Range is in cells. Element codes are fire 1, water 2, earth 3, air 4 and none 9.
     """CREATE TABLE client_spells
              (id INTEGER PRIMARY KEY, breed INTEGER, ap REAL, mp REAL, wp REAL,
               range_min REAL, range_max REAL, element INTEGER,
               unlock_level INTEGER, max_level INTEGER)""",
-    # A spell's effects are the ones its own list names, in order: never every
-    # SPELL effect whose container is the spell, some belong to spells that are gone
+    # The spell's own ordered effect list can omit SPELL rows that still point to it.
     """CREATE TABLE client_spell_effects
              (spell INTEGER, position INTEGER, effect INTEGER,
               PRIMARY KEY (spell, position),
               FOREIGN KEY(spell) REFERENCES client_spells(id),
               FOREIGN KEY(effect) REFERENCES effects(id))""",
-    # item: the pet's item in the client's item table, NULL when the client's
-    # item table lacks it, as for a mount. Its effects are the
-    # effects rows with container_type ITEM_EQUIP and container = item.
-    # emm is the level cap, eop the experience per level, eoq a byte of the
-    # feeding record
+    # item can be NULL for a companion without a client item. Equip effects use that item ID.
+    # emm is the level cap, eop is experience per level and eoq is a feeding byte.
     """CREATE TABLE pets
              (id INTEGER PRIMARY KEY, item INTEGER, eoq INTEGER, eop INTEGER,
               emm INTEGER)""",
-    # item is NULL for the mounts whose item the client no longer has. The
-    # mount's effects are the item's, as for a pet. emm is the level cap, eop
-    # the experience per level, eoq a byte of the feeding record
+    # Some mounts have no client item and use NULL.
     """CREATE TABLE mounts
              (id INTEGER PRIMARY KEY, item INTEGER, eop INTEGER, emm INTEGER,
               eoq INTEGER)""",
     """CREATE TABLE monsters
              (id INTEGER PRIMARY KEY, family INTEGER)""",
-    # What a monster drops outright: rate is a probability
+    # Direct drop rates are probabilities.
     """CREATE TABLE monster_drops
              (monster INTEGER, position INTEGER, item INTEGER, rate REAL,
               quantity_min INTEGER, quantity_max INTEGER,
               PRIMARY KEY (monster, position),
               FOREIGN KEY(monster) REFERENCES monsters(id))""",
-    # What a monster yields when harvested: a loot list, kept or not by the
-    # condition text (for example IsDead("target"))
+    # The condition text determines whether the harvested loot list applies.
     """CREATE TABLE monster_harvests
              (monster INTEGER, position INTEGER, loot_list INTEGER,
               condition TEXT,
@@ -247,11 +210,8 @@ SCHEMA = (
               FOREIGN KEY(loot_list) REFERENCES loot_lists(id))""",
     """CREATE TABLE loot_lists
              (id INTEGER PRIMARY KEY)""",
-    # A row is an item (item set, sub_list NULL) or another list (sub_list
-    # set, item NULL), kept as a reference and never flattened. rate is a
-    # probability below 1, a weight above 1, or -1 for always given. item is
-    # kept as the client gives it: 0 means none, and some rows name an item the
-    # client's item table lacks
+    # Each row names an item or a sub-list. A rate below 1 is a probability, above 1 a weight, and -1 always drops.
+    # Item ID 0 means no item. Some IDs are absent from the client item table.
     """CREATE TABLE loot_list_rows
              (loot_list INTEGER, position INTEGER, id INTEGER, item INTEGER,
               sub_list INTEGER, rate REAL, quantity_min INTEGER,
@@ -259,9 +219,8 @@ SCHEMA = (
               PRIMARY KEY (loot_list, position),
               FOREIGN KEY(loot_list) REFERENCES loot_lists(id),
               FOREIGN KEY(sub_list) REFERENCES loot_lists(id))""",
-    # The client's own texts, as the client shows them. de is the English text
-    # because Wakfu has no German. A text the client lacks has no row, and a
-    # template ({...} or %s) is kept raw
+    # The de column holds English because the client has no German.
+    # Missing texts have no row. Placeholders such as {...} and %s are stored raw.
     """CREATE TABLE state_texts
              (state INTEGER, language TEXT, name TEXT, description TEXT,
               PRIMARY KEY (state, language),
@@ -296,21 +255,12 @@ SCHEMA = (
     """CREATE TABLE action_texts
              (action INTEGER, language TEXT, text TEXT,
               PRIMARY KEY (action, language))""",
-    # Only the pictures a row of this table names are extracted from the client's
-    # picture archive; the rest of the archive is left alone
-    # The picture file the client draws for a row, as the client names it: family is
-    # item, spell, state, ability, monster, monster_family, sidekick or class, and the
-    # picture is the number or key of the file, not a path
+    # picture is the client file number or key, without a path.
     """CREATE TABLE client_pictures
              (family TEXT NOT NULL, id INTEGER NOT NULL, picture TEXT NOT NULL,
               PRIMARY KEY (family, id))""",
-    # The language file's keyed texts, same rule as above: a key or an id the
-    # client has in no table gets a row too. breed is the class number of
-    # breed.<number>, the other breed.* keys (roles, descriptions) and the
-    # breedLongName.<number> and breedLongDesc.<number> keys are in
-    # client_breed_texts under their whole key. item_type is the id of
-    # content.14; the open data's itemTypes.json is where the item_types
-    # table gets its ids and names, so these rows are the client's own wording
+    # Text keys can lack a corresponding client table row. breed.<number> is keyed by class ID.
+    # Breed roles and long texts keep their full keys. item_type is the content.14 ID.
     """CREATE TABLE client_job_names
              (job INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (job, language))""",
@@ -329,27 +279,23 @@ SCHEMA = (
     """CREATE TABLE client_item_type_names
              (item_type INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (item_type, language))""",
-    # The client's rarity enum: rarity is its id (the value of item_rarity.rarity)
+    # rarity is the client enum ID stored in item_rarity.rarity.
     """CREATE TABLE rarity_names
              (rarity INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (rarity, language))""",
-    # A sidekick is a monster of the client, whose names are in client_monster_names. The
-    # client calls it a companion, a word this code uses for pets and mounts. free is 1 on
-    # those the client opens to a player with no subscription
+    # Client sidekicks are monsters, named in client_monster_names. free is 1 without a subscription.
     """CREATE TABLE client_elements
              (id INTEGER PRIMARY KEY, name TEXT NOT NULL)""",
     """CREATE TABLE sidekicks
              (id INTEGER PRIMARY KEY, level_min INTEGER, level_max INTEGER, free INTEGER,
               FOREIGN KEY(id) REFERENCES monsters(id))""",
-    # characteristic is the client's name for it. The value at a level is base plus the
-    # whole part of per_level times the levels above level_min; 0 at every level has no row
+    # Sidekick stats use client characteristic names. Lines that are 0 at all levels are omitted.
     """CREATE TABLE sidekick_characteristics
              (sidekick INTEGER, position INTEGER, characteristic TEXT, base INTEGER,
               per_level REAL,
               PRIMARY KEY (sidekick, position),
               FOREIGN KEY(sidekick) REFERENCES sidekicks(id))""",
-    # level is -1 for a spell or a state at the sidekick's own level. passive comes from the
-    # client's spell kind
+    # Level -1 uses the sidekick's level. passive comes from the client spell kind.
     """CREATE TABLE sidekick_spells
              (sidekick INTEGER, position INTEGER, spell INTEGER, level INTEGER,
               passive INTEGER, casts_per_turn INTEGER, casts_per_target INTEGER,
@@ -362,7 +308,7 @@ SCHEMA = (
               PRIMARY KEY (sidekick, position),
               FOREIGN KEY(sidekick) REFERENCES sidekicks(id),
               FOREIGN KEY(state) REFERENCES states(id))""",
-    # The item that gives the sidekick when used, not equipment, so not in items
+    # The sidekick unlock item is not equipment.
     """CREATE TABLE sidekick_items
              (item INTEGER PRIMARY KEY, sidekick INTEGER,
               FOREIGN KEY(sidekick) REFERENCES sidekicks(id))""",
@@ -370,7 +316,7 @@ SCHEMA = (
              (item INTEGER, language TEXT, name TEXT, description TEXT,
               PRIMARY KEY (item, language),
               FOREIGN KEY(item) REFERENCES sidekick_items(item))""",
-    # The slots every sidekick can wear, in the client's order: slot is its position id
+    # slot is the client position ID, in client order.
     """CREATE TABLE sidekick_slots
              (position INTEGER PRIMARY KEY, slot INTEGER UNIQUE, item_type INTEGER)""",
     """CREATE TABLE sidekick_slot_names
@@ -381,20 +327,16 @@ SCHEMA = (
              (sidekick INTEGER, language TEXT, text TEXT,
               PRIMARY KEY (sidekick, language),
               FOREIGN KEY(sidekick) REFERENCES sidekicks(id))""",
-    # Every action that gave a stat a stats_of_item row, with the rows it gave:
-    # positive_lines and negative_lines split them by sign. primary_action is 1 on
-    # the action with the most positive rows for the stat, the lower id first on a tie
+    # primary_action marks the action with the most positive rows, breaking ties by lower ID.
     """CREATE TABLE stat_actions
              (stat INTEGER, action INTEGER, positive_lines INTEGER,
               negative_lines INTEGER, primary_action INTEGER,
               PRIMARY KEY (stat, action),
               FOREIGN KEY(stat) REFERENCES stats(id))""",
-    # One row: the CDN version the items come from, the client version the
-    # client tables come from
+    # The single row records the CDN item and client table versions.
     """CREATE TABLE data_version
              (version TEXT NOT NULL, client_version TEXT)""",
-    # Equip conditions. IF NOT EXISTS: a Dofus items.db may carry a table of
-    # the same name and the same shape
+    # Dofus databases can also contain these equip condition tables.
     "CREATE TABLE IF NOT EXISTS item_criteria"
     " (item INTEGER PRIMARY KEY, criteria TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS item_other_criteria"
@@ -422,7 +364,7 @@ PLURAL_TEMPLATE = re.compile(r'\{\[~(\d+)\]\?([^:{}]*):([^:{}]*)\}')
 
 
 def singular(text):
-    """Name with the plural template resolved for 1; unchanged if a brace is left."""
+    """Resolve a plural template for one item, keeping the input if a brace remains."""
     def pick(found):
         equal_count, differs, equals = found.groups()
         return equals if equal_count == '1' else differs
@@ -431,7 +373,6 @@ def singular(text):
 
 
 def create_tables(conn):
-    """Add the Wakfu-only tables to an items database."""
     for statement in SCHEMA:
         conn.execute(statement)
 
@@ -441,28 +382,19 @@ def float32(number):
 
 
 def effect_value(params, index, level):
-    """The client's value of parameter pair `index` at `level`, in float32.
-
-    params[2i] + params[2i+1] * L, the product replaced by its rounding when
-    it is within 1e-5 of an integer. The client counts a state's level from 1
-    where the tooltip counts from 0, so a Ruine of level 1 gives 5.
-    """
+    """Evaluate a float32 parameter pair. Client state levels start at 1 and tooltip levels start at 0."""
     product = float32(params[2 * index + 1] * level)
     if abs(product - round(product)) < 1e-5:
         product = float(round(product))
     return float32(params[2 * index] + product)
 
 
-# The Makabra items: every number grows from level 0 and no client file states a cap. The
-# official encyclopedia gives them levels 0 to 100 (wakfu.com, read 2026-12-22)
+# The encyclopedia gives Makabra items a level range of 0 to 100.
 OFFICIAL_LEVEL_CAPS = dict.fromkeys((12178, *range(12183, 12198)), 100)
 
 
 def level_value(base, per_level, level):
-    """The client's value of a pet, mount or Makabra line at its displayed level.
-
-    Floored for a slope >= 0 and ceiled below (eVG.a).
-    """
+    """Floor lines with nonnegative slopes and ceil lines with negative slopes."""
     value = effect_value((base, per_level), 0, level)
     return int(math.floor(value) if per_level >= 0 else math.ceil(value))
 
@@ -480,14 +412,14 @@ def _effect_row(row):
 
 
 def effects_of(conn, container_type, container):
-    """The effects a container (an item, state, set or ability) holds, by id."""
+    """Return the container's effects by ID."""
     return [_effect_row(row) for row in conn.execute(
         'SELECT %s FROM effects WHERE container_type = ? AND container = ?'
         ' ORDER BY id' % EFFECT_COLUMNS, (container_type, container))]
 
 
 def expand_effect(conn, effect_id, _seen=()):
-    """The effect, then every effect its group runs, groups inside groups included."""
+    """Return the effect followed by the effects of any nested groups."""
     if effect_id in _seen:
         raise ValueError('effect group %d contains itself' % effect_id)
     row = conn.execute('SELECT %s FROM effects WHERE id = ?' % EFFECT_COLUMNS,

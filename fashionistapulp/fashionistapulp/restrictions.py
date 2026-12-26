@@ -20,7 +20,6 @@ class Restrictions:
     
     def __init__(self):
         self.type_constraints = {}
-#        self.two_handed_constraints = {}
         self.first_presence_constraints = {}
         self.second_presence_constraints = {}
         self.level_constraints = {}

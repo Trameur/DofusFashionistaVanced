@@ -11,13 +11,13 @@ from django.utils.translation.trans_real import translation
 
 from chardata.build_import import _can_be_worn_twice
 from chardata.fashionista_build import MAX_LEVEL, MAX_STAT_VALUE
-from chardata.roll_limits import rolls_no_piece_reaches
+from chardata.roll_limits import encyclopedia_ranges, rolls_no_piece_reaches
 from chardata.forgemagie_view import (_closest_pool_entry, _normalized_text,
                                       _search_level, _search_types)
 from chardata.inventory_view import _ocr_normalize, _ocr_stat_lexicon
 from chardata.spell_reference import get_spell_reference
 from chardata.stat_range import get_stat_range
-from chardata.text_build_dressing import (after_slot_word, exo_note, is_an_exo_alone, slot_in_brackets,
+from chardata.text_build_dressing import (_AP_MP_RANGE, after_slot_word, is_an_exo_alone, slot_in_brackets,
                                           slots_before, undressed, without_markup, without_notes)
 from chardata.text_build_extras import ON_A_PIECE, read as read_an_extra, transcendence_of
 from chardata.text_build_loose_names import Noms, mots, noms_de
@@ -29,10 +29,10 @@ from chardata.version_compat import class_exists_in_version
 from chardata.worn_additions import held_by
 from fashionistapulp.dofus_constants import (CHARACTER_CLASSES, SLOTS, STATS_NAMES, TYPE_NAME_TO_SLOT,
                                             TYPE_NAME_TO_SLOT_NUMBER, slots_for)
-from fashionistapulp.exo_options import takes_an_exo
+from fashionistapulp.exo_options import exo_per_item, takes_an_exo
 from fashionistapulp.game_versions import GAME_VERSIONS, version_keys
 from fashionistapulp.model import Model
-from fashionistapulp.structure import get_structure
+from fashionistapulp.structure import fits_the_level, get_structure
 
 # Shorter lines are a substring of too many names
 MIN_LIGNE = 5
@@ -66,14 +66,26 @@ EXO_STAT_KEYS = Model._EXO_STAT_KEYS
 LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
 
+class _NomsExacts(dict):
+    """The first match as before, and the other pieces with the same name in this language."""
+
+    def __init__(self):
+        super().__init__()
+        self.partages = {}
+
+    def ajoute(self, cle, entree):
+        premiere = self.setdefault(cle, entree)
+        if premiere is not entree:
+            self.partages.setdefault(cle, [premiere]).append(entree)
+
+
 def _pool(structure, language):
     """(fuzzy pool in the reader's language, exact index per language)."""
     # Per language: "robotas" is Bedazzling Boots in one, Roboots in another
     niveau = _search_level(structure)
     vus = set()
     pool = []
-    index = {langue: {} for langue in LANGUES}
-    index['_interne'] = {}
+    index = {langue: _NomsExacts() for langue in LANGUES + ('_interne',)}
     for type_name in _search_types(structure, True):
         for item in structure.get_unique_items_by_type_and_level(type_name,
                                                                  niveau):
@@ -87,11 +99,11 @@ def _pool(structure, language):
                 cle = _normalized_text(
                     structure.get_item_name_in_language(item, langue))
                 if cle:
-                    index[langue].setdefault(cle, entree)
+                    index[langue].ajoute(cle, entree)
             # Older "Copy as text" exports wrote the internal name
             interne = _normalized_text(item.name)
             if interne:
-                index['_interne'].setdefault(interne, entree)
+                index['_interne'].ajoute(interne, entree)
     return pool, index
 
 
@@ -133,11 +145,10 @@ def _mots_traduits(msgids):
 
 
 # Slot prefix of our own export, "Hat: Creaking Tree Hat", in any language
+_TYPE_PAR_PREFIXE = {mot.lower(): type_name for type_name in TYPE_NAME_TO_SLOT_NUMBER
+                     for mot in _mots_traduits([type_name])}
 _PREFIXE_EMPLACEMENT = re.compile(
-    r'^(%s)\s*:\s*(.+)$'
-    % '|'.join(re.escape(mot)
-               for mot in _mots_traduits(sorted(TYPE_NAME_TO_SLOT_NUMBER))),
-    re.I)
+    r'^(%s)\s*:\s*(.+)$' % '|'.join(map(re.escape, _TYPE_PAR_PREFIXE)), re.I)
 
 
 _SECOND_SLOT = re.compile(r'[^\W\d_]+ ?2 ?:')
@@ -172,7 +183,7 @@ def _suffixe_niveau():
         mots = {_normalized_text(mot) for mot in _mots_de_niveau()}
         mots.update(('lvl', 'lv', 'level', 'niv', 'niveau', 'nivel', 'nv', 'stufe'))
         _SUFFIXE_NIVEAU = re.compile(
-            r'(?:\s*[-,(\[]\s*|\s+)(?:%s)\.?\s*:?\s*\d{1,3}\s*[)\]]?\s*$'
+            r'(?:\s*[-,(\[]\s*|\s+)(?:%s)\.?\s*:?\s*(\d{1,3})(?: #(\d{1,10}))?\s*[)\]]?\s*$'
             % '|'.join(re.escape(mot) for mot in sorted(mots, key=len, reverse=True)
                        if mot))
     return _SUFFIXE_NIVEAU
@@ -188,10 +199,30 @@ def _entete_infobulle():
         mots = {_normalized_text(mot) for mot in _mots_de_niveau()}
         mots.update(('level', 'niveau', 'nivel', 'stufe'))
         _ENTETE_INFOBULLE = re.compile(
-            r'\b(?:%s)\.?\s*\d{1,3}\s*\+'
+            r'\b(?:%s)\.?\s*(\d{1,3})\s*\+'
             % '|'.join(re.escape(mot) for mot in sorted(mots, key=len, reverse=True)
                        if mot))
     return _ENTETE_INFOBULLE
+
+
+_NIVEAU_ECRIT = re.compile(
+    r'(?:^|\s)[(\[]\s*(\d{1,3})\s*[)\]]|^(?:[(\[]\s*)?(?:lvl|lv|level|niv|niveau|nivel|nv|stufe)\.?\s*(\d{1,3})\b')
+
+
+def _niveau_de_la_piece(texte):
+    requete = _normalized_text(undressed(texte))
+    while requete:
+        suffixe = _suffixe_niveau().search(requete)
+        if suffixe:
+            return int(suffixe.group(1)), int(suffixe.group(2)) if suffixe.group(2) else None
+        niveau = _NIVEAU_ECRIT.search(requete)
+        if niveau:
+            return int(niveau.group(1) or niveau.group(2)), None
+        nue = without_notes(_SUFFIXE_COMPTE.sub('', requete))
+        if nue == requete:
+            break
+        requete = nue
+    return None, None
 
 
 def _sans_suffixe(requete):
@@ -203,11 +234,11 @@ def _sans_suffixe(requete):
         requete = nue
 
 
-def _nom_nu(texte):
+def _nom_nu(texte, notes=None):
     """The normalised name less what is written around it."""
     requete = _normalized_text(undressed(texte))
     while True:
-        nue = without_notes(_sans_suffixe(requete))
+        nue = without_notes(_sans_suffixe(requete), notes)
         if nue == requete:
             return nue
         requete = nue
@@ -257,9 +288,6 @@ def _lit_entete(ligne):
 _LIGNE_EXOS = re.compile(
     r'^\s*(?:%s)\s*:\s*(\S.*)?$'
     % '|'.join(re.escape(mot) for mot in _mots_traduits(['Exos'])), re.I)
-# "Vitality 101". Use match, not search: search backtracks from every position
-_UNE_CARACTERISTIQUE = re.compile(
-    r'([A-Za-zÀ-ɏ]+(?: +[A-Za-zÀ-ɏ]+)*)\s+(\d{1,4})')
 
 
 def _caracteristiques_par_nom():
@@ -278,33 +306,13 @@ def _caracteristiques_par_nom():
 
 _CARACTERISTIQUE_PAR_NOM = _caracteristiques_par_nom()
 
-
-def _exos_par_nom():
-    """{normalised AP, MP or Range word: exo option}, in the five languages."""
-    from django.utils.translation import gettext, override
-    par_nom = {}
-    for langue in LANGUES:
-        with override(langue):
-            for mot, option in (('AP', 'ap_exo'), ('MP', 'mp_exo'),
-                                ('Range', 'range_exo')):
-                par_nom.setdefault(_ocr_normalize(gettext(mot)), option)
-    return par_nom
-
-
-_EXO_PAR_NOM = _exos_par_nom()
+_EXO_PAR_NOM = {mot: stat + '_exo' for mot, stat in _AP_MP_RANGE.items()}
 
 
 def _lit_exos(reste):
-    """{exo option: piece count} from "AP 1 / MP 1 / Range 0"."""
-    trouve = {}
-    for morceau in reste.split('/'):
-        m = _UNE_CARACTERISTIQUE.match(morceau.strip())
-        if not m:
-            continue
-        option = _EXO_PAR_NOM.get(_ocr_normalize(m.group(1)))
-        if option is not None:
-            trouve[option] = min(int(m.group(2)), MAX_OBJETS)
-    return trouve
+    """({exo option: piece count} from "AP 1 / MP 1 / Range 0", whether each part is read)."""
+    lues, tout_lu = characteristics(reste, _EXO_PAR_NOM)
+    return {option: min(count, MAX_OBJETS) for option, count in lues.items()}, tout_lu
 
 
 # Python copy of parseStatLine in the inventory template, keep both in sync
@@ -527,11 +535,27 @@ class _Lecteur:
         entree = (_entree_exacte(requete, self.index, self.langue)
                   if len(requete) >= minimum else None)
         if entree is None:
+            nue = _sans_suffixe(requete)
+            if nue != requete and len(nue) >= minimum:
+                entree = _entree_exacte(nue, self.index, self.langue)
+                if entree is not None:
+                    return entree
             nue = _nom_nu(texte)
             if nue != requete and len(nue) >= minimum:
                 entree = (_entree_exacte(nue, self.index, self.langue)
                           or _entree_exacte(nue, self._index_sans_bords(), self.langue))
         return entree
+
+    def homonymes(self, texte, entree):
+        requete = _normalized_text(texte)
+        for cle in (requete, _sans_suffixe(requete), _nom_nu(texte)):
+            if cle in self.index[self.langue]:
+                noms = self.index[self.langue]
+                return noms.partages.get(cle) if noms[cle] is entree else None
+            for noms in self.index.values():
+                if cle in noms.partages and noms[cle] is entree:
+                    return noms.partages[cle]
+        return None
 
     def _index_sans_bords(self):
         """The names that start or end with a mark, "Axt Hi'Ohm'", less the marks undressed() takes off."""
@@ -913,6 +937,53 @@ def _starts_another_piece(ligne, types, type_name):
         _suffixe_niveau().sub('', ' ' + _normalized_text(reste)).strip())
 
 
+def _accord_des_jets(structure, item, jets):
+    plages = encyclopedia_ranges(structure, item)
+    naturels = presents = 0
+    for jet in jets:
+        if jet['key'] in plages:
+            presents += 1
+            bas, haut = plages[jet['key']]
+            if bas <= jet['value'] <= haut:
+                naturels += 1
+    return naturels, presents
+
+
+def _departage(structure, candidats, texte, types, suite, lexique, niveau):
+    """Narrow a shared name only on evidence, keeping catalogue order on a tie."""
+    type_dit = slot_in_brackets(texte)
+    if type_dit:
+        types = {type_dit}
+    candidats = [c for c in candidats if c[3] in types] or candidats
+    if len(candidats) == 1:
+        return candidats[0], False
+    ecrit, numero = _niveau_de_la_piece(texte)
+    notes = []
+    _nom_nu(texte, notes)
+    jets = [{'key': cle, 'value': 1} for cle, exo in notes if not exo]
+    for ligne, _deja, _bloc, _numero in suite:
+        jet = _lit_ligne_de_stat(ligne, lexique)
+        if jet:
+            jets.append(jet)
+            continue
+        nue = _normalized_text(ligne)
+        detail = _entete_infobulle().match(nue) or _suffixe_niveau().fullmatch(' ' + nue)
+        if not detail:
+            break
+        ecrit = ecrit or int(detail.group(1))
+    if ecrit is not None:
+        candidats = [c for c in candidats if c[1].level == ecrit] or candidats
+    if numero is not None:
+        candidats = [c for c in candidats if c[1].id == numero] or candidats
+    if jets and len(candidats) > 1:
+        scores = [_accord_des_jets(structure, c[1], jets) for c in candidats]
+        meilleur = max(scores)
+        candidats = [c for c, score in zip(candidats, scores) if score == meilleur]
+    if niveau and len(candidats) > 1:
+        candidats = [c for c in candidats if fits_the_level(c[1], niveau)] or candidats
+    return candidats[0], len(candidats) > 1
+
+
 def read_items(text, game_version, language):
     """Read a build from pasted text."""
     structure = get_structure(game_version)
@@ -926,19 +997,20 @@ def read_items(text, game_version, language):
     lignes = [without_markup(' '.join(l.split())[:MAX_LONGUEUR_LIGNE]) for l in (text or '').splitlines()]
     numerotees = []
     bloc = 0
-    for l in lignes:
-        bloc += not l
-        numerotees.extend((lien, deja, bloc) for lien, deja in _liens_du_chat(l) if l)
+    for numero, l in enumerate(lignes):
+        if not l:
+            bloc = numero + 1
+        numerotees.extend((lien, deja, bloc, numero) for lien, deja in _liens_du_chat(l) if l)
     if len(numerotees) > MAX_LIGNES:
         numerotees = numerotees[:MAX_LIGNES]
         tronque = True
-    lignes = [l for l, _deja, _bloc in numerotees]
+    lignes = [l for l, _deja, _bloc, _numero in numerotees]
 
     # The game language can differ from the site one, guess it from the rolls
     langue_lue, lexique = _langue_du_texte(lignes, structure, language)
     pool, index = _pool(structure, langue_lue)
     lecteur = _Lecteur(structure, game_version, pool, index, langue_lue)
-    numerotees = [(partie, deja, bloc) for ligne, deja, bloc in numerotees
+    numerotees = [(partie, deja, bloc, numero) for ligne, deja, bloc, numero in numerotees
                   for partie in (_one_rune_a_line(ligne, lecteur) if '|' in ligne else [ligne])]
 
     # Item the next roll lines belong to, until the next item name
@@ -953,19 +1025,27 @@ def read_items(text, game_version, language):
     points = {}
     parchos = {}
     exos = None
-    second_build = False
+    second_line = None
     places = []
     nom_lu = None
     autour = {'weapon_forge': {}}
     lignes_autour = []
 
-    def _ajoute(entree, ligne, approche, deja):
+    def _ajoute(entree, ligne, approche, deja, autre_place=False):
         """The piece the next roll lines belong to, or None when it is not added."""
         nonlocal tronque
-        _plain, item, nom, type_name = entree
         if len(item_ids) >= 2 * len(slots_for(game_version)):
             tronque = True
             return None
+        ambigu = False
+        candidats = None if approche else lecteur.homonymes(ligne, entree)
+        if candidats:
+            entree, ambigu = _departage(
+                structure, candidats, ligne, dits or section, numerotees[position + 1:],
+                lexique, char_level or (titre[1] if titre else None))
+        _plain, item, nom, type_name = entree
+        if autre_place and not deja:
+            deja = _copies(entree)
         # Two Gelanos are two items, only the exact same line under the same heading is a duplicate
         cle = (item.id, ligne, deja, noms_de_build)
         if cle in vus:
@@ -980,6 +1060,7 @@ def read_items(text, game_version, language):
             'level': item.level,
             'classes': tuple(getattr(item, 'classes', ())),
             'approximate': approche,
+            'ambiguous': ambigu,
             'item': item,
             'jets_lus': [],
             'extras': {},
@@ -989,8 +1070,14 @@ def read_items(text, game_version, language):
 
     titres = 0
     noms_de_build = 0
-    # What was read above each heading of a build, beside the pieces
     au_dessus = {}
+    blocs = {}
+
+    def avant(position):
+        piece = (len(matched) - 1, len(courante['jets_lus']), courante['extras']) if courante else None
+        return copy.deepcopy((position, points, parchos, exos, autour, lignes_autour, ignored,
+                              jets_orphelins, char_class, char_level, nom_lu, version_lue, piece))
+
     ligne_avant = tenue = None
     rune = None
     pieces_avant = 0
@@ -1008,9 +1095,12 @@ def read_items(text, game_version, language):
         elif rune is not None:
             ignored.append(rune[1])
 
-    for ligne, deja, bloc in numerotees:
+    section = set()
+    for position, (ligne, deja, bloc, numero) in enumerate(numerotees):
         _pose_la_rune()
         rune = None
+        if (bloc, titres) not in blocs:
+            blocs[bloc, titres] = avant(bloc)
         if '|' in ligne:
             ligne, rune, non_lues = _notes_after_a_piece(ligne, lecteur)
             pieces_avant = len(matched)
@@ -1019,23 +1109,28 @@ def read_items(text, game_version, language):
         autre_piece = courante is not None and _starts_another_piece(
             ligne, types_de_la_ligne, courante['type_name'])
         dits = types_de_la_ligne or (lecteur.types_au_dessus(ligne_avant) if ligne_avant else set())
+        if ligne.endswith(':') or (types_de_la_ligne and ':' not in ligne):
+            section = lecteur.types_au_dessus(ligne)
+        elif types_de_la_ligne or (position and bloc != numerotees[position - 1][2]):
+            section = set()
         dofus = not dits or 'Dofus' in dits
         if not dits and tenue is not None and lecteur.deux_couleurs(ligne, tenue)[0]:
             dofus = False
         tenue = ligne if not dofus and lecteur.is_a_dofus(ligne) else None
         ligne_avant = ligne
-        titres += ligne.endswith(':')
+        if ligne.endswith(':'):
+            titres += 1
+            blocs[bloc, titres] = avant(numero + 1)
         if (heads_a_build(ligne, _CLASSE_PAR_NOM) if ligne.endswith(':') else
                 len(item_ids) >= MIN_PIECES_BEFORE_A_TITLE and not _lit_entete(ligne)
                 and lecteur.titre(ligne) is not None):
             noms_de_build += 1
-            au_dessus[noms_de_build] = copy.deepcopy(
-                (points, parchos, exos, autour, lignes_autour, ignored, jets_orphelins))
+            au_dessus[noms_de_build] = avant(numero + 1)
         # Our own export lines first, their numbers look like rolls
         m = _lit_entete(ligne)
         if (m and (char_class is not None or titre is not None) and item_ids
                 and m.group(1).lower() in _CLASSE_PAR_NOM):
-            second_build = True
+            second_line = numero + 1
             break
         fiche = label_of(ligne)
         if fiche is not None:
@@ -1051,7 +1146,11 @@ def read_items(text, game_version, language):
             continue
         m = _LIGNE_EXOS.match(ligne)
         if m:
-            exos = dict(exos or {}, **_lit_exos(m.group(1) or ''))
+            lues, tout_lu = _lit_exos(m.group(1) or '')
+            exos = dict(exos or {}, **lues)
+            limit = MAX_OBJETS if exo_per_item(game_version) else 1
+            if not tout_lu or any(count > limit for count in lues.values()):
+                ignored.append(ligne)
             continue
         autre = read_an_extra(ligne, game_version, courante and courante['item'],
                               char_class is not None)
@@ -1117,6 +1216,7 @@ def read_items(text, game_version, language):
         autre_place = emplacement and char_class is not None or _SECOND_SLOT.match(ligne)
         type_dit = None
         if emplacement:
+            dits = {_TYPE_PAR_PREFIXE.get(emplacement.group(1).lower())}
             ligne = emplacement.group(2).strip()
 
         entree = lecteur.exacte(ligne, MIN_NOM_SEUL)
@@ -1166,15 +1266,22 @@ def read_items(text, game_version, language):
         if entree is None:
             ignored.append(ligne)
             continue
-        courante = _ajoute(entree, ligne, approche, deja or (_copies(entree) if autre_place else 0))
+        courante = _ajoute(entree, ligne, approche, deja, autre_place)
 
     _pose_la_rune()
     debut = _start_of_a_second_build(places, game_version)
     if debut is not None:
-        second_build = True
-        titre_du_second = places[debut][2]
-        if titre_du_second in au_dessus and titre_du_second != places[debut - 1][2]:
-            points, parchos, exos, autour, lignes_autour, ignored, jets_orphelins = au_dessus[titre_du_second]
+        _slot, bloc_du_second, titre_du_second = places[debut]
+        if titre_du_second != places[debut - 1][2]:
+            before = au_dessus[titre_du_second]
+        else:
+            before = blocs[bloc_du_second]
+        (second_line, points, parchos, exos, autour, lignes_autour, ignored,
+         jets_orphelins, char_class, char_level, nom_lu, version_lue, piece) = before
+        if piece is not None:
+            index_piece, count, extras = piece
+            del matched[index_piece]['jets_lus'][count:]
+            matched[index_piece]['extras'] = extras
         del item_ids[debut:], matched[debut:]
     left_out = []
     slots = [slot for slot, _bloc, _titre in places[:len(item_ids)]]
@@ -1191,15 +1298,21 @@ def read_items(text, game_version, language):
     refuses = []
     posees = {'dracorunes': [], 'transcendences': [], 'placed_exos': []}
     for piece in matched:
-        # Under our export's header a line the piece lacks is a site roll, not an OCR misread
-        note = exo_note(_normalized_text(undressed(piece['line'])))
-        if note is not None and not any(jet['key'] == note[0] for jet in piece['jets_lus']):
+        notes = []
+        _nom_nu(piece['line'], notes)
+        porte = False
+        for note in notes:
+            if any(jet['key'] == note[0] for jet in piece['jets_lus']):
+                continue
             stat = structure.get_stat_by_key(note[0])
             its_own = stat.id in dict(structure.get_item_by_id(piece['item'].id).stats or ())
-            if not its_own and takes_an_exo(structure, piece['item']):
+            if not its_own and not porte and takes_an_exo(structure, piece['item']):
                 piece['jets_lus'].append({'key': note[0], 'value': 1})
+                porte = True
             elif note[1] or not its_own:
                 ignored.append(piece['line'])
+                break
+        # Under our export's header a line the piece lacks is a site roll, not an OCR misread
         appliques, detail = _jets_de_la_piece(structure, piece['item'],
                                               piece['jets_lus'], game_version,
                                               lignes_ajoutees=char_class is not None)
@@ -1240,7 +1353,8 @@ def read_items(text, game_version, language):
         # Names of the pieces past the slots of the build
         'left_out': left_out,
         # The text went on with another build, left out
-        'second_build': second_build,
+        'second_build': second_line is not None,
+        'second_line': second_line,
         'game_version': game_version,
         'stat_language': langue_lue,
         'char_class': char_class or classe_du_titre,

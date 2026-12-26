@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Pick each class's default element per version and Quick Start level from its best turn, into default_elements/<version>.json.
+"""Write class defaults by Quick Start level to default_elements/<version>.json.
 
     py fashionsite/manage.py store_default_elements [--game-version dofus3 ...] [--meta FILE] [--dry-run]
 """
@@ -34,7 +34,7 @@ TIE_SHARE = 0.02
 NEAR_SHARE = 0.05
 HEALER_SHARE = 0.5
 HEAL_CHARACTERISTIC = 'int'
-# What one characteristic costs in each soft cap tier, as the model charges it
+# Characteristic point cost per soft cap tier.
 TIER_COSTS = (0.5, 1, 2, 3, 4, 5)
 GEAR_SLOTS = ('Hat', 'Cloak', 'Amulet', 'Ring', 'Ring', 'Belt', 'Boots', 'Weapon')
 PIECES_PER_SLOT = 10
@@ -43,7 +43,7 @@ GEAR_KEYS = ('char', 'edam') + SHARED_GEAR
 SCROLLED = tuple(ELEMENT_DAMAGE) + ('vit',)
 
 
-# {version: {spell id: (what the turn misreads, true while the rows still misread it)}}
+# Map version and spell ID to (issue, check that the issue still applies).
 KNOWN_BAD_ROWS = {
     'dofus3': {},
     'beta': {},
@@ -81,7 +81,6 @@ def element_name(element):
 
 
 def characteristic_from_points(game_version, char_class, element, points, scrolled):
-    """What the points buy in one characteristic, cheapest tier first."""
     caps = get_soft_caps_for(game_version, char_class)[element]
     widths = tier_widths_after_scroll(
         caps, scrolled if scrolls_push_cost_curve(game_version) else 0)
@@ -97,7 +96,7 @@ def characteristic_from_points(game_version, char_class, element, points, scroll
 
 
 def gear_line(game_version, level=TOP_LEVEL):
-    """{'char', 'edam', shared stats}: the gear every element of the reference set wears."""
+    """Return the reference gear stats: 'char', 'edam' and shared stats."""
     structure = get_structure(game_version)
     ids = {key: stat.id for key, stat in structure.stat_dict_key.items()}
     by_slot = {}
@@ -125,7 +124,7 @@ def gear_line(game_version, level=TOP_LEVEL):
 
 
 def build_hp(game_version, char_class, level, vitality):
-    """The HP the build page gives a build of the class and level with that Vitality and no other life."""
+    """Return build page HP at the given Vitality with no other life bonuses."""
     base = dict(character_own_stats(level, char_class, game_version))
     vitality_name = STAT_KEY_TO_NAME['vit']
     base[vitality_name] = base.get(vitality_name, 0) + vitality
@@ -140,7 +139,7 @@ def build_hp(game_version, char_class, level, vitality):
 
 
 def reference_stats(game_version, char_class, element, gear, ap, level=TOP_LEVEL):
-    """The reference set's stats with its points and gear in one element."""
+    """Return the reference set's stats for one element."""
     stats = dict.fromkeys(STAT_NAME_TO_KEY.values(), 0)
     scroll = max_scroll_for_version(game_version, level)
     for characteristic in SCROLLED:
@@ -162,7 +161,7 @@ def turn_aps(game_version, char_class, element, level=TOP_LEVEL):
 
 
 def element_turns(game_version, char_class, gear, level=TOP_LEVEL, without=()):
-    """{element: (turn, {AP: cast order})}, the turn being the mean over turn_aps."""
+    """Return {element: (mean turn damage, {AP: cast order})}."""
     spells = [spell for spell in castable_spells(char_class, level, game_version)
               if spell.name not in without]
     out = {}
@@ -186,7 +185,7 @@ def _caster_states(spell):
 
 
 def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
-    """Digest of what the class's turns read: spell rows, AP, reference stats and one cast of each spell."""
+    """Hash the spell rows, AP, reference stats and one cast of each spell."""
     gear = gear_line(game_version, level) if gear is None else gear
     spells = castable_spells(char_class, level, game_version)
     faced = frozenset(getattr(spell, 'face_target_state', None) for spell in spells) - {None}
@@ -235,7 +234,7 @@ def inputs_fingerprint(game_version, char_class, level=TOP_LEVEL, gear=None):
 
 
 def bad_row_problems(game_version):
-    """What no longer holds in the version's KNOWN_BAD_ROWS; empty while every entry still misreads."""
+    """Return the known issues whose checks no longer match the rows."""
     listed = KNOWN_BAD_ROWS.get(game_version) or {}
     found = {}
     for char_class in classes_with_data(CHARACTER_CLASSES, game_version):
@@ -256,7 +255,7 @@ def bad_row_problems(game_version):
 
 
 def bad_row_reasons(game_version, spells):
-    """{spell name: what the turn misreads} for the given spells listed in KNOWN_BAD_ROWS."""
+    """Return {spell name: known issue} for the given spells."""
     listed = KNOWN_BAD_ROWS.get(game_version) or {}
     return {spell.name: listed[spell.spell_id][0] for spell in spells
             if spell.spell_id in listed}
@@ -271,7 +270,7 @@ def table_path(game_version):
 
 
 def stored_table(game_version):
-    """The version's table on disk, else its main game's, empty when neither has one."""
+    """Read the version's table, falling back to the main game's table or an empty one."""
     for owner in dict.fromkeys((game_version, main_game(game_version))):
         try:
             with open(table_path(owner), encoding='utf-8') as handle:
@@ -282,7 +281,7 @@ def stored_table(game_version):
 
 
 def today_element(char_class, stored=None, level=None):
-    """The element the class has now: the stored table's at that level, else the shared one."""
+    """Read the stored default at this level, or use the shared default."""
     entry = (((stored or {}).get('classes') or {}).get(char_class) or {}).get(str(level))
     if isinstance(entry, dict) and entry.get('element') in ELEMENT_DAMAGE:
         return entry['element']
@@ -290,7 +289,7 @@ def today_element(char_class, stored=None, level=None):
 
 
 def pick(turns, today):
-    """The element with the best turn; today's element while it is within TIE_SHARE of it."""
+    """Keep the current element if it is within TIE_SHARE of the best turn."""
     best = max(turns.values())
     if best <= 0 or turns.get(today, 0) >= (1 - TIE_SHARE) * best:
         return today
@@ -307,7 +306,7 @@ def cast_names(by_ap):
 
 
 def choose(game_version, char_class, level, gear, turns, by_element, today):
-    """(element, notes): the pick, or the element kept for heals or held off misread rows."""
+    """Return (element, notes), including any reason to keep the current element."""
     if heal_share(game_version, char_class) >= HEALER_SHARE:
         return HEAL_CHARACTERISTIC, {'kept_for_heals': True}
     element = pick(turns, today)
@@ -323,7 +322,7 @@ def choose(game_version, char_class, level, gear, turns, by_element, today):
 
 
 def level_entry(game_version, char_class, level, gear, stored=None):
-    """(table entry, {element: {AP: cast order}}) of the class at the level; reads only."""
+    """Return (table entry, {element: {AP: cast order}}) for a class and level."""
     stored = stored_table(game_version) if stored is None else stored
     measured = element_turns(game_version, char_class, gear, level)
     turns = {element: round(turn, 1) for element, (turn, _orders) in measured.items()}
@@ -337,7 +336,7 @@ def level_entry(game_version, char_class, level, gear, stored=None):
 
 
 def build(game_version, stored=None):
-    """(table, {class: {level: {element: {AP: cast order}}}}); reads only."""
+    """Return (table, orders), with orders keyed by class, level, element and AP."""
     stored = stored_table(game_version) if stored is None else stored
     gears = {level: gear_line(game_version, level) for level in LEVELS}
     classes = {}
@@ -360,7 +359,7 @@ def _by_level(mapping):
 
 
 def dumps(table):
-    """One gear line and one class level per line."""
+    """Write one gear entry or class level per line."""
     gear = ',\n'.join('  %s: %s' % (json.dumps(level), json.dumps(line, sort_keys=True))
                       for level, line in _by_level(table['gear']))
     classes = ',\n'.join('  %s: {\n%s\n  }' % (json.dumps(char_class), ',\n'.join(
@@ -373,7 +372,7 @@ def dumps(table):
 
 
 def pivotal_spells(game_version, char_class, gear, chosen, by_ap, level, today):
-    """[(spell, element picked without it, turns without it)] for the chosen turn's spells."""
+    """Return (spell, new element, turn damage by element) for removals that change the pick."""
     out = []
     for name in cast_names(by_ap):
         turns = {element: turn for element, (turn, _orders)
@@ -404,7 +403,7 @@ def _leader(turns):
 
 
 def _entry_note(entry, misread=None):
-    """Why an entry is not its best turn's element, or ''."""
+    """Return why the best-turn element was skipped, or an empty string."""
     leader = _leader(entry['turns'])
     if entry.get('kept_for_heals') and leader != entry['element']:
         return 'kept for heals, %s leads the damage turn' % element_name(leader)
@@ -438,7 +437,7 @@ def _misread(game_version, char_class, level):
 
 
 class _Pivots(object):
-    """pivotal_spells of each class's element at TOP_LEVEL, computed on demand."""
+    """Pivotal spells by class at TOP_LEVEL, computed on demand."""
 
     def __init__(self, table, orders, stored=None):
         self.table = table
@@ -470,7 +469,7 @@ def _pivot_lines(chosen, pivots):
 
 
 def change_lines(table, pivots, stored=None):
-    """Each class level whose element moves or is kept off its best turn; at TOP_LEVEL, what a new element rests on."""
+    """Report element changes, reasons for keeping a pick and its supporting spells at TOP_LEVEL."""
     game_version = table['game_version']
     lines = []
     for char_class, by_level in sorted(table['classes'].items()):
@@ -492,7 +491,7 @@ def change_lines(table, pivots, stored=None):
 
 
 def compare_with_sources(table, orders, sources, pivots=None, stored=None):
-    """Lines saying, for each class and source, whether it names our TOP_LEVEL element, and why not."""
+    """Report whether each source lists the TOP_LEVEL element for each class."""
     game_version = table['game_version']
     pivots = pivots or _Pivots(table, orders, stored)
     lines = []
@@ -517,7 +516,7 @@ def compare_with_sources(table, orders, sources, pivots=None, stored=None):
 
 
 def _uncounted_effects(spells, element):
-    """{what the turn leaves out: [spell names]} for the class spells hitting in the element."""
+    """Return {skip reason: [spell names]} for spells that hit in the chosen element."""
     target = ATTRIBUTE_TO_ELEMENT[element]
     found = {}
     for spell in spells:

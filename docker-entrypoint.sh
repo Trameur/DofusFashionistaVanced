@@ -79,51 +79,21 @@ python manage.py clearsessions || echo "session cleanup skipped"
 echo "Dropping old social login data..."
 python manage.py clearsocial || echo skipped
 
-# No long search worker runs yet: free its lease, fail what the last one left
-# running and drop the old search rows.
 echo "Resetting the long search queue..."
 python manage.py long_search_worker --boot || echo "long search reset skipped"
 
-# Every search runs here, outside the requests: one worker per lane, each
-# running one search at a time. SEARCH_LANES says what each lane runs (default
-# "any,standard": one lane for every search, one kept for Standard ones). A
-# worker stops after a few searches to hand back its memory and its loop
-# starts a fresh one; queued searches wait for it. After the exec below
-# gunicorn is PID 1, so docker stop signals gunicorn only and the workers are
-# killed with the container: the --boot reset above queues their searches
-# again. A TERM sent to a loop by hand reaches its worker, which fails its
-# search and hands over the lease.
 SEARCH_LANE_COUNT=$(python manage.py long_search_worker --lane-count 2>/dev/null | tail -n 1)
 case "$SEARCH_LANE_COUNT" in
     ""|*[!0-9]*) SEARCH_LANE_COUNT=1 ;;
 esac
 echo "Starting ${SEARCH_LANE_COUNT} search workers..."
-lane=0
-while [ "$lane" -lt "$SEARCH_LANE_COUNT" ]; do
-    (
-        worker=""
-        trap 'if [ -n "$worker" ]; then kill -TERM "$worker" 2>/dev/null; wait "$worker"; fi; exit 0' TERM
-        while true; do
-            python manage.py long_search_worker --lane "$lane" &
-            worker=$!
-            wait "$worker" || true
-            worker=""
-            echo "search worker of lane $lane stopped, restarting"
-            sleep 5
-        done
-    ) &
-    lane=$((lane + 1))
-done
-
 echo "Starting Gunicorn server..."
 # On small instances, 2 workers is usually more stable than 3.
 GUNICORN_WORKERS="${GUNICORN_WORKERS:-2}"
 
 # --preload builds the read-only boot data once in the master; the workers
 # fork from it and share those pages instead of each building its own.
-export FASHIONISTA_PRELOAD=1
-export FIGHT_CACHE_DIR="${FIGHT_CACHE_DIR:-/tmp/fashionista-fights}"
-exec gunicorn fashionsite.wsgi:application \
+exec python supervise_web.py "$SEARCH_LANE_COUNT" gunicorn fashionsite.wsgi:application \
     --preload \
     --bind 0.0.0.0:8000 \
     --workers "${GUNICORN_WORKERS}" \

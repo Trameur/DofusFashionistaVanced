@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The AP class spells surely give back to their caster at once, read from the client's rows, and the AP no row makes sure."""
+"""Read immediate AP refunds and uncertain gains from client spell data."""
 from __future__ import annotations
 
 from collections import Counter
@@ -10,15 +10,13 @@ try:
 except ImportError:
     import generate_defense_spells as gd
 
-#: Sets of states a class's casts can leave; more means a table no turn can carry
 MOST_STATES = 200
-# Why AP a spell can give is not counted
 CHANCE, CONDITION, STATE, OWN_AIM, TRIGGER = "chance", "condition", "state", "cast on the caster", "trigger"
 TAKEN_BACK = "taken back by the cast"
 BARE = "without its buffs"
-# What one effect sets off: every rune, glyph or bomb these effects place
+# Maps trigger effect IDs to the placement effects they set off.
 SETS_OFF = {2023: (2022,), 1026: (401, 402, 1091, 1165), 1009: (gd.gds.BOMB_EFFECT_ID,)}
-# A state a draw, an event or an unread test may have moved
+# A random effect, event or unread condition can leave a state unknown.
 UNKNOWN = "unknown"
 
 Held = Tuple[FrozenSet[int], FrozenSet[int], Tuple[Tuple[int, Tuple[int, ...]], ...]]
@@ -26,7 +24,7 @@ START: Held = (frozenset(), frozenset(), ())
 
 
 class _Landing(object):
-    """What one cast gives and moves from one set of states."""
+    """Resolve one cast from a set of active states."""
 
     def __init__(self, parts, part, held: Held, tracked: Set[int]):
         self.parts = parts
@@ -79,7 +77,7 @@ def _casts_allowed(level: Mapping[str, Any]) -> Optional[int]:
 
 
 def _ap_paths(parts, part, path=frozenset()):
-    """(signed states asked on the way, op, arg) of each AP this part leads to."""
+    """Yield (signed state requirements, operation, argument) for each AP effect."""
     for mine, theirs, op, arg in parts[part]:
         asked = path | {("self", state) for state in mine} | {("enemy", state) for state in theirs}
         if op == gd.RUN:
@@ -89,7 +87,7 @@ def _ap_paths(parts, part, path=frozenset()):
 
 
 def _waits_on_a_trigger(spells, spell) -> bool:
-    """Whether a spell or one it runs gives its caster's side AP on an event after the cast."""
+    """Check for AP given to the caster side by a triggered effect."""
     for number, found in gd.spells_run(spells, [spell]).items():
         for effect in found["levels"][-1].get("effects") or []:
             if (effect.get("effect_id") in gd.GIVES_AP and not gd.gds._client_only(effect)
@@ -100,7 +98,7 @@ def _waits_on_a_trigger(spells, spell) -> bool:
 
 
 def _behind_a_trigger(spells, spell) -> bool:
-    """Whether a spell a cast runs on an event after it, whatever it runs in between, gives the caster's side AP."""
+    """Check for AP given to the caster side down a triggered spell chain."""
     read = set()
     waiting = [(spell.get("ankama_id"), level, False) for level in (spell.get("levels") or [])[-1:]]
     while waiting:
@@ -123,7 +121,7 @@ def _behind_a_trigger(spells, spell) -> bool:
 
 
 def _child_run(effect) -> Tuple[Any, Any]:
-    """(spell, grade) an effect runs or places."""
+    """Return (spell ID, grade) for the spell cast or placed by an effect."""
     dice = effect.get("dice") or {}
     child = dice.get("min")
     return (gd.gds.BOMB_SPELLS.get(child) if effect.get("effect_id") == gd.gds.BOMB_EFFECT_ID else child,
@@ -131,7 +129,6 @@ def _child_run(effect) -> Tuple[Any, Any]:
 
 
 def _moved_on_an_event(spells, sources, level, number, placed, on_event=False) -> Set[int]:
-    """The states a cast may move on an event after it, what it places and what it sets off included."""
     moved: Set[int] = set()
     read = set()
     waiting = [(level, number, key, on_event) for key in ("effects", "critical_effects")]
@@ -160,7 +157,6 @@ def _moved_on_an_event(spells, sources, level, number, placed, on_event=False) -
 
 
 def _lost_later(spells, level, aim, seen) -> int:
-    """AP the cast takes from its caster on a later turn."""
     lost = 0
     for effect in level.get("effects") or []:
         if gd.gds._client_only(effect):
@@ -177,7 +173,7 @@ def _lost_later(spells, level, aim, seen) -> int:
 
 
 def _merged_states(tables: Mapping[Any, Sequence[Any]], count: int) -> List[int]:
-    """The class of each state, two states no run of casts tells apart sharing one; the start state's is 0."""
+    """Return a group ID for each state. The starting state is in group 0."""
     groups = [0] * count
     while True:
         seen: Dict[Any, int] = {}
@@ -192,13 +188,11 @@ def _merged_states(tables: Mapping[Any, Sequence[Any]], count: int) -> List[int]
 
 
 class ClassReader(object):
-    """One class: the AP each cast gives from each set of states its casts can leave."""
+    """Read AP refunds for each cast and state of a class."""
 
     def __init__(self, spells, kinds, class_spells, hits: Set[int], buffs: Mapping[int, Set[str]],
                  needs_hold: bool = False, late_runs: bool = False):
-        # Whether the turn makes a cast only in the states it needs
         self.needs_hold = needs_hold
-        # Whether the AP a spell run on an event gives is named
         self.late_runs = late_runs
         self.spells = spells
         self.kinds = kinds
@@ -219,7 +213,6 @@ class ClassReader(object):
         self._trim()
 
     def _states_of_the_placed(self, places) -> Set[int]:
-        """The states moved by whatever the class places with these effects."""
         return {state for spell in gd.spells_run(self.spells, self.class_spells).values()
                 for level in spell.get("levels") or [] for effect in level.get("effects") or []
                 if effect.get("effect_id") in places and not gd.gds._client_only(effect)
@@ -265,9 +258,7 @@ class ClassReader(object):
                       TRIGGER: _moved_on_an_event(self.spells, self.sources, level, number, self.placed)}}
 
     def _trim(self):
-        """Keeps the AP, the states it hangs on and what takes it back."""
         self.full = [list(part) for part in self.scripts.parts]
-        # Run by no cast: without it a row asking for a doubted state would be dropped as never true
         self.scripts.parts.append([(frozenset(), frozenset(), gd.GIVE, (side, state, 0)) for side in ("self", "enemy")
                                    for state in sorted({state for cast in self.casts.values()
                                                         for moved in cast["moved"].values() for state in moved})])
@@ -280,7 +271,7 @@ class ClassReader(object):
         self.asks = {key: [asked for part in cast["roots"]
                            for asked, _op, _arg in _ap_paths(self.scripts.parts, part)]
                      for key, cast in self.casts.items()}
-        # The rows of the cast itself read the states standing before it, those of the spells it runs do not
+        # Root rows read the states active before the cast.
         self.asks_midway = {key: {abs(state) for part in cast["roots"] for _mine, _theirs, op, arg in self.scripts.parts[part]
                                   if op == gd.RUN for asked, _op, _arg in _ap_paths(self.scripts.parts, arg)
                                   for _side, state in asked} for key, cast in self.casts.items()}
@@ -294,7 +285,7 @@ class ClassReader(object):
                 if moved & self.matter:
                     self.unsettled.setdefault(number, {}).setdefault(why, set()).update(moved & self.matter)
             cast["doubted"] = set().union(*cast["moved"].values()) & self.matter
-        # A turn may begin in a state worn for good, so the boosts asking for one stay counted
+        # A permanent state can already be active when the turn starts.
         worn = {arg[1] for part in self.full for _mine, _theirs, op, arg in part
                 if op == gd.GIVE and arg[0] == "self" and arg[2] < 0}
         self.full = [[(frozenset(state for state in mine if abs(state) in self.matter or state > 0 and state not in worn),
@@ -313,7 +304,7 @@ class ClassReader(object):
                         self.tracked.add(arg["by"])
 
     def _from(self, key, held: Held):
-        """(AP, the states left or UNKNOWN, whether the buffs counted stay out) of one cast."""
+        """Return (AP, final states or UNKNOWN, whether an expected buff is missing)."""
         cast = self.casts[key]
         held = self._made_in(key, held)
         landings = [_Landing(self.scripts.parts, part, held, self.tracked) for part in cast["roots"]]
@@ -337,7 +328,6 @@ class ClassReader(object):
         return ap, after, bare
 
     def _only_stands(self, key, order) -> bool:
-        """Whether the cast gives no AP and leaves the states it was made in."""
         return all(self._from(key, held)[:2] == (0, self._made_in(key, held)) for held in order if held != UNKNOWN)
 
     def _made_in(self, key, held: Held) -> Held:
@@ -360,7 +350,7 @@ class ClassReader(object):
                 any(found[2] for found in known))
 
     def table(self) -> Optional[Dict[str, Any]]:
-        """{states, steps, spells}, None for a class no cast of which gives its caster AP."""
+        """Return {states, steps, spells}, or None if no cast gives AP back."""
         states: Dict[Any, int] = {START: 0}
         order: List[Any] = [START]
         found: Dict[Any, List[Any]] = {key: [] for key in self.casts}
@@ -423,7 +413,7 @@ class ClassReader(object):
                 + ["AP of %d" % number for number, _gains in held[2]])
 
     def named(self) -> List[Dict[str, Any]]:
-        """The spells with AP this table leaves out, and why."""
+        """Return spell IDs, names and reasons their AP is excluded."""
         out = []
         for spell in self.class_spells:
             why = self.not_counted.get(spell["ankama_id"], set()) | (
@@ -434,7 +424,7 @@ class ClassReader(object):
         return out
 
     def leaving_unknown(self) -> List[Dict[str, Any]]:
-        """The spells after which a state the AP of the class hangs on is no longer sure, with why."""
+        """Return spell IDs, names and affected states grouped by cause."""
         return [{"spell_id": spell["ankama_id"], "name": gd.gds.pick_name(spell),
                  "states": {why: sorted(states) for why, states in self.unsettled[spell["ankama_id"]].items()}}
                 for spell in self.class_spells if spell["ankama_id"] in self.unsettled]
@@ -443,7 +433,7 @@ class ClassReader(object):
 def read(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]], game_version: str,
          spells_by_class: Mapping[str, Sequence[Any]], dofus2_rows: Iterable[Mapping[str, Any]] = (),
          needs_hold: bool = False, late_runs: bool = False) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
-    """({class: AP table}, {class: spells with AP not counted}, {class: spells leaving a state unsure}) of one version."""
+    """Return three maps by class: AP tables, excluded gains and uncertain states."""
     gd.gds.CLIENT_ONLY_EFFECTS = frozenset()
     if dofus2_rows:
         gd._mark_client_only(all_spells, [{"effects": dofus2_rows}])

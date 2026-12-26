@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Coaching / Quick Start flow: class + level + play style to a configured project."""
+"""Create a build from a class, level and play style."""
 
 import pickle
 
@@ -40,8 +40,7 @@ DEFAULT_LEVELS = [20, 50, 100, 150, 180, 200]
 
 
 def _locale_class_options(game_version):
-    """[(key, localized_name)] sorted by name, filtered for the game version
-    (no Forgelance on /dofus2/)."""
+    """Return localized (key, name) pairs sorted by name."""
     items = [(key, str(name)) for key, name in LOCALIZED_CHARACTER_CLASSES.items()
              if key in CHARACTER_CLASSES]
     allowed = set(filter_classes_for_version([k for k, _ in items], game_version))
@@ -51,14 +50,7 @@ def _locale_class_options(game_version):
 
 
 def included_item_for(game_version, value, language=None):
-    """The item a fiche asked the quick start to build around, or None.
-
-    `value` is the `item` parameter: the item's internal id (the one the
-    inclusions store), as the fiche wrote it in its link. Anything that is
-    not an equipment item of THIS game version is None: an id typed by
-    hand, an id from another version (they do not agree), a removed item.
-    The slot is the first one of the item's type (a ring goes to ring1).
-    """
+    """Return item details and the first matching slot for an internal ID from an encyclopedia link."""
     from django.utils import translation
     from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE
     from fashionistapulp.structure import get_structure, level_to_wear
@@ -88,14 +80,7 @@ def included_item_for(game_version, value, language=None):
 
 
 def included_set_for(game_version, value, language=None):
-    """The panoply a set page asked the quick start to build around, or None.
-
-    Every piece of the set that is an equipment item of THIS game version
-    takes the first free slot of its type (two rings go to ring1 and ring2).
-    The level is the highest piece's: the lowest character that can wear
-    the whole set. None for anything that is not a set id of this version,
-    or a set with no wearable piece.
-    """
+    """Return set details and slotted pieces for an internal ID, with the highest piece level."""
     from django.utils import translation
     from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE
     from fashionistapulp.structure import get_structure, level_to_wear
@@ -143,7 +128,6 @@ def _worn_by(piece, char_class):
 
 
 def _fits(piece, char):
-    """Whether the new build's level and sex can wear the piece."""
     highest = piece.get('max_level')
     sexes = piece.get('sexes') or ()
     return (piece['level'] <= char.level
@@ -152,15 +136,7 @@ def _fits(piece, char):
 
 
 def level_options_for(included_level, highest_level=None):
-    """(levels offered, level selected) for the quick start form.
-
-    Without an item: the defaults, 200 selected. With one: the item's own
-    level, the lowest that can wear it, then the defaults above it up to
-    the highest level the item allows, and that highest level; 200 stays
-    selected when it is offered, else the offered level closest to it (no
-    version carries an item above 200 today, but the arithmetic does not
-    depend on it).
-    """
+    """Return (offered levels, selected level)."""
     if included_level is None:
         return DEFAULT_LEVELS, 200
     levels = [lvl for lvl in DEFAULT_LEVELS if lvl >= included_level
@@ -185,11 +161,7 @@ def coaching(request):
         form = request.POST
         error = _('Pick an element for this build.')
 
-    # A fiche of the encyclopedia sends its item along: the build will keep
-    # it, so the levels below the item's are not offered.
     included = included_item_for(game_version, form.get('item'))
-    # A set page sends its panoply the same way; one or the other, the
-    # item first when both are given.
     included_set = (None if included is not None
                     else included_set_for(game_version, form.get('set')))
     floor = ceiling = None
@@ -240,8 +212,7 @@ def _posted_level(form, level_options, selected_level):
 
 def create_build(request, char_class, char_level, aspects, game_version, name=None,
                  gender=0, private=False):
-    """Create a fully configured Char + base stats. `aspects` is a set of
-    smart_build aspect keys. A private build stays so whatever the account says."""
+    """Use smart_build keys for aspects."""
     char_class = version_class(char_class, game_version)
 
     char_level = max(1, min(int(char_level), 230))
@@ -259,16 +230,14 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
     char.stats_weight = pickle.dumps({})
     char.options = pickle.dumps({})
     char.link_shared = False
-    # Same default as the creation page: published once it is dressed, for a
-    # logged in author only. This path has no form of its own (quick start,
-    # and the build import), so it takes the account's setting.
+    # Quick start and build import use the account's publication setting.
     char.auto_publish = not private and wants_to_publish(request)
     char.game_version = game_version
 
     char.minimum_stats = pickle.dumps(level_minimums(char, aspects))
     set_char_aspects(char, aspects, True, False)
     set_exclusions_list_and_check_inclusions(char, get_default_exclusions(char))
-    # Retro 1.29 has no Turquoise Dofus or prysmaradites.
+    # Quick start disables the Turquoise Dofus and prysmaradite options on Retro.
     modern = main_game(game_version) != 'retro'
     # Retro shields only work in PvP.
     shields = main_game(game_version) != 'retro' or 'pvp' in aspects
@@ -321,27 +290,16 @@ def _create_from_coaching(request, game_version, element):
     apply_build_defaults(request, char)
     note_guest_create(request)
 
-    # The item the fiche asked for, locked into its slot. After create_build
-    # on purpose: that call seeds the default exclusions, and an item the
-    # reader explicitly asked for must win over a default that hides it,
-    # which is what set_inclusions_dict_and_check_exclusions does. An item
-    # outside the character's level range, or of another class, cannot be
-    # worn, so it is not locked, and the form offers neither anyway.
     locked = {}
     if included is not None:
         if _fits(included, char) and _worn_by(included, char.char_class):
             locked[included['slot']] = included['id']
     elif included_set is not None:
-        # A whole panoply: every piece the character can wear, each in its
-        # own slot. The form starts its levels at the highest piece, so
-        # normally all of them; a level posted by hand below that keeps
-        # only the pieces that fit.
         for piece in included_set['pieces']:
             if _fits(piece, char) and _worn_by(piece, char.char_class):
                 locked[piece['slot']] = piece['id']
     if locked:
         from chardata.lock_forbid import set_inclusions_dict_and_check_exclusions
-        # The locked pieces can make the level's AP/MP out of reach
         char.minimum_stats = pickle.dumps({})
         set_inclusions_dict_and_check_exclusions(char, locked)
 

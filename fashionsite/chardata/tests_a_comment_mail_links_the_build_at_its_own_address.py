@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The mail about a new comment links the build under its own version, with its name escaped."""
+"""Comment emails link to the build's game version and escape its name."""
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import Client

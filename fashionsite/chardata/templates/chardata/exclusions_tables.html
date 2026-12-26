@@ -1,4 +1,19 @@
 {% load i18n %}
+{% load static_s3 %}
+{% trans "Allow items made with {resource}" as allow_resource %}
+<script>
+function allowResourceButton(resource, remove) {
+    var label = '{{ allow_resource|escapejs }}'.split('{resource}').join(resource.name);
+    var cross = $("<img class='button-unforbid'>").attr(
+        {alt: "", src: "{% static 'chardata/cross-icon.png' %}"});
+    return $("<button type='button'></button>").attr('aria-label', label).append(cross).click(function() {
+        var index = this.closest('tr').rowIndex;
+        remove();
+        var next = document.querySelectorAll('#table-forbidden-resources button')[index];
+        (next || document.getElementById('input-resource-to-forbid')).focus();
+    });
+}
+</script>
 <div class="exclusions-types-section exclusions-resources-section">
     <div class="exclusions-types-column">
         <div id="div-forbidden-resources" class="exclusions-types-cell">

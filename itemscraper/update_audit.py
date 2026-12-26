@@ -782,6 +782,21 @@ def criteria_source(version, connection, tables):
     return record
 
 
+def mixed_alternatives(connection):
+    rows = connection.execute(
+        "SELECT item, criteria FROM item_criteria JOIN items ON items.id = item "
+        "WHERE NOT COALESCE(removed, 0) AND criteria LIKE '%|%' ORDER BY item")
+    mixed = []
+    for item, criteria in rows:
+        try:
+            tree = item_criteria.parse(criteria)
+        except item_criteria.CriteriaError:
+            continue
+        if item_criteria.mixed_class_stat_alternative(tree):
+            mixed.append('%s (%s)' % (item, criteria))
+    return mixed
+
+
 def snapshot(version):
     path = database_path(version)
     if not path.exists():
@@ -833,12 +848,14 @@ def snapshot(version):
                             dump_errors.append('%s: %d rows in the database, %d in the dump' % (table, counts[table], rows))
             except (sqlite3.Error, UnicodeError) as exc:
                 dump_errors.append(str(exc))
+        mixed = mixed_alternatives(connection) if 'item_criteria' in tables else []
         return {'version': version, 'tables': counts, 'schema': tables, 'items': items,
                 'stats': stats, 'spells': spells, 'legacy_ids': {str(k): str(v) for k, v in aliases.items()},
                 'integrity': [row[0] for row in connection.execute('PRAGMA integrity_check')],
                 'source_stats': vocabulary, 'dump_errors': dump_errors,
                 'orphaned': orphaned, 'images': image_inventory(version, items, connection, tables),
                 'mirror': wakfu_mirror_counts() if version == 'wakfu' else {},
+                **({'mixed_alternatives': mixed} if mixed else {}),
                 'criteria_source': criteria_source(version, connection, tables)}
 
 
@@ -865,6 +882,9 @@ def compare(before, after):
     if after['integrity'] != ['ok']:
         result['errors'].append('SQLite: ' + '; '.join(after['integrity']))
     result['errors'].extend('Inconsistent dump: ' + error for error in after.get('dump_errors', []))
+    if after.get('mixed_alternatives'):
+        result['warnings'].append('Unsupported class or stat alternatives on items: '
+                                  + ', '.join(after['mixed_alternatives']))
     for moment, inventory in (('before', before), ('after', after)):
         source = inventory.get('criteria_source', {})
         if source.get('refused'):
@@ -905,6 +925,11 @@ def compare(before, after):
     for key in sorted(after['stats'].keys() & before['stats'].keys()):
         if after['stats'][key] != before['stats'][key]:
             result['warnings'].append('Stat changed: %s: %s -> %s' % (key, before['stats'][key], after['stats'][key]))
+    for old_id, target in before['legacy_ids'].items():
+        current = old_id if old_id in after['items'] else after['legacy_ids'].get(old_id)
+        if current != target or current not in after['items']:
+            result['errors'].append('Legacy item id %s must still resolve to %s, now %s'
+                                    % (old_id, target, current if current in after['items'] else 'unresolved'))
     for item_id, old in before['items'].items():
         target = after['legacy_ids'].get(item_id, item_id)
         new = after['items'].get(target)

@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The 'Open on DofusBook' button always exports the current build, so it
-must not appear on a generation snapshot, which shows an older one."""
+"""Hide the DofusBook button on generation snapshots."""
 from django.test import TestCase
 
 

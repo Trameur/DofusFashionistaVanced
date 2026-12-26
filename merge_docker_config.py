@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""
-Script to initialize/merge Docker configuration.
-
-Safety behavior:
-- If config does not exist: create it from defaults.
-- If config exists: keep it unchanged by default.
-- Use --force-merge to apply default-key merge explicitly.
-"""
+"""Initialize or merge Docker configuration with --force-merge."""
 
 import argparse
 import json
@@ -16,7 +9,6 @@ import sys
 CONFIG_DIR = "/etc/fashionista"
 CONFIG_FILE = os.path.join(CONFIG_DIR, "gen_config.json")
 
-# Default configuration for new installations
 DEFAULT_CONFIG = {
     "PASSWORD_RESET_SALT": "docker_salt_change_me",
     "EMAIL_CONFIRMATION_SALT": "docker_salt_2_change_me",
@@ -46,12 +38,10 @@ DEPRECATED_KEYS = {
 }
 
 def merge_configs(force_merge=False):
-    """Merge existing config with defaults, preserving non-null values."""
+    """Return the Docker configuration as a dict."""
     
-    # Ensure config directory exists
     os.makedirs(CONFIG_DIR, exist_ok=True)
     
-    # Read existing config if it exists
     existing_config = {}
     config_exists = os.path.exists(CONFIG_FILE)
     if config_exists:
@@ -71,14 +61,11 @@ def merge_configs(force_merge=False):
     else:
         print(f"ℹ No existing configuration found at {CONFIG_FILE}")
     
-    # Start with defaults
     merged_config = DEFAULT_CONFIG.copy()
     
-    # Merge existing config, preserving non-null values
     for key in merged_config.keys():
         if key in existing_config:
             existing_value = existing_config[key]
-            # Preserve existing non-null values
             if existing_value is not None:
                 merged_config[key] = existing_value
                 if key.startswith('SOCIAL_AUTH') or key.endswith('_KEY') or key.endswith('_SECRET'):
@@ -88,7 +75,6 @@ def merge_configs(force_merge=False):
         else:
             print(f"  ℹ Using default for {key} (not in existing config)")
     
-    # Add any new keys from existing config (in case of upgrades)
     for key in existing_config.keys():
         if key in DEPRECATED_KEYS:
             print(f"  - Dropped deprecated key {key}")
@@ -97,13 +83,11 @@ def merge_configs(force_merge=False):
             merged_config[key] = existing_config[key]
             print(f"  ✓ Preserved new key {key}")
     
-    # Write merged config
     with open(CONFIG_FILE, 'w') as f:
         json.dump(merged_config, f, indent=4)
     
     print(f"✓ Merged configuration written to {CONFIG_FILE}")
     
-    # Verify important settings are not null
     required_keys = ['SOCIAL_AUTH_GOOGLE_OAUTH2_KEY', 'SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET']
     missing_keys = [k for k in required_keys if merged_config.get(k) is None]
     

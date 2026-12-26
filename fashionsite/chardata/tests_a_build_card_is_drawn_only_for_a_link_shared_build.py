@@ -301,11 +301,10 @@ class TheCleanupDeletesOnlyUnreadCardsTests(SimpleTestCase):
         self.assertFalse(os.path.exists(older))
         self.assertTrue(os.path.exists(recent))
 
-    def test_every_few_stores_check_the_cap(self):
+    def test_a_store_checks_the_cap(self):
         old = self._file('cards/12/0123456789ab-large-fr.png', 30, 400)
         path = os.path.join(self.cards, '13', 'abcdefabcdef-mini-en.png')
-        with mock.patch.object(build_card, 'CAP_CHECK_EVERY', 1), \
-                override_settings(BUILD_CARD_MAX_BYTES=500):
+        with override_settings(BUILD_CARD_MAX_BYTES=500):
             self.assertTrue(build_card.store(path, b'p' * 200, 'abcdefabcdef'))
         self.assertFalse(os.path.exists(old))
         self.assertTrue(os.path.exists(path))
@@ -384,7 +383,7 @@ class TheCardUrlTests(TestCase):
     def _files(self):
         found = []
         for folder, _, names in os.walk(self.cards):
-            found.extend(os.path.join(folder, name) for name in names)
+            found.extend(os.path.join(folder, name) for name in names if name.endswith('.png'))
         return found
 
     def _meta(self, html, name):

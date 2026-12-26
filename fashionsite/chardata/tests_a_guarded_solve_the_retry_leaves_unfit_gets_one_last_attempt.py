@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A guarded solve that is still no comparison after the retry on twice the budget is made one last time, on four
-times the budget with the solver's limit of the retry; a proven solve is still required."""
+"""A guarded solve still unproven after retry gets four times the budget at the same time limit."""
 from types import SimpleNamespace
 from unittest import mock
 

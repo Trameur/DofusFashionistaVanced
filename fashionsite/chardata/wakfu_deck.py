@@ -67,7 +67,7 @@ def store(char, deck, before=None, shown=None):
         def merge(old, displayed, posted, saved):
             if set(posted) in (set(displayed), set(saved)):
                 return saved
-            if saved != old:
+            if set(saved) not in (set(old), set(displayed)):
                 raise StaleDeck
             return posted
 

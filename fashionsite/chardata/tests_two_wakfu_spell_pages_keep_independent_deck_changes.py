@@ -91,3 +91,12 @@ class TwoSpellPagesTests(TestCase):
         wakfu_deck.store(other, wakfu_deck.Deck(tuple(self.actives[:2])))
         wakfu_deck.store(self.char, old._replace(passives=(self.passive,)), old, old)
         self.assertEqual(tuple(self.actives[:2]), wakfu_deck.read(self.char).actives)
+
+    def test_a_first_deck_saved_elsewhere_with_the_passives_on_the_page_is_no_conflict(self):
+        nothing, shown = wakfu_deck.Deck(), wakfu_deck.Deck((), (self.passive,))
+        other = next(i for i in wakfu_spells_data.index('en').by_breed[8]
+                     if wakfu_spells_data.index('en').spells[i].passive and i != self.passive)
+        wakfu_deck.store(self.char, wakfu_deck.Deck(tuple(self.actives[:1]), (self.passive,)))
+        wakfu_deck.store(self.char, wakfu_deck.Deck((), (self.passive, other)), nothing, shown)
+        self.assertEqual(wakfu_deck.Deck(tuple(self.actives[:1]), (self.passive, other)),
+                         wakfu_deck.read(self.char))

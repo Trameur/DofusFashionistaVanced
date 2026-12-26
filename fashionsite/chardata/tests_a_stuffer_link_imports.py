@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Stuffer links import the way their decoder reads them."""
+"""Stuffer links must import according to their format."""
 import base64
 
 from django.test import SimpleTestCase, TestCase
@@ -8,7 +8,7 @@ from chardata import build_link_import, dofusbook_export
 from chardata.dofusbook_import import (ImportError_, parse_link,
                                        parse_stuffer_link)
 
-#: Pieces of a real exported link, in group order
+#: Item IDs from one export, in group order.
 IDS = [14085, 8699, 19943, 19947, 14086, 12113, 19941, 13344, 13783, 694,
        7043, 7754, 16035]
 COUNTS = [1, 1, 1, 1, 1, 2, 5, 0, 1, 0]
@@ -54,7 +54,7 @@ class AStufferLinkReadsBackWhatTheExportWroteTests(TestCase):
                          build['exo_options'])
 
     def test_its_forgemagie_comes_back_as_totals_for_no_piece(self):
-        """Totals less the naked character; the exo point is an option."""
+        """Imported forgemagie must exclude base stats and represent exos as options."""
         build = build_link_import.read(_link())
         self.assertEqual({'vi': 1050, 'fo': 30, 'pa': 3, 'dmg': 12},
                          build['fm_global'])
@@ -73,7 +73,6 @@ class AStufferLinkReadsBackWhatTheExportWroteTests(TestCase):
 
 
 class AStufferLinkIsReadLikeTheirDecoderReadsItTests(TestCase):
-    """Defaults of their Nc decoder."""
 
     def test_a_group_with_no_count_holds_one_piece(self):
         link = _raw_link([[0] * 51, [0] * 6, 200, 0, [1, 1], IDS[:3]])
@@ -94,7 +93,6 @@ class AStufferLinkIsReadLikeTheirDecoderReadsItTests(TestCase):
 
 
 class AStufferLinkThatIsNoBuildIsRefusedTests(SimpleTestCase):
-    """Refused as damaged, never fetched."""
 
     def _reason(self, link):
         with self.assertRaises(ImportError_) as caught:
@@ -176,7 +174,6 @@ class TheImportPageTakesAStufferLinkTests(TestCase):
         self.assertEqual((True, True, False), (
             options.get('ap_exo'), options.get('mp_exo'),
             bool(options.get('range_exo'))))
-        # The page runs under /touch/; this thread is on dofus3
         set_current_game_version('touch')
         self.addCleanup(set_current_game_version, 'dofus3')
         portes = [item for item in get_solution(char).item_list or []
@@ -187,7 +184,6 @@ class TheImportPageTakesAStufferLinkTests(TestCase):
 
 
 class TheLinkIsTheWholeStatementTests(TestCase):
-    """A link overrides the defaults of a new level 200 build."""
 
     def _created(self, link):
         from chardata.models import Char
@@ -210,9 +206,7 @@ class TheLinkIsTheWholeStatementTests(TestCase):
         self.assertEqual((False, False, True), self._exos(char))
 
     def test_an_unscrolled_characteristic_stays_unscrolled(self):
-        """Their vitality field always reads scrolled from level 10 on (see
-        dofusbook_export.vitality_scroll_is_forced); the other five follow
-        the link."""
+        """Vitality must count as scrolled from level 10."""
         from chardata.models import CharBaseStats
         char = self._created(_link(scrolls={}, points={4: 374}, forge={}))
         rows = {row.stat: (row.total_value, row.scrolled_value)
@@ -242,7 +236,6 @@ class ADamagedStufferLinkIsNeverFetchedTests(SimpleTestCase):
         self.assertEqual('bad_link', self._refused_without_a_request(link))
 
     def test_a_mangled_parameter_is_not_read_as_a_build_id(self):
-        """Digits inside the base64 must not be mistaken for a public build id."""
         link = ('https://touch.dofusbook.net/desktop/fr/equipement/'
                 'dofus-stuffer/objets?stuff%3DkZ/1234567AAAA')
         self.assertIsNone(parse_link(link))
@@ -256,16 +249,13 @@ class ADamagedStufferLinkIsNeverFetchedTests(SimpleTestCase):
                 'objets?stuff=' + stuff)
         host, read = parse_stuffer_link(link)
         self.assertEqual('www.dofusbook.net', host)
-        # Unencoded, its '+' comes back a space, which their decoder and ours
-        # turn back into '+'.
+        # An unescaped '+' arrives as a space. The payload decoder restores it.
         self.assertEqual(dofusbook_export.read_payload(stuff),
                          dofusbook_export.read_payload(read))
 
 
 class TheExportKeepsTheVitalityScrollReadableTests(SimpleTestCase):
-    """Their decoder derives the vitality scroll from the same field as its
-    forgemagie; a total that carries the field across a hundred would be read
-    back as another scroll and another forgemagie."""
+    """The vitality field packs scrolls and forgemagie, with scrolls read at hundreds."""
 
     def test_a_total_that_crosses_a_hundred_is_refused(self):
         self.assertEqual(({}, [0]), dofusbook_export.carriable_forge(
@@ -284,7 +274,7 @@ class TheExportKeepsTheVitalityScrollReadableTests(SimpleTestCase):
 
 
 class ADofusStufferLinkImportsTests(TestCase):
-    """Their site writes the same six fields as DofusBook, sparse ones as maps keyed "0", "1"... and seventeen groups where DofusBook reads ten."""
+    """Dofus Stuffer uses six DofusBook fields, string keys for sparse maps, and 17 item groups."""
 
     LINK = ('http://www.dofus-stuffer.is-great.net?stuff=hqEwi6EwzQR+oTFkoTJk'
             'oTNkoTRkoTVkoTYHoTcDoTlkojExAaIyM80D6KExlgDNASxfAAAAoTLMyKEzGKE0'
@@ -304,9 +294,7 @@ class ADofusStufferLinkImportsTests(TestCase):
             [structure.get_item_by_id(i).ankama_id for i in build['item_ids']])
 
     def test_its_points_scrolls_and_settings_bits_read_as_theirs(self):
-        """Its flag byte is 24: 'power instead of characteristics' and
-        'damage instead of elemental damage', search settings of their own.
-        No exo bit, and their base values cancel out: no forgemagie."""
+        """The link's search flags must leave exos unset."""
         build = build_link_import.read(self.LINK)
         self.assertEqual({'Wisdom': 300, 'Strength': 95}, build['base_points'])
         self.assertEqual(6, len(build['base_scrolled']))
@@ -314,7 +302,6 @@ class ADofusStufferLinkImportsTests(TestCase):
         self.assertFalse(any(build['exo_options'].values()))
 
     def test_its_host_ends_at_the_query(self):
-        """No path before '?stuff=', and a '/' inside the base64."""
         self.assertEqual('www.dofus-stuffer.is-great.net',
                          parse_stuffer_link(self.LINK)[0])
 
@@ -324,7 +311,7 @@ class ADofusStufferLinkImportsTests(TestCase):
 
 
 class ARetroStufferLinkReadsItsExoBitAsOnePieceTests(TestCase):
-    """Retro counts exos per piece: their bit stands for one piece."""
+    """The Retro exo bit counts as one piece."""
 
     def setUp(self):
         from fashionistapulp.structure import (get_structure,

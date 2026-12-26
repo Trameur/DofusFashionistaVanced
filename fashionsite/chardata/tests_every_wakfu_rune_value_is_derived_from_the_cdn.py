@@ -1,8 +1,6 @@
-"""Every rune value of the database equals a derivation from the open data and the client.
+"""Stored rune values must match values derived from the game files.
 
 Control values: the tier 11 table of MethodWakfu, "L'Enchantement" by Martin - Kocka
-(https://methodwakfu.com/optimisation/enchantement, page of 25 May 2026). It is a control
-only, the values come from the game files.
 """
 import io
 import json

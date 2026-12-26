@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Invented sidekicks, from the monster and item records to the tables of the database."""
+"""Decoded monster and item records populate the sidekick tables."""
 import collections
 import os
 import sqlite3

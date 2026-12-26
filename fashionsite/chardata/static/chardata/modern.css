@@ -1006,7 +1006,7 @@ html.fm-dark:not(.fm-modern, .fm-enhanced) .compare-cart-toggle{ color:#f1f1f4; 
   border-radius:8px; padding:4px 6px; font-size:.86em;
 }
 .compare-cart-panel .cc-av{ width:26px; height:26px; border-radius:50%; object-fit:cover; flex:0 0 auto; }
-.compare-cart-panel .cc-name{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.compare-cart-panel .cc-name{ flex:1; min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .compare-cart-panel .cc-lvl{ opacity:.55; }
 .compare-cart-panel .cc-x{
   border:0; background:transparent; color:#f1f1f4; cursor:pointer; flex:0 0 auto;

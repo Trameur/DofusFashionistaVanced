@@ -18,12 +18,11 @@ BS = chr(92)
 
 
 def esc(text):
-    """Write `\\` as the properties escape: every '@' in the text stands for a backslash."""
+    """Replace every @ in the fixture text with a backslash."""
     return text.replace('@', BS)
 
 
-# One file holding every rule of java.util.Properties.load that the client relies on. A
-# line ends at CRLF, CR or LF; '@' stands for a backslash.
+# Java properties lines can end with CRLF, CR, or LF.
 LINES = (
     ('# a comment', '\r\n'),
     ('! another comment', '\r'),

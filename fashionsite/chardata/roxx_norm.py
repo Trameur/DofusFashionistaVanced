@@ -29,6 +29,8 @@ SLOT_TYPES = ('Weapon', 'Shield', 'Hat', 'Amulet', 'Ring', 'Ring', 'Belt',
               'Cloak', 'Boots', 'Pet', 'Dofus', 'Dofus', 'Dofus', 'Dofus',
               'Dofus', 'Dofus')
 
+TYPE_BY_SLOT = dict(zip(SLOTS, SLOT_TYPES))
+
 CHARACTERISTICS = ('vi', 'fo', 'in', 'ch', 'ag', 'sa')
 
 STATS = ('vi', 'fo', 'in', 'ch', 'ag', 'sa', 'pu', 'cc', 'pa', 'pm', 'po',
@@ -302,6 +304,16 @@ def base_for(capital, caps):
         else:
             high = middle - 1
     return low
+
+
+def item_in_slot(structure, ankama, type_name):
+    """The catalogue piece of this type, even when a mount shares its id."""
+    item = structure.items_dict_ankama.get(ankama)
+    if type_name is None or item is None or structure.get_type_name_by_id(item.type) == type_name:
+        return item
+    return next((other for other in structure.get_items_list()
+                 if other.ankama_id == ankama
+                 and structure.get_type_name_by_id(other.type) == type_name), None)
 
 
 def default_rolls(item):

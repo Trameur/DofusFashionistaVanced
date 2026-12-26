@@ -13,7 +13,7 @@ var itemTemplate =
         </div> \
     </td> \
     <td style="width: 100%"> \
-    <div class="item-exchange-name">%name%</div> <br>\
+    <button type="button" class="item-exchange-name" aria-expanded="true">%name%</button> <br>\
     <div class="radio-buttons"> \
     <div class="item-atrib-text"><input type="radio" class="atrib"><span>%attributestitle%</span></div> \
     <div class="item-comp-text"><input type="radio" class="comp"><span>%comparisontitle%</span></div> \
@@ -146,11 +146,13 @@ var popupStatOptions =
             {key: 'agi', label: gettext('Agility')}
         ];
 
-function toggle_expand_header() {;
-    $header = $(this);
-    $violate = $header.next();
-    $content = $violate.next();
-    if ($content.css('display') == 'none') {
+function toggle_expand_header() {
+    var $header = $(this);
+    var $violate = $header.next();
+    var $content = $violate.next().stop(true, true);
+    var opening = $content.css('display') == 'none';
+    $header.find('.item-exchange-name').attr('aria-expanded', String(opening));
+    if (opening) {
         if ($violate.text()){
             $violate.css("border-radius", "0");
         } else {
@@ -170,17 +172,8 @@ function toggle_expand_header() {;
     }
 }
 
-function toggle_expand_violate() {;
-    $violate = $(this);
-    $content = $violate.next();
-    if ($content.css('display') == 'none') {
-        $violate.css("border-radius", "0");
-        $content.slideToggle(250);
-    } else {
-        $content.slideToggle(250, function () {
-            $violate.css("border-radius", "0px 0px 10px 10px");
-        });
-    }
+function toggle_expand_violate() {
+    toggle_expand_header.call($(this).prev()[0]);
 }
 
 function template(t, data){

@@ -24,17 +24,10 @@ from itemscraper.spiders.rosetta import ankama_id
 class VenomSpider(scrapy.Spider):
     name = "touch_venom"
     DOWNLOAD_DELAY=1
-#    allowed_domains = ["dofus.com"]
     allowed_domains = ["dofus-touch.com"]
     start_urls = [
-        #'https://www.dofus-touch.com/en/mmorpg/encyclopedia/equipment?page=%d' % page
-        #for page in range(1, 110 + 1)
     ] + [
-        #'https://www.dofus-touch.com/en/mmorpg/encyclopedia/weapons?page=%d' % page
-        #for page in range(1, 40 + 1)
     ] + [
-        #'https://www.dofus-touch.com/en/mmorpg/encyclopedia/pets?page=%d' % page
-        #for page in range(1, 7 + 1)
     ] + [
         'https://www.dofus-touch.com/en/mmorpg/encyclopedia/mounts?page=%d' % page
         for page in range(1, 3 + 1)

@@ -1,5 +1,4 @@
-"""A turn never takes more of the resource of a class than the class has, and counts what the
-runes give back. The records are invented unless a test says it reads the generated block."""
+"""Wakfu turns respect class resource limits and count refunds from runes."""
 
 import collections
 import itertools

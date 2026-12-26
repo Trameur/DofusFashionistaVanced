@@ -1,11 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The workshop status tokens resolve in the classic design too.
-
-modern.css only defines --fm-* under html.fm-modern, so the classic design
-never sees them. The workshop's own --ws-* tokens must be declared straight
-on html.fm-light / html.fm-dark instead, never under html.fm-modern, or a
-classic-design reader gets an undefined colour on every status.
-"""
+"""Workshop status colors must work in both designs."""
 
 import os
 import re
@@ -32,8 +26,6 @@ class TheStatusTokensReachBothDesignsTests(SimpleTestCase):
     def setUp(self):
         with open(_CSS_PATH, encoding='utf-8') as handle:
             raw = handle.read()
-        # Strip comments first: prose mentioning "fm-modern" must not be
-        # mistaken for a selector by the checks below.
         self.source = re.sub(r'/\*.*?\*/', '', raw, flags=re.S)
 
     def test_every_token_is_declared_on_fm_light(self):

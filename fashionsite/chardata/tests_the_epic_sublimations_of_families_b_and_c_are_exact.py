@@ -25,14 +25,12 @@ EPIC_B = {5073: 'Inflexible', 5074: 'Constant', 5075: 'Measure', 5076: 'Precise'
           7881: 'Iron Will', 8384: 'Pillar II', 8385: 'Measure II',
           8492: 'Measure III',
           9074: 'Critical Secret'}
-# The states of EPIC_B whose share on the damage dealt is settled in the fight, and their family
+# These EPIC_B states apply their damage share during the fight.
 FIGHT_SHARE = {6705: 'E', 6706: 'E'}
 EPIC_C = {5077: 'Unraveling', 5248: 'Wield type: Shield',
           5449: 'Elemental Concentration', 7882: 'Colossal'}
-# The states whose lines the independent walk below finds all of, key included
 WALKED_IN_FULL = (5073, 5074, 5158, 5370, 5448, 6705, 6706, 7256, 7877, 7879, 7880, 7881,
                   8385, 9074)
-# The states whose text numbers all show in the lines and conditions
 TEXT_MATCHES = (5073, 5076, 6707, 7255, 8384, 8385)
 FIGHT_START = (1028, 1003)
 SHARE_PARAMS = (14, 15)
@@ -105,7 +103,7 @@ class TheEpicRulesEqualAnIndependentWalkOfTheClientTablesTests(TheLiveEpicBlockC
         self.states = {state['id']: state for state in self.tables['states']}
 
     def share_of(self, effect):
-        """(base, per level) percent of the level a group hands to its plain children."""
+        """Return the group's (base, per level) percent share, or None."""
         params = effect['params']
         if effect['id'] in self.groups and len(params) > max(SHARE_PARAMS):
             share = tuple(float(params[at]) for at in SHARE_PARAMS)
@@ -113,7 +111,7 @@ class TheEpicRulesEqualAnIndependentWalkOfTheClientTablesTests(TheLiveEpicBlockC
         return None
 
     def leaves(self, ident, chain):
-        """[(effect, chain, share)]: the children of a group sharing the level carry it."""
+        """Return (effect, criterion chain, share) tuples for the leaves."""
         effect = self.effects[ident]
         chain = chain + ([effect['criterion']] if effect['criterion'] else [])
         if ident in self.groups:
@@ -124,8 +122,7 @@ class TheEpicRulesEqualAnIndependentWalkOfTheClientTablesTests(TheLiveEpicBlockC
         return [(effect, chain, None)]
 
     def walked(self, state):
-        """Counter {(key, p0, p1, guarded)} of the leaves that name a characteristic; a
-        child of a group sharing the level has the group's shares times its own factor."""
+        """Return counts keyed by (stat, base, per level, guarded) and a list of (base, per level) pairs."""
         actions = self.texts['action_texts']['en']
         found = collections.Counter()
         every = []
@@ -159,7 +156,7 @@ class TheEpicRulesEqualAnIndependentWalkOfTheClientTablesTests(TheLiveEpicBlockC
                 self.assertEqual(self.walked(state)[0], self.lines(state))
 
     def shapes(self, counter):
-        """Counter {(p0, p1, guarded)}: the key is left out, the sign is the action text's."""
+        """Return counts keyed by (base, per level, guarded)."""
         return collections.Counter(
             (p0, p1, guarded) for (_key, p0, p1, guarded), times in counter.items()
             for _ in range(times))

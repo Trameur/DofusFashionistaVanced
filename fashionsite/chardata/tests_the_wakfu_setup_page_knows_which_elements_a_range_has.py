@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The creation page learns which elements a class can hit with at each range, the way the
-search decides that it has no turn."""
+"""Wakfu setup must show which elements each class can hit with at each range."""
 
 import os
 

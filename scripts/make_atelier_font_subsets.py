@@ -1,12 +1,10 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Split a Barlow woff2 into a latin file and an ext file, keeping layout features, hinting and names.
+"""Subset a Barlow WOFF2 and print the Unicode ranges for modern.css.
 
 Usage: py scripts/make_atelier_font_subsets.py Barlow-Regular.woff2 OUT_DIR
        py scripts/make_atelier_font_subsets.py BarlowSemiCondensed-Bold.woff2 OUT_DIR num
-Prints the unicode-range of each file for the @font-face of modern.css. The IM Fell file is never split: its
-Reserved Font Name may not stay on a modified file. With num, one file holds the digits and the signs a number
-is written with, and only the figure features.
 """
+# Modified IM Fell fonts cannot keep the Reserved Font Name.
 import os
 import subprocess
 import sys

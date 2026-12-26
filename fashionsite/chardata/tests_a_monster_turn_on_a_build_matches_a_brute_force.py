@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The turn a monster grade deals a build is the best an exhaustive search finds within its AP, its limits
-and its cooldowns, and each cast is worth its own rows' mean after the build's resistances."""
+"""A monster turn matches exhaustive search using mean cast damage after resistances."""
 import itertools
 import json
 import math

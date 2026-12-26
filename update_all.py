@@ -168,7 +168,6 @@ def fetch_json(url):
 
 
 def family_of(key):
-    """The game family of a version key: a beta read from its game's own channel follows the registry, any other key is its own."""
     try:
         from fashionistapulp.fashionistapulp.game_versions import get_game_version
     except ImportError:
@@ -257,7 +256,7 @@ def transplant_constant(content, saved, name):
 
 
 def set_watched_sources(content, row):
-    """The version watch compares against these: they name the source just imported."""
+    """Store the source identifiers used by the version watch."""
     source = row.get('source') or {}
     if row['key'] == 'touch' and source.get('assets'):
         content = replace_constant(content, 'WATCHED_TOUCH_ASSETS', json.dumps(source['assets']))
@@ -335,13 +334,11 @@ def newer(version, than):
 
 
 def release_assets(version):
-    """The release files a version's pipeline reads."""
     return RELEASE_ASSETS | {'subareas.json', 'mounts.json', 'item_sets.json'} if version in ITEMS_FROM_RELEASE else RELEASE_ASSETS
 
 
 def importable_release(version, served, official, current, warnings):
-    """(tag, release or None): the Ankama client's version when it is newer than the API's and dofusdude has
-    its full release; else the API's, or the local one when that release is missing and the API is older."""
+    """Return (version tag, release metadata or None)."""
     if version in ITEMS_FROM_RELEASE and newer(official, served):
         try:
             release = complete_release(version, official, release_assets(version) | ITEM_ASSETS)
@@ -369,7 +366,7 @@ def local_release_files():
 
 
 def probe_local_release(version, result, catalog):
-    """Our own client extraction, in a folder named after the client version it was made from."""
+    """The local extraction directory is named for the client version."""
     folder = LOCAL_RELEASES[version]
     catalog = catalog or fetch_json(CYTRUS)
     result['official'] = catalog['games']['dofus']['platforms']['windows'][version].split('_')[-1]
@@ -392,7 +389,6 @@ def client_channel(version):
 
 
 def probe_client_files(version, result, catalog):
-    """The version of the client itself, its files being read without any release of dofusdude."""
     if version in ITEMS_FROM_RELEASE and importlib.util.find_spec('UnityPy') is None:
         raise ValueError('Reading the client needs the UnityPy package: run "py -m pip install UnityPy".')
     catalog = catalog or fetch_json(CYTRUS)
@@ -407,7 +403,7 @@ def probe_client_files(version, result, catalog):
 
 
 def stage_local_release(folder, tag):
-    """Copies the local release into itemscraper/raw/<tag>, the folder every step reads."""
+    """Stage and return the release directory at itemscraper/raw/<tag>."""
     folder = Path(folder)
     raw = ROOT / 'itemscraper' / 'raw' / tag
     if folder.resolve() != raw.resolve():
@@ -418,7 +414,7 @@ def stage_local_release(folder, tag):
 
 
 def channel_row(version, ours, available, source, current_data, moved, older, live_text):
-    """The row of a beta with a channel of its own: moved when the channel differs from what its data was built from, never when older."""
+    """Return a beta probe row with source details, warnings and change status."""
     row = {'key': version, 'current': ours.get(METADATA[version], '?'), 'available': available,
            'official': available, 'source': source, 'warnings': [], 'error': None, 'changed': False,
            'current_data': current_data}
@@ -575,7 +571,6 @@ def probe(version, catalog=None):
 
 
 def probe_in_time(key, catalog):
-    """A beta's own channel gets PROBE_SECONDS to answer, so that it cannot hold up the live versions."""
     if key not in CHANNEL_ARGUMENTS:
         return probe(key, catalog)
     answers = []
@@ -829,7 +824,6 @@ def process_snapshot():
 
 
 def older_than(row, stamp):
-    """Whether a process started before a marker was written, so it is not a worker of that run; False when unknown."""
     return bool(row.get('started')) and row['started'] < datetime.fromisoformat(stamp).timestamp() - 1
 
 
@@ -856,7 +850,6 @@ def abandoned_marker(marker):
         shown = (row['command'] or row['name'])[:160]
         if 'python' in name or name in ('py.exe', 'py'):
             tokens = re.split(r'[\s"\'/\\]+', command)
-            # A worker of the dead launcher names one of these; an unreadable command line is another user's
             if (scripts.intersection(tokens) or 'itemscraper.' in command
                     or 'multiprocessing.spawn' in command and not older_than(row, match[2])):
                 raise RuntimeError('A Python program from the repository is still running (pid %d: %s). Close it '
@@ -1072,7 +1065,7 @@ def held_open_on_windows(path):
                                      ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p)
     kernel32.CreateFileW.restype = ctypes.c_void_p
     kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
-    # An idle sqlite connection holds no lock but its open handle still makes os.replace fail.
+    # On Windows, an idle SQLite handle can block os.replace.
     handle = kernel32.CreateFileW(str(path), generic_read, 0, None, open_existing, 0, None)
     if handle is None or handle == ctypes.c_void_p(-1).value:
         return ctypes.get_last_error() == sharing_violation
@@ -1906,7 +1899,6 @@ def execute(rows, keys, images, args):
 
 
 def run_live_then_betas(rows, keys, images, args):
-    """The live versions are imported and checked first, the betas with a channel of their own after them, in a run of their own."""
     live = [key for key in keys if key not in CHANNEL_ARGUMENTS]
     betas = [key for key in keys if key in CHANNEL_ARGUMENTS]
     if not live or not betas:
@@ -2017,7 +2009,7 @@ def restore_run(directory, running_file, versions=None, force=False):
         if not keys and not legacy.exists() and not images.exists():
             print('No backup in ' + str(directory))
             return 1
-    # Shared files and images span every version, so any newer import counts
+    # Shared files and images span every version.
     newer = newer_imports(directory, VERSIONS)
     if newer and not force:
         for key, other in newer:

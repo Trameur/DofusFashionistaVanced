@@ -47,13 +47,6 @@ def update_item(old, new, new_weapon, invalidate):
         modify_item_dofus_touch(old.id, new.dofus_touch)
     
     if new.name != old.name:
-#         filetomod = open('NameChanges.txt','a') 
-#  
-#         filetomod.write('%s: %s\n' % (old.name.encode('utf-8'), new.name.encode('utf-8'))) 
-#          
-#         print '%s TURNED INTO %s' % (old.name.encode('utf-8'), new.name.encode('utf-8'))
-# 
-#         filetomod.close() 
         exists = structure.get_item_by_name(new.name, new.dofus_touch)
         still_exists = False
         if exists:
@@ -192,11 +185,6 @@ def update_item(old, new, new_weapon, invalidate):
                                                                           new_weapon.crit_bonus if new_weapon.crit_bonus else 0))
                 modify_weapon_ch_bonus(old.id, new_weapon.crit_bonus)
             
-#             if new.is_one_handed != old.is_one_handed:
-#                 print 'Changing whether %s is one handed: from %r to %r' % (old.name, 
-#                                                                            old.is_one_handed, 
-#                                                                            new.is_one_handed)
-#                 modify_one_handness(old.id, new.is_one_handed)
                 
             if new_weapon.weapon_type != old_weapon.weapon_type:
                 print('Changing %s\'s type from %s to %s' % (old.name, 
@@ -426,13 +414,6 @@ def modify_weapon_ch_bonus(item_id, bonus):
     c.execute('UPDATE weapon_crit_bonus SET value = ? WHERE item = ?', (bonus, item_id))   
     _finish_editing(conn)
     
-# def modify_one_handness(item_id, is_one_handed):
-#     conn, c = _open_conn_get_cursor()
-#     if is_one_handed:
-#         c.execute('INSERT INTO weapon_is_onehanded (item, value) VALUES (?,?)', (item_id, 1))   
-#     else:
-#         c.execute('DELETE from weapon_is_onehanded WHERE item = ?', (item_id,)) 
-#     _finish_editing(conn)
     
 def modify_min_hit(item_id, hit_index, value):
     conn, c = _open_conn_get_cursor()
@@ -555,9 +536,6 @@ def _insert_item(item, c):
     return item_id
 
 def _insert_weapon(item, weapon, item_id, c):
-#     if item.is_one_handed:
-#         c.execute("INSERT INTO weapon_is_onehanded (item, value) VALUES (?, ?)",
-#                   (item_id, 1))
 
     if weapon.crit_chance:
         c.execute("INSERT INTO weapon_crit_hits (item, value) VALUES (?, ?)",

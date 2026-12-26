@@ -30,7 +30,6 @@ class Weapon:
 
     @property
     def crit_chance_percent(self):
-        #return 55 - self.crit_chance
         return self.crit_chance
 
 class WeaponType:

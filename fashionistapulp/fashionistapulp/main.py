@@ -139,16 +139,6 @@ objective_values_3 = {'vit': 20,
                       'fireresper': 100,
                       'airresper': 100,
                       'waterresper': 100,
-#                       'pvpneutres': 0,
-#                       'pvpearthres': 0,
-#                       'pvpfireres': 0,
-#                       'pvpairres': 0,
-#                       'pvpwaterres': 0,
-#                       'pvpneutresper': 0,
-#                       'pvpearthresper': 0,
-#                       'pvpfireresper': 0,
-#                       'pvpairresper': 0,
-#                       'pvpwaterresper': 0
                         }
 
 options = {'ap_exo': False,
@@ -160,12 +150,6 @@ options_caso2 = {'ap_exo': False,
 
 def main():
     model = Model()
-#    
-#    model.setup(155, base_stats_by_attr,
-#                {'AP': 10, 'MP': 5, 'Range': 5, 'Agility': 134, 'Critical Hits': 45},
-#                {}, set(), objective_values_2, options)
-#    model.run()
-#    print model.get_result_string()
     
     model.setup(ModelInput(73,
                            base_stats_by_attr_case2,
@@ -177,25 +161,7 @@ def main():
     model.run(1)
     print(model.get_result_string())
 
-#    model.setup(120, base_stats_by_attr, {'AP': 8, 'MP': 4, 'Range': 2},
-#                {'dofus1': 'Vagabond', 'shield': 'Stasili'}, set(['Dolmanax', 'Ochre Dofus']),
-#                objective_values, options)
-#    model.run()
-#    print model.get_result_string()
-#    
-#    model.setup(160, base_stats_by_attr, {'AP': 11, 'MP': 5, 'Range': 3},
-#                {'dofus1': 'Vagabond', 'shield': 'Stasili'}, set(['Ochre Dofus']),
-#                objective_values, options)
-#    model.run()
-#    print model.get_result_string()
-#    
-#    model.setup(199, base_stats_by_attr, {'AP': 11, 'MP': 6, 'Range': 3},
-#                {'dofus1': 'Vagabond', 'shield': 'Stasili'}, set(), objective_values,
-#                options)
-#    model.run()
-#    print model.get_result_string()
 
 if __name__ == '__main__':
-#    cProfile.run('main()', 'prof.prof')
     main()
     

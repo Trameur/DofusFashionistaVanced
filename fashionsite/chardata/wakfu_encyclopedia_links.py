@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Addresses of the Wakfu encyclopedia pages and the links between them."""
+"""Build links between Wakfu encyclopedia pages."""
 
 import collections
 
@@ -17,7 +17,6 @@ from chardata.official_site import _slugify_name
 
 TOOLTIP_LENGTH = 300
 
-# Route name and label of every list, in the order the pages link to them
 FAMILIES = (
     ('encyclopedia', gettext_lazy('Equipment')),
     ('encyclopedia_sets', pgettext_lazy('wakfu', 'Sets')),
@@ -67,7 +66,7 @@ def _tooltip(lines):
 
 
 def state_targets(states, language):
-    """The name, page and tooltip of each state that has a page."""
+    """Return a list of Target(name, URL, tooltip) entries."""
     held = catalogue_data.catalogue(language)
     targets = []
     for state in states:
@@ -82,7 +81,7 @@ def state_targets(states, language):
 
 
 def linked_lines(lines, states, language):
-    """Effect lines as parts, the states they name linked to their pages."""
+    """Return each line as a list of {'text', 'url', 'title'} parts."""
     return [[{'text': text, 'url': held.url if held else '',
               'title': held.title if held else ''} for text, held in parts]
             for parts in catalogue_data.named_in(lines, state_targets(states, language))]

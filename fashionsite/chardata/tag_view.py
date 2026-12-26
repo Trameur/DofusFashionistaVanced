@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Tag endpoints, add / remove a free-form tag on a build (owner only)."""
+"""Build tag endpoints for the owner."""
 
 import re
 import unicodedata
@@ -37,7 +37,7 @@ def _normalize_tag(raw):
     folded = unicodedata.normalize('NFKD', display)
     folded = ''.join(c for c in folded if not unicodedata.combining(c))
     key = folded.lower()
-    # NFKD expands ligatures and the like, so the folded key can end up longer than the display.
+    # NFKD can make the folded key longer than the display name.
     if len(key) > MAX_TAG_LENGTH:
         key = key[:MAX_TAG_LENGTH]
     return key, display

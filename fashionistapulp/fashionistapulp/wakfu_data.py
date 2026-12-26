@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Whether the generated Wakfu files, which git does not hold, are there and of this code's shape."""
+"""Check the generated Wakfu data files against the expected schema."""
 
 import contextlib
 import importlib
@@ -16,14 +16,14 @@ from pathlib import Path
 from .fashionista_config import get_items_db_path
 from .wakfu_db import create_tables
 
-#: Tables the steps of update_data_wakfu.py fill beside those of wakfu_db.SCHEMA
+#: Tables filled by update_data_wakfu.py.
 FILLED_TABLES = (
     'item_craft_jobs', 'item_descriptions', 'item_flags', 'item_names',
     'item_recipe_ingredient_names', 'item_recipes', 'item_types', 'items', 'job_names',
     'max_stat_to_equip', 'min_stat_to_equip', 'set_names', 'sets', 'stats', 'stats_of_item',
     'sublimation_craft_jobs', 'sublimation_descriptions', 'sublimation_ingredient_names',
     'sublimation_names', 'sublimation_recipes', 'sublimations')
-#: Tables of wakfu_db.SCHEMA the game data leaves empty
+#: The game data leaves these schema tables empty.
 EMPTY_TABLES = ('max_level_to_equip', 'min_level_to_equip')
 BLOCK_NAMES = ('DATA_VERSION', 'STATES', 'SUBLIMATIONS', 'GEAR_STATES', 'ITEM_SHARES',
                'PASSIVES', 'SPELL_CASTS', 'SPELL_COSTS', 'GAUGES')
@@ -43,7 +43,7 @@ def _expected():
 
 
 def read_database(path):
-    """(data version, problems) of an items_wakfu.db, opened read only."""
+    """Read the database and return (data version, problems)."""
     if not os.path.isfile(path):
         return None, ['items_wakfu.db is missing']
     found = []
@@ -72,7 +72,7 @@ def read_database(path):
 
 
 def problems(path=None):
-    """What stops this code from serving Wakfu, one line each; empty when it can."""
+    """Return a list of problems that prevent Wakfu from being served."""
     version, found = read_database(path or get_items_db_path('wakfu'))
     try:
         block = importlib.import_module('.wakfu_special_items', __package__)

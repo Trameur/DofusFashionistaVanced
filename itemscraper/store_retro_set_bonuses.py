@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # coding=utf-8
 
-"""Refresh retro_set_bonuses_drt.json, the community set bonuses the pipeline compares the game's against."""
+"""Refresh the community set bonus snapshot for Dofus Retro."""
 
 import json
 import os
@@ -15,18 +15,17 @@ CURRENT_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 API_URL = 'https://dofusretrotools.com/api/set-bonuses'
 SOLOMONK_URL = 'https://solomonk.fr/fr/panoplies'
 HEADERS = {'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'}
-# Vendored snapshot of the scraped bonuses, keyed by set ankama id.
 CACHE_PATH = os.path.join(CURRENT_DIRECTORY, 'retro_set_bonuses_drt.json')
 
-# Dofus Retro Tools codes (undocumented, matched on retro_raw effect ids) -> stat names
+# Dofus Retro Tools codes matched to client effects.
 STAT_CODE = {
     'vi': 'Vitality', 'sa': 'Wisdom', 'ag': 'Agility', 'in': 'Intelligence',
     'ch': 'Chance', 'fo': 'Strength', 'dmg': 'Damage', 'so': 'Heals',
     'pp': 'Prospecting', 'ii': 'Initiative', 'po': 'Range', 'cc': 'Critical Hits',
     'pa': 'AP', 'pm': 'MP',
-    # Effect 138, "Augmente les dommages de X%"
+    # Effect 138 is "Augmente les dommages de X%".
     'pu': 'Power',
-    # rn is flat on items, but this endpoint uses rn and rnp both for the percent
+    # The set endpoint uses both rn and rnp for percent neutral resistance.
     'rn': '% Neutral Resist', 'rnp': '% Neutral Resist',
     # Effects 225 and 226
     'pi': 'Trap Damage', 'pip': '% Trap Damage',
@@ -54,7 +53,7 @@ def _ascii(text):
 
 
 def _line_to_stat(line):
-    """One solomonk bonus line -> (internal stat name, value), or (None, None)."""
+    """Return (stat name, value) for a Solomonk bonus, or (None, None)."""
     flat = _ascii(line).strip()
     number = re.search(r'-?\d+', flat)
     if not number:
@@ -87,7 +86,7 @@ def _line_to_stat(line):
 
 
 def fetch_solomonk_records(report_unmapped=True):
-    """Solomonk's sets as snapshot records, same shape as the API's."""
+    """Return Solomonk set records in the same format as fetch_api_records."""
     page = requests.get(SOLOMONK_URL, headers=HEADERS, timeout=120).text
     pieces = {(int(set_id), int(index)): int(count)
               for set_id, index, count in _SOLOMONK_TAB.findall(page)}
@@ -120,7 +119,7 @@ def fetch_solomonk_records(report_unmapped=True):
 
 
 def _code_to_stat(code, value):
-    """Code/value -> (stat name, value); resists and HP come as a phrase ("+100 en vie")."""
+    """Return (stat name, value), parsing bonus phrases such as "+100 en vie"."""
     if code in STAT_CODE:
         return STAT_CODE[code], value
     text = unicodedata.normalize('NFKD', code).encode('ascii', 'ignore').decode().lower()
@@ -137,11 +136,12 @@ def _code_to_stat(code, value):
             if fr_element in label:
                 stat = ('%% %s Resist' % en_element) if is_percent else ('%s Resist' % en_element)
                 return stat, parsed_value
-    return None, parsed_value  # e.g. "reduction physique", no matching stat row
+    return None, parsed_value
 
 
 def fetch_api_records(report_unmapped=True):
-    """[{ankama_id, name, tiers: {num_pieces(str): {stat_name: value}}}, ...]"""
+    """Return records with ankama_id, name, source, and tiers keyed by piece count strings.
+    Each tier maps stat names to values."""
     data = requests.get(API_URL, headers=HEADERS, timeout=60).json()
     records = []
     dropped = {}
@@ -169,7 +169,7 @@ def fetch_api_records(report_unmapped=True):
 
 
 def fetch_records(report_unmapped=True):
-    """Both sources merged, solomonk leading, one source per set."""
+    """Return one record per set, preferring Solomonk over Dofus Retro Tools."""
     solomonk = fetch_solomonk_records(report_unmapped)
     api = fetch_api_records(report_unmapped)
     merged = {record['ankama_id']: record for record in api}
@@ -181,7 +181,6 @@ def fetch_records(report_unmapped=True):
 
 
 def main():
-    """Fetch both community sources and rewrite the vendored snapshot."""
     records = fetch_records()
     with open(CACHE_PATH, 'w', encoding='utf-8') as out_file:
         json.dump(records, out_file, ensure_ascii=False, indent=2, sort_keys=True)

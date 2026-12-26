@@ -14,18 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The Wakfu classes' spells as the client holds them, with a check against the encyclopedia.
-
-    book = ClientSpellBook()
-    spell = book.spell(4775)
-    for row in spell.damage_rows():
-        row.value(245), spell.critical_of(row).value(245)
-
-A row is one effect found by walking the spell's effect tree (client_spell_effects, then
-effect_groups, groups inside groups). It carries the branch it belongs to (NORMAL or
-CRITICAL), every criterion on the way down, its area and the signature that pairs it with
-the other branch. Its value at a displayed level L is read at L - 1.
-"""
+"""Wakfu client spell effects and their matches to encyclopedia rows."""
 
 import collections
 import json
@@ -43,7 +32,7 @@ LEVELS = range(1, 246)
 #: The damage actions and their element. 917 is the element the caster picks, 1083 is light
 DAMAGE_ACTIONS = {1: 'physical', 2: 'fire', 3: 'earth', 4: 'water', 5: 'air',
                   917: 'variable', 1083: 'light'}
-#: The heal actions. 24 steals life; the others name the element that scales them
+#: Action 24 steals life. The other actions encode which element scales the heal.
 HEAL_ACTIONS = {24: 'steal', 25: 'physical', 251: 'air', 253: 'earth', 258: 'water',
                 259: 'fire', 1084: 'light'}
 FAMILIES = {
@@ -56,19 +45,16 @@ FAMILIES = {
 }
 FAMILY_OF = {action: family for family, actions in FAMILIES.items() for action in actions}
 VARIABLE = 'variable'
-#: The harvest's element names for a client action that does not carry its own
+#: Harvest text can provide the element for client actions that lack one.
 HARVEST_ELEMENTS = frozenset(('fire', 'water', 'earth', 'air'))
 
-# Harvest kinds and the family each one is checked against
 KINDS = {'damage': 'damage', 'healing': 'heal'}
 
 AGREE = 'agree'
 ELEMENT_DIFFERS = 'element differs'
 PARTIAL = 'partial'
 MISSING = 'missing'
-#: Rows whose spell tree holds no row of the family at all
 NO_ROW = 'no row in the client tree'
-#: Some harvest rows have no equal curve in the client tree (states, multiplier groups)
 VALUES_MISSING = 'values missing in the client tree'
 
 
@@ -86,7 +72,7 @@ class ClientRow(Row):
 
     @property
     def is_area(self):
-        """More than one cell: a single cell is shape 1 with no size."""
+        """A single-cell area has shape 1 and no size."""
         return not (self.area_shape == 1 and not self.area_size)
 
     @property
@@ -94,7 +80,7 @@ class ClientRow(Row):
         return bool(self.criteria)
 
     def value(self, level, index=0):
-        """The floored value of parameter pair `index` at the displayed level."""
+        """Read a parameter pair at displayed level minus 1, clamped to 0."""
         if len(self.params) < 2 * index + 2:
             return 0
         return wakfu_db.level_value(self.params[2 * index], self.params[2 * index + 1],
@@ -105,7 +91,7 @@ class ClientRow(Row):
 
 
 class ClientSpell:
-    """One client spell: costs, range, element, unlock level and its effect rows."""
+    """A spell's client costs, range, element, unlock level and effect rows."""
 
     def __init__(self, spell_id, breed, ap, mp, wp, range_min, range_max, element,
                  unlock_level, max_level, rows):
@@ -131,12 +117,7 @@ class ClientSpell:
         return self.rows_of('damage', branch)
 
     def critical_of(self, row):
-        """The CRITICAL row that pairs with a NORMAL row, or None.
-
-        The pair is the row at the same place in the tree: the same actions, criteria
-        and index among siblings. Failing that, the CRITICAL row with the same action
-        and criteria that comes in the same order.
-        """
+        """Return the matching critical row, or None."""
         if row.branch != NORMAL:
             raise ValueError('only a NORMAL row has a critical')
         if not self._paired:
@@ -164,7 +145,7 @@ class ClientSpell:
 
 
 class ClientSpellBook:
-    """The class spells of the client table, read from items_wakfu.db."""
+    """Wakfu client spells read from items_wakfu.db."""
 
     def __init__(self, db_path=None):
         if db_path is None:
@@ -226,7 +207,7 @@ class ClientSpellBook:
         return self._spells[spell_id]
 
     def class_spells(self, breed):
-        """Every client spell of the class, by id."""
+        """Return the class spells by ID."""
         return tuple(self.spell(spell_id) for (spell_id,) in self.conn.execute(
             'SELECT id FROM client_spells WHERE breed = ? ORDER BY id', (breed,)))
 
@@ -235,13 +216,11 @@ class ClientSpellBook:
             'SELECT DISTINCT breed FROM client_spells WHERE breed > 0 ORDER BY breed'))
 
 
-# The harvest check
 
 Match = collections.namedtuple('Match', 'position status row levels element')
 
 
 def element_fits(action_element, harvest_element):
-    """Whether a client action can carry the harvest's element label."""
     harvest_element = (harvest_element or '').lower()
     if action_element == VARIABLE:
         return harvest_element in HARVEST_ELEMENTS
@@ -249,7 +228,7 @@ def element_fits(action_element, harvest_element):
 
 
 def _harvest_curves(conn, spell_id, kind):
-    """{position: (element, values by level)} of the non-percent harvest rows."""
+    """Return {row position: (element, values by level)} for non-percent harvest rows."""
     out = {}
     for position, element, value in conn.execute(
             'SELECT position, element, value FROM spell_effects WHERE spell = ? AND kind = ?'
@@ -264,13 +243,7 @@ def _agreement(row_curve, harvest_curve):
 
 
 def match_harvest(book, spell_id, kind='damage'):
-    """Match each harvest row of the spell to a NORMAL client row of the same curve.
-
-    Returns [Match] in harvest position order. A row is matched when the client curve
-    equals the harvest values at all 245 levels with a fitting element (AGREE) or with
-    another element (ELEMENT_DIFFERS); otherwise the client row that agrees on most
-    levels is kept (PARTIAL), or none (MISSING). A client row serves one harvest row.
-    """
+    """Return one Match per harvest row in order, using each client row at most once."""
     family = KINDS[kind]
     spell = book.spell(spell_id)
     candidates = [row for row in spell.rows_of(family, NORMAL)]
@@ -287,8 +260,6 @@ def match_harvest(book, spell_id, kind='damage'):
                 continue
             fits = element_fits(row.element, element) if family == 'damage' else True
             exact = levels == len(values)
-            # An exact curve with its element beats an exact curve without, which beats
-            # a partial one; a client row that is not variable beats a variable one
             key = (exact and fits, exact, levels, row.action != 917, -rank)
             if best is None or key > best[0]:
                 best = (key, row, levels, fits)
@@ -306,14 +277,14 @@ def match_harvest(book, spell_id, kind='damage'):
 
 
 def harvest_spells(conn, kind='damage'):
-    """The ids of the harvest spells that hold non-percent rows of the kind."""
+    """Return IDs of harvest spells with non-percent rows of the given kind."""
     return tuple(spell_id for (spell_id,) in conn.execute(
         'SELECT DISTINCT spell FROM spell_effects WHERE kind = ? AND is_percent = 0'
         ' ORDER BY spell', (kind,)))
 
 
 def spell_status(book, spell_id, kind='damage'):
-    """(status, [Match]) of one harvest spell the client holds."""
+    """Return (status, [Match]) for a client spell's harvest rows."""
     spell = book.spell(spell_id)
     matches = match_harvest(book, spell_id, kind)
     if not spell.rows_of(KINDS[kind]):
@@ -326,10 +297,7 @@ def spell_status(book, spell_id, kind='damage'):
 
 
 def harvest_check(book, kind='damage'):
-    """{spell id: (status, [Match])} over every harvest spell of the kind that the client holds.
-
-    A harvest spell the client table lacks is listed with status 'not in the client'.
-    """
+    """Return {spell ID: (status, [Match])}, including harvest spells absent from the client."""
     out = {}
     known = {spell_id for (spell_id,) in book.conn.execute('SELECT id FROM client_spells')}
     for spell_id in harvest_spells(book.conn, kind):

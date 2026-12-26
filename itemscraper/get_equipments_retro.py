@@ -173,10 +173,7 @@ def _ascii(s):
     return unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode('ascii').lower().strip()
 
 
-_SET_STAT_EN_PASSTHROUGH = (set(_SET_STAT_FR_TO_EN.values())
-                            | {'%s Resist' % e for e in _SET_ELEMENTS_FR.values()}
-                            | {'%% %s Resist' % e for e in _SET_ELEMENTS_FR.values()}
-                            | {'Power', 'Trap Damage', '% Trap Damage', 'Vitality'})
+_SET_STAT_EN_PASSTHROUGH = {name for name, _sign in EFFECT_MAP.values()}
 
 
 def _map_set_stat(fr_type):
@@ -213,9 +210,10 @@ def load_set_bonuses(path):
             num_pieces = idx + 1
             effects = []
             for b in (tier or []):
-                stat = _map_set_stat(b.get('type', ''))
+                stat = _map_set_stat(b.get('type') or '')
                 if not stat:
-                    continue
+                    raise ValueError('Warning: Retro set %s, %d pieces, unknown stat %r'
+                                     % (ankama_id, num_pieces, b.get('type')))
                 try:
                     val = int(b.get('value'))
                 except (TypeError, ValueError):
@@ -521,7 +519,8 @@ def main(argv=None):
 
     raw = Path(args.raw_dir)
     items_root = json.loads((raw / f'items_{args.lang}.json').read_text(encoding='utf-8'))['I']
-    ista = json.loads((raw / f'itemstats_{args.lang}.json').read_text(encoding='utf-8'))['ISTA']
+    stats_doc = json.loads((raw / f'itemstats_{args.lang}.json').read_text(encoding='utf-8'))
+    ista = stats_doc['ISTA']
     sets_doc = json.loads((raw / f'itemsets_{args.lang}.json').read_text(encoding='utf-8'))
     sets_root = sets_doc['IS']
     skills_root = json.loads((raw / f'skills_{args.lang}.json').read_text(encoding='utf-8'))['SK']
@@ -532,16 +531,24 @@ def main(argv=None):
             it['istats'] = ista[iid]
 
     # No lang file is complete: fill missing items from the other languages
-    for lang in ('en', 'es', 'pt', 'de'):
+    stats_by_lang = {args.lang: ista}
+    for lang in ('en', 'fr', 'es', 'pt', 'de'):
         if lang == args.lang:
             continue
         items_path = raw / f'items_{lang}.json'
         stats_path = raw / f'itemstats_{lang}.json'
-        if not items_path.exists():
+        other_stats = {}
+        if stats_path.exists():
+            doc = json.loads(stats_path.read_text(encoding='utf-8'))
+            if doc.get('VERSION') == stats_doc.get('VERSION'):
+                other_stats = doc['ISTA']
+                stats_by_lang[lang] = other_stats
+            else:
+                print(f"Warning: ignoring {stats_path.name} for Retro stat fallback, "
+                      f"VERSION {doc.get('VERSION')} differs from {stats_doc.get('VERSION')}")
+        if lang == 'fr' or not items_path.exists():
             continue
         other = json.loads(items_path.read_text(encoding='utf-8'))['I']['u']
-        other_stats = (json.loads(stats_path.read_text(encoding='utf-8'))['ISTA']
-                       if stats_path.exists() else {})
         for iid, it in other.items():
             if iid in items_root['u'] or not isinstance(it, dict):
                 continue
@@ -549,6 +556,18 @@ def main(argv=None):
             if iid in other_stats:
                 it['istats'] = other_stats[iid]
             items_root['u'][iid] = it
+
+    for iid, it in items_root['u'].items():
+        if not isinstance(it, dict) or it.get('istats') is not None:
+            continue
+        sources = [lang for lang, stats in stats_by_lang.items() if stats.get(iid)]
+        if sources:
+            lang = sources[0]
+            it['istats'] = stats_by_lang[lang][iid]
+            print(f'Warning: Retro item {iid} took missing stats from itemstats_{lang}.json')
+            for other in sources[1:]:
+                if stats_by_lang[other][iid] != it['istats']:
+                    print(f'Warning: Retro item {iid} has conflicting stats in itemstats_{other}.json')
 
     # Localized item names from the per-language lang files.
     names_by_lang = {}

@@ -14,7 +14,10 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Store where each Retro monster can be found into items_retro.db, from the monsters and maps lang files; python store_retro_monster_subareas.py [--raw-dir DIR] [--languages fr en ...] from itemscraper/."""
+"""Store Retro monster locations from the monsters and maps lang files.
+
+Usage: python store_retro_monster_subareas.py [--raw-dir DIR] [--languages fr en ...] from itemscraper/.
+"""
 
 import argparse
 import json
@@ -59,7 +62,7 @@ def _read_json(path):
 
 
 def read_lang(raw_dir, languages):
-    """(spawns, maps, versions, missing): spawns by monster id, maps by language."""
+    """Return (spawns by monster ID, maps by language, file versions, missing languages)."""
     monsters_path = os.path.join(raw_dir, 'monsters_fr.json')
     if not os.path.exists(monsters_path):
         raise SystemExit('monsters_fr.json not found in %s' % raw_dir)
@@ -91,18 +94,15 @@ def read_lang(raw_dir, languages):
 
 
 def map_subareas(maps_fr):
-    """{map id: subarea id}."""
     return {map_id: row['sa'] for map_id, row in maps_fr['m'].items()
             if 'sa' in row}
 
 
 def subareas_with_a_map(maps_fr):
-    """The subarea ids that own at least one map."""
     return set(map_subareas(maps_fr).values())
 
 
 def spawn_subareas(subarea_ids, map_ids, map_subarea):
-    """Sorted union of the listed subareas and the subareas of the listed maps."""
     found = set(subarea_ids)
     found.update(map_subarea[map_id] for map_id in map_ids
                  if map_id in map_subarea)
@@ -110,7 +110,7 @@ def spawn_subareas(subarea_ids, map_ids, map_subarea):
 
 
 def unplaced_spawn_maps(spawns, maps_fr):
-    """(monster id, map id) for each spawn map the French maps file gives no subarea."""
+    """Return (monster ID, map ID) pairs that the French maps file gives no subarea."""
     map_subarea = map_subareas(maps_fr)
     return [(monster_id, map_id) for monster_id in sorted(spawns)
             for map_id in sorted(set(spawns[monster_id]['m']))
@@ -118,7 +118,7 @@ def unplaced_spawn_maps(spawns, maps_fr):
 
 
 def display_name(subarea_id, maps, language):
-    """Name shown for a subarea; a `//` placeholder shows its area name."""
+    """A French subarea name starting with // uses the area name when available."""
     french = maps['fr']['sa'][subarea_id]
     french_name = french['n']
     use_area = french_name.startswith('//')
@@ -141,7 +141,7 @@ def display_name(subarea_id, maps, language):
 
 
 def build_rows(spawns, maps, languages):
-    """(rows, unresolved, mapless, in_french) for every monster the lang files place."""
+    """Return (rows, unresolved, mapless, in_french) for the monsters with spawn data."""
     maps_fr = maps['fr']
     map_subarea = map_subareas(maps_fr)
     with_a_map = subareas_with_a_map(maps_fr)
@@ -178,7 +178,6 @@ def build_rows(spawns, maps, languages):
 
 
 def check_rows(rows):
-    """Refuse a table too small to be the real one."""
     french = sum(1 for row in rows if row[1] == 'fr')
     if french < MIN_FR_ROWS:
         raise ValueError('only %d French subarea rows, at least %d expected'
@@ -186,7 +185,7 @@ def check_rows(rows):
 
 
 def broken_names(rows):
-    """Names holding U+FFFD, a C1 control or double-encoded text."""
+    """Return names with U+FFFD, C1 controls or double-encoded text."""
     broken = set()
     for row in rows:
         name = row[3]

@@ -34,6 +34,86 @@ function setupPreviewQuery(fields) {
     return parts.join('&');
 }
 
+function setupDetailCriteria() {
+    var boxes = [];
+    $('#main_form input[type="checkbox"][name^="check_"]:checked').each(function() {
+        boxes.push(this.name.substring('check_'.length));
+    });
+    var $temporix = $('#setup-more input[name="temporix"]');
+    return {
+        className: $('#select-char-class').val(),
+        level: $.trim($('#input-char-level').val()),
+        boxes: boxes,
+        priority: $('#main_form input[name="priority"]:checked').val(),
+        playMode: $('#play-mode').val(),
+        temporix: $temporix.length ? $temporix.prop('checked') : null
+    };
+}
+
+function setupDetailGroups(criteria) {
+    var boxes = criteria.boxes || [];
+    function modeBox(key) { return key === 'pvp' || key === 'duel'; }
+    return {
+        class: criteria.className,
+        aspects: JSON.stringify(boxes.filter(function(key) { return !modeBox(key); })),
+        priority: criteria.priority,
+        play_mode: JSON.stringify([criteria.playMode, boxes.filter(modeBox)]),
+        level: Number(criteria.level),
+        temporix: criteria.temporix
+    };
+}
+
+function setupDetailValues() {
+    var values = setupDetailGroups(setupDetailCriteria());
+    values.project = $('#input-proj-name').val();
+    values.charname = $('#input-char-name').val();
+    values.guard_pct = $('#guard-percent').val();
+    values.weights_only = $('#weights-only').prop('checked');
+    values.aim = $('#aim-target').val();
+    values.turn = $('#turn-reach-setup :input').serialize();
+    return values;
+}
+
+function setupChangedFields(before, now, pending) {
+    return Object.keys(now).filter(function(key) {
+        return before[key] !== now[key] || (pending && pending.indexOf(key) >= 0);
+    });
+}
+
+function setupDetailTracker(read) {
+    var baseline = read();
+    var sent = null;
+    var pending = [];
+
+    function markers(groups, proposed) {
+        return '&setup_details=v1' + groups.map(function(key) {
+            return '&setup_details=' + (key === 'project' && proposed ? 'proposed' : key);
+        }).join('');
+    }
+
+    return {
+        query: function(criteria) {
+            var query = setupPreviewQuery(criteria);
+            var groups = setupChangedFields(baseline, setupDetailGroups(criteria), pending);
+            return query === null ? null : query + markers(groups);
+        },
+        sending: function(proposed) {
+            sent = read();
+            pending = setupChangedFields(baseline, sent, pending);
+            return markers(pending, sent.project === proposed);
+        },
+        restore: function(show) {
+            var kept = sent ? setupChangedFields(sent, read()) : [];
+            show(kept);
+            baseline = read();
+            kept.forEach(function(key) { baseline[key] = sent[key]; });
+            sent = null;
+            pending = [];
+            return kept;
+        }
+    };
+}
+
 function setupPreviewChanges(before, after) {
     var changes = {};
     for (var key in after) {
@@ -284,21 +364,6 @@ function setupMaximumsMap(list) {
     return kept;
 }
 
-function setupSameMaximums(before, after) {
-    var was = setupMaximumsMap(before);
-    var now = setupMaximumsMap(after);
-    var keys = Object.keys(was).sort();
-    if (JSON.stringify(keys) !== JSON.stringify(Object.keys(now).sort())) {
-        return false;
-    }
-    for (var i = 0; i < keys.length; i++) {
-        if (was[keys[i]].value !== now[keys[i]].value || was[keys[i]].mode !== now[keys[i]].mode) {
-            return false;
-        }
-    }
-    return true;
-}
-
 function setupAllFields(current) {
     var fields = [];
     var keys = Object.keys(current).sort();
@@ -323,16 +388,31 @@ function setupWeightFields(fields) {
     return fields.filter(function(field) { return field[0].indexOf('weight_') === 0; });
 }
 
+function setupChangedMaximums(before, after) {
+    var was = setupMaximumsMap(before);
+    var now = setupMaximumsMap(after);
+    return Object.keys(Object.assign({}, was, now)).filter(function(key) {
+        return !was[key] || !now[key] || was[key].value !== now[key].value || was[key].mode !== now[key].mode;
+    });
+}
+
+function setupRestoreMaximums(saved, sent, shown) {
+    var changed = setupChangedMaximums(sent, shown);
+    return saved.filter(function(row) { return changed.indexOf(row.key) < 0; })
+        .concat(shown.filter(function(row) { return changed.indexOf(row.key) >= 0; }));
+}
+
 function setupBlockPost(env) {
     var fields = [];
     var weights = false;
     var minimums = false;
-    var pending = env.pending || [];
-    var maximums = env.recompute || pending.indexOf('max_posted') >= 0
-        || !setupSameMaximums(env.maximumsBefore, env.maximumsNow);
-    var edited = env.recompute ? setupAllFields(env.current)
+    var pending = (env.pending || []).concat(env.manualMinimums || []);
+    var all = env.recompute && !env.followed;
+    var changedMaximums = env.changedMaximums || setupChangedMaximums(env.maximumsBefore, env.maximumsNow);
+    var maximums = all || pending.indexOf('max_posted') >= 0 || changedMaximums.length;
+    var edited = all ? setupAllFields(env.current)
         : setupTouchedFields(setupEdits(env.baseline, env.current));
-    if (pending.length && !env.recompute) {
+    if (pending.length && !all) {
         var names = edited.map(function(field) { return field[0]; });
         edited = edited.concat(setupAllFields(env.current).filter(function(field) {
             return pending.indexOf(field[0]) >= 0 && names.indexOf(field[0]) < 0;
@@ -342,10 +422,24 @@ function setupBlockPost(env) {
         edited = setupWeightFields(edited).concat(setupAllFields(env.current).filter(function(field) {
             return field[0].indexOf('min_') === 0;
         }));
+    } else if (env.followed) {
+        // The server moves only minimums that still follow the preset on the locked build.
+        edited = edited.filter(function(field) {
+            return field[0].indexOf('min_') !== 0 || env.followed.indexOf(field[0].slice(4)) < 0;
+        });
     }
-    if (env.reset && !env.recompute) {
+    if (!all && (env.reset || env.recompute)) {
+        var weightsNow = env.reset && !env.preset ? setupAllFields(env.current)
+            : setupTouchedFields(setupEdits(env.preset || env.baseline, env.current));
+        var weightsToPost = setupWeightFields(weightsNow);
+        if (env.recompute && env.weightSnapshot && !env.reset && pending.length) {
+            var weightNames = weightsToPost.map(function(field) { return field[0]; });
+            weightsToPost = weightsToPost.concat(setupWeightFields(edited).filter(function(field) {
+                return pending.indexOf(field[0]) >= 0 && weightNames.indexOf(field[0]) < 0;
+            }));
+        }
         edited = edited.filter(function(field) { return field[0].indexOf('weight_') !== 0; })
-            .concat(setupWeightFields(setupAllFields(env.current)));
+            .concat(weightsToPost);
     }
     for (var i = 0; i < edited.length; i++) {
         fields.push(edited[i]);
@@ -358,12 +452,18 @@ function setupBlockPost(env) {
     if (maximums) {
         minimums = true;
         fields.push(['max_posted', '1']);
+        if (env.changedMaximums) {
+            env.changedMaximums.forEach(function(key) { fields.push(['max_changed', key]); });
+        }
         for (var j = 0; j < env.maximumsNow.length; j++) {
             fields.push(['max_stat', env.maximumsNow[j].key]);
             fields.push(['max_mode', env.maximumsNow[j].mode]);
             var whole = setupWhole(env.maximumsNow[j].value);
             fields.push(['max_value', whole === null ? env.maximumsNow[j].value : String(whole)]);
         }
+    }
+    if (env.recompute && !env.reset && env.weightSnapshot) {
+        fields.push(['reapply_if_weights', env.weightSnapshot]);
     }
     if (env.reset) {
         weights = true;
@@ -1901,14 +2001,18 @@ $(document).ready(function() {
     var $changes = $('#setup-preview-changes');
     var defaults = JSON.parse(document.getElementById('wm-defaults').textContent) || {};
     var stored = JSON.parse(document.getElementById('wm-state').textContent);
+    var weightSnapshot = stored.weight_snapshot;
     var api = wmInit('', {form: '#main_form', mode: 'edit', changed: edited});
     var baseline = setupBlockRows($block);
     var storedAsPreset = !!$panel.attr('data-as-preset');
     var followed = stored.followed || [];
+    var manualMinimums = {};
+    var appliedRows = null;
     var moved = '';
     var presetRows = storedAsPreset ? baseline : null;
     var storedMaximums = stored.maximums || [];
     var recompute = false;
+    var recomputeSnapshot = null;
     var answered = null;
     var savedQuery = null;
     var held = null;
@@ -1950,19 +2054,8 @@ $(document).ready(function() {
     }
 
     function query() {
-        var boxes = [];
-        $form.find('input[type="checkbox"][name^="check_"]:checked').each(function() {
-            boxes.push(this.name.substring('check_'.length));
-        });
-        var $temporix = temporixBox();
-        return setupPreviewQuery({
-            className: $('#select-char-class').val(),
-            level: $.trim($('#input-char-level').val()),
-            boxes: boxes,
-            priority: $form.find('input[name="priority"]:checked').val(),
-            playMode: $('#play-mode').val(),
-            temporix: $temporix.length ? $temporix.prop('checked') : null
-        });
+        var criteria = setupDetailCriteria();
+        return window.detailTracker ? detailTracker.query(criteria) : setupPreviewQuery(criteria);
     }
 
     function showSummary() {
@@ -2128,7 +2221,7 @@ $(document).ready(function() {
         setupWriteLive($changes, moved);
     }
 
-    function recomputeNow() {
+    function recomputeNow(explicit) {
         var state = held;
         if (!state) {
             return;
@@ -2137,10 +2230,14 @@ $(document).ready(function() {
         var maximums = setupBlockMaximums($block);
         held = null;
         answered = heldQuery;
+        if (explicit || !recompute) {
+            recomputeSnapshot = explicit ? null : weightSnapshot;
+        }
         recompute = true;
         api.applyState($.extend({}, state, {
             minimums: setupFollowingMinimums(before, state.minimums, followed), maximums: maximums}));
         presetRows = setupBlockRows($block);
+        appliedRows = presetRows;
         var changes = setupPreviewChanges(before, presetRows);
         var names = [];
         $block.find('.wm-row').each(function() {
@@ -2174,12 +2271,12 @@ $(document).ready(function() {
     }
 
     function recomputes() {
-        return recompute || choicesMoved();
+        return query() !== savedQuery && (recompute || choicesMoved());
     }
 
-    function sendsRecompute() {
-        var state = previews[query()];
-        return recompute || (choicesMoved() && !!state && sameAsShown(state));
+    function sendsRecompute(key) {
+        var state = previews[key];
+        return key !== savedQuery && (recompute || (choicesMoved() && !!state && sameAsShown(state)));
     }
 
     window.setupWeightsRecomputes = recomputes;
@@ -2199,11 +2296,27 @@ $(document).ready(function() {
         $form.find('input.setup-weights-field').remove();
         var current = setupBlockRows($block);
         var maximums = setupBlockMaximums($block);
-        var post = setupBlockPost({baseline: baseline, current: current,
-                                   pending: (window.savesStateEngine || []).length ? sentFields : [],
+        var key = query();
+        var queued = (window.savesStateEngine || []).length && sent;
+        var changedMaximums = setupChangedMaximums(storedMaximums, maximums);
+        if (queued) {
+            changedMaximums = Array.from(new Set(changedMaximums.concat(sent.changedMaximums)));
+        }
+        var reset = $(resetField()).val() === '1';
+        var reapply = sendsRecompute(key);
+        var preset = appliedRows;
+        if (reset) {
+            preset = setupStateRows({weights: defaults, minimums: {}}, current);
+        }
+        var post = setupBlockPost({baseline: baseline, current: current, preset: preset,
+                                   pending: queued ? sentFields : [],
+                                   manualMinimums: Object.keys(manualMinimums),
+                                   changedMaximums: changedMaximums,
                                    maximumsBefore: storedMaximums, maximumsNow: maximums,
-                                   minimums: !!previews[query()] && query() !== savedQuery,
-                                   recompute: sendsRecompute(), reset: $(resetField()).val() === '1'});
+                                   followed: window.detailTracker ? followed : null,
+                                   minimums: !window.detailTracker && !!previews[key] && key !== savedQuery,
+                                   weightSnapshot: recompute ? recomputeSnapshot : weightSnapshot,
+                                   recompute: reapply, reset: reset});
         sentFields = post.fields.map(function(field) { return field[0]; });
         var fields = post.fields.slice();
         $.each(post.groups, function(i, group) {
@@ -2218,55 +2331,89 @@ $(document).ready(function() {
             $('<input type="hidden" class="setup-weights-field">').attr({name: field[0], value: field[1]})
                 .appendTo($form);
         });
-        sent = JSON.stringify([current, maximums]);
+        sent = {rows: current, maximums: maximums, changedMaximums: changedMaximums,
+                applied: appliedRows, minimums: Object.assign({}, manualMinimums)};
         return true;
     };
-    window.setupWeightsRestore = function(saved, afterSave) {
-        if (afterSave) {
-            storedAsPreset = untouched();
-        }
-        var editedMeanwhile = afterSave && sent !== null
-            && sent !== JSON.stringify([setupBlockRows($block), setupBlockMaximums($block)]);
+    window.setupWeightsRestore = function(saved, afterSave, kept) {
+        var criteriaChanged = (kept || []).some(function(key) {
+            return ['build', 'class', 'aspects', 'priority', 'play_mode', 'level', 'temporix'].indexOf(key) >= 0;
+        });
         var shown = setupBlockRows($block);
+        var edits = afterSave && sent ? setupEdits(sent.rows, shown) : {};
+        var maximums = setupBlockMaximums($block);
+        var previewMoved = criteriaChanged && sent && sent.applied !== appliedRows;
+        var restoredMaximums = afterSave && sent
+            ? setupRestoreMaximums(saved.maximums || [], sent.maximums, maximums) : saved.maximums || [];
+        Object.keys(manualMinimums).forEach(function(name) {
+            if (!afterSave || !sent || sent.minimums[name] === manualMinimums[name]) {
+                delete manualMinimums[name];
+            }
+        });
         sent = null;
         $form.find('input.setup-weights-field').remove();
-        if (editedMeanwhile) {
-            baseline = setupStateRows(saved, shown);
-            followed = (saved.followed || []).filter(function(key) {
-                return !!shown[key] && setupSameValue(baseline[key].min, shown[key].min);
-            });
-        } else {
-            followed = saved.followed || [];
-            api.applyState(saved);
-            baseline = setupBlockRows($block);
-        }
-        presetRows = storedAsPreset ? baseline : null;
-        $(resetField()).val('0');
+        baseline = setupStateRows(saved, shown);
+        weightSnapshot = saved.weight_snapshot;
         storedMaximums = saved.maximums || [];
-        recompute = false;
+        if (afterSave) {
+            var preset = saved.defaults ? setupStateRows({weights: saved.defaults, minimums: {}}, shown) : presetRows;
+            storedAsPreset = preset !== null && sameWeights(preset, baseline);
+        }
+        var next = $.extend({}, saved, {weights: $.extend({}, saved.weights),
+                                       minimums: $.extend({}, saved.minimums),
+                                       maximums: restoredMaximums});
+        Object.keys(shown).forEach(function(key) {
+            var edit = edits[key];
+            if (shown[key].weight !== undefined && (previewMoved || (edit && edit.weight))) {
+                next.weights[key] = shown[key].weight;
+            }
+            if (edit && edit.min && followed.indexOf(key) < 0) {
+                next.minimums[key] = shown[key].min;
+            }
+        });
+        Object.keys(manualMinimums).forEach(function(name) {
+            var key = name.slice(4);
+            next.minimums[key] = shown[key].min;
+        });
+        followed = (saved.followed || []).filter(function(key) {
+            return !manualMinimums['min_' + key] &&
+                (followed.indexOf(key) >= 0 || !edits[key] || !edits[key].min);
+        });
+        api.applyState(next);
+        if (!previewMoved) {
+            appliedRows = null;
+            presetRows = storedAsPreset ? baseline : null;
+            recompute = false;
+        }
+        if (criteriaChanged) {
+            schedule();
+            return;
+        }
         held = null;
         answered = query();
         savedQuery = answered;
         failedQuery = null;
         pendingSave = null;
-        setDefaults(previews[answered] ? previews[answered].weights
-                    : (defaultsByQuery[answered] || defaults));
+        setDefaults(saved.defaults || (previews[answered] ? previews[answered].weights
+                    : (defaultsByQuery[answered] || defaults)));
         defaultsByQuery[answered] = defaults;
         syncTemporixNote();
         ask(false);
         moved = '';
         setupWriteLive($changes, afterSave ? movedText(shown) : '');
-        if (editedMeanwhile) {
+        if (setupChangedMaximums(storedMaximums, restoredMaximums).length || Object.keys(edits).length) {
             edited();
         }
     };
 
     $keep.on('click', '#setup-preview-keep-yes', keepEdits);
-    $keep.on('click', '#setup-preview-keep-no', recomputeNow);
+    $keep.on('click', '#setup-preview-keep-no', function() { recomputeNow(true); });
     $details.on('toggle', placeChanges);
     $block.on('change input', '.wm-input', edited);
     $block.on('change input', '.wm-min-input', function() {
         var key = $(this).closest('.wm-row').attr('data-key');
+        var name = 'min_' + key;
+        manualMinimums[name] = (manualMinimums[name] || 0) + 1;
         followed = followed.filter(function(kept) { return kept !== key; });
     });
     $form.on('change input', schedule);
@@ -2649,6 +2796,7 @@ $(document).ready(function() {
     var sent = null;
     var pendingDofus = new Set();
     var markedDofus = [];
+    var pendingGroups = [];
     var kept = {};
     var touched = {};
     var $wisdom = $(document.getElementById('check_wis'));
@@ -2734,16 +2882,14 @@ $(document).ready(function() {
         });
     }
 
-    function changedGroups() {
-        var groups = setupMoreChanged(table.groups, baseline || setupMoreDefaults(table, shownLevel), read());
-        if (pendingDofus.size && groups.indexOf('dofus') < 0) {
-            groups.push('dofus');
-        }
-        return groups;
+    function changedGroups(values) {
+        var groups = setupMoreChanged(table.groups, baseline || setupMoreDefaults(table, shownLevel), values);
+        return Array.from(new Set(groups.concat(pendingGroups)));
     }
 
     function showChanges() {
-        var groups = changedGroups();
+        var values = read();
+        var groups = changedGroups(values);
         $section.find('input.setup-more-group').remove();
         $.each(groups, function(i, group) {
             $('<input type="hidden" class="setup-more-group">').attr({name: 'setup_options', value: group})
@@ -2753,7 +2899,7 @@ $(document).ready(function() {
             var dofusKeys = Object.keys(table.levels).filter(function(key) {
                 return (table.passives || []).indexOf(key) < 0;
             });
-            var changes = setupMoreDofusChanges(dofusKeys, baseline, read(), pendingDofus);
+            var changes = setupMoreDofusChanges(dofusKeys, baseline, values, pendingDofus);
             markedDofus = changes.add.concat(changes.remove);
             $.each([['dofus_add', changes.add], ['dofus_remove', changes.remove]], function(i, field) {
                 $.each(field[1], function(j, key) {
@@ -2810,11 +2956,13 @@ $(document).ready(function() {
     if (editing) {
         baseline = read();
         window.setupMoreSending = function() {
-            pendingDofus = new Set(markedDofus);
             sent = read();
+            pendingGroups = changedGroups(sent);
+            pendingDofus = new Set(markedDofus);
         };
         window.setupMoreDofusRestore = function(saved) {
             pendingDofus.clear();
+            pendingGroups = pendingGroups.filter(function(group) { return group !== 'dofus'; });
             var shown = shownValues(saved.values);
             var dofus = {};
             $.each(table.levels, function(key) {
@@ -2830,19 +2978,20 @@ $(document).ready(function() {
         };
         window.setupMoreRestore = function(saved, afterSave) {
             pendingDofus.clear();
-            var editedMeanwhile = afterSave && sent !== null && setupMoreDiffers(names, sent, read());
+            pendingGroups = [];
+            var current = read();
+            var edited = afterSave && sent ? setupChangedFields(sent, current) : [];
             sent = null;
             shownLevel = saved.level;
             markUsable(shownLevel);
-            if (editedMeanwhile) {
-                baseline = shownValues(saved.values);
-            } else {
-                write(saved.values);
-                baseline = read();
-            }
+            write(saved.values);
+            baseline = read();
+            var changes = {};
+            edited.forEach(function(name) { changes[name] = current[name]; });
+            write(changes);
             $section.find('.advanced-options-chosen').text(saved.summary);
             showChanges();
-            if (editedMeanwhile) {
+            if (edited.length) {
                 pending();
             }
         };
@@ -2872,6 +3021,7 @@ $(document).ready(function() {
     var baseline = null;
     var sent = null;
     var scrollsTyped = false;
+    var pendingFields = [];
 
     function field(name) {
         return $root.find('[name="' + name + '"]');
@@ -3057,19 +3207,21 @@ $(document).ready(function() {
         baseline = read();
         window.setupBaseSending = function() {
             sent = read();
+            pendingFields = setupChangedFields(baseline, sent, pendingFields);
+            return pendingFields.map(function(name) { return '&setup_base_field=' + name; }).join('');
         };
         window.setupBaseRestore = function(saved, afterSave) {
-            var editedMeanwhile = afterSave && sent !== null && baseStatsGroups(sent, read()).length > 0;
+            var current = read();
+            var kept = afterSave && sent ? setupChangedFields(sent, current) : [];
             sent = null;
-            if (editedMeanwhile) {
-                baseline = $.extend({}, saved.values);
-            } else {
-                write(saved.values);
-                baseline = read();
-            }
+            pendingFields = [];
+            baseline = $.extend({}, saved.values);
+            var values = $.extend({}, saved.values);
+            kept.forEach(function(name) { values[name] = current[name]; });
+            write(values);
             $root.find('.base-stats-chosen').text(saved.summary);
             refresh();
-            if (editedMeanwhile) {
+            if (kept.length) {
                 pending();
             }
         };
@@ -3145,9 +3297,10 @@ function sexMarker(baseline, shown) {
 function sexField(initial, view) {
     var baseline = String(initial);
     var sent = null;
+    var pending = false;
 
     function show() {
-        var marker = sexMarker(baseline, view.shown());
+        var marker = sexMarker(pending ? null : baseline, view.shown());
         view.marker(marker);
         return marker;
     }
@@ -3157,11 +3310,13 @@ function sexField(initial, view) {
         changed: show,
         sending: function() {
             sent = view.shown();
+            pending = pending || sexMarker(baseline, sent) !== null;
             return show();
         },
         restore: function(saved, afterSave) {
             var shown = view.shown();
             baseline = String(saved);
+            pending = false;
             if (!afterSave || sent === null || String(shown) === String(sent)) {
                 view.show(baseline);
             }
@@ -3274,7 +3429,11 @@ function lockSection(data, view) {
             var key = String(item) + ':' + String(stat);
             value = value === null || value === undefined ? '' : value;
             if (lockOverrideSame(stored, key, value)) {
-                delete edits[key];
+                if (sentEdits && key in sentEdits) {
+                    edits[key] = String(value);
+                } else {
+                    delete edits[key];
+                }
             } else {
                 edits[key] = value;
             }
@@ -3286,14 +3445,26 @@ function lockSection(data, view) {
             sentEdits = lockOverrideCopy(edits);
             storedThen = lockOverrideCopy(stored);
         },
-        restore: function(saved, afterSave) {
-            var during = afterSave && sent !== null ? lockSlotChanges(sent, ids()) : [];
+        restore: function(saved, afterSave, reset) {
+            var during = reset ? lockSlotChanges(baseline, ids())
+                : afterSave && sent !== null ? lockSlotChanges(sent, ids()) : [];
             var editsDuring = afterSave && sentEdits !== null
                 ? lockOverridesDuringSave(storedThen, sentEdits, edits) : {};
-            sent = null;
-            pendingSlots.clear();
-            sentEdits = null;
-            storedThen = null;
+            if (reset) {
+                var removed = slots.filter(function(slot) {
+                    return baseline[slot] && !saved.pieces[slot] && during.indexOf(slot) < 0;
+                }).map(function(slot) { return baseline[slot].split('|')[0]; });
+                Object.keys(edits).forEach(function(key) {
+                    if (removed.indexOf(key.split(':')[0]) < 0) {
+                        editsDuring[key] = edits[key];
+                    }
+                });
+            } else {
+                sent = null;
+                pendingSlots.clear();
+                sentEdits = null;
+                storedThen = null;
+            }
             var notes = {};
             slots.forEach(function(slot) {
                 if (during.indexOf(slot) < 0) {
@@ -3587,11 +3758,11 @@ $(document).ready(function() {
         section.sending();
         sex.sending();
     };
-    window.setupLocksRestore = function(saved, afterSave) {
-        if (!afterSave) {
+    window.setupLocksRestore = function(saved, afterSave, reset) {
+        if (!afterSave && !reset) {
             pendingPicks = {};
         }
-        section.restore(saved, afterSave);
+        section.restore(saved, afterSave, reset);
         if (afterSave && lockRefused(saved)) {
             root.open = true;
             root.scrollIntoView({block: 'start'});
@@ -3789,13 +3960,19 @@ function forbidSection(data, view) {
             pendingResources = new Set(markers.resourceAdd.concat(markers.resourceRemove));
             sent = {items: forbidCopy(items), resources: forbidCopy(resources)};
         },
-        restore: function(saved, afterSave) {
-            var during = afterSave && sent !== null
-                ? {items: forbidEdits(sent.items, items, 'id'), resources: forbidEdits(sent.resources, resources, 'key')}
+        resetting: function() {
+            return {items: forbidCopy(items), resources: baseline.resources.map(function(key) { return {key: key}; })};
+        },
+        restore: function(saved, afterSave, reset) {
+            var before = reset || (afterSave && sent);
+            var during = before
+                ? {items: forbidEdits(before.items, items, 'id'), resources: forbidEdits(before.resources, resources, 'key')}
                 : null;
-            sent = null;
-            pendingItems.clear();
-            pendingResources.clear();
+            if (!reset) {
+                sent = null;
+                pendingItems.clear();
+                pendingResources.clear();
+            }
             load(saved);
             if (during) {
                 during.items.added.forEach(function(entry) {
@@ -3907,7 +4084,9 @@ $(document).ready(function() {
                 ngettext('%(count)s item forbidden', '%(count)s items forbidden', resource.count),
                 {count: resource.count}, true)));
         }
-        row.append($('<td></td>').append(crossFor(function() { section.unforbidResource(resource.key); })));
+        row.append($('<td></td>').append(allowResourceButton(resource, function() {
+            section.unforbidResource(resource.key);
+        })));
         return row.append(cell);
     }
 
@@ -4190,14 +4369,21 @@ $(document).ready(function() {
             return;
         }
         yes.disabled = true;
+        var reset = section.resetting();
         $.post(button.getAttribute('data-url')).done(function(saved) {
             if (saved.more && typeof window.setupMoreDofusRestore === 'function') {
                 window.setupMoreDofusRestore(saved.more);
             }
             if (saved.locks && typeof window.setupLocksRestore === 'function') {
-                window.setupLocksRestore(saved.locks, false);
+                window.setupLocksRestore(saved.locks, false, true);
             }
-            window.setupForbidsRestore(saved.forbids, false);
+            if (window.initialStateStateEngine) {
+                if (saved.locks) {
+                    window.initialStateStateEngine.locks = saved.locks;
+                }
+                window.initialStateStateEngine.forbids = saved.forbids;
+            }
+            window.setupForbidsRestore(saved.forbids, false, reset);
         }).fail(function() {
             view.notes([button.getAttribute('data-failed')]);
         }).always(function() {
@@ -4213,8 +4399,8 @@ $(document).ready(function() {
     window.setupForbidsSending = function() {
         section.sending();
     };
-    window.setupForbidsRestore = function(saved, afterSave) {
-        section.restore(saved, afterSave);
+    window.setupForbidsRestore = function(saved, afterSave, reset) {
+        section.restore(saved, afterSave, reset);
         followBoxes();
         if (afterSave && saved.notes && saved.notes.length) {
             root.open = true;

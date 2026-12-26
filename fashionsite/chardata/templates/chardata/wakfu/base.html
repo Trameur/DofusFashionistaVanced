@@ -15,7 +15,7 @@
 {% block sidebar_stats %}{% endblock %}
 {% block topnav_links %}<a href="{% game_url 'setup' %}">{% trans "Create a build" %}</a>
 <a href="{% game_url 'load_projects' %}">{% trans "My builds" %}</a>
-{% if has_shared_builds %}<a href="{% game_url 'shared_builds' %}">{% trans "Gallery" %}</a>{% endif %}
+<a href="{% game_url 'shared_builds' %}">{% trans "Gallery" %}</a>
 <a href="{% game_url 'encyclopedia' %}">{% trans "Encyclopedia" %}</a>
 <details class="fm-topnav-tools">
     <summary>{% trans "Tools" %}<span class="fm-topnav-chev" aria-hidden="true"></span></summary>
@@ -54,7 +54,6 @@
            <path d="M4 7a2 2 0 0 1 2-2h3.5l2 2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0
            1-2-2z"/></svg></span>{% trans "My builds" %}</a>
     </div>
-    {% if has_shared_builds %}
     <div>
         <a class="menu_link menu_link_middle"
            href="{% game_url 'shared_builds' %}"><span class="mi" aria-hidden="true"><svg
@@ -63,7 +62,6 @@
            <circle cx="9" cy="8" r="3"/><path d="M4 20c0-2.8 2.2-5 5-5s5 2.2 5 5"/><path
            d="M16 6.2a3 3 0 0 1 0 5.6"/><path d="M20 20c0-2-1.1-3.7-3-4.6"/></svg></span>{% trans "Shared Builds" %}</a>
     </div>
-    {% endif %}
     <div>
         <a class="menu_link menu_link_middle"
            href="{% game_url 'text_build_import' %}"><span class="mi" aria-hidden="true"><svg

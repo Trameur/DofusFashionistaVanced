@@ -377,8 +377,11 @@ def _norm_slots(porte, game_version):
     return slots, staying
 
 
-def _exo_wanted(char):
-    """{exo stat key: pieces the build's exo options ask for}."""
+def _exo_wanted(char, solution):
+    """Exos actually placed, or the options on builds without placement."""
+    placed = getattr(solution, 'placed_exos', None)
+    if placed is not None:
+        return {key: 1 for _item_id, key in placed.values()}
     from chardata.options import get_options
     options = get_options(char)
     wanted = {}
@@ -415,7 +418,7 @@ def _norm_lines(char, solution, slots, structure):
             if stat_id in raised:
                 held[key] = held.get(key, 0) + 1
     unplaced = {}
-    for key, count in _exo_wanted(char).items():
+    for key, count in _exo_wanted(char, solution).items():
         if count > held.get(key, 0):
             unplaced[key] = count - held.get(key, 0)
     return lines, unplaced, shiny_used
@@ -429,7 +432,7 @@ def _norm_pieces(slots, lines, structure):
     for slot, ours in sorted(lines.items()):
         ankama = slots[slot][0]
         theirs = roxx_norm.default_rolls(
-            structure.items_dict_ankama.get(ankama)
+            roxx_norm.item_in_slot(structure, ankama, roxx_norm.SLOT_TYPES[slot])
             or structure.get_item_by_id(slots[slot][1].id))
         for stat_id in sorted(set(ours) | set(theirs)):
             change = ours.get(stat_id, 0) - theirs.get(stat_id, 0)

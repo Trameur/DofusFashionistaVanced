@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""The header version switcher must fall back to the version's hub when a page is about an entity the version lacks."""
+"""The version switcher links to the hub when an entity is unavailable."""
 import re
 
 from django.template import Context, Template
@@ -59,7 +59,7 @@ class TheSwitcherNeverLinksToNothing(SimpleTestCase):
         self.assertEqual(hrefs['touch'], '/touch/encyclopedia/')
 
     def test_item_style_links_are_matched_by_label(self):
-        """Item, set and resource entries carry a label and no version key."""
+        """Item, set and resource links are matched by label."""
         ctx = _context(_Req('/encyclopedia/item/equipment/44-twiggy-sword/'))
         ctx['other_versions'] = [
             {'label': 'Retro', 'url': '/retro/encyclopedia/item/equipment/44-twiggy-sword/'}]
@@ -75,7 +75,6 @@ class TheSwitcherNeverLinksToNothing(SimpleTestCase):
         self.assertEqual(hrefs['dofus3'], '/es/encyclopedia/monster/4960-captain-chafer/')
 
     def test_a_shared_build_still_goes_home(self):
-        """The rule for private and shared build links is untouched."""
         hrefs = _render(_context(_Req('/retro/s/name/AbCdEf_/', 'retro')))
         self.assertEqual(hrefs['dofus3'], '/')
         self.assertEqual(hrefs['touch'], '/touch/')
@@ -94,8 +93,6 @@ class TheSwitcherNeverLinksToNothing(SimpleTestCase):
         self.assertEqual(hrefs['touch'], '/touch/choose_compare_sets/')
 
     def test_the_tag_distinguishes_present_from_absent(self):
-        """Control: the same page with and without the link must differ, or
-        the assertions above would pass on a tag that always returns the hub."""
         ctx = _context(_Req('/encyclopedia/monster/4960-captain-chafer/'))
         sans = _render(dict(ctx, monster_version_links=[]))
         avec = _render(dict(ctx, monster_version_links=[
@@ -109,7 +106,7 @@ class TheSwitcherNeverLinksToNothing(SimpleTestCase):
 class TheRealMonsterPageHasNoDeadHeaderLink(TestCase):
 
     def test_captain_chafer(self):
-        """4960 exists in dofus3 and beta only; the header must send the other versions to their hub."""
+        """Captain Chafer links to the hub outside Dofus 3 and beta."""
         page = self.client.get('/encyclopedia/monster/4960-captain-chafer/')
         self.assertEqual(page.status_code, 200)
         html = page.content.decode('utf-8')

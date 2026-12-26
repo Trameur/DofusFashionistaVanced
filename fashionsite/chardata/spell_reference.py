@@ -1,12 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What the game itself says about a class spell: its description, its cost,
-its range and how often a turn allows it.
-
-One file per version under spell_reference/, written by
-itemscraper/store_spell_reference.py. Every version states the cast. Dofus 2
-was the poor relation for as long as we read the dofusdude mirror, which
-publishes its spells without their ranks; Ankama's own CDN has the table.
-"""
+"""Read per-version class spell descriptions, ranks and cast rules."""
 import json
 import os
 
@@ -42,14 +35,7 @@ _PUSHING_CACHE = {}
 
 
 def pushing_spell_ids(game_version):
-    """Spell ids that push a target hard enough to hurt it on an obstacle.
-
-    From the client's own effects, carried in the reference as `push`: effect 5
-    and its forced variants damage on collision, effect 1103 is stated as
-    pushing without damage. Reading the description text instead was a proxy
-    and a leaky one, it put Noa in this list because its text names the damage
-    it waits for.
-    """
+    """Effect 5 deals collision damage and 1103 does not. Retro falls back to descriptions."""
     if game_version in _PUSHING_CACHE:
         return _PUSHING_CACHE[game_version]
     found = set()
@@ -70,8 +56,7 @@ def pushing_spell_ids(game_version):
     return found
 
 
-# Retro carries no push effect, so the description is all there is. It cannot
-# say a distance and it cannot tell a damaging push from a harmless one.
+# Retro has only descriptions for pushes, without distances or collision flags.
 _PUSH_WORDS_EN = ('repels', 'pushes back', 'pushes the target back',
                   'pushes targets back')
 _PUSH_WORDS_FR = ('repousse', 'repoussent')
@@ -93,13 +78,7 @@ def _pushing_from_descriptions(game_version):
 
 
 def push_info(game_version, spell_id, rank_index=-1):
-    """The push a spell makes at that rank, or None.
-
-    {'cells': n, 'damaging': bool} and, when the client gates it on a state,
-    'needs': {'state': id, 'present': bool}. The Steamer's Torrent pushes four
-    cells at High Tide and attracts six at Low; reading the cells without the
-    gate credits it a push it makes half the time.
-    """
+    """Return {cells, damaging, needs?} for the rank. needs holds {state, present}."""
     for entries in (get_spell_reference(game_version) or {}).values():
         for entry in entries or []:
             if entry.get('id') != spell_id:
@@ -113,13 +92,7 @@ def push_info(game_version, spell_id, rank_index=-1):
 
 
 def summon_push(game_version, spell_id, rank_index=-1):
-    """{'least': n, 'most': n} the thing this spell places can push, or None.
-
-    Tacturret reads as non-pushing because the push is not on it: it summons a
-    turret whose own spell, Barycentre, pushes 2, 4 or 6 cells depending on how
-    far the turret has evolved. It pushes on the turret's turn, not the
-    caster's, so this is something to say, never something to add to a turn.
-    """
+    """Return {least, most} push cells for the summon on its own turn, or None."""
     for entries in (get_spell_reference(game_version) or {}).values():
         for entry in entries or []:
             if entry.get('id') != spell_id:
@@ -133,12 +106,6 @@ def summon_push(game_version, spell_id, rank_index=-1):
 
 
 def strips_pushback_resist(game_version, spell_id, rank_index=-1):
-    """Pushback resistance this spell takes off its target at that rank.
-
-    A push against a target whose resistance is gone hits harder: the formula
-    subtracts that resistance, so removing 60 of it is worth 60 pushback damage
-    for that push. Corrosion and Brass Rain are the Steamer's two.
-    """
     for entries in (get_spell_reference(game_version) or {}).values():
         for entry in entries or []:
             if entry.get('id') != spell_id:
@@ -152,8 +119,6 @@ def strips_pushback_resist(game_version, spell_id, rank_index=-1):
 
 
 def push_cells(game_version, spell_id, rank_index=-1):
-    """Cells that spell pushes at that rank, 0 when it does not push or the
-    push is one the game states deals no damage."""
     for entries in (get_spell_reference(game_version) or {}).values():
         for entry in entries or []:
             if entry.get('id') != spell_id:
@@ -191,19 +156,17 @@ def target_state_push(game_version, spell_id, rank_index=-1):
 
 
 def target_state_face(game_version, spell_id, rank_index=-1):
-    """The target state whose enemies each raise the spell's damage before its hit, else None."""
     rank = _rank_of(_entry_of(game_version, spell_id) or {}, 'damage_by_target_state', rank_index)
     return (rank or {}).get('state')
 
 
 def target_state_moves(game_version, spell_id, rank_index=-1):
-    """(states given, states taken) on the target at that rank, two frozensets."""
+    """Return two frozensets, states given and states removed."""
     moved = _rank_of(_entry_of(game_version, spell_id) or {}, 'target_states', rank_index) or {}
     return frozenset(moved.get('gives') or ()), frozenset(moved.get('takes') or ())
 
 
 def lasting_target_states(game_version, char_class):
-    """States a spell of the class leaves on its target for the rest of the fight."""
     found = set()
     for entry in reference_by_spell_id(game_version, char_class).values():
         for moved in entry.get('target_states') or []:
@@ -212,7 +175,6 @@ def lasting_target_states(game_version, char_class):
 
 
 def target_state_name(game_version, state_id, language):
-    """The game's name of a target state, from the state table or the gated spell's entry."""
     name = state_name(game_version, state_id, language)
     if name:
         return name
@@ -225,11 +187,7 @@ def target_state_name(game_version, state_id, language):
 
 
 def get_spell_states(game_version):
-    """{state id: {lang: name}} for one version, empty when the source has none.
-
-    Only dofus3 and beta: the 2.73 archive ships no state file, and Retro and
-    Touch build no state-gated damage row.
-    """
+    """Return {state ID: {language: name}}, or an empty dict without a state table."""
     if game_version not in _STATE_CACHE:
         path = os.path.normpath(os.path.join(_STATES_DIRECTORY, '%s.json' % game_version))
         try:
@@ -243,7 +201,6 @@ def get_spell_states(game_version):
 
 
 def state_name(game_version, state_id, language):
-    """The name the game gives a state, or '' when the version has no table."""
     entry = get_spell_states(game_version).get(str(state_id))
     if not entry:
         return ''

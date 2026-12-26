@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A search aimed at one monster grade: the weights read on a set against it, and which set fights it best."""
+"""Score and solve builds against a specific monster grade."""
 
 import math
 from collections import namedtuple
@@ -23,26 +23,24 @@ from fashionistapulp.item_effects import played_characteristics
 
 AIM_OPTION = 'aim'
 AIMED_GAMES = ('dofus3',)
-#: How many aimed solves follow the plain one, each read on the set before it
 ROUNDS = 2
 ATTACK_KEYS = ('pow',) + DAMAGE_STATS + ('perspedam', 'perweadam', 'ch', 'cridam')
 STAT_STEP = 20
 RESIST_STEP = 10
 RATIO_BOUNDS = (0.25, 4.0)
-#: A turn taking this share of the build's HP, twenty to kill, is as good as none
+#: This fraction of the first build's HP is the floor for incoming damage.
 HARMLESS = 0.05
-#: How much better than the plain set an aimed one has to fight to replace it, in ln
+#: The minimum gain is in natural log units.
 WORTH_A_CHANGE = math.log(1.01)
 
-#: The shown figures count the % of the build's reach as the spells page does, the search does not price it
+#: The displayed totals include reach bonuses from the spells page.
 Fight = namedtuple('Fight', 'dealt taken hp effective_hp range dealt_shown taken_shown', defaults=(0, None, None))
-#: What 1% more HP and 1% less damage taken are worth against 1% more damage dealt
+#: Trade compares 1% changes in HP or damage taken with 1% more damage dealt.
 Trade = namedtuple('Trade', 'hp taken')
 EVEN_TRADE = Trade(0.25, 0.25)
 
 
 class Aim(namedtuple('Aim', 'target attacker rules')):
-    """One monster grade a search is aimed at, with what its own turn is made of."""
 
     __slots__ = ()
 
@@ -59,7 +57,7 @@ def _aim_at(version, token):
 
 
 def read_aim(char):
-    """(the Aim the build's options hold or None, why they give none: '' when nothing is asked)."""
+    """Return (Aim or None, refusal code), with an empty code when no target is set."""
     asked = read_char_blob(char.options, {}, 'options', char).get(AIM_OPTION)
     if not asked:
         return None, ''
@@ -88,7 +86,7 @@ def _taken(aim, build, reach=MIXED):
 
 
 def read_fight(char, solution, aim):
-    """The Fight of a set: its best turn on the monster and the monster's strongest turn on it."""
+    """Return Fight with damage dealt and taken, HP, effective HP and range."""
     from chardata.spells_view import _best_combo
 
     def turn(count_reach):
@@ -103,7 +101,6 @@ def read_fight(char, solution, aim):
 
 
 def own_trade(char, weights, solution):
-    """The Trade the build's own weights make on a set; EVEN_TRADE when its turn cannot be read."""
     view = _set_view(char, solution)
     played = played_characteristics(weights)
     if view is None or not played:
@@ -120,12 +117,11 @@ def own_trade(char, weights, solution):
 
 
 def harmless_turn(fights):
-    """The damage under which the monster's turn is as good as none on every one of these sets, read on the first; 0 when it hits none of them."""
     return HARMLESS * fights[0].hp if any(fight.taken for fight in fights) else 0
 
 
 def fight_score(fight, trade, harmless):
-    """ln of the damage dealt, plus what the trade pays for HP and for a smaller turn taken, or for the % resistances when the monster hits none of the compared sets; None without a turn."""
+    """Return the log score for damage, HP and resistance, or None without a turn."""
     if fight.dealt <= 0 or fight.hp <= 0:
         return None
     taken = max(fight.taken, harmless) or fight.hp / fight.effective_hp
@@ -133,7 +129,6 @@ def fight_score(fight, trade, harmless):
 
 
 def _typed_by_hand(char, weights):
-    """The weight keys that are neither the engine's nor the version table's for the boxes and priority of the build."""
     aspects = solved_aspects(get_char_aspects(char), stored_choices(char)[0])
     standards = [_standard_weights(char, aspects, table) for table in (True, False)]
     return {key for key, value in weights.items()
@@ -141,7 +136,7 @@ def _typed_by_hand(char, weights):
 
 
 def _attack_ratios(plain, aimed, keys):
-    """{stat key: how much more of the turn a point of it adds on the monster than on no target}, {} without a turn to read."""
+    """Return {stat key: ratio of its damage gain with and without the target}."""
     turns = [(view, view.reader.full(view.worn)) for view in (plain, aimed)]
     if min(turn for _view, turn in turns) <= 0:
         return {}
@@ -161,7 +156,7 @@ def _raised(build, field, index, points):
 
 
 def _shares_saved(aim, build):
-    """(per element, per element, number): the share of the monster's turn a point of % resistance, of flat resistance and of critical resistance takes off."""
+    """Return (percent by element, flat by element, critical) damage shares saved per point."""
     whole = _taken(aim, build)
     if whole <= 0:
         return None
@@ -180,7 +175,6 @@ def _shares_saved(aim, build):
 
 
 def aimed_weights(char, weights, solution, aim):
-    """The weights of damage and resistances read on a set against the monster, less those typed by hand; every other weight stays."""
     version = char.game_version
     kept = _typed_by_hand(char, weights)
     aimed = dict(weights)
@@ -195,7 +189,6 @@ def aimed_weights(char, weights, solution, aim):
     if shares is None:
         return aimed
     percent, flat, critical = shares
-    # What a point of % resistance saves when the five elements weigh the same
     even = 1.0 / (5 * (100 - sum(build.percent) / 5.0))
     point = sum(weights.get(key, 0) for key in PERCENT_RESIST_KEYS) / 5.0 / even
     defense = {'crires': point * critical}
@@ -207,7 +200,6 @@ def aimed_weights(char, weights, solution, aim):
 
 
 def aimed_input(char, model_input, result, aim):
-    """model_input weighed and priced against the monster on the set of result."""
     solution = _solution_of(char, result)
     weighed = priced_input(model_input)
     weighed.objective_values = aimed_weights(char, model_input.objective_values, solution, aim)
@@ -221,9 +213,7 @@ def aimed_input(char, model_input, result, aim):
 
 
 def best_fight(char, weights, tried, aim, finished):
-    """The solve of tried whose set fights the monster best, the first unless one is WORTH_A_CHANGE better.
-
-    An aimed set is neither proven nor unproven on the build's own weights: its proven is None."""
+    """Return (status, stats, result) for the winning solve."""
     solutions = [_solution_of(char, result) for _status, _stats, result in tried]
     trade = own_trade(char, weights, solutions[0])
     fights = [read_fight(char, solution, aim) for solution in solutions]

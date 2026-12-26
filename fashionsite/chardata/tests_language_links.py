@@ -1,21 +1,11 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The language flags, read as a crawler reads them.
-
-These live outside tests.py because tests.py is long and because the thing
-under test is one small contract: the flag that knows where the same page
-lives in another language must be a link, and the flag that does not must
-stay a focusable button.
-"""
+"""Language flags must link to the localized page when it has a URL."""
 import re
 
 from django.test import TestCase
 
 LANGUAGES = ('fr', 'es', 'pt', 'de')
 
-#: Pages whose url names their language, so the view can say where the same
-#: page lives in each of the others. The last three are here since section 92:
-#: they used to have no localised address at all, which is why they were the
-#: witnesses of the opposite case below.
 PAGES_WITH_ALTERNATES = (
     '/',
     '/encyclopedia/',
@@ -34,16 +24,6 @@ _HREF = re.compile(r'href="([^"]*)"')
 
 
 class LanguageFlagsAreCrawlableLinksTests(TestCase):
-    """Every flag was a button that javascript turned into a language switch.
-
-    A button is not a link, so a crawler followed none of them and /fr/, /es/,
-    /pt/ and /de/ received no internal link from anywhere on the site. Three of
-    the four are submitted in a sitemap of their own; German is left out on
-    purpose, for want of an audience, which left hreflang as the only thing
-    naming it. The click still posts the form -- the cookie is what makes the
-    choice stick -- so the href is there for the crawler and for a reader
-    without javascript.
-    """
 
     def _page(self, url):
         response = self.client.get(url, HTTP_ACCEPT_LANGUAGE='en')
@@ -61,13 +41,6 @@ class LanguageFlagsAreCrawlableLinksTests(TestCase):
                 '%s' % (url, sorted(linked), sorted(_BUTTON.findall(html))))
 
     def test_every_flag_link_answers(self):
-        # A crawlable link that 404s is worse than no link: it spends the
-        # budget and reports a fault.
-        #
-        # Counting what was examined is the point of the last assertion here.
-        # Without it this test passes on a page with no links at all, which is
-        # exactly the state it exists to prevent: it would have been green
-        # against the buttons it replaced.
         checked = 0
         broken = []
         for url in PAGES_WITH_ALTERNATES:
@@ -93,17 +66,7 @@ class LanguageFlagsAreCrawlableLinksTests(TestCase):
                len(PAGES_WITH_ALTERNATES) * len(LANGUAGES)))
 
     def test_a_flag_without_a_destination_stays_a_focusable_button(self):
-        """The point of the flags being buttons in the first place was that a
-        keyboard could reach them. An <a> with no href reaches nothing.
-
-        This was witnessed on /setup/, /support/ and /privacy/, which had no
-        localised address to offer. Since section 92 all three have five, and
-        the measurement that day says **0 of the 590 pages reachable from the
-        site's own roots still renders a flag button**. The branch is
-        therefore no longer reachable through a page, so it is rendered
-        directly rather than through a witness that no longer witnesses
-        anything.
-        """
+        """A flag without a destination must stay keyboard focusable."""
         from django.conf import settings
         from django.template.loader import render_to_string
         html = render_to_string('chardata/language-selector.html',
@@ -119,10 +82,6 @@ class LanguageFlagsAreCrawlableLinksTests(TestCase):
             % sorted(_ANCHOR.findall(html)))
 
     def test_german_is_named_by_a_link_because_no_sitemap_carries_it(self):
-        # fr, es and pt each have a sitemap; de deliberately has none, so this
-        # link is the only thing on the site that names a German page. If the
-        # day comes that 'de' joins _SITEMAP_LANGUAGES this test is still true,
-        # it just stops being the only path.
         html = self._page('/encyclopedia/item/equipment/44-twiggy-sword/')
         german = [tag for tag in
                   re.findall(r'<a\b[^>]*id="flag-de"[^>]*>', html)]

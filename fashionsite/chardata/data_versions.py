@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Which item data a build was made with, and which patch that data is."""
+"""Item database versions and patch history for builds."""
 
 import contextlib
 import functools
@@ -33,7 +33,7 @@ def _read_version(path, modified_ns):
 
 
 def read_data_version(path):
-    """The version a database states in its data_version table, '' when it states none."""
+    """Return the data_version table's version, or an empty string."""
     try:
         modified_ns = os.stat(path).st_mtime_ns
     except OSError:
@@ -63,7 +63,7 @@ def patch_key(patch):
 
 
 def _stamp_numbers(stamp):
-    """The stamp as numbers without its trailing zeros, so 1.76 and 1.76.0 are equal; None when unreadable."""
+    """Return a tuple of version numbers without trailing zeros, or None for an invalid stamp."""
     numbers = stamp.split('.')
     if not all(number.isdecimal() for number in numbers):
         return None
@@ -78,30 +78,30 @@ def steps_aside(game_version):
 
 
 def _is_ahead(beta):
-    """Whether the beta's data is newer than its live game's, None when a stamp cannot be read."""
+    """Return whether beta data is newer, or None if either stamp is invalid."""
     beta_stamp = _stamp_numbers(current_data_version(beta))
     live_stamp = _stamp_numbers(current_data_version(main_of(beta)))
     return None if beta_stamp is None or live_stamp is None else beta_stamp > live_stamp
 
 
 def live_caught_up_with(game_version):
-    """The main version of a beta that steps aside and whose data is not newer than the live game's, else None."""
+    """Return the live version if a beta steps aside and is known to be caught up."""
     return main_of(game_version) if steps_aside(game_version) and _is_ahead(game_version) is False else None
 
 
 def is_listed(game_version):
-    """Whether menus and lists name this version: every one but a beta not known to be ahead, unless HIDE_CAUGHT_UP_BETAS is off."""
+    """Whether menus and lists include this version."""
     return (not getattr(settings, 'HIDE_CAUGHT_UP_BETAS', True) or not steps_aside(game_version)
             or bool(_is_ahead(game_version)))
 
 
 def listed_versions(keys, current=None):
-    """The keys menus and lists name; current, the version of the page itself, always stays."""
+    """Filter menu versions, keeping the current page's version if supplied in keys."""
     return [key for key in keys if key == current or is_listed(key)]
 
 
 def indexed_version(game_version):
-    """The version search engines are sent to: the live one unless the beta is known to be ahead."""
+    """Return the version used for search indexing."""
     return main_of(game_version) if steps_aside(game_version) and not _is_ahead(game_version) else game_version
 
 
@@ -110,12 +110,12 @@ def indexed_versions(keys):
 
 
 def catalogue_versions(keys):
-    """The versions whose set, resource and monster pages go in the sitemap: a beta that steps aside leaves them to its live game."""
+    """Return versions with set, resource and monster pages in the sitemap."""
     return [key for key in keys if not steps_aside(key)]
 
 
 def patch_timeline(game_version):
-    """[(day, patch)] in order, empty for a version without one."""
+    """Return (date, patch) pairs in order."""
     return [(date.fromisoformat(day), patch) for day, patch
             in fashionista_version.PATCH_TIMELINE.get(game_version, ())]
 
@@ -145,7 +145,6 @@ def previous_patch_window(game_version):
 
 
 def patch_in_force(game_version, moment):
-    """The patch our data was on at that moment, None before the first entry."""
     if moment is None:
         return None
     day = moment.astimezone(timezone.utc).date()
@@ -158,14 +157,14 @@ def patch_in_force(game_version, moment):
 
 
 def last_change(char, generation=None):
-    """The snapshot's time, else when the stored set last changed."""
+    """Use the snapshot time if present, or the stored set's update time."""
     if generation is not None:
         return generation.created_time
     return char.stuff_time
 
 
 def build_patch_info(char, generation=None, has_solution=None):
-    """has_solution says whether a set is stored, read from the char when None."""
+    """Return {'patch', 'current_patch', 'older'} for a build's stored set."""
     game_version = char.game_version
     current = patch_of(current_data_version(game_version))
     if has_solution is None:

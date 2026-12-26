@@ -9,7 +9,7 @@ FASHIONISTA_TOUCH_VERSION = "1.75.3"
 FASHIONISTA_TOUCHBETA_VERSION = "1.75.0"
 FASHIONISTA_RETROBETA_VERSION = "1.50.0"
 
-# (UTC day, patch): Ankama's release day up to 2.68, the day our data went in from 2.69 on; retro and touch by hand
+# Each patch entry uses a UTC day.
 PATCH_TIMELINE = {
     'dofus3': [
         ('2014-02-11', '2.18'),
@@ -103,29 +103,11 @@ PATCH_TIMELINE = {
     ],
 }
 
-# What the version watch compares for versions whose public number is not the
-# release signal. Touch keeps its public number in the footer while its asset
-# bundle moves, so the bundle is watched here. Retro's build is kept as
-# last-seen diagnostics; its item-data gate is WATCHED_RETRO_LANG below.
-#
-# A Touch bundle that moves does not have to mean new gear either. 3.2.13
-# changed two item descriptions out of the French fallback and added one item,
-# out of 13517, and all three are ornaments: their typeId sits at 182 to 185,
-# where every entry is level 1 with at most two effects, against the varied
-# levels and up to six effects of the real cloaks and shields. The database
-# came out identical, 39 tables compared by content.
-#
-# 3.3.5 moved even less: the same two records out of 13679 in each of the four
-# languages Touch still serves, a spell book's criteria (24057) and an
-# ornament's look (23923, typeId 185). Retro 1.49.3 moved its build with all
-# seven lang categories and all 9428 rendered clips standing still. Both were
-# re-scraped on 2026-09-15 and both databases came out identical, every table
-# compared as a set of rows.
+# The version check also uses the Retro build and Touch bundle IDs.
 WATCHED_RETRO_BUILD = "1.50.2.5819.480-8bf05ba"
 WATCHED_TOUCH_ASSETS = "3.4.7_x5OucE8IUL1RnYKcauwE5_afL..,*ucE"
 
 WATCHED_TOUCH_BETA_ASSETS = "3.4.4_C_DCP0c*cAXPq_jZFzATAQJ_wgR9YNRn"
-# Retro Beta's lang tree is a static-data folder of its own, with the same categories as Retro's.
 WATCHED_RETROBETA_BUILD = "1.50.0.5780.144-ac3a966"
 WATCHED_RETROBETA_LANG_ROOT = "https://dofusretro.cdn.ankama.com/static-data/638/lang"
 WATCHED_RETROBETA_LANG = {
@@ -138,12 +120,7 @@ WATCHED_RETROBETA_LANG = {
     'spells': '100463',
 }
 
-# Retro item data comes from the lang CDN, not from the client build, and that
-# is now measured twice rather than argued: 1.49.0 and then 1.49.1 both shipped
-# with every lang version below standing still, and a full re-scrape of each
-# gave a byte-identical database -- 39 tables, content compared row by row, not
-# a count. So a Retro build string that moves says nothing about the items, and
-# the categories the item pipeline reads are what to watch.
+# Retro item data comes from the lang CDN.
 WATCHED_RETRO_LANG_ROOT = "https://dofusretro.cdn.ankama.com/static-data/612/lang"
 WATCHED_RETRO_LANG = {
     'items': '1404',
@@ -155,30 +132,13 @@ WATCHED_RETRO_LANG = {
     'spells': '1398',
 }
 
-# Whether the committed Retro renders need a refresh, over the WHOLE set the
-# four Retro renderers read, not a sample of it. 9428 clips at 1.49.3: items
-# 6862, sprites 1066, artworks 826, spell icons 674.
-#
-# It used to be nine hand-picked files, and they could not answer the question.
-# Three of the four Retro build transitions in this repo's history moved
-# rendered clips and the sample fired on 0 of 9 every time: its nine names are
-# ids 1, 31, 40, 100 and 101, the oldest content in a 2004 game, byte-identical
-# at every version. Worse, it looked each name UP, so an ADDED file was never a
-# key and could not be seen at all, and 38 of the 48 rendered changes in
-# 1.48.21 to 1.49.0 were pure additions.
-#
-# Reading all 9428 is the cheap option, not the expensive one: the sample
-# already downloaded this entire 6.9 MB manifest and kept nine entries, and its
-# nine lookups cost eight times the single pass that reads every one.
-#
-# NEVER type this by hand. `python itemscraper/check_game_versions.py
-# --emit-snapshot` reads the live manifest and prints the two lines below.
+# The snapshot covers item icons, sprites, artworks, and spell icons.
+# The version checker prints both values with --emit-snapshot.
 WATCHED_RETRO_ASSET_DIGEST = "8468271855f166816f8a79f2990a83fb9d5e1e1e"
 WATCHED_RETRO_ASSET_COUNT = 9535
 
 
 def get_version() -> str:
-    """Return the current site/game version string."""
     return FASHIONISTA_VERSION
 
 

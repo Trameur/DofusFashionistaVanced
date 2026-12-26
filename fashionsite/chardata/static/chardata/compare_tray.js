@@ -202,6 +202,20 @@
         }, 1600);
     }
 
+    document.addEventListener('focusout', function (e) {
+        var cart = e.target.closest('#compare-cart');
+        if (!cart || !e.relatedTarget || cart.contains(e.relatedTarget)) {
+            return;
+        }
+        cart.classList.remove('cc-open');
+        if (cart.matches(':hover')) {
+            cart.classList.add('cc-left');
+            cart.addEventListener('pointerleave', function () {
+                cart.classList.remove('cc-left');
+            }, {once: true});
+        }
+    });
+
     document.addEventListener('click', function (e) {
         var addBtn = e.target.closest('[data-compare-add]');
         if (addBtn) {

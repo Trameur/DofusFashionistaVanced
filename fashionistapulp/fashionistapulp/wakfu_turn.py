@@ -14,11 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Best damage turn of a Wakfu class, from the spell tables of items_wakfu.db.
-
-    book = SpellBook()
-    turn = best_turn(book.spells(class_id, level), role, totals)
-"""
+"""Wakfu turn optimisation from the spell tables in items_wakfu.db."""
 
 import collections
 import math
@@ -30,7 +26,7 @@ from . import (wakfu_aura, wakfu_client_spells, wakfu_defense, wakfu_family, wak
 from .wakfu_stats import OUT_OF_COMBAT_CAPS
 from .wakfu_value_rules import RULES
 
-# The tables hold the French figures and the French level-245 text
+# The tables store French figures and level 245 text.
 TEXT_LANGUAGE = 'fr'
 TEXT_LEVEL = 245
 
@@ -45,7 +41,6 @@ OBJECT = 'object target'
 STILL = 'stood still'
 GAUGE = 'class gauge'
 STATE = 'class state'
-# What a spell gives beside its hits, which no turn adds
 GAIN, BONUS, HEAL_BONUS = 'gain', 'bonus', 'heal bonus'
 # The target stands in the class's aura, the Bellaphone's Bellaura
 AURA = 'aura'
@@ -94,7 +89,7 @@ LABELS = {
     'phorzerker form': 'Phorzerker form',
 }
 
-# The character is always in exactly one of these
+# These stances are mutually exclusive.
 STANCES = (('serein', 'exalte'), ('fourbe', 'fuyard'),
            ('enutrof form', 'phorzerker form'))
 
@@ -147,7 +142,7 @@ NAMED = (
     ('portal', re.compile(r"\bportail", re.I)),
     (AURA, re.compile(r"\bBellaura\b", re.I)),
 )
-# The object is a picture the text drops: "Doit cibler un", "Doit cibler une ou un Arbre"
+# The source can omit the target icon from a criterion's text.
 REQUIREMENTS = (
     (OBJECT, re.compile(r"\bDoit cibler (?:un|une)(?:\s+ou\s+(?:un|une))?(?=\s+[A-Z]|\s*$)")),
     ('portal', re.compile(r"\bNe peut être lancé que sur un Portail", re.I)),
@@ -208,24 +203,21 @@ STATES = (
     ('Charge draconique', re.compile(r"\b[Cc]harges? [Dd]raconiques?\b")),
 )
 
-#: {the client's name of a class resource: the one of GAUGES its texts give}
+#: The client resource names map to the gauge keys used in spell text.
 RESOURCE_GAUGES = {'huppermage_resource': 'BQ', 'sp': 'PS'}
 
-# Where a row's figures come from
 CLIENT = 'client'
 HARVEST = 'harvest'
-# The client action that runs the effects of its group; a row under any other action is
-# the branch of a mechanism this model does not read
+# Only the plain group action has its branches counted by the model.
 GROUP_ACTION = wakfu_family.GROUP_ACTION
 
-# A client criterion that holds when a state is held, not the one that says it is absent
+# This client criterion requires the caster to hold a state.
 HELD_STATE = re.compile(r"(?<!not )HasState(?:FromUser)?\(")
-# A client criterion on the AP, MP or WP the caster has left
+# This criterion reads remaining AP, MP or WP.
 POINTS_LEFT = re.compile(r'\bGetCharac\("(?:AP|MP|WP)"\)')
 # The client action that gives a figure and a share of it per point of a stat
 PER_POINT = 913
 
-# A turn at 0 damage, in percent of value
 NO_DAMAGE = -1000.0
 
 
@@ -233,25 +225,13 @@ class Row(collections.namedtuple(
         'Row', 'position element base critical critical_read conditions unless '
                'mode hits reach heading cost value_read area',
         defaults=(HARVEST, False))):
-    """One damage row of a spell at one level.
-
-    conditions: keys that must all hold; unless: keys that cancel the row.
-    mode: 'hit' lands with the spell, 'adds' on top, 'instead' replaces the hits.
-    value_read: 'client' when base comes from the client spell table, 'harvest' when
-    the encyclopedia holds the only curve; critical_read: 'client', 'given',
-    'encyclopedia' or 'x<multiplier>'. area: the row hits more than one cell.
-    """
+    """A damage effect at one level, with conditions, mode, value sources and area."""
 
 
 class Spell(collections.namedtuple(
         'Spell', 'id name branch ap wp mp low high rows skipped read mechanics unlock gap',
         defaults=(1, None))):
-    """A castable spell; skipped: (position, reason) of rows no turn counts.
-
-    mechanics: (key, French text) of what the text says about damage beyond its rows.
-    unlock: the level it is castable from; gap: why the client table leaves the
-    encyclopedia figures unexplained, or None.
-    """
+    """A castable spell, its skipped rows, damage mechanics, unlock level and data gap."""
 
 
 def rule(name):
@@ -274,7 +254,7 @@ def _trim(heading):
 
 
 def classify(heading):
-    """(condition keys, hits) of a heading, trimmed to its last clause; an area is none."""
+    """Return (condition keys, hit count) for the last heading clause, or None for an area."""
     text = _trim(heading)
     if not text or AREA_WORDS.search(text) and not EVENT_WORDS.search(text):
         return frozenset(), 1
@@ -294,10 +274,7 @@ def classify(heading):
 
 
 def _headings(before):
-    """Headings a figure sits under, innermost first; None when it starts its own line.
-
-    An empty list means the figure continues the list of the figure before it.
-    """
+    """Return headings innermost first, [] for a continued list, or None for a new figure."""
     parts = SEPARATOR.split(before)
     texts, seps = parts[0::2], parts[1::2]
     last = len(texts) - 1
@@ -313,7 +290,6 @@ def _headings(before):
         return 'dash'
 
     def starts_a_line(text):
-        # "Stabilisé (1 tour) Lancé sur ennemi": an item, then a heading of its own
         return _trim(text) != _clean(text)
 
     found = []
@@ -352,11 +328,7 @@ def _cost_change(text):
 
 
 def read_clauses(normal, critical=None):
-    """One entry per damage or healing figure of the level-245 text, in text order.
-
-    (kind, value, critical value or None, conditions, unless, mode, hits, reach,
-    heading, cost change)
-    """
+    """Return (kind, value, critical or None, conditions, unless, mode, hits, reach, heading, cost change) for each figure."""
     normal = normal or ''
     figures = list(FIGURE.finditer(normal))
     critical_values = [int(found.group(3)) for found in FIGURE.finditer(critical or '')]
@@ -393,7 +365,6 @@ def read_clauses(normal, critical=None):
             keys = frozenset(collected)
         previous = (keys, hits, heading_text)
 
-        # "Dommage : 181 en fin de tour de la cible"
         tail = after.strip()
         if tail[:1].islower() and EVENT_WORDS.match(tail):
             keys = keys | {EVENT}
@@ -455,12 +426,11 @@ def read_clauses(normal, critical=None):
 
 
 def _on_its_own(keys):
-    """Whether a clause is a hit of its own: a later event, a bounce, a collision."""
     return EVENT in keys or 'bounce' in keys or any('collision' in key for key in keys)
 
 
 def _align(rows, clauses):
-    """{row position: clause index}, rows and figures matched in order; None if one is missing."""
+    """Return {row position: clause index}, or None if any row is unmatched."""
     matched = {}
     at = 0
     for position, kind, value in rows:
@@ -478,7 +448,7 @@ def requirements(normal):
 
 
 def mechanics(normal):
-    """(key, French text) of each damage mechanic of the text no figure carries, gauges last."""
+    """Return (key, French text) pairs for mechanics without figures, with gauges last."""
     found = []
     for part in SEPARATOR.split(FIGURE.sub(' - ', normal or ''))[0::2]:
         for key, pattern in MECHANICS:
@@ -492,21 +462,13 @@ def mechanics(normal):
 
 
 def gives(shown):
-    """The keys of GIVES a spell's text holds, from its lines as the client breaks them."""
     lines = [line for line in LINE.split(shown or '') if line.strip()]
     return tuple(key for key, pattern, other in GIVES
                  if any(pattern.search(line) and not other.search(line) for line in lines))
 
 
 class SpellBook:
-    """Damage spells of the Wakfu classes, from items_wakfu.db.
-
-    The figures of a row come from the client spell table when it holds a curve equal to
-    the encyclopedia's at all 245 levels; the text structure (conditions, mode, hits)
-    stays on the encyclopedia. critical: optional {(spell id, level): [critical value of
-    each damage row]} for the rows the client table does not explain, used below level
-    245.
-    """
+    """Wakfu damage spells with client curves and conditions from encyclopedia text."""
 
     def __init__(self, db_path=None, critical=None):
         if db_path is None:
@@ -530,7 +492,7 @@ class SpellBook:
             self._client.close()
 
     def client(self):
-        """The client spell reader, or None when the database holds no client spell table."""
+        """Return the client spell reader, or None if the client table is absent."""
         if self._client is False:
             try:
                 found = self.conn.execute('SELECT COUNT(*) FROM client_spells').fetchone()[0]
@@ -549,26 +511,25 @@ class SpellBook:
             return None
 
     def aura(self, class_id):
-        """The class's wakfu_aura.Aura, or None; read once."""
         if class_id not in self._auras:
             self._auras[class_id] = wakfu_aura.class_aura(self.conn, class_id)
         return self._auras[class_id]
 
     def recipients(self, spell_id):
-        """{client effect id: wakfu_recipient.Recipient} of a spell, read once."""
+        """Return {client effect ID: Recipient} for the spell."""
         if spell_id not in self._recipients:
             self._recipients[spell_id] = wakfu_recipient.recipients_of(self.conn, spell_id)
         return self._recipients[spell_id]
 
     def client_status(self, spell_id):
-        """(status, {position: Match}) of the harvest damage rows against the client spell."""
+        """Return (status, {position: Match}) for the damage rows."""
         if spell_id not in self._status:
             status, matches = wakfu_client_spells.spell_status(self.client(), spell_id)
             self._status[spell_id] = (status, {match.position: match for match in matches})
         return self._status[spell_id]
 
     def clauses(self, spell_id):
-        """(clauses of the level-245 text, {row position: clause index} or None, requirements)."""
+        """Return (clauses from level 245 text, row-to-clause indexes or None, requirements)."""
         if spell_id not in self._clauses:
             text = self.conn.execute(
                 'SELECT normal, critical FROM spell_text WHERE spell = ? AND language = ?',
@@ -583,7 +544,6 @@ class SpellBook:
         return self._clauses[spell_id]
 
     def _client_only(self, class_id):
-        """Client spells of the class the encyclopedia holds no damage figure for."""
         client = self.client()
         if client is None:
             return ()
@@ -593,7 +553,7 @@ class SpellBook:
                      if spell.id not in self._harvest_ids)
 
     def names(self, class_id):
-        """{spell id: name} of every spell of the class, passives included."""
+        """Return {spell ID: name}, including passives."""
         out = dict(self.conn.execute(
             'SELECT spells.id, spell_names.name FROM spells JOIN spell_names'
             ' ON spell_names.spell = spells.id AND spell_names.language = ?'
@@ -609,8 +569,7 @@ class SpellBook:
         return found[0] if found else str(spell_id)
 
     def class_mechanics(self, class_id):
-        """((key, name, spell ids)) of the gauges and states named in the class's texts, a
-        spell left out of the gauge a turn already pays its cost from."""
+        """Return (key, name, spell IDs) triples for the class's state and gauge mechanics."""
         texts = self.conn.execute(
             'SELECT spells.id, spell_text.normal FROM spells JOIN spell_text'
             ' ON spell_text.spell = spells.id AND spell_text.language = ?'
@@ -630,8 +589,7 @@ class SpellBook:
         return tuple(out)
 
     def given(self, class_id, level):
-        """((key, name, spell ids)) of the AP, WP and bonuses the active spells castable at
-        level give beside their hits, in the shape of class_mechanics."""
+        """Return (key, name, spell IDs) triples for bonuses from castable spells."""
         passives = getattr(wakfu_sublimations.load(), 'PASSIVES', {})
         found = collections.OrderedDict((key, []) for key, _pattern, _other in GIVES)
         for spell_id, costs, shown in self.conn.execute(
@@ -651,7 +609,6 @@ class SpellBook:
         return own is None or rule('spells_castable_at_every_level') or own.castable_at(level)
 
     def spells(self, class_id, level):
-        """Every castable spell of the class with a damage row at `level`."""
         level = max(1, min(level, TEXT_LEVEL))
         out = []
         for spell_id, branch, ap, mp, wp, reach in self.conn.execute(
@@ -683,14 +640,7 @@ class SpellBook:
 
     @staticmethod
     def _client_critical(own, row, text_critical, level, family='damage'):
-        """(the client row, its critical at `level` or None) for a matched NORMAL row.
-
-        Rows with the same action and parameters are interchangeable for the base. Their
-        paired criticals are kept when one is the text's critical at 245; failing that, a
-        CRITICAL row of the same action and criteria has it; failing that, the pairs
-        stand. Of several, the one asking for the fewest states held wins, then the first
-        in the tree: the encyclopedia shows the case where nobody holds a state.
-        """
+        """Return (matched client row, critical value or None)."""
         twins = [(twin, own.critical_of(twin)) for twin in own.rows_of(family)
                  if (twin.action, twin.params) == (row.action, row.params)]
         twins = [(twin, other) for twin, other in twins if other is not None]
@@ -711,12 +661,7 @@ class SpellBook:
         return twin, other.value(level)
 
     def _carried_critical(self, own, position, text_critical, level):
-        """The critical at `level` of a figure no damage row of the client holds, or None.
-
-        The client keeps it beside another effect: the level of a state, a figure per point.
-        The parameters with the encyclopedia's curve are the ones, when their critical is the
-        text's at 245.
-        """
+        """Return a critical value carried by another effect, or None."""
         key = own.id, position
         if key not in self._carriers:
             _element, curve = wakfu_client_spells._harvest_curves(
@@ -797,7 +742,6 @@ class SpellBook:
                      self._mechanics[spell_id], 1 if own is None else own.unlock_level, gap)
 
     def _client_only_spell(self, own, level):
-        """A spell only the client holds, with the damage rows nothing gates."""
         rows, skipped = [], []
         for position, row in enumerate(own.damage_rows()):
             inside = [action for action, _criterion, _index in row.signature[:-1]
@@ -833,11 +777,6 @@ class SpellBook:
         return name[0] if name else self._client_name(spell_id)
 
     def family_spells(self, class_id, level, family):
-        """Every castable spell of the class with a row of the family at `level`.
-
-        family: heal, armor, placement or hindrance. The rows come from the client spell
-        table; a heal row the encyclopedia text explains keeps the text's conditions.
-        """
         if family not in wakfu_family.FAMILIES:
             raise ValueError('family is one of %s, got %r' % (wakfu_family.FAMILIES, family))
         client = self.client()
@@ -856,7 +795,7 @@ class SpellBook:
         return tuple(out)
 
     def _heal_text(self, own):
-        """{client row id: (clause, requirements)} of the heal rows the text explains."""
+        """Return {client row ID: (clause, requirements)} for matched healing rows."""
         clauses, aligned, needs = self.clauses(own.id)
         if not aligned:
             return {}
@@ -867,7 +806,7 @@ class SpellBook:
                 and match.position in aligned}
 
     def _family_row(self, own, row, family, level, trees, text):
-        """The FamilyRow of a client row, or (None, why it is not a figure)."""
+        """Return (FamilyRow, None) or (None, reason) for a client row."""
         if family == 'armor':
             reached, why = self._armor_recipients(own, row)
             if reached is None:
@@ -908,7 +847,7 @@ class SpellBook:
                                       **extra), None
 
     def _armor_recipients(self, own, row):
-        """(sides the row reaches, None), or (None, why the row is not a figure)."""
+        """Return (sides reached, None) or (None, reason) for the armor effect."""
         found = self.recipients(own.id).get(row.effect)
         if found is None:
             return None, 'the recipient reader holds no row for it'
@@ -961,11 +900,7 @@ class SpellBook:
 
 
 def _before_points(own, row):
-    """The figure of a row before the points the caster has left add to it.
-
-    Under 6 MP the client gives Six Roses a figure plus a share of it per MP; from 6 MP on, a
-    flat row that holds the whole share. The text prints the first, and so do its damage rows.
-    """
+    """Six Roses uses an MP-scaled row below 6 MP and a flat row from 6 MP."""
     for depth in range(1, len(row.signature)):
         action, _criterion, index = row.signature[depth]
         for one in own.rows:
@@ -983,19 +918,11 @@ def _before_points(own, row):
 
 class Turn(collections.namedtuple(
         'Turn', 'damage casts elements stance counted dropped usable settings unmodelled')):
-    """Best turn: expected damage, spell ids in cast order, {element: damage}.
-
-    counted: (spell id, row position, condition keys, heading) of the conditional
-    rows of the cast spells; dropped: the same for the rows of every usable spell
-    the conditions leave out. unmodelled: (spell ids, key, detail) of what the
-    usable spells do to damage that no counted row carries, and of the class
-    mechanics best_turn was given.
-    """
+    """Expected damage, cast order, damage by element and details of conditional or skipped effects."""
 
 
 def _hit_element(row, totals):
-    """The element whose share of the damage a hit takes: its own, and on Light the one of the
-    highest mastery, the first of fire, water, earth and air on a tie, as the client tests it."""
+    """Light uses the highest mastery, breaking ties in fire, water, earth and air order."""
     if row.element != 'light':
         return row.element
     return max(wakfu_value.ELEMENTS, key=lambda one: totals.get(wakfu_value.MASTERY_OF[one], 0))
@@ -1043,7 +970,7 @@ def lands(row, accepted):
 
 
 def counted_rows(spell, totals, reach, orientation, accepted, damage_inflicted=0, targets=1):
-    """[(row, expected damage)] of the rows one cast counts; an area row hits targets units."""
+    """Return [(row, expected damage)], counting each area target."""
     chance = wakfu_value.critical_chance(totals.get('ferocity', 0))
     hits, adds, instead = [], [], []
     for row in spell.rows:
@@ -1058,7 +985,7 @@ def counted_rows(spell, totals, reach, orientation, accepted, damage_inflicted=0
 
 
 def cast_damage(spell, totals, reach, orientation, accepted, damage_inflicted=0, targets=1):
-    """(expected damage of one cast, {element: part of it}, cost change)."""
+    """Return (expected damage, {element: damage}, cost change) for one cast."""
     cost = collections.Counter()
     for row in spell.rows:
         if lands(row, accepted):
@@ -1078,34 +1005,27 @@ def reaches(spell, reach):
 
 
 def natural_reach(spell, reach):
-    """The reach asked for when the spell has it, else the one it has."""
     if reach and reaches(spell, reach):
         return reach
     return 'distance' if reaches(spell, 'distance') else 'melee'
 
 
 def targets_of(role):
-    """Units an area row hits: area_targets for an area role, 1 otherwise."""
     return rule('area_targets') if getattr(role, 'target', 'single') == 'area' else 1
 
 
 def castable(spell, elements):
-    """A spell of the role's elements; a spell of no branch is anyone's."""
+    """Spells without an element branch are castable by any role."""
     return spell.branch is None or spell.branch in elements
 
 
 def game_limits(level):
-    """The limits and slots options of a turn of a character of this level, from the client."""
     return {'limits': wakfu_sublimations.cast_limits(),
             'slots': wakfu_sublimations.active_slots_open(level) or None}
 
 
 def most_casts(limits, spell_id, cost, points, otherwise):
-    """Casts of one spell a turn may hold on one target.
-
-    limits: {spell id: casts, or None where the game sets no limit}; there the points decide.
-    A spell limits does not name, or that costs nothing, has `otherwise`.
-    """
+    """Return the per-target cast limit within the available points, or otherwise for unspecified or free spells."""
     if limits is None or spell_id not in limits:
         return otherwise
     if limits[spell_id] is not None:
@@ -1114,17 +1034,12 @@ def most_casts(limits, spell_id, cost, points, otherwise):
     return min(paid) if paid else otherwise
 
 
-#: The most runes a character holds, one of each element
+#: The character can hold one rune of each element.
 MOST_RUNES = 4
 
 
 class ClassGauge:
-    """The resource of a class at the start of a fight, and what each cast takes and gives back.
-
-    name: the client's name of the resource. start: what the WP of the character fill, the most
-    it can hold too. wp_taken: the WP turned into it. A rune of an element is made by the first
-    cast that deals or heals in it while none is held.
-    """
+    """Class resource at the start of combat, with its cost and gain per cast."""
 
     def __init__(self, name, record, costs, wp):
         self.name = name
@@ -1140,12 +1055,11 @@ class ClassGauge:
                       for ident, found in costs.items()}
 
     def cost(self, spell_id, held=0, wp=0):
-        """What a cast takes with that many runes held; the WP it costs come out of it too."""
         least, most = self.costs.get(spell_id, (0, 0))
         return least + (most - least) * held // MOST_RUNES + self.per_wp * wp
 
     def cast(self, spell_id, left, runes, wp=0):
-        """(what is left, runes held) after a cast, None when too little is left for it."""
+        """Return (resource left, runes held) after a cast, or None if it cannot be paid."""
         left -= self.cost(spell_id, len(runes), wp)
         if left < 0:
             return None
@@ -1163,8 +1077,7 @@ class ClassGauge:
         return min(left, self.start), runes
 
     def order(self, casts, wp_of):
-        """The spell ids in an order the gauge allows, the nearest to theirs, None when it
-        allows none. wp_of: {spell id: WP}."""
+        """Return the nearest permitted cast order, or None if the gauge bars every order."""
         kinds = list(dict.fromkeys(casts))
         failed = set()
 
@@ -1187,8 +1100,7 @@ class ClassGauge:
         return search(tuple(casts.count(ident) for ident in kinds), self.start, frozenset())
 
     def account(self, casts, wp_of):
-        """{'name', 'wp', 'start', 'spent', 'back'} of casts in that order, None when they take
-        nothing of it."""
+        """Return {'name', 'wp', 'start', 'spent', 'back'}, or None if no resource is spent."""
         left, runes, spent = self.start, frozenset(), 0
         for ident in casts:
             spent += self.cost(ident, len(runes), wp_of.get(ident, 0))
@@ -1200,8 +1112,6 @@ class ClassGauge:
 
 
 def class_gauge(spells, totals):
-    """The ClassGauge of the class these spells are of, None for a class without one or while
-    the generated block does not hold it."""
     block = wakfu_sublimations.load()
     for name, record in getattr(block, 'GAUGES', {}).items():
         if any(spell.id in record['spells'] for spell in spells):
@@ -1210,10 +1120,7 @@ def class_gauge(spells, totals):
 
 
 def _within_gauge(options, ap, wp, mp, slots, gauge):
-    """(damage, spell ids) of the best casts that some order keeps within the gauge.
-
-    Branch and bound over the casts of each spell, the bound being what the AP left are worth
-    with neither WP, MP nor gauge to pay."""
+    """Return (damage, spell IDs) for the best casts within the class gauge."""
     options = sorted(options, key=lambda one: -one[1] / max(one[2][0], 0.5))
     wp_of = {spell_id: cost[1] for spell_id, _worth, cost, _limit in options}
     bounds = [[0.0] * (ap + 1)]
@@ -1244,12 +1151,7 @@ def _within_gauge(options, ap, wp, mp, slots, gauge):
 
 
 def rotation(options, ap, wp, mp, slots=None, gauge=None):
-    """(damage, spell ids) of the best bounded knapsack.
-
-    options: [(spell id, damage, (AP, WP, MP) cost, most casts)]. slots: the most different
-    spells a turn may cast. gauge: the ClassGauge the casts must stay within, in the order
-    given back.
-    """
+    """Return (damage, ordered spell IDs) within the cost, cast, slot and gauge limits."""
     found = _best_casts(options, ap, wp, mp, slots)
     if gauge is None:
         return found
@@ -1302,28 +1204,20 @@ def _stance_options(usable, chosen):
 
 
 def movement_split(role, mp):
-    """(MP left for spells, MP spent moving) of a turn with `mp` MP, from role.movement.
-
-    role.movement is the share of MP spent moving, 0 to 1; None spends none.
-    """
+    """Return (MP left for spells, MP spent moving)."""
     share = getattr(role, 'movement', None) or 0.0
     moving = min(mp, int(math.ceil(mp * share - 1e-9)))
     return mp - moving, moving
 
 
 def stood_still(role, moving):
-    """Whether a row that needs the caster not to have moved counts.
-
-    A role that states no movement share takes the caster_does_not_move rule.
-    """
     if getattr(role, 'movement', None) is None:
         return rule('caster_does_not_move')
     return not moving
 
 
 def inflicted_on(role, totals, accepted, aura=None):
-    """Percent damage inflicted of a hit: the role's, the build's and, on a target standing
-    in the class aura, the aura's."""
+    """Return the damage inflicted percent including any aura on the target."""
     inflicted = role.damage_inflicted + totals.get('final_dmg_in_percent', 0)
     if aura is not None and AURA in accepted:
         inflicted += aura.damage
@@ -1333,16 +1227,7 @@ def inflicted_on(role, totals, accepted, aura=None):
 def best_turn(spells, role, totals, conditions=(), orientation='front',
               casts_per_spell=None, wp=None, mp=None, class_mechanics=(), aura=None,
               limits=None, slots=None):
-    """Best expected damage of one turn on one enemy.
-
-    role: a wakfu_value.DamageDealer (elements, reach, % damage inflicted, movement);
-    conditions: keys the role adds to DEFAULT_CONDITIONS, see LABELS. A class
-    with stances gets its best one unless conditions name one. mp: the turn's MP
-    before the role's movement takes its share. class_mechanics: from
-    SpellBook.class_mechanics, listed in unmodelled in place of the gauges the
-    usable spells name. aura: the class's wakfu_aura.Aura; its damage share counts when
-    conditions hold AURA. limits: see most_casts; slots: see rotation.
-    """
+    """Return the Turn with the highest expected damage on one enemy."""
     if orientation not in ('front', 'side', 'rear'):
         raise ValueError('orientation is front, side or rear, got %r' % orientation)
     casts_per_spell = casts_per_spell or rule('casts_per_spell_per_turn')
@@ -1410,9 +1295,7 @@ def best_turn(spells, role, totals, conditions=(), orientation='front',
 
 
 def _brackets(rows):
-    """(rows kept, ids dropped): armor rows of one action with the same criteria and the same
-    sides are brackets of one figure, and with the same parameters copies of one figure; the
-    largest stands, and a copy that reaches other sides adds them to the one that stands."""
+    """Return (kept armor rows, dropped IDs) after combining copies and brackets."""
     kept = list(rows)
     for key in (lambda row, built: (row.action, row.criteria, built.recipients),
                 lambda row, built: (row.action, row.params)):
@@ -1429,7 +1312,6 @@ def _brackets(rows):
 
 
 def _states_asked(row):
-    """How many states a client row needs held, the states it asks to be absent left out."""
     return sum(len(HELD_STATE.findall(criterion)) for criterion in row.criteria)
 
 
@@ -1462,17 +1344,12 @@ def _unmodelled(usable, class_mechanics=()):
 
 
 def heals_performed(totals, accepted, aura=None):
-    """The percent of heals performed: the build's and, in it, the class aura's."""
     return totals.get(wakfu_value.FINAL_HEAL, 0) + (
         aura.heal if aura is not None and AURA in accepted else 0)
 
 
 def _heal_worth(row, spell, totals, reach, accepted, chance, performed=0):
-    """Expected heal of one row: base and critical with the heal mastery, no resistance.
-
-    performed: percent of heals performed, the build's and, on an ally standing in it, the
-    class aura's.
-    """
+    """Return expected healing using heal mastery, critical chance and heals performed."""
     if row.element == 'light':
         own = max(totals.get(wakfu_value.MASTERY_OF[e], 0) for e in wakfu_value.ELEMENTS) \
             if rule('light_uses_best_element_mastery') else 0
@@ -1506,7 +1383,6 @@ def _heal_worth(row, spell, totals, reach, accepted, chance, performed=0):
 
 
 def _reaches(row, recipient):
-    """Whether an armor row counts for the caster or for the allies."""
     if recipient is None or row.recipients is None:
         return True
     if recipient == 'allies':
@@ -1517,12 +1393,7 @@ def _reaches(row, recipient):
 
 
 def family_cast(spell, family, totals, reach, accepted, context, recipient=None, aura=None):
-    """(value of one cast, {part: value}, cost change) of a spell for a family turn.
-
-    heal: expected health points; armor: armor points of the rows that reach the recipient
-    (caster or allies; every landing row without one); placement: cells moved; hindrance:
-    points removed after the willpower share.
-    """
+    """Return (cast value, {part: value}, cost change) for the chosen effect family."""
     landing = [row for row in spell.rows
                if lands(row, accepted) and wakfu_family.row_holds(row, spell, context)]
     cost = collections.Counter()
@@ -1578,16 +1449,7 @@ def _context(spell, family, reach, held, deck, areas=frozenset()):
 def family_turn(spells, family, role, totals, conditions=(), casts_per_spell=None, wp=None,
                 mp=None, states=None, deck=(), class_mechanics=(), recipient=None, aura=None,
                 limits=None, slots=None):
-    """Best turn of a family on one target: the value of the casts, spell ids in order.
-
-    A Turn whose damage field holds the family's value and whose elements field holds
-    its parts. states: {client state id: level} the caster holds (a set means level 1),
-    deck: ids of the passives chosen; a state not given is not held. The rows no policy
-    function reads are in unmodelled, never in the value. recipient: caster or allies, the
-    side the armor rows must reach; None counts every landing row. aura: the class's
-    wakfu_aura.Aura; when conditions hold AURA, its heal share counts and the target stands in
-    its areas. limits: see most_casts; slots: see rotation.
-    """
+    """Return a Turn whose damage is the family's value and whose elements hold its parts."""
     if family not in wakfu_family.FAMILIES:
         raise ValueError('family is one of %s, got %r' % (wakfu_family.FAMILIES, family))
     if recipient is not None and recipient not in RECIPIENTS:
@@ -1668,7 +1530,6 @@ def _plus(totals, key, amount=1):
     return out
 
 
-#: Stats a family's turn moves besides AP
 FAMILY_STATS = {
     'heal': ('heal_in_percent', wakfu_value.FINAL_HEAL, wakfu_value.NORMAL_HEAL,
              wakfu_value.CRITICAL_HEAL, 'critical_bonus', 'ferocity',
@@ -1680,15 +1541,7 @@ FAMILY_STATS = {
 
 
 class TurnModel:
-    """The damage side of the value from a class's best turn, for wakfu_value.
-
-        model = TurnModel(book.spells(class_id, level), role)
-        wakfu_value.solve(structure, level, role, forbidden, turn=model)
-
-    family: 'damage' (the default), or heal, armor, placement or hindrance, whose spells
-    come from book.family_spells(class_id, level, family); the turn then holds that
-    family's value in its damage field. options go to best_turn or family_turn.
-    """
+    """Values a build's best turn for damage or another spell effect family."""
 
     def __init__(self, spells, role, family='damage', **options):
         if family != 'damage' and family not in wakfu_family.FAMILIES:
@@ -1724,11 +1577,7 @@ class TurnModel:
         return keys
 
     def weights(self, totals):
-        """{stat key: percent of the turn per point just above totals}, the rotation held.
-
-        AP is the best turn one AP up. Elemental mastery has no weight of its own:
-        the solver adds the four element weights.
-        """
+        """Return {stat key: percent gain in turn value per point}, holding the rotation fixed."""
         if self.family != 'damage':
             return self._family_weights(totals)
         turn = self.best(totals)
@@ -1775,7 +1624,7 @@ class TurnModel:
         return weights
 
     def _family_weights(self, totals):
-        """{stat key: percent of the family's turn per point just above totals}."""
+        """Return {stat key: percent gain in family turn value per point}."""
         here = self.damage(totals)
         if here <= 0:
             return {}
@@ -1784,7 +1633,7 @@ class TurnModel:
         return {key: weight for key, weight in weights.items() if weight > 0}
 
     def ap_values(self, totals, high=None):
-        """{AP total: 100 x log(turn at that AP / turn at totals)}, from 0 AP to the AP cap."""
+        """Return {AP total: 100 x log(turn at that AP / current turn)} up to the AP cap."""
         high = OUT_OF_COMBAT_CAPS['AP'] if high is None else high
         damages = {}
         for ap in range(high + 1):
@@ -1800,14 +1649,7 @@ class TurnModel:
 
 
 class RoleTurns:
-    """The turn models a wakfu_value.Role is valued on, and the scales of its stat components.
-
-    models: {'damage' (or 'melee' and 'distance' for a mixed reach), 'heal', 'armor' (the
-    armor that reaches allies), 'self_armor' (the armor that reaches the caster), 'placement',
-    'hindrance': TurnModel}. scales: {stat key: scale}, see wakfu_value.stat_scales. It
-    stands in for a TurnModel in wakfu_value.solve: damage() is the role's damage component
-    and ap_values() prices every AP total by the whole value. aura: the class's.
-    """
+    """Turn models and stat scales used to value a Wakfu role."""
 
     def __init__(self, role, level, models, scales=None, aura=None):
         self.aura = aura
@@ -1817,13 +1659,13 @@ class RoleTurns:
         self.scales = dict(scales or {})
 
     def damage(self, totals):
-        """The damage component of the role; 1 for a role with no damage share."""
+        """Return the role's damage component, or 1 for roles without a damage share."""
         if 'damage' not in self.role.shares:
             return 1.0
         return wakfu_value.damage_worth(self.role, totals, self.models)
 
     def ap_values(self, totals, high=None):
-        """{AP total: 100 x the value gained at that AP over the value at totals}."""
+        """Return {AP total: 100 times the change in role value}."""
         high = OUT_OF_COMBAT_CAPS['AP'] if high is None else high
         worth = {}
         for ap in range(high + 1):
@@ -1841,12 +1683,10 @@ class RoleTurns:
 
 
 def reaches_of(role):
-    """The reaches a role's damage is counted at, both for a mixed one."""
     return ('melee', 'distance') if role.reach == 'mixed' else (role.reach,)
 
 
 def held_conditions(role, reach, aura):
-    """The conditions a turn of a role counts at a reach: berserk and the class's aura."""
     held = (BERSERK,) if getattr(role, 'berserk', False) else ()
     if aura is not None and rule('targets_in_the_aura').get(reach):
         held += (AURA,)
@@ -1855,12 +1695,7 @@ def held_conditions(role, reach, aura):
 
 def set_turn(spells, role, totals, level, aura=None, class_mechanics=(), conditions=(),
              orientation='front', **limits):
-    """The best damage turn of a set, the one the search values and every page shows.
-
-    totals: those of the fight, with the passives of the deck counted in them. spells, aura
-    and class_mechanics: of the class, from SpellBook. conditions: keys held besides the
-    role's. limits: limits and slots of best_turn, those of the client when they are not
-    given. A mixed reach gives the better of the two."""
+    """Return the build's best damage turn, taking the better reach for mixed roles."""
     limits = dict(game_limits(level), **limits)
     return max((best_turn(spells, role._replace(reach=reach), totals,
                           held_conditions(role, reach, aura) + tuple(conditions), orientation,
@@ -1869,9 +1704,7 @@ def set_turn(spells, role, totals, level, aura=None, class_mechanics=(), conditi
 
 
 def role_turns(book, class_id, level, role, scales=None):
-    """RoleTurns of a class for a role: a damage model per reach, a model for each family the
-    role shares in, with the armor that reaches allies as 'armor', and 'self_armor', the armor
-    that reaches the caster, when the role has a life share."""
+    """Return a RoleTurns with models for the role's damage reaches and effect families."""
     aura = book.aura(class_id)
     limited = game_limits(level)
 
@@ -1903,7 +1736,7 @@ def role_turns(book, class_id, level, role, scales=None):
 
 
 def describe(condition):
-    """English label of a condition key; an unnamed one is Ankama's French heading."""
+    """Return the English condition label, or the original French heading."""
     if condition.startswith(NOT) and condition[len(NOT):] in LABELS:
         return 'unless ' + LABELS[condition[len(NOT):]]
     return LABELS.get(condition, condition)

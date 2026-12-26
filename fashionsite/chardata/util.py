@@ -106,20 +106,23 @@ def character_own_stats(level, char_class=None, game_version=None):
     return starting_stats(level, char_class, game_version)
 
 
-def base_stats_by_attr_for(char):
+def base_stat_rows(char):
+    stored = {}
+    for stat, total, scrolled in CharBaseStats.objects.filter(char=char).values_list(
+            'stat', 'total_value', 'scrolled_value'):
+        stored.setdefault(stat, (total, scrolled))
+    return tuple((name, abr, *stored.get(name, (0, 0))) for name, abr in STATS_NAMES)
+
+
+def base_stats_by_attr_for(char, rows=None):
     """Base stats of the character, before any gear."""
     base_stats_by_attr = dict(character_own_stats(
         char.level, char.char_class, getattr(char, 'game_version', None)))
 
-    for element_name, _ in STATS_NAMES:
-        basestats = CharBaseStats.objects.filter(char=char, stat=element_name)
-        if len(basestats) == 0:
-            base_stats_by_attr[element_name] = 0
-        else:
-            if char.allow_points_distribution:
-                base_stats_by_attr[element_name] = basestats[0].scrolled_value
-            else:
-                base_stats_by_attr[element_name] = basestats[0].total_value
+    if rows is None:
+        rows = base_stat_rows(char)
+    for name, _abr, total, scrolled in rows:
+        base_stats_by_attr[name] = scrolled if char.allow_points_distribution else total
     return base_stats_by_attr
 
 def get_stats_and_scrolled(char):

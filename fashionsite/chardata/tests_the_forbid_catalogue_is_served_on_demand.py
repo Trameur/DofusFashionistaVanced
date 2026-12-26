@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The forbid page carries only the build's own forbids, and the catalogue of names, sets and resources comes from a cacheable route."""
+"""The forbid page loads the catalogue from a separate cacheable route."""
 
 import gc
 import json
@@ -30,7 +30,6 @@ TEMPLATE = os.path.join(HERE, 'templates', 'chardata', 'exclusions.html')
 ROBOTS = os.path.join(HERE, 'templates', 'chardata', 'robots.txt')
 NO_SUCH_ITEM = 987654321
 GELANO, GELANO_OR_ROW = 2469, 990000001
-# Read from the game data on 2026-12-04, the same in the five versions unless named.
 KNOWN_DOORS = {'Gelano': (GELANO, 'Ring'), 'Crimson Dofus': (694, 'Dofus'),
                'Gobball Headgear': (2411, 'Hat')}
 KNOWN_FRENCH_DOORS = {'Gelano': (GELANO, 'Ring'), 'Coiffe du Bouftou': (2411, 'Hat'),
@@ -279,7 +278,7 @@ class TheCatalogueDiesWithItsStructureTests(_Forbid):
         self.assertIsNot(exclusions_view._catalogue_bodies(old), exclusions_view._catalogue_bodies(fresh))
 
         gone = weakref.ref(fresh)
-        # The details page also asks turn_reach, whose one-slot cache keeps the last structure until the next call.
+        # turn_reach keeps the last structure in a one-entry cache.
         turn_reach._offered.pop('touch', None)
         invalidate_structure('touch')
         del fresh

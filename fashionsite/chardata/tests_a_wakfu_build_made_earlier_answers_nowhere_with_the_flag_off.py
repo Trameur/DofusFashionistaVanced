@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu build shared while the flag was on is out of reach of every shared route once it is off."""
+"""A previously shared Wakfu build is inaccessible when Wakfu is disabled."""
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client

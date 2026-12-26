@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The title and the description each Wakfu page sends, in the five languages of the site."""
+"""Wakfu page titles and descriptions are checked in all five site languages."""
 
 import collections
 import html
@@ -32,7 +32,7 @@ STUDIED = ('/', '/setup/', '/sharedbuilds/', '/sharedbuilds/iop/', '/encyclopedi
            '/encyclopedia/sublimations/', '/encyclopedia/runes/', '/spells/', '/import/text/')
 OWN = ('loadprojects', 'workshop', 'inventory', 'choose_compare_sets', 'feed')
 OF_A_BUILD = ('project', 'solution', 'enchant', 'spells')
-# States that share a name and a level: nothing on them but their effect differs
+# These states share a name and level but have different effects.
 SAME_TITLE = {(7106, 7108), (8784, 8787), (9364, 9365), (3462, 7080)}
 
 

@@ -951,7 +951,8 @@ def _judged(guard, sets, relanded, top=None):
 def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=None,
           locked=(), deadline=None, class_id=None, state=None, aptitudes=None,
           battleground=False, levels=None, runes=wakfu_runes.OPTIMISTIC, rune_tier=None,
-          sublimations=None, passives=None, opt_in=None, damage_floor=None, point=None):
+          sublimations=None, passives=None, opt_in=None, damage_floor=None, point=None,
+          damage_top=None):
     """Best set by value; each round solves on the tangent at a point of the sets found.
 
     The first round linearizes at the bare character. When sublimations or passives are
@@ -1019,6 +1020,7 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
     pre_floor. Only when no set of the round loop keeps the floor does the weight search run, up
     to the hard end (see _weight_search). rounds are then the sets seen.
     point: {stat key: total} the first round linearizes at, in place of the bare character.
+    damage_top: the most damage an earlier search of the same choices saw, which top starts at.
     """
     extras = _given(sublimations, passives, opt_in)
     if turn is None:
@@ -1026,14 +1028,15 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
                       locked=locked, deadline=deadline, class_id=class_id,
                       state=state, aptitudes=aptitudes, battleground=battleground,
                       levels=levels, runes=runes, rune_tier=rune_tier,
-                      damage_floor=damage_floor, point=point, **extras)
+                      damage_floor=damage_floor, point=point, damage_top=damage_top,
+                      **extras)
     if turn.damage(resource_ceiling(base_values(structure, class_id))) <= 0:
         raise ValueError('the class turn deals no damage for this role, even with '
                          'AP, MP and WP at their caps')
     classed = _solve(structure, level, role, forbidden, rounds, full_set, turn,
                      locked, deadline, class_id, state, aptitudes, battleground,
                      levels, runes, rune_tier, damage_floor=damage_floor, point=point,
-                     **extras)
+                     damage_top=damage_top, **extras)
     if deadline is not None and classed.damage_floor is not None:
         # What the cap on floor_seconds takes from the generic solve: its time with all of the
         # floor's seconds given back, less its time now. After a loop that ran to its cut clock
@@ -1100,10 +1103,12 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
 def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
            locked=(), deadline=None, class_id=None, state=None, aptitudes=None,
            battleground=False, levels=None, runes=None, rune_tier=None,
-           sublimations=None, passives=None, opt_in=None, damage_floor=None, point=None):
+           sublimations=None, passives=None, opt_in=None, damage_floor=None, point=None,
+           damage_top=None):
     from .wakfu_model import INFEASIBLE, TIME_LIMIT, STEPWISE, WakfuBuild
 
-    guard = None if damage_floor is None else DamageFloor(damage_floor, role, level, turn)
+    guard = (None if damage_floor is None
+             else DamageFloor(damage_floor, role, level, turn, damage_top))
     least = rule('damage_floor_weight_least')
     stage_role, stage_turn = weighted_role(role, least), weighted_turn(turn, role, least)
     given = deadline

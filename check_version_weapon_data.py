@@ -1,16 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Sanity check: every game-version item dump must contain weapon hit data.
-
-Loads each per-version SQL dump (and the built items.db for dofus3) into an
-in-memory SQLite DB and reports the row counts of the critical weapon tables.
-A version with zero ``weapon_hits`` means the optimizer cannot value any
-weapon's damage for that version (this exact regression hit Dofus 2: its dump
-was stale and shipped with 0 weapon_hits while every other version had them).
-
-Exit code is non-zero if any version is missing weapon hit data, so this can be
-wired into the data pipeline / pre-deploy checks. It is a read-only diagnostic:
-it never modifies any dump, database or application data.
+"""Check that each game version dump contains weapon hits.
 
 Usage:
     python check_version_weapon_data.py
@@ -22,7 +12,7 @@ import sys
 
 DUMP_DIR = os.path.join('fashionistapulp', 'fashionistapulp')
 
-# version label -> dump filename (mirrors _DUMP_FILES in fashionista_config.py)
+# These filenames mirror _DUMP_FILES in fashionista_config.py.
 DUMPS = {
     'dofus3': 'item_db_dumped.dump',
     'beta':   'item_db_dumped_beta.dump',
@@ -31,7 +21,6 @@ DUMPS = {
     'touch':  'item_db_dumped_touch.dump',
 }
 
-# Tables that must not be empty for weapon optimization to work.
 CRITICAL_WEAPON_TABLES = ['weapon_hits', 'weapon_ap', 'weapon_crit_hits']
 
 
@@ -46,7 +35,7 @@ def _count(cur, table):
     try:
         return cur.execute('SELECT COUNT(*) FROM %s' % table).fetchone()[0]
     except sqlite3.OperationalError:
-        return None  # table missing
+        return None
 
 
 def main():

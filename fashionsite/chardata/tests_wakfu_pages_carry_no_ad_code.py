@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""No Wakfu page carries ad code, while the same configuration ads a Dofus page."""
+"""The same ad settings show ads on Dofus and keep Wakfu ad free."""
 import inspect
 import os
 import re
@@ -31,7 +31,7 @@ TEMPLATES = os.path.join(os.path.dirname(__file__), 'templates')
 
 
 def _slot_keys():
-    """Every slot key a template, the ad tags or the ads context reads."""
+    """Return the ad slot keys read by templates, tags and the ad context."""
     keys = set(OPTIONAL_AD_PATHS.values())
     keys.update(re.findall(r"slot_name='(\w+)'", inspect.getsource(ads_tags)))
     for folder, _dirs, names in os.walk(TEMPLATES):

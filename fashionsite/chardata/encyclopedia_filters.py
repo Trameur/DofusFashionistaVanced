@@ -1,9 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Stat rows, order rows and filter keys of the item list, shared by every game.
-
-Each game decides which stat keys a row may name, so the parsers take that
-decision as a predicate.
-"""
+"""Item list filters and sort orders shared by each game."""
 import json
 
 from chardata.util import safe_int
@@ -12,14 +8,14 @@ MAX_ORDER_ROWS = 12
 MAX_STAT_ROWS = 12
 
 FILTER_KEYS = frozenset((
-    # /encyclopedia/
+    # Keys shared with /encyclopedia/.
     'q', 'type', 'min_level', 'max_level', 'stat_key', 'stat_min',
     'order_rows_json', 'order_key', 'order_dir', 'order_stat',
     'order_direction',
-    # /encyclopedia/sets/ and /encyclopedia/monsters/
+    # Keys shared with /encyclopedia/sets/ and /encyclopedia/monsters/.
     'sort', 'drop_kind', 'weak',
 ))
-# Numbered stat filters: stat1, stat1_min, stat2...
+# Legacy stat filters use stat1, stat1_min, stat2 and so on.
 FILTER_PREFIX = 'stat'
 
 
@@ -35,7 +31,7 @@ def is_filter_key(key, extra_keys=()):
 
 
 def parse_stat_rows(query, is_valid_stat_key):
-    """The stat rows shown back in the form and the (key, minimum) pairs to apply."""
+    """Return (form rows, [(stat key, minimum)])."""
     stat_rows = []
     stat_filters = []
 
@@ -43,7 +39,6 @@ def parse_stat_rows(query, is_valid_stat_key):
     stat_mins = query.getlist('stat_min')
 
     if not stat_keys and not stat_mins:
-        # Backward compatibility with earlier indexed query params.
         idx = 1
         while idx <= MAX_STAT_ROWS and (('stat%d' % idx) in query
                                         or ('stat%d_min' % idx) in query):
@@ -71,7 +66,7 @@ def parse_stat_rows(query, is_valid_stat_key):
 
 
 def parse_order_rows(query, is_valid_stat_key):
-    """The order rows shown back in the form and the (key, direction) pairs to apply."""
+    """Return (form rows, [(stat key, direction)])."""
     order_rows = []
     stat_orders = []
 
@@ -83,7 +78,7 @@ def parse_order_rows(query, is_valid_stat_key):
         try:
             parsed_rows = json.loads(order_rows_json)
             if isinstance(parsed_rows, list):
-                # DATA_UPLOAD_MAX_NUMBER_FIELDS does not cap JSON rows
+                # DATA_UPLOAD_MAX_NUMBER_FIELDS caps fields only. JSON rows have their own cap.
                 for row in parsed_rows[:MAX_ORDER_ROWS]:
                     if not isinstance(row, dict):
                         continue
@@ -98,7 +93,7 @@ def parse_order_rows(query, is_valid_stat_key):
         order_dirs = query.getlist('order_dir')
 
     if not order_keys and not order_dirs:
-        # Backward compatibility for earlier single-field ordering params.
+        # Older links use order_stat and order_direction.
         legacy_order_key = (query.get('order_stat') or '').strip()
         legacy_order_dir = (query.get('order_direction') or '').strip().lower()
         if legacy_order_key or legacy_order_dir:

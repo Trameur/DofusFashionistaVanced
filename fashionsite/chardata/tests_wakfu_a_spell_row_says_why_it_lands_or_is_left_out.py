@@ -1,5 +1,4 @@
-"""The heal and armor rows of a spell's table: the ones the client switched off, the copies, the
-passive a row needs, and the note on a heal the table does not hold."""
+"""Spell rows show heal and armor conditions and explain omitted heals."""
 
 import types
 

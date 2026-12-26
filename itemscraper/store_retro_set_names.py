@@ -1,19 +1,7 @@
 #!/usr/bin/env python
 # coding=utf-8
 
-"""store_retro_set_names.py: localize Dofus Retro set names.
-
-The retro builder only ingested French set names, so `sets.name` and the
-`set_names` table in items_retro.db are French-only. Because structure.py sets
-`localized_names['en'] = sets.name`, English (and ES/PT/DE) all fall back to the
-French name (e.g. "Panoplie Ventouse" instead of "Sucker Set").
-
-Set names live in the Ankama `itemsets` lang file (global `IS`, keyed by set
-ankama id, field `n` = name), per language. This script pulls itemsets for every
-language, sets the canonical `sets.name` to the English name and fills
-`set_names` with all languages, then re-dumps items_retro.db, mirroring how the
-other versions localize set names.
-"""
+"""Localize Dofus Retro set names from the itemsets language files."""
 
 import json
 import os
@@ -35,7 +23,7 @@ RAW_DIR = os.path.join(CURRENT_DIRECTORY, 'retro_raw')
 
 
 def _ensure_itemsets(lang):
-    """Return {set_ankama_id(str): name} for a language, downloading if absent."""
+    """Return {set ID string: name} for a language."""
     path = os.path.join(RAW_DIR, 'itemsets_%s.json' % lang)
     if not os.path.exists(path):
         versions = fetch_manifest(lang)
@@ -45,6 +33,7 @@ def _ensure_itemsets(lang):
         print('  downloading itemsets_%s_%s.swf ...' % (lang, version))
         download_swf('itemsets', lang, version, __import__('pathlib').Path(RAW_DIR))
     with open(path, encoding='utf-8') as in_file:
+        # Retro itemsets files store names in IS[set ID]['n'].
         item_sets = (json.load(in_file).get('IS')) or {}
     names = {}
     for sid, data in item_sets.items():

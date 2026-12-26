@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The first page of a Wakfu class reads the spells of its own language only."""
+"""A Wakfu class page loads spells only in the requested language."""
 
 import contextlib
 import os

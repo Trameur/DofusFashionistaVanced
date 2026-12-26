@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Hand a build over to DofusBook by link, without an account."""
+"""Export builds as DofusBook links."""
 
 import base64
 import json
@@ -15,7 +15,7 @@ import urllib.request
 
 from fashionistapulp.game_versions import main_game
 
-# Stuffer link hosts; dofus2 and beta have no DofusBook site of their own
+# DofusBook has no separate site for Dofus 2 or beta.
 HOSTS = {
     'dofus3': 'www.dofusbook.net',
     'touch': 'touch.dofusbook.net',
@@ -24,13 +24,13 @@ HOSTS = {
 
 VERSIONS_WITHOUT_A_SITE = ('beta', 'dofus2', 'touchbeta', 'retrobeta')
 
-# Games sent in the RoxxSolver norm, betas included; Retro keeps the stuffer link
+# Dofus 3 and Touch betas use the RoxxSolver format. Retro uses stuffer links.
 NORM_GAMES = ('dofus3', 'touch')
 
-# Their router only takes fr, es and en
+# The router accepts only fr, es and en.
 LANGUAGES = ('fr', 'es', 'en')
 
-# Their slot groups and codes, in payload order: the ids are positional
+# Item IDs are positional within the payload's slot groups.
 GROUPS = (
     ('Cloak', ('ca',)),
     ('Hat', ('ch',)),
@@ -44,38 +44,37 @@ GROUPS = (
     ('Pet', ('fa',)),
 )
 
-# Their decoder reads 51 fm entries; the last code of VE is never read
+# The decoder reads only 51 fm entries.
 FM_LENGTH = 51
 
-# Their `ve`: the characteristic at each position of `fm`
+# VE lists the characteristic at each position in fm.
 VE = ('vi', 'sa', 'fo', 'in', 'ch', 'ag', 'pa', 'pm', 'ii', 'pp', 'po', 'ic',
       'rpa', 'epa', 'rpm', 'epm', 'cc', 'so', 'ta', 'fu', 'dmg', 'pu', 'dc',
       'pd', 'dnf', 'dtf', 'dff', 'def', 'daf', 'rv', 'pi', 'pip', 'dp', 'ds',
       'dw', 'dm', 'dd', 'rn', 'rnp', 'rt', 'rtp', 'rf', 'rfp', 're', 'rep',
       'ra', 'rap', 'rc', 'rp', 'rd', 'rm', 'rw')
 
-# AP, MP and range: an exo travels in the flag byte, not in `fm`
+# AP, MP and range exos use the flag byte.
 EXO_INDEXES = (6, 7, 10)
 
-# vit, wis, str, int, cha, agi, same order as our BASE_STATS
+# The fields follow BASE_STATS order.
 BASE_STAT_COUNT = 6
 
-# Flag byte bits
 EXO_AP = 4
 EXO_MP = 2
 EXO_RANGE = 1
 
 EXO_BIT_BY_INDEX = {6: EXO_AP, 7: EXO_MP, 10: EXO_RANGE}
 
-# Their decoder reads a base field of 100 or more as a full scroll
+# A base field of 100 or more means a full scroll.
 SCROLL_STEP = 100
 
-# Positions their sheet takes the naked character's value off
+# The sheet subtracts unequipped stats at these positions.
 BASE_INDEXES = (0, 6, 7, 9, 11, 23)
 
 
 def index_by_stat_key():
-    """{our stat key: position of that characteristic in their `fm`}."""
+    """Map each stat key to its position in fm."""
     from chardata.dofusbook_import import FM_CODES
     positions = {code: index for index, code in enumerate(VE[:FM_LENGTH])}
     table = {}
@@ -86,7 +85,7 @@ def index_by_stat_key():
 
 
 def carriable_forge(forge, scrolls=None, level=None):
-    """({position: total we can write}, [positions we cannot])."""
+    """Return ({position: encodable total}, [unsupported positions])."""
     scrolls = scrolls or {}
     garde, refuses = {}, []
     for position, total in sorted(forge.items()):
@@ -95,7 +94,7 @@ def carriable_forge(forge, scrolls=None, level=None):
         if position < BASE_STAT_COUNT:
             parchote = scrolls.get(position, 0) >= SCROLL_STEP
             if position == 0:
-                # The field holds base HP too: refuse a total that crosses 100
+                # The vitality field includes base HP.
                 if level is not None:
                     champ = _vitality_field(character_base(int(level))[0],
                                             scrolls.get(0, 0))
@@ -112,7 +111,7 @@ def carriable_forge(forge, scrolls=None, level=None):
 
 
 def character_base(level):
-    """Their naked character by `fm` position, from their `Gt`."""
+    """Return unequipped stats by fm position, using the Gt formula."""
     return {
         0: (level - 1) * 5 + 55,
         6: 6 if level < 100 else 7,
@@ -130,7 +129,7 @@ TIMEOUT = 20
 
 
 class ExportError(Exception):
-    """No link; `reason` is a key the caller translates."""
+    """Failed export with a reason key for the caller to translate."""
 
     def __init__(self, reason):
         super().__init__(reason)
@@ -156,17 +155,15 @@ def norm_url(game_version, language, token):
 
 
 def language_for(code):
-    """Their language, from the reader's."""
     return code if code in LANGUAGES else 'en'
 
 
 def _pack(value):
-    """Just enough msgpack for this payload: integers and arrays."""
+    """Pack the integers and arrays used by this payload as MessagePack."""
     if isinstance(value, bool):
         raise TypeError('the payload carries no booleans')
     if isinstance(value, int):
         if value < 0:
-            # Forgemagie totals can be negative
             if value >= -0x20:
                 return bytes([0xe0 | (value + 0x20)])
             if value >= -0x80:
@@ -201,7 +198,7 @@ MAX_ARRAY_LENGTH = 256
 
 
 def _unpack(data, at=0, depth=0):
-    """(value, next offset): inverse of `_pack`, plus Dofus-Stuffer's maps."""
+    """Return (value, next offset), including support for Dofus-Stuffer maps."""
     if at >= len(data):
         raise ValueError('the payload ends too early')
     head = data[at]
@@ -245,7 +242,6 @@ def _unpack(data, at=0, depth=0):
 
 
 def _map_key(data, at):
-    """A map key as the index it stands for: "12" or 12, nothing else."""
     if at >= len(data):
         raise ValueError('the payload ends too early')
     head = data[at]
@@ -260,7 +256,7 @@ def _map_key(data, at):
 
 
 def _table(valeur):
-    """{index: value} for an array or a map, the two shapes `Nc` indexes."""
+    """Convert an array or map into {index: value} as Nc expects."""
     if isinstance(valeur, list):
         return dict(enumerate(valeur))
     if isinstance(valeur, dict):
@@ -269,10 +265,10 @@ def _table(valeur):
 
 
 def read_payload(stuff):
-    """Decode a `stuff` parameter like their `Nc`; ValueError if not a build."""
+    """Decode a stuff parameter as Nc does. Raise ValueError for invalid builds."""
     import binascii
     import re
-    # A query string turns '+' into a space
+    # Query decoding converts '+' to a space.
     texte = re.sub(r'\s', '+', stuff or '')
     if not texte or len(texte) > MAX_STUFF_LENGTH:
         raise ValueError('no stuff parameter to read')
@@ -311,7 +307,7 @@ def read_payload(stuff):
         if drapeaux & bit:
             fm[index] += 1
 
-    # A missing count means one piece, like in their decoder
+    # The DofusBook decoder treats a missing count as one piece.
     groupes, suivant = [], 0
     for index in range(len(GROUPS)):
         nombre = max(0, min(nombres.get(index, 1), MAX_ARRAY_LENGTH))
@@ -323,7 +319,7 @@ def read_payload(stuff):
 
 
 def global_forge(lu):
-    """{position in `VE`: the forgemagie their sheet shows}, zeros left out."""
+    """Return nonzero forgemagie totals keyed by position in VE."""
     base = character_base(int(lu['level']))
     forge = {}
     for index, total in enumerate(lu['fm']):
@@ -336,7 +332,7 @@ def global_forge(lu):
 
 
 def group_ankama_ids(items_by_slot):
-    """[[ankama ids], ...] in their group order, cut to the slots they have."""
+    """Return [[Ankama IDs], ...] in DofusBook slot group order."""
     grouped = []
     for slot, codes in GROUPS:
         pris = [i for i in (items_by_slot.get(slot) or []) if i][:len(codes)]
@@ -345,7 +341,6 @@ def group_ankama_ids(items_by_slot):
 
 
 def vitality_scroll_is_forced(level):
-    """Whether their page shows a full vitality scroll whatever we send."""
     return character_base(int(level))[0] >= SCROLL_STEP
 
 
@@ -356,7 +351,7 @@ def _vitality_field(base_pv, scrolled):
 
 
 def payload(grouped, level, points=None, scrolls=None, exos=0, forge=None):
-    """base64(msgpack([fm, points, level, flags, counts, ankama ids]))."""
+    """Encode base64(msgpack([fm, points, level, flags, counts, Ankama IDs]))."""
     scrolls = scrolls or {}
     points = points or {}
     forge = forge or {}
@@ -368,7 +363,6 @@ def payload(grouped, level, points=None, scrolls=None, exos=0, forge=None):
         if index == 0:
             fm.append(_vitality_field(base[0], scrolls.get(0, 0)) + forgee)
         elif index < BASE_STAT_COUNT:
-            # Their decoder splits the field at 100: scroll, then forgemagie
             parchemin = (SCROLL_STEP
                          if scrolls.get(index, 0) >= SCROLL_STEP else 0)
             fm.append(parchemin + forgee)
@@ -406,7 +400,6 @@ def build_url(game_version, language, stuff):
 
 
 def known_ankama_ids(game_version, grouped, opener=None):
-    """The Ankama ids their catalogue answers with, out of the ones we ask."""
     return ids_of(stuffer_items(game_version, grouped, opener=opener))
 
 
@@ -419,7 +412,7 @@ def ids_of(entries):
 
 
 def their_line_values(entries):
-    """{ankama id: {their stat code: the value their sheet counts}}."""
+    """Return {Ankama ID: {DofusBook stat code: value}}."""
     par_objet = {}
     for entree in entries:
         if not isinstance(entree, dict) or entree.get('official') is None:
@@ -437,7 +430,6 @@ def their_line_values(entries):
 
 
 def stuffer_items(game_version, grouped, opener=None):
-    """Their entry for each id we send; a dropped id is not in their catalogue."""
     if not supports(game_version):
         raise ExportError('unsupported_version')
     host = HOSTS[game_version]
@@ -447,11 +439,11 @@ def stuffer_items(game_version, grouped, opener=None):
             paires.append('%s-%d' % (code, int(ankama)))
     if not paires:
         return []
-    # Their API ignores the language segment
+    # The API ignores the language segment.
     url = 'https://%s/api/items/x/stuffer/%s' % (host, ','.join(paires))
     requete = urllib.request.Request(url, headers={
         'User-Agent': USER_AGENT,
-        # 403 without a Referer from their own site
+        # The API requires a Referer from its own site.
         'Referer': 'https://%s/' % host,
         'Accept': 'application/json',
     })
@@ -471,5 +463,4 @@ def stuffer_items(game_version, grouped, opener=None):
 
 
 def keep_known(grouped, connus):
-    """The same groups with the ids their catalogue does not carry removed."""
     return [[a for a in groupe if a in connus] for groupe in grouped]

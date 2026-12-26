@@ -325,11 +325,9 @@ def main() -> None:
 
     if do_images:
         icons = ["--local-icons", str(local_raw / "img" / "item")] if args.from_client else []
-        client_dir = ["--client-dir", str(local_raw)] if args.from_client else []
         # --game-version defaults to dofus3
         step("item-images", [PY, "get_equipments4.py", *icons, *(["--first-hand"] if icons else [])], cwd=ITEMSCRAPER)
         step("resource-icons", [PY, "download_resource_icons.py", *icons], cwd=ITEMSCRAPER)
-        step("monster-images", [PY, "download_monster_images.py", *client_dir], cwd=ITEMSCRAPER)
 
     if do_data:
         if not local_raw:
@@ -467,6 +465,9 @@ def main() -> None:
     step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER)
 
     if do_images:
+        # Read from monster_names, which the drops and monster steps above write
+        client_dir = ["--client-dir", str(local_raw)] if args.from_client else []
+        step("monster-images", [PY, "download_monster_images.py", *client_dir], cwd=ITEMSCRAPER)
         # 'class': shared icon dir for dofus2, retro and touch, pages list every class spell
         step("spell-images", [
             PY, "-m", "itemscraper.download_spell_images",

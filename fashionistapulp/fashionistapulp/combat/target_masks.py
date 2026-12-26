@@ -1,10 +1,9 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Who an effect row lands on, read from its target mask."""
+"""Target masks for combat effects."""
 
 import re
 
-# Evil Peck hits 'H,I,M,D' for 15 and 'S' for 15 more, It's All Wet 'L,M' for 26 and 'I' for 13:
-# S, I and J are summons, M a monster, D a companion
+# S, I and J are summons. M is a monster and D is a companion.
 PLAYER_LETTERS = frozenset('AHL')
 SIDE_LETTERS = frozenset('acCAgsmljidhSMLJIDHx')
 HOLDS_FOR_ANYONE = frozenset('pr')
@@ -26,8 +25,8 @@ def _holds(letter, number, states, monster_id):
 
 
 def why_it_misses_a_player(mask, caster_id=None, caster_states=()):
-    """None when a row lands on an enemy player at full HP and in no state, NEVER when its mask
-    leaves players out, CONDITION when it asks a state or an HP level neither fighter has."""
+    """Return None for a hit on a full-HP player with no states, NEVER if players are excluded,
+    or CONDITION if a mask test fails."""
     tokens = mask_tokens(mask)
     if not PLAYER_LETTERS & set(tokens):
         return NEVER
@@ -49,5 +48,4 @@ def why_it_misses_a_player(mask, caster_id=None, caster_states=()):
 
 
 def reaches_a_player(mask):
-    """Whether a row can land on an enemy player."""
     return why_it_misses_a_player(mask) != NEVER

@@ -1,10 +1,4 @@
-"""Aptitude and set bonus rows laid over the invented Wakfu items of the solver tests.
-
-The invented database holds no aptitude table, so a test adds the raw rows
-the client would give: an ability with a line per point, or an ability copied
-from the real database, and a set with tiers. The solver then reads them the
-way it reads the real ones.
-"""
+"""Aptitude and set bonus fixtures for Wakfu solver tests."""
 
 from django.test import SimpleTestCase
 
@@ -21,13 +15,12 @@ BRACKET_81_110 = ('IsBattleground() and GetLevel("target") >= 81 '
 
 
 def forget(structure):
-    """Drop what the aptitude walker cached for this structure."""
     for name in ('_aptitude_tables', '_aptitude_hp_bounds'):
         structure.__dict__.pop(name, None)
 
 
 def action_of(structure, stat):
-    """An action whose template names this characteristic, added when missing."""
+    """Return or create an action ID for this stat's template."""
     text = '[#charac %s] [#1]' % stat.upper()
     for action, found in structure.aptitude_action_texts.items():
         if found == text:
@@ -43,7 +36,7 @@ def add_category(structure, category, unlock_levels):
 
 
 def add_ability(structure, ident, category, ddl, **lines):
-    """An ability that gives `per point` of each stat given, ddl 0 for no cap of its own."""
+    """Add per-point stat gains. A ddl of 0 means no aptitude cap."""
     structure.aptitude_abilities[ident] = (category, ddl)
     for number, (stat, per_point) in enumerate(sorted(lines.items())):
         effect_id = ident * 100 + number
@@ -54,7 +47,7 @@ def add_ability(structure, ident, category, ddl, **lines):
 
 
 def add_tier(structure, item_set, pieces, effect_id, criterion, **lines):
-    """A set bonus tier: a root under `criterion` whose group gives each stat given."""
+    """Add a set tier whose root effect applies the listed stats under criterion."""
     members = []
     for number, (stat, value) in enumerate(sorted(lines.items()), 1):
         leaf = effect_id * 10 + number
@@ -74,7 +67,7 @@ def add_set(structure, item_set, item_ids):
 
 
 def real_structure():
-    """The real Wakfu structure when it holds the aptitude tables, else None."""
+    """Return the real Wakfu structure when the aptitude tables are available, or None."""
     import os
     from fashionistapulp.fashionista_config import get_items_db_path
     if not os.path.exists(get_items_db_path('wakfu')):
@@ -85,11 +78,10 @@ def real_structure():
 
 
 class AptitudeCase(InventedItemsCase):
-    """Invented items with the aptitude rows that `aptitude_rows` adds."""
 
     @classmethod
     def aptitude_rows(cls, structure):
-        """Add abilities, categories and sets to the structure; the default adds none."""
+        """Hook for adding test abilities, categories and sets."""
 
     @classmethod
     def setUpClass(cls):
@@ -99,7 +91,7 @@ class AptitudeCase(InventedItemsCase):
 
     def solve(self, weights, forbidden=(), locked=(), level=LEVEL, class_id=None,
               aptitudes=SOLVE, battleground=False, full_set=True, levels=None):
-        """(build, worn) of hand weights; worn is None when no set exists."""
+        """Return (build, worn) for manual weights, with worn set to None if no set exists."""
         from fashionistapulp.wakfu_model import WakfuBuild
         build = WakfuBuild(self.structure, level, weights, forbidden, full_set,
                            locked=locked, class_id=class_id, aptitudes=aptitudes,
@@ -117,7 +109,7 @@ class AptitudeCase(InventedItemsCase):
 
 
 class NeedsTheRealTables(SimpleTestCase):
-    """A real Wakfu structure with the aptitude tables, or a skipped test."""
+    """Tests that require the real Wakfu aptitude tables."""
 
     def setUp(self):
         self.real = real_structure()

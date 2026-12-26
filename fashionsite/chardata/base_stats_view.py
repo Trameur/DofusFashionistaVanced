@@ -21,7 +21,7 @@ from django.views.decorators.http import require_POST
 from chardata.char_blobs import read_char_blob
 from chardata.models import CharBaseStats
 from chardata.util import (safe_int, get_char_or_raise, HttpResponseJson, build_section_url,
-                           redirect_to_build_section)
+                           base_stat_rows, redirect_to_build_section)
 from chardata.version_compat import filter_classes_for_version
 
 from fashionistapulp.dofus_constants import (CHARACTER_CLASSES, get_soft_caps_for, STATS_NAMES,
@@ -94,7 +94,7 @@ def section_whole(raw):
     return int((Decimal(text) + Decimal('0.5')).to_integral_value(rounding=ROUND_FLOOR))
 
 
-def store_base_stats(char, post, rows=None, whole=_whole):
+def store_base_stats(char, post, rows=None, whole=_whole, fields=None):
     """Stores the posted scrolls and points, clamped to what the game allows at the build's level; rows limits it to those stats."""
     max_scroll = max_scroll_for_version(char.game_version, char.level)
 
@@ -108,8 +108,14 @@ def store_base_stats(char, post, rows=None, whole=_whole):
             basestats = basestats_list[0]
         basestats.char = char
         basestats.stat = element_name
-        scrolled = _bounded(whole(post.get('scrolled_%s' % abr, 0)), max_scroll)
-        points = _bounded(whole(post.get('points_%s' % abr, 0)), MAX_TOTAL_VALUE)
+        scrolled = basestats.scrolled_value
+        points = basestats.total_value - scrolled
+        if fields is None or 'scrolled_' + abr in fields:
+            scrolled = whole(post.get('scrolled_' + abr, 0))
+        if fields is None or 'points_' + abr in fields:
+            points = whole(post.get('points_' + abr, 0))
+        scrolled = _bounded(scrolled, max_scroll)
+        points = _bounded(points, MAX_TOTAL_VALUE)
         basestats.total_value = _bounded(points + scrolled, MAX_TOTAL_VALUE)
         basestats.scrolled_value = scrolled
         basestats.save()
@@ -122,6 +128,17 @@ def posted_base_groups(post):
 def apply_edit_base_stats_group(char, post):
     """Stores the rows and the distribution box only when the build details page marks them as changed."""
     groups = posted_base_groups(post)
+    fields = set(post.getlist('setup_base_field'))
+    if fields:
+        rows = {key for _name, key in STATS_NAMES
+                if 'scrolled_' + key in fields or 'points_' + key in fields}
+        if rows:
+            store_base_stats(char, post, rows, section_whole, fields)
+        if DISTRIBUTION_FIELD in fields:
+            char.allow_points_distribution = posted_distribution(post)
+        if any(POINT_CAP_FIELD % key in fields for _name, key in STATS_NAMES):
+            store_point_caps(char, posted_point_caps(post, fields, point_caps(char)))
+        return
     if TABLE_GROUP in groups:
         store_base_stats(char, post, set(post.getlist(ROW_FIELD)), section_whole)
     if DISTRIBUTION_GROUP in groups:
@@ -141,10 +158,13 @@ def posted_distribution(post):
     return (raw is not None and
             str(raw).strip().lower() not in ('false', '0', 'no', 'off'))
 
-def posted_point_caps(post):
+def posted_point_caps(post, fields=None, current=None):
     """{stat key: cap} of the posted caps; an empty or unreadable one is no cap."""
-    caps = {}
+    caps = dict(current or {})
     for _name, abr in STATS_NAMES:
+        if fields is not None and POINT_CAP_FIELD % abr not in fields:
+            continue
+        caps.pop(abr, None)
         text = str(post.get(POINT_CAP_FIELD % abr, '')).strip()
         if NUMBER.fullmatch(text):
             caps[abr] = _bounded(section_whole(text), MAX_TOTAL_VALUE)
@@ -186,24 +206,20 @@ def _clamped_to_what_the_game_allows(stats, max_scroll):
     return ajuste
 
 
-def _get_stats(char):
+def _get_stats(char, rows=None):
+    if rows is None:
+        rows = base_stat_rows(char)
     stats = {}
-    for element_name, abr in STATS_NAMES:
-        basestats_list = CharBaseStats.objects.filter(char=char, stat=element_name)
-        if len(basestats_list) == 0:
-            stats['total_%s' % abr] = 0
-            stats['scrolled_%s' % abr] = 0
-        else:
-            basestats = basestats_list[0]
-            stats['total_%s' % abr] = basestats.total_value
-            stats['scrolled_%s' % abr] = basestats.scrolled_value       
+    for _name, abr, total, scrolled in rows:
+        stats['total_%s' % abr] = total
+        stats['scrolled_%s' % abr] = scrolled
     return stats
 
 
-def section_values(char):
+def section_values(char, rows=None):
     """What the Base characteristics section shows: a scroll above the cap lowered to it, points as total minus scrolls."""
     max_scroll = max_scroll_for_version(char.game_version, char.level)
-    stats = _clamped_to_what_the_game_allows(_get_stats(char), max_scroll)
+    stats = _clamped_to_what_the_game_allows(_get_stats(char, rows), max_scroll)
     values = {}
     for _name, abr in STATS_NAMES:
         scrolled = stats['scrolled_%s' % abr]
@@ -263,16 +279,18 @@ def _scroll_caps(game_version):
     return ladder
 
 
-def section_state(char):
+def section_state(char, rows=None):
     """The section values and summary the build details page replays on Discard and after a save."""
-    values = section_values(char)
+    values = section_values(char, rows)
     return {'values': values, 'summary': section_summary(values)}
 
 
-def base_stats_section(char, game_version, edit):
+def base_stats_section(char, game_version, edit, state=None):
     """The Base characteristics section: the stored table when editing, the creation scrolls otherwise."""
     from chardata.wizard_view import HUNDRED
-    values = section_values(char) if edit else _creation_values(game_version, char.level)
+    if edit and state is None:
+        state = section_state(char)
+    values = state['values'].copy() if edit else _creation_values(game_version, char.level)
     classes = filter_classes_for_version(CHARACTER_CLASSES, game_version)
     data = {'values': values,
             'caps': {char_class: get_soft_caps_for(game_version, char_class) for char_class in classes},
@@ -283,7 +301,7 @@ def base_stats_section(char, game_version, edit):
             'total': MAX_TOTAL_VALUE,
             'per_level': POINTS_PER_LEVEL}
     return {'edit': edit,
-            'summary': section_summary(values) if edit else '',
+            'summary': state['summary'] if edit else '',
             'max_scroll': max_scroll_for_version(game_version, char.level),
             'hundred': max_scroll_for_version(game_version, char.level) > HUNDRED,
             'stats': STATS_NAMES,

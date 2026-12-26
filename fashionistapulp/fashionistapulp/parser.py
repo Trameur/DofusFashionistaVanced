@@ -29,25 +29,20 @@ conn = sqlite3.connect('items.db')
 
 c = conn.cursor()
 
-# Create table
 c.execute('''CREATE TABLE sets
              (id INTEGER PRIMARY KEY AUTOINCREMENT, name text)''')
              
 for sets in tree.findall("S_Sets")[0].findall("S_Sets"):
-    # Insert a row of data
     c.execute("INSERT INTO sets (name) VALUES (?)", (sets.get("elem"),))         
 
 
-# Create table
 c.execute('''CREATE TABLE item_types
              (id INTEGER PRIMARY KEY AUTOINCREMENT, name text)''')
              
 for item_type in tree.findall("S_EquipmentTypes")[0].findall("S_EquipmentTypes"):
-    # Insert a row of data
     c.execute("INSERT INTO item_types (name) VALUES (?)", (item_type.get("elem"),))         
 
 
-# Create table
 c.execute('''CREATE TABLE items
              (id INTEGER PRIMARY KEY AUTOINCREMENT,
               name text, 
@@ -58,11 +53,9 @@ c.execute('''CREATE TABLE items
               FOREIGN KEY(item_set) REFERENCES sets(id))''')
              
 for item in tree.findall("S_Equipment")[0].findall("S_Equipment"):
-    # Insert a row of data
     c.execute("INSERT INTO items (name) VALUES (?)", (item.get("elem"),))
     
 
-# Create table
 c.execute('''CREATE TABLE stats
              (id INTEGER PRIMARY KEY AUTOINCREMENT, name text,
               key text)''')
@@ -155,7 +148,6 @@ WEAPON_TYPES = {
 }
 
 for stat in tree.findall("S_Attribute")[0].findall("S_Attribute"):
-    # Insert a row of data
     key = STAT_KEYS.get(stat.get("elem"), None)
     if key is None:
         print('Stat not known: %s' % stat.get("elem"))
@@ -163,7 +155,6 @@ for stat in tree.findall("S_Attribute")[0].findall("S_Attribute"):
         c.execute("INSERT INTO stats (name, key) VALUES (?, ?)",
                   (stat.get("elem"), key))
 for stat in PVP_STATS:
-    # Insert a row of data
     key = STAT_KEYS.get(stat, None)
     if key is None:
         print('Stat not known: %s' % stat.get("elem"))
@@ -184,7 +175,6 @@ for item in tree.findall("Pe_SetFromTheEquipment")[0].findall("EQUIP"):
 for item in tree.findall("P_EquipmentLevel")[0].findall("EQUIP"):  
     c.execute("UPDATE items SET level=? WHERE name = ?", (item.get("value"), item.get("elem")))
 
-# Create table
 c.execute('''CREATE TABLE stats_of_item
              (item INTEGER, stat INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id),
@@ -209,7 +199,6 @@ for item in tree.findall("P_AttributeFromEquipment")[0].findall("EQUIP"):
 
 
 
-# Create table
 c.execute('''CREATE TABLE set_bonus
              (item_set INTEGER, num_pieces_used INTEGER, stat INTEGER, value INTEGER,
               FOREIGN KEY(item_set) REFERENCES sets(id),
@@ -226,7 +215,6 @@ for sets in tree.findall("P_SetBonus")[0].findall("EQ_SET"):
                         stat, value) VALUES (?,?,?,?)''', 
                         (setid, n_slots.get("elem"), statid, stat.get("value")))                    
               
-# Create table
 c.execute('''CREATE TABLE min_stat_to_equip
              (item INTEGER, stat INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id),
@@ -241,7 +229,6 @@ for item in tree.findall("P_MinimumAttributeToEquip")[0].findall("EQUIP"):
         c.execute("INSERT INTO min_stat_to_equip (item, stat, value) VALUES (?,?,?)",
                   (itemid, statid, stat.get("value"),))      
 
-# Create table
 c.execute('''CREATE TABLE max_stat_to_equip
              (item INTEGER, stat INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id),
@@ -256,7 +243,6 @@ for item in tree.findall("P_MaximumAttributeToEquip")[0].findall("EQUIP"):
         c.execute("INSERT INTO max_stat_to_equip (item, stat, value) VALUES (?,?,?)",
                   (itemid, statid, stat.get("value"),))      
  
-# Create table
 c.execute('''CREATE TABLE min_rank_to_equip
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))''')
@@ -267,7 +253,6 @@ for item in tree.findall("P_MinimumRankToEquip")[0].findall("EQUIP"):
     c.execute("INSERT INTO min_rank_to_equip (item, value) VALUES (?,?)",
               (itemid, item.get("value"),))      
 
-# Create table
 c.execute('''CREATE TABLE min_align_level_to_equip
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))''')
@@ -279,7 +264,6 @@ for item in tree.findall("P_MinimumAlignLevelToEquip")[0].findall("EQUIP"):
               (itemid, item.get("value"),))      
 
             
-# Create table
 c.execute('''CREATE TABLE min_prof_level_to_equip
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))''')
@@ -291,7 +275,6 @@ for item in tree.findall("P_MinimumProfLevelToEquip")[0].findall("EQUIP"):
               (itemid, item.get("value"),))      
 
    
-# Create table
 c.execute('''CREATE TABLE weapon_is_onehanded
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))''')
@@ -303,7 +286,6 @@ for item in tree.findall("P_WeaponIsOneHanded")[0].findall("EQUIP"):
               (itemid, item.get("value"),))      
 
 
-# Create table
 c.execute('''CREATE TABLE weapon_crit_hits
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))''')
@@ -314,7 +296,6 @@ for item in tree.findall("P_CriticalHit")[0].findall("EQUIP"):
     c.execute("INSERT INTO weapon_crit_hits (item, value) VALUES (?,?)",
               (itemid, item.get("value"),))      
 
-# Create table
 c.execute('''CREATE TABLE weapon_crit_bonus
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))''')
@@ -325,7 +306,6 @@ for item in tree.findall("P_CriticalBonus")[0].findall("EQUIP"):
     c.execute("INSERT INTO weapon_crit_bonus (item, value) VALUES (?,?)",
               (itemid, item.get("value"),))      
 
-# Create table
 c.execute('''CREATE TABLE weapon_ap
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id))''')
@@ -336,7 +316,6 @@ for item in tree.findall("P_APtoHit")[0].findall("EQUIP"):
     c.execute("INSERT INTO weapon_ap (item, value) VALUES (?,?)",
               (itemid, item.get("value"),))      
 
-# Create table
 c.execute('''CREATE TABLE weapontype
              (id INTEGER PRIMARY KEY AUTOINCREMENT, name text, key text)''')
               
@@ -348,7 +327,6 @@ for stat in tree.findall("S_DEF_WeaponTypes")[0].findall("S_DEF_WeaponTypes"):
         c.execute("INSERT INTO weapontype (name, key) VALUES (?, ?)",
                   (stat.get("elem"), key))
 
-# Weapon weapontype
 c.execute('''CREATE TABLE weapon_weapontype
              (item INTEGER, weapontype INTEGER,
               FOREIGN KEY(item) REFERENCES items(id),
@@ -362,7 +340,6 @@ for item in tree.findall("Pe_WeaponType")[0].findall("EQUIP"):
     c.execute("INSERT INTO weapon_weapontype (item, weapontype) VALUES (?,?)",
               (itemid, weapontype,))
 
-# Weapon hits
 c.execute('''CREATE TABLE weapon_hits
              (item INTEGER, hit INTEGER, min_value INTEGER, max_value INTEGER, steals INTEGER,
               heals INTEGER, element text,
@@ -452,7 +429,6 @@ for itemid, raw_hits in damages.items():
                   (itemid, i, hit.min, hit.max, hit.steals_int(), hit.heals_int(),
                    hit.element_key()))
     
-# Save (commit) the changes
 conn.commit()
 
 conn.close()

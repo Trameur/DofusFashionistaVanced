@@ -1,10 +1,12 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Every hub page previews as itself when its link is pasted in a chat."""
+"""Shared previews must match their hub pages."""
 
 import re
 
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
+
+from chardata.guides_content import TITLE_LIMIT
 
 
 def _meta(page, nom):
@@ -36,7 +38,6 @@ class TheCaptureTagTests(SimpleTestCase):
         parent = engine.from_string(
             '{% load capture %}{% capture as t %}{% block title %}base'
             '{% endblock %}{% endcapture %}<title>{{ t }}</title><og>{{ t }}</og>')
-        # A child that overrides the block: both slots show the child's version
         from django.template.loader_tags import ExtendsNode  # noqa: F401
         from django.template import Template as T
         enfant = T('{% extends parent %}{% block title %}child{% endblock %}')
@@ -53,7 +54,6 @@ class EveryHubPagePreviewsItselfTests(TestCase):
         for url in re.findall(r'<loc>([^<]+)</loc>',
                               reponse.content.decode('utf-8')):
             chemin = re.sub(r'^https?://[^/]+', '', url)
-            # Shared builds have their own preview, kept by tests_the_link_preview_carries_the_build
             if '/s/' in chemin:
                 continue
             chemins.append(chemin)
@@ -70,8 +70,9 @@ class EveryHubPagePreviewsItselfTests(TestCase):
             html = page.content.decode('utf-8', 'replace')
             titre = _titre(html)
             og_titre = _meta(html, 'og:title')
-            # A guide previews its title without the site name: the page title starts with the preview or equals it
-            if not titre.startswith(og_titre):
+            # Guide preview titles omit the site name.
+            shown = og_titre if len(og_titre) <= TITLE_LIMIT else og_titre.partition(': ')[0].rstrip()
+            if not titre.startswith(shown):
                 faux.append((chemin, 'title', titre, og_titre))
             if _meta(html, 'description') != _meta(html, 'og:description'):
                 faux.append((chemin, 'description'))

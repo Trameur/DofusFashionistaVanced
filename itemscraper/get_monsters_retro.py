@@ -1,23 +1,8 @@
 #!/usr/bin/env python3
-"""Retro item -> monster drops index from Solomonk.fr, shaped like get_monsters.py.
+"""Build the Retro item drop index from Solomonk or client data.
 
 Usage (from repo root):
     python itemscraper/get_monsters_retro.py --output itemscraper/transformed_drops_retro.json
-
-A rate the main lang monsterdrops category gives otherwise is taken from
-there: it is the game's own file. Each one is printed.
-
-With --release beta nothing is asked from Solomonk, which shows the live
-servers: the beta rows come from the beta lang monsterdrops category where it
-differs from main's, the main rows are reused where it does not, and every
-main row is reused when the category does not answer. The counts are printed.
-
-With --from-client nothing is asked from Solomonk either: main's drops are the
-main lang monsterdrops category, and the rows of the current index are kept
-only for the monsters that category has no table for. Each one is printed.
-On 1.50.2 those are 10 monsters (499, 557, 558, 559, 560, 805, 844, 929, 1189
-and 2606): their rows come from Solomonk, last read for the update of
-2026-12-15. A later monster without a table has no source, so no row.
 """
 from __future__ import annotations
 
@@ -40,7 +25,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
 import retro_release  # noqa: E402
 
-# Solomonk only answers fr, en and es; pt and de come from Ankama below
+# Solomonk serves French, English and Spanish. Ankama supplies Portuguese and German.
 LANGUAGES: Sequence[str] = ("fr", "en", "es")
 DEFAULT_OUTPUT = Path("itemscraper/transformed_drops_retro.json")
 MAIN_DROPS = Path(__file__).resolve().parent / "transformed_drops_retro.json"
@@ -51,11 +36,11 @@ BASE = "https://solomonk.fr"
 AJAX = BASE + "/ajax/select_monster.php"
 REFERER = BASE + "/fr/monstres/chercher"
 PROGRESS_PAGES = 20
-BATCH = 10  # the endpoint only honours Q=10; larger values return an empty body
+BATCH = 10  # Larger Q values return an empty body.
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
-# The endpoint only answers when these collapse settings are sent.
+# The endpoint requires the collapse settings.
 COLLAPSE = {
     "CS[bestiaryCollapseSpells]": "true",
     "CS[bestiaryCollapseSubareas]": "true",
@@ -63,10 +48,10 @@ COLLAPSE = {
     "CS[bestiaryCollapseDropsTemporis]": "true",
 }
 
-# card-solo-monster-title also sits on a decorative div, hence the <a>
+# Decorative divs also use card-solo-monster-title.
 TITLE_RE = re.compile(
     r'card-solo-monster-title"><a[^>]*href="[^"]*?/(\d+)/[^"/]+"[^>]*>([^<]+)</a>')
-# Item link then ( <rate>%, the rate bare or in a span whose text is the rank 1 rate
+# The rank 1 rate follows the item link, either as text or inside a span.
 DROP_RE = re.compile(
     r'href="[^"]*?/(\d+)/[^"/]+"[^>]*>.*?</a>\s*\(\s*(?:<span[^>]*>\s*)?'
     r'([\d.,]+)\s*(?:</span>)?\s*%', re.S)
@@ -86,23 +71,23 @@ def _http_get_json(url: str, retries: int = 3, timeout: int = 30) -> Dict[str, A
             with urlopen(req, timeout=timeout) as resp:
                 raw = resp.read().decode("utf-8", "replace")
             if not raw.strip():
-                return None  # past the last page: empty body
+                return None
             return json.loads(raw)
         except (URLError, HTTPError, TimeoutError) as exc:
             last_err = exc
             print("  no answer (%s), try %d of %d" % (exc, attempt + 1, retries), flush=True)
             time.sleep(1.5 * (attempt + 1))
         except json.JSONDecodeError:
-            return None  # non-JSON => treat as end-of-data
+            return None
     raise RuntimeError("Solomonk request failed after %d retries: %s" % (retries, last_err))
 
 
 def _parse_drops(card_html: str) -> List[Tuple[int, float]]:
-    """Extract [(item_ankama_id, rate)] from one monster card's regular-drops block."""
+    """Return [(item Ankama ID, rate)] from the regular drops block."""
     start = card_html.find('data-collapse-target="bestiaryCollapseDrops"')
     if start == -1:
-        return []  # class invocations and some monsters have no drops
-    # Temporis drops are a seasonal server's own table, not regular drops.
+        return []  # Some monsters and class summons have no drops.
+    # Temporis has its own seasonal drop table.
     end = card_html.find("bestiaryCollapseDropsTemporis", start)
     region = card_html[start:end] if end != -1 else card_html[start:]
     drops: List[Tuple[int, float]] = []
@@ -117,7 +102,7 @@ def _parse_drops(card_html: str) -> List[Tuple[int, float]]:
 
 
 def _parse_cards(page_html: str) -> List[Tuple[int, str, List[Tuple[int, float]]]]:
-    """Parse one page into [(monster_id, monster_name, [(item_id, rate), ...])]."""
+    """Return [(monster ID, name, [(item ID, rate), ...])] for one page."""
     titles = list(TITLE_RE.finditer(page_html))
     cards: List[Tuple[int, str, List[Tuple[int, float]]]] = []
     for i, match in enumerate(titles):
@@ -133,7 +118,7 @@ def _parse_cards(page_html: str) -> List[Tuple[int, str, List[Tuple[int, float]]
 
 def _fetch_language(lang: str, delay: float, max_pages: int,
                     ) -> Dict[int, Dict[str, Any]]:
-    """Return {monster_id: {"name": str, "drops": [(item_id, rate)]}} for one lang."""
+    """Return {monster ID: {"name": name, "drops": [(item ID, rate)]}} for one language."""
     monsters: Dict[int, Dict[str, Any]] = {}
     offset = 0
     pages_done = 0
@@ -144,7 +129,6 @@ def _fetch_language(lang: str, delay: float, max_pages: int,
         data = _http_get_json("%s?%s" % (AJAX, query))
         cards = _parse_cards((data or {}).get("html") or "")
         if not cards:
-            # The endpoint sometimes serves an empty page mid-crawl
             empty_streak += 1
             if empty_streak > 2:
                 break
@@ -166,14 +150,11 @@ def _fetch_language(lang: str, delay: float, max_pages: int,
     return monsters
 
 
-# Ankama's Retro lang files, for the languages Solomonk lacks
 ANKAMA_LANGUAGES: Sequence[str] = ("pt", "de")
-# Far below this means the payload key moved
 MIN_ANKAMA_NAMES = 800
 
 
 def _ankama_lang_root(release: str = retro_release.MAIN) -> str:
-    """The lang root the Retro client of this release reads."""
     try:
         from download_retro_langs import lang_root
     except ImportError:
@@ -184,7 +165,7 @@ def _ankama_lang_root(release: str = retro_release.MAIN) -> str:
 
 
 def _ankama_manifest(lang: str, root: str) -> Dict[str, str]:
-    """{category: version} parsed from versions_<lang>.txt."""
+    """Map categories to versions from versions_<lang>.txt."""
     request = Request("%s/versions_%s.txt" % (root, lang),
                       headers={"User-Agent": USER_AGENT})
     with urlopen(request, timeout=60) as response:
@@ -200,10 +181,10 @@ def _ankama_manifest(lang: str, root: str) -> Dict[str, str]:
 def ankama_monster_names(languages: Sequence[str] = ANKAMA_LANGUAGES,
                          delay: float = 0.2, root: str | None = None
                          ) -> Dict[int, Dict[str, str]]:
-    """Monster names from Ankama's files, as {monster_ankama_id: {lang: name}}."""
+    """Return {monster Ankama ID: {language: name}} from the Ankama lang files."""
     try:
         from retro_swf_parser import parse_lang_swf
-    except ImportError:  # when run as a module
+    except ImportError:
         from itemscraper.retro_swf_parser import parse_lang_swf
 
     names: Dict[int, Dict[str, str]] = {}
@@ -242,7 +223,6 @@ def ankama_monster_names(languages: Sequence[str] = ANKAMA_LANGUAGES,
 
 def merge_ankama_names(index: Dict[str, Any],
                        languages: Sequence[str] = ANKAMA_LANGUAGES) -> int:
-    """Add the Ankama-only languages to monsters the index already has."""
     extra = ankama_monster_names(languages)
     ajoutes = 0
     for monsters in index.values():
@@ -260,7 +240,6 @@ def merge_ankama_names(index: Dict[str, Any],
 
 def count_named(index: Dict[str, Any],
                 languages: Sequence[str]) -> Dict[str, int]:
-    """How many distinct monsters carry a name in each language."""
     par_langue: Dict[str, set] = {lang: set() for lang in languages}
     for monsters in index.values():
         for monster in monsters:
@@ -283,7 +262,6 @@ def build_drops_index(languages: Sequence[str] = LANGUAGES,
         for monster_id, info in per_lang[lang].items():
             names_by_monster.setdefault(monster_id, {})[lang] = info["name"]
 
-    # pt and de from Ankama, only for monsters Solomonk already named
     if ankama_languages:
         for monster_id, extra in ankama_monster_names(
                 ankama_languages).items():
@@ -291,7 +269,6 @@ def build_drops_index(languages: Sequence[str] = LANGUAGES,
                 for lang, name in extra.items():
                     names_by_monster[monster_id].setdefault(lang, name)
 
-    # item_ankama_id -> {monster_ankama_id: rate}
     index: Dict[int, Dict[int, float]] = {}
     for monster_id, info in per_lang[primary].items():
         for item_id, rate in info["drops"]:
@@ -313,7 +290,7 @@ def build_drops_index(languages: Sequence[str] = LANGUAGES,
 
 
 def as2_number(value: Any) -> Any:
-    """A lang number as the client reads it: the parser takes an AS2 double with its two words swapped."""
+    """Decode a lang number stored as an AS2 double with its two words swapped."""
     if not isinstance(value, float):
         return value
     low, high = struct.unpack("<II", struct.pack("<d", value))
@@ -325,10 +302,10 @@ LANG_FAILURES = (OSError, ValueError, IndexError, struct.error, zlib.error, http
 
 def lang_drops(root: str, lang: str = "fr"
                ) -> Tuple[str | None, Dict[Tuple[int, int], Dict[str, Any]] | None]:
-    """(version, {(item id, monster id): entry}) of a lang tree's monsterdrops, (None, None) without one."""
+    """Return (version, {(item ID, monster ID): entry}), or (None, None) without the lang."""
     try:
         from retro_swf_parser import parse_lang_swf
-    except ImportError:  # when run as a module
+    except ImportError:
         from itemscraper.retro_swf_parser import parse_lang_swf
 
     version = _ankama_manifest(lang, root).get("monsterdrops")
@@ -354,7 +331,7 @@ def lang_drops(root: str, lang: str = "fr"
 
 
 def drop_rate(entry: Dict[str, Any]) -> float:
-    """The rate of the last grade on Solomonk's scale, the lang rate divided by its sr when it has one, as getDropRate does in the client's ItemDrop class."""
+    """Return the last numeric grade rate on Solomonk's scale."""
     rates = [rate for rate in entry.get("t") or [] if isinstance(rate, (int, float))]
     if not rates:
         return 0.0
@@ -365,7 +342,6 @@ def drop_rate(entry: Dict[str, Any]) -> float:
 
 
 def rate_inputs(entry: Dict[str, Any]) -> Tuple[Any, Any]:
-    """The fields of a lang entry that drive its rate."""
     return entry.get("t"), entry.get("sr")
 
 
@@ -373,7 +349,7 @@ def merge_release_drops(main_index: Dict[str, Any],
                         main_lang: Dict[Tuple[int, int], Dict[str, Any]] | None,
                         lang: Dict[Tuple[int, int], Dict[str, Any]] | None,
                         names_of) -> Tuple[Dict[str, Any], Dict[str, int]]:
-    """The drops index of a release: its lang where it differs from main's lang, main's rows elsewhere."""
+    """Return (drops index, counts), with changed rates from the release lang."""
     counts = {"read": 0, "reused": 0, "reused_unlisted": 0, "removed": 0,
               "zero_rate": 0, "left_out_as_main": 0, "reused_other_fields": 0}
     rows: Dict[Tuple[int, int], Dict[str, Any]] = {}
@@ -425,7 +401,7 @@ def merge_release_drops(main_index: Dict[str, Any],
 
 
 def build_release_drops(release: str, main_drops: Path) -> Tuple[Dict[str, Any], Dict[str, int]]:
-    """The drops index of a release other than main, with the counts it reports."""
+    """Return (drops index, counts) for a release other than main."""
     main_index = json.loads(main_drops.read_text(encoding="utf-8"))
     root = _ankama_lang_root(release)
     try:
@@ -471,7 +447,7 @@ def build_release_drops(release: str, main_drops: Path) -> Tuple[Dict[str, Any],
 
 def take_lang_rates(index: Dict[str, Any], lang: Dict[Tuple[int, int], Dict[str, Any]]
                     ) -> List[Tuple[int, int, float, float]]:
-    """Give the pairs of the index the rate of the lang where the two differ: [(item, monster, before, after)]."""
+    """Return changed rates as [(item ID, monster ID, old rate, new rate)]."""
     changed = []
     for item_id, monsters in index.items():
         for row in monsters:
@@ -502,7 +478,7 @@ def correct_from_main_lang(index: Dict[str, Any]) -> None:
 
 def client_drops(current: Dict[str, Any], lang: Dict[Tuple[int, int], Dict[str, Any]],
                  names: Dict[int, Dict[str, str]]) -> Tuple[Dict[str, Any], List[Tuple[int, int]]]:
-    """(drops index of the lang, pairs kept from the current one for the monsters the lang has no table for)."""
+    """Return (drops index, item and monster pairs kept from the current index)."""
     by_item: Dict[int, List[Dict[str, Any]]] = {}
     for (item_id, monster_id), entry in lang.items():
         if drop_rate(entry) > 0:
@@ -531,7 +507,6 @@ def build_client_drops(current: Dict[str, Any]) -> Dict[str, Any]:
     return index
 
 
-# Far below this means the markup moved
 MIN_PAIRS = 500
 
 

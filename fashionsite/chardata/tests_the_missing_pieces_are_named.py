@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The pieces a build wears that the catalogue no longer lists are named."""
+"""Builds must name equipped items missing from the catalogue."""
 
 import pickle
 
@@ -11,7 +11,6 @@ from chardata.models import Char
 
 class TheNamesComeFromTheLastCatalogueThatHadThemTests(SimpleTestCase):
 
-    # Three wild mounts with their Ankama id and French name; tamed mounts were renumbered, not lost
     TEMOINS = (
         (1, 'Wild Almond Dragoturkey', 'Dragodinde Amande Sauvage'),
         (6, 'Wild Ginger Dragoturkey', 'Dragodinde Rousse Sauvage'),

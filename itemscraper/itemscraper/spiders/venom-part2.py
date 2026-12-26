@@ -37,7 +37,6 @@ def get_ids():
     return items
 
 BASE_URL = 'https://www.dofus.com/en/mmorpg/encyclopedia/equipment/%d-age-old-amulet'
-#BASE_URL = 'https://www.dofus-touch.com/en/linker/ride?l=en&id=%d'
 STAT_TRANSLATE = {
     '% Power': 'Power',
     'Damage': 'Damage',
@@ -115,7 +114,6 @@ START_URLS = [BASE_URL % item_id for item_id in UNDER_100_IDS]
 structure = get_structure()
 
 class TouchVenom2Spider(scrapy.Spider):
-    #print START_URLS
     name = "venom_part2"
     download_delay=1
     allowed_domains = ["dofus.com"]
@@ -143,7 +141,7 @@ class TouchVenom2Spider(scrapy.Spider):
         if len(e.xpath('.//div[@class=\'ak-title\']/text()')) <= 0:
             item = MissingNo()
             item['ankama_id'] = this_item_id
-            item['removed'] = True #Gotta check if its not an item with only weird effects
+            item['removed'] = True
             yield item
             return
         

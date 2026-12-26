@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What the summons of a class land, from summon_damage/<version>.json. Only the weight tuner's blind gate reads it:
-no turn, page or solve may."""
+"""Summon damage tables from summon_damage/<version>.json for the weight tuner."""
 import json
 import os
 
@@ -12,7 +11,6 @@ NO_LIMIT = 99
 
 
 def summon_table(game_version):
-    """The version's file, empty when it has none."""
     if game_version not in _CACHE:
         path = os.path.join(_DIRECTORY, '%s.json' % game_version)
         if os.path.isfile(path):
@@ -24,13 +22,11 @@ def summon_table(game_version):
 
 
 def rank_at(spell, level):
-    """The highest rank of a class spell open at that level, None below the first one."""
     opened = [rank for rank in spell['ranks'] if rank['level'] <= level]
     return max(opened, key=lambda rank: rank['level']) if opened else None
 
 
 def stats_of(summon, level, percent_per_level, summoner=None):
-    """Its own characteristics raised by the summoner's level, plus the share it takes of the summoner's."""
     stats = {}
     for name in ATTACK_STATS:
         own = summon['stats'].get(name, 0)
@@ -41,7 +37,6 @@ def stats_of(summon, level, percent_per_level, summoner=None):
 
 
 def casts_allowed(cast):
-    """How many times one turn lets the summon cast it on a single target."""
     limits = [limit for limit in (cast['per_turn'], cast['per_target']) if limit]
     if cast['cooldown'] or cast.get('dies'):
         limits.append(1)
@@ -49,8 +44,7 @@ def casts_allowed(cast):
 
 
 def turn_damage(summon, stats, summoner=None):
-    """The most one summon lands on one target in one of its turns, with its full AP; the summoner's own
-    characteristics raise the rows it casts itself."""
+    """Return the most damage the summon can deal to one target in one turn."""
     of_the_summoner = {name: (summoner or {}).get(name, 0) for name in ATTACK_STATS}
     casts = summon['casts']
 
@@ -77,9 +71,8 @@ def turn_damage(summon, stats, summoner=None):
 
 
 def summoned_damage_per_ap(game_version, spell_id, level, summoner=None, priced=()):
-    """(least, most) one turn of the spell's summon lands over the spell's AP cost, the same number twice when the game
-    files settle it. Most is None when they do not even bound it. Rows whose (min, max) is in `priced` are the spell's
-    own rows already and count for nothing here."""
+    """Return (min, max) damage per AP. Max is None if the damage is unbounded by the data.
+    Rows in priced are already counted in the spell damage."""
     table = summon_table(game_version)
     spell = table['spells'].get(str(spell_id))
     rank = spell and rank_at(spell, level)

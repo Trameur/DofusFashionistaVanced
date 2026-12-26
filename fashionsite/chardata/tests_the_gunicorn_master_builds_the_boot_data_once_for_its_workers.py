@@ -81,12 +81,12 @@ class WithoutPreloadTheCachesWarmInAThreadTests(SimpleTestCase):
 
 class TheContainerPreloadsGunicornTests(SimpleTestCase):
 
-    def test_the_exec_line_carries_preload_after_the_flag_is_exported(self):
+    def test_the_exec_line_carries_preload_and_the_supervisor_sets_the_flag(self):
         with open(ENTRYPOINT, encoding='utf-8') as handle:
             script = handle.read()
-        command = re.search(r'^exec gunicorn (?:.*\\\n)*.*$', script, re.MULTILINE)
+        command = re.search(r'^exec python supervise_web.py .* gunicorn (?:.*\\\n)*.*$', script, re.MULTILINE)
         self.assertIsNotNone(command)
         self.assertIn('--preload', command.group(0).split())
-        exported = re.search(r'^export FASHIONISTA_PRELOAD=1$', script, re.MULTILINE)
-        self.assertIsNotNone(exported)
-        self.assertLess(exported.start(), command.start())
+        supervisor = os.path.join(os.path.dirname(ENTRYPOINT), 'fashionsite', 'supervise_web.py')
+        with open(supervisor, encoding='utf-8') as handle:
+            self.assertIn("FASHIONISTA_PRELOAD='1'", handle.read())

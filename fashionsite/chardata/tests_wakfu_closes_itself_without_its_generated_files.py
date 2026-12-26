@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A missing, old or cut Wakfu file closes Wakfu at start and leaves the rest of the site alone."""
+"""Missing, outdated or truncated data disables only Wakfu."""
 
 import contextlib
 import io

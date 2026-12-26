@@ -5,7 +5,7 @@
 {% load static_s3 %}
 {% load version_url %}
 
-{% block title %}{% capture as subject %}{{ head_title }}{% endcapture %}{% head_title subject %}{% endblock %}
+{% block title %}{% capture as subject %}{{ results_title }}{% endcapture %}{% head_title subject %}{% endblock %}
 {% block meta_description %}{{ head_desc }}{% endblock %}
 {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
 
@@ -22,12 +22,13 @@
 {% endblock %}
 
 {% block structured_data %}
+{% with version_label="Dofus "|add:current_game_version_seo %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "{{ guide.title|escapejs }}",
-  "description": "{{ guide.desc|escapejs }}",
+  "headline": "{{ head_title|escapejs }}{% if current_game_version_seo and version_label not in head_title %} - {{ version_label|escapejs }}{% endif %}",
+  "description": "{% if current_game_version_seo and version_label not in head_desc %}{{ version_label|escapejs }}. {% endif %}{{ head_desc|escapejs }}",
   "inLanguage": "{{ language|default:'en' }}",
   "datePublished": "{{ guide.published }}",
   "mainEntityOfPage": "{{ canonical_url }}",
@@ -35,6 +36,7 @@
   "publisher": {"@type": "Organization", "name": "Dofus Fashionista"}
 }
 </script>
+{% endwith %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",

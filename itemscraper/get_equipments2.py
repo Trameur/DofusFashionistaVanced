@@ -386,17 +386,16 @@ for item in equipment_data['en']['items']:
         transformed_item["crit_bonus"] = item["critical_hit_bonus"]
     if "effects" in item:
         transformed_item["stats"] = [effect_row(eff) for eff in item["effects"]]
-        for eff in item["effects"]:
-            if eff["type"]["name"] == '-special spell-':
-                special_spell_effects = [eff for eff in item.get('effects', []) if eff['type']['name'] == '-special spell-']
-                for eff in special_spell_effects:
-                    # Add special spell descriptions in different languages
-                    for lang in LANGUAGES:
-                        lang_item = next((i for i in equipment_data[lang]['items'] if i['ankama_id'] == item['ankama_id']), None)
-                        if lang_item:
-                            lang_special_spell = next((e['formatted'] for e in lang_item.get('effects', []) if e['type']['name'] == '-special spell-'), None)
-                            if lang_special_spell:
-                                transformed_item[f"special_spell_{lang}"] = lang_special_spell
+        if any(eff["type"]["name"] == '-special spell-' for eff in item["effects"]):
+            for lang in LANGUAGES:
+                lang_item = next((i for i in equipment_data[lang]['items']
+                                  if i['ankama_id'] == item['ankama_id']), None)
+                if lang_item is None:
+                    continue
+                lines = dict.fromkeys(e['formatted'] for e in lang_item.get('effects') or []
+                                      if e.get('type', {}).get('name') == '-special spell-' and e.get('formatted'))
+                if lines:
+                    transformed_item[f"special_spell_{lang}"] = '\n'.join(lines)
 
         if effect_texts is not None:
             special = {lang: transformed_item[f"special_spell_{lang}"] for lang in LANGUAGES

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The answer to a form whose token is no longer the browser's: what was typed can be sent again."""
+"""Show a retry page for forms with an expired CSRF token."""
 
 from urllib.parse import urlsplit
 
@@ -11,12 +11,11 @@ from django.views.decorators.cache import never_cache
 
 from chardata.util import set_response
 
-# These act on whoever is signed in, who may not be the reader the page was made for
+# These actions apply to the account signed in at submission.
 ACCOUNT_ACTIONS = frozenset((
     'save_account', 'change_password', 'request_account_deletion', 'delete_account_with_password',
     'save_settings', 'save_swap_setting'))
 
-# The page they are sent from names what goes, a button here would not
 DELETIONS = frozenset((
     'confirm_account_deletion', 'delete_projects', 'delete_comment', 'inventory_folder_delete',
     'workshop_clear', 'workshop_reset_stock', 'admin_import_failure_delete', 'disconnect'))
@@ -27,7 +26,7 @@ MOST_CHARACTERS_SENT_BACK = 200000
 
 
 def from_a_script(request):
-    # The service worker fetches pages too: those still accept html
+    # The service worker also requests HTML pages.
     return (request.headers.get('X-Requested-With') == 'XMLHttpRequest'
             or (request.headers.get('Sec-Fetch-Dest') == 'empty'
                 and 'text/html' not in request.headers.get('Accept', '')))
@@ -39,7 +38,7 @@ def _on_this_site(request, address):
 
 
 def _fields_to_send_again(request):
-    """The posted pairs, or None when they must not be offered again."""
+    """Return a list of (field name, value) pairs, or None when replay is blocked."""
     match = request.resolver_match
     if (request.method != 'POST'
             or not _on_this_site(request, request.headers.get('Origin'))
@@ -64,7 +63,6 @@ def page_of_the_form(request):
 
 @never_cache
 def expired_page(request, reason=''):
-    # Also gives the browser the cookie it may have lost, so that the next try passes
     get_token(request)
     if from_a_script(request):
         text = _('This page was open for too long. Try again.')

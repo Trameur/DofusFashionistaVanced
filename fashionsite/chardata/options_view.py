@@ -38,12 +38,10 @@ from chardata.views import forbidden
 
 def _inventory_folders_for(request, char):
     """Folders the project owner can restrict the solver to (own chars only)."""
-    if not request.user.is_authenticated or char.owner != request.user:
+    if not request.user.is_authenticated or char.owner_id != request.user.pk:
         return []
-    from chardata.inventory_view import get_user_folders
-    return [{'id': folder.id, 'name': folder.name,
-             'count': folder.items.count()}
-            for folder in get_user_folders(request.user, char.game_version)]
+    from chardata.inventory_view import _counted_folders, _folder_payload
+    return _folder_payload(_counted_folders(request.user, char.game_version))
 
 
 def parse_inventory_options(request, char, options):

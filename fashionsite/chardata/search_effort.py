@@ -48,6 +48,9 @@ def level_text(level, standard_seconds=TIME_LIMIT_SECONDS, wakfu=False):
         values['extra'] = EXTENSION_SECONDS
         return gettext('Up to %(seconds)s seconds. If nobody is waiting, the search may run for '
                        'up to %(extra)s more seconds.') % values
+    if level.key == 'max' and wakfu:
+        return gettext('One search of up to %(minutes)s min, run one at a time. Mostly useful from '
+                       'level 200: below, it usually ends on the same set as a shorter search.') % values
     if level.key == 'max':
         return gettext('One search of up to %(minutes)s min, run one at a time. Often ends on the '
                        'same set as a shorter search: meant for builds whose minimums are very '

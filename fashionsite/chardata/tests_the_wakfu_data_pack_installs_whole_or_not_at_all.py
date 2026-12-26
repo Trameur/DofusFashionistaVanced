@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""install_wakfu_data.sh puts a whole pack in place, or leaves the tree as it was."""
+"""A Wakfu data pack installs in full or leaves the tree intact."""
 
 import hashlib
 import io
@@ -40,7 +40,7 @@ BASH = _bash()
 
 
 def _posix(path):
-    """The path without the drive colon, which tar reads as a host name."""
+    """Return a shell path without the drive colon tar treats as a host separator."""
     path = Path(path)
     return '/%s/%s' % (path.drive[0].lower(), path.as_posix()[3:]) if path.drive else str(path)
 

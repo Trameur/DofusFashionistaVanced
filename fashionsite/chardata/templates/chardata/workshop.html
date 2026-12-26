@@ -74,8 +74,11 @@
 
         <ul class="ws-list" id="ws-list">
             {% for it in workshop_items %}
-            <li class="ws-card brown-box" data-workshop-id="{{ it.id }}" data-item-id="{{ it.item_id }}"
-                data-order="{{ forloop.counter0|unlocalize }}" data-level="{{ it.level|default:0|unlocalize }}"{% if it.missing %} data-missing="1"{% endif %}>
+            <li class="ws-card brown-box" data-workshop-id="{{ it.id|unlocalize }}"
+                data-item-id="{{ it.item_id|unlocalize }}"
+                data-order="{{ forloop.counter0|unlocalize }}"
+                data-level="{{ it.level|default:0|unlocalize }}"
+                {% if it.missing %}data-missing="1"{% endif %}>
                 <div class="ws-head">
                     {% if it.image_url %}
                     <img src="{{ it.image_url }}" alt="" class="ws-head-img">
@@ -102,17 +105,19 @@
                             <span aria-hidden="true">×</span>
                             <input type="text" inputmode="numeric" pattern="[0-9]*"
                                    class="ws-num pretty-input ws-qty-input"
-                                   value="{{ it.quantity }}" data-workshop-id="{{ it.id }}"
+                                   value="{{ it.quantity|unlocalize }}"
+                                   data-workshop-id="{{ it.id|unlocalize }}"
                                    aria-label="{% blocktrans with name=it.name %}Quantity for {{ name }}{% endblocktrans %}">
                         </label>
-                        <button type="button" class="ws-remove" data-workshop-id="{{ it.id }}"
+                        <button type="button" class="ws-remove"
+                                data-workshop-id="{{ it.id|unlocalize }}"
                                 aria-label="{% blocktrans with name=it.name %}Remove {{ name }} from the workshop{% endblocktrans %}">
                             <span class="fm-ico fm-ico-close" aria-hidden="true"></span>
                         </button>
                     </div>
                 </div>
                 <div class="ws-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>
-                <ul class="ws-res" data-item-id="{{ it.item_id }}"></ul>
+                <ul class="ws-res" data-item-id="{{ it.item_id|unlocalize }}"></ul>
                 <div class="ws-foot">
                     <span class="ws-status">
                         <span class="fm-ico" aria-hidden="true"></span>
@@ -120,11 +125,15 @@
                     </span>
                     {% if not it.missing and not it.no_recipe %}
                     <div class="ws-card-bulk">
-                        <button type="button" class="ws-mini-btn ws-all-zero" data-item-id="{{ it.item_id }}"
+                        <button type="button" class="ws-mini-btn ws-all-zero"
+                                data-item-id="{{ it.item_id|unlocalize }}"
                                 aria-label="{% blocktrans with name=it.name %}Set every resource on {{ name }} to 0{% endblocktrans %}">{% trans "All to 0" %}</button>
-                        <button type="button" class="ws-mini-btn ws-all-max" data-item-id="{{ it.item_id }}"
+                        <button type="button" class="ws-mini-btn ws-all-max"
+                                data-item-id="{{ it.item_id|unlocalize }}"
                                 aria-label="{% blocktrans with name=it.name %}Set every resource on {{ name }} to its needed amount{% endblocktrans %}">{% trans "All to max" %}</button>
-                        <button type="button" class="ws-mini-btn ws-craft-btn" data-workshop-id="{{ it.id }}" data-item-id="{{ it.item_id }}"
+                        <button type="button" class="ws-mini-btn ws-craft-btn"
+                                data-workshop-id="{{ it.id|unlocalize }}"
+                                data-item-id="{{ it.item_id|unlocalize }}"
                                 aria-label="{% blocktrans with name=it.name %}Craft {{ name }}{% endblocktrans %}" hidden>{% trans "Craft 1" %}</button>
                     </div>
                     {% endif %}

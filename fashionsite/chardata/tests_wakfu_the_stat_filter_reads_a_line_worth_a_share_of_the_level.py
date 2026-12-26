@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A line that gives a share of the wearer's level is found by the stat filter of the items."""
+"""The Wakfu stat filter must find bonuses based on the wearer's level."""
 import os
 
 from django.test import SimpleTestCase

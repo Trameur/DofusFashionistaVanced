@@ -184,7 +184,9 @@ def record_arrival(found, language, country, human):
             key.update(source=OVERFLOW_SOURCE, medium=OVERFLOW_SOURCE, campaign='')
             if VisitSource.objects.filter(**key).update(count=F('count') + 1):
                 return
-        VisitSource.objects.get_or_create(defaults={'count': 1}, **key)
+        row, created = VisitSource.objects.get_or_create(defaults={'count': 1}, **key)
+        if not created:
+            VisitSource.objects.filter(pk=row.pk).update(count=F('count') + 1)
 
 
 class PrivateForSignedInMiddleware:

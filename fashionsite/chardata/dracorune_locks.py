@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The Dracorune a player cannot take off a locked piece: options key {slot: variant key}, kept only while the slot stays locked on that piece."""
+"""Dracorune locks store a variant key per slot while the same piece stays locked."""
 
 import pickle
 
@@ -14,7 +14,7 @@ KEY = 'dracorune_locks'
 
 
 def stored_locks(char):
-    """{slot: variant key} the build holds, empty when none."""
+    """Return the stored {slot: variant key} map."""
     if not char.options:
         return {}
     locks = read_char_blob(char.options, {}, 'options', char).get(KEY)
@@ -22,7 +22,7 @@ def stored_locks(char):
 
 
 def valid_locks(locks, inclusions, version):
-    """The entries whose slot is locked on a piece that still takes that rune, {slot: variant key}."""
+    """Return {slot: variant key} for locked pieces that can still take the rune."""
     runes = readable_runes(version) if locks and isinstance(locks, dict) else None
     if not runes or not isinstance(inclusions, dict):
         return {}
@@ -48,7 +48,7 @@ def _save(char, locks):
 
 
 def drop_changed_locks(char, new_inclusions):
-    """Forgets the rune of every slot whose lock is gone or holds another piece than the one saved now."""
+    """Clear rune locks for slots whose piece lock is removed or changed."""
     locks = stored_locks(char)
     if not locks:
         return
@@ -61,14 +61,14 @@ def drop_changed_locks(char, new_inclusions):
 
 
 def record_lock(char, slot, item_id):
-    """Locks the rune the saved solution puts on that slot's piece, nothing when it carries none."""
+    """Lock the rune from the slot's saved solution."""
     if readable_runes(char.game_version) is None:
         return
     _store(char, slot, _rune_in_solution(char, slot, item_id))
 
 
 def lock_rune(char, slot, item_id, key):
-    """Locks the variant key on the slot's locked piece, no rune when key is None; True when the slot now holds key."""
+    """Lock a variant or clear it with None. Return whether the slot holds that key."""
     from chardata.lock_forbid import get_inclusions_dict
     if (readable_runes(char.game_version) is None
             or get_inclusions_dict(char).get(slot) != item_id):
@@ -94,14 +94,14 @@ def _store(char, slot, key):
 
 
 def rune_slots(version):
-    """The version's slots a Dracorune goes on, none without a runes file."""
+    """Return the slots that accept Dracorunes in this version."""
     runes = readable_runes(version)
     return [slot for slot in slots_for(version)
             if dracorunes.eligible(SLOT_NAME_TO_TYPE[slot], runes)]
 
 
 def locked_runes(char):
-    """{slot: (variant key, label)} of the locked pieces that keep a Dracorune."""
+    """Return {slot: (variant key, label)} for locked Dracorunes."""
     from chardata.lock_forbid import get_inclusions_dict
     from chardata.solution_result import dracorune_label
     locks = stored_locks(char)
@@ -127,7 +127,7 @@ def _rune_in_solution(char, slot, item_id):
 
 
 def forget_stale_locks(char, options):
-    """options without the entries of slots no longer locked on a piece taking that rune."""
+    """Drop rune locks for slots without an eligible locked piece."""
     from chardata.lock_forbid import get_inclusions_dict
     locks = options.get(KEY)
     if not locks:
@@ -142,7 +142,6 @@ def forget_stale_locks(char, options):
 
 
 def locks_above_count(char, options):
-    """True when the runes of locked pieces outnumber the runes the build allows."""
     locks = options.get(KEY)
     if not locks:
         return False

@@ -23,8 +23,7 @@ except ImportError:
 ROUND, TURN, TURN_END = [1003], [1001], [1002]
 ODD, EVEN = ('(GetFightCurrentTableTurn() %% 2) == %d' % rest for rest in (1, 0))
 FIRE, WATER = 122, 123
-# Penalties behind a test the fight settles (the weapon of the hit, the spell cast
-# or an earlier action), or that belong to another passive of the deck
+# Penalties tied to a weapon, spell, earlier action, or another passive.
 LEFT_OUT = {
     ('state', 1348, 'ap'), ('state', 6817, 'final_dmg_in_percent'),
     ('state', 6818, 'final_dmg_in_percent'), ('state', 8379, 'final_dmg_in_percent'),
@@ -35,7 +34,7 @@ LEFT_OUT = {
 
 
 def on(verbs=(), ends=()):
-    """The seven arrays of an effect that comes with `verbs` and goes with `ends`."""
+    """Seven trigger arrays with start verbs and end conditions in their slots."""
     found = [[] for _ in range(7)]
     found[generator.TRIGGER_LETTERS.index('V')] = list(verbs)
     found[generator.TRIGGER_LETTERS.index('S')] = list(ends)
@@ -43,7 +42,7 @@ def on(verbs=(), ends=()):
 
 
 def told(*effects):
-    """The entry of a state whose one effect is the first of `effects`, the others under it."""
+    """A state entry with the first effect at the top level and the others nested."""
     texts = {'texts': {'state_names': {'en': {}}, 'state_descriptions': {'en': {}},
                        'spell_names': {'en': {}}, 'effect_texts': {'en': {}},
                        'action_texts': {'en': dict(

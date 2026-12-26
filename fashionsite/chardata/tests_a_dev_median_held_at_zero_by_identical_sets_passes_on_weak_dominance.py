@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A dev median of zero that identical sets cause passes the dev gain when no pair loses more than a hundredth and a
-pair gains more than a hundredth; every other zero median still fails it."""
+"""A zero dev median can pass with identical sets and weak dominance."""
 from django.test import SimpleTestCase
 
 from chardata import tests_a_weight_cell_ships_only_when_both_folds_agree as pooling
@@ -12,7 +11,7 @@ GLASSCANNON = tuning.Cell('Iop', ('str',), 'glasscannon', '200')
 
 
 def _pair(lo, hi=None, same=False):
-    """A pair whose table scores `lo` and `hi` above the engine's zero at both ends, on the same set or another."""
+    """A pair with gains lo and hi and an optional identical set."""
     hi = lo if hi is None else hi
     pair = pooling._pair()
     for side, scores in (('engine', (0.0, 0.0)), ('table', (lo, hi))):
@@ -101,7 +100,6 @@ class AMedianAtZeroThatTheWeakDominanceDoesNotCoverStillFailsTests(SimpleTestCas
 
 
 class _IdenticalRunner(doors._Runner):
-    """The dev door, whose solves on the pooled ratios of the tiers in `same` give the engine's own set."""
 
     def __init__(self, same=('high', 'mid', 'rest'), **options):
         super().__init__(**options)

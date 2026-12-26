@@ -31,24 +31,20 @@ import logging
 logger = logging.getLogger(__name__)
 
 def contact(request):
-    # Empty for an anonymous reader, and for an account that carries no address
-    # of its own; the template falls back to the two plain fields there.
+    # The template shows separate fields when the account has no address.
     known_email = ''
     if request.user.is_authenticated:
         known_email = (request.user.email or '').strip()
     return set_response(request,
                         'chardata/contacts.html',
                         {'form': ContactForm(),
-                         # Same page under every version; canonical at the unversioned address, like /about/ and /faq/
                          'canonical_path': version_free_canonical('contact'),
                          'known_email': known_email})
 
-# ContactForm declares every field required and this view never used it, so an
-# empty submission arrived as "Fashionista Form:" with an empty body.
 MAX_SUBJECT = 200
 MAX_NAME = 100
 MAX_EMAIL = 254
-MAX_MESSAGE = 10000  # the textarea's own maxlength
+MAX_MESSAGE = 10000  # Matches the contact form textarea limit.
 
 NO_NAME = '(no name given)'
 NO_ADDRESS = '(no address given)'
@@ -69,8 +65,6 @@ def send_email(request):
             or len(name) > MAX_NAME or len(from_email) > MAX_EMAIL):
         return HttpResponseRedirect(version_reverse(request, 'nomessage'))
 
-    # A typo in the address is no reason to drop somebody's message; say in the
-    # mail itself that there is no way to answer it.
     reply_to = NO_ADDRESS
     if from_email:
         reply_to = from_email

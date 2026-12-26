@@ -24,6 +24,16 @@
     padding-bottom: 5px;
 }
 
+.forbidden-resource button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
 .resource-icon {
     width: 24px;
     height: 24px;

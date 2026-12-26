@@ -9,14 +9,10 @@ ROOT = Path(__file__).resolve().parents[2]
 DATABASE = ROOT / 'fashionistapulp' / 'fashionistapulp' / 'items_wakfu.db'
 CLIENTS = ROOT / 'itemscraper' / 'wakfu_client'
 
-# The encyclopedia names these spells wrongly (its names are shifted by one
-# among the Sacrier ones, and a few classes renamed theirs); the client's own
-# text is right. Known difference, the harvest is not fixed here.
+# The encyclopedia shifts some French Sacrier names by one spell.
 HARVEST_NAMES_THAT_DIFFER_FROM_THE_CLIENT_IN_FRENCH = (
     4720, 5030, 5041, 5043, 5044, 5045, 5047, 6845, 6942, 7064, 7084, 7211)
-# Eight more spells differ in the other languages, and one more in Spanish
 MORE_IN_EVERY_OTHER_LANGUAGE = (4581, 4583, 4596, 4597, 4607, 4609, 4610, 5124)
-# Since 1.94 the Portuguese client renames fourteen Rogue spells the harvest still names
 ROGUE_IN_PORTUGUESE = (6464, 6466, 6467, 6470, 6474, 6475, 6476, 6480, 6485, 6486, 6487, 6491,
                        6492, 6493)
 HARVEST_NAMES_THAT_DIFFER_FROM_THE_CLIENT = {
@@ -28,13 +24,12 @@ HARVEST_NAMES_THAT_DIFFER_FROM_THE_CLIENT = {
     'es': HARVEST_NAMES_THAT_DIFFER_FROM_THE_CLIENT_IN_FRENCH + MORE_IN_EVERY_OTHER_LANGUAGE
     + (4595,),
 }
-# The spells whose range the client and the encyclopedia give differently (none since 1.94)
 RANGE_DIFFERS = set()
 ELEMENT_CODES = {'FIRE': 1, 'WATER': 2, 'EARTH': 3, 'AIR': 4, None: 9}
 SET_ASIDE_FROM_THE_HARVEST = 5150
 APPLY_MASTERY = 120
 PETS_WITH_FIXED_EFFECTS = {128, 262, 263, 264, 265}
-# Client item type of a pet skin: a pet row whose item is one wears nothing
+# A pet row using item type 827 has no wearable item.
 PET_SKIN_TYPE = 827
 
 
@@ -43,7 +38,6 @@ def straight(text):
 
 
 class TheWakfuClientSpellsPetsAndMonstersHoldTheCountsTheGameHasTests(TestCase):
-    """Guards on the real items_wakfu.db, skipped where it is not built."""
 
     @classmethod
     def setUpClass(cls):
@@ -78,7 +72,7 @@ class TheWakfuClientSpellsPetsAndMonstersHoldTheCountsTheGameHasTests(TestCase):
         return self.conn.execute('SELECT COUNT(*) FROM %s' % table).fetchone()[0]
 
     def tables(self):
-        """tables.json of the decoded client the database was built from."""
+        """Return tables.json from the client version used to build the database."""
         if not hasattr(type(self), '_tables'):
             (client,) = self.conn.execute('SELECT client_version FROM data_version').fetchone()
             path = CLIENTS / (client or '') / 'tables.json'
@@ -89,7 +83,7 @@ class TheWakfuClientSpellsPetsAndMonstersHoldTheCountsTheGameHasTests(TestCase):
         return type(self)._tables
 
     def tables_item_types(self):
-        """{item id: client item type} of the decoded client's item table."""
+        """Return {item ID: client item type} from the decoded item table."""
         self.tables()
         (client,) = self.conn.execute('SELECT client_version FROM data_version').fetchone()
         decoded = json.loads((CLIENTS / client / 'decoded.json').read_text(encoding='utf-8'))

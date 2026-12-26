@@ -45,7 +45,7 @@ class SharedWakfuCase(ResultPageCase):
 class GalleryTests(SharedWakfuCase):
     def test_a_shared_build_is_listed_with_its_link_its_role_and_its_figures(self):
         page = self.text('/wakfu/sharedbuilds/')
-        self.assertIn('/wakfu/s/shared/%s/' % encode_char_id(self.char.id), page)
+        self.assertIn('/wakfu/s/iop-110/%s/' % encode_char_id(self.char.id), page)
         self.assertIn('Iop 110', page)
         self.assertIn('Damage, Melee, Single target', page)
         self.assertIn('>2,000<', page)

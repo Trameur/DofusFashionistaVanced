@@ -55,6 +55,7 @@ def _best_turn(char, solution, game_version):
 
 def _busy():
     response = HttpResponse(status=503)
+    response['X-Fashionista-Card-Busy'] = '1'
     response['Retry-After'] = '30'
     response['Cache-Control'] = 'no-store'
     response._has_been_logged = True

@@ -25,7 +25,6 @@ UNDER_100_IDS = []
 
 
 
-#WEAPON_IDS = []
 structure = get_structure()
 a = 0
 for item in structure.get_available_items_list():
@@ -33,10 +32,6 @@ for item in structure.get_available_items_list():
         ankama_id = item.ankama_id
         if ankama_id:
             UNDER_100_IDS.append(ankama_id)
-            #if a >= 1500 and a < 1800:
-            #WEAPON_IDS.append(ankama_id) 
-        #a += 1
-#WEAPON_IDS = [11471]
 BASE_URL = 'https://www.dofus.com/en/mmorpg/encyclopedia/equipment/%d-age-old-amulet'
 STAT_TRANSLATE = {
     '% Power': 'Power',
@@ -108,9 +103,6 @@ STAT_TRANSLATE = {
     '% Weapon Damage': '% Weapon Damage',
     '% Spell Damage': '% Spell Damage',
 }
-#ID = 8993
-#ID = 14084
-#ID = 15495
 
 START_URLS = [BASE_URL % item_id for item_id in UNDER_100_IDS]
 

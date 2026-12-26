@@ -41,7 +41,6 @@ def main(json_file):
         c = conn.cursor()
         item_id, weapon_name = get_item_id_and_name_for_ankama_profile(c, 'items', ankama_profile)
         conn.close()
-        #print item_id
         if item_id is not None:
             store_weapon_data(item_id, weapon_name, weapon)
 

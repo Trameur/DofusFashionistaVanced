@@ -24,11 +24,16 @@
             <label class="wk-field"><span>{% trans "Character Name" context "wakfu" %}</span>
                 <input class="wk-input" type="text" name="charname" maxlength="50"
                        value="{{ form.char_name }}" autocomplete="off"></label>
-            <label class="wk-field"><span>{% trans "Character Level" context "wakfu" %}</span>
+            <div class="wk-field">
+                <label for="wk-level">{% trans "Character Level" context "wakfu" %}</label>
                 <input class="wk-input" type="number" id="wk-level" name="level" min="1"
                        max="{{ form.top_level }}" value="{{ form.level|default_if_none:'' }}"
                        inputmode="numeric"{% if refusals.level %}
-                       aria-invalid="true"{% endif %}></label>
+                       aria-invalid="true" aria-describedby="wk-level-error"{% endif %}>
+                {% if refusals.level %}
+                <span id="wk-level-error">{{ refusals.level }}</span>
+                {% endif %}
+            </div>
             <label class="wk-field"><span>{% trans "Build Name" %}</span>
                 <input class="wk-input" type="text" name="project" maxlength="50" value="{{ form.name }}" autocomplete="off" placeholder="{% trans "Class and level when left empty" %}"></label>
         </div>

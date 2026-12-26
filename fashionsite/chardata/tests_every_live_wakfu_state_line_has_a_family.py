@@ -18,7 +18,6 @@ except ImportError:
 FAMILIES = 'ABCDEFGHIJ'
 KINDS = ('normal', 'relic', 'epic', 'gear', 'passives')
 TOTALS = {'normal': 157, 'relic': 47, 'epic': 32, 'gear': 54}
-# States of each kind by family, as the generator counted them on game 1.93.1 and 1.94.3
 FAMILY_COUNTS = {
     'normal': dict(A=26, B=5, C=3, D=5, E=83, F=8, G=8, H=12, I=1, J=6),
     'relic': dict(A=2, B=0, C=0, D=1, E=30, F=2, G=7, H=4, I=1, J=0),
@@ -41,7 +40,7 @@ def effect(ident, action, params=(), criterion='', triggers=NO_TRIGGER, levels=(
 
 
 def invented():
-    """Six invented states: one of each family the solver reads, and three it does not."""
+    """Build fixture tables for counted and uncounted state effects."""
     conversion = [0] * 12 + [52, 0, 0, 0, 1, 0]
     shaped = [0] * 12 + [52, 0, 0, 0, 0, -8, 0, 2]
     effects = [
@@ -156,7 +155,6 @@ class TheInventedStatesFallIntoTheirFamiliesTests(TestCase):
 
 
 class TheLiveWakfuSpecialItemsBlockGivesEveryLineAFamilyTests(TestCase):
-    """Guards on the generated block, skipped where it is not written."""
 
     def setUp(self):
         if block is None:
@@ -176,7 +174,7 @@ class TheLiveWakfuSpecialItemsBlockGivesEveryLineAFamilyTests(TestCase):
                 if found == kind}
 
     def totals(self):
-        """TOTALS and the passives: the client's passive spells of a class or of every class."""
+        """Return counts by kind, including the passive count from client files."""
         folder = generator.CLIENT_DIR / block.CLIENT_VERSION
         if not (folder / 'tables.json').exists():
             self.skipTest('the decoded client the block was generated from is not here')

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Public user profile page + follow / unfollow endpoints + follower feed."""
+"""Public profiles, follow actions and the build feed."""
 
 import logging
 
@@ -33,7 +33,6 @@ FEED_BUILDS = 50
 
 
 def _latest_builds(owner_ids, game_version, count):
-    """The last changed shared builds of these players, picked on ids before any row is read."""
     ids = list(Char.objects
                .filter(owner_id__in=owner_ids, link_shared=True, deleted=False,
                        game_version=game_version)
@@ -46,11 +45,11 @@ def _latest_builds(owner_ids, game_version, count):
 
 
 def _resolve_user(alias_or_username):
-    """Find a user by their alias (case-insensitive) first, then by username."""
+    """Look for a case-insensitive alias before falling back to the username."""
     matches = list(UserAlias.objects
                    .filter(alias__iexact=alias_or_username)
                    .select_related('user').order_by('pk')[:10])
-    # The collation folds case and accents: the exact spelling wins over a look-alike
+    # The database collation folds case and accents.
     by_alias = next((row for row in matches if row.alias == alias_or_username),
                     matches[0] if matches else None)
     if by_alias and by_alias.alias:
@@ -59,7 +58,6 @@ def _resolve_user(alias_or_username):
         user = User.objects.get(username__iexact=alias_or_username)
     except User.DoesNotExist:
         return None
-    # A username holding an address, or part of one, opens no public door
     if default_public_name(user) != user.username:
         return None
     return user
@@ -109,7 +107,6 @@ def user_profile(request, alias):
             is_following = UserFollow.objects.filter(
                 follower=request.user, followed=target).exists()
 
-    # Versioned copies of a profile with no build point their canonical to the unprefixed page
     versionnee = game_version != 'dofus3'
     vide = not builds
     canonique = None
@@ -154,7 +151,6 @@ def follow_user(request, user_id):
 
 @login_required
 def feed(request):
-    """Builds from people the current user follows, newest first."""
     game_version = getattr(request, 'game_version', 'dofus3')
     followed_ids = list(UserFollow.objects
                         .filter(follower=request.user)

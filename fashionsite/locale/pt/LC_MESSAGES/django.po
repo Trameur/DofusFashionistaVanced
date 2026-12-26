@@ -7138,8 +7138,8 @@ msgid "Add only what's missing"
 msgstr "Adicionar somente o que falta"
 
 #: .\chardata\templates\chardata\solution.html:433
-msgid "Add one more of each"
-msgstr "Adicionar mais um de cada"
+msgid "Add them all again"
+msgstr "Adicionar todos novamente"
 
 #: .\chardata\workshop_view.py:472
 msgid "Set not found"
@@ -8579,6 +8579,10 @@ msgstr "A busca terminou dentro dos limites da margem de segurança. Um set que 
 #: chardata/templates/chardata/solution.html
 msgid "The build or the items of the game changed since this search. Tailor a new set to know whether another one scores higher now."
 msgstr "O conjunto ou os itens do jogo mudaram desde esta busca. Crie um set novo para saber se outro pontua mais agora."
+
+#: chardata/templates/chardata/solution.html
+msgid "After the search, single items were replaced where that raised the build score without lowering the best turn. The solver did not compare this set with every other one, so it is not a proof."
+msgstr "Depois da busca, itens foram trocados um a um quando isso aumentava a pontuação do conjunto sem baixar o melhor turno. O solver não comparou este set com todos os outros, então não é uma prova."
 
 #: chardata/templates/chardata/solution.html
 msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
@@ -10230,6 +10234,11 @@ msgstr "Uma busca de até %(minutes)s min. Essas buscas rodam uma de cada vez, e
 msgid "One search of up to %(minutes)s min, run one at a time. Often ends on the same set as a shorter search: meant for builds whose minimums are very hard to reach."
 msgstr "Uma busca de até %(minutes)s min, uma de cada vez. Muitas vezes termina no mesmo set que uma busca mais curta: feita para builds com mínimos muito difíceis de atingir."
 
+#: chardata/search_effort.py
+#, python-format
+msgid "One search of up to %(minutes)s min, run one at a time. Mostly useful from level 200: below, it usually ends on the same set as a shorter search."
+msgstr "Uma busca de até %(minutes)s min, uma de cada vez. Útil principalmente a partir do nível 200: abaixo disso, geralmente termina no mesmo set que uma busca mais curta."
+
 #: chardata/templates/chardata/setup_effort.html
 msgid "Your choice is kept on this device."
 msgstr "Sua escolha fica salva neste dispositivo."
@@ -10300,6 +10309,22 @@ msgstr "Pedido"
 #: chardata/templates/chardata/infeasible.html
 msgid "Reached"
 msgstr "Atingido"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Lower these minimums and search again"
+msgstr "Baixar estes mínimos e buscar de novo"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Each missed minimum becomes what this set reaches. Your other settings stay the same."
+msgstr "Cada mínimo não atingido passa a ser o que este set atinge. Suas outras configurações não mudam."
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Adjust these limits and search again"
+msgstr "Ajustar estes limites e buscar de novo"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Each missed limit becomes what this set reaches. Your other settings stay the same."
+msgstr "Cada limite não respeitado passa a ser o que este set atinge. Suas outras configurações não mudam."
 
 #: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
@@ -10913,6 +10938,11 @@ msgstr[1] "%(count)s recursos proibidos"
 #, python-format
 msgid "You can forbid at most %(count)s resources."
 msgstr "Você pode proibir no máximo %(count)s recursos."
+
+#: chardata/templates/chardata/exclusions_tables.html
+#, python-brace-format
+msgid "Allow items made with {resource}"
+msgstr "Permitir itens fabricados com {resource}"
 
 #: chardata/exclusions_view.py
 msgid "Resource not found"
@@ -14482,6 +14512,10 @@ msgstr "Builds de Wakfu por classe e nível"
 #: chardata/templates/chardata/shared_builds.html
 msgid "Wakfu builds shared by players, filtered by class, level and role. Open one to see its equipment, runes and sublimations, then copy it and change it."
 msgstr "Builds de Wakfu compartilhados pelos jogadores, por classe, nível e função. Veja o equipamento, as runas e as sublimações, copie um e adapte."
+
+#: chardata/templates/chardata/shared_builds.html
+msgid "Nobody has shared a build yet. Yours could be the first one here."
+msgstr "Ninguém compartilhou um build ainda. O seu pode ser o primeiro aqui."
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Wakfu builds shared by players. Filter by class, level and role, open one, then copy it to make it yours."

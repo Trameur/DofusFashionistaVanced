@@ -44,7 +44,7 @@ def retry_wait(error, used, waits=RETRY_WAITS, codes=RETRY_CODES):
     return ladder[count]
 
 
-def read_page(reader, url, timeout=60, waits=RETRY_WAITS):
+def read_page(reader, url, timeout=60, waits=RETRY_WAITS, retry=True):
     """The page as text, None on a 404; transient failures are retried, then raised."""
     used = {}
     while True:
@@ -54,7 +54,7 @@ def read_page(reader, url, timeout=60, waits=RETRY_WAITS):
                 http.client.HTTPException) as error:
             if isinstance(error, urllib.error.HTTPError) and error.code == 404:
                 return None
-            wait = retry_wait(error, used, waits)
+            wait = retry_wait(error, used, waits) if retry else None
             if wait is None:
                 raise
             if isinstance(error, urllib.error.HTTPError):

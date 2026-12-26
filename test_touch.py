@@ -1,11 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-Regression test for the Dofus Touch data + LP engine.
-
-Loads items_touch.db, checks known items decode correctly, and runs a real
-optimisation to confirm the solver produces a valid build for the Touch version.
-No dev server needed.
+"""Check Dofus Touch data and run the optimizer.
 
 Usage:
     python test_touch.py
@@ -73,8 +68,7 @@ def main():
     shields = [it for it in items if STRUCT.get_type_name_by_id(it.type) == "Shield"]
     check("touch has shields", len(shields) > 50, f"got {len(shields)}")
 
-    # English item names are loaded, so the canonical name is English:
-    # "Coiffe du Bouftou" -> "Gobball Headgear" (Touch lvl-41 version = 30/30).
+    # Coiffe du Bouftou is Gobball Headgear in English.
     bouftou = item_by_name("Gobball Headgear")
     check("Gobball Headgear present (english names loaded)", bouftou is not None)
     if bouftou:
@@ -83,14 +77,13 @@ def main():
         check("Gobball Headgear = 30 Intelligence", stat_value(bouftou, "Intelligence") == 30,
               f"got {stat_value(bouftou, 'Intelligence')}")
 
-    # structure.py may suffix duplicate-named items as "Gelano (#1)"; match either.
+    # structure.py can append a suffix such as (#1) to duplicate item names.
     gelano = item_by_name("Gelano") or next(
         (it for it in items if it.name and it.name.startswith("Gelano")), None)
     check("Gelano present", gelano is not None)
     if gelano:
         check("Gelano = +1 AP", stat_value(gelano, "AP") == 1, f"got {stat_value(gelano, 'AP')}")
 
-    # Touch-specific (Dofus-2-era) stats still on items: AP/MP parry, dodge/lock, traps.
     parry = [it for it in items if any(STRUCT.get_stat_by_id(sid).name in
              ("AP Loss Resist", "MP Loss Resist") for sid, _ in it.stats)]
     check("touch items carry AP/MP parry stats", len(parry) > 20, f"got {len(parry)}")
@@ -101,7 +94,6 @@ def main():
     check("pets present in Pet slot", len(pet_slot) - len(mounts) > 50,
           f"got {len(pet_slot) - len(mounts)}")
     check("Touch mounts (Dragoturkeys) present", len(mounts) >= 60, f"got {len(mounts)}")
-    # Ginger Dragoturkey gives 400 Vitality (real Touch encyclopedia data).
     ginger = item_by_name("Ginger Dragoturkey")
     check("Ginger Dragoturkey = 400 Vitality",
           ginger is not None and stat_value(ginger, "Vitality") == 400,

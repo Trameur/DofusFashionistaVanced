@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Every chardata template string marked for translation has a real
-translation in the French, Spanish, Portuguese and German catalogues."""
+"""Chardata template strings need French, Spanish, Portuguese and German translations."""
 
 import ast
 import glob

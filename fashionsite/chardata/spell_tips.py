@@ -31,12 +31,12 @@ class SpellTip(object):
 
 @lru_cache(maxsize=4096)
 def _names_it(spell):
-    """The spell name as a whole word, never inside a longer one."""
+    """Match the spell name at word boundaries."""
     return re.compile(r'(?<!\w)%s(?!\w)' % re.escape(spell))
 
 
 def spell_tip_for(line, tooltips):
-    """The spell this line is about, or None; the longest name wins."""
+    """Return a SpellTip for the longest name match, or None."""
     if not line or not tooltips:
         return None
     text = str(line)

@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Post every action endpoint and report anything that answers 500.
+"""Check action endpoints for server errors.
 
     py fashionsite/manage.py check_actions --settings=fashionsite.settings_dev
     py fashionsite/manage.py check_actions --only retro
@@ -38,7 +38,6 @@ STAT_FILTERS = ('[]', '[{"stat": "ap", "value": 1}]', 'not json', '{}',
                 '[{"stat": "nope", "value": "x"}]')
 UNKNOWN_ITEM = 'No Such Item At All'
 
-# Workshop form posts, sent empty and with nonsense
 FORM_PATHS = (
     '/statspost/%d/', '/minstatspost/%d/', '/weightsminspost/%d/',
     '/optionspost/%d/',
@@ -58,7 +57,6 @@ WORKSHOP_PATHS = (
     '/workshop/setqty/99999999/', '/workshop/remove/99999999/',
     '/workshop/clear/',
 )
-# A sent build, as a form field on the import door and as the validator's body
 SENT_BUILDS = (
     '', 'not json', '{', '[]', 'null', '{}', '[' * 5000, 'x' * 40000,
     '{"format": "fashionista-build"}',
@@ -71,14 +69,14 @@ SENT_BUILDS = (
     '{"format": "fashionista-build", "version": 1, "game": "retro", '
     '"items": [{"id": 99999999, "type": "mount", "stats": [{"key": "nope", '
     '"value": 1e400}]}], "name": 5, "scrolls": {"agility": 99999}}',
-    # Digits int() refuses: superscripts, circled numbers, past its digit limit
+    # int() rejects superscripts and circled digits.
     '{"format": "fashionista-build", "version": 1, "game": "dofus3", '
     '"items": [99999999], "class": "\u00b2"}',
     '{"format": "fashionista-build", "version": 1, "game": "dofus3", '
     '"items": [99999999], "class": "\u2460"}',
     '{"format": "fashionista-build", "version": 1, "game": "dofus3", '
     '"items": [99999999], "class": "' + '9' * 5000 + '"}',
-    # Lone surrogate escapes: valid JSON, never valid UTF-8
+    # JSON can escape lone surrogates, which UTF-8 cannot encode.
     '{"format": "fashionista-build", "version": 1, "game": "dofus3", '
     '"items": [99999999], "name": "abc\\ud83d", "back_url": "https://example.org/\\ud800"}',
     '{"format": "fashionista-build", "version": 1, "game": "dofus3", '
@@ -117,7 +115,7 @@ class Command(BaseCommand):
                     posted += 1
                     url = '%s%s' % (prefix, path)
                     try:
-                        # A third element posts the payload as a raw body of that type
+                        # A third field is the content type for a raw body.
                         response = (client.post(url, payload, content_type=entry[2])
                                     if len(entry) > 2 else client.post(url, payload))
                     except Exception as error:            # noqa: BLE001
@@ -128,7 +126,7 @@ class Command(BaseCommand):
                     if response.status_code >= 500:
                         findings.append((url, payload, response.status_code))
             finally:
-                # The chars cascade off the user
+                # Deleting a user also deletes their builds.
                 user.delete()
         set_current_game_version('dofus3')
 
@@ -145,7 +143,6 @@ class Command(BaseCommand):
         from django.contrib.auth.models import User
         from chardata.models import Char
         username = 'check-actions-%s' % version
-        # A run stopped with Ctrl-C leaves its user behind
         User.objects.filter(username=username).delete()
         user = User.objects.create_user(
             username, 'check-actions-%s@invalid.local' % version, 'pw-42-solid')
@@ -167,10 +164,9 @@ class Command(BaseCommand):
         return char, user
 
     def _payloads(self, version, char_id):
-        """(path, POST dict) pairs, in the order the page would send them."""
+        """Yield (path, POST data) pairs."""
         structure = get_structure(version)
         for slot in slots_for(version):
-            # The picker, ordered by damage and by weighted stats
             for order in ('true', 'false'):
                 yield ('/itemexchange/%d/' % char_id,
                        {'slot': slot, 'page': '1', 'order_by_stat': order,
@@ -180,7 +176,6 @@ class Command(BaseCommand):
                    {'slot': slot, 'page': '1', 'search_term': '',
                     'stat_filters_json': '[]', 'inventory_only': 'false'})
 
-        # A search term pulls odd items onto page 1
         for slot in ('weapon', 'ring1', 'amulet', 'pet', 'dofus1'):
             for term in SEARCH_TERMS:
                 yield ('/itemexchange/%d/' % char_id,
@@ -200,7 +195,6 @@ class Command(BaseCommand):
         yield ('/itemexchange/%d/' % char_id, {'slot': 'not-a-slot'})
         yield ('/itemadd/%d/' % char_id, {'slot': 'not-a-slot'})
 
-        # Lock and forbid by name: a real item, an OR group, an unknown name
         names = []
         for slot in ('boots', 'ring1', 'weapon'):
             type_name = SLOT_NAME_TO_TYPE[slot]
@@ -231,21 +225,19 @@ class Command(BaseCommand):
             yield (path % char_id, {})
             yield (path % char_id, dict(NONSENSE))
 
-        # The exclusion list arrives as a JSON string
+        # The exclusion list is a JSON string.
         for raw in ('[]', '[1, 2]', 'not json', '{"a": 1}', '5', 'null',
                     '[1, "x"]', '["' + 'x' * 300 + '"]'):
             yield ('/exclusionspost/%d/' % char_id, {'exclusions': raw})
         for slot in ('boots', 'weapon'):
             yield ('/inclusionspost/%d/' % char_id, {slot: UNKNOWN_ITEM})
 
-        # The workshop's own actions, with ids that exist nowhere
         for path in WORKSHOP_PATHS:
             yield (path, {})
             yield (path, dict(NONSENSE, item_id='abc', quantity='-5',
                               updates='not json', mode='sideways'))
             yield ('/inclusionspost/%d/' % char_id, {slot: 'x' * 400})
 
-        # A build another site sends; the validator has no version prefix
         for raw in SENT_BUILDS:
             yield ('/import/build/', {'data': raw})
         yield ('/import/build/', dict(NONSENSE, confirm='1', char_class='Iop'))
@@ -254,7 +246,7 @@ class Command(BaseCommand):
                 yield ('/api/v1/import/validate/', raw, 'application/json')
             yield ('/api/v1/import/validate/', dict(NONSENSE))
 
-        # The turn panel posts two JSON objects for the combo simulator
+        # The turn panel sends two JSON objects.
         for buffs in ('{}', 'not json', '[]', '{"x": "y"}', '{"1": -5}',
                       '{"power": 99999}', 'null'):
             yield ('/best_combo/%d/' % char_id,
@@ -263,7 +255,6 @@ class Command(BaseCommand):
         for content in ('', 'x' * 5000, '<script>alert(1)</script>'):
             yield ('/postcomment/%d/' % char_id, {'content': content})
 
-        # The inventory: folders and rolls, keyed by ids the page sends back.
         yield ('/inventory/folder/add/', {'name': 'sweep'})
         yield ('/inventory/folder/add/', {'name': 'x' * 400})
         yield ('/inventory/folder/add/', {})
@@ -283,7 +274,6 @@ class Command(BaseCommand):
         yield ('/choose_compare_sets_post/',
                {'char1': str(char_id), 'char2': 'abc'})
 
-        # Switching an item writes the solution back, so it goes last.
         for slot in ('boots', 'weapon', 'ring1'):
             type_id = structure.get_type_id_by_name(SLOT_NAME_TO_TYPE[slot])
             item = next((i for i in structure.get_concatenated_items_lists()

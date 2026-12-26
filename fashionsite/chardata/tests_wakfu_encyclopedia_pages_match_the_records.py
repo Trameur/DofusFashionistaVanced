@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu item list holds the records of the database, page after page."""
+"""The paginated Wakfu item list matches the database."""
 import os
 
 from django.core.cache import cache

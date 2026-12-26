@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A start with Wakfu closed collects none of its pictures, and a start with it open collects them all."""
+"""Picture collection must run only while Wakfu is open."""
 
 import json
 import os
@@ -39,7 +39,7 @@ class TheWakfuPicturesAreCollectedOnlyWhileWakfuIsOpenTests(SimpleTestCase):
                 handle.write(name.encode())
 
     def _start(self, flag, problems=()):
-        """The names in the manifest of one start on the kept folder."""
+        """Return the picture names in one run's manifest."""
         finder = mock.Mock()
         finder.list = lambda ignored: (
             (path, FileSystemStorage(self.source)) for path in finders.utils.get_files(

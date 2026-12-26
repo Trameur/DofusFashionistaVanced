@@ -27,7 +27,6 @@ def is_localhost_down():
         home_page = urllib.request.urlopen('https://dofusfashionista.gg', timeout=120)
         first_bytes = home_page.read(200)
         if first_bytes:
-            # print_with_time('Home page ok.')
             return False
         else:
             print_with_time('Empty response.')

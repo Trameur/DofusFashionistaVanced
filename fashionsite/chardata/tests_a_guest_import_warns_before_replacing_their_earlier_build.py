@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A guest who already holds a build sees that before a second import
-replaces it, the same way the creation page and quick start do."""
+"""Guests get a warning before an import replaces their build."""
 
 from django.test import TestCase
 

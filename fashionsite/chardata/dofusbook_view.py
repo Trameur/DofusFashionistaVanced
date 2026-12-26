@@ -9,6 +9,7 @@
 
 import logging
 
+from chardata.lock_forbid import remove_items_from_exclusions
 from chardata.solution import set_minimal_solution
 from chardata.util import base_stats_by_attr_for
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
@@ -74,31 +75,36 @@ def _solution_path(char):
         return '%s/solution/%d/' % (prefixe, char.id)
 
 
+def items_that_fit(structure, item_ids, char_class, gender, char_name=''):
+    """The pieces to put on, and those that arrive after their slot is full."""
+    restants = dict(TYPE_NAME_TO_SLOT_NUMBER)
+    gardes, sans_place = [], []
+    for item_id in item_ids:
+        item = structure.get_item_by_id(item_id)
+        if item is None or getattr(item, 'unusable', False):
+            continue
+        if char_class and not fits_the_class(item, char_class):
+            continue
+        if not fits_the_wearer(item, gender, char_name):
+            continue
+        type_name = structure.get_type_name_by_id(item.type)
+        if restants.get(type_name, 0) <= 0:
+            sans_place.append(item_id)
+            continue
+        restants[type_name] -= 1
+        gardes.append(item_id)
+    return gardes, sans_place
+
+
 def _place_items(char, item_ids, origin='dofusbook'):
     """Put the gear on the character without solving anything."""
     # from_item_id_list reads the catalogue of the thread local version
     precedente = get_current_game_version()
     set_current_game_version(char.game_version)
     try:
-        # from_item_id_list raises KeyError on more items than slots: keep what fits
-        structure = get_structure(char.game_version)
-        restants = dict(TYPE_NAME_TO_SLOT_NUMBER)
-        gardes = []
-        for item_id in item_ids:
-            item = structure.get_item_by_id(item_id)
-            if item is None:
-                continue
-            type_name = structure.get_type_name_by_id(item.type)
-            if restants.get(type_name, 0) <= 0:
-                continue
-            if not fits_the_class(item, getattr(char, 'char_class', None)):
-                continue
-            if not fits_the_wearer(item, getattr(char, 'gender', None) or 0,
-                                   getattr(char, 'char_name', None) or ''):
-                continue
-            restants[type_name] -= 1
-            gardes.append(item_id)
-        item_ids = gardes
+        gardes, _sans_place = items_that_fit(
+            get_structure(char.game_version), item_ids, getattr(char, 'char_class', None),
+            getattr(char, 'gender', None) or 0, getattr(char, 'char_name', None) or '')
         # The char's real options: model_result_from_minimal reads ap_exo and co
         from chardata.options import get_options as get_char_options
         entree = {
@@ -108,7 +114,8 @@ def _place_items(char, item_ids, origin='dofusbook'):
             'char_level': char.level,
             'origin': origin,
         }
-        solution = ModelResultMinimal.from_item_id_list(item_ids, entree, None)
+        solution = ModelResultMinimal.from_item_id_list(gardes, entree, None)
+        remove_items_from_exclusions(char, gardes)
         set_minimal_solution(char, solution)
     finally:
         set_current_game_version(precedente)

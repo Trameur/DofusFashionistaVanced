@@ -13,7 +13,7 @@ MINIMUM_PREFIX = 'min_'
 GROUP_FIELD = 'setup_weights'
 EDIT_GROUPS = ('weights', 'minimums')
 RESET_FIELD = 'weights_reset'
-MAXIMUM_FIELDS = ('max_posted', 'max_stat', 'max_value', 'max_mode')
+MAXIMUM_FIELDS = ('max_posted', 'max_stat', 'max_value', 'max_mode', 'max_changed')
 NUMBER = re.compile(r'[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?')
 
 

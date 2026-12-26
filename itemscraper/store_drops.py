@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""store_drops.py - load the item->monster drops index (from get_monsters.py)
-into items.db and re-dump it.
-
-    item_drops     (item internal id, monster_ankama_id, rate)   -- item = items.id
-    resource_drops (resource_ankama_id, monster_ankama_id, rate) -- crafting-ingredient resources
-    monster_names  (monster_ankama_id, language, name)           -- localized monster names
+"""Store the drop index in the item database and dump.
 
 Usage (from repo root, after get_monsters.py produced the index):
     python itemscraper/store_drops.py \
@@ -35,26 +30,21 @@ def _load_drops(path):
 
 def store_drops(drops_path, game_version="dofus3"):
     drops = _load_drops(drops_path)
-    # The three tables below are dropped and rebuilt, so an empty index does not
-    # leave them as they were, it empties them, and the monster names go with
-    # them: grades and subareas key off those names and empty in turn. It has
-    # happened once, when the source moved its drop rate into a span.
+    # Monster grades and subareas use the IDs stored in monster_names.
     if not drops:
         raise SystemExit(
             '%s holds no drops at all; refusing to empty item_drops, '
             'resource_drops and monster_names for %s.'
             % (drops_path, game_version))
     items_db_path = get_items_db_path(game_version)
-    # dofus3 rebuilds items.db from the dump at runtime, so the dump is the source
-    # of truth; every other version loads its committed items_<ver>.db as-is.
+    # Dofus 3 rebuilds its item database from the dump at runtime.
     if game_version == 'dofus3':
         _load_db_from_dump(items_db_path, game_version)
     conn = sqlite3.connect(items_db_path)
     try:
         cursor = conn.cursor()
-        # One ankama_id can be several internal rows: alternative conditions are
-        # flattened into "(#1)" and "(#2)", a fed pet into one row per bonus. Touch
-        # and Retro reuse ankama ids across kinds, so only equipment rows are eligible.
+        # Alternate conditions and pet bonuses give one Ankama ID several internal rows.
+        # Touch and Retro reuse Ankama IDs across item types.
         ankama_to_ids = {}
         columns = [row[1] for row in cursor.execute('PRAGMA table_info(items)')]
         query = ("SELECT id, ankama_id FROM items WHERE ankama_id IS NOT NULL"
@@ -63,8 +53,6 @@ def store_drops(drops_path, game_version="dofus3"):
                  + " ORDER BY id")
         for item_id, ankama_id in cursor.execute(query):
             ankama_to_ids.setdefault(ankama_id, []).append(item_id)
-        # Crafting-ingredient resources are not items we carry, so their drops go
-        # in their own table, keyed by ankama_id.
         resource_ankama_ids = set()
         cursor.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' "
@@ -79,7 +67,7 @@ def store_drops(drops_path, game_version="dofus3"):
         cursor.execute("DROP TABLE IF EXISTS item_drops")
         cursor.execute("DROP TABLE IF EXISTS resource_drops")
         cursor.execute("DROP TABLE IF EXISTS monster_names")
-        # conditions = raw Ankama criterion string ("PL>19&PL<61"), NULL when the drop is free.
+        # conditions stores the raw Ankama criterion. Unconditional drops use NULL.
         cursor.execute(
             "CREATE TABLE item_drops (item INTEGER, monster_ankama_id INTEGER, rate REAL, "
             "conditions TEXT)")
@@ -100,7 +88,7 @@ def store_drops(drops_path, game_version="dofus3"):
             item_ids = ankama_to_ids.get(object_id) or []
             is_resource = object_id in resource_ankama_ids
             if not item_ids and not is_resource:
-                continue  # a dropped thing we neither carry nor give a page to
+                continue
             if item_ids:
                 matched_items += 1
             if is_resource:
@@ -136,8 +124,6 @@ def store_drops(drops_path, game_version="dofus3"):
         cursor.execute("CREATE INDEX idx_resource_drops_res ON resource_drops (resource_ankama_id)")
         cursor.execute(
             "CREATE INDEX idx_monster_names_id ON monster_names (monster_ankama_id)")
-        # Not this script's table, but this script is what a rebuild runs and
-        # the index is what makes the drop previews above cheap to read back.
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_item_names_item ON item_names (item, language)")
         conn.commit()

@@ -33,6 +33,7 @@ def plain_piece(version, type_name, lacking):
     for item in sorted(structure.get_concatenated_items_lists(), key=lambda one: one.id):
         if (structure.get_type_name_by_id(item.type) != type_name or item.removed
                 or not item.ankama_id or getattr(item, 'classes', ())
+                or (exo_per_item(version) and not item.forgeable)
                 or structure.items_dict_ankama.get(item.ankama_id) is not item
                 or any(stat_id == stat.id for stat_id, _value in item.stats)):
             continue
@@ -69,7 +70,8 @@ class TheClassAndTheExosReachTheResultTests(SimpleTestCase):
         self.assertEqual(1, build['gender'])
         on = 1 if exo_per_item(version) else True
         off = 0 if exo_per_item(version) else False
-        self.assertEqual({'ap_exo': on, 'mp_exo': on, 'range_exo': off},
+        self.assertEqual({'ap_exo': 0 if exo_per_item(version) else on,
+                          'mp_exo': on, 'range_exo': off},
                          build['exo_options'])
         self.assertEqual({ring.id: [{'key': 'ap', 'value': 1}]}, build['rolls'])
         self.assertEqual({}, build['fm_global'])
@@ -83,9 +85,9 @@ class TheClassAndTheExosReachTheResultTests(SimpleTestCase):
     def test_touch(self):
         self.check('touch')
 
-    def test_retro_counts_each_piece(self):
+    def test_retro_requests_only_the_additional_exo(self):
         build, _ring = self.read('retro', global_lines={'pa': 1})
-        self.assertEqual(2, build['exo_options']['ap_exo'])
+        self.assertEqual(1, build['exo_options']['ap_exo'])
 
     def test_a_build_wide_line_with_no_exo_option_is_still_reported(self):
         build, _ring = self.read('dofus3', global_lines={'ic': 1, 'pm': 1})

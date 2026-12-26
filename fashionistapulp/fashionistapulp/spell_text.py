@@ -16,7 +16,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Fold an item's special spell block into its name and its description."""
+"""Read special spell names and tooltips from item text."""
 
 import re
 
@@ -26,21 +26,19 @@ _MARKUP = re.compile(r'<[^<>]{1,40}>')
 
 _BULLETS = ('•', '▪', '●', '·')
 
-# A heading is a name, not a sentence that happens to end in a colon.
 _HEAD_LIMIT = 80
 
 
-# Ankama's cross-reference with the name inside, {{spell,8395,1::Pourpre Profond}}, one brace on Dofus 2: the client resolves it, the archive stores it raw
+# The archive stores spell references as {{spell,id,rank::name}}. Dofus 2 uses single braces.
 _TEMPLATE = re.compile(r'\{\{?[^{}]*?::([^{}]*?)\}\}?')
 
 
 def resolve_templates(text):
-    """The name the template carries, in place of the template itself."""
     return _TEMPLATE.sub(lambda match: match.group(1), text or '')
 
 
 def clean_text(text):
-    """The text without rich text tags, each template read as its name."""
+    """Strip rich text tags and expand spell names."""
     text = _MARKUP.sub('', _SPRITE.sub('', text or ''))
     return re.sub(r'[ \t]{2,}', ' ', resolve_templates(text)).strip()
 
@@ -59,7 +57,8 @@ def _is_head(line):
 
 
 def fold_spell_blocks(lines):
-    """(lines to keep, {spell name: what it does}); a special spell is its name on one line and its rules under it"""
+    """Return (display lines, {spell name: tooltip}).
+    A spell block starts with its name on a line of its own."""
     kept = []
     tooltips = {}
     heading = None

@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""workshop.js run under node: a drop rate takes the decimal mark of the page, and a card without a
-recipe offers none of the buttons that fill one."""
+"""Workshop drop rates must follow the page language and cards without recipes must hide recipe buttons."""
 import json
 import os
 import shutil

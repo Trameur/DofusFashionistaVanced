@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The subrecipe endpoint requires login, bounds its keys and depth, and
-refuses to walk back into its own ancestor chain."""
+"""Subrecipes require login and reject invalid keys, excess depth and cycles."""
 
 import sqlite3
 

@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Every class spell effect ends as damage, as a defensive row or in the report, and a class whose spells protect the caster gets a turn."""
+"""Each class spell effect is counted as damage or defense, or listed in the report."""
 import hashlib
 import itertools
 import json
@@ -27,17 +27,15 @@ LEVEL = 200
 FIRST = 9000000
 SPEAKS_OF_A_HEAL_OR_SHIELD = re.compile(r'\bheal|\bshield', re.I)
 SPARES_THE_CASTER = re.compile(r'\bheals? do(?:es)? not affect the caster', re.I)
-# Class whose spells speak of a heal or shield and land none on the caster in a turn of its own:
-# why each of the rows stays apart
-# Every other class has a turn: the records of these versions source the share a steal heals
+# These classes have spell text about heals or shields but no self-defense turn.
 _MODERN = {'Feca': set()}
 _TOUCH = {'Feca': {'next_hit', 'ally'}, 'Sram': set(), 'Xelor': {'ally', 'shown'}}
-# The heal of Ecaflip that is in no group turns into a loss one time in two
+# The ungrouped Retro Ecaflip heal causes damage half the time.
 _RETRO = {'Ecaflip': {None, 'condition', 'random', 'enemy'}, 'Feca': set(), 'Osamodas': {'ally'}, 'Pandawa': set(),
           'Sadida': {'later', 'enemy'}}
 WITHOUT_A_TURN = {'dofus3': _MODERN, 'beta': _MODERN, 'dofus2': _MODERN,
                   'touch': _TOUCH, 'touchbeta': _TOUCH, 'retro': _RETRO, 'retrobeta': _RETRO}
-# Run by 23801 and not in the spells.json of 2.73.3.14 itself
+# Spell 23801 runs 30610, which has no row in the Dofus 2 spell file.
 ABSENT_FROM_THE_FILES = {'dofus2': [30610]}
 WORDINGS = {'heal': '#1{{~1~2 to }}#2 Fire heals', 'shield': '#1{{~1~2 to }}#2% of level to shield',
             'share': 'Heal: #1{{~1~2 to }}#2% of max HP', 'damage': '#1{{~1~2 to }}#2 Fire damage',
@@ -545,7 +543,6 @@ class TheLocksOfTheClassSpellsTest(SimpleTestCase):
                         frozenset(states), frozenset()).locks)
 
     def test_no_damage_turn_holds_a_spell_and_another_one_that_locks_it(self):
-        """A pair the engine itself bars, through a caster state one puts on and the other forbids, is held by no turn."""
         for version in defense_turn.VERSIONS:
             locks = {(char_class, entry['spell_id'], arg)
                      for char_class, entries in defense_turn.defense_rows(version).items() for entry in entries

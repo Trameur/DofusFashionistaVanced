@@ -264,7 +264,7 @@ unfinished is always kept. Logs, summaries and data backups stay.
 | Version | Read by default | With `--community-sources` |
 |---|---|---|
 | Dofus 3, Dofus 3 Beta | tables, texts, item, spell and monster pictures of the client (`client_data.py`) | dofusdude's API and releases, monster artwork kept |
-| Dofus 2 | tables, texts and resource icons of the client (`client_data_dofus2.py`), item pictures from Ankama's site | dofusdude's API and releases |
+| Dofus 2 | tables, texts, resource icons and monster pictures of the client (`client_data_dofus2.py`), item pictures from Ankama's site | dofusdude's API and releases, monster pictures kept |
 | Dofus Retro | drops, monster grades and pet caps of the lang files | Solomonk and dofux |
 
 The client files are written in `itemscraper/raw/<version>/`, and a Dofus 3 file

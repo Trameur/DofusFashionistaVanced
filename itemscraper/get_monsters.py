@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""get_monsters.py - build the item -> monster drops index from the raw dofusdude
-dump (dofusdude/dofus3-main releases). The REST API does not expose monsters.
+"""Index monster drops by item ID from a dofusdude dump.
 
 Usage (from repo root):
     python itemscraper/get_monsters.py --dataset-dir itemscraper/raw/<version> \
@@ -33,9 +32,9 @@ def _unwrap_array(value: Any) -> List[Any]:
 
 
 def _load_datacenter_table(path: Path) -> Dict[int, Dict[str, Any]]:
-    """Resolve the monster table into a plain {id: record} map."""
+    """Return the monster table as {ID: record}."""
     data = _load_json(path)
-    if isinstance(data, list):  # Dofus 2 / Touch: a plain list of records
+    if isinstance(data, list):  # Dofus 2 and Touch store records in a list.
         return {int(r["id"]): r for r in data
                 if isinstance(r, dict) and r.get("id") is not None}
     refs = {ref["rid"]: ref["data"] for ref in data.get("references", {}).get("RefIds", [])}
@@ -61,7 +60,7 @@ def _load_translations(root: Path, languages: Sequence[str]) -> Dict[str, Dict[s
         if not path.exists():
             raise FileNotFoundError(f"Missing localisation file: {path}")
         data = _load_json(path)
-        # dofus3/beta use "entries"; Dofus 2 / Touch use "texts". Both are {id: string}.
+        # Dofus 3 and beta use "entries". Dofus 2 and Touch use "texts".
         entries = data.get("entries")
         if not isinstance(entries, Mapping):
             entries = data.get("texts")
@@ -78,7 +77,6 @@ def _name(translations: Dict[str, Dict[str, str]], text_id: Any,
 
 
 def _grade_rates(drop: Mapping[str, Any]) -> List[Any]:
-    """The drop rate of each monster grade: the per-grade list when the client has one, else the five grade fields."""
     if "percentDropsForGrades" in drop:
         return _unwrap_array(drop["percentDropsForGrades"]) or [0]
     return [drop.get("percentDropForGrade%d" % g, 0) for g in range(1, 6)]
@@ -89,16 +87,13 @@ def build_drops_index(dataset_dir: Path,
     monsters = _load_datacenter_table(dataset_dir / "monsters.json")
     translations = _load_translations(dataset_dir, languages)
 
-    # item_ankama_id -> {monster_ankama_id: {name, rates, conditions}}
     index: Dict[int, Dict[int, Dict[str, Any]]] = {}
 
     def add(object_id, monster_id, names, rates, conditions=None):
         if object_id is None or max(rates) <= 0:
-            return  # a 0% entry is not a real drop
+            return
         per_item = index.setdefault(int(object_id), {})
-        # A monster can list the same item twice (criterions, or drops[] plus
-        # globalDrops): keep the best rate, and one entry without a condition
-        # makes the drop unconditional.
+        # An item can appear under multiple criteria or in both drops and globalDrops.
         existing = per_item.get(int(monster_id))
         if existing is None:
             per_item[int(monster_id)] = {"names": names, "rates": rates,
@@ -116,13 +111,13 @@ def build_drops_index(dataset_dir: Path,
         names = _name(translations, monster.get("nameId"), languages)
         for drop in _unwrap_array(monster.get("drops")):
             rates = _grade_rates(drop)
-            # dofus3/beta name the field criterions; Dofus 2 calls it criteria.
+            # Dofus 3 and beta use "criterions". Dofus 2 uses "criteria".
             conditions = (drop.get("criterions") or drop.get("criteria") or "").strip()
-            if conditions.lower() == "null":  # some raws serialize "none" this way
+            if conditions.lower() == "null":  # Some dumps store missing criteria as "null".
                 conditions = ""
             conditions = conditions or None
             add(drop.get("objectId"), monster_id, names, rates, conditions)
-        # globalDrops apply regardless of grade, as a min/max rate range.
+        # Global drops apply to every grade.
         for gd in _unwrap_array(monster.get("globalDrops")):
             rate = gd.get("maxPercentDrop", gd.get("minPercentDrop", 0)) or 0
             add(gd.get("objectId"), monster_id, names, [rate])

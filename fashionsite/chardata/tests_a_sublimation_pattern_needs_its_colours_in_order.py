@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A sublimation counts when three sockets in a row hold its colours in its order."""
+"""A sublimation needs three consecutive sockets in color order."""
 
 from django.test import SimpleTestCase
 
@@ -28,7 +28,7 @@ class ASublimationPatternNeedsItsColoursInOrderTests(SimpleTestCase):
         cls.ident, cls.pattern = three_colour_sublimation()
 
     def rules(self, sockets, sublimation=None):
-        """The rules broken by one item holding these sockets, everything else bare."""
+        """Rules broken by these sockets on an otherwise bare build."""
         choices = wakfu_enchant.Choices(
             {self.position: tuple(sockets)},
             {self.position: sublimation} if sublimation else {}, {}, {})

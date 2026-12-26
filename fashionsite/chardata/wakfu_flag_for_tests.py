@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Switch the WAKFU flag in a test, including the URLconf the include depends on."""
+"""Switch the WAKFU flag and its URLconf in tests."""
 
 import contextlib
 import importlib

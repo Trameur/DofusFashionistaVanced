@@ -82,7 +82,7 @@ class TheClassStandsWithWhatItHolds(SimpleTestCase):
 
         def bake(_skin, names, _ppu):
             asked.append(names)
-            return {('sprite_1', 0): Image.new('RGBA', (4, 4), (9, 9, 9, 255))}, {'sprite_1': [{'w': 4}]}
+            return {('sprite_1', 0): Image.new('RGBA', (4, 4), (9, 9, 9, 255))}, {'sprite_1': [{'w': 4, 'h': 4}]}
 
         with tempfile.TemporaryDirectory() as folder:
             bundle = os.path.join(folder, 'bones_assets_bone_1-8-static.bundle')
@@ -94,7 +94,7 @@ class TheClassStandsWithWhatItHolds(SimpleTestCase):
                     mock.patch.object(character_assets, 'Bone', side_effect=[bare, drawn]):
                 self.assertIsNone(character_assets.ensure_skin('stance-8'))
                 self.assertFalse(character_assets.has_skin('stance-8'))
-                self.assertEqual({'sprite_1': [{'w': 4, 'sx': 0, 'sy': 0}]}, character_assets.ensure_skin('stance-8'))
+                self.assertEqual({'sprite_1': [{'w': 4, 'h': 4, 'sx': 0, 'sy': 0}]}, character_assets.ensure_skin('stance-8'))
                 self.assertTrue(character_assets.has_skin('stance-8'))
         self.assertEqual([['sprite_1']], asked)
 

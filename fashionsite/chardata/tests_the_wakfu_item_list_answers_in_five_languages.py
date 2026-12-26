@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu item list answers in each site language while the flag is on, and not otherwise."""
+"""The Wakfu item list works in every site language when enabled."""
 import os
 
 from django.core.cache import cache

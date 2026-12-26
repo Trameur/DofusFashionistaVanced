@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""An imported Wakfu item leaves the build only when the finished build cannot wear it."""
+"""Wakfu import checks item requirements against the finished build."""
 
 import json
 import random
@@ -39,7 +39,7 @@ class AnImportedWakfuItemIsJudgedOnTheFinishedBuild(ResultPageCase):
                          if rune.names['en'] == 'Lock')
 
     def asking(self, text, slot=None):
-        """The first item of the level whose condition holds that text."""
+        """Return the lowest-ID eligible item with a condition that contains the text."""
         kinds = {kind for kind, place in self.structure.get_type_positions()
                  if slot in (None, place)}
         return min((item for item in self.structure.get_available_items_list()
@@ -48,7 +48,7 @@ class AnImportedWakfuItemIsJudgedOnTheFinishedBuild(ResultPageCase):
                    key=lambda item: item.id)
 
     def draft(self, *first, runes=0, **told):
-        """The items first, then the plain ones with that many Lock runes among them."""
+        """Return a draft with the given items, then plain items carrying the Lock runes."""
         worn = [Piece((ident,)) for ident in first]
         for ident in self.others.values():
             here = min(runes, wakfu_runes.sockets_of(self.structure.get_item_by_id(ident)))
@@ -64,7 +64,7 @@ class AnImportedWakfuItemIsJudgedOnTheFinishedBuild(ResultPageCase):
         return outcome.reading.solution.item_per_slot
 
     def lock_build(self):
-        """(item, outcome) of a build that has the Lock of its item from its runes alone."""
+        """Return (item, import outcome) when runes alone meet the item's Lock requirement."""
         item = self.asking('GetCharac("TACKLE") >= 500', 'CHEST')
         return item, next(outcome for runes in range(4, 20) for outcome in [
             self.made(self.draft(item.id, runes=runes))]
@@ -97,7 +97,6 @@ class AnImportedWakfuItemIsJudgedOnTheFinishedBuild(ResultPageCase):
             item.id, aptitudes={point: 1})))['LEGS'])
 
     def test_every_item_left_out_for_a_condition_breaks_it_in_the_build_made(self):
-        """One item per kind of condition, in builds of random items, runes and points."""
         kinds = {}
         for item in self.structure.get_available_items_list():
             criteria = getattr(item, 'criteria', None)
@@ -195,7 +194,6 @@ class AnImportedWakfuItemIsJudgedOnTheFinishedBuild(ResultPageCase):
         return self.structure.get_item_by_id(ident).name
 
     def brought(self, text):
-        """The build the page makes of a text once confirmed."""
         def post(**extra):
             return self.client.post('/wakfu/import/text/', {'text': text, **extra},
                                     HTTP_USER_AGENT=BROWSER)

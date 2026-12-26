@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Pushback damage rounds as each client does: Dofus 2 floors [level]/2 and truncates, Touch truncates, Dofus 3 keeps the float."""
+"""Pushback damage must round as each client does."""
 from django.test import SimpleTestCase
 
 from chardata.pushback import ROUNDING_BY_VERSION, pushback_damage

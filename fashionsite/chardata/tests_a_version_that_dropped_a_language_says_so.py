@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A version that no longer ships a language says so."""
+"""A game version must say when a language is unavailable."""
 from django.test import SimpleTestCase, TestCase
 from django.utils import translation
 from django.utils.translation import gettext

@@ -8,8 +8,7 @@ SURGE, SCROLL = 9, 140
 
 
 class ASublimationThatMovesTheWeightsTests(SublimationModelCase):
-    """Without the sublimation 250 mastery beats one AP: 6 x 3.5 against 7 x 1. With its 2000
-    mastery one AP wins: 7 x 21 against 6 x 23.5."""
+    """The sublimation changes the better helmet from mastery to AP."""
 
     @classmethod
     def catalogue(cls):

@@ -31,11 +31,10 @@ logger = logging.getLogger(__name__)
 WEAPON_HITS_REVISION = 1
 WEAPON_HITS_CACHE_SECONDS = 6 * 60 * 60
 
-#: total counts weapon_hits, None when they are not known
+# total includes weapon hit points. weapon_hits is None if unknown.
 BuildScore = namedtuple('BuildScore', 'total weapon_hits')
 
-# Build-agnostic score for public/shared build cards, on the same scale as the
-# item stat weights.
+# Public build card scores use the item stat weight scale.
 GENERIC_BUILD_WEIGHTS = {
     'ap': 120,
     'mp': 90,
@@ -157,7 +156,8 @@ def _weapon_hits_key(char, solution, weights, game_version):
 
 
 def _weapon_hits(char, solution, weights, game_version, cached_only=False, stored_only=False):
-    """What the hits of the worn weapon add to the score, in whole points: 0 when the build does not count damage, None when they cannot be read or, with cached_only, were not read yet; stored_only takes the ones the search kept with the set, on any data version, or None."""
+    """Return weapon hit points as an integer, 0 when damage is ignored or None if unavailable.
+    stored_only uses saved hits across data versions. cached_only skips recalculation."""
     if game_version not in WEAPON_HIT_VERSIONS:
         return 0
     previous_game_version = get_current_game_version()
@@ -186,7 +186,6 @@ def _weapon_hits(char, solution, weights, game_version, cached_only=False, store
 
 
 def store_weapon_hits(char, minimal):
-    """Keeps on the set a search found what its weapon hits add to the score, for the views that never read them."""
     from chardata.solution import get_solution_from_minimal
     game_version = char.game_version
     if game_version not in WEAPON_HIT_VERSIONS:
@@ -199,7 +198,7 @@ def store_weapon_hits(char, minimal):
                                              refresh_base_stats=False)
         hits = _weapon_hits(char, solution, weights, game_version)
         if hits is not None:
-            # A plain tuple: the stored set must load in a release that lacks this module's names
+            # Stored weapon hits are a plain tuple of cache key, data version and score.
             minimal.weapon_hits = (_weapon_hits_key(char, solution, weights, game_version),
                                    current_data_version(game_version), hits)
     except Exception:
@@ -207,7 +206,7 @@ def store_weapon_hits(char, minimal):
 
 
 def _weights_objective(char, solution, game_version):
-    """What the solver's objective gives the set for the build's weights, in whole points, None when they are all zero."""
+    """Return the rounded solver objective, or None if all stat weights are zero."""
     previous_game_version = get_current_game_version()
     set_current_game_version(game_version)
     try:
@@ -222,7 +221,8 @@ def _weights_objective(char, solution, game_version):
 
 
 def project_build_score(char, solution, cached_only=False, stored_only=False):
-    """The BuildScore of a set: the solver's weights objective plus the weapon hits, None without one; cached_only and stored_only never read the weapon hits, up to seconds a set."""
+    """Return BuildScore with the solver objective and any available weapon hit points.
+    The cache-only and stored-only modes skip recalculation."""
     if solution is None or not char.stats_weight:
         return None
     try:
@@ -248,7 +248,7 @@ def _named(wearing):
 
 
 def _objective_lines(solution, model_input):
-    """[(label, kind, value)] adding up to objective_of(solution, model_input), in exact floats."""
+    """Return (label, kind, value) rows that sum to the unrounded objective."""
     structure = get_structure()
     everything = model_input.objective_values
     stats = solver_stats(solution, model_input)
@@ -309,7 +309,7 @@ def _objective_lines(solution, model_input):
 
 
 def _rounded(values, target):
-    """Whole numbers near values adding up to target, the remainder going to the largest fractions."""
+    """Round values to integers that sum to target, giving remainders to the largest fractions."""
     floors = [math.floor(value) for value in values]
     left = target - sum(floors)
     order = sorted(range(len(values)), key=lambda index: floors[index] - values[index])
@@ -322,7 +322,8 @@ def _rounded(values, target):
 
 
 def score_breakdown(char, solution, cached_only=False, stored_only=False, score=None):
-    """[{label, value, kind}] in whole points adding up to the total of the BuildScore score, read as project_build_score reads it when not given; None without a score or with the weapon hits unread."""
+    """Return {label, value, kind} rows in whole points that add up to the build score.
+    Return None if the score or weapon hit points are missing."""
     if score is None:
         score = project_build_score(char, solution, cached_only, stored_only)
     if score is None or score.weapon_hits is None:
@@ -353,7 +354,7 @@ def calculate_project_build_score(char, solution):
 
 
 def score_difference(score, other):
-    """How much the BuildScore score is above other; None when either lacks its weapon hits."""
+    """Return the score difference, or None if either score lacks weapon hit points."""
     if score is None or other is None or None in (score.weapon_hits, other.weapon_hits):
         return None
     return score.total - other.total

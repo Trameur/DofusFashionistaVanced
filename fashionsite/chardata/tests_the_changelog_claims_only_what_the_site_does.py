@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The changelog names the big features, translated, and nothing else."""
+"""The changelog lists supported features in each language."""
 
 import io
 import os

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu result page after the player edits the build in the enchantment workshop."""
+"""The Wakfu result and exchange pages identify relics exempt from the one-item limit."""
 """The relics and epics the game's data does not limit to one, on the set and on an exchange."""
 
 from chardata import wakfu_solution_page
@@ -13,7 +13,7 @@ from chardata.solution import set_minimal_solution
 from chardata.wakfu_solution_for_tests import ResultPageCase, make_solution, pieces
 from fashionistapulp.structure import get_structure
 
-# The Ushbelt is a relic without the client's "only one" property, the two others have it
+# Ushbelt has no relic limit flag.
 USHBELT = 33524
 NOTE = 'these do not count toward the limit of one'
 
@@ -26,7 +26,7 @@ class TheLimitOfOneTests(ResultPageCase):
         self.char.save()
 
     def counted(self, kind, position):
-        """A piece of this slot that counts toward the limit of its kind."""
+        """Return the lowest-ID item in this slot counted toward the kind's limit."""
         fits = self.structure.get_type_positions()
         return min((item for item in self.structure.get_available_items_list()
                     if (item.type, position) in fits and item.level > 100

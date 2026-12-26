@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""The "[!]" tag upstream puts in front of a name it could not translate.
-
-It marks a language that falls back to French, not internal content: the French
-row of the same name is always clean. A reader of the other four languages
-should get the fallback, not the tag.
+"""Strip the [!] tag from names that fall back to French.
 
 Run as a script to strip it from a version already stored:
 
@@ -20,22 +16,18 @@ TAG = '[!]'
 PICKLED_COLUMNS = frozenset({('extra_lines', 'line'), ('set_extra_lines', 'line'),
                              ('spell_tooltips', 'tooltips')})
 
-# "[wip]" is the same kind of note on an unfinished text. It is stripped from
-# descriptions only: on an item name it is what the default-exclusion guard
-# reads to keep Ankama's own working content out of the pool.
+# Item names keep [wip] for the default exclusion check.
 WIP_TAG = '[wip]'
 WIP_NOTE = 'wip'
 
 
 def clean_display_name(value):
-    """Drop the tag from a name or a description, leaving everything else."""
     if not value or TAG not in value:
         return value
     return value.replace(TAG, '').strip()
 
 
 def clean_description(value):
-    """Same, plus the unfinished-text note that only descriptions carry."""
     value = clean_display_name(value)
     if not value:
         return value
@@ -54,7 +46,7 @@ def has_tag(value):
 
 
 def text_columns(cursor, table):
-    """Column names of `table` that can hold a display string."""
+    """Return the names of text columns and columns without a declared type."""
     columns = []
     for row in cursor.execute('PRAGMA table_info("%s")' % table):
         name, declared = row[1], (row[2] or '').upper()
@@ -64,14 +56,14 @@ def text_columns(cursor, table):
 
 
 class _PlainDataUnpickler(pickle.Unpickler):
-    """Reads lists, dicts and strings, and refuses any class."""
+    """Read plain pickled data with class lookup disabled."""
 
     def find_class(self, module, name):
         raise pickle.UnpicklingError('%s.%s is not plain data' % (module, name))
 
 
 def read_pickled(blob):
-    """The list or dict a pickled item DB column holds, or None when it does not read back."""
+    """Return the decoded value, or None if it cannot be read."""
     if isinstance(blob, str):
         blob = blob.encode()
     try:
@@ -81,7 +73,7 @@ def read_pickled(blob):
 
 
 def clean_pickled(value):
-    """Lines lose the tag; a tooltip loses it from its name and its description."""
+    """Clean a list of lines or a {spell name: tooltip} mapping."""
     if isinstance(value, list):
         return [clean_display_name(line) if isinstance(line, str) else line for line in value]
     if isinstance(value, dict):
@@ -101,12 +93,11 @@ def _tagged_pickles(cursor, table, column):
 
 
 def cleaner_for(column):
-    """Descriptions also lose the unfinished-text note; names keep it."""
     return clean_description if 'description' in column.lower() else clean_display_name
 
 
 def tagged_rows(conn):
-    """Every (table, column, rowid, value) a cleaner would still change."""
+    """Return (table, column, rowid, value) entries that need cleaning."""
     cursor = conn.cursor()
     tables = [row[0] for row in cursor.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -133,7 +124,7 @@ def tagged_rows(conn):
 
 
 def strip_tag_everywhere(conn):
-    """Strip the notes from every stored display string. Returns the row count."""
+    """Strip tags from stored display strings and return the update count."""
     cursor = conn.cursor()
     stripped = 0
     for table, column, rowid, value in tagged_rows(conn):

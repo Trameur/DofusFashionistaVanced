@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""No shipped data file hands the reader's browser an address off our domain."""
+"""Shipped JSON must contain no absolute HTTP or HTTPS addresses."""
 
 import io
 import json
@@ -10,16 +10,15 @@ from django.test import SimpleTestCase, TestCase
 
 LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
-# Foreign hosts a data file may carry, with the reason
 _ADRESSES_TOLEREES = {}
 
 _URL = re.compile(r'https?://([A-Za-z0-9.-]+)')
 
-# Forgemagie config block, any attribute order: the minifier sorts them
+# The minifier can reorder the Forgemagie script's attributes.
 _CONFIG = re.compile(
     r'<script[^>]*\bid="fm-config"[^>]*>(.*?)</script>', re.S)
 
-# Touch forked before transcendence runes, Retro never had them
+# Touch and Retro have no transcendence runes.
 _VERSIONS_AVEC_RUNES = ('dofus3', 'beta', 'dofus2')
 _VERSIONS_SANS_RUNES = ('touch', 'retro')
 
@@ -35,7 +34,7 @@ def _dossier_des_tables():
 
 
 def _fichiers_de_donnees():
-    """(relative path, content) for each shipped .json file, rune tables included."""
+    """Return (relative path, contents) for shipped JSON files, including rune tables."""
     trouve = []
     depot = os.path.dirname(os.path.dirname(_dossier_chardata()))
     for racine in (_dossier_chardata(), _dossier_des_tables()):
@@ -52,7 +51,6 @@ def _fichiers_de_donnees():
 
 
 def _catalogue_brut(version='dofus3'):
-    """The table as shipped, without the loader."""
     chemin = os.path.join(_dossier_des_tables(), '%s.json' % version)
     with io.open(chemin, encoding='utf-8') as f:
         return json.load(f)
@@ -111,7 +109,7 @@ class TheRuneIconsAreMirroredLocallyTests(SimpleTestCase):
             'page shows a hole: %s' % manquantes[:6])
 
     def test_the_catalogue_records_an_icon_id_and_no_address(self):
-        """The loader builds the address from the id."""
+        """The icon loader builds the URL from the icon ID."""
         runes = [r for version in ('dofus3', 'beta', 'dofus2')
                  for r in _catalogue_brut(version)['runes']]
         sans_id = [r['id'] for r in runes if not isinstance(
@@ -171,7 +169,6 @@ class TheForgemagiePageHandsOutOnlyOurOwnAddressesTests(TestCase):
 
 
 class TheIconsComeFromTheGameDataNotFromDofusDBTests(SimpleTestCase):
-    """The icons are fetched by itemscraper/download_transcendence_icons.py."""
 
     def test_the_downloader_reads_the_dofusdude_resource_files_only(self):
         source = _source_du_telechargeur()
@@ -188,7 +185,6 @@ class TheIconsComeFromTheGameDataNotFromDofusDBTests(SimpleTestCase):
 
 class TheCreditsSayWhatTheSiteTakesFromDofusDBTests(TestCase):
 
-    # One translated phrase per language, not the brand name
     TEMOINS = {
         'en': 'monster artwork for Dofus 3 and the Beta',
         'fr': 'illustrations des monstres pour Dofus 3 et la Beta',
@@ -213,7 +209,6 @@ class TheCreditsSayWhatTheSiteTakesFromDofusDBTests(TestCase):
         'de': 'Drops und Fundorte der Monster von Dofus 3 und der Beta',
     }
 
-    # What the credit used to add, now that the runes come from the game files
     ANCIENS = {
         'en': 'transcendence runes with their icons',
         'fr': 'runes de transcendance avec leurs icônes',
@@ -248,7 +243,7 @@ class TheCreditsSayWhatTheSiteTakesFromDofusDBTests(TestCase):
             'the dofusdude credit does not say where monsters are found in: %s' % sans_dofusdude)
 
     def test_the_five_languages_do_not_all_answer_in_english(self):
-        """A fuzzy .po entry silently falls back to English."""
+        """Fuzzy .po entries fall back to English."""
         self.assertEqual(5, len(set(self.TEMOINS.values())))
 
 
@@ -291,5 +286,5 @@ class TheCreditsSayWhatTheSiteTakesFromSolomonkTests(TestCase):
             'the page still credits Solomonk for the locations in: %s' % left)
 
     def test_the_five_languages_do_not_all_answer_in_english(self):
-        """A fuzzy .po entry silently falls back to English."""
+        """Fuzzy .po entries fall back to English."""
         self.assertEqual(5, len(set(self.EXPECTED.values())))

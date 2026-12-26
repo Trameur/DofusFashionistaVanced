@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The Retro importer reads its lang files under the dataserver the live client config ranks first."""
+"""Retro imports lang files from the dataserver ranked first by the client."""
 import io
 import os
 from pathlib import Path

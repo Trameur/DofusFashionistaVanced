@@ -1,7 +1,9 @@
 """Rebuild ItemInSharedBuild and ItemPopularity from every calculated build."""
 import collections
+import json
+from tempfile import TemporaryFile
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -15,13 +17,14 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument(
             '--limit', type=int, default=0,
-            help='stop after this many builds; 0 reads them all')
+            help='report only the first N builds without writing; 0 rebuilds all')
         parser.add_argument(
             '--shared-only', action='store_true',
             help='rebuild only the public builds, leave the counts alone')
 
     def handle(self, *args, **options):
-        from fashionistapulp.structure import get_structure
+        from fashionistapulp.structure import (get_current_game_version, get_structure,
+                                               set_current_game_version)
 
         builds = (Char.objects.filter(deleted=False)
                   .exclude(minimal_solution=b'')
@@ -29,67 +32,93 @@ class Command(BaseCommand):
                         'link_shared'))
         if options['shared_only']:
             builds = builds.filter(link_shared=True)
-        if options['limit']:
-            builds = builds[:options['limit']]
+        limit = options['limit']
+        if limit < 0:
+            raise CommandError('--limit must be nonnegative')
 
-        lignes = []
+        complet = not options['shared_only'] and not limit
         portes = collections.Counter()
         niveaux = collections.Counter()
-        lus = illisibles = 0
+        lus = illisibles = public = 0
+        previous = get_current_game_version()
 
-        for build in builds.iterator(chunk_size=500):
-            try:
-                solution = get_solution(build)
-            except Exception:
-                illisibles += 1
-                continue
-            if solution is None:
-                illisibles += 1
-                continue
-            lus += 1
-            version = build.game_version or 'dofus3'
-            niveaux[(version, build.level or 0)] += 1
-            # A build wearing an item twice counts once
-            for ankama_id in {getattr(item, 'ankama_id', None)
-                              for item in (solution.item_list or [])}:
-                if not ankama_id:
+        with TemporaryFile(mode='w+t', encoding='utf-8') as stage:
+            for build in self._builds(builds, limit):
+                version = build.game_version or 'dofus3'
+                try:
+                    set_current_game_version(version)
+                    solution = get_solution(build)
+                    worn = (None if solution is None else
+                            {getattr(item, 'ankama_id', None) for item in (solution.item_list or [])})
+                except Exception:
+                    worn = None
+                finally:
+                    set_current_game_version(previous)
+                if worn is None:
+                    illisibles += 1
                     continue
-                portes[(version, ankama_id)] += 1
-                if build.link_shared:
-                    lignes.append(ItemInSharedBuild(
-                        ankama_id=ankama_id, game_version=version, char=build))
+                lus += 1
+                if complet:
+                    niveaux[(version, build.level or 0)] += 1
+                for ankama_id in worn:
+                    if not ankama_id:
+                        continue
+                    if complet:
+                        portes[(version, ankama_id)] += 1
+                    if build.link_shared:
+                        public += 1
+                        if not limit:
+                            stage.write(json.dumps([ankama_id, version, build.pk]) + '\n')
 
-        # A partial pass would show a plausible but wrong share
-        complet = not options['shared_only'] and not options['limit']
-        comptes = (self._eligible_par_objet(get_structure, portes, niveaux)
-                   if complet else [])
+            self.stdout.write('builds read      : %d' % lus)
+            self.stdout.write('unreadable       : %d' % illisibles)
+            self.stdout.write('named public     : %d rows' % public)
+            if limit:
+                self.stdout.write(self.style.WARNING('limited pass: no data changed.'))
+                return
 
-        with transaction.atomic():
-            ItemInSharedBuild.objects.all().delete()
-            ItemInSharedBuild.objects.bulk_create(lignes, batch_size=1000,
-                                                  ignore_conflicts=True)
-            if complet:
-                ItemPopularity.objects.all().delete()
-                ItemPopularity.objects.bulk_create(comptes, batch_size=1000,
-                                                   ignore_conflicts=True)
-                # Stored in the key-value table so the page can date its figures
-                from chardata.models import SiteSetting
-                SiteSetting.objects.update_or_create(
-                    key='item_popularity_computed_at',
-                    defaults={'value': timezone.now().date().isoformat()})
+            comptes = (self._eligible_par_objet(get_structure, portes, niveaux)
+                       if complet else [])
+            stage.seek(0)
+            with transaction.atomic():
+                ItemInSharedBuild.objects.all().delete()
+                batch = []
+                for line in stage:
+                    ankama_id, version, char_id = json.loads(line)
+                    batch.append(ItemInSharedBuild(
+                        ankama_id=ankama_id, game_version=version, char_id=char_id))
+                    if len(batch) == 1000:
+                        ItemInSharedBuild.objects.bulk_create(batch, ignore_conflicts=True)
+                        batch = []
+                if batch:
+                    ItemInSharedBuild.objects.bulk_create(batch, ignore_conflicts=True)
+                if complet:
+                    ItemPopularity.objects.all().delete()
+                    ItemPopularity.objects.bulk_create(comptes, batch_size=1000,
+                                                       ignore_conflicts=True)
+                    from chardata.models import SiteSetting
+                    SiteSetting.objects.update_or_create(
+                        key='item_popularity_computed_at',
+                        defaults={'value': timezone.now().date().isoformat()})
 
-        self.stdout.write('builds read      : %d' % lus)
-        self.stdout.write('unreadable       : %d' % illisibles)
-        self.stdout.write('named public     : %d rows' % len(lignes))
         if complet:
             self.stdout.write('counted items    : %d' % len(comptes))
-            self.stdout.write(self.style.SUCCESS(
-                'the encyclopedia can now say who wears an item, and how many '
-                'do.'))
         else:
-            self.stdout.write(self.style.WARNING(
-                'partial pass: the usage counts were left untouched, since '
-                'they would have been computed on a subset.'))
+            self.stdout.write(self.style.WARNING('shared builds only: usage counts unchanged.'))
+
+    def _builds(self, builds, limit):
+        builds = builds.order_by('pk')
+        last = None
+        while True:
+            size = min(limit, 500) if limit else 500
+            page = builds if last is None else builds.filter(pk__gt=last)
+            rows = list(page[:size])
+            yield from rows
+            if len(rows) < size or limit == size:
+                return
+            last = rows[-1].pk
+            if limit:
+                limit -= size
 
     def _eligible_par_objet(self, get_structure, portes, niveaux):
         """Builds at or above each item's level, per version, from a level histogram."""

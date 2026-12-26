@@ -25,12 +25,17 @@
 {% trans "Wait: about %(minutes)s min." as wait_text %}
 {% trans "Keep this page open: your search starts when its turn comes." as keep_text %}
 {% trans "Searching: %(elapsed)s s (at most %(budget)s s)" as searching_text %}
+{% trans "Search running" as running_text %}
 {% trans "Almost done" as almost_done_text %}
 {% trans "The longer search you asked for cannot start now: a Standard search runs instead." as shorter_text %}
 {% blocktrans with level=effort asvar effort_text %}Search effort: {{ level }}{% endblocktrans %}
-<noscript><meta http-equiv="refresh" content="{% if fast %}3{% else %}10{% endif %};url={{ result_url }}"></noscript>
+<noscript><meta http-equiv="refresh"
+    content="{% if fast %}3{% else %}10{% endif %};url={{ result_url }}"></noscript>
 <style id="keep-loading">.maincontent { display: none; } .loading { display: block; }</style>
-<div class="long-search" id="long-search" data-state="{{ state }}" data-ahead="{{ ahead|unlocalize }}" data-budget="{{ budget|unlocalize }}" data-state-url="{{ state_url }}" data-result-url="{{ result_url }}" data-build-url="{{ build_url }}" data-fast="{% if fast %}1{% else %}0{% endif %}">
+<div class="long-search" id="long-search" data-state="{{ state }}"
+     data-ahead="{{ ahead|unlocalize }}" data-budget="{{ budget|unlocalize }}"
+     data-state-url="{{ state_url }}" data-result-url="{{ result_url }}"
+     data-build-url="{{ build_url }}" data-fast="{% if fast %}1{% else %}0{% endif %}">
     {% if effort %}<p align="center">{{ effort_text }}</p>{% endif %}
     {% if shorter %}<p align="center">{{ shorter_text }}</p>{% endif %}
     <p align="center">{% trans "Keep this page open: your search starts when its turn comes." %}</p>
@@ -50,14 +55,16 @@
     var searchingText = '{{ searching_text|escapejs }}';
     var shorterText = '{% if shorter %}{{ shorter_text|escapejs }}{% endif %}';
     var effortText = '{% if effort %}{{ effort_text|escapejs }}{% endif %}';
+    var running = '{{ running_text|escapejs }}';
     var almostDone = '{{ almost_done_text|escapejs }}';
-    var facts = {state: box.getAttribute('data-state'), ahead: Number(box.getAttribute('data-ahead')) || 0,
+    var facts = {state: box.getAttribute('data-state'),
+                 ahead: Number(box.getAttribute('data-ahead')) || 0,
                  elapsed: 0, budget: Number(box.getAttribute('data-budget')) || 0};
     var fast = box.getAttribute('data-fast') === '1';
     var seenAt = Date.now();
     var polls = 0;
     var misses = 0;
-    var bar = null, fill = null, label = null, line = null;
+    var status = null, bar = null, fill = null, label = null, line = null;
 
     function fillIn(text, values) {
         return text.replace(/%?%\((\w+)\)s/g, function(_all, name) {
@@ -75,6 +82,7 @@
             main.style.display = 'none';
         }
         loading.style.display = 'block';
+        status = document.querySelector('.loading-status');
         bar = document.querySelector('.loading-progress');
         fill = bar ? bar.querySelector('span') : null;
         label = document.querySelector('.loading-progress-label');
@@ -102,16 +110,19 @@
             return;
         }
         var text, done = 0, now = 0;
-        if (facts.state === 'running' || !facts.ahead) {
-            var elapsed = facts.state === 'running'
-                ? facts.elapsed + Math.floor((Date.now() - seenAt) / 1000) : 0;
-            text = facts.budget && elapsed > facts.budget ? almostDone
-                : fillIn(searchingText, {elapsed: elapsed, budget: facts.budget});
+        var notice = facts.state === 'queued' ? fillIn(queuedText, {ahead: facts.ahead}) : running;
+        if (facts.state === 'running') {
+            var elapsed = facts.elapsed + Math.floor((Date.now() - seenAt) / 1000);
+            if (facts.budget && elapsed > facts.budget) {
+                notice = text = almostDone;
+            } else {
+                text = fillIn(searchingText, {elapsed: elapsed, budget: facts.budget});
+            }
             done = facts.budget ? Math.min(elapsed / facts.budget, 1) * 100 : 0;
             now = Math.min(elapsed, facts.budget);
             line.textContent = '';
         } else {
-            text = fillIn(queuedText, {ahead: facts.ahead});
+            text = notice;
             if (facts.wait) {
                 text += ' ' + fillIn(waitText, {minutes: Math.ceil(facts.wait / 60)});
             }
@@ -126,6 +137,9 @@
             bar.setAttribute('aria-valuetext', text);
         }
         label.textContent = text;
+        if (status && status.textContent !== notice) {
+            status.textContent = notice;
+        }
     }
 
     function later() {

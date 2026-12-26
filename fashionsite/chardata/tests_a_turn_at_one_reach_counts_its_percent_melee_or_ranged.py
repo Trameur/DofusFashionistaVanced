@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A melee or ranged turn counts % Melee or % Ranged Damage and a build target's resistance to it, on hits landing with their cast, where the version's record sources the rule; a mixed turn counts neither."""
+"""Melee and ranged bonuses apply to immediate hits at the matching range."""
 import html
 import json
 import os
@@ -36,14 +36,13 @@ ATTACK = {'str': 700, 'agi': 600, 'int': 500, 'cha': 400, 'pow': 100, 'dam': 30,
 DEFENSE = {'str': 800, 'pow': 100, 'ap': 11, 'hp': 4200, 'fireresper': 20, 'airresper': 10,
            'respermee': 15, 'resperran': 25, 'resperwea': 5}
 
-# Fire 100 with 100 Intelligence: 200 raw, less 20 fixed and 25 %: 135
 HIT_STATS = {'int': 100, 'perspedam': 10, 'final': 10, 'permedam': 20, 'perrandam': 30}
 TARGET = dict(percent=(0, 25, 0, 0, 0), flat=(0, 20, 0, 0, 0), received=(15, 25, 0), is_player=True)
 ON_TARGET = {
-    # 135 > 148 spell > 177 melee > 194 final > 164 resisted; ranged: 148 > 192 > 211 > 158
+    # Dofus 3 and Beta apply final damage before melee or ranged resistance.
     'dofus3': {MIXED: 162, MELEE: 164, RANGED: 158},
     'beta': {MIXED: 162, MELEE: 164, RANGED: 158},
-    # 135 > 148 spell > 177 melee > 150 resisted > 165 final; ranged: 148 > 192 > 144 > 158
+    # Dofus 2 applies melee or ranged resistance before final damage.
     'dofus2': {MIXED: 162, MELEE: 165, RANGED: 158},
 }
 
@@ -133,8 +132,6 @@ class WhereTheRuleIsSourcedTests(_InVersions):
             values = {row_value([_fire_hit()], at_reach(stats, reach, version), False, True,
                                 final_multiplier(stats), target) for reach in (MELEE, MIXED, RANGED)}
             with self.subTest(version=version):
-                # 200 raw, 220 with the spell %, 242 with the final damage
-                # Touch: 220 less 20 fixed and 25 %: 150, then 165; Retro: 242 less 25 %
                 self.assertEqual({165.0 if version == 'touch' else 181.5},
                                  {round(value, 6) for value in values})
 
@@ -248,7 +245,6 @@ class ThePanelTests(_InVersions):
             target = build_target(char, solution, version)
             totals = {}
             for theirs in (MIXED, MELEE):
-                # The attacker of this turn is A; B is the page's own build and stays Mixed
                 with mock.patch.object(spells_view, 'turn_reach',
                                        side_effect=lambda who: theirs if who is char else MIXED):
                     totals[theirs] = duels.their_turn(*other, target, version)['total']

@@ -714,7 +714,7 @@ class TheWorkerHandsTheQueueOnTests(_LongMixin, TestCase):
 class ATermSignalHandsTheQueueOnTests(_LongMixin, TransactionTestCase):
     """The worker closes its connection around each search: on MySQL that ends the transaction a TestCase runs in."""
 
-    def test_a_term_signal_fails_the_running_search_and_frees_the_lease(self):
+    def test_a_term_signal_requeues_the_running_search_and_frees_the_lease(self):
         from chardata.management.commands.long_search_worker import _stop
         job = self.queue(self.build())
         self.stop_beating()
@@ -725,7 +725,7 @@ class ATermSignalHandsTheQueueOnTests(_LongMixin, TransactionTestCase):
             with self.assertRaises(SystemExit):
                 call_command('long_search_worker', once=True, stdout=io.StringIO())
         job.refresh_from_db()
-        self.assertEqual(LongSearch.FAILED, job.state)
+        self.assertEqual((LongSearch.QUEUED, 1, None), (job.state, job.tries, job.lane))
         stopped.assert_called_once_with()
         self.assertEqual('', long_search.LongSearchLease.objects.get().holder)
         self.assertTrue(long_search.worker_alive())

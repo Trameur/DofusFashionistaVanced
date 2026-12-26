@@ -38,7 +38,8 @@ def _build(request, asked, language):
         raise Http404
     structure = get_structure(data.GAME_VERSION)
     page = wakfu_solution_page.build(
-        structure, wakfu_enchant.edited_solution(structure, char, stored), language)
+        structure, wakfu_enchant.edited_solution(structure, char, stored), language,
+        include_turn=False)
     is_guest = not char_belongs_to_user(request, char)
     own = version_reverse(request, 'solution', char.id)
     return dict(

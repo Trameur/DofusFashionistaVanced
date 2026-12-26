@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Forget every memoized solve so the next one runs on the data just shipped; docker-entrypoint.sh runs this at every boot, saved builds and counters stay."""
+"""Clear cached solves."""
 from django.core.management.base import BaseCommand
 from django.db import connection
 

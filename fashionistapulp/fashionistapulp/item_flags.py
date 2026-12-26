@@ -16,7 +16,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""What the game says about an item beyond its stats."""
+"""Display labels and icons for item flags."""
 from django.utils.translation import gettext as _
 
 _ICONS = {'Hunting Weapon': 'chardata/hunting_weapon.png'}
@@ -25,6 +25,6 @@ _LABELS = ('Hunting Weapon',)
 
 
 def flag_lines(flags):
-    """[(label, icon key or None)] for the flags worth reading."""
+    """Return (translated label, icon key or None) pairs for supported flags."""
     return [(_(flag), _ICONS.get(flag))
             for flag in flags or [] if flag in _LABELS]

@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
 """Stats for the admin dashboard, and the SVG charts that draw them."""
 import datetime
+import hashlib
 import json
 import logging
 from collections import Counter, OrderedDict, defaultdict
+from contextlib import contextmanager
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.contrib.auth.models import User
 from chardata.util import shared_build_path
 from django.core.cache import cache
-from django.db import IntegrityError
+from django.db import IntegrityError, connection
 from django.db.models import Count, F, Min, Q, Sum
 from django.utils import timezone
 from django.utils.html import escape
@@ -67,8 +69,6 @@ class Period(object):
         self.end = min(max(end, EARLIEST), timezone.localdate())
         self.start = min(max(start, EARLIEST), self.end)
         self.unit = _unit_for((self.end - self.start).days + 1)
-        if not custom:
-            self.start = max(_bucket_start(self.start, self.unit), EARLIEST)
         self.days = (self.end - self.start).days + 1
         self.previous_end = self.start - datetime.timedelta(days=1)
         self.previous_start = max(
@@ -839,39 +839,73 @@ def read_snapshot(key):
         return None
 
 
-def section(name, period, version, refresh=False):
-    """One section of the dashboard as (data, made at), read from the snapshot of this period when there is one.
+@contextmanager
+def _snapshot_lock(key, local=False):
+    if connection.vendor != 'mysql':
+        if not local:
+            yield True
+            return
+        lock = 'admin_snapshot_lock:' + key
+        held = cache.add(lock, 1, SNAPSHOT_LOCK_SECONDS)
+        try:
+            yield held
+        finally:
+            if held:
+                cache.delete(lock)
+        return
 
-    A snapshot is stale once the live period has other bounds (a new day). A missing or stale
-    snapshot is computed once and stored; refresh computes it again. While another request
-    rebuilds a stale one, or when the rebuild fails, the stale one is served.
-    """
+    lock = 'dash:' + hashlib.sha256(key.encode()).hexdigest()[:56]
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT GET_LOCK(%s, 0)', [lock])
+        held = cursor.fetchone()[0] == 1
+        try:
+            yield held
+        finally:
+            if held:
+                try:
+                    cursor.execute('SELECT RELEASE_LOCK(%s)', [lock])
+                except Exception:
+                    connection.close()
+                    raise
+
+
+def _rebuild_snapshot(key, name, period, version, stored, force, local=False):
+    with _snapshot_lock(key, local) as held:
+        if not held:
+            return None
+        if connection.vendor == 'mysql':
+            current = read_snapshot(key)
+            if current and current[2] == bounds(period) and (
+                    not force or not stored or current[1] != stored[1]):
+                return None
+        data = SECTIONS[name](period, version)
+        made = store_snapshot(key, data, period)
+        return data, made
+
+
+def section(name, period, version, refresh=False):
+    """Return data and its stamp, or (None, None) during a first build elsewhere."""
     key = snapshot_key(name, period, version)
     if key is None:
         return SECTIONS[name](period, version), stamp(timezone.now())
-    stored = None if refresh else read_snapshot(key)
-    if stored and stored[2] == bounds(period):
+    stored = read_snapshot(key) if not refresh or connection.vendor == 'mysql' else None
+    if not refresh and stored and stored[2] == bounds(period):
         return stored[0], stamp(stored[1])
-    if stored is None:
-        data = SECTIONS[name](period, version)
-        made = store_snapshot(key, data, period)
-    else:
-        lock = 'admin_snapshot_lock:' + key
-        if not cache.add(lock, 1, SNAPSHOT_LOCK_SECONDS):
-            return stored[0], stamp(stored[1])
-        try:
-            data = SECTIONS[name](period, version)
-            made = store_snapshot(key, data, period)
-        except Exception:
-            logger.warning('admin snapshot %s: rebuild failed, serving the one made %s',
-                           key, stamp(stored[1]), exc_info=True)
-            return stored[0], stamp(stored[1])
-        finally:
-            cache.delete(lock)
+    try:
+        built = _rebuild_snapshot(key, name, period, version, stored, refresh, local=bool(stored))
+    except Exception:
+        if not stored:
+            raise
+        logger.warning('admin snapshot %s: rebuild failed, serving the one made %s',
+                       key, stamp(stored[1]), exc_info=True)
+        return stored[0], stamp(stored[1])
+    if built is None:
+        kept = (read_snapshot(key) or stored) if connection.vendor == 'mysql' else stored
+        return (kept[0], stamp(kept[1])) if kept else (None, None)
+    data, made = built
     return json.loads(json.dumps(data, default=_encode), object_hook=_decode), stamp(made)
 
 
-#: What the nightly job stores: every preset for all versions, the default preset for each
 def snapshot_plan():
     plan = [(key, None) for key in PERIODS]
     plan += [(DEFAULT_PERIOD, slug) for slug in counted_versions()]
@@ -891,13 +925,13 @@ def build_snapshots(force=False):
             key = snapshot_key(name, period, version)
             if key is None:
                 continue
-            if not force:
-                kept = read_snapshot(key)
-                if kept and kept[2] == bounds(period):
-                    skipped += 1
-                    continue
-            store_snapshot(key, SECTIONS[name](period, version), period)
-            stored += 1
+            kept = read_snapshot(key) if not force or connection.vendor == 'mysql' else None
+            if not force and kept and kept[2] == bounds(period):
+                skipped += 1
+            elif _rebuild_snapshot(key, name, period, version, kept, force) is None:
+                skipped += 1
+            else:
+                stored += 1
     return stored, skipped
 
 

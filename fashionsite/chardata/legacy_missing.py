@@ -1,10 +1,10 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Names the pieces a build wears that the catalogue no longer has."""
+"""Resolve names for equipped items missing from the catalogue."""
 
 import json
 import os
 
-# Mount id space, as in modelresult; a stored mount id is offset by it
+# Stored mount IDs use the same offset as modelresult.
 _MOUNT_ID_OFFSET = 1000000
 
 _CHEMIN = os.path.join(os.path.dirname(__file__), 'legacy_missing_items.json')
@@ -20,7 +20,6 @@ def _tables():
 
 
 def name_of_missing(game_version, item_id, language='en'):
-    """This missing piece's name in the given language, or None."""
     table = _tables().get(game_version or '')
     if not table or not isinstance(item_id, int):
         return None
@@ -32,7 +31,7 @@ def name_of_missing(game_version, item_id, language='en'):
 
 
 def missing_names(char, minimal_solution, language='en'):
-    """Names of this build's missing pieces, in slot order, without duplicates."""
+    """Return missing item names in slot order without duplicates."""
     par_slot = getattr(minimal_solution, 'item_per_slot', None) or {}
     if not par_slot:
         return []

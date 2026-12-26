@@ -23,10 +23,8 @@ from chardata.models import BuildView
 class Command(BaseCommand):
     help = 'Delete BuildView records older than 24 hours to keep database clean'
 
-    # Rows per pass: one huge delete would lock the table during startup
     TAILLE_DE_LOT = 5000
 
-    # Safety stop so a filter that deletes nothing cannot loop forever at startup
     PASSES_MAX = 1000
 
     def handle(self, *args, **options):
@@ -40,7 +38,6 @@ class Command(BaseCommand):
                 break
             supprimees, _ = BuildView.objects.filter(pk__in=lot).delete()
             total += supprimees
-            # A short batch is the last one
             if len(lot) < self.TAILLE_DE_LOT:
                 break
         else:

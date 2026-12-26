@@ -7,12 +7,11 @@ from chardata.tests_wakfu_build_solves_on_the_damage_model import Catalogue, out
 from chardata.wakfu_invented_sublimation_model import (
     ALPHA, LEVEL, SublimationModelCase, state)
 
-# What the stub rounds price: AP and health points at one each
 OBJECTIVE = {'ap': 1.0, 'hp': 1.0}
 
 
 def stub_build(script, solved):
-    """A WakfuBuild stand-in that hands out the scripted sets and prices a set linearly."""
+    """Stub WakfuBuild with fixed sets and linear scores."""
     from fashionistapulp import wakfu_value
 
     class StubBuild:
@@ -45,8 +44,7 @@ def stub_build(script, solved):
 
 
 class TheRoundLoopStubTests(SimpleTestCase):
-    """The loop on scripted sets with sublimations picked and no floor, the value of a set being
-    its AP and the objective AP + HP."""
+    """Use AP for set value and AP plus HP for the solver objective."""
 
     def run_loop(self, *sets, rounds=5):
         from fashionistapulp import wakfu_value
@@ -78,7 +76,6 @@ class TheRoundLoopStubTests(SimpleTestCase):
     def test_a_round_is_priced_on_its_own_objective_beside_the_incumbent(self):
         result = self.run_loop(outfit(1, ap=2), outfit(2, ap=-1, hp=5), outfit(3, ap=-2))
         first, second = result.rounds[:2]
-        # AP 6 + 2 against AP 6 - 1 and 5 HP, each read on the objective of round two
         self.assertAlmostEqual(8.0, first.objective)
         self.assertAlmostEqual(10.0, second.objective)
 
@@ -91,7 +88,6 @@ class TheRoundLoopStubTests(SimpleTestCase):
 
     def test_the_round_after_a_gap_solves_at_the_midpoint_of_the_two_sets(self):
         self.run_loop(outfit(1, ap=2), outfit(2, ap=-1, hp=5), outfit(3, ap=-2))
-        # AP 6 bare; the incumbent's 8; then 8 + (5 - 8) / 2
         self.assertEqual([6, 8, 6.5], [build.weights['point_ap'] for build in self.solved])
 
     def test_a_damped_round_that_improves_goes_on_from_its_own_totals(self):
@@ -128,7 +124,7 @@ class TheRoundLoopStubTests(SimpleTestCase):
 
 
 class TheObjectiveOfASetIsTheSolversTests(SublimationModelCase):
-    """objective_of on the set a real solve gave equals the objective CBC maximized."""
+    """A solved set's score matches the objective CBC maximized."""
 
     def test_the_objective_read_back_equals_the_solver_objective(self):
         self.invent()
@@ -175,7 +171,6 @@ class AJointRoundThatRunsOutOfTimeSwitchesToStepsTests(SublimationModelCase):
         from fashionistapulp.wakfu_model import STEPWISE, TIME_LIMIT
         result = self.solve_on_the_clock()
         statuses = [one.worn.status for one in result.rounds]
-        # The floor is round one
         self.assertEqual(STEPWISE, statuses[0])
         self.assertEqual(TIME_LIMIT, statuses[1])
         self.assertGreater(len(statuses), 2)

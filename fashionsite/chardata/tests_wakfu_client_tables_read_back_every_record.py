@@ -17,7 +17,6 @@ from chardata.tests_wakfu_client_decoder_reads_a_table_it_wrote import (  # noqa
     container)
 
 
-# What a field is written as when the invented record does not name it
 DEFAULTS = {'i8': 0, 'bool': False, 'i16': 0, 'i32': 0, 'i64': 0, 'f32': 0.5,
             'text': '', 'i32[]': [], 'i64[]': [], 'f32[]': []}
 WRITE = {'i8': 'i8', 'bool': 'boolean', 'i16': 'i16', 'i32': 'i32', 'i64': 'i64',
@@ -34,7 +33,7 @@ def put(writer, kind, value):
 
 
 def write_layout(layout, short=None):
-    """A record writer for `layout`; `short` names a field written one byte short."""
+    """Return a record writer. The short field is written one byte short."""
     def write(writer, record):
         for name, kind in layout:
             if name == short:
@@ -202,7 +201,6 @@ class TheWakfuClientTablesReadBackEveryRecordTests(SimpleTestCase):
                 (67, 'aYh', wakfu_client.STATE_LAYOUT, wakfu_client.read_states, STATES)):
             honest = self.table(number, records, write_layout(layout))
             self.assertEqual(len(records), len(read(honest)))
-            # The header sizes follow the narrow records, the reader still takes an i16
             narrow = container(number, records, write_layout(layout, short=field))
             with self.assertRaises(wakfu_client.TableError, msg=number):
                 read(jar(self.folder / 'narrow.jar', '%d.bin' % number, narrow))

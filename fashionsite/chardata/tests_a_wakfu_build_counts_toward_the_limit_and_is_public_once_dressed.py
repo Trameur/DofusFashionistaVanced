@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu build counts toward the 100 / 500 limit at every door, and is public once dressed."""
+"""Wakfu builds count toward the cap and publish by default with their first set."""
 
 import json
 import re
@@ -96,7 +96,7 @@ class PublicByDefaultTests(ResultPageCase):
         return Char.objects.exclude(pk__in=before).get()
 
     def box(self, path):
-        """The publish box of a page: ticked, unticked, or None without one."""
+        """Return whether the publish box is checked, or None if absent."""
         found = re.search(r'<input[^>]*name="publish"[^>]*>', self.text(path))
         return 'checked' in found.group() if found else None
 

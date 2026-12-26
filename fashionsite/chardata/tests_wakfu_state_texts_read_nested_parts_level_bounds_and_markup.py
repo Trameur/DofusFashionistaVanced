@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""What the texts of states and sublimations need from the renderer, on invented effects."""
+"""State and sublimation text renders nested parts, level bounds and markup."""
 import json
 import sqlite3
 

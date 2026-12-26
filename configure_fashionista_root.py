@@ -58,7 +58,6 @@ PACKAGES_TO_INSTALL = {
         'mariadb114-server',
         'cronie',
     ],
-    # Added for Fedora
     'dnf': [
         'python3-pip',
         'sqlite',
@@ -71,10 +70,9 @@ PACKAGES_TO_INSTALL = {
         'libevent-devel',
         'memcached',
     ],
-    # Added for Windows 
     'windows': [
-        'https://aka.ms/vs/17/release/vc_redist.x64.exe', # Visual C++ Redistributable
-        'https://download.imagemagick.org/ImageMagick/download/binaries/ImageMagick-7.1.1-21-Q16-HDRI-x64-dll.exe', # ImageMagick
+        'https://aka.ms/vs/17/release/vc_redist.x64.exe',
+        'https://download.imagemagick.org/ImageMagick/download/binaries/ImageMagick-7.1.1-21-Q16-HDRI-x64-dll.exe',
     ]
 }
 
@@ -85,15 +83,15 @@ REQUIREMENTS_FILES = {
 }
 
 PIP_PACKAGES_TO_INSTALL = [
-    'Django==5.1.14', # Updated Django version
-    'python-social-auth==0.2.21', # Federated SSO.
+    'Django==5.1.14',
+    'python-social-auth==0.2.21',
     'social-auth-core',
     'social-auth-app-django',
-    'PuLP', # Bindings for LP solver.
-    'Scrapy', # Web crawler.
-    'jsonpickle', # Powerful json encoder for ajax.
-    'django-htmlmin', # Minifier for HTML.
-    'boto3', # S3 client for uploading db.
+    'PuLP',
+    'Scrapy',
+    'jsonpickle',
+    'django-htmlmin',
+    'boto3',
     'pymysql',
     'python-memcached',
     'django-sslserver',
@@ -184,10 +182,10 @@ user={GEN_CONFIGS['mysql_USER']}
 [mysqldump]
 user={GEN_CONFIGS['mysql_USER']}
 """)
-    if os.name == 'nt':  # Windows
+    if os.name == 'nt':
         import stat
         os.chmod(mysql_config_file_path, stat.S_IREAD | stat.S_IWRITE)
-    else:  # Unix/Linux
+    else:
         call(['chmod', '600', mysql_config_file_path])
     print(f'Wrote MySQL config (without password) to {mysql_config_file_path}')
 

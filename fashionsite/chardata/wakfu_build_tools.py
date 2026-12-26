@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""What surrounds a Wakfu set on its page: votes, comments, tags, author, owned pieces."""
+"""Votes, comments, tags, ownership and inventory on Wakfu build pages."""
 
 from chardata import wakfu_builds
 from chardata.comment_view import get_comments_for_build
@@ -46,7 +46,7 @@ def facts(request, char, is_owner):
 
 
 def piece_source(request, char):
-    """The owned pieces a build may be kept to, for its owner."""
+    """Return inventory choices and the active folder for the build owner, or an empty dict."""
     if not request.user.is_authenticated or char.owner_id != request.user.id:
         return {}
     mode, folder = get_inventory_solver_settings(char)

@@ -17,6 +17,7 @@ from django.utils.translation import gettext
 from chardata import fashionista_link_import
 from chardata import wakfu_forge_code as forge
 from chardata import wakfu_text_names as names
+from chardata.fashionista_build import json_text
 from chardata.wakfu_draft import Draft, Piece
 from chardata.wakfu_spells_data import index as spell_index
 from fashionistapulp import wakfu_sublimations
@@ -189,7 +190,8 @@ class _Line:
         times = _TIMES.match(word)
         if times:
             count = int(times.group(1) or times.group(2))
-            if self.last == names.RUNE:
+            if self.last == names.RUNE and (self.breaks_after(at) or not (
+                    self.breaks_after(at - 1) and self.rune_after(at + 1))):
                 return self.repeat(count)
             self.times = (count, at)
             return True
@@ -458,6 +460,7 @@ def writable(text):
 
 def _characters(text):
     """[(name, code)] of the file WakForge downloads, None for another text."""
+    text = json_text(text)
     if not text.startswith('{'):
         return None
     try:
@@ -476,7 +479,7 @@ def is_empty_forge_file(text):
 
 def is_file(text):
     """Whether a text is a file of ours, or meant to be one."""
-    return text.startswith('{') and not _characters(text)
+    return json_text(text).startswith('{') and not _characters(text)
 
 
 def read(text, build=0):

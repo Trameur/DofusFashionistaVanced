@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""get_craft_jobs_retro.py - build the crafted-item -> profession index for
-Dofus Retro from Ankama's official lang files.
-
-The 1.29 skills lang carries, for every craft skill, the explicit list of
-craftable item ids (`cl`) plus the owning job (`j`); the jobs lang localizes
-the job names (the pre-merge professions: "Forgeur d'Epees", "Sculpteur
-d'Arcs", ...). 1.29 has no per-recipe level in the lang data, so the level is
-0 and the encyclopedia shows the profession alone. Emits the same index shape
-as get_craft_jobs.py, consumed unchanged by store_craft_jobs.py.
-
-Inputs (download_retro_langs.py --categories jobs skills):
-    retro_raw/skills_fr.json   SK = {skillId: {j: jobId, cl: [itemId...], ...}}
-    retro_raw/jobs_<lang>.json J  = {jobId: {n: localized name, ...}}
+"""Build the crafted-item to profession index for Dofus Retro.
 
 Usage (from repo root):
     python itemscraper/get_craft_jobs_retro.py --raw-dir itemscraper/retro_raw \
@@ -65,8 +53,7 @@ def build_craft_jobs_index(raw_dir: Path,
         for item_id in craft_list:
             index[str(int(item_id))] = {
                 "job_ankama_id": int(job_id),
-                # 1.29 langs carry no per-recipe level: the page then shows the
-                # profession without a level instead of inventing one.
+                # Retro lang files omit per-recipe levels.
                 "level": 0,
                 "names": {lang: names.get(lang) for lang in languages},
             }

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A login started on a Wakfu page ends on that page, after the guest builds are claimed."""
+"""Login claims guest builds and returns to the original Wakfu page."""
 
 from urllib.parse import parse_qs, urlsplit
 

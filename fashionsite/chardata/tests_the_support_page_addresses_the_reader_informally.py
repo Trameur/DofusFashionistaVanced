@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The support page speaks to the reader the same way the solution page's
-support box does: French in tu, Portuguese in Brazilian voce."""
+"""The support page must use informal French and Brazilian Portuguese."""
 
 from unittest import mock
 

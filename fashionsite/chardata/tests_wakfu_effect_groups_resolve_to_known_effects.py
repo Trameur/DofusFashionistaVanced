@@ -35,9 +35,6 @@ def state(ident, effect_ids):
             'max_level': 1, 'cumulable': False}
 
 
-# Item 7 wears effect 100, which runs group 100, whose effect 101 runs group 101;
-# effect 102 is a leaf of group 100. Item 8 uses effect 200 twice over, normal and
-# critical. Effect 900 belongs to a spell no item, state or set reaches.
 EFFECTS = [
     effect(100, 330, 'ITEM_EQUIP', 7), effect(101, 330, 'GROUP', 100),
     effect(102, 20, 'GROUP', 100, [0.0, 10.0]), effect(103, 150, 'GROUP', 101, [3.0, 0.0]),
@@ -125,7 +122,7 @@ class TheWakfuEffectGroupsResolveToKnownEffectsTests(SimpleTestCase):
         self.assertEqual(15.0, wakfu_db.effect_value([0.0, 5.0], 0, 3))
         self.assertEqual(80.0, wakfu_db.effect_value([0.0, 1.0], 0, 80))
         self.assertEqual(3.0, wakfu_db.effect_value([3.0, 0.0], 0, 99))
-        # The level of an applied state is the second pair
+        # The second parameter pair stores the applied state's level.
         self.assertEqual(2.0, wakfu_db.effect_value([5980.0, 0.0, 1.0, 1.0], 1, 1))
         slope = wakfu_db.float32(0.4)
         self.assertEqual(60.0, wakfu_db.effect_value([0.0, slope], 0, 150))

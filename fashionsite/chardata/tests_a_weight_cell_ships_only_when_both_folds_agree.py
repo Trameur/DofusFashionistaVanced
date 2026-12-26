@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A weight cell ships only when both dev folds agree and the table gains on the held-out instance."""
+"""A weight change requires agreement on both dev folds and a held-out gain."""
 import copy
 import statistics
 from types import SimpleNamespace
@@ -26,7 +26,7 @@ def _run(split, which, pow=1.5, hp=0.2, switched=(), proven=True, elements=ELEME
 
 
 def _four(first, second, third, fourth, **kwargs):
-    """The four dev runs: two on each fold, with their pow ratios in the order of the plan."""
+    """Two runs per dev fold with the given power ratios."""
     return [_run('dev_a', 0, pow=first, **kwargs), _run('dev_a', 1, pow=second, **kwargs),
             _run('dev_b', 0, pow=third, **kwargs), _run('dev_b', 1, pow=fourth, **kwargs)]
 
@@ -113,7 +113,7 @@ class AWeakStatKeepsTheEngineUnlessTheSiblingsAgreeTests(SimpleTestCase):
 class AGroupPoolsOnlyTheCellsThatWeighTheStatTests(SimpleTestCase):
 
     def _cell(self, stat, engine, values, elements=ELEMENTS):
-        """The four dev runs of a cell: `values` are its stat's ratios in the order of the plan."""
+        """Two runs per dev fold with the given stat ratios."""
         runs = []
         for (split, which), value in zip([('dev_a', 0), ('dev_a', 1), ('dev_b', 0), ('dev_b', 1)], values):
             runs.append(_run(split, which, elements=elements, engine=dict(ENGINE, **{stat: engine}), **{stat: value}))
@@ -172,7 +172,7 @@ FOLDS = (('dev_a', 0), ('dev_a', 1), ('dev_b', 0), ('dev_b', 1))
 
 
 def _duo_cell(elements, lead_values, **more):
-    """The four dev runs of a duo cell, in the order of the plan: `lead_values` are the first element's shares."""
+    """Two runs per dev fold with the first element's shares given by lead_values."""
     first, second = elements
     engine = dict(ENGINE, **{first: 1.0, second: 1.0})
     return [_run(split, which, elements=elements, engine=engine, **dict({first: value, second: 2 - value}, **more))
@@ -180,7 +180,7 @@ def _duo_cell(elements, lead_values, **more):
 
 
 def _shipped_shares(entries, duo=DUO):
-    """What the table would write for the two shares: the engine's 1.0 where an entry is weak."""
+    """Map each stat to its shipped share, using 1.0 for weak entries."""
     return {stat: (1.0 if entries[stat]['weak'] else entries[stat]['value']) for stat in duo}
 
 
@@ -350,8 +350,7 @@ def _evaluation(lo=1.0, hi=1.0, valid=True, pow_share=0.5, panel_lo=None, panel_
 
 def _pair(gain_lo=0.03, gain_hi=0.03, valid=True, engine_share=0.5, table_share=0.55, panel_lo=None, panel_hi=None,
           range_delta=0, mp_delta=0):
-    """A pair whose panel score gains like the credited one unless `panel_lo` and `panel_hi` say otherwise, and whose
-    table set has `range_delta` more range and `mp_delta` more MP than the engine's."""
+    """Engine and table evaluations, with custom panel gains and range or MP changes."""
     return {'engine': _evaluation(1.0, 1.0, valid, engine_share),
             'table': _evaluation(1.0 + gain_lo, 1.0 + gain_hi, valid, table_share,
                                  1.0 + (gain_lo if panel_lo is None else panel_lo),
@@ -452,7 +451,7 @@ class ACellThatDoesNotGainKeepsTheEngineTests(SimpleTestCase):
 
 
 class TheTestPairKeepsItsPanelTurnTests(SimpleTestCase):
-    """The held-out pair is judged on the panel's turn alone too: a gain made of effect credit does not stand for it."""
+    """The held-out pair must gain on the panel turn score without effect credit."""
 
     def _verdict(self, **panel):
         return _accept(test=_pair(0.1, 0.1, **panel))
@@ -488,7 +487,7 @@ class TheTestPairKeepsItsPanelTurnTests(SimpleTestCase):
 
 
 class TheBlindStatsOfAPairHoldTests(SimpleTestCase):
-    """Range and MP are in no score: the table's set must not give up the engine's."""
+    """The range check allows a loss of one. MP must stay the same."""
 
     def _dev(self, *range_deltas):
         return [_pair(range_delta=delta) for delta in range_deltas]

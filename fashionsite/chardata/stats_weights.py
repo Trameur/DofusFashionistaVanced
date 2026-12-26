@@ -25,11 +25,9 @@ from fashionistapulp.structure import get_structure
 
 
 def get_stats_weights(char, persist=True):
-    """persist=False for read-only callers: filling in the defaults re-saves the char."""
+    """Use persist=False to read defaults without saving the build."""
     weights = read_char_blob(char.stats_weight, {}, 'stats_weight', char)
         
-    # Fill in 0 for all stats that exist but have no weight, or a default value
-    # from smart_build if it's in STATS_TO_FILL_DEFAULT.
     stats_to_calculate = []
     changed = False
     for stat in get_structure().get_stats_list():
@@ -40,14 +38,12 @@ def get_stats_weights(char, persist=True):
                 changed = True
                 weights[stat.key] = 0
 
-    # Call smart_build if necessary
     if stats_to_calculate:
         changed = True
         stan_w = get_standard_weights(char, table=False)
         for stat_key in stats_to_calculate:
             weights[stat_key] = stan_w[stat_key]
     
-    # Filter out all non-existent stats.
     stat_keys = {stat.key for stat in get_structure().get_stats_list()}
     for stat_key in list(weights.keys()):
         if stat_key in DEPRECATED_STATS:
@@ -56,7 +52,6 @@ def get_stats_weights(char, persist=True):
         elif stat_key not in stat_keys and stat_key not in NON_STAT_WEIGHT_KEYS:
             assert stat_key in STAT_KEY_TO_NAME, '%s is not a stat' % stat_key
 
-    # Save if anything was changed
     if changed and persist:
         set_stats_weights(char, weights)
 
@@ -84,8 +79,6 @@ def _fill_defaults(char, weights):
             weights[e] = stan_w[e]
         char.stats_weight = pickle.dumps(stan_w)
 
-# Weights become objective coefficients for the solver; high-end crit and
-# multi-element builds legitimately reach five figures.
 MAX_STAT_WEIGHT = 50000
 
 def set_stats_weights(char, weights):

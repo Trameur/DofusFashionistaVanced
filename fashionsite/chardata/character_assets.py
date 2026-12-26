@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Serve character preview art, baked from CHARACTER_BUNDLE_DIR into CHARACTER_CACHE_DIR."""
+import hashlib
 import json
 import math
 import os
@@ -7,9 +8,11 @@ import re
 import struct
 import threading
 import warnings
+from functools import lru_cache
+from urllib.parse import quote
 
 from django.conf import settings
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 
 ORIENTATIONS = ('0', '1', '2', '5', '6')
 PIXELS_PER_UNIT = 4.0
@@ -533,15 +536,27 @@ def _bone_bundle(bone_id):
     return _bundle('bones_assets_bone_%s.bundle' % _safe_id(bone_id))
 
 
-def has_bone(bone_id):
+def _stamp(path, stamps=None):
+    if stamps is not None and path in stamps:
+        return stamps[path]
+    try:
+        info = os.stat(path)
+        stamp = '%x.%x' % (info.st_size, info.st_mtime_ns)
+    except OSError:
+        stamp = ''
+    if stamps is not None:
+        stamps[path] = stamp
+    return stamp
+
+
+def has_bone(bone_id, stamps=None, mount=False):
     """Drawable: already baked, or a bundle to bake from."""
     try:
         bone_id = _safe_id(bone_id)
     except UnsafeAssetId:
         return False
-    if os.path.exists(_pose_path(bone_id)):
-        return True
-    if os.path.exists(_mount_manifest(bone_id)):
+    paths = (_mount_manifest, _pose_path) if mount else (_pose_path, _mount_manifest)
+    if any(_stamp(path(bone_id), stamps) for path in paths):
         return True
     bundle = _bone_bundle(bone_id)
     return bool(bundle) and os.path.exists(bundle)
@@ -551,8 +566,9 @@ def _read_manifest(path):
     """None for a file an unfinished copy of the cache cut short."""
     try:
         with open(path, encoding='utf-8') as fh:
-            return json.load(fh)
-    except ValueError:
+            data = json.load(fh)
+            return data if isinstance(data, dict) and data else None
+    except (OSError, ValueError):
         return None
 
 
@@ -647,10 +663,33 @@ def _manifest_path(skin_id):
                      'parts-v%d.json' % SKIN_FORMAT)
 
 
-def has_skin(skin_id):
+def _draws_skin(manifest):
+    return any(isinstance(layer, dict) and layer.get('w') and layer.get('h')
+               for name, layers in (manifest or {}).items() if name != 'fits'
+               for layer in (layers if isinstance(layers, list) else [layers]))
+
+
+@lru_cache(maxsize=512)
+def _valid_manifest(path, stamp, draws):
+    return draws(_read_manifest(path))
+
+
+@lru_cache(maxsize=512)
+def _valid_texture(path, stamp):
+    return _texture_ok(path)
+
+
+def has_skin(skin_id, stamps=None):
     """Already baked."""
     try:
-        return os.path.exists(_manifest_path(_skin_token(skin_id)))
+        skin = _skin_token(skin_id)
+        path = _manifest_path(skin)
+        stamp = _stamp(path, stamps)
+        if not stamp or not _valid_manifest(path, stamp, _draws_skin):
+            return False
+        atlas = os.path.join(os.path.dirname(path), ATLAS_NAME)
+        stamp = _stamp(atlas, stamps)
+        return bool(stamp) and _valid_texture(atlas, stamp)
     except (TypeError, ValueError):
         return False
 
@@ -735,8 +774,19 @@ def pose_of(frames):
     return {'nodes': list(nodes), 'places': list(places), 'frames': out}
 
 
-def has_pose(bone_id):
-    return os.path.exists(_pose_path(bone_id))
+def _draws_pose(data):
+    directions = data.get('orientations') if isinstance(data, dict) else None
+    if not isinstance(directions, dict) or not directions:
+        return False
+    return all(isinstance(pose, dict) and pose.get('nodes') and pose.get('places')
+               and isinstance(pose.get('frames'), list) and pose['frames'] and all(pose['frames'])
+               for pose in directions.values())
+
+
+def has_pose(bone_id, stamps=None):
+    path = _pose_path(bone_id)
+    stamp = _stamp(path, stamps)
+    return bool(stamp) and _valid_manifest(path, stamp, _draws_pose)
 
 
 def ensure_pose(bone_id):
@@ -770,7 +820,6 @@ def ensure_pose(bone_id):
         return path
 
 
-# Ankama ships a new skin id when art changes, so a baked part never changes.
 FOREVER = 'public, max-age=31536000, immutable'
 
 
@@ -809,15 +858,14 @@ def cache_report():
     and bakes nothing, so a missing cache draws nothing and raises nothing."""
     root = os.path.join(cache_dir(), 'parts')
     baked = set()
-    if os.path.isdir(root):
-        for name in os.listdir(root):
-            if os.path.exists(os.path.join(root, name,
-                                           'parts-v%d.json' % SKIN_FORMAT)):
-                baked.add(name)
+    try:
+        baked = {name for name in os.listdir(root) if has_skin(name)}
+    except OSError:
+        pass
     try:
         wanted = expected_skins()
     except Exception:
-        return {'baked': len(baked), 'expected': None, 'missing': [],
+        return {'baked': len(baked), 'expected': None, 'missing': [], 'missing_total': None,
                 'can_bake': bool(bundle_dir() and os.path.isdir(bundle_dir()))}
     missing = sorted(wanted - baked, key=lambda s: int(s) if s.isdigit() else 0)
     return {'baked': len(baked), 'expected': len(wanted),
@@ -825,34 +873,111 @@ def cache_report():
             'can_bake': bool(bundle_dir() and os.path.isdir(bundle_dir()))}
 
 
+def _texture_ok(path):
+    try:
+        with open(path, 'rb') as image:
+            if path.endswith('.webp'):
+                header = image.read(12)
+                return (header[:4] == b'RIFF' and header[8:] == b'WEBP' and image.read(3) == b'VP8'
+                        and image.seek(0, 2) == 8 + int.from_bytes(header[4:8], 'little'))
+            if image.read(8) != b'\x89PNG\r\n\x1a\n':
+                return False
+            image.seek(-12, 2)
+            return image.read() == b'\0\0\0\0IEND\xaeB\x60\x82'
+    except OSError:
+        return False
+
+
+def _skin_files(skin, stamps=None):
+    path = _manifest_path(skin)
+    manifest = _stamp(path, stamps)
+    atlas = _stamp(os.path.join(os.path.dirname(path), ATLAS_NAME), stamps)
+    return manifest + '-' + atlas if manifest and atlas else ''
+
+
+@lru_cache(maxsize=64)
+def _mount_parts(path, stamp):
+    parts = (_read_manifest(path) or {}).get('parts')
+    return tuple(parts) if isinstance(parts, dict) else ()
+
+
+def _mount_files(bone_id, stamps=None, parts=None):
+    path = _mount_manifest(bone_id)
+    stamp = _stamp(path, stamps)
+    if not stamp:
+        return ''
+    if parts is None:
+        parts = _mount_parts(path, stamp)
+    if not parts:
+        return ''
+    folder = os.path.dirname(path)
+    version = hashlib.blake2s(stamp.encode(), digest_size=12)
+    for part in parts:
+        if not part.isdigit():
+            return ''
+        texture = _stamp(os.path.join(folder, part + '.png'), stamps)
+        if not texture:
+            return ''
+        version.update(('/%s:%s' % (part, texture)).encode())
+    return version.hexdigest()
+
+
+def _skins(look):
+    parts = [look.get('stance'), look.get('body'), look.get('head')]
+    parts.extend((look.get('gear') or {}).values())
+    return dict.fromkeys(str(skin) for skin in parts if skin)
+
+
+def look_files(look, stamps=None):
+    files = {skin: _skin_files(skin, stamps) for skin in _skins(look)}
+    if look.get('mount'):
+        bone = str(look['mount']['bone'])
+        files['mount-' + bone] = _mount_files(bone, stamps)
+    for pose in (look, look.get('standing')):
+        if pose:
+            bones = pose['bones']
+            files['pose-' + bones] = _stamp(_pose_path(bones), stamps)
+    if look.get('standing', {}).get('stance'):
+        stance = look['standing']['stance']
+        files[stance] = _skin_files(stance, stamps)
+    return files
+
+
 def preload_links(look):
     """The urls the preview will ask for. They must match the names the client
     builds, or the browser fetches everything twice."""
     if not look:
         return []
-    stamp = '?v=%s' % asset_token()
-    out = [{'url': '/character/poses/%s-v%d.json%s'
-                   % (look['bones'], POSE_FORMAT, stamp), 'kind': 'fetch'}]
+    base = '/character'
+    stamp = '?v=%s' % quote(asset_token(), safe="!'()*")
+
+    def version(key):
+        fingerprint = look.get('files', {}).get(key)
+        return stamp + '&art=' + fingerprint if fingerprint else stamp
+
+    bones = look['bones']
+    out = [{'url': '%s/poses/%s-v%d.json%s'
+                   % (base, bones, POSE_FORMAT, version('pose-' + bones)), 'kind': 'fetch'}]
     mount = look.get('mount')
     if mount:
-        out.append({'url': '/character/mount/%s/parts-v%d.json%s'
-                           % (mount['bone'], MOUNT_FORMAT, stamp),
+        bone = str(mount['bone'])
+        out.append({'url': '%s/mount/%s/mount-v%d.json%s'
+                           % (base, bone, MOUNT_FORMAT, version('mount-' + bone)),
                     'kind': 'fetch'})
-    seen = []
-    for skin in [look.get('stance'), look.get('body'), look.get('head')] + list(
-            (look.get('gear') or {}).values()):
-        if skin and skin not in seen:
-            seen.append(skin)
-    for skin in seen:
-        out.append({'url': '/character/parts/%s/parts-v%d.json%s'
-                           % (skin, SKIN_FORMAT, stamp), 'kind': 'fetch'})
-        out.append({'url': '/character/parts/%s/%s%s'
-                           % (skin, ATLAS_NAME, stamp), 'kind': 'image'})
+    for skin in _skins(look):
+        out.append({'url': '%s/parts/%s/parts-v%d.json%s'
+                           % (base, skin, SKIN_FORMAT, version(skin)), 'kind': 'fetch'})
+        out.append({'url': '%s/parts/%s/%s%s'
+                           % (base, skin, ATLAS_NAME, version(skin)), 'kind': 'image'})
     return out
 
 
-def _forever(response):
-    response['Cache-Control'] = FOREVER
+def _versioned(request, fingerprint, response):
+    wanted = request.GET.get('art')
+    if wanted and wanted != fingerprint:
+        response['Cache-Control'] = 'no-store'
+    else:
+        response['Cache-Control'] = FOREVER if wanted else 'no-cache'
     return response
 
 
@@ -866,9 +991,13 @@ def parts_manifest_view(request, skin_id, fmt=None):
     if not _same_format(fmt, SKIN_FORMAT):
         raise Http404
     manifest = ensure_skin(skin_id)
-    if manifest is None:
+    if not _draws_skin(manifest):
         raise Http404
-    return _forever(JsonResponse(manifest))
+    skin = _skin_token(skin_id)
+    fingerprint = _skin_files(skin)
+    if not fingerprint or not _texture_ok(os.path.join(_skin_cache(skin), ATLAS_NAME)):
+        raise Http404
+    return _versioned(request, fingerprint, JsonResponse(manifest))
 
 
 def _served(path):
@@ -882,28 +1011,51 @@ def _served(path):
     return resolved
 
 
-def atlas_view(request, skin_id):
-    if ensure_skin(skin_id) is None:
+def _texture(request, path, content_type, fingerprint):
+    path = _served(path)
+    if not _texture_ok(path):
         raise Http404
-    path = _served(os.path.join(_skin_cache(_skin_token(skin_id)), ATLAS_NAME))
-    return _forever(FileResponse(open(path, 'rb'), content_type='image/webp'))
+    try:
+        response = FileResponse(open(path, 'rb'), content_type=content_type)
+        return _versioned(request, fingerprint, response)
+    except OSError:
+        raise Http404
+
+
+def atlas_view(request, skin_id):
+    if not _draws_skin(ensure_skin(skin_id)):
+        raise Http404
+    skin = _skin_token(skin_id)
+    path = os.path.join(_skin_cache(skin), ATLAS_NAME)
+    return _texture(request, path, 'image/webp', _skin_files(skin))
 
 
 def mount_manifest_view(request, bone_id, fmt=None):
     if not _same_format(fmt, MOUNT_FORMAT):
         raise Http404
     manifest = ensure_mount(bone_id)
-    if manifest is None:
+    parts = (manifest or {}).get('parts')
+    if not isinstance(parts, dict) or not parts:
         raise Http404
-    return _forever(JsonResponse(manifest))
+    for part in parts:
+        if not _texture_ok(_mount_part(bone_id, part)):
+            raise Http404
+    return _versioned(request, _mount_files(bone_id, parts=parts), JsonResponse(manifest))
+
+
+def _mount_part(bone_id, part):
+    if not str(part).isdigit():
+        raise Http404
+    return os.path.join(_mount_cache(bone_id), '%s.png' % part)
 
 
 def mount_part_view(request, bone_id, part):
     manifest = ensure_mount(bone_id)
-    if manifest is None or part not in manifest['parts']:
+    parts = (manifest or {}).get('parts')
+    if not isinstance(parts, dict) or part not in parts:
         raise Http404
-    path = _served(os.path.join(_mount_cache(bone_id), '%s.png' % part))
-    return _forever(FileResponse(open(path, 'rb'), content_type='image/png'))
+    path = _mount_part(bone_id, part)
+    return _texture(request, path, 'image/png', _mount_files(bone_id, parts=parts))
 
 
 def pose_view(request, bone_id, fmt=None):
@@ -912,5 +1064,12 @@ def pose_view(request, bone_id, fmt=None):
     path = ensure_pose(bone_id)
     if path is None:
         raise Http404
-    return _forever(FileResponse(open(_served(path), 'rb'),
-                                 content_type='application/json'))
+    try:
+        with open(_served(path), 'rb') as pose:
+            raw = pose.read()
+        data = json.loads(raw)
+    except (OSError, ValueError):
+        raise Http404
+    if not _draws_pose(data):
+        raise Http404
+    return _versioned(request, _stamp(path), HttpResponse(raw, content_type='application/json'))

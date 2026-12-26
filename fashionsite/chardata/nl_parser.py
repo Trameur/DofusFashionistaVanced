@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Keyword-based build request parser (FR / EN / ES / PT / DE)."""
+"""Parse build requests in French, English, Spanish, Portuguese and German."""
 
 import re
 import unicodedata
@@ -22,7 +22,6 @@ def _normalize(text):
     return folded.lower()
 
 
-# Element keyword (normalized, accent-folded) -> elemental aspect.
 # Dofus mapping: Earth=Strength, Fire=Intelligence, Water=Chance, Air=Agility.
 _ELEMENT_WORDS = {
     'str': ['terre', 'earth', 'tierra', 'terra', 'erde', 'force', 'strength', 'fuerza',
@@ -36,7 +35,6 @@ _ELEMENT_WORDS = {
     'omni': ['omni', 'multi', 'multielement', 'multielemento', 'omnielement', 'polyvalent'],
 }
 
-# Style keyword -> coaching style key.
 _STYLE_WORDS = {
     'pvp': ['pvp', 'kolizeum', 'koli', 'arene', 'arena', 'duel', 'duelo', 'kolosseum', 'duell'],
     'group_pvm': ['tank', 'tanky', 'tanky', 'tanque', 'support', 'soutien', 'soin', 'heal',
@@ -49,9 +47,7 @@ _STYLE_WORDS = {
     'solo_pvm': ['pvm', 'pve', 'solo', 'dps', 'damage', 'degats', 'dmg', 'mono', 'schaden'],
 }
 
-# Focus keyword -> extra build aspect, layered on the style's base aspects.
-# Keys must stay valid smart_build aspects (ASPECT_TO_SHORT_NAME /
-# ALL_ASPECTS_LIST).
+# Focus values use the smart_build aspect keys.
 _ASPECT_WORDS = {
     'heal': ['heal', 'heals', 'healer', 'soin', 'soins', 'soigneur', 'sanador',
              'curandeiro', 'cura', 'heilung', 'heiler'],
@@ -71,15 +67,12 @@ _ASPECT_WORDS = {
     'pods': ['pods', 'pod', 'pano', 'schoten'],
 }
 
-# Farm words naming one mule stat; 'farm', 'farmen' or 'recolte' alone name both
 _FARM_STAT_WORDS = {
     'wis': _ASPECT_WORDS['wis'] + ['xp', 'exp', 'level', 'leveling', 'levelup', 'rush'],
     'pp': _ASPECT_WORDS['pp'],
 }
 
 
-# Aliases on top of the canonical English names: the official French and German
-# names, which differ for several classes, plus the usual player abbreviations.
 _EXTRA_CLASS_ALIASES = {
     'Bellaphone': ['bellaphon', 'beliade', 'belefone'],
     'Cra': ['craa', 'archer'],
@@ -115,17 +108,14 @@ def _build_class_alias_index():
 
 
 _CLASS_ALIAS_INDEX = _build_class_alias_index()
-_MIN_PREFIX_LEN = 4  # avoid matching short noise words on the prefix pass
+_MIN_PREFIX_LEN = 4
 
 
 def _match_class(tokens):
-    # 1. Exact whole-token match against any known name/alias.
     for token in tokens:
         cls = _CLASS_ALIAS_INDEX.get(token)
         if cls is not None:
             return cls
-    # 2. Prefix match: a token like "sacrie" that uniquely begins (or is begun
-    #    by) a single class's name/alias.
     for token in tokens:
         if len(token) < _MIN_PREFIX_LEN:
             continue
@@ -136,13 +126,11 @@ def _match_class(tokens):
     return None
 
 
-# "level 200" is a level, not the farm style word
 _NIVEAU_ANNONCE = re.compile(
     r'(?:niveau|level|nivel|lvl|niv|stufe)\s*(?:[:.]\s*)?(\d{1,3})')
 
 
 def _match_level(normalized_text):
-    # Prefer a number near a level keyword, else any 1-3 digit number.
     m = _NIVEAU_ANNONCE.search(normalized_text)
     if m:
         return _clamp_level(int(m.group(1)))
@@ -167,7 +155,6 @@ def _match_element(tokens):
 
 
 def _match_style(tokens):
-    # Priority order: pvp > farm > group_pvm > solo_pvm.
     for style in ('pvp', 'farm', 'group_pvm', 'solo_pvm'):
         for w in _STYLE_WORDS[style]:
             if w in tokens:
@@ -184,7 +171,6 @@ def _match_aspect_words(tokens):
 
 
 def _farmed_stats(tokens):
-    """The mule stats a farm phrase names, both when it names neither."""
     named = {stat for stat, words in _FARM_STAT_WORDS.items() if any(w in tokens for w in words)}
     return named or set(_FARM_STAT_WORDS)
 
@@ -197,7 +183,7 @@ def _in_text_order(aspects, ordered_tokens):
 
 
 def parse_build_request(text, game_version=None):
-    """Return a dict describing the parsed build, with `matched` flags."""
+    """Return the parsed build and matched-field flags."""
     normalized = _normalize(text)
     tokens = set(re.findall(r'[a-z0-9]+', normalized))
 
@@ -208,7 +194,6 @@ def parse_build_request(text, game_version=None):
         char_class = None
     level = _match_level(normalized)
     element = _match_element(tokens)
-    # Style and focus read the text without the level already parsed
     ordered = re.findall(r'[a-z0-9]+', _NIVEAU_ANNONCE.sub(' ', normalized))
     sans_niveau = set(ordered)
     style = _match_style(sans_niveau)

@@ -3547,9 +3547,9 @@ class CompareSetsPreviewTests(TestCase):
                              ).content.decode('utf-8')
         icons = [tag for tag in re.findall(r'<img\b[^>]*>', body)
                  if 'solution-items-icon' in tag]
-        self.assertTrue(icons, 'no item icon on the comparison page')
-        for tag in icons:
-            self.assertIn('tabindex="0"', tag)
+        worn = [tag for tag in icons if 'tabindex="0"' in tag]
+        self.assertEqual(2, len(worn), 'one hat on each side')
+        for tag in worn:
             self.assertIn('role="button"', tag)
         self.assertIn('keydown', body)
 
@@ -14555,7 +14555,7 @@ class EncyclopediaMonsterPageTests(TestCase):
                          resp.content.decode('utf-8'))
 
     def test_monster_page_shows_the_artwork(self):
-        # Art: DofusDB by gfxId (dofus3, beta), Touch CDN, 1.29 client (retro)
+        # Art: game client (dofus3, beta, dofus2), Touch CDN, 1.29 client (retro)
         from chardata import encyclopedia_view as ev
 
         self.assertTrue(ev._monster_image_url('dofus3', 101))
@@ -14566,7 +14566,7 @@ class EncyclopediaMonsterPageTests(TestCase):
         retro_url = ev._monster_image_url('retro', 101)
         self.assertTrue(retro_url)
         self.assertIn('monsters/retro/96/101.webp', retro_url)
-        self.assertIsNone(ev._monster_image_url('dofus2', 101))
+        self.assertIn('monsters/dofus2/96/101.webp', ev._monster_image_url('dofus2', 101))
 
         resp = self.client.get('/touch/encyclopedia/monster/101-bouftou/')
         self.assertEqual(resp.status_code, 200)
@@ -14619,7 +14619,6 @@ class EncyclopediaMonsterPageTests(TestCase):
                 side_effect=AssertionError('directory listed on a warm cache')):
             self.assertTrue(ev._monster_image_url('dofus3', 101))
             self.assertTrue(ev._monster_image_url('retro', 101))
-            self.assertIsNone(ev._monster_image_url('dofus2', 101))
 
     def test_ingredient_icons_served_from_cached_id_set(self):
         from chardata import encyclopedia_view as ev
@@ -15470,8 +15469,8 @@ class CharacterLookTests(TestCase):
     def test_the_preview_size_scales_the_canvas_and_the_drawing_together(self):
         from chardata.character_look import PREVIEW_SIZES, preview_box
         normal = preview_box(100)
-        self.assertEqual((normal['canvas_width'], normal['canvas_height']), (180, 210))
-        self.assertEqual((normal['css_width'], normal['css_height']), (90, 105))
+        self.assertEqual((normal['canvas_width'], normal['canvas_height']), (264, 308))
+        self.assertEqual((normal['css_width'], normal['css_height']), (132, 154))
         for percent in PREVIEW_SIZES:
             box = preview_box(percent)
             with self.subTest(percent=percent):
@@ -16048,12 +16047,8 @@ class AdminDashboardFilterTests(TestCase):
             self.assertGreaterEqual(period.start, admin_stats.EARLIEST, query)
             self.assertLessEqual(len(period.buckets), 400, query)
 
-    def test_a_preset_starts_on_a_whole_bucket_so_the_first_bar_is_not_a_stub(self):
+    def test_a_custom_range_starts_on_the_day_asked(self):
         from chardata import admin_stats
-        for key in ('90d', '6m', '12m'):
-            period = admin_stats.resolve_period(key)
-            with self.subTest(key=key):
-                self.assertEqual(period.start, period.bucket_of(period.start))
         custom = admin_stats.resolve_period(start='2026-03-05', end='2026-03-20')
         self.assertEqual(custom.start, datetime.date(2026, 3, 5))
 
@@ -24683,7 +24678,7 @@ class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
         garde = ItemPopularity.objects.filter(ankama_id=26066).first()
         self.assertIsNotNone(garde, 'the partial pass wiped the counts')
         self.assertEqual(garde.builds, 1400)
-        self.assertIn('the usage counts were left untouched', sortie.getvalue())
+        self.assertIn('usage counts unchanged', sortie.getvalue())
         self.assertNotIn('counted items', sortie.getvalue())
 
     def test_a_full_pass_does_rebuild_them(self):

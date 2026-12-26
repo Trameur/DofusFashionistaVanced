@@ -31,7 +31,7 @@ FAMILIES = (
 
 
 def texts(**families):
-    """A texts.json payload: {family: {language: {str id: text}}}."""
+    """Return a texts.json payload with texts nested by family, language, and string ID."""
     body = {family: {} for family in FAMILIES}
     for family, by_language in families.items():
         body[family] = {language: {str(ident): text for ident, text in table.items()}

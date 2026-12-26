@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""craft, uncraft, setqty and remove never touch another user's WorkshopItem."""
+"""Workshop actions cannot change another user's items."""
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -25,8 +25,7 @@ class TheWorkshopItemActionsGuardTheirOwnerTests(TestCase):
         self.assertEqual(3, self.wi.quantity)
 
     def test_uncraft_on_another_users_card_is_404(self):
-        # Even a card the owner just crafted stays out of reach: the undo
-        # token is scoped by the caller's own user id.
+        # Undo tokens are scoped to the caller's user ID.
         WorkshopStock.objects.create(
             user=self.owner, game_version='dofus3', ingredient_ankama_id=1,
             ingredient_subtype='resources', owned=999)

@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Cards of Wakfu items for the tools that store ids: workshop, inventory, comparison."""
+"""Read Wakfu item cards for workshop, inventory and comparison."""
 
 import contextlib
 
@@ -29,7 +29,6 @@ MONSTERS_SHOWN = 3
 
 
 def card(item, index):
-    """What a list shows of an item of `wakfu_encyclopedia_data.index`."""
     held_set = index.sets_by_id.get(item.set_id)
     return {
         'id': item.id, 'name': item.name, 'level': item.level,
@@ -44,7 +43,7 @@ def card(item, index):
 
 
 def cards(idents, language=None):
-    """{id: card} read from the Wakfu database, the ids it does not hold left out."""
+    """Return {ID: card} for IDs found in the Wakfu database."""
     index = data.index(language or get_supported_language())
     return {ident: card(index.by_id[ident], index) for ident in idents if ident in index.by_id}
 
@@ -55,7 +54,6 @@ def picture(ident):
 
 
 def search(text, craftable_only=False, language=None):
-    """The cards a text finds, the highest levels first."""
     if len((text or '').strip()) < 2:
         return []
     index = data.index(language or get_supported_language())
@@ -68,8 +66,7 @@ def search(text, craftable_only=False, language=None):
 
 
 def drops(idents, language):
-    """{item id: [{name, rate in percent}]}, the best rates first. Monsters that share a name
-    are one line, at the best of their rates."""
+    """Return {item ID: [{name, rate}]} with the highest percent rate per monster name."""
     idents = sorted(set(idents))
     if not idents:
         return {}
@@ -94,7 +91,6 @@ def drops(idents, language):
 
 
 def left_out(char, choices):
-    """The pieces "only my items" forbids: all but the folder's and the locked ones."""
     from chardata.inventory_solver import get_inventory_solver_settings
     from chardata.models import InventoryItem
     mode, folder = get_inventory_solver_settings(char)

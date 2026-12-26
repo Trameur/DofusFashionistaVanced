@@ -13,9 +13,7 @@ import get_wakfu_images  # noqa: E402
 DATABASE = ROOT / 'fashionistapulp' / 'fashionistapulp' / 'items_wakfu.db'
 STATIC = ROOT / 'fashionsite' / 'chardata' / 'static' / 'chardata'
 
-# Pictures the client's archive does not hold for a row it names, by target: the number of
-# distinct pictures with no file, and the ids when the list is short. A list that grows
-# fails; one that shrinks is a gain to write down here.
+# Expected counts of missing client pictures by target.
 KNOWN_MISSING = {
     'items': 51, 'spells': 2, 'states': 10, 'abilities': 0, 'class icons': 0,
     'class portraits': 0, 'monsters': 384, 'monster families': 292,
@@ -24,7 +22,6 @@ KNOWN_MISSING_IDS = {'spells': {2336, 3094}}
 
 
 class TheReferencedWakfuPicturesAreOnDiskTests(TestCase):
-    """Guards on the real items_wakfu.db and the folders get_wakfu_images.py fills."""
 
     @classmethod
     def setUpClass(cls):

@@ -5,14 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Ceilings per session and per address for what a visitor can start.
-
-    if reached(request, 'import-post', 3600, 40, 120): ...
-    note(request, 'import-post', 3600, 40, 120)
-
-A request without a session cookie is counted by its CSRF cookie, and with
-neither only by its address.
-"""
+"""Rate limits by address and by session, with a CSRF cookie fallback."""
 import hashlib
 
 from django.conf import settings

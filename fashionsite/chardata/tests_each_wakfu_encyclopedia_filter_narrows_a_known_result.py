@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Each filter of the Wakfu item list reduces the whole list to the count SQL gives."""
+"""Wakfu item filters must match counts derived from item data."""
 import collections
 import json
 import os

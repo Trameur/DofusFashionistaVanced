@@ -15,7 +15,7 @@ import update_all  # noqa: E402
 
 
 class AWakfuItemIsNamedFromTheTitlesItHasTests(TestCase):
-    """An item keeps the titles Ankama gives it, and no title means no item."""
+    """Wakfu items keep their supplied titles and need at least one."""
 
     def setUp(self):
         if not builder.DOFUS_DB.exists():

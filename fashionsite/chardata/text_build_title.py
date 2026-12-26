@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The title a player writes above a pasted build: "Sacrieur terre 200", "200 Cra fire pvp"."""
+"""Parse titles above pasted builds."""
 
 import re
 
@@ -7,7 +7,6 @@ from chardata.text_build_loose_names import mots
 
 MAX_LENGTH = 80
 
-# Read only in a version where no item or set name holds the word
 SHORT_NAMES = {
     'sacri': 'Sacrier', 'sacro': 'Sacrier', 'enu': 'Enutrof', 'eni': 'Eniripsa',
     'osa': 'Osamodas', 'osamo': 'Osamodas', 'sadi': 'Sadida', 'panda': 'Pandawa',
@@ -54,24 +53,19 @@ _FILLERS = _ELEMENTS | _MODES | _AND | _LEVEL_WORDS
 
 
 def heads_a_build(line, classes):
-    """True for a heading that names a way to play, an element, a class or a build: "Mode PvP :", "Stuff terre :"."""
     return len(line) <= MAX_LENGTH and any(
         word in _BUILD_WORDS or word in _MODES or word in _ELEMENTS or word in classes
         for word in mots(line))
 
 
 def read_title(line, classes, in_a_name):
-    """(class, level or None, True when every word is understood, elements) of a title line, or None.
-
-    classes: {word: class} of the version; in_a_name(word): an item or set of the version holds the word.
-    """
+    """Return (class, level or None, valid level flag, elements), or None."""
     if len(line) > MAX_LENGTH:
         return None
     return _read_words(line, classes, in_a_name) or _read_less_its_last_word(line, classes, in_a_name)
 
 
 def _read_less_its_last_word(line, classes, in_a_name):
-    """The title of "Water Bellaphone, level 110, Optimised", whose last part is any one word, or None."""
     parts = _BETWEEN_PARTS.split(line)
     last = mots(parts[-1])
     rest = mots(' '.join(parts[:-1]))

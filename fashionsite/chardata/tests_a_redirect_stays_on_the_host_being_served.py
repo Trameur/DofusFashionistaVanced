@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""A signed-in visitor's language redirect must target a path, not the absolute host hreflang alternates use."""
+"""Language redirects keep the visitor on the current host."""
 
 from django.conf import settings
 from django.shortcuts import redirect
@@ -23,7 +23,6 @@ from django.test import RequestFactory, TestCase
 from chardata.url_language import (SITE_URL, redirect_target_for_user,
                                    site_relative)
 
-# Item 44 in two languages, the same pair the neighbouring test file uses.
 ALTERNATES = {
     'en': SITE_URL + '/encyclopedia/item/equipment/44-twiggy-sword/',
     'fr': SITE_URL + '/encyclopedia/item/equipment/44-epee-de-boisaille/',
@@ -82,7 +81,6 @@ class RedirectStaysOnTheHostBeingServed(TestCase):
                          target)
 
     def test_the_location_header_carries_no_host(self):
-        # What the caller actually sends: the same value handed to redirect().
         request = self._request(
             '/encyclopedia/item/equipment/44-espada-de-maderucha/',
             signed_in_language='fr')
@@ -92,13 +90,12 @@ class RedirectStaysOnTheHostBeingServed(TestCase):
         self.assertTrue(location.startswith('/'), msg=location)
 
     def test_an_anonymous_visitor_is_still_never_redirected(self):
-        # control: a function always returning None would pass the two tests above unexercised
         request = self._request(
             '/encyclopedia/item/equipment/44-espada-de-maderucha/')
         self.assertIsNone(redirect_target_for_user(request, 'es', ALTERNATES))
 
     def test_the_alternates_themselves_stay_absolute(self):
-        # control on the other side: hreflang needs the host, stripping it there would break indexing
+        # Hreflang alternates need absolute URLs.
         for lang, url in ALTERNATES.items():
             with self.subTest(lang=lang):
                 self.assertTrue(url.startswith('https://'), msg=url)
@@ -107,6 +104,5 @@ class RedirectStaysOnTheHostBeingServed(TestCase):
         self.assertEqual('/guides/', site_relative(SITE_URL + '/guides/'))
         self.assertEqual('/', site_relative(SITE_URL))
         self.assertEqual('/already/a/path/', site_relative('/already/a/path/'))
-        # an address on another host is left whole: stripping it would turn an outgoing link into an internal one
         self.assertEqual('https://www.dofus.com/x',
                          site_relative('https://www.dofus.com/x'))

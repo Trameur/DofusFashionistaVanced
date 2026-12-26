@@ -442,6 +442,12 @@ html.fm-enhanced .button-thin-foreground:focus-visible { box-shadow: var(--fm-ri
   html:not(.fm-modern, .fm-enhanced) .header-controls .login { position: relative; z-index: 3; }
 }
 
+@media (hover: hover) {
+  html:not(.fm-modern, .fm-enhanced) .compare-cart:focus-within .compare-cart-panel,
+  html.fm-enhanced .compare-cart:focus-within .compare-cart-panel { display: block; }
+  .compare-cart.cc-left:not(:focus-within) .compare-cart-panel { display: none; }
+}
+
 html.fm-enhanced.fm-enhanced :is(a, button, input, select, textarea, summary):focus-visible { box-shadow: var(--fm-ring) !important; }
 html .spell-tip:focus-visible,
 html.fm-modern a.rerun-button:focus-visible { outline: 2px solid currentColor !important; outline-offset: 2px; border-radius: 3px; }

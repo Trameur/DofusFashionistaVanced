@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Values no page of ours sends are refused by the build list and the workshop."""
+"""The build list and workshop reject invalid inputs."""
 from chardata.wakfu_solution_for_tests import ResultPageCase
 
 

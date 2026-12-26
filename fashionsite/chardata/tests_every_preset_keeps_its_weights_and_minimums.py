@@ -1,11 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Every door that creates a build keeps the aspects, weights, minimums and options in golden_presets/.
-
-The quick start and the Smart Build post the version table's element, none on farm; None has
-cases of its own. Regenerate after an intended change, every door or a comma list of them
-(quick_start, setup, smart_build, import), from fashionsite/:
-    REGENERATE_GOLDEN_PRESETS=1 py manage.py test chardata.tests_every_preset_keeps_its_weights_and_minimums --settings=fashionsite.settings_test --noinput --parallel 1
-"""
+"""New builds match the weights, minimums and options in golden_presets/."""
 import ast
 import hashlib
 import html
@@ -41,7 +35,7 @@ BAND_LEVELS = (1, 20, 150, 170, 180)
 MAX_FIXTURE_BYTES = 1000000
 SHOWN_CHANGES = 40
 INTERNED = ('minimums', 'options', 'weights')
-# Read from the item data, not from the preset
+# These options come from item data.
 DATA_DERIVED_OPTIONS = ('dofuses', 'dofusnotforchar')
 
 SMART_BUILD_PHRASES = {
@@ -89,7 +83,7 @@ def _intern(table, value):
 
 
 def _pack(cases):
-    """Created builds as rows in case_fields order; minimums, options and weights stored once."""
+    """Build rows in case_fields order, with shared tables for minimums, options, and weights."""
     built = [record for record in cases.values() if 'weights' in record]
     fields = sorted({field for record in built for field in record})
     weight_keys = sorted({key for record in built for key in record['weights']})
@@ -124,7 +118,7 @@ def _expand(packed):
 
 
 def _dumps(packed):
-    """Compact JSON, sorted keys, one case or table row per line."""
+    """Compact JSON with sorted keys and one case or table row per line."""
     sections = []
     for section in sorted(packed):
         value = packed[section]
@@ -167,7 +161,7 @@ _ABSENT = '(absent)'
 
 
 def differences(old, new):
-    """[(case, key, old value, new value)], one row per changed key."""
+    """List of (case, key, old value, new value) for changed keys."""
     rows = []
     for case in sorted(set(old) | set(new)):
         if case not in new:
@@ -269,7 +263,7 @@ def _offered_styles(version):
 
 
 def _class_element(style, char_class, version, level):
-    """The element a case posts: the version table's for the class and level, none on farm."""
+    """The class and level's element for this version, or no element for farm."""
     if style == 'farm':
         return presets.NO_ELEMENT
     return presets.default_element(char_class, version, level)
@@ -330,7 +324,6 @@ class _GoldenDoorMixin(object):
 
 
 class TheQuickStartKeepsItsAspectsWeightsAndMinimumsTests(_GoldenDoorMixin, TestCase):
-    """Every version, class, offered style and level 50, 100, 199 and 200; None and farm with an element on a spread."""
     door = 'quick_start'
 
     def _create(self, version, char_class, level, style, element):
@@ -362,7 +355,7 @@ class TheQuickStartKeepsItsAspectsWeightsAndMinimumsTests(_GoldenDoorMixin, Test
 
 
 def _element_choices(elements):
-    """Every set of element boxes the page can post; all four always come with omni."""
+    """All selectable element sets. The four-element set includes omni."""
     singles = [aspect for aspect in elements if aspect != 'omni']
     choices = []
     for count in range(len(singles) + 1):
@@ -384,28 +377,27 @@ def _boxes_name(boxes):
 
 
 def _pick(options, *key):
-    """Rendezvous hash: a new or removed option only moves the keys that pick it."""
+    """Rendezvous hashing keeps unaffected keys assigned to the same option."""
     seed = '|'.join(str(part) for part in key)
     return max(options, key=lambda option: hashlib.sha1(
         ('%s|%s' % (seed, option)).encode('utf-8')).hexdigest())
 
 
 def _turning(version, choices, classes):
-    """Each choice at each level, the class picked from the version, choice and level."""
+    """Each choice and level with a class picked for that version."""
     for boxes in choices:
         for level in LEVELS:
             yield boxes, _pick(classes, version, _boxes_name(boxes), level), level
 
 
 def _spread(version, choices, classes):
-    """Each choice once, the class and the level picked from the version and choice."""
+    """Each choice with a class and level picked for that version."""
     for boxes in choices:
         name = _boxes_name(boxes)
         yield boxes, _pick(classes, version, name), _pick(LEVELS, version, name, 'level')
 
 
 class TheSetupPageKeepsItsAspectsWeightsAndMinimumsTests(_GoldenDoorMixin, TestCase):
-    """The checkboxes /setup/ offers: elements, each box alone, with Fire, and each allowed pair."""
     door = 'setup'
     focus_column = ()
 
@@ -451,7 +443,7 @@ class TheSetupPageKeepsItsAspectsWeightsAndMinimumsTests(_GoldenDoorMixin, TestC
                 for choice in choices:
                     if len(choice) == 1 and choice != fire:
                         self._create(cases, version, char_class, 200, choice)
-            # Osamodas asks for a different summon minimum below and above level 180
+            # The Osamodas summon minimum changes at the level 180 cutoff.
             for char_class in sorted({'Osamodas', _pick(classes, version, 'bands')}
                                      & set(classes)):
                 for level in BAND_LEVELS:
@@ -494,7 +486,6 @@ class TheSetupPageKeepsItsAspectsWeightsAndMinimumsTests(_GoldenDoorMixin, TestC
 
 
 class TheSmartBuildKeepsItsParsingAndPresetsTests(_GoldenDoorMixin, TestCase):
-    """Phrases per language and every class alone: what the parser reads and the build created; None on a spread."""
     door = 'smart_build'
 
     def _confirm(self, phrase, version):
@@ -532,7 +523,6 @@ class TheSmartBuildKeepsItsParsingAndPresetsTests(_GoldenDoorMixin, TestCase):
 
 
 class TheImportKeepsItsPresetsTests(_GoldenDoorMixin, TestCase):
-    """What a pasted build receives, in every version."""
     door = 'import'
 
     def collect(self):

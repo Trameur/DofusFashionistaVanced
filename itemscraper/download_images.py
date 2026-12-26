@@ -22,14 +22,11 @@ import requests
 
 JSON_TO_DIR = {
     'transformed_equipment.json': 'items',
-    #'itemswithurl.json': 'items',
-    #'pets.json': 'pets',
-    #'mounts.json': 'mounts',
 }
 
 def download_image(url, path):
     response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
-    if response.status_code == 200:  # OK
+    if response.status_code == 200:
         with open(path, 'wb') as f:
             f.write(response.content)
     else:

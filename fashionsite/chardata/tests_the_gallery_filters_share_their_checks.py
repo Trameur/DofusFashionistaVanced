@@ -46,11 +46,11 @@ class _Gallery(TestCase):
         self.checked = []
         opened = shared_builds_view._open_build
 
-        def open_build(char, card=True):
+        def open_build(char, card=True, page=None):
             if not card:
                 self.checked.append(char.pk)
                 self.now += self.seconds
-            return opened(char, card)
+            return opened(char, card, page)
 
         for name, fake in (('chardata.turn_limits.cpu_clock', lambda: self.now),
                            ('chardata.shared_builds_view._open_build', open_build)):

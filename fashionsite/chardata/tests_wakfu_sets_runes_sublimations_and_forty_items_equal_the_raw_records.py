@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The sets, runes, sublimations and items the Wakfu pages show equal Ankama's raw records."""
+"""Wakfu sets, runes, sublimations, and items must match Ankama's raw data."""
 import collections
 import io
 import json
@@ -31,7 +31,7 @@ SEED = 20261221
 RUNE_TYPE, SUBLIMATION_TYPE, STATE_ACTION = 811, 812, 304
 SPREAD_MASTERY = 1068
 LANGUAGES = ('fr', 'en', 'es', 'pt')
-# Raw action to its label, and to the action that takes the same thing away
+# Each raw action maps to its label and the action that removes the same stat.
 SUMMED = {20: ('HP', 21), 173: ('Lock', 174), 175: ('Dodge', 176), 31: ('AP', 56),
           41: ('MP', 57), 1052: ('Melee Mastery', 1059), 1053: ('Distance Mastery', 1060),
           149: ('Critical Mastery', 1056)}
@@ -61,7 +61,7 @@ def number(params, level):
 
 
 def plain_line(effect, level):
-    """What a raw effect reads as in English, for the texts made of one number and a label."""
+    """Return the English effect text or None for an unsupported format."""
     template = next((one.get('description', {}).get('en') for one in raw('actions.json')
                      if one['definition']['id'] == effect['actionId']), None)
     if effect['actionId'] == SPREAD_MASTERY:
@@ -94,7 +94,7 @@ class WakfuPagesEqualTheRawRecordsTests(SimpleTestCase):
             self.skipTest('no Wakfu database or no mirrored build')
 
     def sample_of_forty_items(self):
-        """One item of each type, then others drawn among all the live ones."""
+        """Return one item per type, then a sample of the live items."""
         idx = data.index('en')
         by_type = collections.defaultdict(list)
         for one in idx.items:
@@ -220,8 +220,7 @@ class WakfuPagesEqualTheRawRecordsTests(SimpleTestCase):
 
 
 def level_and_effects_held(ident, level):
-    """The level an item is shown at and its effects within the levels the client bounds,
-    which the open data does not carry."""
+    """Return the display level and a set of effect IDs valid at that level."""
     conn = data.connect()
     try:
         shown = data.display_level(conn, ident, level)

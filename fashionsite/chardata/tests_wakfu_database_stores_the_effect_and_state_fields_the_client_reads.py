@@ -23,7 +23,7 @@ _REAL = {}
 
 
 def real_tables():
-    """The newest decoded tables.json, read once, or None."""
+    """Return the latest decoded tables, or None if absent."""
     if 'tables' not in _REAL:
         found = sorted(CLIENT_DIR.glob('*/tables.json'),
                        key=lambda path: get_wakfu_client.version_key(path.parent.name))

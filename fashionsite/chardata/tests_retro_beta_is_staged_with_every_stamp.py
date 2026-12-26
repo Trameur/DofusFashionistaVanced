@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Retro Beta is registered as a staged member of the Retro family, with its stamps, and the main Retro run is unchanged."""
+"""Retro Beta is staged with its own release stamps and keeps the main Retro run intact."""
 import contextlib
 import io
 from pathlib import Path

@@ -28,22 +28,19 @@ def get_fashionista_path():
         config_file_path = ''
         if system_type == 'Windows':
             config_file_path = os.path.join(os.environ['APPDATA'], 'fashionista', 'config')
-        else:  # Linux, macOS, etc.
+        else:
             config_file_path = '/etc/fashionista/config'
 
         try:
             with open(config_file_path) as f:
                 path = f.read().strip()
         except FileNotFoundError:
-            # No config file: use the current or parent folder
             print(f"Configuration file not found: {config_file_path}")
             print("Using current directory as fallback")
             
-            # Parent of the fashionistapulp folder as the root
             current_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
             path = current_dir
             
-            # Create the config file for later runs
             try:
                 os.makedirs(os.path.dirname(config_file_path), exist_ok=True)
                 with open(config_file_path, 'w') as f:
@@ -59,7 +56,6 @@ def _data_path(file_name):
                         'fashionistapulp', file_name)
 
 def get_items_db_path(game_version='dofus3'):
-    # An unknown version raises instead of falling back to Dofus 3's database
     from .game_versions import get_game_version
     return _data_path(get_game_version(game_version).db_file)
 
@@ -84,7 +80,7 @@ def save_items_db_to_dump():
     return code
 
 def run_root_script(script_path):
-    """Run one of the root scripts and hand back its exit code."""
+    """Return the exit code of a root script."""
     package_path = os.path.join(get_fashionista_path(), 'fashionistapulp')
     env = dict(os.environ, PYTHONPATH=package_path)
     full_path = os.path.join(get_fashionista_path(), script_path)
@@ -99,19 +95,17 @@ def serve_static_files():
         serve_static_file_path = ''
         if system_type == 'Windows':
             serve_static_file_path = os.path.join(os.environ['APPDATA'], 'fashionista', 'serve_static')
-        else:  # Linux, macOS, etc.
+        else:
             serve_static_file_path = '/etc/fashionista/serve_static'
 
         try:
             with open(serve_static_file_path) as f:
                 serve_static = f.read().startswith('True')
         except FileNotFoundError:
-            # Default when the file is missing
             print(f"Static file configuration not found: {serve_static_file_path}")
             print("Using default value: True")
             serve_static = True
             
-            # Try to create the file for later runs
             try:
                 os.makedirs(os.path.dirname(serve_static_file_path), exist_ok=True)
                 with open(serve_static_file_path, 'w') as f:

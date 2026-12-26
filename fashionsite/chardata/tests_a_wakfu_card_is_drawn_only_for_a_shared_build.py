@@ -46,7 +46,8 @@ class WakfuCardCase(ResultPageCase):
         return '%scard-%s-%s.png' % (shared_build_path(self.char), size, language)
 
     def files(self):
-        return [name for _folder, _folders, names in os.walk(self.cards) for name in names]
+        return [name for _folder, _folders, names in os.walk(self.cards)
+                for name in names if name.endswith('.png')]
 
     def facts(self, **fields):
         stored = make_solution(self.char, **fields)

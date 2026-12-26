@@ -332,6 +332,15 @@ def worn_equivalents(char, solution, effect_table, weights):
     return extra, final, hp_points
 
 
+def worn_effect_points(char, solution, effect_table, stat):
+    """What the valued effect-table items the set wears are worth in one stat, action or movement points included."""
+    from chardata.stats_weights import get_stats_weights
+    played = played_characteristics(get_stats_weights(char, persist=False))
+    entries = _effect_entries(effect_table)
+    return sum(counted_equivalents(entries[item.id], played).get(stat, 0)
+               for item in solution.item_list if item.item_added and item.id in entries)
+
+
 def credited_turn(char, solution, effect_table, weights=None, deltas=None):
     """The panel's best turn plus the equivalents of the worn effect-table items, times 1 + final / 100."""
     from chardata.presets import _panel_turn

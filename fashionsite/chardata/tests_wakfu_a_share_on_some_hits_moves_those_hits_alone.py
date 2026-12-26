@@ -1,5 +1,4 @@
-"""A percent of damage or heals on critical, normal or Light hits only, in the turn and its
-weights."""
+"""Damage and heal bonuses must affect only the hits they apply to, in turns and weights."""
 
 import collections
 

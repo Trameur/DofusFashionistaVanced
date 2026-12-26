@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu build pasted in words: each line is read or shown with the reason it is not."""
+"""The Wakfu importer must read or explain every line of a pasted build."""
 
 import re
 import unittest
@@ -46,7 +46,7 @@ class EveryLineOfAPastedWakfuBuildIsReadOrExplained(ResultPageCase):
                                 HTTP_USER_AGENT=BROWSER)
 
     def fields(self, response):
-        """The hidden fields of the form, whatever the order of their attributes."""
+        """Return hidden seen and answered fields as a dict."""
         found = {}
         for tag in re.findall('<input[^>]*>', response.content.decode()):
             held = dict(re.findall(r'(\w+)="?([^">\s]+)', tag))
@@ -55,7 +55,7 @@ class EveryLineOfAPastedWakfuBuildIsReadOrExplained(ResultPageCase):
         return found
 
     def chosen(self):
-        """The answers that name the very items of the fixture."""
+        """Return fixture item IDs keyed by answer number."""
         return {number: self.worn[position] for number, position in enumerate(self.worn)}
 
     def test_the_items_are_found_by_name_in_the_five_languages(self):

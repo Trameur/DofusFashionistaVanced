@@ -222,7 +222,8 @@ class EachSelfCanonicalPageHasItsOwnHeadTests(TestCase):
 
     def test_the_served_head_is_the_one_that_names_its_version(self):
         brands = ('', ' · The Dofus Fashionista', ' · Dofus Fashionista')
-        from chardata.guides_content import _version_name, head_title_and_desc, slug_for
+        from chardata.guides_content import (_version_name, head_title_and_desc, results_title,
+                                             slug_for)
         from chardata.guides_view import _guide_url
         for key, version in (('dofus-and-trophies', 'dofus2'), ('dofus-and-trophies', 'touch'),
                              ('lock-and-dodge', 'dofus2'), ('dofus-and-trophies', 'dofus3')):
@@ -232,7 +233,7 @@ class EachSelfCanonicalPageHasItsOwnHeadTests(TestCase):
                 head.feed(self.client.get(_guide_url(version, slug_for(key, language)))
                           .content.decode('utf-8'))
                 with self.subTest(key=key, version=version, language=language):
-                    self.assertIn(head.title.strip(), [title + brand for brand in brands])
+                    self.assertIn(head.title.strip(), [results_title(title, version) + brand for brand in brands])
                     self.assertEqual(title, head.meta['og:title'])
                     self.assertEqual(desc, head.meta['description'])
                     self.assertEqual(desc, head.meta['og:description'])

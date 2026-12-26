@@ -1,9 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Wakfu is experimental and never reader-facing (game_versions.py).
-
-A pasted header ending in "- Wakfu" used to be read as a stated version,
-which built a link to /wakfu/import/text/, a page that does not exist.
-"""
+"""A pasted build header ending in Wakfu has no stated version."""
 from django.test import SimpleTestCase, TestCase
 
 from chardata.text_build_import import _VERSION_PAR_LIBELLE, read_items

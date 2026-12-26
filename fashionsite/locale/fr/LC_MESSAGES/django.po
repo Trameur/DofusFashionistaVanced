@@ -7257,8 +7257,8 @@ msgid "Add only what's missing"
 msgstr "Ajouter seulement ce qui manque"
 
 #: .\chardata\templates\chardata\solution.html:433
-msgid "Add one more of each"
-msgstr "Ajouter un exemplaire de plus de chaque"
+msgid "Add them all again"
+msgstr "Les ajouter tous à nouveau"
 
 #: .\chardata\workshop_view.py:472
 msgid "Set not found"
@@ -8700,6 +8700,10 @@ msgid "The build or the items of the game changed since this search. Tailor a ne
 msgstr "Le build ou les objets du jeu ont changé depuis cette recherche. Crée un nouvel équipement pour savoir si un autre marque plus désormais."
 
 #: chardata/templates/chardata/solution.html
+msgid "After the search, single items were replaced where that raised the build score without lowering the best turn. The solver did not compare this set with every other one, so it is not a proof."
+msgstr "Après la recherche, des objets ont été remplacés un par un quand cela augmentait le score du build sans baisser le meilleur tour. Le solveur n’a pas comparé cet équipement à tous les autres, ce n’est donc pas une preuve."
+
+#: chardata/templates/chardata/solution.html
 msgid "This set was chosen for how it fights one monster. On your criteria alone, another set may be better."
 msgstr "Cet équipement a été choisi pour se battre contre un monstre précis. Selon tes seuls critères, un autre équipement peut être meilleur."
 
@@ -9557,7 +9561,7 @@ msgstr "compté sur %(group)s"
 #: chardata/shared_builds_view.py
 #, python-format
 msgid "%(class_name)s Builds"
-msgstr "Builds %(class_name)s"
+msgstr "Stuffs et builds %(class_name)s"
 
 #: chardata/shared_builds_view.py
 #, python-format
@@ -9565,8 +9569,8 @@ msgid ""
 "Browse %(class_name)s builds shared by Dofus players: optimized equipment "
 "sets by level and build type, with full stats. Find one to start your own."
 msgstr ""
-"Builds %(class_name)s partagés par les joueurs de Dofus, par niveau et par "
-"type, avec leurs caractéristiques. Trouves-en un pour créer le tien."
+"Stuffs et builds %(class_name)s partagés par les joueurs de Dofus, par "
+"niveau et par type, avec leurs caractéristiques. Trouves-en un pour créer le tien."
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Builds by class"
@@ -10349,6 +10353,11 @@ msgstr "Une recherche de %(minutes)s min au plus. Ces recherches passent une par
 msgid "One search of up to %(minutes)s min, run one at a time. Often ends on the same set as a shorter search: meant for builds whose minimums are very hard to reach."
 msgstr "Une recherche de %(minutes)s min au plus, une à la fois. Elle aboutit souvent au même équipement qu'une recherche plus courte : réservée aux builds dont les minimums sont très difficiles à atteindre."
 
+#: chardata/search_effort.py
+#, python-format
+msgid "One search of up to %(minutes)s min, run one at a time. Mostly useful from level 200: below, it usually ends on the same set as a shorter search."
+msgstr "Une recherche de %(minutes)s min au plus, une à la fois. Surtout utile à partir du niveau 200 : en dessous, elle aboutit en général au même équipement qu'une recherche plus courte."
+
 #: chardata/templates/chardata/setup_effort.html
 msgid "Your choice is kept on this device."
 msgstr "Ton choix est gardé sur cet appareil."
@@ -10419,6 +10428,22 @@ msgstr "Demandé"
 #: chardata/templates/chardata/infeasible.html
 msgid "Reached"
 msgstr "Atteint"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Lower these minimums and search again"
+msgstr "Baisser ces minimums et relancer la recherche"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Each missed minimum becomes what this set reaches. Your other settings stay the same."
+msgstr "Chaque minimum manqué prend la valeur que cet équipement atteint. Tes autres réglages ne changent pas."
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Adjust these limits and search again"
+msgstr "Ajuster ces limites et relancer la recherche"
+
+#: chardata/templates/chardata/infeasible.html
+msgid "Each missed limit becomes what this set reaches. Your other settings stay the same."
+msgstr "Chaque limite non respectée prend la valeur que cet équipement atteint. Tes autres réglages ne changent pas."
 
 #: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
@@ -11032,6 +11057,11 @@ msgstr[1] "%(count)s ressources interdites"
 #, python-format
 msgid "You can forbid at most %(count)s resources."
 msgstr "Tu peux interdire %(count)s ressources au maximum."
+
+#: chardata/templates/chardata/exclusions_tables.html
+#, python-brace-format
+msgid "Allow items made with {resource}"
+msgstr "Autoriser les objets fabriqués avec {resource}"
 
 #: chardata/exclusions_view.py
 msgid "Resource not found"
@@ -14603,6 +14633,10 @@ msgid "Wakfu builds shared by players, filtered by class, level and role. Open o
 msgstr "Les builds Wakfu partagés par les joueurs, par classe, niveau et rôle. Regarde le stuff, les runes et les sublimations, puis copie un build et adapte-le."
 
 #: chardata/templates/chardata/shared_builds.html
+msgid "Nobody has shared a build yet. Yours could be the first one here."
+msgstr "Personne n’a encore partagé de build. Le tien pourrait être le premier ici."
+
+#: chardata/templates/chardata/shared_builds.html
 msgid "Wakfu builds shared by players. Filter by class, level and role, open one, then copy it to make it yours."
 msgstr "Les builds Wakfu partagés par les joueurs. Filtre par classe, niveau et rôle, ouvre un build, puis copie-le pour en faire le tien."
 
@@ -14819,7 +14853,7 @@ msgstr "État au début du tour"
 #: chardata/shared_builds_view.py
 #, python-format
 msgid "%(class_name)s Builds, level %(levels)s"
-msgstr "Builds %(class_name)s niveau %(levels)s"
+msgstr "Stuffs et builds %(class_name)s niveau %(levels)s"
 
 #: chardata/shared_builds_view.py
 #, python-format
@@ -14827,9 +14861,8 @@ msgid ""
 "%(class_name)s builds for level %(levels)s shared by Dofus players: full "
 "equipment sets with their stats. Find one to start your own."
 msgstr ""
-"Builds %(class_name)s niveau %(levels)s partagés par les joueurs de Dofus : "
-"équipements complets avec leurs caractéristiques. Trouves-en un pour créer "
-"le tien."
+"Stuffs et builds %(class_name)s niveau %(levels)s partagés par les joueurs de "
+"Dofus, avec leurs caractéristiques. Trouves-en un pour créer le tien."
 
 #: chardata/templates/chardata/shared_builds.html
 msgid "Builds by level"

@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""User text must survive the full unicode range, 4-byte utf8mb4 included."""
+"""User text must round-trip with four-byte UTF-8 characters."""
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -38,7 +38,7 @@ class UnicodeUserTextTests(TestCase):
         self.assertIn('\U0001F43C', char.name)
 
     def test_turkish_last_name_is_stored(self):
-        # The oauth pipeline writes whatever Google sends into auth_user.
+        # The OAuth pipeline stores Google's user text in auth_user.
         user = User.objects.create_user('turk', 't@test.local', 'pw-42-solid',
                                         first_name='Deniz', last_name='İnal')
         user.refresh_from_db()

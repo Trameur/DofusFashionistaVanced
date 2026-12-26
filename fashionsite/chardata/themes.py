@@ -19,22 +19,12 @@ from static_s3.templatetags.static_s3 import static
 
 CSS_NAMES = ['changelog', 'common', 'compare', 'exclusions', 'forms', 'home', 'solution', 'spells']
 
-# What the two theme cookies may hold. set_theme has sanitised them on the way
-# in since it was written; nothing sanitised them on the way out, and these
-# values become file names one line below. A `theme` cookie holding anything
-# else made all eight stylesheets point at files that do not exist, so the
-# visitor got the site with no styling at all and no way to guess why, on every
-# page, until the cookie was cleared. Renaming a theme would have done it to
-# everyone who had visited before the rename.
-#
-# They live here, next to the code that turns them into file names, and util.py
-# imports them, so the way in and the way out cannot drift apart.
+# Cookie values become theme filenames. util.py shares these allowed values.
 ALLOWED_THEMES = {'auto', 'lighttheme', 'darktheme'}
 ALLOWED_CURRENT_AUTO = {'lighttheme', 'darktheme'}
 
 
 def _cookie_choice(request, name, allowed, default):
-    """A cookie the visitor controls, kept to a value this code understands."""
     value = request.COOKIES.get(name)
     return value if value in allowed else default
 

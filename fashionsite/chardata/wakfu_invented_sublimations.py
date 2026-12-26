@@ -1,8 +1,4 @@
-"""Invented items, structure and block, so the sublimation rules run without the database.
-
-Not a test module: the tests import it. use_block() swaps the generated block for the
-invented one in wakfu_sublimations, the only place that reads it.
-"""
+"""Sublimation fixtures for tests without the Wakfu database."""
 
 import collections
 import types
@@ -39,7 +35,7 @@ class Piece:
 
 
 class Structure:
-    """What wakfu_legality.violations reads of a catalogue."""
+    """Minimal catalogue for wakfu_legality.violations."""
 
     def __init__(self, pieces, bases=None):
         self.pieces = {piece.id: piece for piece in pieces}
@@ -66,7 +62,7 @@ class Structure:
 
 
 def socket_row(*colours):
-    """Sockets of a piece with no rune, in the colours given."""
+    """Return empty sockets in the requested colours."""
     return [wakfu_runes.Socket(at, colour, None, 0, 0, False, 0)
             for at, colour in enumerate(colours)]
 
@@ -85,7 +81,7 @@ def state(lines=(), conditions=(), conversions=(), cap=None, family='A', shares=
 
 
 def use_block(case, found):
-    """Make wakfu_sublimations read `found` for the length of one test of `case`."""
+    """Use the supplied sublimation data for one test."""
     patcher = mock.patch.object(wakfu_sublimations, 'load', return_value=found)
     patcher.start()
     case.addCleanup(patcher.stop)

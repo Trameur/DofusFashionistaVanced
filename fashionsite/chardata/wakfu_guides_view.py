@@ -32,7 +32,7 @@ def _hub_canonical(request, path):
 
 
 def guide_url(slug):
-    """Guide url without a language prefix, the slug names the language."""
+    """Return the guide URL without a language prefix. The slug selects the language."""
     with translation.override(settings.LANGUAGE_CODE):
         return SITE_URL + reverse('wakfu:guide', args=[slug])
 

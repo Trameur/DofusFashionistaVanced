@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A pasted line with no scheme still counts as a link when it is a bare address."""
+"""A bare address can be a link without a scheme."""
 
 import json
 
@@ -94,7 +94,6 @@ class MixedCaseAndUppercaseBareHostsAreRecognisedTests(SimpleTestCase):
 
 
 class ADomainShapedItemNameStaysTextTests(SimpleTestCase):
-    """Domains match by structure, not by case; R.I.Pala stays text."""
 
     def test_none_of_these_dotted_words_is_read_as_a_link(self):
         for candidat in ('R.I.Pala', 'final.build', 'level.up', 'sac.a.dos',
@@ -147,8 +146,7 @@ class ABareTouchDofusbookLinkReadsAsATouchLinkTests(SimpleTestCase):
 
 
 class ABareStufferHostLinkReadsAsADofus3LinkTests(SimpleTestCase):
-    """Their site writes the same stuff parameter as DofusBook; decoded
-    with no request at all, so no fake opener is needed here."""
+    """Dofus Stuffer uses the same stuff parameter as DofusBook."""
 
     LIEN = ('www.dofus-stuffer.is-great.net?stuff=hqEwi6EwzQR+oTFkoTJk'
            'oTNkoTRkoTVkoTYHoTcDoTlkojExAaIyM80D6KExlgDNASxfAAAAoTLMyKEzGKE0'
@@ -181,7 +179,6 @@ class ABareDofuscreatorLinkReadsAsADofuscreatorLinkTests(SimpleTestCase):
 
 
 class NoItemNameIsEverReadAsABareLinkTests(SimpleTestCase):
-    """The bare-address rule must never swallow a pasted item name."""
 
     def test_no_item_name_in_any_version_or_language_matches_the_rule(self):
         from fashionistapulp.game_versions import version_keys

@@ -645,6 +645,15 @@ def weights_untouched(char):
     return any(weights == given for _balanced, given in _weight_generations(char, weights, boxes, solved))
 
 
+def weights_follow_a_preset(char):
+    weights = get_stats_weights(char, persist=False)
+    priority, play_mode = stored_choices(char)
+    boxes = with_mode_boxes(get_char_aspects(char), play_mode)
+    solved = solved_aspects(boxes, priority)
+    return any(weights == preset for _balanced, preset in
+               _weight_generations(char, weights, boxes, solved))
+
+
 def move_priority_push(char, old_priority, old_boxes):
     """Takes the old priority's push off the stored weights, as balanced_weights does, then adds the build's own priority's push at its boxes, from the weight table balanced_weights will pick."""
     weights = dict(get_stats_weights(char, persist=False))
@@ -713,11 +722,11 @@ def cross_reading(char, reading, kind):
     return effective_hp(reading['totals'])
 
 
-def _panel_turn(char, solution):
+def _panel_turn(char, solution, count_reach=False):
     from chardata.spells_view import _best_combo
     try:
         combo = _best_combo(char, solution, char.game_version or DEFAULT_VERSION,
-                            note_without_buffs=False, count_reach=False)
+                            note_without_buffs=False, count_reach=count_reach)
     except Exception:
         logger.exception('could not read the best turn of a guarded solve (char %s)', char.id)
         return None

@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A trap laid in the turn lands its hit when a later cast surely moves the one target along a line onto it, one trap
-per move, the casts doing so read from the client's rows."""
+"""A later move can trigger one trap when it carries the target onto the trap."""
 from types import SimpleNamespace
 from unittest import mock
 
@@ -203,7 +202,7 @@ class TheTurnTests(SimpleTestCase):
         self.assertEqual(round(total, 6), sum(self._turn([LETHAL_TRAP, DEVIOUSNESS])))
 
     def _every_order(self, spells, ap):
-        """[(AP spent, names)] of every order of these casts within the AP and their cast limits."""
+        """Return (AP spent, spell names) pairs within the AP and cast limits."""
         out = []
 
         def grow(order, spent):

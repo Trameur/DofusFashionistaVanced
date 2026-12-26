@@ -18,6 +18,7 @@ from fashionistapulp import weapon_forge
 from fashionistapulp.modelresult import model_result_from_minimal, ModelResultMinimal
 from fashionistapulp.wearer import Wearer
 
+import copy
 import pickle
 from django.utils import timezone
 from django.utils.formats import number_format
@@ -68,9 +69,20 @@ def get_solution_from_blob(char, minimal_solution_blob, refresh_base_stats=True)
     return None
 
 
-def get_solution(char):
+def working_copy(minimal):
+    """Repairs replace slot maps, but updating the character's points writes into the saved input."""
+    working = copy.copy(minimal)
+    working.input = copy.deepcopy(minimal.input)
+    if hasattr(minimal, 'stats'):
+        working.stats = copy.copy(minimal.stats)
+    return working
+
+
+def get_solution(char, minimal=None):
     """The set of a Dofus build; None without one, and for Wakfu, read by wakfu_solution.read."""
     if char.minimal_solution and char.game_version != 'wakfu':
+        if minimal:
+            return get_solution_from_minimal(char, working_copy(minimal))
         return get_solution_from_blob(char, char.minimal_solution)
     return None
 
@@ -90,6 +102,10 @@ def get_solver_facts(minimal_solution_blob):
         minimal = pickle.loads(minimal_solution_blob)
     except Exception:
         return None, None, None
+    return solver_facts(minimal)
+
+
+def solver_facts(minimal):
     return (getattr(minimal, 'proven', None),
             getattr(minimal, 'solve_seconds', None),
             getattr(minimal, 'candidate_pool', None))

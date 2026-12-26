@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A build names the pieces its level no longer allows, to the owner and to the visitor."""
+"""Owners and visitors see which items exceed the build level."""
 
 import re
 
@@ -8,7 +8,7 @@ from django.utils.translation import gettext, override
 
 LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
-# The minifier sorts attributes: find the class wherever it sits
+# The HTML minifier sorts attributes.
 LIGNE = re.compile(r'<tr[^>]*solution-level-warning-row[^>]*>(.*?)</tr>', re.S)
 VALEUR = re.compile(
     r'<span[^>]*solution-level-warning-value[^>]*>\s*(\d+)\s*</span>')
@@ -158,7 +158,6 @@ class ItUsesTheRuleTheSiteAlreadyOwnsTests(_AvecUnBuild):
                          char, get_solution(char))['above_level']}
         for nom, niveau in self._pieces_portees(char):
             with self.subTest(piece=nom):
-                # The same comparison as the pruner, on the same data
                 self.assertEqual(bool(niveau and niveau > char.level),
                                  nom in signalees)
         self.assertTrue(structure is not None)

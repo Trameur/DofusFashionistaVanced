@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A stored set whose aptitude left the game opens on every page that shows it."""
+"""A saved Wakfu build with a retired aptitude remains readable."""
 
 from chardata.encoded_char_id import encode_char_id
 from chardata.solution import set_minimal_solution

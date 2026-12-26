@@ -1,10 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""workshop.js pure functions, run for real under node.
-
-cardState([]) must never read as 'done': an item with no recipe rows, or the
-placeholder for a removed item, would otherwise pass every() vacuously and
-show up as ready to craft.
-"""
+"""The workshop must keep cards without recipe rows from showing as ready."""
 
 import json
 import os

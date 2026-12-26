@@ -137,11 +137,11 @@ def role_label(preset):
                                           TARGETS[parts[2]]))
 
 
-def _rows(conn, sql, idents):
+def _rows(conn, sql, idents, *params):
     idents = sorted(set(idents))
     if not idents:
         return []
-    return conn.execute(sql % ','.join('?' * len(idents)), idents).fetchall()
+    return conn.execute(sql % ','.join('?' * len(idents)), (*params, *idents)).fetchall()
 
 
 Piece = collections.namedtuple('Piece', 'id name level type rarity gfx criteria')
@@ -149,13 +149,13 @@ Piece = collections.namedtuple('Piece', 'id name level type rarity gfx criteria'
 
 def read_pieces(conn, source, idents):
     """{item id: Piece} of the ids the database still holds, removed items left out."""
-    return {
-        row[0]: Piece(row[0], source.item_name(row[0]) or '', *row[1:])
-        for row in _rows(conn, 'SELECT i.id, i.level, i.type, r.rarity, p.gfx, c.criteria'
-                         ' FROM items i LEFT JOIN item_rarity r ON r.item = i.id'
-                         ' LEFT JOIN item_picture p ON p.item = i.id'
-                         ' LEFT JOIN item_criteria c ON c.item = i.id'
-                         ' WHERE i.removed = 0 AND i.id IN (%s)', idents)}
+    rows = _rows(conn, 'SELECT i.id, i.level, i.type, r.rarity, p.gfx, c.criteria'
+                 ' FROM items i LEFT JOIN item_rarity r ON r.item = i.id'
+                 ' LEFT JOIN item_picture p ON p.item = i.id'
+                 ' LEFT JOIN item_criteria c ON c.item = i.id'
+                 ' WHERE i.removed = 0 AND i.id IN (%s)', idents)
+    source.prefetch_names('item', 'item_names', 'item', (row[0] for row in rows))
+    return {row[0]: Piece(row[0], source.item_name(row[0]) or '', *row[1:]) for row in rows}
 
 
 def piece_card(source, piece):
@@ -217,7 +217,7 @@ def shown_lines(lines, piece, level):
 
 
 class _Page:
-    def __init__(self, conn, structure, solution, language):
+    def __init__(self, conn, structure, solution, language, turn=None):
         self.conn = conn
         self.structure = structure
         self.solution = solution
@@ -231,17 +231,47 @@ class _Page:
             *(('STATE', name) for (kind, name), *_rest in solution.states if kind == 'state'),
             *(('SPELL', ident) for ident in solution.passives)], solution.level)
         self.state_reports = {name: rest for name, *rest in solution.states}
+        self.casts = turn.turn.casts if turn else ()
+        self.names = {}
+        self.pictures = {}
+
+    @functools.cached_property
+    def summoned(self):
+        return wakfu_presets.summons(self.solution.class_id)
+
+    @functools.cached_property
+    def ids(self):
+        solution = self.solution
+        abilities = set(solution.aptitudes).intersection(self.structure.aptitude_abilities)
+        return {
+            'ability': abilities.union(solution.left_out.get('aptitudes', ())),
+            'category': {self.structure.aptitude_abilities[one][0] for one in abilities}
+                        | {one for one, left in solution.unspent.items() if left},
+            'spell': set(solution.passives).union(solution.left_out.get('spells', ()),
+                                                  self.summoned[0], self.casts),
+            'monster': self.summoned[1],
+            'shard': {one[0] for sockets in solution.runes.values() for one in sockets
+                      if one[0] is not None},
+            'state': {one for kind, one in self.state_reports if kind == 'state'}
+                     | {row[1] for group in (solution.sublimations, solution.specials)
+                        for row in group.values() if row},
+        }
 
     def text(self, table, column, ident):
         """A name of the client in the page's language, English when it has none."""
-        rows = dict(self.conn.execute(
-            'SELECT language, name FROM %s WHERE %s = ?' % (table, column), (ident,)))
-        return rows.get(self.language) or rows.get(game_text.FALLBACK_LANGUAGE) or ''
+        if table not in self.names:
+            self.names[table] = self.source.name_rows(table, column, self.ids[column])
+        rows = self.names[table]
+        return (rows.get((ident, self.language))
+                or rows.get((ident, game_text.FALLBACK_LANGUAGE)) or '')
 
     def picture(self, family, ident, folder):
-        row = self.conn.execute('SELECT picture FROM client_pictures WHERE family = ?'
-                                ' AND id = ?', (family, ident)).fetchone()
-        return static('chardata/%s/wakfu/%s.webp' % (folder, row[0])) if row else None
+        if family not in self.pictures:
+            sql = 'SELECT id, picture FROM client_pictures WHERE family = ? AND id IN (%s)'
+            self.pictures[family] = dict(_rows(self.conn, sql, self.ids[family], family))
+        picture = self.pictures[family].get(ident)
+        if picture is not None:
+            return static('chardata/%s/wakfu/%s.webp' % (folder, picture))
 
     def label(self, key):
         return stat_label(key, self.language)
@@ -266,6 +296,10 @@ class _Page:
                 'picture': self.picture('state', ident, 'states')}
 
     def slots(self, locked):
+        self.source.prefetch_names('type', 'client_item_type_names', 'item_type',
+                                   (one.type for one in self.pieces.values()))
+        self.source.prefetch_names('rarity', 'rarity_names', 'rarity',
+                                   (one.rarity for one in self.pieces.values()))
         solution = self.solution
         spread = collections.defaultdict(list)
         for position, _item, _key, _number, landed in solution.spread:
@@ -320,6 +354,7 @@ class _Page:
 
     def states(self):
         """Each sublimation once, with the level the pieces add up to."""
+        self.source.prefetch_names('state', 'state_texts', 'state', self.ids['state'])
         out = []
         for (kind, ident), report in self.state_reports.items():
             if kind != 'state':
@@ -461,7 +496,7 @@ class _Page:
     def summons(self):
         """The names of the creatures no figure counts, and of those only the spells' own
         texts count."""
-        spells, creatures = wakfu_presets.summons(self.solution.class_id)
+        spells, creatures = self.summoned
         return {
             'summons': [self.spell(ident)['name'] for ident in spells],
             'creatures': list(dict.fromkeys(filter(None, (
@@ -572,16 +607,16 @@ def _in_columns(slots):
     return [[[by_key[key] for key in column] for column in pair] for pair in SLOT_COLUMNS]
 
 
-def build(structure, solution, language, locked=()):
+def build(structure, solution, language, locked=(), *, include_turn=True):
     with contextlib.closing(data.connect()) as conn:
-        page = _Page(conn, structure, solution, language)
+        turn = wakfu_page_turn.turn_of_set(solution) if include_turn else None
+        page = _Page(conn, structure, solution, language, turn)
         states, passives, left_out = page.states(), page.passives(), page.left_out()
         left_out['sources'] = [one['name'] for one in states + passives if one['uncounted']]
         left_out['lowered'] = page.lowered()
         left_out['first_turn'] = [one['name'] for one in states + passives if one['first_turn']]
         slots = page.slots(frozenset(locked))
         state = search_state(solution)
-        turn = wakfu_page_turn.turn_of_set(solution)
         return {
             'slots': slots, 'slot_columns': _in_columns(slots),
             'past_limit': past_limit(structure, [

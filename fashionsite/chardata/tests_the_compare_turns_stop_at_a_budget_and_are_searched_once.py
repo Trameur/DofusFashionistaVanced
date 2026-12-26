@@ -173,8 +173,8 @@ class AComparisonIsSearchedOnceTests(_Fights):
 
     def test_the_container_gives_its_workers_a_folder_for_the_answers(self):
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        with open(os.path.join(root, 'docker-entrypoint.sh'), encoding='utf-8') as script:
-            self.assertIn('export FIGHT_CACHE_DIR=', script.read())
+        with open(os.path.join(root, 'fashionsite', 'supervise_web.py'), encoding='utf-8') as script:
+            self.assertIn('FIGHT_CACHE_DIR=', script.read())
 
 
 class TheHostRunsOneFightAtATimeTests(_OneSlot):

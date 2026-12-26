@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The Retro steps read main by default, and --release beta reads the beta client into retrobeta folders."""
+"""Retro scripts use the main release by default and write Beta data to retrobeta folders."""
 import contextlib
 import io
 import json

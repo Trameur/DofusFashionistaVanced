@@ -343,29 +343,29 @@
                 <td width="55%">
                     <div id="right-buttons" align="right">
                         {% if char.level < 200 %}
-                            <button id="level-filter" class="button-generic filter-button">{% trans "Level" %}</button>
+                            <button id="level-filter" class="button-generic filter-button" aria-pressed="true">{% trans "Level" %}</button>
                         {% endif %}
-                        <button id="agi-filter" class="button-generic filter-button">
+                        <button id="agi-filter" class="button-generic filter-button" aria-pressed="true">
                             <img class="spell-elemental-button-image" src="{% static 'chardata/Agility.png' %}" alt="{% trans 'Agility' %}">
                             {% trans "Agi" %}
                         </button>
-                        <button id="cha-filter" class="button-generic filter-button">
+                        <button id="cha-filter" class="button-generic filter-button" aria-pressed="true">
                             <img class="spell-elemental-button-image" src="{% static 'chardata/Chance.png' %}" alt="{% trans 'Chance' %}">
                             {% trans "Cha" %}
                         </button>
-                        <button id="int-filter" class="button-generic filter-button">
+                        <button id="int-filter" class="button-generic filter-button" aria-pressed="true">
                             <img class="spell-elemental-button-image" src="{% static 'chardata/Intelligence.png' %}" alt="{% trans 'Intelligence' %}">
                             {% trans "Int" %}
                         </button>
-                        <button id="str-filter" class="button-generic filter-button">
+                        <button id="str-filter" class="button-generic filter-button" aria-pressed="true">
                             <img class="spell-elemental-button-image" src="{% static 'chardata/Strength.png' %}" alt="{% trans 'Strength' %}">
                             {% trans "Str" %}
                         </button>
-                        <button id="other-filter" class="button-generic filter-button">{% trans "Others" %}</button>
+                        <button id="other-filter" class="button-generic filter-button" aria-pressed="true">{% trans "Others" %}</button>
                         <span class="filter-group-break"></span>
-                        <button id="damage-family-filter" class="button-generic filter-button">{% trans "Damage" %}</button>
-                        <button id="buff-family-filter" class="button-generic filter-button">{% trans "Boosts" %}</button>
-                        <button id="utility-family-filter" class="button-generic filter-button">{% trans "Utility" %}</button>
+                        <button id="damage-family-filter" class="button-generic filter-button" aria-pressed="true">{% trans "Damage" %}</button>
+                        <button id="buff-family-filter" class="button-generic filter-button" aria-pressed="true">{% trans "Boosts" %}</button>
+                        <button id="utility-family-filter" class="button-generic filter-button" aria-pressed="true">{% trans "Utility" %}</button>
                     </div>
                 </td>
             </tr>
@@ -3305,64 +3305,34 @@
         });
         
         $("#level-filter").on('click', function() {
-            if (levelFilter){
-                levelFilter = false;
-                $("#level-filter").css('opacity', '1');
-            } else {
-                levelFilter = true;
-                $("#level-filter").css('opacity', '0.5');
-            }
+            levelFilter = !levelFilter;
+            $(this).attr('aria-pressed', String(!levelFilter));
             reloadSpells();
         });
         
         $("#agi-filter").on('click', function() {
-            if (agiFilter){
-                agiFilter = false;
-                $("#agi-filter").css('opacity', '1');
-            } else {
-                agiFilter = true;
-                $("#agi-filter").css('opacity', '0.5');
-            }
+            agiFilter = !agiFilter;
+            $(this).attr('aria-pressed', String(!agiFilter));
             reloadSpells();
         });
         $("#int-filter").on('click', function() {
-            if (intFilter){
-                intFilter = false;
-                $("#int-filter").css('opacity', '1');
-            } else {
-                intFilter = true;
-                $("#int-filter").css('opacity', '0.5');
-            }
+            intFilter = !intFilter;
+            $(this).attr('aria-pressed', String(!intFilter));
             reloadSpells();
         });
         $("#cha-filter").on('click', function() {
-            if (chaFilter){
-                chaFilter = false;
-                $("#cha-filter").css('opacity', '1');
-            } else {
-                chaFilter = true;
-                $("#cha-filter").css('opacity', '0.5');
-            }
+            chaFilter = !chaFilter;
+            $(this).attr('aria-pressed', String(!chaFilter));
             reloadSpells();
         });
         $("#str-filter").on('click', function() {
-            if (strFilter){
-                strFilter = false;
-                $("#str-filter").css('opacity', '1');
-            } else {
-                strFilter = true;
-                $("#str-filter").css('opacity', '0.5');
-            }
+            strFilter = !strFilter;
+            $(this).attr('aria-pressed', String(!strFilter));
             reloadSpells();
         });
         $("#other-filter").on('click', function() {
-            if (othersFilter){
-                othersFilter = false;
-                $("#other-filter").css('opacity', '1');
-            } else {
-                othersFilter = true;
-                $("#other-filter").css('opacity', '0.5');
-            }
+            othersFilter = !othersFilter;
+            $(this).attr('aria-pressed', String(!othersFilter));
             reloadSpells();
         });
         var sideBySide = window.matchMedia && window.matchMedia(SIDE_BY_SIDE_QUERY);
@@ -3377,7 +3347,7 @@
             $(id).on('click', function() {
                 var hidden = !read();
                 write(hidden);
-                $(id).css('opacity', hidden ? '0.5' : '1');
+                $(this).attr('aria-pressed', String(!hidden));
                 reloadSpells();
             });
         }

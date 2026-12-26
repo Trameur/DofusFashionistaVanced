@@ -57,7 +57,7 @@ _NOTES = tuple(re.compile(pattern) for pattern in (
     # "exo PA", "(AP exo)", "+1 PM"
     r'[\s:(\[-]{1,4}(?:exo\s?(?:pa|pm|po|ap|mp|bp|al|rw|range|portee|alcance|reichweite)'
     r'|(?:pa|pm|po|ap|mp|bp|al|rw|range|portee|alcance|reichweite)\s?exo'
-    r'|\+\s?1\s?(?:pa|pm|po|ap|mp|bp|al|rw|range))\s?[)\]]?$',
+    r'|\+\s?1\s?(?:pa|pm|po|ap|mp|bp|al|rw|range|portee|alcance|reichweite))\s?[)\]]?$',
     # "12/6"
     r'\s\d{1,2}\s?/\s?\d{1,2}(?:\s?/\s?\d{1,2})?$',
 ))
@@ -94,13 +94,18 @@ def undressed(text):
         text = bare
 
 
-def without_notes(query):
+def without_notes(query, exos=None):
     """The normalised name less the level, price, exo or slot word written next to it."""
     if len(query) > MAX_LENGTH:
         return query
     query = _LEVEL_BEFORE.sub('', query)
     for note in _NOTES + (_SLOT_AFTER,):
-        query = note.sub('', query).strip()
+        bare = note.sub('', query).strip()
+        if exos is not None and bare != query:
+            exo = exo_note(query)
+            if exo is not None:
+                exos.append(exo)
+        query = bare
     return query
 
 

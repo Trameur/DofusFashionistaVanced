@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Every family of the Wakfu encyclopedia, its lists and its pages, in the five languages."""
+"""Wakfu encyclopedia lists and detail pages must load in all five languages."""
 import html
 import json
 import os
@@ -34,7 +34,7 @@ def list_paths(prefix=''):
 
 
 def sample_details(count):
-    """A few entries of every family with a page of its own, with the kinds all present."""
+    """Return sampled (family, item ID) pairs, covering each sublimation kind."""
     held = catalogue_data.catalogue('en')
     pick = random.Random(SEED).sample
     found = [('set', one.id) for one in pick(list(data.index('en').sets), count)]

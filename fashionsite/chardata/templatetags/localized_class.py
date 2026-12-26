@@ -14,17 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The character class in the reader's own language.
-
-Char.char_class stores the English name, and a template variable is never
-translated on its way out, so a build banner read "Sacrier" to a Spanish player
-while the label beside it read "Clase" and the page title already said
-"Sacrogrito". Thirteen of the nineteen class names differ in Spanish, ten in
-German, six in French and in Portuguese.
-
-Only for text a reader sees: the data-build-cls attributes are matched against
-the English name in JS and must keep it.
-"""
+"""Translate class names for display. Char.char_class and data-build-cls stay in English."""
 
 from django import template
 

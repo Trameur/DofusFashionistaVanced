@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""What each Dofus version is running, from its own source; exits 1 if item data moved or an official update list is ahead of our labels: python itemscraper/check_game_versions.py [--updates touch=1.75 retro=1.49]."""
+"""Compare live Dofus data with the recorded versions.
+
+Usage: python itemscraper/check_game_versions.py [--updates touch=1.75 retro=1.49]
+"""
 from __future__ import annotations
 
 import hashlib
@@ -42,13 +45,11 @@ def _json(url, timeout=120):
 
 
 def cytrus_version(game_version, raw=None):
-    """Strips the client generation prefix."""
     raw = raw or cytrus_cdn.get_version(game_version)
     return raw.split('_', 1)[-1] if '_' in raw else raw
 
 
 def retro_lang_root(manifest=None, release='retro'):
-    """The lang root named by the config.xml of the live Retro client of a release."""
     from download_retro_langs import lang_root
     if release == 'retro':
         return lang_root(manifest=manifest)
@@ -56,19 +57,19 @@ def retro_lang_root(manifest=None, release='retro'):
 
 
 def stamp_order(text):
-    """The leading dotted number of a stamp such as 3.4.3_hash or 1.50.0.5770.137-36058be, as a tuple."""
+    """Return the leading dotted version as a tuple of integers."""
     match = re.match(r'\d+(?:\.\d+)*', text or '')
     return tuple(int(part) for part in match.group(0).split('.')) if match else ()
 
 
 def static_data_id(root):
-    """The number of the static-data folder a Retro lang root sits in, 0 when it names none."""
+    """Return the numeric static-data folder ID, or zero when absent."""
     match = re.search(r'/static-data/(\d+)/', root or '')
     return int(match.group(1)) if match else 0
 
 
 def retro_beta_live():
-    """(build, lang root, lang versions) of the Retro beta release as cytrus serves it now."""
+    """Return (build, lang root, lang versions) for the Retro beta."""
     raw = cytrus_cdn.get_version('retrobeta')
     manifest = cytrus_cdn.download_manifest('retrobeta', version=raw)
     root = retro_lang_root(manifest, 'retrobeta')
@@ -76,7 +77,7 @@ def retro_beta_live():
 
 
 def retro_lang_versions(root=None):
-    """{category: version} for the lang files the item pipeline reads."""
+    """Map each watched lang category to its version."""
     import fashionista_version as ours
     from download_retro_langs import fetch_manifest
     live = fetch_manifest('fr', root)
@@ -84,9 +85,6 @@ def retro_lang_versions(root=None):
             for name in ours.WATCHED_RETRO_LANG}
 
 
-# The four clip families the Retro renderers actually read, and nothing else.
-# sprites/accessories/ and sprites/chevauchor/ are deliberately out: both moved
-# in 1.49.0 and 1.49.1, and no renderer here reads them.
 RETRO_ASSET_FAMILIES = (
     ('items', re.compile(
         r'^resources/app/retroclient/clips/items/\d+/\d+\.swf$')),
@@ -100,7 +98,7 @@ RETRO_ASSET_FAMILIES = (
 
 
 def retro_asset_entries(version=None, manifest=None):
-    """{name: "hash size"} for every Retro clip this site renders; a fixed sample of nine names could not see a moved or added clip"""
+    """Map each watched Retro clip path to a "hash size" string."""
     if manifest is None:
         manifest = cytrus_cdn.download_manifest('retro', version=version)
     out = {}
@@ -128,7 +126,7 @@ def retro_asset_family(name):
 
 
 def retro_asset_diff(previous, current):
-    """{family: {added, removed, changed}} between two entry sets."""
+    """Map each family to its added, removed and changed paths."""
     report = {}
     for name in set(previous) | set(current):
         family = retro_asset_family(name)
@@ -150,13 +148,11 @@ def touch_assets():
 
 
 def touch_early_assets():
-    """The assets bundle Touch's early channel serves."""
     url = touch_channels.read_config('early').get('assetsUrl', '')
     return url.rstrip('/').rsplit('/', 1)[-1] if url else ''
 
 
 def second_opinion(live):
-    """Prints dofusdude's last tag beside Ankama's build; an answer that differs or never comes moves nothing."""
     for name, repo in DOFUSDUDE_REPOS:
         try:
             tag = _json(TAGS % repo, timeout=20)[0]['name']
@@ -172,7 +168,6 @@ def staged_status(older, same):
 
 
 def check_touch_beta(ours):
-    """Prints the early bundle against the one Touch Beta was built from; returns what moved."""
     try:
         live = touch_early_assets()
         if not live:
@@ -191,7 +186,6 @@ def check_touch_beta(ours):
 
 
 def check_retro_beta(ours):
-    """Prints the beta release against the one Retro Beta was built from; returns what moved."""
     try:
         build, root, lang = retro_beta_live()
     except Exception as exc:
@@ -219,7 +213,7 @@ def patch_key(patch):
 
 
 class _MainListLinks(HTMLParser):
-    """(href, text) of every link inside <main>; the correctifs sit in <aside>."""
+    """Collect (href, text) pairs in <main>. Hotfixes appear in <aside>."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -248,7 +242,7 @@ class _MainListLinks(HTMLParser):
 
 
 def newest_update(html):
-    """(patch, href) of the highest "MAJ x.y" in the page's main list, or None."""
+    """Return (patch, href) for the highest "MAJ x.y" entry, or None."""
     parser = _MainListLinks()
     parser.feed(html)
     parser.close()
@@ -264,7 +258,7 @@ def newest_update(html):
 
 
 def fetch_update_list(url):
-    # Every first visit bounces through account.ankama.com and back with a cookie
+    # Ankama redirects first visits through its account page to set a cookie.
     opener = urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     opener.addheaders = [
@@ -282,7 +276,7 @@ def read_update_list(key):
 
 
 def our_patches():
-    """{key: (label patch, last PATCH_TIMELINE patch)} for the versions with an update list."""
+    """Map each game to (label patch, latest PATCH_TIMELINE patch)."""
     import fashionista_version as ours
     labels = {'dofus3': ours.FASHIONISTA_VERSION,
               'retro': ours.FASHIONISTA_RETRO_VERSION,
@@ -292,7 +286,7 @@ def our_patches():
 
 
 def updates_behind(newest, ours=None):
-    """{key: (newest, label patch, started patch)} where either of ours is older."""
+    """Map each outdated game to (newest patch, label patch, started patch)."""
     ours = our_patches() if ours is None else ours
     behind = {}
     for key, patch in newest.items():
@@ -303,7 +297,7 @@ def updates_behind(newest, ours=None):
 
 
 def report_updates(newest, where=None):
-    """Prints one line per list and returns the (name, patch) pairs that need a look."""
+    """Print one line per update list and return the (name, patch) pairs behind it."""
     ours = our_patches()
     behind = updates_behind(newest, ours)
     flagged = []
@@ -372,8 +366,7 @@ def main(argv=None):
 
     import fashionista_version as ours
 
-    # Touch keeps the same public number across content patches, so it is
-    # watched on its asset bundle. Retro is handled below through lang files.
+    # Touch can change its asset bundle without changing the public version.
     checks = [
         ('dofus3', ours.FASHIONISTA_VERSION, cytrus_version('dofus3'), None),
         ('beta', ours.FASHIONISTA_BETA_VERSION, cytrus_version('beta'), None),
@@ -387,15 +380,11 @@ def main(argv=None):
         same = live == compared
         if not same:
             moved.append((name, live))
-        # Print what was compared. Showing the frozen public number beside a
-        # different live build, followed by ok, reads as a contradiction.
         print('%-8s ours %-40s live %-40s %s%s'
               % (name, compared, live, 'ok' if same else 'MOVED',
                  '' if watched is None else '   (public number %s)' % shown))
 
     retro_raw_build = cytrus_cdn.get_version('retro')
-    # Downloaded once and passed around: the asset comparison and the diff that
-    # names what moved both read it.
     retro_manifest = cytrus_cdn.download_manifest('retro', version=retro_raw_build)
     retro_build = cytrus_version('retro', retro_raw_build)
     print('%-8s build %-40s live %-40s %s   (public number %s; item data watches lang)'
@@ -424,10 +413,6 @@ def main(argv=None):
         print('retro lang MOVED on %s, re-scrape retro and update '
               'WATCHED_RETRO_LANG' % ', '.join(lang_moved))
 
-    # Unconditionally, and not only when the build moved with the lang data
-    # standing still. Gating the image question on the item question silenced
-    # it exactly on the content patches where images matter most, and the
-    # comparison costs 0.07s on a manifest this script already downloads.
     live_entries = retro_asset_entries(manifest=retro_manifest)
     live_digest = retro_asset_digest(live_entries)
     assets_moved = live_digest != ours.WATCHED_RETRO_ASSET_DIGEST
@@ -436,10 +421,7 @@ def main(argv=None):
              len(live_entries), live_digest[:8]))
     if assets_moved:
         moved.append(('retro assets', live_digest))
-        # Name what moved rather than only that something did. Manifests are
-        # version-addressed and Ankama still serves the old ones, so the
-        # previous build is one download away and nothing has to be committed
-        # to keep a reference copy.
+        # Cytrus manifests are addressed by build, including previous builds.
         prefix = retro_raw_build.split('_', 1)[0] + '_' if '_' in retro_raw_build else ''
         try:
             previous = retro_asset_entries(

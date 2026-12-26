@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A link to a build of our own site pasted alone in the Wakfu import: the file of that build."""
+"""Import a Wakfu build from a standalone link to this site."""
 
 import collections
 import json
@@ -19,14 +19,12 @@ from chardata.wakfu_outside_form import OutsideError
 
 NOT_A_BUILD = 'own_page'
 
-# private: whether only its owner can open the build
+# private marks an owner-only build.
 OwnFile = collections.namedtuple('OwnFile', 'text private', defaults=(False,))
 
 
 def file_of(text, request):
-    """The OwnFile of the build a lone link to our site shows, None for any other text.
-
-    FormatError when the visitor may not read that build, or when there is none."""
+    """Return OwnFile for a standalone site build link, or None for other text."""
     link = text.strip('<>')
     if len(link.split()) != 1:
         return None

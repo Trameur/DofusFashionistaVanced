@@ -68,12 +68,11 @@ def _spread(structure, solution):
 
 
 def _set_of(char, solution):
-    try:
-        current = wakfu_search.Search(char).key == solution.key
-    except wakfu_search.NoSet:
-        current = False
+    key = wakfu_search.key_now(char)
+    current = key is not None and key == solution.key
     return {
         'current': current,
+        'search_key': solution.key if current else None,
         'level': solution.level,
         'class_id': solution.class_id,
         'preset': solution.preset,
@@ -296,13 +295,15 @@ Finished = collections.namedtuple(
                 'passive_mode broken')
 
 
+_SET_CHOICES = ('class_id', 'preset', 'elements', 'battleground')
+
+
 def finished(structure, choices, given):
     """The whole of a set section as its page counts it, broken the rules of the game it breaks.
 
     ValueError for a section that makes no build at all."""
     level = given['level']
-    choices = dataclasses.replace(choices, **{
-        name: given[name] for name in ('class_id', 'preset', 'elements', 'battleground')})
+    choices = dataclasses.replace(choices, **{name: given[name] for name in _SET_CHOICES})
     problems = wakfu_build_options.problems(structure, level, dataclasses.replace(
         choices, minimums={}, aptitudes=SOLVE, item_levels={}, locked=()))
     if problems:
@@ -413,7 +414,11 @@ def read(text):
                 raise BadField('set.' + field)
         try:
             reading.solution = solution_of(structure, choices, given)
-            reading.current = given['current']
+            reading.current = (given['current'] and not lost and level == given['level']
+                               and all(getattr(choices, name) == given[name] for name in _SET_CHOICES))
+            if reading.current and 'search_key' in payload['set']:
+                arguments = wakfu_build_options.solve_arguments(structure, level, choices)
+                reading.current = payload['set']['search_key'] == wakfu_build_options.solve_key(arguments)
         except (ValueError, KeyError):
             reading.warnings.append('set')
     if reading.solution is not None and payload.get('enchantment') is not None:

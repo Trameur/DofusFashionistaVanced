@@ -1,35 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 The Dofus Fashionista - LGPL (see COPYING.LESSER)
-"""Build the five names each game gives to each of its forgemagie runes.
-
-Why this exists
----------------
-The workshop used to name every rune in French, to every reader, because the
-names are BUILT in code from French abbreviations ("Rune %s %s"). Ankama
-renames all of them: "Rune de Terre" is "Earth Rune", "Runa de Tierra",
-"Runa de Terra", "Rune der Erde". A player searching their own client for the
-French spelling found nothing.
-
-Each version is read from ITS OWN table, never from another version's: the
-rune sets differ (105 on Dofus 3, 98 on Dofus 2, 86 on Touch, 57 on Retro),
-and so do the names.
-
-    dofus3/beta/dofus2  itemscraper[/<version>]/all_resources_<lang>.json
-    touch               itemscraper/touch_raw/Items_<lang>.json
-    touchbeta           itemscraper/touchbeta_raw/Items_<lang>.json
-    retro               itemscraper/retro_raw/items_<lang>.json
-    retrobeta           itemscraper/retrobeta_raw/items_<lang>.json
-
-Output
-------
-fashionsite/chardata/forgemagie_rune_names.json, keyed by version then by the
-FRENCH name, which is the key the site builds and stores:
-
-    {"dofus3": {"Rune de Terre": {"fr": ..., "en": "Earth Rune", ...}}}
-
-A version whose raw tables are absent from this checkout keeps whatever the
-file already holds, and the run says so. Retro's raw tables are not committed,
-so a blind overwrite would silently drop 57 runes.
+"""Build the localized forgemagie rune names for each game version.
 
 Usage
 -----
@@ -42,14 +13,13 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 SCRAPER = os.path.join(ROOT, "itemscraper")
+# The site looks up rune names by game version and French name.
 OUT = os.path.join(ROOT, "fashionsite", "chardata",
                    "forgemagie_rune_names.json")
 
 LANGUAGES = ("fr", "en", "es", "pt", "de")
 
-#: The rune type in each table. The modern resource dumps file them under 133,
-#: the Touch and Retro item tables under 78. Two tables, two numberings; this
-#: is not one constant used twice.
+#: Modern resource dumps use rune type 133. Touch and Retro item dumps use 78.
 RESOURCE_RUNE_TYPE = 133
 ITEM_RUNE_TYPE = 78
 
@@ -75,7 +45,7 @@ def _resources(subdir, language):
 
 
 def _touch(language, folder="touch_raw"):
-    """Rune names by id; the rune ids come from the French table, whose rows carry the type."""
+    """Return rune names by ID. The French table supplies the item types."""
     data = _load(os.path.join(SCRAPER, folder, "Items_%s.json" % language))
     french = _load(os.path.join(SCRAPER, folder, "Items_fr.json"))
     if data is None or french is None:
@@ -108,7 +78,7 @@ READERS = (
 
 
 def names_for(reader):
-    """{french name: {language: name}}, or None when a table is missing."""
+    """Map French names to names by language, or return None if a table is missing."""
     tables = {}
     for language in LANGUAGES:
         table = reader(language)
@@ -118,8 +88,6 @@ def names_for(reader):
     out = {}
     for ankama_id, french in tables["fr"].items():
         names = {lang: tables[lang].get(ankama_id) for lang in LANGUAGES}
-        # A rune one language does not name would be published as an empty
-        # label; it stays out and the count below says so.
         if all(names.values()):
             out[french] = names
     return out

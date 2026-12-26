@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The encyclopedia, the inventory and the smithmagic page keep their texts in the code, out of the
-catalogues: they use the same words as the rest of the site."""
+"""The encyclopedia, inventory and smithmagic use the site's terms."""
 import re
 
 from django.test import SimpleTestCase
@@ -17,7 +16,7 @@ OTHER_WORDS = {
 
 
 def texts(value, language):
-    """Every text a module keeps for one language, whatever the depth of its tables."""
+    """Yield all text for one language from nested tables."""
     if isinstance(value, str):
         yield value
     elif isinstance(value, dict):

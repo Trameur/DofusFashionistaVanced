@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The AP, MP and Range exo options, and the pieces that can carry an exo."""
+"""AP, MP and range exo options and eligible equipment."""
 
 from .dofus_constants import SLOT_NAME_TO_TYPE, slots_for
 from .game_versions import get_game_version
@@ -25,7 +25,6 @@ EXO_ON_A_PIECE = 'piece'
 EXO_GLOBAL = 'global'
 EXO_PLACEMENTS = (EXO_ON_A_PIECE, EXO_GLOBAL)
 
-# Without forgeable_items: the types a smithmagic skill works on
 FORGEABLE_TYPES = ('Hat', 'Cloak', 'Amulet', 'Ring', 'Belt', 'Boots', 'Shield')
 FORGEABLE_WEAPON_TYPES = ('hammer', 'axe', 'shovel', 'staff', 'sword', 'dagger',
                           'bow', 'wand', 'lance')
@@ -41,19 +40,18 @@ def exo_per_item(game_version):
 
 
 def takes_an_exo(structure, item):
-    """True when smithmagic works on the piece in this version."""
     if exo_per_item(structure.game_version):
         return structure.get_item_by_id(item.id).forgeable
     return forgeable_type(structure.get_type_name_by_id(item.type), getattr(item, 'weapon_key', None))
 
 
 def exos_global(options):
-    """True when the build keeps each exo as +1 for the whole build, on no particular piece."""
+    """Return whether exos add +1 to the build without occupying a piece."""
     return (options or {}).get(EXO_PLACEMENT_OPTION) == EXO_GLOBAL
 
 
 def exo_count(value):
-    """Pieces an exo option asks for: True is 1; False, None and 'gelano' are 0."""
+    """Return a nonnegative exo count. True means 1 and 'gelano' means 0."""
     if value is True:
         return 1
     if isinstance(value, bool) or not isinstance(value, int):
@@ -62,7 +60,6 @@ def exo_count(value):
 
 
 def forgeable_slot_count(structure):
-    """How many of the version's slots a forgeable piece can fill."""
     count = getattr(structure, '_forgeable_slot_count', None)
     if count is None:
         types = {structure.get_type_name_by_id(item.type)

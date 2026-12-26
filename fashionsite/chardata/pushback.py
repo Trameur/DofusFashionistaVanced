@@ -14,11 +14,11 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Pushback damage per Ankama's 2.17 formula, ([level]/2 + pushback damage - target pushback resistance + 32) * remaining distance / (4 * 2^intermediate targets), rounded as each client rounds it; Retro keeps its random one."""
+"""Pushback damage and rounding by game version."""
 
 import math
 
-# Retro (1.29) never received the 2.17 rewrite and still rolls a die for it.
+# Retro rolls a die for pushback damage.
 PUBLISHED_FORMULA_BY_VERSION = {'dofus3': True, 'beta': True, 'dofus2': True, 'touch': True,
                                 'retro': False}
 PUBLISHED_FORMULA_BY_VERSION['touchbeta'] = PUBLISHED_FORMULA_BY_VERSION['touch']
@@ -26,7 +26,6 @@ PUBLISHED_FORMULA_BY_VERSION['retrobeta'] = PUBLISHED_FORMULA_BY_VERSION['retro'
 VERSIONS_WITH_THE_PUBLISHED_FORMULA = tuple(
     version for version, published in PUBLISHED_FORMULA_BY_VERSION.items() if published)
 
-# Dofus 2 casts the result to an int after flooring [level]/2; Touch truncates the result only.
 ROUNDING_BY_VERSION = {'dofus3': {'floors_half_level': False, 'truncates': False},
                        'beta': {'floors_half_level': False, 'truncates': False},
                        'dofus2': {'floors_half_level': True, 'truncates': True},

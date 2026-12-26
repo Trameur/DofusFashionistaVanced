@@ -5,15 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Create (or update) a local admin account that logs in through the site's
-own login form.
-
-Google-login accounts can't be used on a localhost test server (OAuth isn't
-wired for localhost), which locks the owner out of the admin. This command
-makes a plain username/password superuser. The site login pre-hashes the
-password in the browser (SHA256('dofusfashionista' + password), see login.js),
-so the stored password is make_password(<that hash>), otherwise the site
-login would reject it.
+"""Create or update a local superuser for the site login form.
 
     python manage.py create_local_admin --username boss --email you@example.com
     # (prompts for a password)
@@ -29,7 +21,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 
 def _site_login_password(raw_password):
-    """Match the browser pre-hash so the site's own login form accepts it."""
+    """Hash the password with the same prefix as login.js before storing it."""
     prehashed = hashlib.sha256(('dofusfashionista' + raw_password).encode('utf-8')).hexdigest()
     return make_password(prehashed)
 

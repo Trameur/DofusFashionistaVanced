@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ordering of the raw datacenter tags under itemscraper/raw.
-
-Sorting the directory names as text picks 3.6.8.8 over 3.6.10.10, because "8"
-comes after "1". Nothing went wrong while every build was 3.6.x with x under
-ten; the day 3.6.10.10 landed, every script that took sorted(tags)[-1] started
-reading the previous build instead.
-"""
+"""Sort raw datacenter tags by their numeric parts."""
 import os
 
 

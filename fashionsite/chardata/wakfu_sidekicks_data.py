@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu sidekicks (compagnons): their values, spells, equipment slots and item, read from
-sqlite only. In this code a companion is a pet or a mount; these characters are sidekicks."""
+"""Read Wakfu sidekick stats, spells and equipment from SQLite."""
 
 import collections
 import contextlib
@@ -27,8 +26,7 @@ _indexes = {}
 
 
 def _spell_lines(source, spell, level):
-    """(normal lines, critical lines) of a spell. A sidekick's spells take its own level, where
-    those of a class stand one level below the character."""
+    """Return (normal lines, critical lines) at the sidekick's level."""
     found = []
     for kind in ('NORMAL', 'CRITICAL'):
         effects = [game_text._effect(source.conn, row[0]) for row in source.conn.execute(
@@ -69,7 +67,6 @@ def _build_index(conn, language):
 
 
 def index(language):
-    """Every sidekick by name, rebuilt when the database file changes."""
     def build():
         with contextlib.closing(data.connect()) as conn:
             return _build_index(conn, language)
@@ -81,7 +78,7 @@ def sidekick(ident, language):
 
 
 def _characteristics(conn, one, level):
-    """[(stat key, value)] at a level, without the turns before death, no stat of the site."""
+    """Return [(stat key, value)] for the stats the site supports."""
     known = {row[0] for row in conn.execute('SELECT key FROM stats')}
     return [(key.lower(), base + int((level - one.level_min) * per_level))
             for key, base, per_level in conn.execute(
@@ -116,9 +113,7 @@ def _spells(conn, source, one, level, language):
 
 
 def _states(source, one, level, spells):
-    """The states the spell lines name, at the level of the sidekick when they grow with it and
-    at their highest level otherwise. A state whose text holds a word the site cannot read is
-    left out."""
+    """Return readable states named by spells, at sidekick level when they scale with it."""
     written = [game_text.Line(line, None) for spell in spells
                for line in spell.lines + spell.critical_lines]
     named = [State(ident, source.state_name(ident), 0, ())

@@ -454,11 +454,26 @@ function showAimNote() {
 }
 
 function showSavedOptions(state, afterSave) {
-    if (state["more"] && typeof setupMoreRestore === 'function') {
-        setupMoreRestore(state["more"], afterSave);
+    function restoreDetails(edited) {
+        showDetails(state, edited);
+        if (state["more"] && typeof setupMoreRestore === 'function') {
+            setupMoreRestore(state["more"], afterSave);
+        }
+    }
+    var kept = [];
+    if (afterSave && detailTracker) {
+        kept = detailTracker.restore(restoreDetails);
+    } else {
+        restoreDetails([]);
+        if (!isNewChar && typeof setupDetailTracker === 'function') {
+            detailTracker = setupDetailTracker(setupDetailValues);
+        }
     }
     if (state["weights"] && typeof setupWeightsRestore === 'function') {
-        setupWeightsRestore(state["weights"], afterSave);
+        setupWeightsRestore(state["weights"], afterSave, kept);
+    }
+    if (kept.length) {
+        setChangesPendingStateEngine(true);
     }
     if (state["base"] && typeof setupBaseRestore === 'function') {
         setupBaseRestore(state["base"], afterSave);
@@ -477,39 +492,60 @@ function showSavedOptions(state, afterSave) {
     }
 }
 
+var detailTracker = null;
+var ourProjectName = null;
+
 function showSavedState(state) {
-    showSavedAim(state);
-    showSavedTurnReach(state);
     showSavedOptions(state, true);
 }
 
-var ourProjectName = null;
-
 function init(state) {
-    $("#input-proj-name").val(state["proj_name"]);
-    $("#input-char-name").val(state["char_name"]);
-    $("#input-char-level").val(state["char_level"]);
-    $("#select-char-class").val(state["char_class"]);
-    ourProjectName = isNewChar || state["named_by_us"] ? $("#input-proj-name").val() : null;
     $("input[name='char_gender']").filter(function() {
         return this.value === String(state["gender"]);
     }).prop('checked', true);
-    initAspectState(state["char_build_aspects"]);
-    initChoices(state);
     showSavedOptions(state);
 }
 
-function initChoices(state) {
-    $("input[name='priority']").filter(function() {
-        return this.value === state["priority"];
-    }).prop('checked', true);
-    // Posted as stored until a mode box is clicked, so an untouched build keeps its boxes
-    $("#play-mode").val(state["play_mode"]);
-    showMode(state["shown_mode"]);
-    $("#guard-percent").val(String(state["guard_pct"]));
-    $("#weights-only").prop('checked', state["weights_only"] === true);
-    showSavedAim(state);
-    showSavedTurnReach(state);
+function showDetails(state, kept) {
+    if (kept.indexOf('project') < 0) {
+        $("#input-proj-name").val(state["proj_name"]);
+        $("#proj-name-link").text(state["proj_name"]);
+        ourProjectName = isNewChar || state["named_by_us"] ? $("#input-proj-name").val() : null;
+    }
+    if (kept.indexOf('charname') < 0) {
+        $("#input-char-name").val(state["char_name"]);
+    }
+    if (kept.indexOf('level') < 0) {
+        $("#input-char-level").val(state["char_level"]);
+    }
+    if (kept.indexOf('build') < 0 && kept.indexOf('class') < 0) {
+        $("#select-char-class").val(state["char_class"]);
+    }
+    if (kept.indexOf('build') < 0) {
+        initAspectState(state["char_build_aspects"], kept);
+    }
+    if (kept.indexOf('build') < 0 && kept.indexOf('priority') < 0) {
+        $("input[name='priority']").filter(function() {
+            return this.value === state["priority"];
+        }).prop('checked', true);
+    }
+    if (kept.indexOf('build') < 0 && kept.indexOf('play_mode') < 0) {
+        // Posted as stored until a mode box is clicked, so an untouched build keeps its boxes
+        $("#play-mode").val(state["play_mode"]);
+        showMode(state["shown_mode"]);
+    }
+    if (kept.indexOf('guard_pct') < 0) {
+        $("#guard-percent").val(String(state["guard_pct"]));
+    }
+    if (kept.indexOf('weights_only') < 0) {
+        $("#weights-only").prop('checked', state["weights_only"] === true);
+    }
+    if (kept.indexOf('aim') < 0) {
+        showSavedAim(state);
+    }
+    if (kept.indexOf('turn') < 0) {
+        showSavedTurnReach(state);
+    }
     showChosenOptions();
 }
 
@@ -591,8 +627,12 @@ function setupChoices() {
     }
 }
 
-function initAspectState(aspectState) {
+function initAspectState(aspectState, kept) {
     $.each(aspectState, function(aspect, checked) {
+        var group = aspect === 'pvp' || aspect === 'duel' ? 'play_mode' : 'aspects';
+        if (kept && kept.indexOf(group) >= 0) {
+            return;
+        }
         var box = $("#check_" + aspect);
         box.prop('checked', checked);
     });
@@ -762,16 +802,15 @@ function saveButtonClicked() {
     if (typeof setupMoreSending === 'function') {
         setupMoreSending();
     }
-    if (typeof setupBaseSending === 'function') {
-        setupBaseSending();
-    }
+    var baseFields = typeof setupBaseSending === 'function' ? setupBaseSending() : '';
     if (typeof setupForbidsSending === 'function') {
         setupForbidsSending();
     }
     if (typeof setupLocksSending === 'function') {
         setupLocksSending();
     }
-    return $('#main_form').serialize();
+    var fields = typeof detailTracker !== 'undefined' && detailTracker ? detailTracker.sending(ourProjectName) : '';
+    return $('#main_form').serialize() + (baseFields || '') + fields;
 };
 
 function areAspectsValid() {

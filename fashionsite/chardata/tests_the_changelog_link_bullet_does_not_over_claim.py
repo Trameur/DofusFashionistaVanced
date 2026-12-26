@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The changelog link-import bullet no longer promises rolls and exos it cannot carry."""
+"""The changelog lists the build data that link imports can carry."""
 
 from django.test import TestCase, override_settings
 

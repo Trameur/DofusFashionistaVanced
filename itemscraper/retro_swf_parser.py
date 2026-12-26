@@ -1,19 +1,5 @@
 #!/usr/bin/env python3
-"""
-retro_swf_parser.py: pure-Python parser for Dofus Retro "lang" SWF files.
-
-Dofus Retro ships its game data as SWF files whose payload is an ActionScript 2
-program that builds global objects (e.g. `I` for items). This module:
-  1. zlib-decompresses the CWS SWF,
-  2. walks the SWF tags to collect the DoAction bytecode blocks,
-  3. runs a small AS2 stack machine over the subset of opcodes those blocks use
-     (ConstantPool, Push, Get/SetVariable, Get/SetMember, InitObject/Array,
-     NewObject, Pop), reconstructing the global variables.
-
-No external tool (JPEXS/Flare/Java) required.
-
-Verified: items_fr_1260.swf -> globals['I']['u'] = 11203 item records, each with
-fields n (name), l (level), t (type id), e (effects), c (conditions), s (set)…
+"""Read Dofus Retro lang SWFs that build game data as ActionScript 2 globals.
 
 Usage:
     from retro_swf_parser import parse_lang_swf
@@ -28,7 +14,7 @@ import zlib
 
 
 def _decode_str(raw: bytes) -> str:
-    """Dofus Retro lang strings are UTF-8; fall back to latin-1 for odd bytes."""
+    """Retro lang strings use UTF-8 with a Latin-1 fallback."""
     try:
         return raw.decode('utf-8')
     except UnicodeDecodeError:
@@ -44,7 +30,7 @@ def _decompress(swf: bytes) -> bytes:
 
 
 def _iter_doaction_blocks(body: bytes):
-    """Yield the bytecode of every DoAction (tag 12) / DoInitAction (tag 59)."""
+    """Yield payloads for DoAction (tag 12) and DoInitAction (tag 59)."""
     nbits = body[0] >> 3
     pos = ((5 + 4 * nbits + 7) // 8) + 4  # skip RECT + frameRate(2) + frameCount(2)
     n = len(body)
@@ -86,8 +72,6 @@ class _AS2Machine:
             try:
                 self._exec(op, payload)
             except Exception:
-                # Be permissive: an unhandled edge opcode shouldn't abort the
-                # whole extraction. The data-building opcodes are simple/regular.
                 pass
 
     def _exec(self, op, p):
@@ -151,7 +135,7 @@ class _AS2Machine:
                 arr.append(st.pop())
             st.append(list(reversed(arr)))
         elif op == 0x40:  # NewObject
-            st.pop()  # constructor name
+            st.pop()
             c = st.pop()
             for _ in range(int(c) if c else 0):
                 if st:
@@ -160,10 +144,7 @@ class _AS2Machine:
         elif op == 0x17:  # Pop
             if st:
                 st.pop()
-        elif op == 0x47:  # Add2 (typed add). Used to re-join string literals that
-            # were split in the constant pool because they contain a '"' (e.g. the
-            # Sram class description quotes a state name). Without this the fragments
-            # stay as separate stack items and misalign the surrounding InitObject.
+        elif op == 0x47:  # Add2 also joins quoted strings split in the constant pool.
             if len(st) >= 2:
                 b = st.pop()
                 a = st.pop()
@@ -175,12 +156,10 @@ class _AS2Machine:
                         st.append(a + b)
                     except Exception:
                         st.append(a if a is not None else b)
-        # other opcodes (jumps, function defs) are irrelevant to the static data
-        # tables and safely ignored.
 
 
 def parse_lang_swf(swf_bytes: bytes) -> dict:
-    """Parse a Dofus Retro lang SWF; return the reconstructed global vars dict."""
+    """Return the global variables built by a Retro lang SWF."""
     body = _decompress(swf_bytes)
     machine = _AS2Machine()
     for block in _iter_doaction_blocks(body):

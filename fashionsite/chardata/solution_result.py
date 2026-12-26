@@ -23,7 +23,6 @@ import json
 
 logger = logging.getLogger(__name__)
 
-# Origins that mean the player imported this set
 IMPORT_ORIGINS = ('dofusbook', 'pasted_text')
 
 from chardata.forgemagie_data import MAGEABLE_TYPES
@@ -63,7 +62,7 @@ from chardata.official_site import get_set_link
 
 
 def piece_label_type(result_item):
-    """The type a card is labelled with: what is worn, not the slot it sits in."""
+    """Use the worn item's type as the card label."""
     slot_type = SLOT_NAME_TO_TYPE.get(result_item.slot, '')
     if (slot_type == 'Pet' and getattr(result_item, 'item_added', False)
             and getattr(result_item, 'ankama_type', None) == 'mounts'):
@@ -72,7 +71,6 @@ def piece_label_type(result_item):
 
 
 def dofus_row_title(game_version=None):
-    """The caption of the Dofus row, from the kinds of piece the version holds."""
     structure = get_structure(game_version)
     dofus_type = structure.get_type_id_by_name('Dofus')
     pieces = [item for item in structure.items_dict.values()
@@ -195,8 +193,7 @@ class SolutionResult:
                 line.spell_tip = spell_tip_for(line.text, set_spell_tooltips)
                 result_set.stats_lines.append(line)
                            
-            # This is a dict to handle cases like Air Bwaks, that can be multiple different
-            # items, but we only want to display one.
+            # Item variants such as Air Bwaks can share an icon.
             result_set.parts = {}
             for result_item in result_set.items:
                 if result_item.item_added:
@@ -227,12 +224,11 @@ class SolutionResult:
                   'item_is_empty_locked': json.dumps(item_is_empty_locked),
                   'item_violates': json.dumps(item_violates),
                   'options_json': json.dumps(r.input['options']),
-                  # Solved with TemporiX or not, whatever the switch says now
+                  # Use the TemporiX flag saved with the solve.
                   'temporix_solve': bool((r.input.get('options') or {}).get(
                       'temporix')),
                   'item_per_slot': item_per_slot,
                   'is_generated': (r.input.get('origin', 'generated') == 'generated'),
-                  # An imported set is neither suggested nor empty
                   'is_imported': (r.input.get('origin')
                                   in IMPORT_ORIGINS),}
         return params
@@ -247,7 +243,7 @@ class SolutionResult:
 
 
 def set_tags(result_sets, items):
-    """Map each worn item's slot to (set name, pieces worn, pieces in the set) from the sets the result already holds."""
+    """Map worn slots to (set name, pieces worn, set size)."""
     by_id = {result_set.id: result_set for result_set in result_sets}
     tags = {}
     for result_item in items:
@@ -259,9 +255,8 @@ def set_tags(result_sets, items):
 
 
 def stat_sources(model_result):
-    """Where each stats panel total comes from, one line per source."""
+    """Return each stat's contributions by source."""
     from fashionistapulp.dofus_constants import BASE_STATS, STAT_KEY_TO_NAME
-    # A non-result is a wiring mistake, not a missing piece
     if not hasattr(model_result, 'get_stats_total'):
         raise TypeError('stat_sources needs the model result, got %s'
                         % type(model_result).__name__)
@@ -276,7 +271,6 @@ def stat_sources(model_result):
     def running(stat_key):
         return sum(line['value'] for line in sources.get(stat_key, []))
 
-    # A partial result still explains what it can
     for result_item in getattr(model_result, 'item_list', None) or []:
         if not result_item.item_added:
             continue
@@ -306,7 +300,7 @@ def stat_sources(model_result):
     else:
         for stat_key, option in (('ap', 'ap_exo'), ('mp', 'mp_exo'),
                                  ('range', 'range_exo')):
-            # mp_exo can hold "gelano" (the ring), which is not a free point
+            # The stored mp_exo value 'gelano' refers to the ring.
             if options.get(option) is True:
                 add(stat_key, _('Exotic bonus'), 1, 'exo')
 
@@ -344,7 +338,6 @@ def stat_sources(model_result):
     add('hp', _('Level'), model_input.get('char_level', 0) * 5 + 50,
         'derived')
 
-    # An active set can cap a stat, so say what was cut
     for result_set in getattr(model_result, 'sets', None) or []:
         name = (getattr(result_set, 'localized_name', None)
                 or getattr(result_set, 'name', ''))
@@ -363,14 +356,12 @@ def stat_sources(model_result):
                     -over, 'cap')
 
     for lines in sources.values():
-        # By signed value, so a malus sorts below the bonuses
         lines.sort(key=lambda line: (line['kind'] == 'cap',
                                      -line['value'], line['label']))
     return sources
 
 
 def _add_exos_per_piece(model_result, add):
-    """One line per exo a worn piece holds, owned or still to forge."""
     place = getattr(model_result, 'place_assumed_exos', None)
     if place is not None:
         place()
@@ -387,7 +378,6 @@ def _add_exos_per_piece(model_result, add):
 
 
 def _add_placed_exos(model_result, add):
-    """One line per stat a worn piece gives its exo point to, owned or placed by the solve, as the sheet counts them."""
     seen = set()
     for result_item in getattr(model_result, 'item_list', None) or []:
         if not result_item.item_added:
@@ -404,7 +394,6 @@ def _add_placed_exos(model_result, add):
 
 
 def _wearer_level(model_result):
-    """The level the page checks: the character's, else the one the build was solved at."""
     if model_result is None:
         return None
     wearer = getattr(model_result, 'wearer', None)
@@ -437,7 +426,7 @@ def evolve_result_item(result_item, r=None, char_class=None, gender=None, char_n
     stats_from_result_item = sorted(iter(merged_stats.items()),
                                     key=lambda x: STAT_ORDER[x[0]])
 
-    # DofusBook's two marks: a line changed from the catalogue, a line added to it
+    # DofusBook marks both changed base lines and added lines.
     result_item.has_exo = base_stats is not None and (bool(exo_overrides) or any(
         value and key not in base_stats
         for key, value in result_item.stats.items()))
@@ -460,7 +449,7 @@ def evolve_result_item(result_item, r=None, char_class=None, gender=None, char_n
         and r is not None and build_uses_an_exo(r))
 
     result_item.stats_lines = []
-    # Absent from solutions pickled before the ranges existed.
+    # Older saved solutions lack roll ranges.
     stat_ranges = getattr(result_item, 'stat_ranges', None) or {}
     for stat_key, stat_value in stats_from_result_item:
         stat_name = get_structure().get_stat_by_key(stat_key).name
@@ -587,8 +576,7 @@ def evolve_result_item(result_item, r=None, char_class=None, gender=None, char_n
     if hasattr(result_item, 'non_crit_hits'):
         damage_lines = []
         weapon_type_key = result_item.weapon_type
-        # Some weapons (magnifying glass, fishing rod...) have no type, so skip
-        # the "(type)" prefix for them.
+        # Some tools, such as fishing rods, have no weapon type.
         localized_weapon_type = LOCALIZED_WEAPON_TYPES.get(weapon_type_key)
 
         header = format_weapon_header(
@@ -630,7 +618,6 @@ def _stat_names(keys):
 
 
 def dracorune_label(result_item):
-    """The rune's game name and the lines it moved, or None on a piece without one."""
     rune = getattr(result_item, 'dracorune', None)
     before = getattr(result_item, 'undraconized_stats', None)
     if not rune or before is None:
@@ -639,7 +626,6 @@ def dracorune_label(result_item):
 
 
 def transcendence_label(result_item):
-    """The rune's game name and the line it adds, or None on a piece without one."""
     rune = getattr(result_item, 'transcendence_rune', None)
     if not rune:
         return None
@@ -650,7 +636,7 @@ def transcendence_label(result_item):
 
 
 def dracorune_change_label(rune_name, before, after):
-    """The rune's name and the lines it moved from before to after, the lines alone without a name."""
+    """Return the changed lines with the rune name when one is available."""
     sources = [key for key, value in before.items() if value and not after.get(key)]
     targets = [key for key, value in after.items()
                if value != before.get(key, 0) and key not in sources]
@@ -662,7 +648,6 @@ def dracorune_change_label(rune_name, before, after):
 
 
 def build_uses_an_exo(model_result):
-    """True when an exo option is on or a worn piece holds or is assumed to get an exo."""
     options = (model_result.input or {}).get('options') or {}
     if any(exo_count(options.get(option)) for _key, option in EXO_OPTIONS):
         return True
@@ -673,7 +658,6 @@ def build_uses_an_exo(model_result):
 
 
 def _carries_a_recorded_change(result_item):
-    """True when the piece holds an over, an exo, an assumed exo, a Dracorune or a transcendence rune."""
     if (getattr(result_item, 'exo_overrides', None)
             or getattr(result_item, 'assumed_exo', None)
             or getattr(result_item, 'dracorune', None)
@@ -701,7 +685,6 @@ def attach_transcendence(result_item, weights, solved_with_runes=False):
                               _carries_a_recorded_change(result_item))
     if rune is None:
         return
-    # Each client names the runes in its own language
     result_item.transcendence = '%s: +%d %s' % (
         rune_name(rune, get_language()), rune['bonus'],
         _(get_structure().get_stat_by_key(rune['stat_key']).name))
@@ -710,7 +693,6 @@ def attach_transcendence(result_item, weights, solved_with_runes=False):
 class AttributeLine:
     
     def __init__(self, stat_key, stat_value, stat_name, stat_range=None):
-        # Round stat value to nearest integer to avoid floating-point precision issues
         rounded_value = int(round(stat_value))
         self.text = ('%d%s%s'
                      % (rounded_value,

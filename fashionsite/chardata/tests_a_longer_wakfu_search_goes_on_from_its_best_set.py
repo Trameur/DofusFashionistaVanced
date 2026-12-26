@@ -25,6 +25,7 @@ class ALongerWakfuSearchGoesOnFromItsBestSetTests(ResultPageCase):
         super().setUp()
         self.now = 0.0
         self.calls = []
+        self.tops = []
 
     def found(self, value, **facts):
         return make_solution(self.char, **{'value': value, 'settled': False,
@@ -35,7 +36,8 @@ class ALongerWakfuSearchGoesOnFromItsBestSetTests(ResultPageCase):
         after `seconds`, or on its clock."""
         script = list(outcomes)
 
-        def run(_asked, _deadline, longest=SEARCH_SECONDS, point=None):
+        def run(_asked, _deadline, longest=SEARCH_SECONDS, point=None, damage_top=None):
+            self.tops.append(damage_top)
             self.calls.append((longest, None if point is None else dict(point)))
             self.now += longest if seconds is None else seconds
             outcome = script.pop(0)
@@ -60,6 +62,11 @@ class ALongerWakfuSearchGoesOnFromItsBestSetTests(ResultPageCase):
         found = self.searched(self.found(5), self.found(7), self.found(6), seconds=40, scale=MAX)
         self.assertEqual([None, {'ap': 5}, {'ap': 7}], [point for _longest, point in self.calls])
         self.assertEqual(7, found.value)
+
+    def test_each_search_is_given_the_damage_top_of_the_best_set_so_far(self):
+        self.searched(self.found(5, damage_top=1000), self.found(7, damage_top=1100),
+                      self.found(6, damage_top=1050), seconds=40, scale=MAX)
+        self.assertEqual([None, 1000, 1100], self.tops)
 
     def test_a_longer_search_never_gives_less_than_the_standard_one(self):
         self.assertEqual(5, self.searched(self.found(5), self.found(4), scale=2).value)

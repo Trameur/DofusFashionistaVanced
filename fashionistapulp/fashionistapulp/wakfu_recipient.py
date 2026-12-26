@@ -14,7 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Who the effects of a Wakfu spell land on, read from the item database."""
+"""Wakfu spell effect targets from the client tables."""
 import collections
 import json
 
@@ -32,7 +32,7 @@ REASON_BYTES = 'a listener without its trigger bytes'
 REASON_CASTER = 'a caster change from an unknown unit'
 REASON_FILTER = 'the database holds no target filter'
 
-#: Hand list: the group actions of the client's class tree of effect groups.
+#: These action IDs identify groups in the client's class effect trees.
 GROUP_ACTIONS = frozenset({330, 844, 912, 913, 999, 1020, 1047, 1103})
 STEAL_ACTION = 865
 
@@ -49,14 +49,11 @@ _KNOWN_SIDE = {CASTER: 'own', OWN_SUMMON: 'own', ALLY: 'own', TEAM: 'own', ENEMY
 
 
 class Recipient(collections.namedtuple('Recipient', 'unit outputs reason')):
-    """The unit an effect lands on, the sides it reaches and, for an unknown unit, why."""
+    """An effect target, the sides it reaches and a reason if the target is unknown."""
 
 
 class Foot(collections.namedtuple('Foot', 'anchor cells exact picked')):
-    """The cells a node can cover, relative to the targeted cell ('cell') or the caster's cell ('caster');
-    anchor None for a unit that cannot be placed; exact False when a turn of the shape or an unmodelled
-    shape makes the cells a superset; picked True when the node's unit is one an area collected, so an
-    area drawn around it can sit anywhere in those cells."""
+    """Cells relative to the target or caster. exact flags known coverage and picked marks an area-selected unit."""
 
 
 _AT_CELL = Foot('cell', frozenset({(0, 0)}), True, False)
@@ -69,8 +66,7 @@ def _turned(cells):
 
 
 def area_cells(shape, size):
-    """(cells, turns): the cells of an area around its centre, +x pointing away from the caster, and
-    whether the client turns the shape with the cast direction; cells is None for an unmodelled shape."""
+    """Return (cells relative to the centre, turns with cast direction), with None cells for unknown shapes."""
     s = list(size)
     cells = set()
     turns = True
@@ -152,7 +148,6 @@ def area_cells(shape, size):
 
 
 def _spread(base, shape, size):
-    """The footprint widened by a node's own area."""
     if base.anchor is None:
         return base
     cells, turns = area_cells(shape, size)
@@ -171,7 +166,7 @@ def _spread(base, shape, size):
 
 
 def reaches_caster(foot, range_min, range_max):
-    """'yes', 'possibly' or 'no': can the footprint cover the caster at a legal cast?"""
+    """Return 'yes', 'possibly' or 'no' for a legal cast reaching the caster."""
     if foot.anchor == 'caster':
         if (0, 0) in foot.cells:
             return 'yes' if foot.exact else 'possibly'
@@ -207,7 +202,7 @@ def _outputs(unit, foot, range_min, range_max):
 
 
 def _decisive(mask, caster):
-    """The unit a filter names relative to the caster, None when it decides nothing."""
+    """Return the target unit relative to the caster, or None if the filter is inconclusive."""
     if mask & 2:
         return caster
     if mask & 4096:
@@ -317,7 +312,7 @@ class _Walk:
             self.blind_below(kid, reason, depth + 1)
 
     def choose(self, x, caster, handed, hfoot, center, cfoot):
-        """The unit of a node and the cells it covers."""
+        """Return (unit, footprint) for the node."""
         if handed in (TEAM, ALLY) and x.mask & 2:
             return handed, hfoot
         decided = _decisive(x.mask, caster)
@@ -328,7 +323,7 @@ class _Walk:
         return (handed, hfoot) if handed is not None else (center, cfoot)
 
     def fire(self, x, holder, hfoot, caster):
-        """(caster, target, target footprint) of a fired copy."""
+        """Return (caster, target, target footprint) of a triggered copy."""
         side = x.side
         by_caster = holder if side == 1 else _PARTY
         by_target = holder if side == 2 else _PARTY
@@ -406,5 +401,5 @@ class _Walk:
 
 
 def recipients_of(conn, spell_id):
-    """The recipient of every effect reached from a spell's root effects, by effect id."""
+    """Return {effect ID: recipient} for effects reachable from a spell."""
     return _Walk(conn, spell_id).run()

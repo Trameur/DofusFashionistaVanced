@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The acceptance judges the weights a cell would ship: its dev instances are solved again on the pooled ratios."""
+"""Acceptance solves the dev instances again with the pooled weights."""
 from types import SimpleNamespace
 
 from django.test import SimpleTestCase
@@ -10,13 +10,12 @@ from chardata.weight_table import engine_ratios
 VERSION = 'dofus3'
 CELL = tuning.Cell('Iop', ('str',), 'plain', '200')
 ENGINE = engine_ratios(CELL.char_class, CELL.elements, CELL.scenario, VERSION)
-#: what each dev instance reads for power, as a multiple of the engine's: no instance reads the median of them
 FACTORS = {'high': 1.3, 'mid': 1.45, 'rest': 1.6, 'tail': 1.55}
 POOLED = ENGINE['pow'] * 1.5
 
 
 class _Result(object):
-    """A door's answer: its read moves power by the factor of its instance, and its score is scripted."""
+    """Stub a solve result with scripted scores and stat ratios."""
 
     def __init__(self, instance, ratios, ids, score, proven=True, factors=FACTORS, contributions=None, item_sums=None,
                  moves=None, table_range=5, table_mp=0, panel_shift=0.0):
@@ -64,9 +63,7 @@ class _Result(object):
 
 
 class _Runner(object):
-    """Solves nothing: every instance gets 1.0 on the engine's weights, 1.1 in a tuning round and `pooled` on the
-    pooled ratios, which are the only call fed the moved stats alone: power and those of `moves`, a stat's multiple of
-    the engine's ratio that the read gives."""
+    """Stub solves with separate scores for engine, tuning and pooled weights."""
     game_version = VERSION
 
     def __init__(self, dev_pooled=1.05, test_pooled=1.05, unproven=0, factors=FACTORS, table_contributions=None,
@@ -194,12 +191,11 @@ class TheAcceptanceReadsTheSolvesOnThePooledRatiosTests(SimpleTestCase):
         self.assertEqual([], [call for call in runner.calls if call.instance.split == 'test'])
 
 
-#: a table high set whose pieces are not the engine's: its best six are 101 to 106, the engine's are 1 to 6
 OTHER_SET = {item_id: 130.0 - item_id for item_id in range(101, 113)}
 
 
 def _forbids(runner, tier, table):
-    """The pieces the engine solves (table False) or the pooled solves of the tier's dev instance were denied."""
+    """Return forbidden item sets for dev solves under the selected weights."""
     calls = [call for call in runner.calls if call.instance.tier == tier and call.instance.split != 'test'
              and (call.ratios is not None) == table and (not table or set(call.ratios) == {'pow'})]
     return [call.forbid for call in calls]
@@ -307,14 +303,12 @@ class TheTestPanelAndTheBlindStatsReachTheRecordTests(SimpleTestCase):
         self.assertAlmostEqual(0.05, record['test_gain']['lo'])
 
 
-#: what the engine's high set brings; its fixed damage is half of what it is worth under the read
 SUMS = {'pow': 100, 'earthdam': 200, 'hp': 600}
 HALVED = {'earthdam': 0.5}
 
 
 class ThePooledPricesAreNeverRescaledTests(SimpleTestCase):
-    """Every ratio is read against the played characteristic, which is in no basket: one factor over the owned stats
-    would move all their prices against it."""
+    """Read each ratio against the build's main characteristic."""
 
     def _record(self):
         return _tune(item_sums=SUMS, moves=HALVED)[1]
@@ -359,7 +353,6 @@ class ThePooledPricesAreNeverRescaledTests(SimpleTestCase):
 
 
 ECAFLIP = tuning.Cell('Ecaflip', ('int',), 'plain', '200')
-#: power read at 1.8 times the engine's on every dev instance, 1.2 for a mono cell
 RISING = {'high': 1.8, 'mid': 1.8, 'rest': 1.8, 'tail': 1.8}
 
 

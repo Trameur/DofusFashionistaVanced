@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The sub-recipe tag's new strings ship a real translation, and its lazy
-endpoint keeps the page's own language prefix, like the sources endpoint."""
+"""Subrecipe tags must be translated and their endpoint must keep the page's language prefix."""
 
 import sqlite3
 

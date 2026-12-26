@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu enchantment page: which sublimations it offers and what it says."""
+"""The Wakfu enchantment page must list and describe the available sublimations."""
 
 import collections
 import json

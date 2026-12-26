@@ -1,23 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""store_dracorunes.py - the dracorunes of a client dump, into
-fashionistapulp/fashionistapulp/dracorunes/<version>.json.
-
-A rune is an item whose effects carry action 4081 (an element, named by the
-effect's diceSide), 4082 (resistances) or 4083 (power). Since 3.8.2.3 the
-client's effects.json defines those three as transformations, and 4180 as the
-mark that forbids any later smithmagic. It does not give the rounding nor
-whether the power rune takes the neutral element nor whether an exo line
-blocks a rune: all three stay assumptions (ROUNDING, power_takes_neutral,
-exo_blocks, listed in UNVERIFIED). The power rune's keep
-rate is the value of its 4083 effect. A rune's name comes from the <lang>.json
-files of the dump, when it has them. A dump without rune items writes nothing
-and removes the file a previous run left for that version.
-
-A rune forbids any later smithmagic, so it goes on the item types a smithmagic
-skill works on: the modifiableItemTypeIds of the isForgemagus skills in
-skills.json, named through item_types.json and en.json, every weapon type as
-'Weapon'. A dump without those files falls back to ITEM_TYPES, with a warning.
+"""Build a versioned dracorune table from client data.
 
     python itemscraper/store_dracorunes.py --game-version beta --tag 3.8.2.3
     python itemscraper/store_dracorunes.py path/to/raw/3.8.2.3
@@ -69,7 +52,7 @@ STAT_BY_ELEMENT = {
 
 
 def _items(folder):
-    """{item id: ([effect records], name id, description id)} for the Unity export of items.json."""
+    """Return {item ID: (effect records, name ID, description ID)} from Unity items.json."""
     data = _load_json(Path(folder) / 'items.json')
     refs = {ref['rid']: ref for ref in data['references']['RefIds']}
     keys = data['objectsById']['m_keys']['Array']
@@ -89,7 +72,7 @@ def _items(folder):
 
 
 def _translations(folder):
-    """{lang: {text id: text}} for the languages whose file the dump has."""
+    """Return {language: {text ID: text}} for the available translations."""
     languages = [lang for lang in LANGUAGES
                  if (Path(folder) / ('%s.json' % lang)).exists()]
     return _load_translations(Path(folder), languages)
@@ -102,8 +85,7 @@ def _texts(text_id, translations):
 
 
 def _rune(item_id, effects):
-    """The rune an item is, or None. A rune the data cannot describe is
-    skipped with a warning."""
+    """Return the item's rune record, or None when no rune can be read."""
     by_action = {effect.get('actionId', effect.get('effectId')): effect
                  for effect in effects}
     if ELEMENT_RUNE in by_action:
@@ -144,8 +126,7 @@ def read_runes(folder):
 
 
 def smithmagic_types(folder):
-    """The site type names a smithmagic skill of the dump works on, or None
-    when the dump lacks skills.json, item_types.json or en.json."""
+    """Return site smithmagic types, or None if the source tables are missing."""
     paths = [Path(folder) / name
              for name in ('skills.json', 'item_types.json', 'en.json')]
     if not all(path.exists() for path in paths):
@@ -191,7 +172,7 @@ def _is_rune_table(path):
 
 
 def write(folder, tag, version, output_folder=None):
-    """The path written, or None when the dump has no rune."""
+    """Return the output path, or None when the dump has no rune."""
     if version in ('', '.', '..') or os.path.basename(version) != version:
         raise ValueError('not a version name: %r' % version)
     table = build(folder, tag)

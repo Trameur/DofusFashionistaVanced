@@ -1,14 +1,13 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The marks a cast leaves on the target, each landing a hit when a later cast of the turn surely tries the AP, MP or range removal it waits for (Enutrof), takes off the state it rides (Sticky Bomb) or moves the target onto it (a trap), or when the trap it rides lands (Chakra Concentration)."""
+"""Damage marks triggered by removal, movement or other traps."""
 
 import copy
 
-# Marks in a turn's caster states the hits a mark has left, as (MARK, spell name, hits)
+# The turn state stores marks as (MARK, spell name, hits left).
 MARK = 'mark'
 
 
 def read_marks(castable, marks, level_index):
-    """Hangs on a castable the mark it leaves with its hit, and the removals its cast surely tries on the target."""
     spell_id = castable.spell_id
     mark = marks['marks'].get(spell_id)
     if mark:
@@ -19,7 +18,6 @@ def read_marks(castable, marks, level_index):
         if mark.get('steps'):
             castable.mark['steps'] = dict(mark['steps'])
         castable.mark_hit = _mark_hit(castable, mark['rows'] if 'rows' in mark else [mark['row']], level_index)
-    # A cast counted for the buff it gives its caster is not made on the target
     if not castable.buffs:
         removes = {trigger: ranks[spell_id][level_index] for trigger, ranks in marks['removes'].items()
                    if spell_id in ranks and ranks[spell_id][level_index]}
@@ -28,7 +26,7 @@ def read_marks(castable, marks, level_index):
 
 
 def under_a_higher_face(conditions):
-    """Positions of the (key, condition) pairs for a target under a share of its HP whose twin at that share or more has the same key: the turn holds its target at the higher face of its life."""
+    """Return indexes of below-threshold HP conditions with matching upper conditions."""
     from chardata.spells_view import _HP_AT_LEAST_LABEL, _HP_UNDER_LABEL
     held = {(key, found.group(1)) for key, condition in conditions
             for found in [_HP_AT_LEAST_LABEL.match(condition or '')] if found}
@@ -37,7 +35,6 @@ def under_a_higher_face(conditions):
 
 
 def _conditions(digest, rows):
-    """The condition each row's group names, its placed head left out."""
     from chardata.spell_combo import PLACED_LABEL
     labels = {index: label for label, indexes in digest.aggregates or [] for index in indexes}
     out = []
@@ -49,7 +46,7 @@ def _conditions(digest, rows):
 
 
 def _mark_hit(castable, faces, level_index):
-    """The hit as a cast of its own, landing the best of its faces: another spell lands it, so neither the critical odds nor the item bonuses of the one that left the mark are its own."""
+    """A triggered hit omits the original cast's critical chance and item bonuses."""
     digest = castable.spell.get_effects_digest()
     dropped = under_a_higher_face([(None, condition) for condition in _conditions(digest, faces)])
     faces = [row for position, row in enumerate(faces) if position not in dropped]
@@ -75,33 +72,27 @@ def _only_removes(castable):
 
 
 def fed_counters(castables):
-    """The caster counters the hit of a mark among the castables steps, one of them removing what it waits for."""
     removed = set().union(*(getattr(castable, 'removes', None) or () for castable in castables))
     return frozenset(counter for castable in castables if getattr(castable, 'mark', None)
                      and castable.mark['trigger'] in removed for counter in castable.mark.get('steps') or ())
 
 
 def counters_fed_by(castables, landed):
-    """[(counter, its steps)] the hits a cast sets off make, once per hit."""
+    """Return [(counter, steps)] with one entry per hit that feeds it."""
     by_name = {castable.name: castable for castable in castables}
     return [(counter, steps) for name, times in landed for counter, steps in
             sorted((by_name[name].mark.get('steps') or {}).items()) for _hit in range(times)]
 
 
 def without_idle_removals(castables):
-    """The castables less those whose only use is a removal no mark of the others waits for."""
     waited = {castable.mark['trigger'] for castable in castables if getattr(castable, 'mark', None)}
     return [castable for castable in castables
             if not _only_removes(castable) or waited.intersection(castable.removes)]
 
 
 def set_off(castable, marked, by_name, again):
-    """[(the mark's spell name, hits)] the cast sets off among marked, [(spell name, hits left)]; again when the turn already made this cast, whose removal may then not land.
-
-    A placed mark (a trap) shares one count with the others of its trigger: one move carries the target onto one trap
-    in all. Which of the traps waiting it lands is left to the order of their names: every hit is one, and the search
-    tries every order of the casts, laying a trap only before the move that lands it. A mark riding a trap's hit
-    lands once for each trap hit, up to its hits."""
+    """Return [(spell name, hits triggered)] for this cast.
+    A move can trigger one trap. A linked mark triggers once per trap hit up to its hit limit."""
     removes = getattr(castable, 'removes', None)
     if not removes:
         return []
@@ -128,9 +119,8 @@ def set_off(castable, marked, by_name, again):
 
 
 def marked_next(castable, marked, landed):
-    """[(spell name, hits left)] once the cast is made and these hits have landed.
-
-    A cast leaving a mark again replaces it, but a placed mark adds its hits to those of the same trap still waiting."""
+    """Return ((spell name, hits left), ...) after the cast.
+    Recasting a trap adds hits. Recasting another mark resets its hits."""
     used = dict(landed)
     mark = getattr(castable, 'mark', None)
     left = {name: hits - used.get(name, 0) for name, hits in marked
@@ -141,7 +131,7 @@ def marked_next(castable, marked, landed):
 
 
 def set_off_by_cast(spells, order):
-    """[[(the mark's spell name, hits)] each cast of the order sets off]."""
+    """Return [[(spell name, hits triggered)], ...] in cast order."""
     by_name = {spell.name: spell for spell in spells}
     marked, made, out = (), set(), []
     for name, _damage in order or []:

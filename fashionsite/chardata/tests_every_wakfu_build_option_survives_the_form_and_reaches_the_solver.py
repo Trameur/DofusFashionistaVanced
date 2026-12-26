@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Each choice of the Wakfu setup form is stored, shown again and handed to the solver."""
+"""Wakfu setup choices persist in the form and reach the solver."""
 
 import dataclasses
 import json
@@ -27,7 +27,7 @@ from fashionistapulp.structure import get_structure
 GOBBALL_AMULET = 2021
 STRENGTH_CATEGORY = 3
 
-# {fields posted: (fields of WakfuChoices, arguments of solve_build)} that they must change
+# (posted fields, expected WakfuChoices fields, expected solve_build arguments)
 CHANGES = (
     ({'class': '9'}, {'class_id': 9}, {'class_id': 9}),
     ({'level': '200'}, {}, {'level': 200}),
@@ -85,7 +85,7 @@ class EveryWakfuBuildOptionSurvivesTheFormTests(TestCase):
         return options.solve_arguments(self.structure, self.char.level, choices)
 
     def shown_form(self):
-        """What a browser would post back from the setup page."""
+        """Form field values keyed by the names a browser posts."""
         html = self.client.get('/wakfu/project/%d/' % self.char.pk).content.decode('utf-8')
         html = html[html.index('id="wakfu-form"'):]
         found = {}

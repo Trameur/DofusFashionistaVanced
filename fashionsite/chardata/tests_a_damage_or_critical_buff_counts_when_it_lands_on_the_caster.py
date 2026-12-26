@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A Damage or % Critical row a spell gives its caster is a buff row; one for an ally, the tooltip or a roll is not."""
+"""Fixed damage and critical rows count as buffs when they apply to the caster."""
 import re
 
 from django.template.loader import get_template
@@ -35,9 +35,8 @@ CASTER_BUFFS = {
 }
 CASTER_BUFFS['beta'] = CASTER_BUFFS['dofus3']
 
-# Roulette, Wheel of Fortune and Short-Circuit buff allies or enemies, Heads or Tails only in
-# the tooltip, Yahtzee rolls its value; Vendetta, Telluric Blade, Turbine and the Dofus 2 Plot
-# give it to the targeted ally
+# Roulette, Wheel of Fortune and Short-Circuit target allies or enemies.
+# Heads or Tails is tooltip-only, Yahtzee rolls, and the rest target allies.
 ELSEWHERE = {
     'dofus3': (12840, 12863, 13872, 12841, 29680),
     'dofus2': (12840, 12863, 13872, 12841, 29680, 23510, 13715, 13874, 14741),

@@ -1,6 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The guarded pair is solved when a cell reaches the guarded check and not before: a cell that stops on an earlier
-check records that the pair was not run, a scenario with no guarded door records none."""
+"""A cell runs the guarded solve only if it reaches the guarded check."""
 import json
 
 from django.test import SimpleTestCase
@@ -13,7 +12,6 @@ GLASSCANNON = tuning.Cell('Iop', ('str',), 'glasscannon', '200')
 
 
 class _GuardedRunner(doors._Runner):
-    """The dev door, whose guarded solves are comparisons."""
 
     def run(self, instance, ratios=None, forbid=(), time_limit=tuning.TIME_LIMIT, guarded=False, budget_factor=1):
         result = super().run(instance, ratios, forbid, time_limit, guarded, budget_factor)

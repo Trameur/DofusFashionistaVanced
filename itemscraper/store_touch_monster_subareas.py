@@ -14,7 +14,10 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Store where each Touch monster can be found into items_touch.db, from the client's SubAreas table; python store_touch_monster_subareas.py [--download] from itemscraper/."""
+"""Store Touch monster locations from the client SubAreas table.
+
+Usage: python store_touch_monster_subareas.py [--download] from itemscraper/.
+"""
 
 import argparse
 import json
@@ -46,7 +49,7 @@ def download(channel=touch_channels.DEFAULT_CHANNEL):
     from download_touch_data import resolve_data_url, served_languages
 
     data_url = resolve_data_url('fr', channel)
-    # Touch answers a language it no longer serves with English and no marker; an empty served set means unreadable, and nothing is skipped
+    # Touch silently returns English for unsupported languages.
     served = served_languages('fr', channel)
     for lang in LANGUAGES:
         if served and lang not in served:

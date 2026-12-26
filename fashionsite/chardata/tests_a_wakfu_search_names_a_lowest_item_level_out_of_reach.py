@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu result page after the player edits the build in the enchantment workshop."""
+"""Wakfu results identify an item level minimum above the character's level."""
 """A Wakfu build whose lowest item level is above the level of its character."""
 
 import dataclasses

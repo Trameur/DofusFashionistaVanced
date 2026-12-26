@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Codes, texts and answers made of absurd values are read or refused by the Wakfu import."""
+"""Wakfu import handles malformed input without unexpected errors."""
 
 import random
 import struct
@@ -31,7 +31,7 @@ FRAGMENTS = ('Iop lvl 245 ', '<script>', '1-2-3-4-5-6-7-8', '9' * 20 + '-1-2-3-4
 
 
 def packed(value):
-    """The msgpack of a value, those a build never holds included."""
+    """MessagePack bytes for a value, including values a build cannot hold."""
     if isinstance(value, list):
         size = len(value)
         head = bytes((0x90 | size,)) if size < 16 else struct.pack('>BH', 0xdc, size)
@@ -90,7 +90,7 @@ class AHostileWakfuCodeIsReadOrRefusedAndNeverBreaks(ResultPageCase):
         return given
 
     def read(self, texts):
-        """How many texts were read and refused; any other error fails with its number."""
+        """Counts of accepted and rejected texts, in that order."""
         read = refused = 0
         for number, text in enumerate(texts):
             given = self.answers()

@@ -82,6 +82,8 @@ def _every_class_label(stamp):
 
 def shown_level(char):
     """The level its set was made for, as the result page says it, else the one asked for."""
+    if hasattr(char, '_gallery_level'):
+        return char._gallery_level
     stored = wakfu_solution.read(char)
     return char.level if stored is None else stored.level
 
@@ -121,6 +123,8 @@ def display_name(char):
 
 def role(char):
     """The key of the role its set was made for, else of the one asked for, else None."""
+    if hasattr(char, '_gallery_role'):
+        return char._gallery_role
     stored = wakfu_solution.read(char)
     if stored is not None:
         return stored.preset
@@ -136,8 +140,8 @@ def role_label(char):
 
 def shared_page(char, page='solution_linked'):
     """The address of a shared build in the language being read, not its canonical one."""
-    slug = ' '.join((char.char_name or '').split()) or 'shared'
-    return reverse('wakfu:' + page, args=(slug, encode_char_id(char.pk)))
+    from chardata.solution_view import _shared_build_slug
+    return reverse('wakfu:' + page, args=(_shared_build_slug(char), encode_char_id(char.pk)))
 
 
 def worn_ids(char):

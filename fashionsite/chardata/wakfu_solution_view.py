@@ -17,7 +17,9 @@
 """The Wakfu result page and the actions on it."""
 
 import contextlib
+import dataclasses
 import logging
+import math
 import time
 
 from django.core.exceptions import PermissionDenied
@@ -35,6 +37,8 @@ from chardata import wakfu_solution_page
 from chardata import wakfu_encyclopedia_data as data
 from chardata import wakfu_game_text
 from chardata.build_name import display_name
+from chardata.build_saves import locks_the_build
+from chardata.closest_set import limits_mark
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashion_action import GUARD_BUDGET_SECONDS, deadline_in, fashion
 from chardata.long_search import (ACTIVE, CHANGE, CLOSEST, CONTINUE, expire, hand_failure_to,
@@ -185,8 +189,33 @@ def solve(request, char, deadline, fresh=False, scale=1, store=None):
     return _to('solution', char)
 
 
+def _within_reach(choices, held):
+    """The choices with each minimum the closest set misses moved to what it reaches."""
+    reached = {key: math.floor(total) for key, _asked, total in held.shortfalls}
+    minimums = {key: reached.get(key, asked) for key, asked in choices.minimums.items()
+                if reached.get(key, 1) > 0}
+    return dataclasses.replace(choices, minimums=minimums, proposed=tuple(
+        key for key in choices.proposed if key not in reached))
+
+
+@locks_the_build
+def _lower_the_minimums(request, char_id):
+    """Whether the minimums the closest set misses were moved to what it reaches."""
+    char = get_char_or_raise(request, char_id)
+    held = _closest_held(char, wakfu_search.key_now(char))
+    if held is None or not held.shortfalls:
+        return False
+    lowered = _within_reach(wakfu_build_options.read(char), held)
+    if request.POST.get('lower_minimums') != limits_mark(lowered.minimums):
+        return False
+    wakfu_build_options.revise(char, lambda choices: _within_reach(choices, held))
+    return True
+
+
 @require_POST
 def search_again(request, char_id):
+    if request.POST.get('lower_minimums') and not _lower_the_minimums(request, char_id):
+        return HttpResponseRedirect(reverse('wakfu:infeasible', args=(char_id,)))
     return fashion(request, char_id, seed=1)
 
 
@@ -333,6 +362,8 @@ def infeasible(request, char_id):
         'no_spell': (cause == wakfu_search.CHOICES and choices is not None and not choices.locked
                      and not wakfu_build_options.problems(structure, char.level, choices)),
         'closest': wakfu_solution_page.build(structure, held, language) if held else None,
+        'lower_mark': (limits_mark(_within_reach(choices, held).minimums)
+                       if held and held.shortfalls else None),
         'keep_publishes': (request.user.is_authenticated and char.owner_id == request.user.pk
                            and char.auto_publish and not char.link_shared and wears_something(held)),
         'enchanted': _is_enchanted(char),

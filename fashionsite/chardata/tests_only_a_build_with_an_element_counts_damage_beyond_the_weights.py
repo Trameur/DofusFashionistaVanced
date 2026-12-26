@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A solve adds weapon hits, crit and range to the weights of any build that plays an element, by its boxes or its weights, whatever its priority."""
+"""Elemental builds count weapon hits, crit, and range regardless of priority."""
 import copy
 import pickle
 from types import SimpleNamespace
@@ -46,7 +46,7 @@ def _char(priority=None, aspects=('str',), weights=MULE_WEIGHTS):
 
 
 def _unread():
-    """Patches that fail the test when a price is read."""
+    """Patches that fail the test if a price is read."""
     return [mock.patch('chardata.fashion_action.%s' % name, side_effect=AssertionError('%s was read' % name))
             for name in READERS]
 
@@ -143,7 +143,7 @@ class ASearchOfEachPriorityTests(_Started, _FlowMixin, TestCase):
 
 
 class ASearchStoppedWithPricesTests(_FlowMixin, TestCase):
-    """A set stored before the rule may carry prices its build no longer asks for."""
+    """Stored sets can carry prices their saved build does not request."""
 
     STATE = {'objective': 10.0, 'bound': 12.0, 'values': {'x_1': 1}}
     CRITICAL_DAMAGE_ONLY = CritReading(None, (), 350.75)
@@ -195,7 +195,7 @@ class ASearchStoppedWithPricesTests(_FlowMixin, TestCase):
 class MulesNeverCountDamageTests(_Started, _FlowMixin, TestCase):
 
     def mules(self):
-        """(label, build) of each mule preset at each level, without a priority then with Damage."""
+        """(Label, build) pairs for each mule preset and level, with and without Damage priority."""
         request = RequestFactory().get('/')
         request.user = self.owner
         for key, focus in MULES.items():
@@ -236,7 +236,6 @@ class MulesNeverCountDamageTests(_Started, _FlowMixin, TestCase):
 
 
 class ASolvedBuildTests(_Started, TestCase):
-    """Requests solved for real at a level where a solve is short."""
 
     LEVEL = 30
 

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A page that shows an effect says when the optimizer or the totals leave it out."""
+"""Effect pages identify effects excluded from optimization or totals."""
 import collections
 import html
 import os

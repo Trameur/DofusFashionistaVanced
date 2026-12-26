@@ -630,8 +630,10 @@ def inventory_add(request):
 
     item_id = safe_int(request.POST.get('item_id'), None)
     item = structure.get_item_by_id(item_id) if item_id is not None else None
+    if item is None:
+        return JsonResponse({'ok': False, 'error': 'item'}, status=400)
     custom_stats = parse_custom_stats(request.POST.get('stats'), structure)
-    out_of_reach = item is not None and rolls_out_of_reach(structure, item, custom_stats)
+    out_of_reach = rolls_out_of_reach(structure, item, custom_stats)
     if out_of_reach:
         return _refused_rolls(structure, out_of_reach)
 
@@ -645,9 +647,6 @@ def inventory_add(request):
                                 request.POST.get('new_folder_name'))
     if folder is None:
         return JsonResponse({'ok': False, 'error': 'folder'}, status=400)
-
-    if item is None:
-        return JsonResponse({'ok': False, 'error': 'item'}, status=400)
 
     if folder.items.count() >= MAX_ITEMS_PER_FOLDER:
         return JsonResponse({'ok': False, 'error': 'full'}, status=400)

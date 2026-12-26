@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A version outside Dofus never gets the presets of Dofus 3."""
+"""Only Dofus versions can fall back to Dofus 3 presets."""
 from unittest import mock
 
 from django.test import SimpleTestCase

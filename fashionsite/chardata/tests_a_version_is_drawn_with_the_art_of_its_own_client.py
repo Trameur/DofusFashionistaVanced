@@ -6,6 +6,7 @@ import tempfile
 from types import SimpleNamespace
 
 from django.test import SimpleTestCase, override_settings
+from PIL import Image
 
 from chardata import character_assets
 from chardata.character_look import get_character_look
@@ -40,7 +41,8 @@ class AVersionIsDrawnWithTheArtOfItsOwnClient(SimpleTestCase):
         folder = os.path.join(self.folder, 'parts', skin)
         os.makedirs(folder)
         with open(os.path.join(folder, 'parts-v%d.json' % character_assets.SKIN_FORMAT), 'w') as handle:
-            handle.write('{}')
+            handle.write('{"Chapeau_1": [{"w": 1, "h": 1, "ppu": 1}]}')
+        Image.new('RGB', (1, 1)).save(os.path.join(folder, character_assets.ATLAS_NAME))
 
     def test_dofus_2_and_touch_wear_the_dofus_2_drawing(self):
         for version in ('dofus2', 'touch', 'touchbeta'):

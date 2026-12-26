@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The value of an item effect stands only while the client rows it was measured on are the ones of the version served, whatever its text says."""
+"""Stored item effect values must match the served client rows."""
 import copy
 import io
 import json
@@ -31,7 +31,7 @@ def _level(level_id, spell_id, effects):
 
 
 def _table(rows):
-    """The rows as a client table: each record in the shared references."""
+    """Client table with IDs mapped to records in the shared references."""
     return {'objectsById': {'m_keys': {'Array': [row['id'] for row in rows]},
                             'm_values': {'Array': [{'rid': place} for place in range(len(rows))]}},
             'references': {'RefIds': [{'rid': place, 'data': row} for place, row in enumerate(rows)]}}

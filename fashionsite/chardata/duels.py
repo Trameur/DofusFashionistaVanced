@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The turn each side of a duel deals the other: turn_on for a build, attackers for a monster grade."""
+"""Best turns for both sides of a duel."""
 
 import logging
 
@@ -45,15 +45,14 @@ NOTHING_SAVED_NOTE = _lazy('saves nothing')
 def turn_on(attacker, attacker_solution, game_version, buff_state=None, levels=None,
             pushback=False, note_without_buffs=True, target=None, target_states=None,
             **extras):
-    """The attacker's best turn on a build target, the same payload as the spells page."""
+    """Return the best turn in the format used by the spells page."""
     from chardata.spells_view import _best_combo
     return _best_combo(attacker, attacker_solution, game_version, buff_state, levels, pushback,
                        note_without_buffs, target=target, target_states=target_states, **extras)
 
 
 def their_turn(char, solution, target, game_version, pushback=False):
-    """The target's best turn on this build: a build's by turn_on with the roles swapped, a monster
-    grade's from its spells; None for any other target."""
+    """Return the opposing turn for a build or monster grade, or None."""
     if target is None or target.kind not in ('build', 'monster'):
         return None
     build = build_target(char, solution, game_version)
@@ -81,7 +80,6 @@ def their_turn(char, solution, target, game_version, pushback=False):
 
 
 def notes_before_the_turn(char, solution, target, game_version):
-    """What their_turn of a build target will say it does not count on this build, told without its search."""
     from chardata.spells_view import _left_out_note, _target_fields
     other, other_solution = target.source
     stats = at_reach(dict(other_solution.get_stats_total()), turn_reach(other), game_version)
@@ -91,14 +89,13 @@ def notes_before_the_turn(char, solution, target, game_version):
 
 
 def may_land_later(char, game_version):
-    """Whether the character's class has damage that lands after the turn it is cast in."""
     from chardata.spell_combo import castable_spells
     return any(spell.delayed_plain or spell.delayed_crit
                for spell in castable_spells(char.char_class, char.level, game_version))
 
 
 def _protected(char, build, game_version):
-    """[(name of a lasting protection, the build under it)]: two builds when its text leaves an element in doubt."""
+    """Return [(protection name, protected build)] with two builds for an unclear element."""
     from chardata.spells_view import _localized_spell_name
     try:
         return [(_localized_spell_name(found.spell, get_supported_language(), game_version, found.spell_id),
@@ -110,7 +107,7 @@ def _protected(char, build, game_version):
 
 
 def _saved(protected, total, totals):
-    """[{'name', 'points', 'text'}]: what each protection alone takes off the turn, left out when its builds do not agree or one has no total."""
+    """Return [{'name', 'points', 'text'}] for each protection with a clear damage reduction."""
     lines = []
     if not total or not totals:
         return lines
@@ -131,7 +128,7 @@ def _cast_note(cast):
 
 
 def _total_under(turn, under, rules):
-    """The panel's total of a monster's Turn on a protected build, None when the hits that wear the protection cannot be told."""
+    """Return the turn total, or None if the hits that wear down protection are unknown."""
     again = attackers.same_turn(turn, under, rules)
     if not under.wears:
         return attackers.shown_total(again)
@@ -140,8 +137,7 @@ def _total_under(turn, under, rules):
 
 
 def monster_turn_on(build, monster, game_version, protected=(), reach=MIXED):
-    """The payload of a monster grade's strongest turn on a build target fought at this reach, a sentence and no total
-    when the game files leave out what its hits need."""
+    """Return the strongest turn payload, with a reason in place of a total if hit data is missing."""
     from chardata.spells_view import (_CONDITIONAL_LABELS, _DELAYED_LABELS, _LIMIT_NOTE, _NOT_COUNTED_NOTE,
                                       _build_uncounted, _melee_note, _received_label)
     _kind, monster_id, grade = monster.ref

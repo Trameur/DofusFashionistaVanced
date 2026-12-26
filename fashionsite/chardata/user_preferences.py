@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The account's own settings, kept on its UserAlias row: what the swap list shows and what its new builds start with."""
+"""Account settings stored on the UserAlias row."""
 import json
 
 from chardata.models import UserAlias
@@ -18,7 +18,7 @@ MAX_VALUE = 32
 
 
 class TooLarge(ValueError):
-    """The settings would no longer fit the row's cap."""
+    """The settings exceed the row size limit."""
 
 
 def _alias(user, create=False):
@@ -47,7 +47,6 @@ def _clean_entry(entry):
 
 
 def clean(preferences):
-    """The settings with every unknown key and malformed value dropped."""
     if not isinstance(preferences, dict):
         return {}
     cleaned = {key: preferences[key] for key in FLAGS
@@ -65,13 +64,12 @@ def clean(preferences):
 
 
 def read(user):
-    """The account's settings, empty for a visitor without an account."""
     alias = _alias(user)
     return clean(alias.preferences) if alias is not None else {}
 
 
 def write(user, preferences):
-    """Stores the settings, cleaned; raises TooLarge past the cap and leaves the row as it was."""
+    """Raise TooLarge before writing settings that exceed the cap."""
     cleaned = clean(preferences)
     if len(json.dumps(cleaned, separators=(',', ':'))) > MAX_BYTES:
         raise TooLarge()
@@ -84,7 +82,6 @@ def write(user, preferences):
 
 
 def get(user, key):
-    """One flag of the account, its site default for a visitor or an account that never set it."""
     return read(user).get(key, FLAGS[key])
 
 
@@ -102,7 +99,7 @@ SWAP_FLAGS = (SWAP_DRACORUNES, SWAP_SET_BONUSES)
 
 
 def swap_flags(user):
-    """The two swap list boxes of an account, None for a visitor without one."""
+    """Return {swap setting: bool}, or None for a visitor."""
     if user is None or not user.is_authenticated:
         return None
     preferences = read(user)
@@ -110,12 +107,11 @@ def swap_flags(user):
 
 
 def new_build_defaults(user, game_version):
-    """What the account's new builds of this version start with, as {'groups', 'fields'}; None when it kept the site's."""
+    """Return {'groups', 'fields'} for new builds of this version, or None for site defaults."""
     return read(user).get(NEW_BUILDS, {}).get(game_version)
 
 
 def set_new_build_defaults(user, game_version, entry):
-    """Stores what new builds of this version start with; an empty or None entry goes back to the site's."""
     preferences = read(user)
     builds = dict(preferences.get(NEW_BUILDS, {}))
     entry = _clean_entry(entry)

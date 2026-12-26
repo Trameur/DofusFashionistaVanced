@@ -15,9 +15,11 @@ from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
+from django.db.models.functions import Least
 from django.http import JsonResponse
 from django.utils import timezone, translation
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 
@@ -260,8 +262,8 @@ def workshop(request):
                         {'workshop_items': items,
                          'wakfu': wakfu,
                          'workshop_count': len(items),
-                         'workshop_total_units': sum(
-                             it['quantity'] for it in items),
+                         'workshop_total_units': number_format(
+                             sum(it['quantity'] for it in items), force_grouping=True),
                          'workshop_job_summary': job_summary,
                          # For the template to hand to workshop.js through json_script
                          'workshop_card_rows': breakdown['items'],
@@ -374,6 +376,27 @@ def _coerce_quantity(value, default=1):
     return max(1, min(q, MAX_QUANTITY))
 
 
+def _increment_quantity(card, delta):
+    return WorkshopItem.objects.filter(pk=card.pk, quantity__lt=MAX_QUANTITY).update(
+        quantity=Least(F('quantity') + delta, MAX_QUANTITY))
+
+
+def _increment_worn_quantity(card, worn):
+    if worn == 1:
+        return _increment_quantity(card, worn)
+    rows = WorkshopItem.objects.filter(pk=card.pk)
+    if rows.filter(quantity__lte=MAX_QUANTITY - worn).update(
+            quantity=F('quantity') + worn):
+        return worn
+    while True:
+        quantity = rows.values_list('quantity', flat=True).first()
+        if quantity is None or quantity >= MAX_QUANTITY:
+            return 0
+        added = min(worn, MAX_QUANTITY - quantity)
+        if rows.filter(quantity=quantity).update(quantity=F('quantity') + added):
+            return added
+
+
 @login_required
 @require_POST
 def add_to_workshop(request):
@@ -398,9 +421,8 @@ def add_to_workshop(request):
         user=request.user, item_id=item_id, game_version=game_version,
         defaults={'quantity': quantity_delta})
     if not created:
-        new_qty = min(MAX_QUANTITY, obj.quantity + quantity_delta)
-        obj.quantity = new_qty
-        obj.save(update_fields=['quantity'])
+        _increment_quantity(obj, quantity_delta)
+        obj.refresh_from_db(fields=['quantity'])
 
     total = WorkshopItem.objects.filter(user=request.user, game_version=game_version).count()
     return JsonResponse({'success': True, 'created': created,
@@ -596,21 +618,17 @@ def add_solution_to_workshop(request, char_id):
         if item_id in existing:
             if mode == 'missing':
                 continue
-            obj = WorkshopItem.objects.get(
-                user=request.user, item_id=item_id, game_version=game_version)
-            quantity = min(MAX_QUANTITY, obj.quantity + worn)
-            if quantity > obj.quantity:
-                added += quantity - obj.quantity
-                obj.quantity = quantity
-                obj.save(update_fields=['quantity'])
-            continue
-        if count >= MAX_CARDS_PER_VERSION:
+        elif count >= MAX_CARDS_PER_VERSION:
             limited = True
             continue
-        WorkshopItem.objects.create(
-            user=request.user, item_id=item_id, game_version=game_version, quantity=worn)
-        count += 1
-        added += worn
+        obj, created = WorkshopItem.objects.get_or_create(
+            user=request.user, item_id=item_id, game_version=game_version,
+            defaults={'quantity': worn})
+        if created:
+            count += 1
+            added += worn
+        elif mode == 'increment':
+            added += _increment_worn_quantity(obj, worn)
 
     response = {'success': True, 'added': added, 'mode': mode}
     if limited:

@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Each named Dofus route is served on Wakfu, shared, planned for later, or has a reason not to."""
+"""Each Dofus route needs a Wakfu entry or a reason for its absence."""
 from django.test import SimpleTestCase
 
 from chardata import game_urls, wakfu_urls

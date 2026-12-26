@@ -92,6 +92,13 @@
                             {% endfor %}
                         </tbody>
                     </table>
+                    {% if lower_mark %}
+                    <form method="post" action="{{ again_url }}" class="infeasible-lower" onsubmit="loadingAndRunUnchecked({{ again_budget|unlocalize }});">
+                        {% csrf_token %}
+                        <p class="solver-why-line"><button type="submit" name="lower_minimums" value="{{ lower_mark }}" class="button-generic fm-btn-pri">{% if raises_a_maximum %}{% trans "Adjust these limits and search again" %}{% else %}{% trans "Lower these minimums and search again" %}{% endif %}</button></p>
+                        <p class="solver-why-line">{% if raises_a_maximum %}{% trans "Each missed limit becomes what this set reaches. Your other settings stay the same." %}{% else %}{% trans "Each missed minimum becomes what this set reaches. Your other settings stay the same." %}{% endif %}</p>
+                    </form>
+                    {% endif %}
                     <form method="post" action="{{ keep_url }}" class="infeasible-keep">
                         {% csrf_token %}
                         <p class="solver-why-line"><button type="submit" class="button-generic">{% trans "Keep this set" %}</button></p>

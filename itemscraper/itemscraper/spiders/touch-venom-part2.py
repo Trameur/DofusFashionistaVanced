@@ -38,7 +38,6 @@ def get_ids():
     return items
 
 BASE_URL = 'https://www.dofus.com/en/linker/item?l=en&id=%d'
-#BASE_URL = 'https://www.dofus-touch.com/en/linker/ride?l=en&id=%d'
 STAT_TRANSLATE = {
     '% Power': 'Power',
     'Damage': 'Damage',

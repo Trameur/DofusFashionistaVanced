@@ -83,6 +83,7 @@
         // The cache file names carry the format version.
         this.formats = options.assetFormats || {};
         this.look = options.look;
+        this.covered = this.look.covered || [];
         this.colors = options.colors || {};
         var cssWidth = canvas.clientWidth || canvas.width / 2;
         var cssHeight = canvas.clientHeight || canvas.height / 2;
@@ -121,59 +122,154 @@
         return ids.filter(function (id) { return !!id; });
     };
 
-    CharacterPreview.prototype.load = function () {
-        var self = this;
-        var jobs = [fetch(this.base + '/poses/' + this.look.bones
-                + this.suffix('pose') + '.json' + this.stamp)
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                fillMirrors(data.orientations, function (pose) {
-                    return {nodes: pose.nodes, frames: pose.frames,
-                            places: pose.places.map(mirroredPlace)};
-                });
-                self.poses = data;
-                self.order = TURN.filter(function (d) { return data.orientations[d]; });
-            })];
-        if (this.look.mount) {
-            jobs.push(fetch(this.base + '/mount/' + this.look.mount.bone
-                    + '/parts' + this.suffix('mount') + '.json' + this.stamp)
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (data) {
-                    if (!data) { return; }
-                    fillMirrors(data.orientations, mirrored);
-                    self.mount = data;
-                })
-                .catch(function () {}));
+    async function read(url) {
+        var response = await fetch(url);
+        if (!response.ok) { throw new Error('no character art'); }
+        return response.json();
+    }
+
+    function decoded(url) {
+        var img = new Image();
+        img.src = url;
+        var ready = img.decode ? img.decode() : new Promise(function (resolve, reject) {
+            if (img.complete) { resolve(); }
+            img.onload = resolve;
+            img.onerror = reject;
+        });
+        return ready.then(function () {
+            if (!img.naturalWidth) { throw new Error('no character art'); }
+            return img;
+        });
+    }
+
+    CharacterPreview.prototype.version = function (file) {
+        var id = (this.look.files || {})[file];
+        return this.stamp + (id ? (this.stamp ? '&' : '?') + 'art=' + id : '');
+    };
+
+    class InconsistentArt extends Error {}
+
+    function checkLayer(layer, image) {
+        if (![layer.sx, layer.sy, layer.w, layer.h].every(Number.isInteger)
+                || layer.sx < 0 || layer.sy < 0 || layer.w <= 0 || layer.h <= 0
+                || layer.sx + layer.w > image.naturalWidth
+                || layer.sy + layer.h > image.naturalHeight) {
+            throw new InconsistentArt('layer outside atlas');
         }
-        this.skins.forEach(function (id) {
-            jobs.push(fetch(self.base + '/parts/' + id + '/parts'
-                    + self.suffix('skin') + '.json' + self.stamp)
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (data) {
-                    if (!data) { return; }
-                    self.manifests[id] = data;
-                    return self.decoded(id);
-                })
-                .catch(function () {}));
-        });
-        return Promise.all(jobs).then(function () {
-            if (!self.poses || !self.manifests[self.look.body]
-                    || !self.image(self.look.body).naturalWidth) {
-                throw new Error('no character art');
+    }
+
+    CharacterPreview.prototype.loadSkin = async function (id) {
+        var path = this.base + '/parts/' + id + '/';
+        var stamp = this.version(id);
+        var data = await read(path + 'parts' + this.suffix('skin') + '.json' + stamp);
+        var image = await decoded(path + 'atlas.webp' + stamp);
+        var drawable = false;
+        for (var key of Object.keys(data)) {
+            if (key === 'fits' || key === 'fingerprint') { continue; }
+            for (var layer of [].concat(data[key])) {
+                if (layer.node) { continue; }
+                checkLayer(layer, image);
+                drawable = true;
             }
-            if (self.look.mount && !self.mount) {
-                throw new Error('no mount art');
-            }
-            return self;
+        }
+        if (!drawable) { throw new Error('empty skin'); }
+        this.images[id] = image;
+        this.manifests[id] = data;
+    };
+
+    CharacterPreview.prototype.loadPose = async function (bones) {
+        var data = await read(this.base + '/poses/' + bones
+            + this.suffix('pose') + '.json' + this.version('pose-' + bones));
+        fillMirrors(data.orientations, function (pose) {
+            return {nodes: pose.nodes, frames: pose.frames,
+                    places: pose.places.map(mirroredPlace)};
         });
+        var order = TURN.filter(function (d) { return data.orientations[d]; });
+        if (!order.length || order.some(function (d) {
+            var pose = data.orientations[d];
+            return !pose.frames.length || pose.frames.some(function (frame) {
+                return !frame.length || frame.length % 2;
+            });
+        })) { throw new Error('empty pose'); }
+        this.poses = data;
+        this.order = order;
+        if (order.indexOf(this.orientation) < 0) { this.orientation = order[0]; }
+    };
+
+    CharacterPreview.prototype.loadMount = async function (path, data, stamp) {
+        var mount = this.look.mount;
+        fillMirrors(data.orientations, mirrored);
+        var parts = new Set();
+        this.order.forEach(function (direction) {
+            var rows = data.orientations[direction];
+            if (!rows || !rows.some(function (row) { return row.rider === mount.slot; })
+                    || !rows.some(function (row) { return row.part !== undefined; })) {
+                throw new Error('incomplete mount');
+            }
+            rows.forEach(function (row) {
+                if (!row.m || row.m.length < 6) { throw new Error('missing mount position'); }
+                if (row.rider !== undefined) { return; }
+                if (!data.parts || !data.parts[row.part]) {
+                    throw new InconsistentArt('missing mount part');
+                }
+                parts.add(row.part);
+            });
+        });
+        var self = this;
+        await Promise.all(Array.from(parts, async function (part) {
+            var image = await decoded(path + part + '.png' + stamp);
+            var bounds = data.parts[part];
+            if (bounds.w !== image.naturalWidth || bounds.h !== image.naturalHeight) {
+                throw new InconsistentArt('wrong mount texture');
+            }
+            self.images['mount/' + part] = image;
+        }));
+        this.mount = data;
+    };
+
+    CharacterPreview.prototype.load = async function () {
+        var self = this;
+        var look = this.look;
+        function loadSkin(id) {
+            return self.loadSkin(id).catch(function (error) { return error; });
+        }
+        var skins = this.skins.map(loadSkin);
+        var pose = this.loadPose(look.bones);
+        if (look.mount) {
+            var path = this.base + '/mount/' + look.mount.bone + '/';
+            var stamp = this.version('mount-' + look.mount.bone);
+            var name = this.formats.mount ? 'mount' + this.suffix('mount') : 'parts';
+            var manifest = read(path + name + '.json' + stamp);
+            try {
+                var results = await Promise.allSettled([pose, manifest]);
+                if (!this.poses || !results[1].value) { throw new Error('incomplete mount'); }
+                await this.loadMount(path, results[1].value, stamp);
+            } catch (error) {
+                if (error instanceof InconsistentArt || !look.standing) { throw error; }
+                await this.loadPose(look.standing.bones);
+                if (look.standing.stance) {
+                    this.skins.unshift(look.standing.stance);
+                    skins.push(loadSkin(look.standing.stance));
+                }
+            }
+        } else {
+            await pose;
+        }
+        for (var error of await Promise.all(skins)) {
+            if (error instanceof InconsistentArt) { throw error; }
+        }
+        if (!this.manifests[look.body] || !this.manifests[look.head]) {
+            throw new Error('no character art');
+        }
+        this.skins = this.skins.filter(function (id) { return self.manifests[id]; });
+        if (look.fits) { this.worn = this.skins.map(ownNumber); }
+        if (look.covers) {
+            this.covered = this.skins.flatMap(function (id) { return look.covers[id] || []; });
+        }
+        return this;
     };
 
     CharacterPreview.prototype.image = function (skinId) {
-        if (!this.images[skinId]) {
-            var img = new Image();
-            img.src = this.base + '/parts/' + skinId + '/atlas.webp' + this.stamp;
-            this.images[skinId] = img;
-        }
         return this.images[skinId];
     };
 
@@ -210,7 +306,7 @@
 
     // The last skin that has a node draws it, with nothing when it empties it.
     CharacterPreview.prototype.drawingOf = function (node) {
-        if ((this.look.covered || []).indexOf(node) >= 0) { return {layers: []}; }
+        if (this.covered.indexOf(node) >= 0) { return {layers: []}; }
         this.fits = this.fits || this.placed();
         var names = [node];
         for (var i = 0; i < this.worn.length; i++) {
@@ -244,24 +340,8 @@
         return c;
     };
 
-    CharacterPreview.prototype.decoded = function (skinId) {
-        var img = this.image(skinId);
-        if (img.complete && img.naturalWidth) { return null; }
-        return img.decode ? img.decode().catch(function () {})
-            : new Promise(function (done) {
-                img.onload = img.onerror = function () { done(); };
-            });
-    };
-
     CharacterPreview.prototype.mountImage = function (part) {
-        var bone = this.look.mount.bone;
-        var key = 'mount/' + bone + '/' + part;
-        if (!this.images[key]) {
-            var img = new Image();
-            img.src = this.base + '/mount/' + bone + '/' + part + '.png' + this.stamp;
-            this.images[key] = img;
-        }
-        return this.images[key];
+        return this.images['mount/' + part];
     };
 
     // One size for every direction and moment: the asked one, or less when a hat, wings or
@@ -343,6 +423,7 @@
     // A node somebody draws takes the place of the ones listed under it.
     CharacterPreview.prototype.drawCharacter = function (pose, seat, scale, breed) {
         var frame = pose.frames[this.frame % pose.frames.length];
+        this.drewPart = false;
         for (var i = 0; i < frame.length; i += 2) {
             var node = pose.nodes[frame[i]], m = pose.places[frame[i + 1]];
             var drawing = this.drawingOf(node[0]);
@@ -357,6 +438,7 @@
         for (var i = 0; i < drawing.layers.length; i++) {
             var layer = drawing.layers[i];
             if (!layer.node) {
+                this.drewPart = true;
                 this.paint(m, layer, this.image(drawing.skin),
                            layer.slot ? this.colors[layer.slot] : null, scale);
                 continue;
@@ -397,23 +479,33 @@
     };
 
     CharacterPreview.prototype.start = function () {
+        if (this.raf != null) { return this; }
         var self = this, last = 0;
         function tick(now) {
             if (self.poses && now - last > 1000 / self.poses.frameRate) {
                 self.frame++;
                 last = now;
             }
-            self.draw();
-            self.raf = requestAnimationFrame(tick);
+            try {
+                self.draw();
+                if (!self.drewPart) { self.stop(); return; }
+                self.raf = requestAnimationFrame(tick);
+            } catch (error) {
+                self.stop();
+            }
         }
         this.draw();
+        if (!this.drewPart) { throw new Error('empty character'); }
         this.raf = requestAnimationFrame(tick);
         this.bindDrag();
         return this;
     };
 
     CharacterPreview.prototype.stop = function () {
-        if (this.raf) { cancelAnimationFrame(this.raf); }
+        if (this.raf != null) { cancelAnimationFrame(this.raf); }
+        this.raf = null;
+        if (this.unbindDrag) { this.unbindDrag(); }
+        if (this.fallback) { this.fallback(); }
     };
 
     CharacterPreview.prototype.at = function (index) {
@@ -428,22 +520,62 @@
 
     CharacterPreview.prototype.bindDrag = function () {
         var self = this, dragging = false, startX = 0, startIndex = 0;
-        this.canvas.addEventListener('pointerdown', function (e) {
+        function down(e) {
             dragging = true;
             startX = e.clientX;
             startIndex = self.order.indexOf(self.orientation);
             self.canvas.setPointerCapture(e.pointerId);
-        });
-        this.canvas.addEventListener('pointermove', function (e) {
+        }
+        function move(e) {
             if (!dragging) { return; }
             var next = self.at(startIndex + Math.round((e.clientX - startX) / 40));
             if (next !== self.orientation) {
                 self.orientation = next;
                 self.frame = 0;
             }
+        }
+        function end() { dragging = false; }
+        var handlers = {pointerdown: down, pointermove: move, pointerup: end, pointercancel: end};
+        Object.keys(handlers).forEach(function (name) {
+            self.canvas.addEventListener(name, handlers[name]);
         });
-        this.canvas.addEventListener('pointerup', function () { dragging = false; });
-        this.canvas.addEventListener('pointercancel', function () { dragging = false; });
+        this.unbindDrag = function () {
+            Object.keys(handlers).forEach(function (name) {
+                self.canvas.removeEventListener(name, handlers[name]);
+            });
+        };
+    };
+
+    CharacterPreview.show = function (canvas, options) {
+        var previous = canvas.preview;
+        if (previous) {
+            options.orientation = previous.orientation;
+            previous.stop();
+        }
+        function visible(ready) {
+            canvas.style.visibility = ready ? 'visible' : 'hidden';
+            canvas.previousElementSibling.style.visibility = ready ? 'hidden' : 'visible';
+        }
+        visible(false);
+        if (!options.look.body || !options.look.head) {
+            canvas.preview = null;
+            return;
+        }
+        var preview;
+        try {
+            preview = new CharacterPreview(canvas, options);
+            canvas.preview = preview;
+            preview.fallback = function () {
+                if (canvas.preview === preview) { visible(false); }
+            };
+            return preview.load().then(function () {
+                if (canvas.preview !== preview) { return; }
+                preview.start();
+                visible(true);
+            }).catch(function () { preview.stop(); });
+        } catch (error) {
+            canvas.preview = null;
+        }
     };
 
     global.CharacterPreview = CharacterPreview;

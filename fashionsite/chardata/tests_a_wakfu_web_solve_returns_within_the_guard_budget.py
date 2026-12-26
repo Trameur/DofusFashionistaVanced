@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu search started from the site ends inside the time the page has, on invented items."""
+"""A Wakfu web search finishes within its time budget."""
 
 import time
 from unittest import mock

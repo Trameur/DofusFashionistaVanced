@@ -5,9 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Draft and the player's answers, made into a build of ours.
-
-What the rules of the game refuse is left out one part at a time, each with its reason."""
+"""Assemble a Wakfu build from a draft and the player's answers."""
 
 import collections
 import contextlib
@@ -35,19 +33,15 @@ GAME = wakfu_build_file.GAME
 Row = collections.namedtuple('Row', 'card slot lines')
 Pick = collections.namedtuple('Pick', 'field written options')
 
-# Read on the finished build: the runes, the points and the other pieces decide them
 FINISHED_RULES = (wakfu_legality.CONDITION, wakfu_legality.WORN_WITH, wakfu_legality.NOT_WORN_WITH,
                   wakfu_legality.STATE, wakfu_legality.CAP)
-# The parts of a build, the first ones being the least to lose
 PASSIVE, SUBLIMATION, SPECIAL, PIECE = 'passive', 'sublimation', 'special', 'piece'
-# A piece the finished build cannot wear gives its place to another one this many times
 MAX_ROUNDS = 4
 _FAILS_IN = re.compile(r' in ([A-Z_0-9]+) fails ')
 
 
 @dataclasses.dataclass
 class Answers:
-    """What the player filled in under a build already read, None where nothing was sent."""
     class_id: int = None
     level: int = None
     preset: str = None
@@ -61,7 +55,7 @@ class Outcome:
     level: int = None
     preset: str = None
     elements: tuple = ()
-    # What wakfu_build_options still asks before a build can be made
+    # Missing option codes come from wakfu_build_options.
     missing: list = dataclasses.field(default_factory=list)
     reading: wakfu_build_file.Reading = None
     picks: list = dataclasses.field(default_factory=list)
@@ -71,12 +65,10 @@ class Outcome:
     sublimations: list = dataclasses.field(default_factory=list)
     actives: list = dataclasses.field(default_factory=list)
     passives: list = dataclasses.field(default_factory=list)
-    # The builds of the file, by name, when it holds several, and the one read
     builds: tuple = ()
     build: int = 0
-    # [(what was written, why it is left out)]
+    # Entries are (imported text, reason it was skipped).
     left: list = dataclasses.field(default_factory=list)
-    # What we chose where the text says nothing
     notes: list = dataclasses.field(default_factory=list)
 
 
@@ -123,7 +115,6 @@ class _Assembler:
             self.places[kind].append(position)
         self.out = Outcome(left=list(draft.left))
         self.known_cards = {}
-        # {number of a piece in the text: why the finished build cannot wear it}
         self.turned_down = {}
 
     def leave(self, what, reason):
@@ -155,7 +146,6 @@ class _Assembler:
     def spell_name(self, ident):
         return self.spells.spells[ident].name
 
-    # The build itself
 
     def settle(self):
         out, draft, answers = self.out, self.draft, self.answers
@@ -186,10 +176,9 @@ class _Assembler:
         most = max(seen.values(), default=0)
         return tuple(one for one in wakfu_value.ELEMENTS if most and seen[one] == most)
 
-    # The pieces
 
     def choose_pieces(self):
-        """[(piece, item id)], a name several items bear being asked for."""
+        """Return [(draft piece, item ID)] and collect choices for ambiguous names."""
         chosen = []
         for number, piece in enumerate(self.draft.pieces):
             idents = [one for one in piece.idents
@@ -261,7 +250,7 @@ class _Assembler:
             self.leave(', '.join(dict.fromkeys(lost)), gettext('Its item is left out.'))
 
     def broken(self, worn):
-        """[(rule, text)] of what the pieces break by themselves."""
+        """Return [(rule, text)] for violations that can be checked with equipment alone."""
         found = wakfu_legality.violations(
             self.structure, self.out.level, {slot: self.item(one) for slot, one in worn.items()},
             class_id=self.out.class_id,
@@ -290,7 +279,6 @@ class _Assembler:
             self.crowded = True
             found = rest[position]
 
-    # Runes, sublimations and lines spread over elements
 
     def enchant(self):
         for position, piece in self.pieces.items():
@@ -353,7 +341,7 @@ class _Assembler:
         return tier
 
     def sockets(self, item, piece, sublimation):
-        """[[colour, rune, tier]] of a piece, coloured where the text says no colour."""
+        """Return [[colour, rune ID, tier]] with missing colours filled in."""
         most = wakfu_runes.sockets_of(item)
         self.lowered = set()
         given = []
@@ -396,7 +384,6 @@ class _Assembler:
         return own if own in wakfu_runes.RUNE_COLOURS else wakfu_runes.WHITE
 
     def arranged(self, rows, pattern):
-        """The order of the sockets that holds a pattern with the fewest white ones."""
         white = wakfu_runes.WHITE
 
         def tried(order):
@@ -427,7 +414,6 @@ class _Assembler:
         return lines
 
     def judge(self):
-        """Leaves out the runes, sublimations and points that break a rule of their own."""
         snap = {'worn': self.worn, 'level': self.out.level}
         kept, problems = wakfu_enchant.judge(self.structure, snap, wakfu_enchant.Choices(
             {position: tuple(map(tuple, sockets)) for position, sockets in self.runes.items()},
@@ -451,7 +437,6 @@ class _Assembler:
         for ident, rule in broken:
             self.leave(self.ability_name(ident), _enchant_reason(rule))
 
-    # The spells
 
     def deck(self):
         spells, breeds = self.spells.spells, (self.out.class_id, wakfu_spells_data.EVERY_CLASS)
@@ -474,10 +459,8 @@ class _Assembler:
                     'No slot is left for this spell at this level.'))
         return kept
 
-    # The end
 
     def given(self, passives, out=()):
-        """The set section of the build, without the parts out."""
         worn = {position: ident for position, ident in self.worn.items()
                 if (PIECE, position) not in out}
 
@@ -496,7 +479,7 @@ class _Assembler:
             'spread': on_worn(self.spread)}
 
     def broken_finished(self, choices, passives, out):
-        """[(rule, text)] of what the finished build breaks without the parts out."""
+        """Return [(rule, text)] for remaining violations after excluding the specified parts."""
         given = self.given(passives, out)
         if not given['worn']:
             return []
@@ -506,7 +489,7 @@ class _Assembler:
             return [(None, str(problem))]
 
     def parts_out(self, choices, passives):
-        """{part: rule} of the parts to leave out so that the finished build is a legal one."""
+        """Return {part: rule} for each part that must be left out."""
         fights = [(PASSIVE, one) for one in reversed(passives)]
         fights += [(SUBLIMATION, one) for one in reversed(self.held_sublimations)]
         fights += [(SPECIAL, one) for one in reversed(self.specials)]
@@ -517,7 +500,6 @@ class _Assembler:
             return self.broken_finished(choices, passives, parts)
         found = broken(out)
         while found:
-            # What holds without the effects of the fight is broken by one of them
             on_sheet = broken([*out, *fights])
             rules = {}
             for rule, text in on_sheet or found:
@@ -540,8 +522,7 @@ class _Assembler:
         return out
 
     def solved(self, choices, passives):
-        """(the solution, its passives), without the parts the finished build cannot hold;
-        None when a piece turned down leaves its place to one refused for want of room."""
+        """Return (solution, passives), or None to retry equipment slots."""
         out = self.parts_out(choices, passives)
         turned_down = {self.numbers[one]: self.condition_reason(self.worn[one])
                        for (kind, one), rule in out.items()
@@ -566,7 +547,6 @@ class _Assembler:
             self.structure, choices, self.given(passives)), passives
 
     def condition_reason(self, ident):
-        """Says a condition of the item is not met, and lists its conditions as the game does."""
         criteria = getattr(self.item(ident), 'criteria', None)
         with contextlib.closing(wakfu_encyclopedia_data.connect()) as conn:
             lines = [one.text for one in wakfu_encyclopedia_data._conditions(
@@ -619,7 +599,6 @@ class _Assembler:
         return out
 
     def describe_unchecked(self, chosen):
-        """What the text says, for a build that still lacks an answer of the player."""
         out = self.out
         for piece, ident in chosen:
             card = self.cards([ident]).get(ident)

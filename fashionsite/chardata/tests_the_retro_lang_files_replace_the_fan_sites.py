@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The drops, the monster grades and the pet caps of Retro read in the game's own lang files."""
+"""Read Retro drops, monster grades and pet caps from the game's lang files."""
 import contextlib
 import io
 import os

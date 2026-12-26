@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A resistance that wears down at each hit: what it lets through over the casts of a turn, one hit after the other."""
+"""Extra damage caused by resistance loss on each hit."""
 
 from typing import NamedTuple
 
@@ -7,7 +7,7 @@ from chardata.targets import ELEMENTS
 
 
 class Wear(NamedTuple):
-    """The % a hit takes off the resistance in its own element, and how many hits take some off."""
+    """Resistance lost per element in percentage points, and the maximum hit count."""
     percent: tuple
     hits: int
 
@@ -20,8 +20,8 @@ def _worn(target, element, hits):
 
 
 def let_through(casts, target):
-    """Mean HP these casts take from the target past what they take while nothing is worn, each hit landing before it wears;
-    a cast is its outcomes, [(odds, [(element, damage on a target)])], the odds summing to 1."""
+    """Return expected extra damage. Each hit lands before its resistance loss.
+    Each cast contains [(odds, [(element, damage function)])] with odds summing to 1."""
     most = target.wears.hits
     taken = {element: [1.0] + [0.0] * most for element in ELEMENTS}
     more = 0.0

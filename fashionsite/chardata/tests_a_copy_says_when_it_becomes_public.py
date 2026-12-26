@@ -79,7 +79,8 @@ class ACopySaysWhenItBecomesPublicTests(TestCase):
         copy = self._my_copy()
         page = self._page(copy)
         self.assertIn('$("#keep_private_button").click(keepPrivate)', page)
-        body = page.split('function keepPrivate()', 1)[1].split('fail(', 1)[0]
+        self.assertIn('updateLinkSharing(false)', page.split('function keepPrivate()', 1)[1])
+        body = page.split('function updateLinkSharing(', 1)[1].split('fail(', 1)[0]
         self.assertIn('/hidesharinglink/%d/' % copy.pk, body)
 
     def test_a_copy_of_someone_elses_build_says_so_too(self):

@@ -14,21 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Store the 1.29 monster stats per grade into items_retro.db.
-
-Level, resistances and AP/MP dodges come from Ankama's lang CDN
-(retro_raw/monsters_fr.json, category "monsters"), where each grade carries l
-plus r = [mp dodge, ap dodge, air, water, fire, earth, neutral]. HP/AP/MP are
-mostly server-side in 1.29: the lang carries lp/ap/mp for a small set of
-monsters, the rest come from the Solomonk bestiary cards (credited on the About
-page), keyed by data-mobid with icon-vita/icon-pa/icon-pm classes. The AJAX
-endpoint answers "Restricted access" without a prior visit to the search page
-in the same session.
-
-With --from-client nothing is asked from Solomonk: the lang gives every field,
-and a monster whose HP it does not carry keeps the rows the database holds.
-On 1.50.2 those are 7 monsters (557, 558, 559, 560, 805, 1189 and 2606): their
-rows come from Solomonk, last read for the update of 2026-12-15.
+"""Store Retro monster stats by grade in the item database.
 
 Usage (from itemscraper/):
     python store_retro_monster_grades.py [--delay 0.5] [--max-pages N]
@@ -87,7 +73,7 @@ def fetch_page(opener, offset):
         'Referer': SEARCH_PAGE, 'X-Requested-With': 'XMLHttpRequest'})
     with opener.open(req, timeout=60) as resp:
         body = resp.read().decode('utf-8', 'replace')
-    # The endpoint wraps the cards in {"html": "..."}, with the quotes escaped.
+    # The endpoint returns the bestiary cards in the JSON html field.
     try:
         body = json.loads(body).get('html', '')
     except ValueError:
@@ -107,7 +93,7 @@ def collect(html, stats):
 
 
 def read_lang_grades(lang_path):
-    """{monster id: {grade: fields}} of a monsters lang file, empty when the file is missing."""
+    """Return {monster ID: {grade: fields}} from the monsters lang file."""
     lang_grades = {}
     if not os.path.exists(lang_path):
         print('WARNING: %s missing (run download_retro_langs.py with '
@@ -119,7 +105,7 @@ def read_lang_grades(lang_path):
                 if not isinstance(entry, dict):
                     continue
                 grades = {}
-                # Up to six grades; the monsters carrying a g6 are mostly bosses.
+                # The Retro lang format has up to six grades.
                 for gnum in range(1, 7):
                     g = entry.get('g%d' % gnum)
                     if isinstance(g, dict) and 'r' in g and len(g['r']) >= 7:
@@ -129,8 +115,6 @@ def read_lang_grades(lang_path):
                             'mp_dodge': r[0], 'ap_dodge': r[1],
                             'air': r[2], 'water': r[3], 'fire': r[4],
                             'earth': r[5], 'neutral': r[6],
-                            # The lang has these for a few monsters only;
-                            # None means "ask Solomonk".
                             'lp': g.get('lp'), 'ap': g.get('ap'),
                             'mp': g.get('mp'),
                         }
@@ -140,7 +124,7 @@ def read_lang_grades(lang_path):
 
 
 def release_grade_rows(main_rows, lang_grades, known_ids):
-    """Main's rows for the monsters a release knows, with the fields its own lang gives put over them."""
+    """Return (rows, counts) after applying release lang fields to main rows."""
     rows, counts = [], {'reused': 0, 'lang_changed': 0, 'no_main_row': 0}
     by_monster = {}
     for row in main_rows:
@@ -193,7 +177,7 @@ CREATE TABLE monster_grades (
 
 
 def client_grade_rows(lang_grades, current_rows, known_ids):
-    """(rows of the lang for the known monsters, ids of the ones it gives no life points and that keep their rows)."""
+    """Return (grade rows, monster IDs kept from the database when no lang grade has level and HP)."""
     current = {}
     for row in current_rows:
         current.setdefault(row[0], []).append(tuple(row))
@@ -224,7 +208,7 @@ def stored_grade_rows(db_path):
 
 
 def store_client_grades(previous=None):
-    """Main's grades from its own lang, no Solomonk request; `previous` is the database of before a rebuild."""
+    """Store main grades from the lang, reusing stored rows for monsters without a complete grade."""
     lang_grades = read_lang_grades(os.path.join(CURRENT_DIR, 'retro_raw', 'monsters_fr.json'))
     current_rows = stored_grade_rows(previous or DB_PATH)
     if not current_rows:
@@ -249,7 +233,7 @@ def store_client_grades(previous=None):
 
 
 def store_release_grades(release):
-    """The grades of a release: main's rows, no Solomonk request, the release's lang over them."""
+    """Store release grades by applying the release lang to main rows."""
     key = retro_release.version_key(release)
     db_path = str(retro_release.db_path(release))
     lang_grades = read_lang_grades(str(retro_release.raw_dir(release) / 'monsters_fr.json'))
@@ -301,7 +285,6 @@ def main():
     with opener.open(SEARCH_PAGE, timeout=60) as resp:
         resp.read()
 
-    # The raw is not committed: the pipeline's lang/download-fr step fetches it.
     lang_path = os.path.join(CURRENT_DIR, 'retro_raw', 'monsters_fr.json')
     lang_grades = read_lang_grades(lang_path)
 
@@ -311,7 +294,6 @@ def main():
     while page < args.max_pages:
         html = fetch_page(opener, page * BATCH)
         if html is None:
-            # The endpoint answers empty intermittently mid-crawl.
             empty_streak += 1
             if empty_streak > 2:
                 break
@@ -370,17 +352,10 @@ def main():
                        val('pm'), val('pct_pa'), val('pct_pm'),
                        val('pct_earth'), val('pct_air'), val('pct_fire'),
                        val('pct_water'), val('pct_neutral'))
-            # The grade set is the union over every stat, so a grade that only
-            # `level` knows about produced a row with no life points. Tofu Royal
-            # ended up with a sixth grade at 0 hp, which dragged its published
-            # range down to 0-5000 instead of 4600-5000. A row we cannot fill
-            # is worse than no row.
             if not row[2] or not row[3]:
                 empty += 1
                 continue
-            # A negative AP or MP is the client's way of saying a creature does
-            # not move, not a value a player ever sees. Store the absence and
-            # let the page print a dash.
+            # The client uses negative AP or MP for creatures that cannot move.
             row = list(row)
             for i in (4, 5):
                 if row[i] is not None and row[i] < 0:

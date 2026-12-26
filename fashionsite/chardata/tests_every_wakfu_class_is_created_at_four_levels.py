@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Every class of the Wakfu data makes a build at levels 20, 110, 200 and 245."""
+"""Every Wakfu class can create a build at levels 20, 110, 200 and 245."""
 
 from django.contrib.auth.models import User
 from django.core.cache import cache

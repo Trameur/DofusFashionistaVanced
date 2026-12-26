@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The Dofus 3 and Beta updates store the worn effects of the version they import, and the undo covers them."""
+"""Dofus 3 and Beta imports must store and undo the imported version's worn effects."""
 import contextlib
 import io
 import sys

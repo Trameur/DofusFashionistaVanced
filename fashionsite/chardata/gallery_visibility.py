@@ -5,7 +5,7 @@
 _ORDRE = ('missing_items', 'outdated_slots', 'conditions')
 
 
-def refusal_reason(char, changes=None):
+def refusal_reason(char, changes=None, page=None):
     """The key of the reason the gallery hides this build, or None (also when unpublished)."""
     if not getattr(char, 'link_shared', False) or getattr(char, 'deleted', False):
         return None
@@ -20,7 +20,7 @@ def refusal_reason(char, changes=None):
             return 'no_solution'
         return 'missing_items' if facts['is_invalid'] else None
     from chardata.shared_builds_view import _get_shared_build_meta
-    meta = _get_shared_build_meta(char, changes)
+    meta = _get_shared_build_meta(char, changes, page)
     if not meta.get('is_invalid') and not meta.get('cannot_render'):
         return None
     drapeaux = {
@@ -34,7 +34,7 @@ def refusal_reason(char, changes=None):
     return 'no_solution' if meta.get('cannot_render') else None
 
 
-def missing_piece_names(char):
+def missing_piece_names(char, minimal=None):
     """Names of this build's missing pieces, in the reader's language."""
     if getattr(char, 'game_version', None) == 'wakfu':
         # The database keeps no name of an item it lost
@@ -42,8 +42,9 @@ def missing_piece_names(char):
     from chardata.char_blobs import read_char_blob
     from chardata.legacy_missing import missing_names
     from fashionistapulp.translation import get_supported_language
-    minimal = read_char_blob(getattr(char, 'minimal_solution', None), None,
-                             'minimal_solution', char)
+    if minimal is None:
+        minimal = read_char_blob(getattr(char, 'minimal_solution', None), None,
+                                 'minimal_solution', char)
     if minimal is None:
         return []
     return missing_names(char, minimal, get_supported_language())
@@ -70,10 +71,10 @@ def refusal_sentence(reason, names=None):
     return ''
 
 
-def sentence_for(char, changes=None):
+def sentence_for(char, changes=None, page=None):
     """The sentence for the author, shared by the project list and the build page."""
-    reason = refusal_reason(char, changes)
+    reason = refusal_reason(char, changes, page)
     if reason is None:
         return ''
-    names = missing_piece_names(char) if reason == 'missing_items' else None
+    names = missing_piece_names(char, page[0] if page else None) if reason == 'missing_items' else None
     return refusal_sentence(reason, names)

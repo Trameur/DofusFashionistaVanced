@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The safe pruning of dracorune variants keeps the best set of runes, every time."""
+"""Dracorune pruning preserves the best rune set."""
 
 import itertools
 import random
@@ -51,8 +51,7 @@ def hat(item_id, **lines):
 
 
 def best_value(base, groups, context, bounds, caps, runes_allowed):
-    """Best objective over every choice of at most runes_allowed variants, one
-    per item, or None when no choice meets the bounds."""
+    """Best score with up to runes_allowed variants, one per item, or None if infeasible."""
     best = None
     options = [[None] + list(variants) for variants in groups]
     for choice in itertools.product(*options):

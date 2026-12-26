@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A life minimum counts every percent of life of the build: a search never says that no set
-exists when the percent reaches it, and never returns a set the percent takes under it."""
+"""Wakfu life minimums include percent life bonuses."""
 
 from chardata import wakfu_build_options as options
 from chardata.wakfu_invented_sublimation_model import (
@@ -27,7 +26,7 @@ TWO_PER_POSITION = {110: (1, 1, 'normal', ()), 120: (2, 1, 'normal', ())}
 
 class TheLifeMinimumOfTheModelTests(SublimationModelCase):
     def asked(self, life):
-        """The minimum of the model for this maximum life."""
+        """Model minimums as an HP dictionary for the given maximum life."""
         base = wakfu_criteria.base_values(self.structure, ALPHA).get('hp', (0, 0))[0]
         return {'hp': life - wakfu_defense.raw_life(LEVEL, {}) + base}
 

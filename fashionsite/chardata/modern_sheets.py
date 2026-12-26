@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The modern skin is written once, in modern.css; the sheets a page links are cut from it here."""
+"""Split modern.css into the stylesheets used by each page."""
 import io
 import os
 import re
@@ -47,12 +47,7 @@ def _strip(text):
 
 
 def build_sheets(source):
-    """The sheets as {name: text}, comments and blank lines stripped.
-
-    The shell holds everything before the first page section, the cart section and the blocks marked
-    shell: begin and shell: end, so every rule classic needs is in it. A page links the shell and the
-    sheet of its kind; a page that names none gets the rest sheet, which holds every later section.
-    """
+    """Return {sheet name: CSS text} with comments and blank lines stripped."""
     lines = source.split('\n')
     first_page = _at(lines, FIRST_PAGE_SECTION)
     cart = _at(lines, SHELL_SECTION)

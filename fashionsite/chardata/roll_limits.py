@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""How far the rolls of an item go: what the encyclopedia lists, and what smithmagic can add on top."""
+"""Item roll ranges and smithmagic limits."""
 import math
 import weakref
 
@@ -11,7 +11,7 @@ _HIGHEST_LISTED = weakref.WeakKeyDictionary()
 
 
 def encyclopedia_ranges(structure, item):
-    """{stat key: (low, high)} of the lines the item is listed with."""
+    """Return {stat key: (low, high)} from the item's listed rolls."""
     listed = getattr(item, 'stat_ranges', None) or {}
     ranges = {}
     for stat_id, value in item.stats:
@@ -42,7 +42,7 @@ def _after_a_dracorune(structure, item, highest):
 
 
 def smithmagic_limits(structure, item, keys):
-    """{stat key: highest roll} for the keys that have a rune weight in this version."""
+    """Return {stat key: smithmagic limit} for stats with a rune weight."""
     version = structure.game_version
     listed = {key: high for key, (_, high) in encyclopedia_ranges(structure, item).items()}
     moved = _after_a_dracorune(structure, item, {
@@ -56,7 +56,7 @@ def smithmagic_limits(structure, item, keys):
 
 
 def rolls_out_of_reach(structure, item, rolls, saved=None):
-    """{stat key: limit} of the rolls smithmagic cannot reach, except those already saved as they are."""
+    """Return {stat key: limit} for rolls above the cap, excluding unchanged saved rolls."""
     saved = saved or {}
     changed = [key for key, value in rolls.items() if saved.get(key) != value]
     limits = smithmagic_limits(structure, item, changed)
@@ -65,7 +65,7 @@ def rolls_out_of_reach(structure, item, rolls, saved=None):
 
 
 def _highest_listed(structure):
-    """{stat key: highest roll any piece of the version is listed with}."""
+    """Return {stat key: highest listed roll} across the version's items."""
     found = _HIGHEST_LISTED.get(structure)
     if found is None:
         found = {}
@@ -77,7 +77,7 @@ def _highest_listed(structure):
 
 
 def rolls_no_piece_reaches(structure, item, rolls):
-    """{stat key: limit} of the rolls above what smithmagic reaches on any piece of the version: an old piece keeps rolls its listing no longer has."""
+    """Return {stat key: limit} for rolls above the smithmagic cap across all items."""
     limits = {}
     for key, limit in rolls_out_of_reach(structure, item, rolls).items():
         limit = max(limit, _highest_listed(structure).get(key, 0) + _over(structure.game_version, key))

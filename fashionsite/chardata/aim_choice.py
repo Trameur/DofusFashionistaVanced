@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The monster a search is aimed at, as the setup page offers it and the solution page reports it."""
+"""Monster targets for build searches."""
 from django.utils.translation import gettext, gettext_lazy as _
 
 from chardata.char_blobs import read_char_blob
@@ -17,7 +17,6 @@ REFUSAL_NOTES = {'weights': NO_DAMAGE_NOTE, 'characteristics': NO_CHARACTERISTIC
 
 
 def aim_offered(game_version):
-    """Whether a search of this version can be aimed at a monster."""
     from chardata.spells_view import target_version
     return main_game(game_version) in AIMED_GAMES and bool(target_version(game_version))
 
@@ -27,7 +26,7 @@ def _label(target):
 
 
 def aim_state(char):
-    """{'target', 'label', 'refusal', 'note'} of the monster the build asks for, empty strings without one."""
+    """{'target', 'label', 'refusal', 'note'} for the requested monster."""
     asked = read_char_blob(char.options, {}, 'options', char).get(AIM_OPTION)
     token = asked.get('target') if isinstance(asked, dict) else None
     target = read_target(char.game_version, token)[0] if isinstance(token, str) else None
@@ -39,7 +38,7 @@ def aim_state(char):
 
 
 def store_posted_aim(char, post):
-    """Stores the monster of a setup form, or drops it when the form empties it; anything else keeps the build's own."""
+    """A missing target keeps the saved one. An empty value clears it."""
     token = post.get(FIELD)
     if token is None or not aim_offered(char.game_version):
         return
@@ -63,13 +62,13 @@ def _line(name, plain, kept, unit='', more_is_better=True):
 
 
 def _shown(fight):
-    """(turn on the monster, share of HP taken) as the spells page counts them, as the search did for one stored without them."""
+    """(Damage dealt, percent of HP taken), with a fallback for older results."""
     return (fight.get('dealt_shown', fight['dealt']),
             share_of_hp(int(round(fight.get('taken_shown', fight['taken']))), fight['hp']) or 0)
 
 
 def aim_report(char, minimal, solution):
-    """What the solution page says of an aimed search, None when its monster is no longer the build's or the set changed since."""
+    """{'monster', 'target', 'aimed', 'finished', 'lines'} for a matching result, or None."""
     ran = getattr(minimal, 'aim', None)
     if not isinstance(ran, dict) or solution is None:
         return None

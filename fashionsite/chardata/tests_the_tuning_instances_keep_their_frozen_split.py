@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The five instances of a cell, and which tune and which hold out, are a frozen function of the cell alone."""
+"""Each cell always produces the same five instances and split."""
 import inspect
 from collections import Counter
 from itertools import combinations
@@ -13,8 +13,6 @@ from chardata.weight_table import BANDS, SCENARIOS, grid_element_sets
 from chardata.weight_table import GRID_CLASSES
 from fashionistapulp.dofus_constants import MAIN_STATS
 
-#: moves only with the plan: change the plan, bump the version, pin the new digest (the version also moves with the
-#: acceptance, which leaves the digest where it is)
 PINNED_SPLIT_DIGEST = '203bfcd6ac3d2056979c88bb9de6604d1d929cd1'
 PLAN = [('high', 'dev_a'), ('mid', 'dev_a'), ('rest', 'dev_b'), ('tail', 'dev_b'), ('low', 'test')]
 
@@ -201,7 +199,7 @@ class TheTiersTakePiecesOfTheFirstSetTests(SimpleTestCase):
 
 
 class TheTwoFoldsSolveDifferentProblemsTests(SimpleTestCase):
-    """The agreement of two folds says something only when they do not repeat each other's solve."""
+    """The two folds must use separate solves."""
 
     def test_no_instance_of_a_cell_is_in_both_folds(self):
         for cell in tuning.lot1_cells():

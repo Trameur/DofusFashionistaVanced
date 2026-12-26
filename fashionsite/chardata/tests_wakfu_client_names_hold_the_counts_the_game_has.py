@@ -9,7 +9,7 @@ MIRRORS = ROOT / 'itemscraper' / 'wakfu_raw'
 CLIENTS = ROOT / 'itemscraper' / 'wakfu_client'
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
-# table, id column, text columns
+# Each entry gives a table, its ID column, and its text columns.
 TABLES = (
     ('state_texts', 'state', ('name', 'description')),
     ('client_spell_texts', 'spell', ('name', 'description')),
@@ -22,7 +22,7 @@ TABLES = (
     ('action_texts', 'action', ('text',)),
 )
 
-# (table, id, en, fr, es, pt) names the same thing in the four languages
+# Each row gives a table, ID, and the English, French, Spanish, and Portuguese names.
 SPOT_VALUES = (
     ('state_texts', 21, 'Confusion', 'Confusion', 'Confusi\u00f3n', 'Confus\u00e3o'),
     ('client_spell_texts', 548, 'Gobball Bite', 'Morsure du Bouftou',
@@ -42,7 +42,6 @@ def id_column(table):
 
 
 class TheWakfuClientNamesHoldTheCountsTheGameHasTests(TestCase):
-    """Guards on the real items_wakfu.db, skipped where it is not built."""
 
     @classmethod
     def setUpClass(cls):
@@ -70,7 +69,7 @@ class TheWakfuClientNamesHoldTheCountsTheGameHasTests(TestCase):
             self.skipTest('items_wakfu.db is absent or has no client texts')
 
     def texts(self):
-        """texts.json of the decoded client the database was built from."""
+        """Return the texts from the client version used to build the database."""
         if not hasattr(type(self), '_texts'):
             (client,) = self.conn.execute('SELECT client_version FROM data_version').fetchone()
             path = CLIENTS / (client or '') / 'texts.json'
@@ -81,8 +80,7 @@ class TheWakfuClientNamesHoldTheCountsTheGameHasTests(TestCase):
         return type(self)._texts
 
     def client_counts(self, family, parent_sql=None):
-        """{language: texts of `family` the client writes, among the ids `parent_sql` holds};
-        German is the English."""
+        """Return text counts by language, optionally filtered by parent_sql. German uses the English count."""
         texts = self.texts()[family]
         parents = None if parent_sql is None else {
             str(ident) for (ident,) in self.conn.execute(parent_sql)}

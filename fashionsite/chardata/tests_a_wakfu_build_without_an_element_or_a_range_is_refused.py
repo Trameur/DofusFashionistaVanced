@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu creation page chooses no element and no range for the player."""
+"""The Wakfu creation page leaves element and range unset."""
 
 import re
 

@@ -21,7 +21,6 @@ import unicodedata
 
 
 def _fold(text):
-    # The marker lists below are unaccented ASCII, so fold the input to match.
     folded = unicodedata.normalize('NFKD', text or '')
     return ''.join(c for c in folded if not unicodedata.combining(c)).lower()
 
@@ -73,8 +72,6 @@ def parse_aspects(build):
                                      'schaden']):
         aspects.add('dam')
 
-    #if _words_contain_marker(words, ['attack', 'attacker', 'dealer', 'dps', 'dpt', 'hitter']):
-    #    aspects.add('damdealer')
 
     crit_words = [''.join(t) for t in product(
             ['non', 'no'],

@@ -25,7 +25,7 @@ WRITE = {'i8': 'i8', 'bool': 'boolean', 'i16': 'i16', 'i32': 'i32', 'i64': 'i64'
 
 
 def write_nested(writer, cls, record):
-    """One record of a class of NESTED_LAYOUTS; a field the record does not name is defaulted."""
+    """Write a NESTED_LAYOUTS record with defaults for omitted fields."""
     for row in wakfu_client.NESTED_LAYOUTS[cls]:
         name, kind = row[0], row[1]
         if kind == 'array':

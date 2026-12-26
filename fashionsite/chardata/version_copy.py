@@ -332,6 +332,7 @@ def copy_build(request, source, target_version):
     Refused at the cap, and for a guest who already holds a build on the target.
     """
     from chardata.create_project_view import project_cap_reached
+    from chardata.lock_forbid import _every_row_of
     if target_version not in sibling_versions(source.game_version):
         raise ValueError('%s is not a sibling of %s'
                          % (target_version, source.game_version))
@@ -355,12 +356,15 @@ def copy_build(request, source, target_version):
         pieces, read_char_blob(stored.inclusions, {}, 'inclusions', stored),
         target_slots)
     missing = _dedupe(missing + locks_missing)
+    chosen = set(inclusions.values())
+    chosen.update(item_id for item_id in (item_per_slot or {}).values() if item_id is not None)
+    allowed = _every_row_of(pieces.target, chosen)
     exclusions = [item_id for item_id in translated_exclusions(
         pieces, read_char_blob(stored.exclusions, [], 'exclusions', stored))
-        if item_id not in inclusions.values()]
+        if item_id not in allowed]
     for item_id in _defaults_only_the_target_has(
             pieces, source.game_version, target_version):
-        if item_id not in exclusions and item_id not in inclusions.values():
+        if item_id not in exclusions and item_id not in allowed:
             exclusions.append(item_id)
     overrides = translated_overrides(pieces, rolls_to_carry(stored))
     empty_slots = [slot for slot in read_char_blob(
