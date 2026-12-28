@@ -18,6 +18,8 @@
 <style>
 .inv-search-result { width: 100%; border: 0; background: none; color: inherit; font: inherit;
     text-align: left; }
+#wakfu-inv-search-status { position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip-path: inset(50%); }
 </style>{% endblock %}
 
 {% block wakfu_main %}
@@ -71,6 +73,7 @@
                  data-remove="{% game_url 'inventory_remove' %}"
                  data-folder="{{ selected_folder.id|unlocalize }}"
                  data-none="{{ t.no_results }}" data-level="{{ t.item_level }}"
+                 data-results-label="{% trans "Results" %}"
                  data-full="{% trans "This folder is full." %}"
                  data-failed="{% trans "Could not save" %}">{% csrf_token %}
                 <input class="pretty-input" type="text" id="wakfu-inv-search" autocomplete="off"
@@ -78,7 +81,10 @@
                 <div class="inv-search-results brown-box" id="wakfu-inv-results"
                      style="display:none;"></div>
             </div>
-            <p class="small-explain" id="wakfu-inv-status" role="status"></p>
+            <p class="small-explain" id="wakfu-inv-status" role="status" aria-atomic="false">
+                <span id="wakfu-inv-search-status"></span>
+                <span id="wakfu-inv-save-status"></span>
+            </p>
             <div class="inv-grid">
             {% for one in inventory_items %}
             <div class="inv-card brown-box">

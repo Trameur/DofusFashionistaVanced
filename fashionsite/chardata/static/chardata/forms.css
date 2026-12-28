@@ -795,6 +795,13 @@ body:has(input[name="exo_placement"][value="global"]:checked) .exo-placed-note {
     min-width: 76px;
 }
 
+@media (min-width: 768px) {
+    html:not(.fm-modern, .fm-enhanced) .load-project-line .visibility-state,
+    html.fm-enhanced .load-project-line .visibility-state {
+        margin-right: 6px;
+    }
+}
+
 @media (max-width: 767px) {
     .maincolumn .link-text {
         overflow-wrap: anywhere;

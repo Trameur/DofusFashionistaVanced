@@ -422,11 +422,7 @@
               <div>
                 <a class="menu_link {% if is_guest %} menu_link_top {% else %} menu_link_middle {% endif %}{% if not char.solution %} rerun-button {% endif %}"
                 {% if is_guest %}
-                    {% if char.char_name %}
-                    href="{% game_url 'solution_linked' char.char_name encoded_char_id %}"
-                    {% else %}
-                    href="{% game_url 'solution_linked' 'shared' encoded_char_id %}"
-                    {% endif %}
+                    href="{% game_url 'solution_linked' char|shared_slug encoded_char_id %}"
                 {% else %}
                 href="{% game_url 'solution_2' char_id %}"
                 {% endif %}
@@ -435,11 +431,7 @@
               <div>
                 <a class="menu_link menu_link_bottom"
                 {% if is_guest %}
-                    {% if char.char_name %}
-                    href="{% game_url 'spells_linked' char.char_name encoded_char_id %}"
-                    {% else %}
-                    href="{% game_url 'spells_linked' 'shared' encoded_char_id %}"
-                    {% endif %}
+                    href="{% game_url 'spells_linked' char|shared_spells_slug encoded_char_id %}"
                 {% else %}
                 href="{% game_url 'spells' char_id %}"
                 {% endif %}
@@ -748,7 +740,7 @@
         $('.item-external-image-link').attr("src", images['external']);
         $('.needle-img').attr("src", images['needle']);
         $('.triangle-img').attr("src", images['triangle']);
-        $('.build-boxes-tip').attr("src", images['questionmark']);
+        $('.build-boxes-tip > img').attr("src", images['questionmark']);
     }
 
     function get_loading_img()
@@ -818,8 +810,7 @@
            function(data) {
               fmSetSheets(data, theme == 'auto');
               setAllImages(theme);
-              toggleBlanket('blanket-theme');
-              toggleBlanket('other-themes');
+              closeThemeChoices();
             
            }
        ).fail(function() {
@@ -828,6 +819,16 @@
        });
     }
     
+    function closeThemeChoices(restoreFocus) {
+        var menu = $("#other-themes");
+        if (restoreFocus || menu[0].contains(document.activeElement)) {
+            $(".current-theme").first().focus();
+        }
+        menu.hide();
+        $("#blanket-theme").hide();
+        $(".current-theme").attr("aria-expanded", "false");
+    }
+
     function setThemeChoices() {
         $("#theme-light").click(function() {
             chooseTheme('lighttheme');
@@ -910,17 +911,19 @@
             $("#flag").attr("aria-expanded", "false");
         });
         $("#blanket-theme").click(function() {
-            toggleBlanket('blanket-theme');
-            toggleBlanket('other-themes');
-            $(".current-theme").attr("aria-expanded", "false");
+            closeThemeChoices(true);
         });
         $("#flag").click(function() {
             popup(0, 'other-flags', 'blanket-language');
             $("#flag").attr("aria-expanded", "true");
         });
         $(".current-theme").click(function() {
-            popup(0, 'other-themes', 'blanket-theme');
-            $(".current-theme").attr("aria-expanded", "true");
+            if ($(this).attr("aria-expanded") === "true") {
+                closeThemeChoices(true);
+            } else {
+                popup(0, 'other-themes', 'blanket-theme');
+                $(".current-theme").attr("aria-expanded", "true");
+            }
         });
         document.addEventListener("keydown", function(e) {
             if (e.key !== "Escape") return;
@@ -930,8 +933,7 @@
                 $("#flag").focus();
             } else if ($("#blanket-theme").is(":visible")) {
                 e.stopPropagation();
-                $("#blanket-theme").click();
-                $(".current-theme").first().focus();
+                closeThemeChoices(true);
             }
         }, true);
         {% if not advanced %}

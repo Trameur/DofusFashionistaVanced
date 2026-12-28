@@ -3,8 +3,8 @@
 {# Buttons, reachable from the keyboard; the classes carry the style #}
 <div class="base-theme-selector-div" id="theme-div">
         <button type="button" class='auto-current current-theme'
-                aria-haspopup="true" aria-expanded="false"> {% trans "Theme" %} </button>
-    <div id="other-themes">
+                aria-haspopup="true" aria-controls="other-themes" aria-expanded="false"> {% trans "Theme" %} </button>
+    <div id="other-themes" style="display:none;">
         <button type="button" class='lighttheme-selector theme-selector' id='theme-light'> {% trans "Light Theme" %}</button>
         <button type="button" class='darktheme-selector theme-selector' id='theme-dark'> {% trans "Dark Theme" %} </button>
         <button type="button" class='auto-selector theme-selector' id='theme-auto'> {% trans "Auto" %} </button>

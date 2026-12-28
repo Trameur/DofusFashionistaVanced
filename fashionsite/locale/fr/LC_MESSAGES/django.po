@@ -3306,6 +3306,9 @@ msgstr "Total"
 msgid "Characteristics points:"
 msgstr "Points de caractéristique :"
 
+msgid "Characteristic points over what this level gives: {points}. Take some back or raise the level."
+msgstr "Points de caractéristique au-delà de ce que donne ce niveau : {points}. Retires-en ou monte le niveau."
+
 #: .\chardata\templates\chardata\chardata.html:42
 msgid "Reset to Zero"
 msgstr "Remettre à zéro"
@@ -7104,6 +7107,9 @@ msgstr "Partagé avec d'autres objets : il en faut {total} en tout, il en manque
 msgid "Saved"
 msgstr "Enregistré"
 
+msgid "Your stock changed. You now see the current counts."
+msgstr "Ton stock a changé. Tu vois maintenant les quantités actuelles."
+
 #: .\chardata\templates\chardata\workshop.html:116
 msgid "Could not save"
 msgstr "Échec de l'enregistrement"
@@ -10792,6 +10798,11 @@ msgstr "Choix de l’optimiseur"
 msgid "Lock the piece to keep a rune on it."
 msgstr "Verrouille la pièce pour y garder une rune."
 
+#: chardata/piece_additions.py
+#, python-format
+msgid "Lock removed: %(item)s (%(addition)s)"
+msgstr "Verrou retiré : %(item)s (%(addition)s)"
+
 #: chardata/templates/chardata/solution_additions.html
 msgid "Lock the piece to keep an exo on it."
 msgstr "Verrouille la pièce pour y garder un exo."
@@ -10799,6 +10810,20 @@ msgstr "Verrouille la pièce pour y garder un exo."
 #: chardata/templates/chardata/solution_additions.html
 msgid "Lock the piece to keep a rune or an exo on it."
 msgstr "Verrouille la pièce pour y garder une rune ou un exo."
+
+#: chardata/piece_additions.py
+#, python-format
+msgid "The locked rune is not used: the global %(stat)s exo is on."
+msgstr "La rune verrouillée n'est pas utilisée : l'exo %(stat)s global est activé."
+
+#: chardata/piece_additions.py
+#, python-format
+msgid "The locked exo is not used: the global %(stat)s exo is on."
+msgstr "L'exo verrouillé n'est pas utilisé : l'exo %(stat)s global est activé."
+
+#: chardata/piece_additions.py
+msgid "The locked exo is not used: exos are set to Global."
+msgstr "L'exo verrouillé n'est pas utilisé : les exos sont réglés sur Global."
 
 #: chardata/piece_additions.py
 msgid "No Dracorune"
@@ -11138,8 +11163,8 @@ msgstr "L’email de confirmation n’a pas pu être envoyé. Réessaie plus tar
 
 #: chardata/manage_account_view.py
 #, python-format
-msgid "We have sent a link to %(address)s. Your email address changes when you open it."
-msgstr "Un lien a été envoyé à %(address)s. Ton adresse email changera quand tu l’ouvriras."
+msgid "We have sent a link to %(address)s. Open it and press the button on that page to change your email address."
+msgstr "Un lien a été envoyé à %(address)s. Ouvre-le et clique sur le bouton de la page pour changer ton adresse email."
 
 #: chardata/manage_account_view.py
 msgid "Your email address was changed on The Dofus Fashionista"
@@ -13534,6 +13559,12 @@ msgstr "Ce résultat vient d'une recherche Standard, car la recherche plus longu
 msgid "Piece locked: the next searches keep it."
 msgstr "Pièce verrouillée : les prochaines recherches la gardent."
 
+msgid "Nothing was changed: this piece cannot be locked together with the ones you locked before. Unlock one of them first."
+msgstr "Rien n'a changé : cette pièce ne peut pas être verrouillée avec celles que tu as déjà verrouillées. Déverrouille d'abord l'une d'elles."
+
+msgid "Nothing was changed: this character cannot wear this piece as it is."
+msgstr "Rien n'a changé : ce personnage ne peut pas porter cette pièce telle quelle."
+
 msgid "Piece unlocked."
 msgstr "Pièce déverrouillée."
 
@@ -14460,6 +14491,9 @@ msgstr "Interdite"
 msgid "A locked item is above the level of your character. Unlock it or raise the level."
 msgstr "Un objet verrouillé est au-dessus du niveau de ton personnage. Déverrouille-le ou monte le niveau."
 
+msgid "This character cannot wear these locked items as they are. Unlock at least one of them:"
+msgstr "Ce personnage ne peut pas porter ces objets verrouillés tels quels. Déverrouilles-en au moins un :"
+
 msgid "The lowest item level is above the level of your character. Lower it or raise the level."
 msgstr "Le niveau minimum des objets dépasse le niveau de ton personnage. Baisse-le ou augmente le niveau."
 
@@ -15164,3 +15198,16 @@ msgid "Comment"
 msgid_plural "Comments"
 msgstr[0] "Commentaire"
 msgstr[1] "Commentaires"
+
+#: chardata/templates/chardata/password_link_expired.html
+msgid "This link has expired or was already used. Ask for a new one to choose your password."
+msgstr "Ce lien a expiré ou a déjà servi. Demandes-en un nouveau pour choisir ton mot de passe."
+
+#: chardata/templates/chardata/password_link_expired.html
+msgid "Get a new link"
+msgstr "Recevoir un nouveau lien"
+
+#: chardata/templates/chardata/smart_build.html
+#, python-format
+msgid "%(requested)s is unavailable in this version. We used %(chosen)s instead."
+msgstr "%(requested)s n'est pas disponible dans cette version. On a choisi %(chosen)s pour toi à la place."

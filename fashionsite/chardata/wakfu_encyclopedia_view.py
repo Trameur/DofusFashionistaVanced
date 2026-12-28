@@ -22,7 +22,8 @@ from chardata import wakfu_catalogue_data as catalogue_data
 from chardata import wakfu_counted
 from chardata import wakfu_encyclopedia_data as data
 from chardata import wakfu_official_links
-from chardata.encyclopedia_filters import is_filter_key, parse_order_rows, parse_stat_rows
+from chardata.encyclopedia_filters import (
+    MAX_ORDER_ROWS, MAX_STAT_ROWS, is_filter_key, parse_order_rows, parse_stat_rows)
 from chardata.image_store import RETRO_PLACEHOLDER, get_image_url
 from chardata.official_site import _slugify_name
 from chardata.pagination import pagination_items
@@ -245,6 +246,8 @@ def encyclopedia(request):
         ] + stat_options,
         'selected_stat_rows': stat_rows,
         'selected_order_rows': order_rows,
+        'max_stat_rows': MAX_STAT_ROWS,
+        'max_order_rows': MAX_ORDER_ROWS,
         'page_query_prefix': page_query_prefix,
         'game_text_lang': GAME_TEXT_LANGUAGE if language in ENGLISH_ONLY_LANGUAGES else '',
         'canonical_url': canonical_url,

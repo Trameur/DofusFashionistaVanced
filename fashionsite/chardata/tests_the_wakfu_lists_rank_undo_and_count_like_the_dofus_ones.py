@@ -18,6 +18,7 @@ from chardata.models import BuildVote, Char, InventoryFolder, InventoryItem, Use
 from chardata.proof import shown_proof
 from chardata.shared_builds_view import _get_shared_build_meta
 from chardata.solution import set_minimal_solution
+from chardata.tests_a_deleted_build_can_be_brought_back import undo_form
 from chardata.wakfu_solution_for_tests import ResultPageCase, make_char, make_solution
 
 
@@ -53,8 +54,8 @@ class UndoTests(SharedCase):
         page = self.text('/wakfu/loadprojects/')
         self.assertIn('action="/wakfu/restoreprojects/"', page)
         self.assertIn('Deleted: Iop 110', page)
-        self.assertRedirects(self.client.post('/wakfu/restoreprojects/'), '/wakfu/loadprojects/',
-                             fetch_redirect_response=False)
+        self.assertRedirects(self.client.post('/wakfu/restoreprojects/', undo_form(self.client)),
+                             '/wakfu/loadprojects/', fetch_redirect_response=False)
         self.char.refresh_from_db()
         self.assertFalse(self.char.deleted)
 

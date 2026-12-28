@@ -16,7 +16,8 @@ from chardata.account_deletion_fixtures import (ADDRESS, a_build, a_password_acc
                                                 fill_every_relation, mailed_link,
                                                 outcome_of)
 from chardata.encoded_char_id import encode_char_id
-from chardata.login_view import (_generate_token_for_user, _prehash_password,
+from chardata.login_view import (_generate_token_for_password_reset,
+                                 _generate_token_for_user, _prehash_password,
                                  note_login_failure, note_reset_mail_sent)
 from chardata.models import (BuildComment, Char, CommentReport, PageHit, RateCounter,
                              UserFollow)
@@ -404,6 +405,7 @@ class AStaleSaveCannotBringAnAccountBack(TestCase):
 
     def test_a_reset_that_loses_the_row_does_not_bring_it_back(self):
         user = a_password_account('walker', 'walker@test.local')
+        token = _generate_token_for_password_reset('walker', user.password, user.email)
 
         def lose_the_row(*arguments):
             User.objects.filter(pk=user.pk).delete()
@@ -411,7 +413,7 @@ class AStaleSaveCannotBringAnAccountBack(TestCase):
 
         with mock.patch('chardata.login_view._password_reset_token_is_valid',
                         side_effect=lose_the_row):
-            response = Client().post('/do_recover_password/walker/token/', {
+            response = Client().post('/do_recover_password/walker/%s/' % token, {
                 'new_password': 'another-42-solid', 'confirm_password': 'another-42-solid'})
         self.assertEqual(response.status_code, 403)
         self.assertFalse(User.objects.filter(pk=user.pk).exists())

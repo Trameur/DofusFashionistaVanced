@@ -78,6 +78,7 @@ def _set_of(char, solution):
         'preset': solution.preset,
         'elements': list(solution.elements),
         'battleground': bool(solution.battleground),
+        'movement': solution.movement,
         'worn': dict(solution.item_per_slot),
         'levels': dict(solution.levels),
         'runes': {position: [[row[1], row[0], row[2]] for row in sockets]
@@ -213,8 +214,8 @@ CHOICE_READERS = {
 SET_READERS = {
     'current': _flag, 'level': _number, 'class_id': _number,
     'preset': _one_of(*wakfu_presets.PRESETS), 'elements': _list(_one_of(*wakfu_value.ELEMENTS)),
-    'battleground': _flag, 'worn': _map(_number, _SLOT), 'levels': _map(_positive, _key),
-    'runes': _of(dict), 'sublimations': _of(dict), 'specials': _of(dict),
+    'battleground': _flag, 'movement': _maybe(_share), 'worn': _map(_number, _SLOT),
+    'levels': _map(_positive, _key), 'runes': _of(dict), 'sublimations': _of(dict), 'specials': _of(dict),
     'aptitudes': _of(dict), 'passives': _list(_number),
     'spread': _map(_list(_list(_text)), _SLOT),
 }
@@ -254,7 +255,7 @@ class Reading:
 def _choices(structure, given):
     """(WakfuChoices, whether ids the game lost were left out)."""
     found = _fields(given, CHOICE_READERS, 'choices')
-    known = {item.id for item in structure.get_items_list()}
+    known = {item.id for item in structure.get_items_list() if not item.removed}
     kept = dict(found)
     if 'locked' in found:
         kept['locked'] = tuple(one for one in found['locked'] if one[0] in known)
@@ -295,7 +296,7 @@ Finished = collections.namedtuple(
                 'passive_mode broken')
 
 
-_SET_CHOICES = ('class_id', 'preset', 'elements', 'battleground')
+_SET_CHOICES = ('class_id', 'preset', 'elements', 'battleground', 'movement')
 
 
 def finished(structure, choices, given):
@@ -409,6 +410,7 @@ def read(text):
         return reading
     if payload.get('set') is not None:
         given = _fields(payload['set'], SET_READERS, 'set')
+        given.setdefault('movement', choices.movement)
         for field in SET_READERS:
             if field not in given:
                 raise BadField('set.' + field)

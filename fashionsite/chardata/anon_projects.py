@@ -16,6 +16,8 @@
 
 """One project per game version for a signed-out visitor."""
 
+from django.contrib import auth
+
 SESSION_KEY = 'char_ids'
 LEGACY_SESSION_KEY = 'char_id'
 
@@ -56,13 +58,35 @@ def owns_anon_char(request, char_id):
     return char_id in set(get_anon_char_ids(request).values())
 
 
+def forget_missing_account(request):
+    """Clears what a deleted account left in the session: the next sign-in would drop the guest's builds with it."""
+    from django.contrib.auth.models import User
+    from chardata.just_deleted import SESSION_KEY as deleted_builds
+    if (auth.SESSION_KEY in request.session and request.user.is_anonymous
+            and not User.objects.filter(pk=request.session[auth.SESSION_KEY]).exists()):
+        for key in (auth.SESSION_KEY, auth.BACKEND_SESSION_KEY, auth.HASH_SESSION_KEY, deleted_builds):
+            request.session.pop(key, None)
+
+
 def remember_anon_char(request, char):
+    forget_missing_account(request)
     ids = dict(get_anon_char_ids(request))
     ids[char.game_version] = char.pk
     request.session[SESSION_KEY] = ids
     # Legacy readers expect the last project created.
     request.session[LEGACY_SESSION_KEY] = char.pk
     request.session.modified = True
+
+
+def claim_guest_builds(request, user):
+    """Gives an account the builds its visitor made or just deleted before signing in, even at the cap: they would be lost."""
+    from django.utils import timezone
+    from chardata.just_deleted import claim_deleted
+    from chardata.models import Char
+    Char.objects.filter(pk__in=list(get_anon_char_ids(request).values()), owner=None,
+                        deleted=False).update(owner=user, modified_time=timezone.now())
+    claim_deleted(request, user)
+    forget_anon_char(request)
 
 
 def forget_anon_char(request, char_id=None):

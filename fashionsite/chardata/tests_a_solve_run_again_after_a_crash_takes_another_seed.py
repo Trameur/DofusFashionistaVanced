@@ -104,11 +104,11 @@ class ACrashedSolveTests(BetaModelTestCase):
         self.assertEqual(WEIGHTS, retried.input['objective_values'])
 
     def test_a_retry_gets_the_time_the_crashes_left(self):
-        for shortfall in (False, True):
+        for shortfall, limits in ((False, [90, 60, 30]), (True, [18, 12, 6])):
             with self.subTest(shortfall=shortfall):
                 model, crashed = self.on_a_clock(2, 30, shortfall=shortfall)
                 self.assertFalse(crashed)
-                self.assertEqual([90, 60, 30], [solver.timeLimit for solver in model.solvers])
+                self.assertEqual(limits, [solver.timeLimit for solver in model.solvers])
 
     def test_the_solve_without_runes_of_a_retry_counts_in_the_time_left(self):
         source, target = element_move()
@@ -126,7 +126,7 @@ class ACrashedSolveTests(BetaModelTestCase):
         model = self.ready()
         model.run(2)
         solver, = model.solvers
-        self.assertEqual(lpproblem.SOLVER.options, solver.options)
+        self.assertEqual([*lpproblem.SOLVER.options, *lpproblem._SOUND_PROOF], solver.options)
         self.assertEqual(lpproblem.SOLVER.timeLimit, solver.timeLimit)
 
     def test_the_closest_set_is_found_after_two_crashes(self):

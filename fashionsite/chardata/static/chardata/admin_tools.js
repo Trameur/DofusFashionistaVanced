@@ -568,6 +568,7 @@
             if (!window.confirm('Undo the link of ' + from + '? ' + button.dataset.shown
                     + ' loses its coffees, the Ko-fi name is forgotten and the donation waits again.')) { return; }
             body.append('action', 'donation_undo');
+            body.append('recipient', button.dataset.recipient);
         } else if (act === 'anonymous') {
             if (!window.confirm('Keep ' + from + ' anonymous? Its message is erased.')) { return; }
             body.append('action', 'donation_anonymous');

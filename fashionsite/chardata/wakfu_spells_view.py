@@ -481,12 +481,17 @@ def sheet_totals(worn, class_id):
     return totals
 
 
+def _lines_of_states(worn):
+    """{state id: {stat key: value}} of a set; a short record holds no line."""
+    return {row[0][1]: row[-1] if isinstance(row[-1], dict) else {}
+            for row in worn.states if row[0][0] == 'state'}
+
+
 def _state_lines(worn):
     """{stat key: value} the states of a set gave with the passives of the search."""
     found = collections.Counter()
-    for (kind, _ident), _summed, _counted, _cap, _condition, lines in worn.states:
-        if kind == 'state':
-            found.update(lines)
+    for lines in _lines_of_states(worn).values():
+        found.update(lines)
     return found
 
 
@@ -556,7 +561,7 @@ def state_changes(passives, totals, level, class_id, idx, worn):
     """[context of each state of a set whose lines the passives or the totals change]"""
     if worn is None or wakfu_sublimations.load() is None:
         return []
-    held = {ident: lines for (kind, ident), *_counts, lines in worn.states if kind == 'state'}
+    held = _lines_of_states(worn)
     now = {key: report.lines for key, report in _fight_reports(
         passives, totals, level, class_id, worn).items() if not isinstance(key, tuple)}
     moved = {}
@@ -591,7 +596,8 @@ def _asked(query, totals, made_for, class_id, has_deck):
         reach = wakfu_page_turn.reach_of(made_for.preset, class_id)
         goal = GOAL_OF_PRESET.get(made_for.preset, DAMAGE)
     goal = goal if goal in GOALS else DAMAGE
-    known = tuple(REACHES) + ((wakfu_page_turn.BOTH,) if goal == DAMAGE else ())
+    known = tuple(REACHES) + (
+        (wakfu_page_turn.BOTH,) if goal == DAMAGE or 'goal' in query else ())
     orientation = query.get('side')
     return types.SimpleNamespace(
         totals=sheet, elements=elements, reach=reach if reach in known else None, goal=goal,
@@ -789,9 +795,14 @@ def _build_page(request, char, owned):
         asked = with_an_answer(asked, in_fight, class_id, level, deck, limits)
     found = best_turn(asked, in_fight, class_id, level, deck, limits)
     set_turn = _turn_of_the_set(worn, found, asked, usual)
-    if asked.reach == wakfu_page_turn.BOTH:
-        asked.reach = found.reach if found else None
-    sheet = Sheet(in_fight, asked.reach, asked.orientation, asked.berserk,
+    reach, reaches = asked.reach, list(REACHES.items())
+    if wakfu_page_turn.BOTH in (reach, usual.reach):
+        both = gettext('Both ranges')
+        if reach == wakfu_page_turn.BOTH:
+            reach = found.reach if found else None
+            both += ' (%s)' % REACHES[reach] if reach else ''
+        reaches.append((wakfu_page_turn.BOTH, both))
+    sheet = Sheet(in_fight, reach, asked.orientation, asked.berserk,
                   data.figures(class_id, level).aura)
     context.update({
         'this_class': _class_context(class_id, context['class_name']),
@@ -817,7 +828,7 @@ def _build_page(request, char, owned):
         'elements': [{'key': key, 'name': name, 'on': key in asked.elements}
                      for key, name in ELEMENTS.items()],
         'reaches': [{'key': key, 'name': name, 'on': key == asked.reach}
-                    for key, name in REACHES.items()],
+                    for key, name in reaches],
         'sides': [{'key': key, 'name': name, 'on': key == asked.orientation}
                   for key, name in ORIENTATIONS.items()],
         'berserk': asked.berserk,

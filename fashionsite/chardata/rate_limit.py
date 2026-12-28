@@ -19,14 +19,19 @@ instead, which every worker reads and writes.
 A window is the number of seconds a count is worth: a row older than that starts
 again from zero rather than being pruned on a schedule nobody runs.
 """
+import contextlib
 import datetime
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.utils import timezone
 
 # Rows nobody has touched for a day are dead weight, whatever their window was.
 STALE_AFTER = datetime.timedelta(days=1)
+PRUNED_AT_ONCE = 1000
+# The last address change of an account ends the reset links mailed before it
+ADDRESS_CHANGED = 'account-deletion-hold:'
 
 
 def _fresh(row, window):
@@ -58,7 +63,7 @@ def note_hit(key, window, amount=1):
         try:
             with transaction.atomic():
                 RateCounter.objects.create(key=key, window_start=now, count=amount)
-            _prune()
+            _prune_once_committed()
             return amount
         except IntegrityError:
             # Another worker created the same key between the read and the
@@ -84,8 +89,18 @@ def take_hit(key, window, ceiling):
             RateCounter.objects.create(key=key, window_start=now, count=1)
     except IntegrityError:
         return bool(RateCounter.objects.filter(key=key, count__lt=ceiling).update(count=F('count') + 1))
-    _prune()
+    _prune_once_committed()
     return True
+
+
+@contextlib.contextmanager
+def one_at_a_time(key):
+    """Runs the block in a transaction, after any other block of the same key has ended."""
+    from chardata.models import RateCounter
+    note_hit(key, 0)
+    with transaction.atomic():
+        list(RateCounter.objects.select_for_update().filter(key=key[:190]))
+        yield
 
 
 def clear_hits(key):
@@ -93,10 +108,20 @@ def clear_hits(key):
     RateCounter.objects.filter(key=key[:190]).delete()
 
 
+def _prune_once_committed():
+    # Two transactions that each hold a counter would wait for each other's row
+    transaction.on_commit(_prune, robust=True)
+
+
 def _prune():
     """Drop what no window can still cover. Called when a key appears for the
     first time, which is rare enough to carry it and often enough to keep the
     table from growing."""
     from chardata.models import RateCounter
-    RateCounter.objects.filter(
-        window_start__lt=timezone.now() - STALE_AFTER).delete()
+    now = timezone.now()
+    reset_links = datetime.timedelta(seconds=settings.PASSWORD_RESET_TIMEOUT)
+    stale = RateCounter.objects.filter(window_start__lt=now - STALE_AFTER).exclude(
+        key__startswith=ADDRESS_CHANGED, window_start__gte=now - reset_links)
+    rows = list(stale.values_list('pk', flat=True)[:PRUNED_AT_ONCE])
+    if rows:
+        stale.filter(pk__in=rows).delete()

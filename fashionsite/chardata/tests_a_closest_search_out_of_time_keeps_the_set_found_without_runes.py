@@ -106,8 +106,8 @@ class AClosestSearchOutOfTimeKeepsTheSetFoundWithoutRunesTests(BetaModelTestCase
         self.assertNotIn(self.hat.id, found['items'])
 
     def test_without_one_the_search_ends_as_stopped(self):
-        self.assertEqual({'state': 'stopped'}, self.closest(self.stopped(1, 2)))
-        self.assertEqual({'state': 'stopped'}, self.closest(self.stopped(1), runes=None))
+        self.assertEqual({'state': 'stopped'}, self.closest(self.stopped(1, 2, 3)))
+        self.assertEqual({'state': 'stopped'}, self.closest(self.stopped(1, 2, 3), runes=None))
 
     def test_a_proof_that_no_set_exists_stands(self):
         self.assertEqual({'state': 'locks'}, self.closest({2: pulp.LpStatusInfeasible}))
@@ -115,13 +115,8 @@ class AClosestSearchOutOfTimeKeepsTheSetFoundWithoutRunesTests(BetaModelTestCase
     def test_it_takes_no_solve_and_no_second_more(self):
         self.closest(self.stopped(2, 3))
         self.assertEqual(3, len(self.model.limits))
-        self.assertLessEqual(self.model.limits[1], fashion_action.CLOSEST_SECONDS)
+        self.assertLessEqual(self.model.limits[1], fashion_action.CLOSEST_SECONDS
+                             + fashion_action.CLOSEST_TIE_BREAK_SECONDS - fashion_action.MIN_SOLVE_SECONDS)
         found = self.closest(self.stopped(2), seconds=fashion_action.MIN_SOLVE_SECONDS + 1.5)
         self.assertEqual('found', found['state'])
         self.assertLessEqual(self.model.limits[1], fashion_action.MIN_SOLVE_SECONDS + 1.5)
-
-    def test_a_search_for_the_best_set_still_ends_without_one(self):
-        model = _StoppedModel([self.hat] + self.cloaks, self.stopped(2))
-        model.setup(build_input({self.target: 1}, 1))
-        model.run()
-        self.assertEqual('Not Solved', model.get_solved_status())

@@ -15,6 +15,8 @@ FAMILIES = ('/about/', '/faq/', '/license/', '/support/', '/contact/',
 
 # Body without the header and footer, both name the version
 _BODY = re.compile(r'id="main-content"(.*?)class="footer"', re.S)
+# The login script claims the guest's builds under the version of the page
+_CLAIM = re.compile(r'"/\w+/saveprojecttouser/"')
 _TAG = re.compile(r'<[^>]+>')
 _LINK = re.compile(r'<link\b[^>]*>', re.I)
 _ATTR = {name: re.compile(r'\b%s="([^"]*)"' % name, re.I)
@@ -38,7 +40,7 @@ def _canonical_of(html):
 
 def _read_body(html):
     found = _BODY.search(html)
-    return ' '.join(_TAG.sub(' ', found.group(1) if found else html).split())
+    return ' '.join(_TAG.sub(' ', _CLAIM.sub('"/saveprojecttouser/"', found.group(1) if found else html)).split())
 
 
 def _body_of(html):

@@ -292,7 +292,7 @@
             credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRFToken': csrf,
+                'X-CSRFToken': window.freshToken && window.freshToken() || csrf,
                 'X-Requested-With': 'XMLHttpRequest'
             },
             body: JSON.stringify(body)

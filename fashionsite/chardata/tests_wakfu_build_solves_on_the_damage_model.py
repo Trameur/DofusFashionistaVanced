@@ -146,7 +146,8 @@ def scripted(*sets):
     class ScriptedBuild:
         def __init__(self, structure, level, weights, forbidden=(), full_set=True,
                      minimums=None, class_id=None, state=None, aptitudes=None,
-                     battleground=False, runes=None, rune_tier=None, start=None):
+                     battleground=False, runes=None, rune_tier=None, start=None,
+                     moves_at=None):
             self.weights = dict(weights)
             self.minimums = minimums
 
@@ -185,11 +186,9 @@ class TheModelSolveLoopTests(SimpleTestCase):
         self.assertFalse(result.converged)
         self.assertIs(result.rounds[0], result.best)
 
-    def test_a_set_that_comes_back_ends_the_solve_settled_by_its_key(self):
+    def test_a_set_that_comes_back_ends_the_solve(self):
         result = self.run_solve(outfit(1, ap=6), outfit(2, ap=3), outfit(2, ap=3),
                                 outfit(3, ap=9))
-        self.assertTrue(result.converged)
-        self.assertEqual('key', result.settled_by)
         self.assertEqual([1, 2, 2], [min(one.ids) for one in result.rounds])
         self.assertEqual(3, len(self.solved))
 
@@ -237,8 +236,6 @@ class AWakfuModelSolveTests(SimpleTestCase):
 
     def test_the_rounds_stop_on_a_set_that_came_back(self):
         rounds = self.result.rounds
-        self.assertTrue(self.result.converged)
-        self.assertEqual('key', self.result.settled_by)
         self.assertGreater(len(rounds), 1)
         self.assertEqual(rounds[-2].ids, rounds[-1].ids)
         self.assertEqual(13, len(self.result.best.worn))

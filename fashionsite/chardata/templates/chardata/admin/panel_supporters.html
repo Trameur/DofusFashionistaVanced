@@ -45,7 +45,7 @@
         {% for donation, name in kofi.recent %}
         <div class="admin-donation-candidate" data-donation="{{ donation.pk|unlocalize }}" data-name="{{ donation.kofi_name|default:"no name" }}">
             <span><b>{{ donation.kofi_name|default:"No name" }}</b> to <b>{{ name }}</b> (#{{ donation.user_id|unlocalize }}), {{ donation.day|date:"Y-m-d" }}, {{ donation.coffees }} coffee{{ donation.coffees|pluralize }}, {{ donation.get_state_display }}</span>
-            <button type="button" class="admin-btn admin-btn-delete" data-donation-act="undo" data-shown="{{ name }}">Undo</button>
+            <button type="button" class="admin-btn admin-btn-delete" data-donation-act="undo" data-recipient="{{ donation.user_id|unlocalize }}" data-shown="{{ name }}">Undo</button>
         </div>
         {% endfor %}
     </div>

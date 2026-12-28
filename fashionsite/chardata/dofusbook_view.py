@@ -16,6 +16,7 @@ from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
 from fashionistapulp.dofus_constants import (CHARACTER_CLASSES,
                                              TYPE_NAME_TO_SLOT_NUMBER)
 from fashionistapulp.modelresult import ModelResultMinimal
+from fashionistapulp.temporix import temporix_only_item_ids
 from fashionistapulp.structure import (fits_the_class, fits_the_wearer,
                                        get_structure,
                                        get_current_game_version,
@@ -75,13 +76,14 @@ def _solution_path(char):
         return '%s/solution/%d/' % (prefixe, char.id)
 
 
-def items_that_fit(structure, item_ids, char_class, gender, char_name=''):
+def items_that_fit(structure, item_ids, char_class, gender, char_name='', temporix=False):
     """The pieces to put on, and those that arrive after their slot is full."""
+    banned = set() if temporix else temporix_only_item_ids(structure)
     restants = dict(TYPE_NAME_TO_SLOT_NUMBER)
     gardes, sans_place = [], []
     for item_id in item_ids:
         item = structure.get_item_by_id(item_id)
-        if item is None or getattr(item, 'unusable', False):
+        if item is None or item.id in banned or getattr(item, 'unusable', False):
             continue
         if char_class and not fits_the_class(item, char_class):
             continue
@@ -102,14 +104,15 @@ def _place_items(char, item_ids, origin='dofusbook'):
     precedente = get_current_game_version()
     set_current_game_version(char.game_version)
     try:
+        from chardata.options import get_options as get_char_options
+        options = get_char_options(char)
         gardes, _sans_place = items_that_fit(
             get_structure(char.game_version), item_ids, getattr(char, 'char_class', None),
-            getattr(char, 'gender', None) or 0, getattr(char, 'char_name', None) or '')
-        # The char's real options: model_result_from_minimal reads ap_exo and co
-        from chardata.options import get_options as get_char_options
+            getattr(char, 'gender', None) or 0, getattr(char, 'char_name', None) or '',
+            temporix=options.get('temporix'))
         entree = {
             'locked_equips': {},
-            'options': get_char_options(char),
+            'options': options,
             'base_stats_by_attr': base_stats_by_attr_for(char),
             'char_level': char.level,
             'origin': origin,

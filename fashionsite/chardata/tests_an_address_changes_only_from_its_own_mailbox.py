@@ -4,6 +4,7 @@ import datetime
 import re
 from unittest import mock
 
+from django.contrib.auth import get_user
 from django.contrib.auth.models import User
 from django.core import mail, signing
 from django.test import Client, TestCase
@@ -25,7 +26,8 @@ class _AnAccount(TestCase):
         self.client.force_login(self.user)
 
     def save_address(self, address):
-        response = self.client.post('/saveaccount/', {'alias': 'someone', 'email': address})
+        response = self.client.post('/saveaccount/', {
+            'alias': 'someone', 'email': address, 'email_shown': get_user(self.client).email})
         self.assertEqual(response.status_code, 200)
         return response.json()
 

@@ -147,7 +147,11 @@
             href="{% game_url 'spells' char_id %}">{% trans "Spells Damage" %}</a></div>
 </div>
 {% endif %}{% endblock %}
-{% block main %}{% block wakfu_main %}{% endblock %}{% endblock %}
+{% block main %}
+{% if not start_now %}
+    {% for message in messages %}<p class="wk-notice" role="status">{{ message }}</p>{% endfor %}
+{% endif %}
+{% block wakfu_main %}{% endblock %}{% endblock %}
 {% block after_main %}<p class="wakfu-notice">
 WAKFU MMORPG: (c) 2012-2026 Ankama Studio. All rights reserved.
 </p>{% endblock %}

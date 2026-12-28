@@ -7,6 +7,7 @@ from chardata.tests_the_setup_stylesheet_support import chain_of, declared, pars
 FROZEN_UNPREFIXED = frozenset((
     '.builds-grid > .fm-ad-feed',
     '.cc-toast',
+    '.cc-toast-failed',
     '.cc-toast-show',
     '.compare-cart',
     '.compare-cart .cc-count',

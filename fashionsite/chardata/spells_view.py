@@ -64,11 +64,24 @@ import logging
 import jsonpickle
 import re
 
+logger = logging.getLogger(__name__)
+
+
+def _readable_solution(char):
+    try:
+        return get_solution(char)
+    except Exception:
+        logger.warning('build %s has an unreadable solution', char.id, exc_info=True)
+        return None
+
+
 def _spells(request, char, is_guest, char_id, encoded_char_id=None):
     char_class = char.char_class
     
-    solution = get_solution(char)
+    solution = _readable_solution(char) if is_guest else get_solution(char)
     if solution is None:
+        if is_guest:
+            raise Http404
         return fashion(request, char_id, True)    
 
     digests = []
@@ -396,7 +409,8 @@ def _create_weapon_web_digest(weapon):
                  if getattr(weapon, 'crit_chance', None) else None)}
     web_digest['hit_number'] = len(weapon.non_crit_hits)
     web_digest['non_crit_dams'] = _convert_weapon_damage(weapon.non_crit_hits)
-    web_digest['crit_dams'] = _convert_weapon_damage(weapon.crit_hits)
+    web_digest['crit_dams'] = (None if getattr(weapon, 'crit_chance', None) == 0
+                               else _convert_weapon_damage(weapon.crit_hits))
     damage_indexes = []
     healing_indexes = []
     effect_indexes = []
@@ -1827,9 +1841,17 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
     # Cost increases are AP per cast, by rank.
     web_digest['ap_growth'] = (getattr(spell, 'casting', None) or {}).get('ap_growth')
     web_digest['ap_growth_cap'] = (getattr(spell, 'casting', None) or {}).get('ap_growth_cap')
+    conditional = getattr(spell, 'conditional', None) or {}
+    trap_rows = {index for index, trigger in conditional.items()
+                 if trigger in ('trap', 'trap_then_later_turn')}
+    for label, indices in digest.aggregates or ():
+        if label == 'Trap damage':
+            trap_rows.update(indices)
+    if trap_rows:
+        web_digest['trap_rows'] = sorted(trap_rows)
     web_digest['conditional'] = {
         str(index): str(_CONDITIONAL_LABELS.get(trigger, trigger))
-        for index, trigger in (getattr(spell, 'conditional', None) or {}).items()}
+        for index, trigger in conditional.items()}
     web_digest['delayed'] = {
         str(index): str(_DELAYED_LABELS.get(when, when))
         for index, when in (getattr(spell, 'delayed', None) or {}).items()}
@@ -1889,7 +1911,7 @@ def _best_defense_response(request, char):
     """Return JSON with the rendered panel as html."""
     from django.http import JsonResponse
     from django.template.loader import render_to_string
-    solution = get_solution(char)
+    solution = _readable_solution(char)
     panel = None
     if solution is not None:
         panel = _best_defense(char, solution, getattr(request, 'game_version', 'dofus3'))
@@ -1984,7 +2006,7 @@ def _best_combo_answer(request, char):
 def _best_combo_response(request, char):
     import json
     from django.http import JsonResponse
-    solution = get_solution(char)
+    solution = _readable_solution(char)
     if solution is None:
         return JsonResponse({'best_combo': None})
     def posted(key):
@@ -2052,12 +2074,17 @@ def spells(request, char_id=0):
     char = get_char_or_raise(request, char_id)
     return _spells(request, char, False, char_id)
 
+def spells_linked_slug(char):
+    from chardata.solution_view import _shared_build_slug
+    return _shared_build_slug(char) if char.char_name else 'shared'
+
+
 def spells_linked_path(char, encoded_char_id):
     """Use the same shared-build slug as base.html."""
     from urllib.parse import quote
     prefix = ('' if char.game_version in (None, '', 'dofus3')
               else '/' + char.game_version)
-    slug = char.char_name or 'shared'
+    slug = spells_linked_slug(char)
     return '%s/spells_linked/%s/%s/' % (
         prefix, quote(str(slug).encode('utf-8'), safe=''), encoded_char_id)
 

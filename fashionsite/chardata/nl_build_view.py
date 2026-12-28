@@ -17,7 +17,7 @@ from chardata.create_project_view import (guest_create_refused,
                                           wants_to_publish)
 from chardata.guest_replace import guest_replace_asked
 from chardata.nl_parser import parse_build_request
-from chardata.presets import STYLE_BY_KEY, element_aspects, element_choices, offered_element
+from chardata.presets import STYLE_BY_KEY, element_aspects, element_choices, offered_element, version_class
 from chardata.smart_build import ASPECT_TO_NAME, ALL_ASPECTS_LIST
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
 from chardata.util import (set_response, version_free_canonical,
@@ -92,6 +92,9 @@ def smart_build(request):
                 'login_problem': is_anon_cant_create(request),
             })
 
+        requested = parsed['char_class']
+        chosen = version_class(requested, game_version)
+        parsed['char_class'] = chosen
         confirmed = bool(request.POST.get('confirm'))
         element = (None if parsed['matched_element']
                    else offered_element(request.POST.get('element')))
@@ -101,6 +104,8 @@ def smart_build(request):
                 'canonical_path': version_free_canonical('smart_build'),
                 'query': query,
                 'interpretation': _interpretation(parsed, confirmed=True),
+                'replaced_class': (LOCALIZED_CHARACTER_CLASSES.get(requested, requested)
+                                   if requested != chosen else None),
                 'confirm': True,
                 'asks_element': not parsed['matched_element'],
                 'element_choices': element_choices(),
@@ -119,11 +124,11 @@ def smart_build(request):
             return refused
 
         name = _('%(cls)s %(style)s lvl %(lvl)s') % {
-            'cls': parsed['char_class'],
+            'cls': chosen,
             'style': _style_name(parsed['style']),
             'lvl': parsed['level'],
         }
-        char = create_build(request, parsed['char_class'], parsed['level'],
+        char = create_build(request, chosen, parsed['level'],
                             parsed['aspects'] | element_aspects(element), game_version,
                             name=name)
         note_guest_create(request)

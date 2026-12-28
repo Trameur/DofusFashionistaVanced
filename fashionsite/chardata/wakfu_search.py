@@ -29,8 +29,8 @@ from chardata.wakfu_items import left_out
 from chardata.wakfu_solution import CLOSEST, EDITED, MEMORY, SEARCH
 from django.db import transaction
 from django.utils import timezone
-from fashionistapulp import (wakfu_closest, wakfu_model, wakfu_presets, wakfu_solve,
-                             wakfu_value)
+from fashionistapulp import (wakfu_closest, wakfu_companions, wakfu_model, wakfu_presets,
+                             wakfu_solve, wakfu_value)
 from fashionistapulp.structure import get_structure
 from fashionistapulp.wakfu_slots import (BLOCKED_BY_TWO_HANDED, EXCLUSIVE_PROPERTIES,
                                          TWO_HANDED_FLAG)
@@ -186,6 +186,7 @@ def _go_on(asked, deadline, scale, held):
                 return best
             break
         if not wakfu_solution.beats(found, best):
+            best = wakfu_solution.with_top_of(best, found)
             break
         best = found
     best.scale = scale
@@ -212,6 +213,9 @@ def search(asked, deadline, fresh=False, scale=1):
         return held
     if scale <= 1:
         found.scale = scale
+    if held is not None:
+        held, found = (wakfu_solution.with_top_of(held, found),
+                       wakfu_solution.with_top_of(found, held))
     MEMORY.keep_better(asked.key, found)
     return held if held is not None and wakfu_solution.beats(held, found) else found
 
@@ -223,7 +227,10 @@ def search_on(asked, stored, deadline):
     if not wakfu_solution.beats(found, stored):
         same = (found.item_per_slot == stored.item_per_slot
                 and not wakfu_solution.beats(stored, found))
-        return (found if same else stored), False
+        kept = found if same else wakfu_solution.with_top_of(stored, found)
+        if (found.damage_top or 0) > (stored.damage_top or 0):
+            MEMORY.keep_better(asked.key, kept)
+        return kept, False
     MEMORY.keep_better(asked.key, found)
     return found, True
 
@@ -298,11 +305,24 @@ def with_piece(structure, stored, position, item_id):
     return worn
 
 
-def _around(asked, worn, deadline):
+def _levels_kept(asked, stored, worn):
+    """{item id: level} of the pieces still worn whose level the setup page leaves blank."""
+    found = {}
+    for ident in worn.values():
+        item = asked.structure.get_item_by_id(ident)
+        cap = getattr(item, 'level_cap', None)
+        if ident in stored.levels and cap is not None and asked.arguments[
+                'pet_level' if item.level_slot == wakfu_companions.PET else 'mount_level'] is None:
+            found[ident] = min(stored.levels[ident], cap)
+    return {**found, **(asked.arguments['item_levels'] or {})}
+
+
+def _around(asked, stored, worn, deadline):
     """The set of those pieces that keeps the minimums, else misses them by the least."""
     kept = set(worn.values())
     pieces = {
         'allow_legacy': True,
+        'item_levels': _levels_kept(asked, stored, worn),
         'locked': tuple((ident, place) for place, ident in sorted(worn.items())),
         'forbidden': tuple(sorted(item.id for item in asked.structure.get_items_list()
                                   if item.id not in kept))}
@@ -337,12 +357,12 @@ def change_piece(asked, stored, position, item_id, deadline):
         back = (position != BLOCKED_BY_TWO_HANDED and BLOCKED_BY_TWO_HANDED in worn
                 and BLOCKED_BY_TWO_HANDED not in stored.item_per_slot)
         try:
-            found = _around(asked, worn, deadline)
+            found = _around(asked, stored, worn, deadline)
         except NoSet as none:
             if not back or none.cause not in (INFEASIBLE, CHOICES):
                 raise
             del worn[BLOCKED_BY_TWO_HANDED]
-            found = _around(asked, worn, deadline)
+            found = _around(asked, stored, worn, deadline)
         # The other pieces come from the older choices, so the page still says they changed
         found.key = stored.key
     found.earlier = stored.earlier or ()

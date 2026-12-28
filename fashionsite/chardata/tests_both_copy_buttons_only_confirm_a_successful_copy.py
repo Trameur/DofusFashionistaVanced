@@ -16,6 +16,7 @@ class CopyTests(TestCase):
                     (function() {
                     var navigator = {clipboard: {writeText() { return {then(ok, fail) { fail(); }}; }}};
                     var window = {setTimeout() {}}, selected, works, feedback = '';
+                    var sheetAsked = false, copyWaits = false, savingOverrides = {};
                     var input = {value: 'code', focus() {}, removeAttribute() {}, select() { selected = true; }};
                     var button = {textContent: 'copy', getAttribute() { return 'done'; },
                                   parentNode: {querySelector() { return input; }}};

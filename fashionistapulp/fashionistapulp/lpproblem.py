@@ -98,6 +98,10 @@ else:
 _THREADS_SUPPORTED = platform.system() == 'Linux' and isinstance(SOLVER, pulp.PULP_CBC_CMD)
 #: Minimum seconds remaining for a one-thread retry.
 MIN_RERUN_SECONDS = 5
+#: With these cuts CBC 2.10 can call optimal a set that is not.
+_SOUND_PROOF = ('knapsackCuts off', 'probingCuts off')
+
+_first_set_moment = None
 
 _threads_wanted = 1
 _threads_taker = None
@@ -136,6 +140,30 @@ def read_best_bound(log_text, objective):
 
 
 @contextlib.contextmanager
+def first_set_by(moment):
+    """Within the block, a solve with no set to start from stops at this time.monotonic() moment."""
+    global _first_set_moment
+    previous, _first_set_moment = _first_set_moment, moment
+    try:
+        yield
+    finally:
+        _first_set_moment = previous
+
+
+def first_set_is_awaited():
+    """Whether the solve runs within first_set_by."""
+    return _first_set_moment is not None
+
+
+def seconds_for_a_first_set(seconds):
+    """seconds cut to what first_set_by leaves, MIN_RERUN_SECONDS at least."""
+    if _first_set_moment is None:
+        return seconds
+    left = max(_first_set_moment - time.monotonic(), MIN_RERUN_SECONDS)
+    return left if seconds is None else min(seconds, left)
+
+
+@contextlib.contextmanager
 def threads_for(wanted, taker):
     """Yield the list of CBC thread counts granted within the block."""
     global _threads_wanted, _threads_taker, _threads_failed, _threads_granted
@@ -154,12 +182,12 @@ def _threads_crashed():
 
 
 @contextlib.contextmanager
-def _threads_taken():
+def _threads_taken(wanted=None):
     if _threads_taker is None or not _THREADS_SUPPORTED:
         _note_granted(1)
         yield 1
         return
-    with _threads_taker(1 if _threads_failed else _threads_wanted) as threads:
+    with _threads_taker(1 if _threads_failed else wanted or _threads_wanted) as threads:
         _note_granted(threads)
         yield threads
 
@@ -169,15 +197,15 @@ def _note_granted(threads):
         _threads_granted.append(threads)
 
 
-def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None, threads=1):
+def _solver_for_run(warm_start, seed=None, gap=0, time_limit=None, threads=1, options=()):
     solver = copy.copy(SOLVER)
     if time_limit is not None:
         solver.timeLimit = min(time_limit, SOLVER.timeLimit or time_limit)
     solver.msg = False
     solver.tmpDir = tempfile.mkdtemp()
+    solver.options = list(SOLVER.options) + list(options)
     if seed is not None:
-        solver.options = list(SOLVER.options) + ['randomSeed %d' % seed,
-                                                 'randomCbcSeed %d' % seed]
+        solver.options += ['randomSeed %d' % seed, 'randomCbcSeed %d' % seed]
     if warm_start and platform.system() == 'Windows':
         drive, path = os.path.splitdrive(solver.tmpDir)
         # CBC 2.10 resolves mips paths on Windows from its own directory unless rooted.
@@ -206,13 +234,14 @@ def _read_and_remove(path):
             logger.debug('could not remove file %s', path)
 
 
-def _solve(lp, warm_start, seed=None, gap=0, time_limit=None):
-    """Return the CBC log, retrying on one thread after a threaded crash."""
+def _solve(lp, warm_start, seed=None, gap=0, time_limit=None, whole=True, options=()):
+    """Return the CBC log, retrying on one thread after a threaded crash; whole False drops the whole-number rule, options are CBC's own."""
     solver = crashed = None
     log_text = ''
     try:
-        with _threads_taken() as threads:
-            solver = _solver_for_run(warm_start, seed, gap, time_limit, threads)
+        with _threads_taken(None if whole else 1) as threads:
+            solver = _solver_for_run(warm_start, seed, gap, time_limit, threads, options)
+            solver.mip = whole
             limit = solver.timeLimit
             started = time.monotonic()
             try:
@@ -224,7 +253,8 @@ def _solve(lp, warm_start, seed=None, gap=0, time_limit=None):
                 _threads_crashed()
         if crashed is not None:
             with _threads_taken():
-                solver = _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started)
+                solver = _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started,
+                                                     options)
         if (lp.status == LpStatusInfeasible and limit is not None
                 and time.monotonic() - started >= limit):
             # CBC 2.10 can report "Integer infeasible" when preprocessing times out.
@@ -238,7 +268,7 @@ def _solve(lp, warm_start, seed=None, gap=0, time_limit=None):
     return log_text
 
 
-def _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started):
+def _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started, options):
     _read_and_remove(crashed.optionsDict['logPath'])
     logger.warning('CBC crashed on %s threads, the solve runs again on one',
                    crashed.optionsDict['threads'])
@@ -247,7 +277,7 @@ def _solved_again_on_one_thread(lp, crashed, warm_start, seed, gap, started):
         left = crashed.timeLimit - (time.monotonic() - started)
         if left < MIN_RERUN_SECONDS:
             raise pulp.PulpSolverError('CBC crashed on threads with %.1f s left' % left)
-    solver = _solver_for_run(warm_start, seed, gap, left)
+    solver = _solver_for_run(warm_start, seed, gap, left, options=options)
     try:
         lp.solve(solver)
     except pulp.PulpSolverError:
@@ -290,7 +320,8 @@ class LpProblem2:
             self.pulp_lp.sense = LpMinimize
             self.pulp_lp.objective = -objective
         try:
-            log_text = _solve(self.pulp_lp, warm_start is not None, seed, self.gap, time_limit)
+            log_text = _solve(self.pulp_lp, warm_start is not None, seed, self.gap, time_limit,
+                              options=_SOUND_PROOF)
         finally:
             if warm_start is not None:
                 self.pulp_lp.sense = LpMaximize
@@ -309,6 +340,23 @@ class LpProblem2:
         except: logger.debug('could not remove file %s', tmpMps)
         try: os.remove(tmpSol)
         except: logger.debug('could not remove file %s', tmpSol)
+
+    def relaxation(self, time_limit=None):
+        """{variable name: (value, reduced cost)} of the best solution without the whole-number rule, None when none came or time cut it short; forgets the last solution."""
+        try:
+            _solve(self.pulp_lp, False, time_limit=time_limit, whole=False)
+            if self.pulp_lp.status != LpStatusOptimal or not self.search_finished():
+                return None
+            return {variable.name: (variable.varValue or 0, variable.dj or 0)
+                    for variable in self.pulp_lp.variables()}
+        finally:
+            self.forget_solution()
+
+    def forget_solution(self):
+        """Back to no solution, after a solve that answered less than the whole problem."""
+        self.objective_value = self.best_bound = None
+        self.pulp_lp.status = LpStatusNotSolved
+        self.pulp_lp.sol_status = LpSolutionNoSolutionFound
 
     def get_result(self):
         return {v.name: v.varValue for v in self.pulp_lp.variables()}

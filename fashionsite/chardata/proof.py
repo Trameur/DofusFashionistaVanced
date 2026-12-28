@@ -83,8 +83,9 @@ def settings_key(char, copies=True):
     return hashlib.sha1(repr(parts).encode('utf-8')).hexdigest()
 
 
-def _since_the_search(char, minimal):
-    from chardata.solver_rules import _widened_by_the_first_rules, rules_of, set_may_be_refused
+def _since_the_search(char, minimal, weigh):
+    from chardata.solver_rules import (_widened_by_the_first_rules, awaits_the_bound, beaten_on_a_malus,
+                                       rules_of, set_may_be_refused)
     rules = rules_of(minimal)
     version = getattr(minimal, 'data_version', None)
     if version is not None and version != current_data_version(char.game_version):
@@ -96,31 +97,37 @@ def _since_the_search(char, minimal):
     elif (version is None or char.solved_time is None or char.modified_time is None
             or char.modified_time > char.solved_time + SAME_SAVE):
         return UNKNOWN
-    if (rules < 1 and _widened_by_the_first_rules(char)) or set_may_be_refused(char, minimal):
+    if ((rules < 1 and _widened_by_the_first_rules(char)) or set_may_be_refused(char, minimal)
+            or (beaten_on_a_malus if weigh else awaits_the_bound)(char, minimal)):
         return UNKNOWN
     return None
 
 
-def proof_scope(char, minimal):
-    """HOLDS, ABOVE_ZERO, or why the finished search behind a stored set is no proof on the build's score; None for a search that did not finish."""
+def counts_more_than_the_weights(char):
+    """Whether a search of the build adds to its weights prices read on a first set."""
     from chardata.fashion_action import prices_spell_modifiers, solves_per_search
     from chardata.presets import counts_damage
-    from chardata.solver_rules import rules_of, rules_widened
+    return solves_per_search(char) > 1 or (prices_spell_modifiers() and counts_damage(char))
+
+
+def proof_scope(char, minimal, weigh=True):
+    """HOLDS, ABOVE_ZERO, or why the finished search behind a stored set is no proof on the build's score; None for a search that did not finish. weigh=False leaves out the bound of malus_exos, too slow for each card of a list: UNKNOWN where only it could tell."""
+    from chardata.solver_rules import _may_go_below_zero_resist, rules_of
     swapped = getattr(minimal, 'swapped', False)
     if getattr(minimal, 'proven', None) is not True and not swapped:
         return None
     try:
-        since = _since_the_search(char, minimal)
+        since = _since_the_search(char, minimal, weigh)
         if since is not None:
             return since
         if swapped:
             return SWAPPED
-        if solves_per_search(char) > 1 or (prices_spell_modifiers() and counts_damage(char)):
+        if counts_more_than_the_weights(char):
             return FIRST_SET
         guard = getattr(minimal, 'guard', None) or {}
         if guard and (guard.get('out_of_time') or not guard.get('fallback')):
             return SAFEGUARD
-        if rules_widened(char, rules_of(minimal)):
+        if rules_of(minimal) < 2 and _may_go_below_zero_resist(char):
             return ABOVE_ZERO
     except Exception:
         logger.exception('could not weigh the proof of char %s', getattr(char, 'id', '?'))
@@ -128,20 +135,20 @@ def proof_scope(char, minimal):
     return HOLDS
 
 
-def scope_if_finished(char, minimal):
+def scope_if_finished(char, minimal, weigh=True):
     """What proof_scope would say of a search stopped early: how far its bound or its tolerance reaches."""
     finished = copy.copy(minimal)
     finished.proven = True
-    return proof_scope(char, finished)
+    return proof_scope(char, finished, weigh)
 
 
-def stated_proof(char, minimal, reach=None):
+def stated_proof(char, minimal, reach=None, weigh=True):
     """(proven, tolerance, above_zero) a view may state on the score shown, None for what does not hold on it; above_zero when it leaves out the sets with a % resistance below 0."""
     proven, tolerance = getattr(minimal, 'proven', None), getattr(minimal, 'tolerance', None)
     if proven is not True and not (proven is False and tolerance):
         return proven, None, False
     if reach is None:
-        reach = scope_if_finished(char, minimal)
+        reach = scope_if_finished(char, minimal, weigh)
     if reach not in STATED:
         return None, None, False
     return proven, None if proven else tolerance, reach == ABOVE_ZERO

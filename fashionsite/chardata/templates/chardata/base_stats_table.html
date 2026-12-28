@@ -16,4 +16,4 @@
     {% include "chardata/chardata_line.html" with key="agi" icon="chardata/Agility.png" text=_("Agility") last=True %}
 </table>
 <div class='remaining-points'>{% trans "Characteristics points:" %} <span id='points'></span></div>
-<div><span id='base-stats-error-msg' class='error-message'></span></div>
+<div><span id='base-stats-error-msg' class='error-message' role='status' data-over="{% trans "Characteristic points over what this level gives: {points}. Take some back or raise the level." %}"></span></div>

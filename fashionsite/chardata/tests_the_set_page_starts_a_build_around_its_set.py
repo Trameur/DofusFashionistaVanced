@@ -100,6 +100,18 @@ class TheQuickStartKeepsTheWholeSetTests(TestCase):
         self.assertNotEqual(attendu['ring1'], attendu['ring2'])
         self.assertEqual(len(attendu), len(set(attendu.values())))
 
+    def test_a_ring_stored_as_two_rows_counts_as_one_piece(self):
+        from fashionistapulp.structure import get_structure
+        for version in ('dofus3', 'dofus2', 'touch', 'retro'):
+            structure = get_structure(version)
+            gelano = next(s for s in structure.get_sets_list() if any(
+                structure.get_item_by_id(i).or_name == 'Gelano' for i in s.items))
+            pieces = included_set_for(version, gelano.id, language='en')
+            names = [structure.get_item_by_id(p['id']).or_name for p in pieces['pieces']]
+            with self.subTest(version=version):
+                self.assertEqual(1, names.count('Gelano'))
+                self.assertEqual(len(set(names)), pieces['count'])
+
     def test_a_level_posted_below_the_set_keeps_only_what_fits(self):
         # needs a set whose pieces are not all the same level, or the test proves nothing
         for structure, item_set, pieces in _panoplies('dofus3'):

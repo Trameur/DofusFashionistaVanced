@@ -346,7 +346,7 @@ def _lit_ligne_de_stat(ligne, lexique):
         valeur = signe * int(chiffres)
     except ValueError:
         return None
-    if valeur == 0:
+    if valeur == 0 and not m.group(1):
         return None
     etiquette = _ocr_normalize(m.group(4))
     if m.group(3) == '%':
@@ -375,6 +375,32 @@ def _langue_du_texte(lignes, structure, langue):
     return meilleure, lexiques.get(meilleure) or {}
 
 
+def refuse_extra_exos(structure, item, rolls, lines):
+    if len(rolls) < 2 or not exo_per_item(structure.game_version):
+        return []
+    base = collections.Counter()
+    for stat_id, value in item.stats or ():
+        base[stat_id] += value
+    raised = [stat_id for stat_id, value in rolls.items()
+              if structure.get_stat_by_id(stat_id).key in EXO_STAT_KEYS and value > base[stat_id]]
+    refused = []
+    for stat_id in raised[1:]:
+        del rolls[stat_id]
+        key = structure.get_stat_by_id(stat_id).key
+        for line in lines:
+            if line['key'] == key and line['applied']:
+                line['applied'] = False
+                line['refused_exo'] = True
+                refused.append(line)
+    return refused
+
+
+def refused_roll(name, line):
+    return {'name': name, 'stat': line['name'], 'value': line['value'],
+            'too_large': line['too_large'], 'key': line['key'], 'limit': line['limit'],
+            'refused_exo': line.get('refused_exo', False)}
+
+
 def _jets_de_la_piece(structure, item, jets, game_version,
                       lignes_ajoutees=False):
     """(applied {stat id: value}, detail per roll line)."""
@@ -385,8 +411,11 @@ def _jets_de_la_piece(structure, item, jets, game_version,
     lignes = []
     for jet in jets:
         stat = structure.get_stat_by_key(jet['key'])
-        if stat is None:
+        if stat is None or not jet['value'] and stat.id not in portees:
             continue
+        malus = portees.get(stat.id, 0)
+        if jet['key'] in EXO_STAT_KEYS and malus < 0 and jet['key'] not in limits:
+            jet = dict(jet, value=min(jet['value'], malus + 1))
         exo = ((jet['key'] in EXO_STAT_KEYS
                 and jet['value'] > portees.get(stat.id, 0)
                 and (stat.id in portees or takes_an_exo(structure, item)))
@@ -414,6 +443,7 @@ def _jets_de_la_piece(structure, item, jets, game_version,
         detail['applied'] = True
         appliques[stat.id] = jet['value']
         lignes.append(detail)
+    refuse_extra_exos(structure, item, appliques, lignes)
     return appliques, lignes
 
 
@@ -1301,17 +1331,25 @@ def read_items(text, game_version, language):
     first_rolls = {}
     refuses = []
     posees = {'dracorunes': [], 'transcendences': [], 'placed_exos': []}
+    per_piece = exo_per_item(game_version)
     for piece in matched:
         notes = []
         _nom_nu(piece['line'], notes)
         porte = False
+        if per_piece:
+            notes.reverse()
         for note in notes:
             if any(jet['key'] == note[0] for jet in piece['jets_lus']):
                 continue
             stat = structure.get_stat_by_key(note[0])
-            its_own = stat.id in dict(structure.get_item_by_id(piece['item'].id).stats or ())
+            line = dict(structure.get_item_by_id(piece['item'].id).stats or ()).get(stat.id)
+            its_own = line is not None and line >= 0
             if not its_own and not porte and takes_an_exo(structure, piece['item']):
-                piece['jets_lus'].append({'key': note[0], 'value': 1})
+                jet = {'key': note[0], 'value': (line or 0) + 1}
+                if per_piece:
+                    piece['jets_lus'].insert(0, jet)
+                else:
+                    piece['jets_lus'].append(jet)
                 porte = True
             elif note[1] or not its_own:
                 ignored.append(piece['line'])
@@ -1342,9 +1380,7 @@ def read_items(text, game_version, language):
         ignored.extend(lues[quoi][1] for quoi in refusees)
         for d in detail:
             if not d['applied']:
-                refuses.append({'name': piece['name'], 'stat': d['name'],
-                                'value': d['value'], 'too_large': d['too_large'],
-                                'key': d['key'], 'limit': d['limit']})
+                refuses.append(refused_roll(piece['name'], d))
         del piece['item']
         del piece['jets_lus']
 

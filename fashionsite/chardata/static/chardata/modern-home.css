@@ -203,6 +203,9 @@ html.fm-modern .fm-lower .featured-build-card{
   display:grid; grid-template-columns:72px minmax(0,1fr); gap:10px; align-items:center; padding:10px 12px 10px 6px;
   border-radius:12px !important; flex:none; box-shadow:none; color:var(--fm-text);
 }
+@media (500px <= width < 700px){
+  html.fm-modern .fm-lower .featured-build-card{ align-items:start; }
+}
 html.fm-modern .fm-lower .featured-build-card:hover{ transform:none; box-shadow:none; border-color:var(--fm-btnline) !important; }
 html.fm-modern .fm-lower .featured-build-card:focus-visible{ outline:none; box-shadow:var(--fm-ring); }
 html.fm-modern .fm-lower .featured-build-avatar{ width:72px; height:72px; object-fit:contain; }

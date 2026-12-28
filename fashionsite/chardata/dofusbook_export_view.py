@@ -403,6 +403,8 @@ def _exo_wanted(char, solution):
 def _norm_lines(char, solution, slots, structure):
     """({slot: {stat id: our final value}}, {exo stat key: count no piece carries}, whether a shiny piece travels)."""
     overrides = get_effective_stat_overrides(char) or {}
+    if solution is not None:
+        overrides = solution.shown_overrides(overrides)
     shiny = (temporix.shiny_items_by_id(structure)
              if solution_uses_temporix(solution, char.game_version) else {})
     exo_ids = {key: getattr(structure.get_stat_by_key(key), 'id', None)
@@ -641,7 +643,7 @@ def dofusbook_export_page(request, char_id):
     connus_par_groupe = dofusbook_export.keep_known(groupes, connus)
     points, scrolls = _points_and_scrolls(char)
     structure = get_structure(char.game_version)
-    overrides = get_effective_stat_overrides(char) or {}
+    overrides = solution.shown_overrides(get_effective_stat_overrides(char) or {})
     totaux, sans_place, exos_des_jets, pieces_avec_exo = _forgemagie(
         overrides, structure, item_par_ankama, leurs_valeurs)
     bonus_du_familier, sans_place_du_familier = _pet_bonus_forge(

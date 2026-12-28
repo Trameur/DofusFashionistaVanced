@@ -4,10 +4,12 @@ import weakref
 from collections import Counter
 
 from chardata.char_blobs import read_char_blob
+from chardata.malus_exos import most_on_a_malus, pieces_of
 from chardata.presets import PERCENT_RESIST_KEYS
 from fashionistapulp.exo_options import EXO_OPTIONS, exo_per_item, exos_global
-from fashionistapulp.model import (MAXIMUM_ABSOLUTE, SOLVER_RULES_REVISION, TRANSCENDENCE_VERSIONS,
-                                   _minimum_dependencies, transcendence_count)
+from fashionistapulp.model import (EXO_LOCKS, MAXIMUM_ABSOLUTE, SOLVER_RULES_REVISION,
+                                   TRANSCENDENCE_LOCKS, TRANSCENDENCE_VERSIONS, ModelInput,
+                                   _minimum_dependencies, dracorune_count, transcendence_count)
 from fashionistapulp.structure import get_structure
 
 
@@ -25,7 +27,8 @@ def set_may_be_refused(char, minimal):
     worn = [item_id for item_id in minimal.item_per_slot.values() if item_id is not None]
     rules = rules_of(minimal)
     return ((rules < 1 and _breaks_the_first_rules(char, worn))
-            or (rules < 2 and (_counts_a_second_mp_exo(char, worn) or _was_paid_for_lost_points(char, worn))))
+            or (rules < 2 and (_counts_a_second_mp_exo(char, worn) or _was_paid_for_lost_points(char, worn)))
+            or (rules < 3 and _lost_the_lock_of_a_copy(char, minimal)))
 
 
 def _breaks_the_first_rules(char, worn):
@@ -76,6 +79,26 @@ def _was_paid_for_lost_points(char, worn):
     return any((weights.get(structure.get_stat_by_id(stat_id).key) or 0) < 0 for stat_id in capped)
 
 
+def _lost_the_lock_of_a_copy(char, minimal):
+    """Two copies of a ring locked with their own exo or transcendence rune, one of which the set does not hold."""
+    from chardata.lock_forbid import get_inclusions_dict
+    from chardata.piece_additions import model_options
+    inclusions = get_inclusions_dict(char)
+    twice = {item_id for item_id, copies in Counter(filter(None, inclusions.values())).items() if copies > 1}
+    if not twice or char.game_version not in TRANSCENDENCE_VERSIONS:
+        return False
+    options = read_char_blob(char.options, {}, 'options', char)
+    locks = model_options(options, inclusions, char.game_version)
+    for name, field in ((TRANSCENDENCE_LOCKS, 'transcendences'), (EXO_LOCKS, 'placed_exos')):
+        if name == EXO_LOCKS and exos_global(options):
+            continue
+        asked = Counter((inclusions[slot], value) for slot, value in locks.get(name, {}).items()
+                        if inclusions[slot] in twice)
+        if asked - Counter(map(tuple, (getattr(minimal, field, None) or {}).values())):
+            return True
+    return False
+
+
 def _exo_points_shown(char, worn):
     """The keys of the exo points the sheet counts without the solver placing them on a piece."""
     version = char.game_version
@@ -105,16 +128,77 @@ def _recorded_exos(char, worn):
     return shown
 
 
-def rules_widened(char, rules=0):
-    """Whether today's rules may allow or score higher a set that a search under those rules could not."""
+def rules_widened(char, rules=0, bound=None):
+    """Whether today's rules may allow or score higher a set that a search under those rules could not; bound is what that search proved no set beats."""
     return ((rules < 1 and _widened_by_the_first_rules(char))
-            or (rules < 2 and _may_go_below_zero_resist(char)))
+            or (rules < 2 and _may_go_below_zero_resist(char))
+            or (rules < 3 and _may_cancel_a_malus(char)
+                and (bound is None or _may_beat_on_a_malus(char, bound))))
+
+
+def awaits_the_bound(char, minimal):
+    """Whether the set was searched before an exo could go on a malus the build may wear."""
+    return rules_of(minimal) < 3 and _may_cancel_a_malus(char)
+
+
+def beaten_on_a_malus(char, minimal):
+    """Whether an exo placed on a piece removing its stat may give a set worth more than this one."""
+    if not awaits_the_bound(char, minimal):
+        return False
+    from chardata.own_value import weights_input, weights_value
+    from chardata.solution import working_copy
+    from chardata.version_copy import in_version
+    with in_version(char.game_version):
+        return _may_beat_on_a_malus(char, weights_value(char, minimal, weights_input(char, working_copy(minimal))))
+
+
+def _may_cancel_a_malus(char):
+    """Whether an exo the build asks for could go on a piece it may wear that removes a point of its stat."""
+    from chardata.piece_additions import exos_placed
+    version = char.game_version
+    options = read_char_blob(char.options, {}, 'options', char)
+    if not exos_placed(version) or exos_global(options):
+        return False
+    keys = {key for key, option in EXO_OPTIONS if options.get(option) is True}
+    if not keys:
+        return False
+    removing = {piece.id for piece in pieces_of(get_structure(version))
+                if piece.level <= char.level and not piece.malus.isdisjoint(keys)}
+    return bool(removing) and bool(removing - _never_worn(char))
+
+
+def _may_beat_on_a_malus(char, worth):
+    """Whether a set the exos on a malus allow may be worth more on the weights; yes when runes, locked additions, changed rolls, TemporiX or prices read on a set leave it unknown."""
+    from chardata.inventory_solver import get_effective_stat_overrides
+    from chardata.proof import counts_more_than_the_weights
+    from chardata.stats_weights import get_stats_weights
+    from chardata.util import base_stats_by_attr_for
+    options = read_char_blob(char.options, {}, 'options', char)
+    if (options.get('temporix') or transcendence_count(options) or dracorune_count(options)
+            or any(options.get(locks) for locks in (TRANSCENDENCE_LOCKS, EXO_LOCKS))
+            or get_effective_stat_overrides(char) or counts_more_than_the_weights(char)):
+        return True
+    model_input = ModelInput(
+        char.level, base_stats_by_attr_for(char), {}, {}, _never_worn(char), get_stats_weights(char, persist=False),
+        options, char.char_class, 5 * (char.level - 1) if char.allow_points_distribution else 0)
+    most = most_on_a_malus(get_structure(char.game_version), model_input,
+                           [key for key, option in EXO_OPTIONS if options.get(option) is True])
+    return most is None or most > worth
+
+
+def _never_worn(char):
+    """The items the build's search leaves out: excluded, or outside the only inventory it may use."""
+    from chardata.inventory_solver import apply_inventory_restriction, get_inventory_solver_settings
+    from chardata.lock_forbid import get_every_excluded_row
+    excluded = set(get_every_excluded_row(char))
+    mode, folder = get_inventory_solver_settings(char)
+    if mode == 'only':
+        excluded = set(apply_inventory_restriction(char, excluded, folder))
+    return excluded
 
 
 def _may_go_below_zero_resist(char):
     """Whether a piece or a set the build may wear lowers a % resist it asks no minimum of 0 or more on."""
-    from chardata.inventory_solver import apply_inventory_restriction, get_inventory_solver_settings
-    from chardata.lock_forbid import get_every_excluded_row
     from chardata.min_stats import get_min_stats
     structure = get_structure(char.game_version)
     minimums = get_min_stats(char)
@@ -130,10 +214,7 @@ def _may_go_below_zero_resist(char):
     lowering = [(number, pieces) for number, pieces in lowering if len(pieces) >= number]
     if not lowering:
         return False
-    excluded = set(get_every_excluded_row(char))
-    mode, folder = get_inventory_solver_settings(char)
-    if mode == 'only':
-        excluded = set(apply_inventory_restriction(char, excluded, folder))
+    excluded = _never_worn(char)
     return any(len(set(pieces) - excluded) >= number for number, pieces in lowering)
 
 

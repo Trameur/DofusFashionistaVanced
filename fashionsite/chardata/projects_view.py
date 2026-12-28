@@ -27,9 +27,9 @@ import copy
 import json
 import pickle
 
-from chardata import wakfu_enchant
+from chardata import public_counts, wakfu_enchant
 from chardata.aim_choice import without_aim
-from chardata.anon_projects import forget_anon_char, remember_anon_char
+from chardata.anon_projects import forget_anon_char, forget_missing_account, remember_anon_char
 from chardata.build_card import forget_cards
 from chardata.build_name import COPY_SUFFIXES
 from chardata.char_blobs import read_char_blob
@@ -37,7 +37,8 @@ from chardata.create_project_view import project_cap_reached
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
 from chardata.guest_replace import guest_replace_asked
-from chardata.just_deleted import builds_just_deleted, forget_deleted, remember_deleted
+from chardata.just_deleted import (builds_just_deleted, deletion_batches, forget_deleted,
+                                   remember_deleted)
 from chardata.long_search import ACTIVE
 from chardata.models import Char, LongSearch
 from chardata.rate_limit import hits, note_hit
@@ -76,6 +77,8 @@ def delete_projects(request):
             char.save(update_fields=['deleted', 'modified_time'])
         LongSearch.objects.filter(char_id__in=ids, state__in=ACTIVE).update(
             state=LongSearch.CHANGED, finished=timezone.now())
+        for version in {char.game_version for char in chars if char.link_shared}:
+            public_counts.after_commit(version)
     if ids:
         for pk in ids:
             forget_anon_char(request, pk)
@@ -86,14 +89,23 @@ def delete_projects(request):
 
 @require_POST
 def restore_projects(request):
-    for char in builds_just_deleted(request):
+    forget_missing_account(request)
+    batch = request.POST.get('batch')
+    entry = next((item for item in deletion_batches(request) if item['batch'] == batch), None)
+    builds = builds_just_deleted(request, entry) if entry else []
+    if not builds:
+        return HttpResponseRedirect(version_reverse(request, 'load_projects_error', 'nothing_to_undo'))
+    for index, char in enumerate(builds):
         if project_cap_reached(request.user, char.game_version):
+            forget_deleted(request, batch, builds[index:])
             return HttpResponseRedirect(version_reverse(request, 'load_projects_error', 'too_many'))
         char.deleted = False
         char.save()
+        if char.link_shared:
+            public_counts.after_commit(char.game_version)
         if request.user.is_anonymous:
             remember_anon_char(request, char)
-    forget_deleted(request)
+    forget_deleted(request, batch)
     return HttpResponseRedirect(version_reverse(request, 'load_projects'))
 
 
@@ -186,9 +198,11 @@ def duplicate_someones_project(request, encoded_char_id):
     else:
         return HttpResponseRedirect(_list_url(request, char, 'load_projects_error', 'too_many'))
 
-def _drop_the_aim(char):
+def _drop_private_options(char):
     options = read_char_blob(char.options, {}, 'options', char)
     kept = without_aim(options)
+    kept.pop('inventory_folder', None)
+    kept.pop('inventory_mode', None)
     if kept != options:
         char.options = pickle.dumps(kept)
 
@@ -211,7 +225,7 @@ def _unchecked_duplicate_project(request, proj_id_to_copy, game_version=None):
     new_char.auto_publish = copy_publishes(request, char_to_copy)
     new_char.view_count = 0
     if signed_out or char_to_copy.owner_id != request.user.id:
-        _drop_the_aim(new_char)
+        _drop_private_options(new_char)
         if new_char.game_version == 'wakfu':
             wakfu_enchant.drop_the_story(new_char)
         else:

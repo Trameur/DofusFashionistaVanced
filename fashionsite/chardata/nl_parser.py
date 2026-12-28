@@ -10,6 +10,7 @@
 import re
 import unicodedata
 
+from chardata.fashionista_build import MAX_LEVEL
 from chardata.presets import DEFAULT_STYLE, capped_focus, offered_style, style_aspects
 from chardata.version_compat import class_exists_in_version
 from fashionistapulp.dofus_constants import CHARACTER_CLASSES
@@ -137,13 +138,13 @@ def _match_level(normalized_text):
     nums = re.findall(r'\b(\d{1,3})\b', normalized_text)
     for n in nums:
         val = int(n)
-        if 1 <= val <= 230:
+        if 1 <= val <= MAX_LEVEL:
             return _clamp_level(val)
     return None
 
 
 def _clamp_level(v):
-    return max(1, min(v, 230))
+    return max(1, min(v, MAX_LEVEL))
 
 
 def _match_element(tokens):
@@ -202,7 +203,7 @@ def parse_build_request(text, game_version=None):
     resolved_style = style or DEFAULT_STYLE
     if game_version is not None:
         resolved_style = offered_style(resolved_style, game_version)
-    built_level = level if level is not None else 200
+    built_level = level if level is not None else MAX_LEVEL
     style_boxes = style_aspects(resolved_style, element)
     if resolved_style == 'farm':
         style_boxes = (style_boxes - set(_FARM_STAT_WORDS)) | _farmed_stats(sans_niveau)

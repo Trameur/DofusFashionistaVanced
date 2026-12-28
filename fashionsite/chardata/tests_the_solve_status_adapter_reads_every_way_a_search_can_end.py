@@ -8,16 +8,9 @@ from unittest import mock
 from django.test import SimpleTestCase
 from pulp import COIN_CMD
 
+from chardata.solver_guard import pulp_solver_available
 from fashionistapulp import lpproblem
 from fashionistapulp.wakfu_lpproblem import RowTableProblem, read_outcome
-
-
-def _solver_available():
-    try:
-        import pulp
-        return bool(pulp.listSolvers(onlyAvailable=True))
-    except Exception:
-        return False
 
 
 def knapsack(rows):
@@ -92,7 +85,7 @@ class TheFiveEndingsReadFromCbcsFirstLineTests(SimpleTestCase):
 class AProblemAnswersFromItsOutcomeTests(SimpleTestCase):
 
     def setUp(self):
-        if not _solver_available():
+        if not pulp_solver_available():
             self.skipTest('no pulp solver available')
 
     def test_an_optimal_run_is_optimal_finished_and_proven(self):

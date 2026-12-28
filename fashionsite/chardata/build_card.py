@@ -16,6 +16,7 @@ from django.utils import translation
 from PIL import Image, ImageDraw, ImageFont
 from unidecode import unidecode
 
+
 logger = logging.getLogger(__name__)
 
 SIZES = {'mini': (344, 154), 'medium': (600, 315), 'large': (1200, 630)}

@@ -472,7 +472,7 @@ html.fm-enhanced .header-controls .login { column-gap: 4px; }
 
 
 @media (max-width: 640px) {
-  html:not(.fm-modern, .fm-enhanced) .fm-page-art:has(.fm-acct) > tbody > tr > td:first-child { display: none; }
+  html:not(.fm-modern, .fm-enhanced) .fm-page-art:has(.fm-acct) > tbody > tr > td:has(> img) { display: none; }
 }
 
 
@@ -498,3 +498,26 @@ html.fm-light:not(.fm-modern, .fm-enhanced) .login a { color: #7f3c10; }
 html.fm-modern.fm-light .header-cell .level-number.water { color: #1b5f8e; }
 html.fm-modern.fm-light .header-cell .level-number.air { color: #27682f; }
 html.fm-enhanced .build-card-dims { opacity: .85; }
+
+@media (max-width: 600px) {
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section,
+  html.fm-enhanced .filters-section .build-boxes-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 0; }
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section > tbody,
+  html.fm-enhanced .filters-section .build-boxes-section > tbody,
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section tr,
+  html.fm-enhanced .filters-section .build-boxes-section tr { display: contents; }
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section th,
+  html.fm-enhanced .filters-section .build-boxes-section th,
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section td,
+  html.fm-enhanced .filters-section .build-boxes-section td { display: block; overflow-wrap: break-word; word-break: normal; }
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section tr:first-child > th:nth-child(3),
+  html.fm-enhanced .filters-section .build-boxes-section tr:first-child > th:nth-child(3) { grid-column: 1 / -1; order: 2; }
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section #filter-checkboxes-column-0,
+  html.fm-enhanced .filters-section .build-boxes-section #filter-checkboxes-column-0,
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section #filter-checkboxes-column-1,
+  html.fm-enhanced .filters-section .build-boxes-section #filter-checkboxes-column-1 { order: 1; }
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section #filter-checkboxes-column-2,
+  html.fm-enhanced .filters-section .build-boxes-section #filter-checkboxes-column-2,
+  html:not(.fm-modern, .fm-enhanced) .filters-section .build-boxes-section #filter-checkboxes-column-3,
+  html.fm-enhanced .filters-section .build-boxes-section #filter-checkboxes-column-3 { order: 3; }
+}

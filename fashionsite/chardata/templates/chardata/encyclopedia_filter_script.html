@@ -11,12 +11,24 @@
 
         function updateRemoveButtons() {
             var rows = list.querySelectorAll('.encyclopedia-stat-row');
+            addButton.disabled = rows.length >= Number(list.dataset.maxRows);
             rows.forEach(function(row) {
                 var removeButton = row.querySelector('.remove-stat-filter');
                 if (removeButton) {
                     removeButton.disabled = rows.length === 1;
                 }
             });
+        }
+
+        function removeRow(row, add) {
+            var next = row.nextElementSibling;
+            if (next) {
+                next.querySelector('select').focus();
+            } else {
+                add.disabled = false;
+                add.focus();
+            }
+            row.remove();
         }
 
         function bindRemoveButtons(scope) {
@@ -27,7 +39,7 @@
                     if (rows.length <= 1) {
                         return;
                     }
-                    button.closest('.encyclopedia-stat-row').remove();
+                    removeRow(button.closest('.encyclopedia-stat-row'), addButton);
                     updateRemoveButtons();
                 };
             });
@@ -87,6 +99,7 @@
 
         function updateOrderRemoveButtons() {
             var rows = orderList.querySelectorAll('.encyclopedia-order-row');
+            addOrderButton.disabled = rows.length >= Number(orderList.dataset.maxRows);
             rows.forEach(function(row) {
                 var removeButton = row.querySelector('.remove-order-stat');
                 if (removeButton) {
@@ -103,7 +116,7 @@
                     if (rows.length <= 1) {
                         return;
                     }
-                    button.closest('.encyclopedia-order-row').remove();
+                    removeRow(button.closest('.encyclopedia-order-row'), addOrderButton);
                     updateOrderRemoveButtons();
                 };
             });

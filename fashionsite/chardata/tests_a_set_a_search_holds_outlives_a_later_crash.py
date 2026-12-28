@@ -1,6 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """A set a search holds is stored, unproven beyond its own solve, when the solver crashes on a later solve of the same search."""
 import copy
+import itertools
 import time
 from types import SimpleNamespace
 from unittest import mock
@@ -14,6 +15,7 @@ from chardata.dracorune_fixtures import (BetaModelTestCase, SmallModel, build_in
                                          piece)
 from chardata.fashion_action import _model_input, continuation_input
 from chardata.models import LongSearch
+from chardata.own_value import OwnValue
 from chardata.solver_guard import pulp_solver_required
 from chardata.stats_weights import get_stats_weights
 from chardata.tests_a_build_with_no_set_is_shown_its_closest_set import (_Clock, _ElasticModel,
@@ -155,7 +157,7 @@ class TheBalancedSetOutlivesACrashOfThePrioritySolvesTests(_SearchMixin, TestCas
         kept = []
         for second in (STOPPED, CRASH):
             _model, _memory, job, char = self.search(
-                [(self.hat.id, False), second, (self.other_hat.id, False)], 'damage')
+                [(self.hat.id, False), second, (self.other_hat.id, True)], 'damage')
             self.assert_found(job, char, self.other_hat)
             kept.append(self.facts(char))
         self.assertTrue(kept[1]['fallback'])
@@ -163,9 +165,9 @@ class TheBalancedSetOutlivesACrashOfThePrioritySolvesTests(_SearchMixin, TestCas
         self.assertEqual(kept[0], kept[1])
 
     def test_the_balanced_set_is_stored_as_such_when_no_later_solve_gives_a_set(self):
-        for later in ([CRASH, CRASH], [CRASH, STOPPED], [STOPPED, CRASH]):
+        for later in itertools.product((CRASH, STOPPED), repeat=2):
             with self.subTest(later=later):
-                model, _memory, job, char = self.search([(self.hat.id, False)] + later, 'damage')
+                model, _memory, job, char = self.search([(self.hat.id, False), *later], 'damage')
                 self.assert_found(job, char, self.hat)
                 facts = self.facts(char)
                 self.assertTrue(facts['fallback'])
@@ -178,11 +180,19 @@ class TheBalancedSetOutlivesACrashOfThePrioritySolvesTests(_SearchMixin, TestCas
                                  self.worn(char).search['objective_values'])
                 self.assert_can_go_on(char)
 
-    def test_solves_stopped_on_time_after_it_leave_no_set_as_before(self):
-        _model, _memory, job, char = self.search([(self.hat.id, False), STOPPED, STOPPED],
-                                                 'damage')
-        self.assertEqual(LongSearch.NO_SET, job.state)
-        self.assertFalse(char.minimal_solution)
+    def test_it_is_stored_when_the_search_without_the_safeguard_stops_on_a_set_worth_less(self):
+        def values(char, results, model_input):
+            return [OwnValue(worth[result.item_per_slot['hat']], 0, 0, 0, 0) for result in results]
+
+        for balanced, other, proven, kept in ((9, 5, False, self.hat), (5, 9, False, self.other_hat),
+                                              (9, 5, True, self.other_hat)):
+            worth = {self.hat.id: balanced, self.other_hat.id: other}
+            with self.subTest(balanced=balanced, proven=proven), \
+                    mock.patch.object(fashion_action, 'own_values', side_effect=values):
+                _model, _memory, job, char = self.search(
+                    [(self.hat.id, False), STOPPED, (self.other_hat.id, proven)], 'damage')
+                self.assert_found(job, char, kept)
+                self.assertEqual(kept is self.hat, self.facts(char)['out_of_time'])
 
 
 class ARememberedSetOutlivesACrashOfTheLongerSearchTests(_SearchMixin, TestCase):
@@ -367,7 +377,7 @@ class ACrashedTieBreakLeavesASearchThatGoesOnTests(BetaModelTestCase):
         self.assertTrue(saved.proven)
 
 
-class ASetKeptAfterEveryTryCrashedIsNotRememberedTests(_SearchMixin, TestCase):
+class ASetKeptWithoutRunesIsNotRememberedTests(_SearchMixin, TestCase):
 
     def stored_after(self, kept):
         state = _ScriptedModel.get_search_state

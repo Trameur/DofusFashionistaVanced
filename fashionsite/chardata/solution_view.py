@@ -53,11 +53,11 @@ from chardata.inventory_changes import last_change
 from chardata.inventory_solver import read_solution_rolls
 from chardata.closest_set import closest_set_facts
 from chardata.dracorune_locks import rune_slots
-from chardata import piece_additions, text_build_extras
+from chardata import piece_additions, public_counts, text_build_extras
 from chardata.encoded_char_id import encode_char_id
 from chardata.fashion_action import (continuation_input, fashion, get_options, search_gap,
                                      searched_seconds)
-from chardata.fashionista_build import MAX_STAT_VALUE
+from chardata.fashionista_build import MAX_STAT_VALUE, exos_to_forge
 from chardata.lock_forbid import (set_excluded,
                                   set_item_included,
                                   get_every_excluded_row, repeats_ring,
@@ -421,14 +421,14 @@ def _build_check(char, solution, proven_best=False):
 _SHARE_EXO_WORDS = (('AP', 'ap_exo'), ('MP', 'mp_exo'), ('Range', 'range_exo'))
 
 
-def _share_roll_lines(structure, rolls, lexicon):
+def _share_roll_lines(structure, item, rolls, lexicon):
     """The piece's own rolls and exos, one "+1 AP" line each, as the text import reads them."""
     from chardata.text_build_import import _lit_ligne_de_stat
     lines = []
     for stat_id, value in sorted(rolls.items()):
         stat = structure.get_stat_by_id(stat_id)
         value = int(value)
-        if stat is None or not value:
+        if stat is None or not value and not item.base_stats.get(stat.key):
             continue
         label = _(stat.name)
         if label.startswith('% '):
@@ -466,7 +466,7 @@ def _share_exo_line(char, solution=None, saved_input=None):
         level = saved_input.get('char_level')
         if placed is None and not any(option in options for _, option in _SHARE_EXO_WORDS):
             return None
-    per_item = exo_per_item(char.game_version)
+    per_item = exos_to_forge(options, solution) if exo_per_item(char.game_version) else None
     defaults = initial_exo_options(char.game_version, level) if level is not None else {}
     worn = None if placed is None else {key for _item_id, key in placed.values()}
     stat_key = {option: key for key, option in EXO_OPTIONS}
@@ -480,7 +480,7 @@ def _share_exo_line(char, solution=None, saved_input=None):
         if worn is not None:
             count = int(stat_key[option] in worn)
         else:
-            count = exo_count(value) if per_item else int(value is True)
+            count = per_item[stat_key[option]] if per_item is not None else int(value is True)
         shown = shown or bool(count) or bool(exo_count(defaults.get(option)))
         chips.append('%s %d' % (_(word), count))
     if not shown:
@@ -520,7 +520,7 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
              '']
     try:
         from chardata.inventory_solver import get_effective_stat_overrides
-        rolls = get_effective_stat_overrides(char) or {}
+        rolls = solution.shown_overrides(get_effective_stat_overrides(char) or {})
     except Exception:
         logger.exception('Failed to read the rolls for share text (char %s)', char.id)
         rolls = {}
@@ -538,7 +538,7 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
                         lexicons = _ocr_stat_lexicon(get_structure())
                         lexicon = (lexicons.get(get_supported_language())
                                    or lexicons.get('en') or {})
-                    lines += _share_roll_lines(get_structure(), rolls[item.id],
+                    lines += _share_roll_lines(get_structure(), item, rolls[item.id],
                                                lexicon)
                 lines += _share_lines_beside(char, slot, item, solution)
     try:
@@ -796,6 +796,31 @@ def _get_live_vote_data(request, char):
     return vote_data
 
 
+def _shown_stat_overrides(char):
+    from chardata.inventory_solver import get_effective_stat_overrides
+    return {str(item_id): {str(stat_id): val for stat_id, val in stats.items()}
+            for item_id, stats in get_effective_stat_overrides(char).items()}
+
+
+def _sheet(request, char, solution, solution_params, share_text):
+    """What a saved roll changes on the owner's page, built as the page itself."""
+    figures = {key: json.loads(solution_params['%s_json' % key])
+               for key in ('stats_gear', 'stats_total', 'stat_caps', 'stat_sources',
+                           'exo_points', 'piece_exos')}
+    figures['spell_buffs'] = compute_full_buff_stats(
+        char, getattr(request, 'game_version', 'dofus3'), solution.get_stats_total())
+    figures['overrides'] = _shown_stat_overrides(char)
+    figures['share_text'] = share_text
+    worn = {slot: item for slot, item in solution_params['item_per_slot'].items() if item.item_added}
+    figures['item_ids'] = {slot: item.id for slot, item in worn.items()}
+    figures['cards'] = {
+        slot: render_to_string('chardata/solution_item.html', {'item': item, 'request': request})
+        for slot, item in worn.items()}
+    response = JsonResponse(figures)
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
 def _read_page_rolls(char):
     if char.link_shared and not char.deleted:
         # Never cache a card drawn with these rolls under a later inventory change.
@@ -827,7 +852,8 @@ def solution(request, char_id, empty=False):
             input_['char_level'] = char.level
             set_minimal_solution(char, ModelResultMinimal.generate_empty_solution(input_))
             minimal, solution = _page_solution(char)
-    return _solution(request, char_id, False, char=char, live_solution=solution, solved_minimal=minimal)
+    return _solution(request, char_id, False, char=char, live_solution=solution, solved_minimal=minimal,
+                     sheet_only='sheet' in request.POST)
 
 
 def tailoring(request, char_id):
@@ -983,7 +1009,7 @@ def restore_generation(request, char_id, generation_id):
 
 
 def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, generation=None,
-              live_solution=None, solved_minimal=None):
+              live_solution=None, solved_minimal=None, sheet_only=False):
     if char is None:
         char = get_object_or_404(Char, pk=char_id)
 
@@ -1041,7 +1067,8 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
             try:
                 piece_additions.card_controls(char, [
                     item for section in solution_params['item_sections']
-                    for column in section for item in column])
+                    for column in section for item in column],
+                    (getattr(solution, 'input', None) or {}).get('options'))
             except Exception:
                 logger.exception('Failed to build the next generation controls (char %s)', char.id)
         solution_params['theoretical_build'] = _theoretical_build(
@@ -1077,6 +1104,18 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     solver_pool_total = None if solver_pool is None else sum(solver_pool.values())
     solver_space_exponent = _search_space_exponent(solver_pool)
 
+    def share_text_of(worn):
+        return _build_share_text(
+            request, char, worn,
+            facts=(shown_proven, solver_seconds),
+            time_limit=solver_time_limit, tolerance=solver_tolerance,
+            include_link=not is_generation_snapshot,
+            snapshot=solved_minimal if is_generation_snapshot else None,
+            above_zero=above_zero)
+
+    if sheet_only:
+        return _sheet(request, char, solution, solution_params, share_text_of(solution))
+
     vote_data = _get_live_vote_data(request, char)
     owner_alias = get_alias(char.owner)
     owner_supporter = shows_badge(char.owner_id)
@@ -1097,13 +1136,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     try:
         _sol_for_text = snapshot_solution if snapshot_solution is not None else current_solution()
         if _sol_for_text is not None:
-            share_text = _build_share_text(
-                request, char, _sol_for_text,
-                facts=(shown_proven, solver_seconds),
-                time_limit=solver_time_limit, tolerance=solver_tolerance,
-                include_link=not is_generation_snapshot,
-                snapshot=solved_minimal if is_generation_snapshot else None,
-                above_zero=above_zero)
+            share_text = share_text_of(_sol_for_text)
             if char.link_shared:
                 try:
                     og_description = _build_og_description(
@@ -1334,15 +1367,10 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         params['shown_totals'], params['shown_base'] = _shown_figures(worn, params)
 
     if not is_guest:
-        from chardata.inventory_solver import get_effective_stat_overrides
         from chardata.item_exchange import _owned_item_ids
-        raw_overrides = get_effective_stat_overrides(char)
-        stat_overrides_json = {str(item_id): {str(stat_id): val for stat_id, val in stats.items()}
-                               for item_id, stats in raw_overrides.items()}
-        params['stat_overrides_json'] = json.dumps(stat_overrides_json)
+        params['stat_overrides_json'] = json.dumps(_shown_stat_overrides(char))
         owned_ids = _owned_item_ids(request, char)
         params['owned_item_ids_json'] = json.dumps(sorted(owned_ids)) if owned_ids else None
-        params['base_options_json'] = json.dumps(get_options(request, char_id))
 
     response = set_response(request,
                             'chardata/solution.html',
@@ -1365,10 +1393,13 @@ def get_sharing_link(request, char_id):
     """Publish a build. POST only: no CSRF check on a GET."""
     char = get_char_or_raise(request, char_id)
 
+    was_shared = char.link_shared
     char.link_shared = True
     # The author chose, auto_publish no longer applies
     char.auto_publish = False
     char.save(update_fields=SHARING_FIELDS)
+    if not was_shared:
+        public_counts.after_commit(char.game_version)
 
     return HttpResponseText(generate_link(request, char))
 
@@ -1377,10 +1408,13 @@ def get_sharing_link(request, char_id):
 def hide_sharing_link(request, char_id):
     char = get_char_or_raise(request, char_id)
 
+    was_shared = char.link_shared
     char.link_shared = False
     # Same here: a private build must stay private through later solves
     char.auto_publish = False
     char.save(update_fields=SHARING_FIELDS)
+    if was_shared:
+        public_counts.after_commit(char.game_version)
     forget_cards([char.pk])
 
     return HttpResponseText('hid')
@@ -1522,7 +1556,10 @@ def _shared_build_jsonld(char, seo_class, seo_build, description, solution):
 def _shown_figures(solution, params):
     """(totals, base points) written as the page's script writes them, for readers that run no script."""
     exos = json.loads(params['exo_points_json'])
-    if exos is None:
+    piece_exos = json.loads(params.get('piece_exos_json', 'null'))
+    if piece_exos is not None:
+        exos = piece_exos['points']
+    elif exos is None:
         options = json.loads(params['options_json'])
         exos = {key: 1 for key in ('ap', 'mp', 'range')
                 if options.get(key + '_exo') is True}
@@ -1645,6 +1682,7 @@ def set_piece_additions(request, char_id):
     """Keeps a transcendence rune or an exo on a locked piece, or bars a piece from a kind of addition, for the next generation."""
     char = get_char_or_raise(request, char_id)
     post = request.POST
+    before = piece_additions.locked_additions(char)
     try:
         item_id = int(post.get('item_id', ''))
         if 'transcendence' in post:
@@ -1660,6 +1698,9 @@ def set_piece_additions(request, char_id):
     if not done:
         return HttpResponseBadRequest()
     remove_cache_for_char(char.id)
+    removed = '' if 'bar' in post else piece_additions.removed_locks_text(char, before, post.get('slot'))
+    if removed:
+        return HttpResponseJson(json.dumps({'message': removed}))
     return HttpResponseText('ok')
 
 

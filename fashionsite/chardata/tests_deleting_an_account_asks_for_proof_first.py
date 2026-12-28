@@ -45,7 +45,8 @@ class _AnAccount(TestCase):
             window_start=timezone.now() - datetime.timedelta(hours=25))
 
     def change_the_address(self, address):
-        self.client.post('/saveaccount/', {'alias': 'Holder', 'email': address})
+        self.client.post('/saveaccount/', {
+            'alias': 'Holder', 'email': address, 'email_shown': self.user.email})
         link = mailed_link(route='confirm_email_change')
         response = self.client.post(link)
         self.assertEqual(response.status_code, 302)
@@ -376,7 +377,8 @@ class TheSessionAndTheLinkStayTogether(_AnAccount):
 class TheDayAfterAnAddressChange(_AnAccount):
 
     def test_the_address_and_its_hold_are_saved_together(self):
-        self.client.post('/saveaccount/', {'alias': 'Holder', 'email': 'new@test.local'})
+        self.client.post('/saveaccount/', {
+            'alias': 'Holder', 'email': 'new@test.local', 'email_shown': self.user.email})
         link = mailed_link(route='confirm_email_change')
         mail.outbox = []
         real = manage_account_view.note_hit

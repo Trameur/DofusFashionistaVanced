@@ -33,12 +33,14 @@ var statFilterOptions = [];
 var exoStatIds = {};
 var trueExoOverrides = {};
 var exoBaselineByItem = {};
+var cardLines = {};
 function update_stats() {}
 function $(selector) {
     if (selector.charAt(0) === '#') {
         var state = nodes[selector] = nodes[selector] || {emptied: 0};
         var found = {length: present.indexOf(selector.slice(1)) >= 0 ? 1 : 0,
                      empty: function() { state.emptied += 1; return found; },
+                     data: function() {},
                      append: function() { return found; }};
         return found;
     }
@@ -57,7 +59,8 @@ $.post = function(url, data, done) { posts.push(done); };
 
 def _page_functions():
     page = io.open(PAGE, encoding='utf-8').read()
-    names = ('exoCountsOf', 'rebuildStatsDisplay', 'rebuildOverriddenItems')
+    names = ('exoCountsOf', 'rebuildStatsDisplay', 'pieceStats', 'flagTypedExos', 'drawPiece',
+             'rebuildOverriddenItems')
     return '\n'.join(re.search(r'\n        function %s\(.*?\n        \}\n' % name, page, re.S).group(0)
                      for name in names)
 

@@ -12,6 +12,7 @@ import dataclasses
 import functools
 import pickle
 
+from django.contrib import messages
 from django.core import signing
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import NoReverseMatch, reverse
@@ -80,6 +81,8 @@ MESSAGES = {
     options.RARITY: gettext_lazy('Keep at least one rarity.'),
     options.LOCKED: gettext_lazy(
         'A locked item is above the level of your character. Unlock it or raise the level.'),
+    options.LOCK_CLASH: gettext_lazy(
+        'This character cannot wear these locked items as they are. Unlock at least one of them:'),
     options.LOWEST_LEVEL: gettext_lazy(
         'The lowest item level is above the level of your character. Lower it or raise the level.'),
 }
@@ -96,6 +99,9 @@ def _refusal(code, structure, form):
         too_high = ['%s (%s %d)' % (one['name'], gettext('Level'), one['level'])
                     for one in form['locked'] if one['level'] > (form['level'] or 0)]
         return '%s %s' % (message, ', '.join(too_high)) if too_high else message
+    if code == options.LOCK_CLASH:
+        return '%s %s' % (message, ', '.join(
+            '%s (%s)' % (one['name'], one['rarity']) for one in form['lock_clash']))
     if code != options.ROLE_UNREADABLE:
         return message
     breed = next(one['id'] for one in form['classes'] if one['checked'])
@@ -113,10 +119,12 @@ def _whole(post, name):
     return value, value is not None
 
 
-def _ids(post, name, known):
+def _ids(post, name, known, lost=None):
     found = []
     for raw in post.getlist(name):
         ident = safe_int(raw, None)
+        if ident is not None and ident not in known and lost is not None:
+            lost.add(ident)
         if ident in known and ident not in found:
             found.append(ident)
     return found
@@ -126,6 +134,9 @@ def _problems(structure, level, choices):
     refused = {problem.code for problem in options.problems(structure, level, choices)}
     if options.LEVEL not in refused and choices.min_item_level > level:
         refused.add(options.LOWEST_LEVEL)
+    if (not refused.intersection((options.CLASS, options.LEVEL, options.STATE, options.LOCKED))
+            and options.lock_clash(structure, level, choices)):
+        refused.add(options.LOCK_CLASH)
     return refused
 
 
@@ -148,9 +159,14 @@ def _posted(request, structure, base, old_level=None, merging=False):
     except options.WakfuChoiceError as error:
         refused.add(error.code)
 
-    items = {item.id for item in structure.get_items_list()}
-    forbidden = _ids(post, 'forbidden', items)
+    items = {item.id for item in structure.get_items_list() if not item.removed}
     positions = dict(base.locked)
+    lost = set()
+    forbidden = _ids(post, 'forbidden', items, lost)
+    items.update(positions)
+    locked = _ids(post, 'locked', items, lost)
+    if lost:
+        messages.warning(request, gettext('This item is no longer in the game.'))
     minimums = {key: number('min_' + key, options.MINIMUMS) for key in options.MINIMUM_STATS}
     aptitudes = post.get('aptitudes')
     if aptitudes == BY_HAND:
@@ -184,7 +200,7 @@ def _posted(request, structure, base, old_level=None, merging=False):
         minimums={key: value for key, value in minimums.items() if value is not None},
         proposed=tuple(key for key in base.proposed
                        if minimums.get(key) == base.minimums.get(key)),
-        locked=tuple((ident, positions.get(ident)) for ident in _ids(post, 'locked', items)
+        locked=tuple((ident, positions.get(ident)) for ident in locked
                      if ident not in forbidden),
         forbidden=tuple(sorted(forbidden)),
         aptitudes=aptitudes,
@@ -280,14 +296,21 @@ def _stat_names(_stamp, language):
         return wakfu_encyclopedia_data.stat_labels(conn, language)
 
 
-def _form(structure, name, char_name, level, choices, post=None):
+def _form(structure, name, char_name, level, choices, post=None, lock_clash=()):
     language = get_supported_language()
     index = wakfu_encyclopedia_data.index(language)
     rarity_names = dict(index.rarities)
     by_id = {item.id: item for item in index.items}
+    locked = _items([ident for ident, _ in choices.locked], by_id, rarity_names)
     pictures = _pictures('chardata/rarity/wakfu')
     with contextlib.closing(wakfu_encyclopedia_data.connect()) as conn:
         texts = TextSource(conn, language)
+        for ident, _ in choices.locked:
+            if ident not in by_id:
+                item = structure.get_item_by_id(ident)
+                locked.append({'id': ident, 'level': item.level if item else 0, 'removed': True,
+                               'name': (texts.item_name(ident)
+                                        or (item.name if item else '#%s' % ident))})
         classes = class_tiles(structure, texts, choices.class_id)
         rarities = [{'key': number, 'label': texts.rarity_name(number),
                      'checked': number not in choices.rarities_out,
@@ -316,8 +339,9 @@ def _form(structure, name, char_name, level, choices, post=None):
         'min_item_level': choices.min_item_level or None,
         'minimums': [{'key': key, 'label': stat_names.get(key, key),
                       'value': choices.minimums.get(key)} for key in options.MINIMUM_STATS],
-        'locked': _items([one[0] for one in choices.locked], by_id, rarity_names),
+        'locked': locked,
         'forbidden': _items(choices.forbidden, by_id, rarity_names),
+        'lock_clash': _items(lock_clash, by_id, rarity_names),
         'point_modes': _pills(
             ((SOLVE, gettext('Chosen for you')), (BY_HAND, gettext('By hand')),
              (options.APTITUDES_OFF, gettext('Left out'))),
@@ -529,6 +553,11 @@ class _Refused(Exception):
     pass
 
 
+def _clash(refused, level, choices):
+    return (options.lock_clash(get_structure(GAME), level, choices)
+            if options.LOCK_CLASH in refused else ())
+
+
 def _write(char, name, char_name, level, choices, before=None):
     char_class = _class_name(choices.class_id)
     if before is None:
@@ -560,7 +589,7 @@ def _write(char, name, char_name, level, choices, before=None):
         merged = _edited(current, before, level, choices)
         refused = _problems(get_structure(GAME), saved_level, merged)
         if refused:
-            raise _Refused(refused)
+            raise _Refused(refused, _clash(refused, saved_level, merged))
         return merged
 
     options.revise(char, merge, columns)
@@ -577,8 +606,10 @@ def create_project(request):
     too_many_creations = guest_create_refused(request) is not None
     if refused or too_many_creations:
         response = _creation_page(
-            request, structure, _form(structure, name, char_name, level, choices, request.POST), refused,
-            too_many_creations)
+            request, structure,
+            _form(structure, name, char_name, level, choices, request.POST,
+                  _clash(refused, level, choices)),
+            refused, too_many_creations)
         if too_many_creations:
             response.status_code = 429
         return response
@@ -619,11 +650,14 @@ def _minimums_text(choices, written):
 def _settings_page(request, structure, char, form, before, token, refused=()):
     held = before.choices
     form['baseline'] = token
-    form['followed_minimums'] = ' '.join(options.followed_minimums(before.level, held))
+    followed = options.followed_minimums(before.level, held)
+    form['followed_minimums'] = ' '.join(followed)
     form['minimums_level'] = form['level'] if options.LEVEL not in refused else safe_int(
         request.POST.get('minimums_level'), before.level)
-    if form['followed_minimums']:
+    if followed:
         form['starting_minimums'] = json_for_script(options.STARTING_MINIMUMS)
+        form['stored_minimums'] = json_for_script(
+            {key: held.minimums[key] for key in followed if key in held.minimums})
     return _page(request, 'chardata/wakfu/setup.html', form, refused, structure,
                  char=char, char_id=char.pk,
                  build=char, solution_url=solution_url(char.pk),
@@ -655,13 +689,21 @@ def save_project(request, char_id):
     held = before.choices
     level, choices, refused = _posted(request, structure, held, before.level, merging=bool(token))
     name, char_name = _text(request, 'project'), _text(request, 'charname')
+    clash = _clash(refused, level, choices)
     if not refused:
         try:
             _write(char, name, char_name, level, choices, before)
         except _Refused as error:
-            refused = error.args[0]
+            refused, clash = error.args
     if refused:
-        form = _form(structure, name, char_name, level, choices, request.POST)
+        form = _form(structure, name, char_name, level, choices, request.POST, clash)
+        missing = [one for one in form['lock_clash'] if one not in form['locked']]
+        if missing and token:
+            form['locked'].extend(missing)
+            signer = _signer(char)
+            baseline = signer.unsign_object(token)
+            baseline[3]['locked'].extend(one['id'] for one in missing)
+            token = signer.sign_object(baseline)
         return _settings_page(request, structure, char, form, before, token, refused)
     page = options.starting_minimums(level, choices.preset)
     moved = level != before.level and any(

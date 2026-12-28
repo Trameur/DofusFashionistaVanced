@@ -122,8 +122,8 @@
                 {% blocktrans count n=total_views %}view{% plural %}views{% endblocktrans %}
             </div>
             <div class="profile-stat">
-                <span class="fm-st fm-st-builds" aria-hidden="true"></span> <span class="profile-stat-value">{{ builds|length }}</span>
-                {% blocktrans count n=builds|length %}shared build{% plural %}shared builds{% endblocktrans %}
+                <span class="fm-st fm-st-builds" aria-hidden="true"></span> <span class="profile-stat-value">{{ total_builds }}</span>
+                {% blocktrans count n=total_builds %}shared build{% plural %}shared builds{% endblocktrans %}
             </div>
         </div>
 

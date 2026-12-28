@@ -134,7 +134,7 @@
                 <input class="wk-input" type="search" id="wk-item-search" autocomplete="off" placeholder="{% trans "Name of an item" %}"></label>
             <div class="wk-found" id="wk-found" role="status" hidden></div>
             <p class="wk-items-title">{% trans "Locked items" %}</p>
-            <div class="wk-kept" data-kept="locked">{% for one in form.locked %}<label class="wk-check"><input type="checkbox" name="locked" value="{{ one.id }}" checked><span>{{ one.name }} <small>{% trans "Level" %} {{ one.level }}, {{ one.rarity }}</small></span></label>{% endfor %}</div>
+            <div class="wk-kept" data-kept="locked">{% for one in form.locked %}<label class="wk-check"><input type="checkbox" name="locked" value="{{ one.id }}" checked><span>{{ one.name }} <small>{% if one.removed %}{% trans "This item is no longer in the game." %}{% else %}{% trans "Level" %} {{ one.level }}, {{ one.rarity }}{% endif %}</small></span></label>{% endfor %}</div>
             <p class="wk-items-title">{% trans "Forbidden items" %}</p>
             <div class="wk-kept" data-kept="forbidden">{% for one in form.forbidden %}<label class="wk-check"><input type="checkbox" name="forbidden" value="{{ one.id }}" checked><span>{{ one.name }} <small>{% trans "Level" %} {{ one.level }}, {{ one.rarity }}</small></span></label>{% endfor %}</div>
             <p class="wk-help">{% trans "Untick an item to take it off its list." %}</p>
@@ -146,7 +146,8 @@
         <div class="wk-numbers"{% if form.starting_minimums %} id="wk-starting-minimums"
              data-by-level="{{ form.starting_minimums }}"{% if stored_level %}
              data-stored-level="{{ stored_level }}"
-             data-followed="{{ form.followed_minimums }}"{% endif %}{% endif %}>
+             data-followed="{{ form.followed_minimums }}"
+             data-stored="{{ form.stored_minimums }}"{% endif %}{% endif %}>
             {% for one in form.minimums %}<label class="wk-field">
                 <span>{% include "chardata/wakfu/game_text.html" with text=one.label %}</span>
                 <input class="wk-input" type="number" name="min_{{ one.key }}" min="0"

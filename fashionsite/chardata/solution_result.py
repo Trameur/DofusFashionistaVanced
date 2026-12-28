@@ -39,8 +39,10 @@ from fashionistapulp.modelresult import (characteristic_passives,
                                          sets_equipped_text,
                                          wisdom_per_ap_mp_dodge_point)
 from fashionistapulp.structure import get_structure, get_current_game_version
+from fashionistapulp.temporix import temporix_only_item_ids
 from chardata.spell_tips import spell_tip_for
 from chardata.forgemagie_transcendance import rune_name, rune_notice
+from chardata.piece_additions import exos_placed
 from chardata.transcendence_advice import best_transcendence
 from chardata.stat_icons import get_stat_icon_path
 from chardata.stat_range import format_stat_range
@@ -213,10 +215,12 @@ class SolutionResult:
                   'stats_base_json': json.dumps(r.get_stats_base()),
                   'stats_gear_json': json.dumps(r.get_stats_gear()),
                   'stats_total_json': json.dumps(r.get_stats_total()),
+                  'stat_caps_json': json.dumps(getattr(r, 'stat_caps', None) or {}),
                   'stat_sources_json': json.dumps(stat_sources(r)),
                   'exo_per_item': per_item,
                   'exo_points_json': json.dumps(getattr(r, 'exo_points', None)
                                                 if per_item else None),
+                  'piece_exos_json': json.dumps(piece_exos(r)),
                   'item_names': json.dumps(item_names),
                   'translated_item_names': json.dumps(translated_item_names),
                   'item_ids': json.dumps(item_ids),
@@ -301,11 +305,15 @@ def stat_sources(model_result):
     elif getattr(model_result, 'exos_are_placed', False):
         _add_placed_exos(model_result, add)
     else:
+        given = set()
         for stat_key, option in (('ap', 'ap_exo'), ('mp', 'mp_exo'),
                                  ('range', 'range_exo')):
             # The stored mp_exo value 'gelano' refers to the ring.
             if options.get(option) is True:
                 add(stat_key, _('Exotic bonus'), 1, 'exo')
+                given.add(stat_key)
+        if hasattr(model_result, 'exo_holders'):
+            _add_placed_exos(model_result, add, given)
 
     base_by_attr = model_input.get('base_stats_by_attr') or {}
     distributed = getattr(model_result, 'stats', None) or {}
@@ -357,6 +365,10 @@ def stat_sources(model_result):
             if over > 0:
                 add(stat_key, getattr(result_item, 'localized_name', None) or result_item.name,
                     -over, 'cap')
+    for stat_key, limit in (getattr(model_result, 'stat_caps', None) or {}).items():
+        over = running(stat_key) - limit['cap']
+        if over > 0:
+            add(stat_key, _('Above the caps of the game'), -over, 'cap')
 
     for lines in sources.values():
         lines.sort(key=lambda line: (line['kind'] == 'cap',
@@ -380,21 +392,29 @@ def _add_exos_per_piece(model_result, add):
             add(result_item.assumed_exo, label, 1, 'exo')
 
 
-def _add_placed_exos(model_result, add):
-    with_gelano = getattr(model_result, 'wears_the_exo_gelano', None)
-    seen = {'mp'} if with_gelano is not None and with_gelano() else set()
-    for result_item in getattr(model_result, 'item_list', None) or []:
-        if not result_item.item_added:
-            continue
-        name = (getattr(result_item, 'localized_name', None)
-                or getattr(result_item, 'name', ''))
-        keys = list(getattr(result_item, 'exo_overrides', None) or {})
-        if getattr(result_item, 'assumed_exo', None):
-            keys.append(result_item.assumed_exo)
-        for stat_key in keys:
-            if stat_key not in seen:
-                seen.add(stat_key)
-                add(stat_key, _('%(item)s, exo') % {'item': name}, 1, 'exo')
+def _add_placed_exos(model_result, add, given=()):
+    counted = model_result.exo_keys_counted()
+    for stat_key, result_item in model_result.exo_holders().items():
+        if stat_key in counted and stat_key not in given:
+            name = getattr(result_item, 'localized_name', None) or result_item.name
+            add(stat_key, _('%(item)s, exo') % {'item': name}, 1, 'exo')
+
+
+def piece_exos(model_result):
+    """What the page needs to keep the one exo point of each stat on the piece that gives it, None where every piece counts its own."""
+    if exo_per_item(get_current_game_version()):
+        return None
+    counted = model_result.exo_keys_counted()
+    holders = model_result.exo_holders()
+    typed = {str(result_item.id): list(result_item.exo_overrides)
+             for result_item in model_result.item_list
+             if result_item.item_added and result_item.exo_overrides}
+    return {'points': {key: int(key in counted) for key, _option in EXO_OPTIONS},
+            'holders': {key: result_item.slot for key, result_item in holders.items()},
+            'placed': [key for key, result_item in holders.items()
+                       if result_item.assumed_exo == key or key not in counted],
+            'on_pieces': model_result.exos_are_placed,
+            'typed': typed}
 
 
 def _wearer_level(model_result):
@@ -422,22 +442,26 @@ def evolve_result_item(result_item, r=None, char_class=None, gender=None, char_n
         if not result_item.file:
             logger.debug('No item and no slot for picture.')
         return
-    exo_overrides = getattr(result_item, 'exo_overrides', {}) or {}
+    exo_overrides = (r.typed_exos(result_item) if r is not None
+                     else getattr(result_item, 'exo_overrides', {}) or {})
     base_stats = getattr(result_item, 'base_stats', None)
     merged_stats = dict(result_item.stats)
     for stat_key, override_val in exo_overrides.items():
-        merged_stats[stat_key] = override_val
+        merged_stats[stat_key] = min(override_val, result_item.stats.get(stat_key, 0) + 1)
+    assumed_exo = getattr(result_item, 'assumed_exo', None)
+    if (assumed_exo and result_item.stats.get(assumed_exo, 0) < 0
+            and exos_placed(get_current_game_version())):
+        merged_stats[assumed_exo] = result_item.stats[assumed_exo] + 1
     stats_from_result_item = sorted(iter(merged_stats.items()),
                                     key=lambda x: STAT_ORDER[x[0]])
 
     # DofusBook marks both changed base lines and added lines.
-    result_item.has_exo = base_stats is not None and (bool(exo_overrides) or any(
+    result_item.has_exo = base_stats is not None and (bool(set(exo_overrides) - {assumed_exo}) or any(
         value and key not in base_stats
         for key, value in result_item.stats.items()))
     result_item.has_forge = base_stats is not None and any(
         result_item.stats.get(key, 0) != value
         for key, value in base_stats.items())
-    assumed_exo = getattr(result_item, 'assumed_exo', None)
     result_item.assumed_exo_label = _(STAT_KEY_TO_NAME[assumed_exo]) if assumed_exo else None
 
     result_item.dracorune_label = dracorune_label(result_item)
@@ -526,6 +550,12 @@ def evolve_result_item(result_item, r=None, char_class=None, gender=None, char_n
 
     if result_item.weird_conditions['prysmaradite']:
         result_item.condition_lines.append(PrysmaraditeConditionLine(r))
+
+    if r is not None and result_item.id in temporix_only_item_ids(get_structure()):
+        line = TextConditionLine(_('TemporiX only'))
+        if r.not_on_its_servers(result_item):
+            line.formatting = '#r'
+        result_item.condition_lines.append(line)
 
     if getattr(result_item, 'unusable', False):
         line = TextConditionLine(unusable_condition_text())

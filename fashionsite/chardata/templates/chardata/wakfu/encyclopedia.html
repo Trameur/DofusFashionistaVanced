@@ -89,7 +89,7 @@
 
         <div class="encyclopedia-stat-filters">
             <b>{% trans "Stat filters (minimum value)" %}</b>
-            <div id="stat-filter-list">
+            <div id="stat-filter-list" data-max-rows="{{ max_stat_rows }}">
                 {% for stat_row in selected_stat_rows %}
                 {% with chosen=stat_row.key %}
                 <div class="encyclopedia-stat-row">
@@ -120,7 +120,7 @@
 
         <div class="encyclopedia-stat-filters">
             <b>{% trans "Order by stats" %}</b>
-            <div id="stat-order-list">
+            <div id="stat-order-list" data-max-rows="{{ max_order_rows }}">
                 {% for order_row in selected_order_rows %}
                 {% with chosen=order_row.key %}
                 <div class="encyclopedia-order-row">

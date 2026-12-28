@@ -63,10 +63,7 @@ class EveryCreationChecksTheCapTests(_Capped):
         _build(self.user, 'One')
         _build(self.user, 'Two')
         made = Char.objects.get(owner=None)
-        with mock.patch.object(create_project_view, 'get_anon_char_ids',
-                               return_value={'dofus3': made.pk}):
-            self.client.force_login(self.user)
-            self.client.post('/saveprojecttouser/')
+        self.client.force_login(self.user)
         made.refresh_from_db()
         self.assertEqual(self.user, made.owner)
 

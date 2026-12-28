@@ -105,7 +105,8 @@ class TheGalleryFollowsTheRollsTests(TestCase):
         self.neighbour.save()
         self.assertEqual({'Neighbour'}, set(self.vitality('?hide_invalid=1&search=Neighbour')))
         RateCounter.objects.update(window_start=timezone.now() - 2 * STALE_AFTER)
-        note_hit('another key', 60)
+        with self.captureOnCommitCallbacks(execute=True):
+            note_hit('another key', 60)
         self.assertFalse(last_changes('dofus3'))
         caches['default'].clear()
         opened = []

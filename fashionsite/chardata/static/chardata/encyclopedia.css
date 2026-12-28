@@ -114,6 +114,10 @@
 .encyclopedia-small-btn-danger {
     opacity: 0.92;
 }
+.encyclopedia-small-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
 .encyclopedia-actions {
     margin-top: 12px;
     display: flex;

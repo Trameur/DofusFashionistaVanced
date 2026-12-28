@@ -225,6 +225,12 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        @media (width < 700px) {
+            .featured-build-name {
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+        }
         .featured-build-meta { font-size: 0.85em; }
         .featured-build-patch { margin-top: 2px; font-size: 0.75em; }
         .featured-build-patch .build-patch-badge {

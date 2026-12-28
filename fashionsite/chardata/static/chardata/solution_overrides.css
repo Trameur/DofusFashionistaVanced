@@ -408,3 +408,27 @@ html.fm-enhanced .build-card-size[aria-pressed="true"] {
 .build-card-feedback:empty {
     display: none;
 }
+
+html.fm-enhanced .sol-stat-edit-row > input[type="number"],
+html.fm-enhanced .sol-stat-add-row > input[type="number"] {
+    width: 64px !important;
+    padding: 9px 4px !important;
+}
+
+@media (max-width: 480px) {
+    html.fm-enhanced .sol-stat-edit-row > input[type="number"],
+    html.fm-enhanced .sol-stat-add-row > input[type="number"] {
+        width: 54px !important;
+        padding: 9px 3px !important;
+    }
+
+    html.fm-enhanced .sol-stat-edit-row > span:not(.save-feedback) {
+        font-size: 0.86em;
+    }
+}
+
+@media (max-width: 380px) {
+    html.fm-enhanced .sol-stat-edit-row > img {
+        display: none;
+    }
+}

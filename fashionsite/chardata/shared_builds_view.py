@@ -32,7 +32,7 @@ import logging
 import json
 import pickle
 
-from chardata import gallery_filters
+from chardata import gallery_filters, public_counts
 from chardata.translation_util import (LOCALIZED_CHARACTER_CLASSES,
                                        localized_stat_name)
 from chardata.data_versions import build_patch_info
@@ -79,7 +79,7 @@ SHARED_BUILD_META_CACHE_TIMEOUT = 6 * 60 * 60
 
 # Below this many shared builds a class page is noindex and out of the sitemap
 CLASS_PAGE_MIN_BUILDS = 10
-CLASS_COUNTS_CACHE_TIMEOUT = 10 * 60
+CLASS_COUNTS_CACHE_TIMEOUT = public_counts.LONGEST_KEPT_COUNT_SECONDS
 LEVEL_RANGES = ((1, 49), (50, 99), (100, 149), (150, 199), (200, 200))
 
 
@@ -99,7 +99,7 @@ def _meta_cache_key(pk, modified_time, game_version='dofus3', gender=0, owner_id
     parts = (pk, game_version, modified_time, gender, owner_id, inventory_time, forge,
              solution_stamp, revision or gallery_filters.data_revision(game_version),
              get_supported_language())
-    return 'shared-build-meta-v9-' + hashlib.sha256(repr(parts).encode()).hexdigest()
+    return 'shared-build-meta-v10-' + hashlib.sha256(repr(parts).encode()).hexdigest()
 
 
 def _get_shared_build_meta_cache_key(char, changes=None, revision=None):
@@ -235,7 +235,7 @@ def _open_build(char, card=True, page=None):
         meta['temporix'] = bool(solved_options.get('temporix'))
         if card:
             meta['solver_proven'], meta['solver_tolerance'], meta['solver_above_zero'] = (
-                stated_proof(char, minimal_solution) if page is None or repaired else page[2])
+                stated_proof(char, minimal_solution, weigh=False) if page is None or repaired else page[2])
             meta['preview_items'] = _get_preview_items(
                 minimal_solution, structure, game_version)
         acquisition_entries = []
@@ -342,7 +342,7 @@ def _class_level_counts(game_version):
     """{char_class: (shared builds, {level range: shared builds})}."""
     if not is_served(game_version):
         return {}
-    key = 'shared-builds-class-levels-v1-%s' % game_version
+    key = 'shared-builds-class-levels-v1-%s-%s' % (game_version, public_counts.mark(game_version))
     counts = cache.get(key)
     if counts is None:
         counts = {}

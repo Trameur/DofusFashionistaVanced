@@ -91,12 +91,12 @@ def words_of_page(name):
     found = set()
     for template in seen:
         with io.open(os.path.join(TEMPLATES, template), encoding='utf-8', errors='ignore') as handle:
-            found |= set(re.findall(r'[A-Za-z_][\w-]*', handle.read()))
+            found |= set(re.findall(r'(?<![\w-])[A-Za-z_][\w-]*', handle.read()))
     for script in scripts:
         path = os.path.join(STATIC, script)
         if os.path.exists(path) and not script.endswith('.min.js'):
             with io.open(path, encoding='utf-8', errors='ignore') as handle:
-                found |= set(re.findall(r'[A-Za-z_][\w-]*', handle.read()))
+                found |= set(re.findall(r'(?<![\w-])[A-Za-z_][\w-]*', handle.read()))
     return found
 
 

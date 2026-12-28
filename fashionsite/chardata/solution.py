@@ -22,6 +22,7 @@ import copy
 import pickle
 from django.utils import timezone
 from django.utils.formats import number_format
+from chardata import public_counts
 from chardata.util import get_stats_and_scrolled
 from chardata.inventory_solver import get_effective_stat_overrides
 from chardata.legacy_ids import repair_minimal_solution
@@ -144,3 +145,5 @@ def set_minimal_solution(char, solution, also=None):
     else:
         char.save(update_fields=SOLUTION_FIELDS + tuple(also)
                   + (('link_shared',) if published else ()))
+    if published and not char.deleted:
+        public_counts.after_commit(char.game_version)

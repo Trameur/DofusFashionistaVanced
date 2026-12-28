@@ -104,7 +104,7 @@
         build.base = buildBase(build);
         arr.push(build);
         if (!save(arr)) {
-            flash(t.failed || 'Could not save');
+            flash(t.failed || 'Could not save', true);
             return;
         }
         render();
@@ -192,14 +192,14 @@
             '</div>';
     }
 
-    function flash(msg) {
+    function flash(msg, failed) {
         var f = document.getElementById('cc-toast');
         if (!f) {
             f = document.createElement('div');
             f.id = 'cc-toast';
-            f.className = 'cc-toast';
             document.body.appendChild(f);
         }
+        f.className = failed ? 'cc-toast cc-toast-failed' : 'cc-toast';
         f.textContent = msg;
         f.classList.add('cc-toast-show');
         clearTimeout(f._t);

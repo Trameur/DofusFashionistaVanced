@@ -67,6 +67,8 @@ TOTAL = 'tl'
 UNREACHED = 'un'
 # LP variable: the ferocity past the critical cap
 WASTED = 'ws'
+# LP variable: the set's total reaches a step of its MP or its WP
+RESOURCE_STEP = 'rs'
 # A conversion share is stored with this many decimals
 SHARE_SCALE = 10 ** 6
 FIRST_UNION = 1000
@@ -228,6 +230,13 @@ class WakfuBuild:
     ap_values: optional {AP total: worth}, base included; the set is then worth
     the entry of its AP total instead of weights['ap'] per AP.
 
+    resource_steps: optional {stat key: ((total, worth), ...)}, base included; the set is
+    worth that much more once its total in the fight reaches each of them.
+
+    moves_at: optional {stat key: total}, the totals the weights are the slopes at. A state of a
+    piece that converts a stat is counted for what it moves on these totals, not on the set's
+    own; without them it is left out.
+
     locked: (item id, position or None) pairs; each item is worn, in that
     position when one is given. A lock the rules cannot honour raises
     ValueError here, before any solve. After solve(), reason says why a solve
@@ -268,13 +277,16 @@ class WakfuBuild:
                  class_id=None, state=None, aptitudes=None, battleground=False,
                  levels=None, runes=None, rune_tier=None, sublimations=None,
                  passives=None, opt_in=None, fight_constants=None,
-                 start=None, prune_locked_positions=False):
+                 start=None, prune_locked_positions=False, resource_steps=None, moves_at=None):
         self.structure = structure
+        self.resource_steps = dict(resource_steps or {})
+        self.moves_at = moves_at
         # {variable name: value} the solver starts from, none: it starts cold
         self.start = start
         # A position a lock names offers only its locked piece
         self.prune_locked_positions = prune_locked_positions
         # {stat key: value} added to the fight totals as lines no choice changes
+        self._fight_held = fight_constants is not None
         self._constant_fight = {key: value for key, value in (fight_constants or {}).items()
                                 if value}
         self.sublimation_mode, self.passive_mode = wakfu_sublimations.read_options(
@@ -632,6 +644,7 @@ class WakfuBuild:
         self._minimums()
         self._locked()
         self._ap_total()
+        self._resource_rows()
         self._stat_gates()
         self._item_relations()
         self._objective()
@@ -830,6 +843,8 @@ class WakfuBuild:
         self._gear_lines = collections.defaultdict(lambda: collections.defaultdict(
             collections.Counter))
         self._gear_worth = collections.Counter()
+        # {(item id, state): the lines counted for it} of the states that are not plain
+        self._gear_conversions = {}
         self._column_worth = []
         self._clamps = {}
         self._fight_totals = {}
@@ -966,10 +981,17 @@ class WakfuBuild:
         for item, position in self._placements:
             for state, level in block.GEAR_STATES.get(item.id, ()):
                 entry = block.STATES[state]
-                if not wakfu_sublimations.is_plain(entry):
-                    self.notes.append('gear state %d has a condition, it is left out' % state)
-                    continue
                 at = wakfu_sublimations.counted_level([level], entry['cap'])
+                if not wakfu_sublimations.is_plain(entry):
+                    lines = (None if self.moves_at is None else
+                             wakfu_sublimations.converted_lines(entry, at, self.moves_at,
+                                                                self.level))
+                    self._gear_conversions[(item.id, state)] = lines or {}
+                    if lines is None:
+                        self.notes.append('gear state %d has a condition, it is left out' % state)
+                    else:
+                        self._count_gear_lines(item, position, lines.items(), read)
+                    continue
                 values = [(key, wakfu_sublimations.value_at(p0, p1, at))
                           for _family, key, p0, p1, _guards in entry['lines']]
                 values += [(key, wakfu_sublimations.level_share(p0, p1, at, self.level))
@@ -977,11 +999,14 @@ class WakfuBuild:
                 for number in entry.get('placed', ()):
                     key, value = values[number]
                     self._gear_placed[key][position][self._name(item, position)] += value
-                for key, value in values:
-                    if value and (key in read or self._plain_weight(key)):
-                        name = self._name(item, position)
-                        self._gear_lines[key][position][name] += value
-                        self._gear_worth[name] += value * self._plain_weight(key)
+                self._count_gear_lines(item, position, values, read)
+
+    def _count_gear_lines(self, item, position, values, read):
+        for key, value in values:
+            if value and (key in read or self._plain_weight(key)):
+                name = self._name(item, position)
+                self._gear_lines[key][position][name] += value
+                self._gear_worth[name] += value * self._plain_weight(key)
 
     def _gear_state_part(self, key, placed=False):
         terms = []
@@ -1012,11 +1037,13 @@ class WakfuBuild:
         """Columns and rows of the sublimations, the gear states and the passives."""
         self._reset_states()
         block = self._block
-        if block is None or not self._fight_on:
+        if block is None or not (self._fight_on or self._fight_held):
             return
         rules = wakfu_sublimations
         read = set(self._read_stat_keys())
         self._gear_state_lines(read)
+        if not self._fight_on:
+            return
         most = collections.defaultdict(int)
         kinds_at = collections.defaultdict(set)
         for item, position in self._placements:
@@ -1621,8 +1648,9 @@ class WakfuBuild:
                 column = self._rune_columns.get((position, socket.rune, band))
                 if socket.rune is not None and column is not None:
                     total += column[1] * self._plain_weight(column[2]) + UNSPENT_COST
-        lines, _reports = self._fight_lines(worn)
-        total += sum(value * self._plain_weight(key) for key, value in lines.items())
+        lines, reports = self._fight_lines(worn)
+        total += sum(value * self._plain_weight(key)
+                     for key, value in self._as_counted(lines, reports, worn).items())
         given = [getattr(worn, name, None) or () for name in ('sublimations', 'specials',
                                                               'passives')]
         total += UNSPENT_COST * sum(len(one) for one in given)
@@ -1630,8 +1658,23 @@ class WakfuBuild:
             reached = self.totals(worn)['ap']
             if reached in self._ap_totals():
                 total += self.ap_values.get(reached, min(self.ap_values.values()))
+        if self.resource_steps:
+            held = self.totals(worn)
+            total += sum(worth for key, at, worth in self._steps_in_reach()
+                         if held.get(key, 0) >= at)
         past = self.totals(worn).get('ferocity', 0) - ferocity_room()
         return total - max(0, past) * max(0, self._plain_weight('ferocity'))
+
+    def _as_counted(self, lines, reports, worn):
+        """The lines of a set with those of its pieces' conversions as the objective has them."""
+        lines, ids = collections.Counter(lines), {item.id for item in worn.values()}
+        held = [(state, counted) for (ident, state), counted in self._gear_conversions.items()
+                if ident in ids]
+        for state in {state for state, _counted in held}.intersection(reports):
+            lines.subtract(reports[state].lines)
+        for _state, counted in held:
+            lines.update(counted)
+        return lines
 
     def _one_item_per_slot(self):
         """One item per slot, exactly one when full_set."""
@@ -1848,6 +1891,25 @@ class WakfuBuild:
         parcels.extend(base.terms)
         self.problem.restriction_eq(0, parcels)
 
+    def _steps_in_reach(self):
+        """[(stat key, total, worth)] of the resource steps some sets reach and others miss."""
+        found = []
+        for key, steps in self.resource_steps.items():
+            total = self.fight_total_expr(key)
+            found.extend((key, at, worth) for at, worth in steps
+                         if total.low + total.lowest < at <= total.high + total.highest)
+        return found
+
+    def _resource_rows(self):
+        """One column per resource step in reach, at 1 only where the set's total reaches it."""
+        for key, at, _worth in self._steps_in_reach():
+            name = '%s_%d' % (key, at)
+            total = self.fight_total_expr(key)
+            self.problem.setup_variable(RESOURCE_STEP, name, 0, 1)
+            self.problem.restriction_lt_eq(
+                -total.lowest, [(at - total.low - total.lowest, RESOURCE_STEP, name)] + [
+                    (-value, category, column) for value, category, column in total.terms])
+
     def _variables_of(self, item):
         return [self._name(one, position) for one, position in self._placements
                 if one.id == item.id]
@@ -1973,6 +2035,8 @@ class WakfuBuild:
             floor = min(self.ap_values.values())
             for total in self._ap_totals():
                 self.problem.add_to_of(AP_TOTAL, total, self.ap_values.get(total, floor))
+        for key, at, worth in self._steps_in_reach():
+            self.problem.add_to_of(RESOURCE_STEP, '%s_%d' % (key, at), worth)
         self._wasted_ferocity()
         self.problem.finish_objective_function()
 

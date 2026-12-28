@@ -27,7 +27,7 @@ from fashionistapulp import weapon_forge
 from fashionistapulp.game_versions import get_game_version, switcher_order, version_keys
 from fashionistapulp.structure import (PET_VARIANT_ID_BASE, fits_the_class,
                                        get_structure, level_to_wear)
-from fashionistapulp.temporix import version_has_temporix
+from fashionistapulp.temporix import temporix_only_item_ids, version_has_temporix
 
 logger = logging.getLogger(__name__)
 
@@ -327,6 +327,7 @@ class Reading:
         self.worn_twice = []
         self.different_rolls = []
         self.not_wearable = []
+        self.temporix_only = []
         self.gelano_mp = False
         self.build = None
 
@@ -656,6 +657,7 @@ def _resolve(reading, entries):
     mounts = (_mounts(structure) if any(kind == 'mount' for _i, _a, kind, _l in entries)
               else {})
     gelanos = _gelanos(structure)
+    banned = set() if reading.temporix else temporix_only_item_ids(structure)
     free = dict(TYPE_NAME_TO_SLOT_NUMBER)
     worn = {}
     item_ids, missing, wrong_game, left_out = [], [], [], []
@@ -691,7 +693,9 @@ def _resolve(reading, entries):
                       'level': item.level})
         if item.removed:
             reading.warn('removed_item', path, id=ankama)
-        if getattr(item, 'unusable', False):
+        if item.id in banned or getattr(item, 'unusable', False):
+            if item.id in banned:
+                reading.temporix_only.append(name)
             reading.warn('unequippable_item', path, id=ankama)
             reading.not_wearable.append(item.id)
             continue
@@ -746,7 +750,9 @@ def _resolve(reading, entries):
         if sent:
             rolls[item.id] = sent
         for line in detail:
-            if line['limit'] is not None:
+            if line.get('refused_exo'):
+                reading.warn('exo_not_on_piece', '%s.stats[%d]' % (path, numbers[line['key']]))
+            elif line['limit'] is not None:
                 reading.warn('stat_out_of_reach',
                              '%s.stats[%d]' % (path, numbers[line['key']]), limit=line['limit'])
             elif line['out_of_range']:
@@ -900,7 +906,10 @@ def read_build(text, language='en'):
     payload = parse_json(text)
     reading = check(payload, language)
     if not reading.valid:
-        raise FormatError(reading.errors[0]['code'], reading.source)
+        error = FormatError(reading.errors[0]['code'], reading.source)
+        if error.reason == 'no_known_item':
+            error.temporix_only = reading.temporix_only
+        raise error
     reading.build['warnings'] = _issues(reading.warnings, language)
     return reading.build
 
@@ -1008,11 +1017,12 @@ def export_build(char):
         set_current_game_version(previous)
 
 
-def _solution_with_additions(char, minimal):
-    """Rebuild the worn solution for legacy Retro exos and additions saved by slot."""
+def _solution_with_additions(char, minimal, overrides):
+    """Rebuild the worn solution for legacy Retro exos, customized rolls and additions saved by slot."""
     legacy = exo_per_item(char.game_version) and not getattr(minimal, 'exo_option_tops_owned', False)
-    if not legacy and all(getattr(minimal, key, None) is None
-                          for key in ('placed_exos', 'dracorunes', 'transcendences')):
+    if not legacy and not overrides and all(
+            getattr(minimal, key, None) is None
+            for key in ('placed_exos', 'dracorunes', 'transcendences')):
         return None
     from chardata.solution import get_solution_from_minimal
     try:
@@ -1027,6 +1037,14 @@ def _additions_of(worn, slot):
     held = (('dracorune', worn.dracorunes), ('transcendence', worn.transcendences),
             ('exo', worn.placed_exos))
     return {field: found[slot][1] for field, found in held if found and slot in found}
+
+
+def exos_to_forge(options, worn):
+    if worn is not None and not worn.exo_option_tops_owned:
+        return {key: sum(1 for item in worn.item_list
+                         if item.item_added and item.assumed_exo == key)
+                for key, _option in EXOS}
+    return {key: exo_count(options.get(option)) for key, option in EXOS}
 
 
 def _export(char):
@@ -1045,7 +1063,9 @@ def _export(char):
     per_slot = getattr(minimal, 'item_per_slot', None) or {}
     overrides = get_effective_stat_overrides(char) or {}
     gelanos = _gelanos(structure)
-    worn = _solution_with_additions(char, minimal)
+    worn = _solution_with_additions(char, minimal, overrides)
+    if worn is not None:
+        overrides = worn.shown_overrides(overrides)
     items = []
     for slot in slots_for(char.game_version):
         stored = per_slot.get(slot)
@@ -1088,13 +1108,7 @@ def _export(char):
                           for field, name in CHARACTERISTICS}
     options = get_options(char)
     if exo_per_item(char.game_version):
-        if worn is not None and not worn.exo_option_tops_owned:
-            payload['exos'] = {key: sum(1 for item in worn.item_list
-                                        if item.item_added and item.assumed_exo == key)
-                               for key, _option in EXOS}
-        else:
-            payload['exos'] = {key: exo_count(options.get(option))
-                               for key, option in EXOS}
+        payload['exos'] = exos_to_forge(options, worn)
     elif getattr(minimal, 'placed_exos', None) is not None:
         placed = {key for _item_id, key in ((worn and worn.placed_exos) or {}).values()}
         payload['exos'] = {key: key in placed for key, _option in EXOS}

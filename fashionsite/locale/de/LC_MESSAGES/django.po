@@ -3297,6 +3297,9 @@ msgstr "Gesamt"
 msgid "Characteristics points:"
 msgstr "Eigenschaftspunkte:"
 
+msgid "Characteristic points over what this level gives: {points}. Take some back or raise the level."
+msgstr "Eigenschaftspunkte über dem, was diese Stufe gibt: {points}. Nimm welche zurück oder erhöhe die Stufe."
+
 #: .\chardata\templates\chardata\chardata.html:42
 msgid "Reset to Zero"
 msgstr "Auf Null zurücksetzen"
@@ -7063,6 +7066,9 @@ msgstr "Mit anderen Gegenständen geteilt: insgesamt {total} benötigt, {missing
 msgid "Saved"
 msgstr "Gespeichert"
 
+msgid "Your stock changed. You now see the current counts."
+msgstr "Dein Vorrat hat sich geändert. Du siehst jetzt die aktuellen Mengen."
+
 #: .\chardata\templates\chardata\workshop.html:116
 msgid "Could not save"
 msgstr "Speichern fehlgeschlagen"
@@ -10753,6 +10759,11 @@ msgstr "Wahl des Optimierers"
 msgid "Lock the piece to keep a rune on it."
 msgstr "Sperre das Teil, um eine Rune darauf zu behalten."
 
+#: chardata/piece_additions.py
+#, python-format
+msgid "Lock removed: %(item)s (%(addition)s)"
+msgstr "Sperre entfernt: %(item)s (%(addition)s)"
+
 #: chardata/templates/chardata/solution_additions.html
 msgid "Lock the piece to keep an exo on it."
 msgstr "Sperre das Teil, um ein Exo darauf zu behalten."
@@ -10760,6 +10771,20 @@ msgstr "Sperre das Teil, um ein Exo darauf zu behalten."
 #: chardata/templates/chardata/solution_additions.html
 msgid "Lock the piece to keep a rune or an exo on it."
 msgstr "Sperre das Teil, um eine Rune oder ein Exo darauf zu behalten."
+
+#: chardata/piece_additions.py
+#, python-format
+msgid "The locked rune is not used: the global %(stat)s exo is on."
+msgstr "Die gesperrte Rune wird nicht verwendet: Das globale Exo auf %(stat)s ist aktiv."
+
+#: chardata/piece_additions.py
+#, python-format
+msgid "The locked exo is not used: the global %(stat)s exo is on."
+msgstr "Das gesperrte Exo wird nicht verwendet: Das globale Exo auf %(stat)s ist aktiv."
+
+#: chardata/piece_additions.py
+msgid "The locked exo is not used: exos are set to Global."
+msgstr "Das gesperrte Exo wird nicht verwendet: Die Exos stehen auf Global."
 
 #: chardata/piece_additions.py
 msgid "No Dracorune"
@@ -11099,8 +11124,8 @@ msgstr "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuche es
 
 #: chardata/manage_account_view.py
 #, python-format
-msgid "We have sent a link to %(address)s. Your email address changes when you open it."
-msgstr "Wir haben einen Link an %(address)s gesendet. Deine E-Mail-Adresse ändert sich, sobald du ihn öffnest."
+msgid "We have sent a link to %(address)s. Open it and press the button on that page to change your email address."
+msgstr "Wir haben einen Link an %(address)s gesendet. Öffne ihn und klicke auf der Seite auf den Button, um deine E-Mail-Adresse zu ändern."
 
 #: chardata/manage_account_view.py
 msgid "Your email address was changed on The Dofus Fashionista"
@@ -13495,6 +13520,12 @@ msgstr "Dieses Ergebnis stammt aus einer Standard-Suche, weil die längere, die 
 msgid "Piece locked: the next searches keep it."
 msgstr "Teil festgelegt: Die nächsten Suchen behalten es."
 
+msgid "Nothing was changed: this piece cannot be locked together with the ones you locked before. Unlock one of them first."
+msgstr "Nichts wurde geändert: Dieses Teil lässt sich nicht zusammen mit den schon festgelegten festlegen. Gib zuerst eines davon frei."
+
+msgid "Nothing was changed: this character cannot wear this piece as it is."
+msgstr "Nichts wurde geändert: Dieser Charakter kann dieses Teil so nicht tragen."
+
 msgid "Piece unlocked."
 msgstr "Teil freigegeben."
 
@@ -14421,6 +14452,9 @@ msgstr "Verboten"
 msgid "A locked item is above the level of your character. Unlock it or raise the level."
 msgstr "Ein festgelegter Gegenstand liegt über der Stufe deines Charakters. Gib ihn frei oder erhöhe die Stufe."
 
+msgid "This character cannot wear these locked items as they are. Unlock at least one of them:"
+msgstr "Dieser Charakter kann diese festgelegten Gegenstände so nicht tragen. Gib mindestens einen davon frei:"
+
 msgid "The lowest item level is above the level of your character. Lower it or raise the level."
 msgstr "Die niedrigste Gegenstandsstufe liegt über der Stufe deines Charakters. Senke sie oder erhöhe die Stufe."
 
@@ -15125,3 +15159,16 @@ msgid "Comment"
 msgid_plural "Comments"
 msgstr[0] "Kommentar"
 msgstr[1] "Kommentare"
+
+#: chardata/templates/chardata/password_link_expired.html
+msgid "This link has expired or was already used. Ask for a new one to choose your password."
+msgstr "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordere einen neuen an, um dein Passwort zu wählen."
+
+#: chardata/templates/chardata/password_link_expired.html
+msgid "Get a new link"
+msgstr "Neuen Link anfordern"
+
+#: chardata/templates/chardata/smart_build.html
+#, python-format
+msgid "%(requested)s is unavailable in this version. We used %(chosen)s instead."
+msgstr "%(requested)s gibt es in dieser Version nicht. Wir haben stattdessen %(chosen)s für dich gewählt."

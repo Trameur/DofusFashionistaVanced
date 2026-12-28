@@ -5732,7 +5732,8 @@ class RateCounterTests(TestCase):
         RateCounter.objects.create(
             key='ancient', count=3,
             window_start=timezone.now() - datetime.timedelta(days=2))
-        note_hit('brand-new', 900)
+        with self.captureOnCommitCallbacks(execute=True):
+            note_hit('brand-new', 900)
         self.assertEqual(['brand-new'],
                          list(RateCounter.objects.values_list('key', flat=True)))
 
@@ -5988,22 +5989,25 @@ class CommentNotificationLanguageTests(TestCase):
 
     def test_account_page_saves_email_language(self):
         from django.contrib.auth.models import User
-        from chardata.models import UserAlias
+        from chardata.user_preferences import email_language
         user = User.objects.create_user('settings-user', 's@test.local', 'pw-42-solid')
         self.client.force_login(user)
         resp = self.client.get('/manageaccount/')
         self.assertContains(resp, 'email_language')
-        resp = self.client.post('/saveaccount/', {'alias': 'Testeur', 'email_language': 'es'})
+        resp = self.client.post('/saveaccount/', {'alias': 'Testeur', 'email_language': 'es',
+                                                  'email_language_shown': ''})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['email_language'], 'es')
-        self.assertEqual(UserAlias.objects.get(user=user).language, 'es')
-        self.client.post('/saveaccount/', {'alias': 'Testeur', 'email_language': 'xx'})
-        self.assertEqual(UserAlias.objects.get(user=user).language, 'es')
+        self.assertEqual(email_language(user), 'es')
+        self.client.post('/saveaccount/', {'alias': 'Testeur', 'email_language': 'xx',
+                                           'email_language_shown': 'es'})
+        self.assertEqual(email_language(user), 'es')
         self.client.post('/saveaccount/', {'alias': 'Testeur'})
-        self.assertEqual(UserAlias.objects.get(user=user).language, 'es')
+        self.assertEqual(email_language(user), 'es')
         # The empty value is the "Automatic" option.
-        self.client.post('/saveaccount/', {'alias': 'Testeur', 'email_language': ''})
-        self.assertIsNone(UserAlias.objects.get(user=user).language)
+        self.client.post('/saveaccount/', {'alias': 'Testeur', 'email_language': '',
+                                           'email_language_shown': 'es'})
+        self.assertEqual(email_language(user), '')
 
     def test_notification_email_uses_owner_language(self):
         from django.contrib.auth.models import User

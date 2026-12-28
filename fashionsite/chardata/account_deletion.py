@@ -23,6 +23,7 @@ from django.db import DatabaseError, transaction
 from django.db.models import Q
 from social_django.models import UserSocialAuth
 
+from chardata import public_counts
 from chardata.build_card import forget_cards
 from chardata.models import BuildTag, Char, LongSearch, PageHit, UserAlias
 from chardata.rate_limit import clear_hits
@@ -44,14 +45,18 @@ def may_be_deleted(user):
     return flags is not None and not flags['is_superuser'] and not flags['is_staff']
 
 
-def destroy_account(user_pk):
+def destroy_account(user_pk, check=None):
     """Removes the account and detaches its builds. None when there is nothing to remove.
 
     A DatabaseError leaves everything as it was.
     """
     with transaction.atomic():
         user = User.objects.select_for_update().filter(pk=user_pk).first()
-        if user is None or user.is_superuser or user.is_staff:
+        if user is None:
+            return None
+        if check is not None:
+            check(user)
+        if user.is_superuser or user.is_staff:
             return None
         alias_row = UserAlias.objects.filter(user=user).first()
         deleted = DeletedAccount(
@@ -60,6 +65,8 @@ def destroy_account(user_pk):
             address=user.email or '',
             build_ids=list(Char.objects.select_for_update().filter(owner=user)
                            .order_by('pk').values_list('pk', flat=True)))
+        versions = set(Char.objects.filter(owner=user, link_shared=True, deleted=False)
+                       .values_list('game_version', flat=True))
         social_ids = [str(pk) for pk in
                       UserSocialAuth.objects.filter(user=user).values_list('pk', flat=True)]
         # Typed by the owner, so gone with the account; the rest of a build goes at the purge
@@ -72,6 +79,8 @@ def destroy_account(user_pk):
             | Q(content_type=ContentType.objects.get_for_model(UserSocialAuth),
                 object_id__in=social_ids)).delete()
         user.delete()
+        for version in versions:
+            public_counts.after_commit(version)
     forget_cards(deleted.build_ids)
     return deleted
 

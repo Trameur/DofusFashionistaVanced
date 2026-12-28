@@ -29,6 +29,7 @@ function login(username, password, then) {
 
 function changePassword(username, password, newPassword){
     $("#change-succesful").empty();
+    $("#wrong-password-error").empty();
     if (newPassword.length < minPasswordLength()) {
         $("#password-error").text(shortPasswordMessage());
         return;
@@ -101,11 +102,11 @@ function validate_password() {
 }
 
 function validateEmail(email) {
-    var re = /\S+@\S+\.\S+/;
+    var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
 }
 
-function registerSubmit(e) {
+function registrationIsValid() {
     var username = $("#register-username").val();
     var password = $("#password").val();
     var email = $("#email").val();
@@ -123,10 +124,13 @@ function registerSubmit(e) {
     } else if (password.length < minPasswordLength()) {
         failed = true;
         $("#password-error").text(shortPasswordMessage());
+    } else if (password !== $("#password-confirm").val()) {
+        failed = true;
+        $("#password-error").text(gettext("The passwords don't match. Please try again."));
     } else {
         $("#password-error").empty();
     }
-    if (email === "" || email.indexOf("@") < 1 || email.indexOf(".") < 3) {
+    if (!validateEmail(email)) {
         failed = true;
         $("#email-error").text(gettext("You need to enter a valid email."));
     } else {
@@ -134,9 +138,13 @@ function registerSubmit(e) {
     }
     
     if (!failed) {
-        var hash = hashPassword(password);
-        $("#password-actual").val(hash);
-    } else {
+        $("#password-actual").val(hashPassword(password));
+    }
+    return !failed;
+}
+
+function registerSubmit(e) {
+    if (!registrationIsValid()) {
         e.preventDefault();
     }
 }

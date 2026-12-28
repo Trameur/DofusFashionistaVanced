@@ -80,13 +80,13 @@
     <br>
     <br>
     <div align="center">
-        <!-- <a href="{% url 'social:begin' 'facebook' %}?next={{ request.path }}"><img src="{% static "chardata/fb_login.png" %}" alt='{{_("Login with Facebook")|escapejs}}'></a> 
+        <!-- <a href="{% url 'social:begin' 'facebook' %}?next={{ request.path }}"><img src="{% static "chardata/fb_login.png" %}" alt="{% trans "Login with Facebook" %}"></a> 
         <br> -->
         {# A form: social_django 6 requires POST on its begin view, a GET answers 405 #}
         <form method="post" action="{% url 'social:begin' 'google-oauth2' %}?next={{ login_again_url|urlencode:'' }}" class="google-login-form">
             {% csrf_token %}
             <button type="submit" class="google-login-button">
-                <img src="{% static "chardata/google_login.png" %}" alt='{{_("Login with Google")|escapejs}}'>
+                <img src="{% static "chardata/google_login.png" %}" alt="{% trans "Login with Google" %}">
                 <span class="fm-google-text">{% trans "Login with Google" %}</span>
             </button>
         </form>
@@ -150,7 +150,7 @@
             </table>
             <br>
             {% if debug_mode %}
-            <input type='submit' class='button-generic fm-btn-pri' id="login-register" value='{{_("Register")|escapejs}}' />
+            <input type='submit' class='button-generic fm-btn-pri' id="login-register" value="{% trans "Register" %}" />
             {% else %}
             <button type="button" class="g-recaptcha button-generic fm-btn-pri"
                 data-sitekey="6LckESspAAAAAATetjumgWbl4RRpKQ3rGFjD6ZOt"
@@ -179,28 +179,7 @@ $.ajaxSetup({
        });
 
 function onRegisterCaptcha(token) {
-    var username = $("#register-username").val();
-    var password = $("#password").val();
-    var email = $("#email").val();
-    var failed = false;
-    if (username === "" || $("#username-taken-error").text() !== "") {
-        failed = true;
-        $("#username-taken-error").text(gettext("You need to enter a valid username."));
-    }
-    if (password === "") {
-        failed = true;
-        $("#password-error").text(gettext("You need to enter a password."));
-    } else if (password.length < minPasswordLength()) {
-        failed = true;
-        $("#password-error").text(shortPasswordMessage());
-    }
-    if (email === "" || email.indexOf("@") < 1 || email.indexOf(".") < 3) {
-        failed = true;
-        $("#email-error").text(gettext("You need to enter a valid email."));
-    }
-    if (!failed) {
-        var hash = hashPassword(password);
-        $("#password-actual").val(hash);
+    if (registrationIsValid()) {
         document.getElementById("register-form").submit();
     } else {
         grecaptcha.reset();

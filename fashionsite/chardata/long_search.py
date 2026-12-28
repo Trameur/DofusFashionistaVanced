@@ -899,9 +899,11 @@ def hand_failure_to(request, char, job):
 
 
 def cap_seconds(job):
-    from chardata.fashion_action import GUARD_BUDGET_SECONDS
+    from chardata.fashion_action import CLOSEST_RESERVE_SECONDS, GUARD_BUDGET_SECONDS
     from chardata.search_extension import EXTENSION_SECONDS
-    extra = EXTENSION_SECONDS if job.scale <= 1 and job.kind == SOLVE else 0
+    extra = 0
+    if job.kind == SOLVE:
+        extra = EXTENSION_SECONDS if job.scale <= 1 else CLOSEST_RESERVE_SECONDS
     return job.scale * GUARD_BUDGET_SECONDS + CAP_MARGIN_SECONDS + extra
 
 

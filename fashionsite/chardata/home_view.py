@@ -202,6 +202,7 @@ def _score_featured_builds(game_version):
                               favorite_count=Count(Case(
                                   When(buildvote__vote_type='favorite', then=1)))),
                     key=lambda b: ids.index(b.id))
+    from chardata.solution_view import _shared_build_slug
     names = shown_names({b.owner for b in builds if b.owner})
 
     featured = []
@@ -217,7 +218,7 @@ def _score_featured_builds(game_version):
             'like_count': b.like_count or 0,
             'favorite_count': b.favorite_count or 0,
             'view_count': b.view_count or 0,
-            'char_name': b.char_name or 'shared',
+            'char_name': _shared_build_slug(b),
             'encoded_char_id': encode_char_id(int(b.id)),
             'avatar': _featured_avatar(b),
             'patch': build_patch_info(b, has_solution=True),

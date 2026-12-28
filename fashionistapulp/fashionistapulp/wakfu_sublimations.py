@@ -363,6 +363,15 @@ def _lines_of(entry, at, holds, totals, level, late_pass=None):
     return out
 
 
+def converted_lines(entry, at, totals, level):
+    """Return a Counter of the lines of a state that converts these totals, None for a state
+    that also holds a condition or a line granted on placement."""
+    if (entry.get('placed') or not is_plain({**entry, 'conversions': ()})
+            or any(one[5] for one in entry['conversions'])):
+        return None
+    return _lines_of(entry, at, {}, totals, level)
+
+
 def _report(entry, summed, counted, holds, lines):
     guards = [one for _f, _k, _a, _b, one in list(entry['lines']) + list(entry.get('shares', ()))
               if one]

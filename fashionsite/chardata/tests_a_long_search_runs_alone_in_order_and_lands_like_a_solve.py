@@ -545,9 +545,10 @@ class ARunningSearchHasAHardCapTests(_LongMixin, TestCase):
         clock.now += seconds
         return beat
 
-    def test_the_cap_is_the_budget_of_the_level_and_a_margin(self):
+    def test_the_cap_is_the_budget_of_the_level_the_time_of_a_closest_set_and_a_margin(self):
         job = self.queue(self.build(), 'max')
-        self.assertEqual(4 * fashion_action.GUARD_BUDGET_SECONDS + long_search.CAP_MARGIN_SECONDS,
+        self.assertEqual(4 * fashion_action.GUARD_BUDGET_SECONDS
+                         + fashion_action.CLOSEST_RESERVE_SECONDS + long_search.CAP_MARGIN_SECONDS,
                          long_search.cap_seconds(job))
 
     def test_within_its_cap_a_search_keeps_beating(self):

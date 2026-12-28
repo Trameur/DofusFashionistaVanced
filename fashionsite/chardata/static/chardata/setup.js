@@ -1292,6 +1292,12 @@ function baseStatsLeft(values, caps, level, push, perLevel) {
     return left;
 }
 
+function baseStatsRefused(over, editing, settled, now) {
+    return over > 0 && (!editing || baseStatsRows(settled, now).length > 0
+        || !!settled.choose_stats !== !!now.choose_stats
+        || settled.level !== now.level || settled.char_class !== now.char_class);
+}
+
 function baseStatsPutPoints(caps, scrolled, points, left, push) {
     if (left <= 0) {
         return null;
@@ -1389,8 +1395,10 @@ $(document).ready(function() {
             var next = this.nextElementSibling;
             this.parentNode.insertBefore(wrap, this);
             wrap.appendChild(this);
-            if (next && next.tagName === 'IMG') {
+            if (next && next.classList.contains('build-boxes-tip')) {
+                var panel = next.nextElementSibling;
                 wrap.appendChild(next);
+                wrap.appendChild(panel);
             }
         });
     }
@@ -3030,6 +3038,7 @@ $(document).ready(function() {
     var $badge = $root.find('.setup-more-badge');
     var baseline = null;
     var sent = null;
+    var settled = null;
     var scrollsTyped = false;
     var pendingFields = [];
 
@@ -3094,6 +3103,23 @@ $(document).ready(function() {
         }
     }
 
+    function budgeted() {
+        return $.extend(read(), {level: level(), char_class: $class.val()});
+    }
+
+    function over() {
+        return distributed() ? 0 : Math.max(0, -baseStatsLeft(read(), caps(), level(), false, data.per_level));
+    }
+
+    window.setupBaseOverspent = function() {
+        if (!baseStatsRefused(over(), editing, settled, budgeted())) {
+            return false;
+        }
+        root.open = true;
+        document.getElementById('base-stats-error-msg').scrollIntoView({block: 'center'});
+        return true;
+    };
+
     function showChanges() {
         $root.find('input.base-stats-group').remove();
         var groups = [];
@@ -3117,11 +3143,20 @@ $(document).ready(function() {
         }
     }
 
+    function pointText(value) {
+        if (Number.isInteger(value)) { return String(value); }
+        var language = document.documentElement && document.documentElement.lang || 'en';
+        return value.toLocaleString(language, {useGrouping: false});
+    }
+
     function refresh() {
         var values = read();
         var statCaps = caps();
         var left = baseStatsLeft(values, statCaps, level(), data.push, data.per_level);
-        byId('points').text(left);
+        byId('points').text(pointText(left));
+        var excess = over();
+        var $over = byId('base-stats-error-msg');
+        $over.text(excess ? String($over.attr('data-over') || '').replace('{points}', pointText(excess)) : '');
         $.each(BASE_STATS, function(i, stat) {
             byId('total_' + stat).text(values['scrolled_' + stat] + values['points_' + stat]);
             field('scrolled_' + stat).attr('max', cap());
@@ -3218,15 +3253,22 @@ $(document).ready(function() {
             pending();
         });
         baseline = read();
+        settled = budgeted();
         window.setupBaseSending = function() {
             sent = read();
             pendingFields = setupChangedFields(baseline, sent, pendingFields);
             return pendingFields.map(function(name) { return '&setup_base_field=' + name; }).join('');
         };
-        window.setupBaseRestore = function(saved, afterSave) {
+        window.setupBaseRestore = function(saved, afterSave, state) {
             var current = read();
             var kept = afterSave && sent ? setupChangedFields(sent, current) : [];
             sent = null;
+            if (afterSave) {
+                settled = $.extend({}, saved.values, {
+                    level: state ? baseStatsLevel(state.char_level) : level(),
+                    char_class: state ? state.char_class : $class.val()
+                });
+            }
             pendingFields = [];
             baseline = $.extend({}, saved.values);
             var values = $.extend({}, saved.values);

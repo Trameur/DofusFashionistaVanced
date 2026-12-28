@@ -19,7 +19,7 @@ import re
 
 from django import forms
 from django.contrib.auth.models import User
-from django.db import models
+from django.db import models, transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.forms.widgets import Textarea
@@ -655,6 +655,16 @@ def _give_a_public_name_on_login(sender, request, user, **kwargs):
                 alias.save(update_fields=['alias'])
     except Exception:
         logging.getLogger(__name__).warning('no public name set', exc_info=True)
+
+
+@receiver(user_logged_in)
+def _claim_guest_builds_on_login(sender, request, user, **kwargs):
+    from chardata.anon_projects import claim_guest_builds
+    try:
+        with transaction.atomic():
+            claim_guest_builds(request, user)
+    except Exception:
+        logging.getLogger(__name__).warning('guest builds not claimed at login', exc_info=True)
 
 
 @receiver(user_logged_in)

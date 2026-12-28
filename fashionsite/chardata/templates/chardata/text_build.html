@@ -231,10 +231,13 @@
 
         {% if refused_rolls %}
         <div class="import-ignored">
-            <p>{% trans "These rolls were left out, because the item does not carry that stat:" %}</p>
+            {% regroup refused_rolls by refused_exo as groups %}
+            {% for group in groups %}
+            <p>{% if group.grouper %}{% trans "This piece cannot carry this exo in this game: the exo is left out." %}{% else %}{% trans "These rolls were left out, because the item does not carry that stat:" %}{% endif %}</p>
             <ul>
-                {% for roll in refused_rolls %}<li>{{ roll.name }}: {{ roll.value }} {{ roll.stat }}</li>{% endfor %}
+                {% for roll in group.list %}<li>{{ roll.name }}: {{ roll.value }} {{ roll.stat }}</li>{% endfor %}
             </ul>
+            {% endfor %}
         </div>
         {% endif %}
 

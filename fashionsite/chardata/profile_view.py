@@ -12,7 +12,7 @@ import logging
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import IntegrityError
-from django.db.models import Sum
+from django.db.models import Count, Q, Sum
 from django.http import JsonResponse, Http404
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -23,6 +23,7 @@ from chardata.model_wrappers import char_build_label
 from chardata.shared_builds_view import count_votes
 from chardata.util import set_response, version_reverse
 from chardata.public_name import default_public_name, shown_name, shown_names
+from chardata.solution_view import _shared_build_slug
 from chardata.supporters import badge_since
 from chardata.url_language import SITE_URL
 
@@ -73,7 +74,7 @@ def user_profile(request, alias):
     builds = []
     for b in latest:
         encoded = encode_char_id(int(b.id))
-        char_name = b.char_name or 'shared'
+        char_name = _shared_build_slug(b)
         builds.append({
             'char': b,
             'link': request.build_absolute_uri(
@@ -92,9 +93,10 @@ def user_profile(request, alias):
                                 .filter(build__owner=target, build__link_shared=True,
                                         build__deleted=False, vote_type='favorite')
                                 .count())
-    total_views = (Char.objects
-                   .filter(owner=target, link_shared=True, deleted=False)
-                   .aggregate(t=Sum('view_count'))['t']) or 0
+    totals = (Char.objects
+              .filter(owner=target, link_shared=True, deleted=False)
+              .aggregate(views=Sum('view_count'),
+                         builds=Count('id', filter=Q(game_version=game_version))))
     follower_count = UserFollow.objects.filter(followed=target).count()
     following_count = UserFollow.objects.filter(follower=target).count()
 
@@ -121,7 +123,8 @@ def user_profile(request, alias):
         'builds': builds,
         'total_likes_received': total_likes_received,
         'total_favorites_received': total_favorites_received,
-        'total_views': total_views,
+        'total_views': totals['views'] or 0,
+        'total_builds': totals['builds'],
         'follower_count': follower_count,
         'following_count': following_count,
         'is_following': is_following,
@@ -162,7 +165,7 @@ def feed(request):
 
         for b in latest:
             encoded = encode_char_id(int(b.id))
-            char_name = b.char_name or 'shared'
+            char_name = _shared_build_slug(b)
             creator = names.get(b.owner_id) or _('Anonymous')
             builds_data.append({
                 'char': b,

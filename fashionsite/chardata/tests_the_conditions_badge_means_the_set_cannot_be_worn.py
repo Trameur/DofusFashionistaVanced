@@ -16,6 +16,7 @@ from chardata.min_stats import get_min_stats_digested_by_key
 from chardata.models import Char, CharBaseStats
 from chardata.shared_builds_view import _get_shared_build_meta, _meta_cache_key
 from chardata.solution import get_solution
+from chardata.solution_result import SolutionResult
 from chardata.tests_a_piece_its_build_cannot_wear_is_refused_at_every_door import (
     _Build, _minimal)
 from chardata.tests_a_touch_build_saved_before_the_seals_still_loads import _OPTIONS
@@ -27,6 +28,7 @@ from fashionistapulp.modelresult import model_result_from_minimal
 from fashionistapulp.structure import (fits_the_class, fits_the_level,
                                        get_structure, level_to_wear,
                                        set_current_game_version)
+from fashionistapulp.temporix import temporix_only_item_ids
 from fashionistapulp.wearer import Wearer
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
@@ -110,7 +112,7 @@ def _clean_minimal(version, char_class, level):
     """A stored build wearing, in each slot, the first piece that asks for nothing."""
     minimal = _minimal(version, char_class, level)
     structure = get_structure(version)
-    taken = set()
+    taken = temporix_only_item_ids(structure)
     for slot in slots_for(version):
         minimal.item_per_slot[slot] = None
         for item in structure.types[level][SLOT_NAME_TO_TYPE[slot]]:
@@ -362,6 +364,36 @@ class ThePageAndTheGalleryAgreeOnWhatTheWearerCannotWearTests(_Badge):
             self._make('dofus3', piece, slot, level=piece.max_level + 1)))
         self.assertEqual(set(), self._red_slots_on_the_page(
             self._make('dofus3', piece, slot, level=piece.max_level)))
+
+    def test_a_temporix_piece_on_a_classic_touch_build_marks_the_slot_red_and_says_why(self):
+        structure = get_structure('touch')
+        pieces = [structure.get_item_by_id(number)
+                  for number in sorted(temporix_only_item_ids(structure))]
+        pieces = [piece for piece in pieces if not piece.removed]
+        self.assertTrue(pieces)
+        for piece in pieces:
+            slot = _wearable_slot('touch', piece) or 'dofus1'
+            with self.subTest(piece=piece.name):
+                char = self._make('touch', piece, slot)
+                self._flags_only(char, slot)
+                solution = get_solution(char)
+                worn = next(item for item in solution.item_list if item.slot == slot)
+                self.assertEqual(['temporix'], [violation.condition_type for violation
+                                                in solution.get_violations_on_item(worn)])
+                self.assertEqual(['#r'], self._temporix_lines(char, slot))
+                minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+                minimal.input['options'] = dict(minimal.input.get('options') or {}, temporix=True)
+                char.minimal_solution = pickle.dumps(minimal)
+                char.save()
+                self._flags_nothing(char)
+                self.assertEqual([''], self._temporix_lines(char, slot))
+
+    def _temporix_lines(self, char, slot):
+        solution = get_solution(char)
+        SolutionResult(solution).get_params()
+        worn = next(item for item in solution.item_list if item.slot == slot)
+        return [line.formatting for line in worn.condition_lines
+                if line.text == 'TemporiX only']
 
     def test_a_piece_of_another_class_marks_the_slot_red_at_a_low_level_and_at_the_cap(self):
         for version in VERSIONS:

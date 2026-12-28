@@ -38,13 +38,12 @@ def build_drops_index(raw_dir, languages=LANGUAGES):
             per[int(monster_id)] = {"names": names, "rates": rates,
                                     "conditions": conditions}
             return
-        best_is_new = max(rates) > max(existing["rates"])
-        if best_is_new:
+        gain = max(rates) - max(existing["rates"])
+        if gain > 0:
             existing["rates"] = rates
-        if not conditions or not existing["conditions"]:
-            existing["conditions"] = None
-        elif best_is_new:
             existing["conditions"] = conditions
+        elif gain == 0 and not conditions:
+            existing["conditions"] = None
 
     for monster_id, monster in base.items():
         names = {lang: (per_lang[lang].get(monster_id) or {}).get("nameId")

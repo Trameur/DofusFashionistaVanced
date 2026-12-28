@@ -17,8 +17,9 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 from django.conf import settings
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.models import User
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
@@ -34,6 +35,7 @@ import copy
 import hashlib
 import logging
 import requests as http_requests
+import time
 import unicodedata
 from urllib.parse import urlencode, urlsplit
 
@@ -245,14 +247,16 @@ def register(request):
 
     if has_unsafe_character(username) or public_name_is_taken(username):
         raise PermissionDenied
-        
-    if _get_non_social_users_for_email(email):
-        return _recover_password_page(request, email, from_register=True)
 
     try:
-        user = User.objects.create_user(username, email, password)
+        with one_account_per_address(email):
+            taken = bool(_get_non_social_users_for_email(email))
+            if not taken:
+                user = User.objects.create_user(username, email, password)
     except IntegrityError:
         raise PermissionDenied
+    if taken:
+        return _recover_password_page(request, email, from_register=True)
     before = _wakfu_page_before(request)
     _speak_the_language_of(request, before)
     link = request.build_absolute_uri(_with_way_back(
@@ -407,13 +411,21 @@ def change_password(request):
         return HttpResponseText('too-many')
     user = authenticate(username=username, password=password)
     if user is not None:
-        clear_login_failures(username)
+        signed_in = request.user == user
+        authenticated_password = user.password
         user.set_password(new_password)
         try:
             with transaction.atomic():
+                locked = User.objects.select_for_update().filter(pk=user.pk).first()
+                if locked is None or not constant_time_compare(locked.password, authenticated_password):
+                    note_login_failure(request, username)
+                    return HttpResponseText('invalid')
                 user.save(update_fields=['password'])
         except DatabaseError:
             return HttpResponseText('invalid')
+        clear_login_failures(username)
+        if signed_in:
+            update_session_auth_hash(request, user)
         return HttpResponseText('ok')
     else:
         note_login_failure(request, username)
@@ -424,6 +436,13 @@ def _recovery_page(request, before, template, context):
                         {**(_wakfu_frame(request) if before else {}), 'request': request, **context})
 
 
+def _expired_link_page(request, before):
+    response = _recovery_page(request, before, 'password_link_expired.html', {
+        'new_link_url': _with_way_back(reverse('recover_password_email_page'), before)})
+    response.status_code = 403
+    return response
+
+
 def recover_password_email_page(request):
     before = _wakfu_page_before(request)
     _speak_the_language_of(request, before)
@@ -432,7 +451,11 @@ def recover_password_email_page(request):
     
     
 def recover_password_page(request):
-    email = request.POST.get('email', None)
+    email = request.POST.get('email', '').strip()
+    if not email:
+        before = _wakfu_page_before(request)
+        _speak_the_language_of(request, before)
+        return HttpResponseRedirect(_with_way_back(reverse('recover_password_email_page'), before))
     return _recover_password_page(request, email, from_register=False)
     
 def _recover_password_page(request, email, from_register):
@@ -486,13 +509,11 @@ def recover_password(request, username, recover_token):
     users = User.objects.filter(username=username)
     
     if not users or len(users) != 1:
-        raise PermissionDenied
+        return _expired_link_page(request, before)
     
     user = users[0]
-    current_password = user.password
-    if (_is_closed(user)
-            or not _password_reset_token_is_valid(username, current_password, user.email, recover_token)):
-        raise PermissionDenied
+    if not _reset_link_still_holds(user, recover_token):
+        return _expired_link_page(request, before)
 
     username = user.username
     asked = {'username': username, 'min_password_length': MIN_PASSWORD_LENGTH,
@@ -517,12 +538,15 @@ def recover_password(request, username, recover_token):
         return _recovery_page(request, before, 'password_reset_form.html',
                               {**asked, 'error_message': error_message})
 
-    user.set_password(_prehash_password(new_password))
-    # Completing the reset proves the email, and local_login rejects inactive
-    # accounts.
-    user.is_active = True
     try:
         with transaction.atomic():
+            user = User.objects.select_for_update().filter(pk=user.pk).first()
+            if user is None or not _reset_link_still_holds(user, recover_token):
+                return _expired_link_page(request, before)
+            user.set_password(_prehash_password(new_password))
+            # Completing the reset proves the email, and local_login rejects inactive
+            # accounts.
+            user.is_active = True
             user.save(update_fields=['password', 'is_active'])
     except DatabaseError:
         raise PermissionDenied
@@ -548,8 +572,8 @@ def _password_reset_hmac(username, password, email):
 
 def _generate_token_for_password_reset(username, password, email):
     """A reset token that expires after PASSWORD_RESET_TIMEOUT, and with the address it went to."""
-    return TimestampSigner(salt=PASSWORD_RESET_SALT).sign(
-        _password_reset_hmac(username, password, email))
+    value = _password_reset_hmac(username, password, email)
+    return TimestampSigner(salt=PASSWORD_RESET_SALT).sign('%s.%s' % (value, time.time()))
 
 
 def _password_reset_token_is_valid(username, password, email, token):
@@ -558,7 +582,24 @@ def _password_reset_token_is_valid(username, password, email, token):
             token, max_age=settings.PASSWORD_RESET_TIMEOUT)
     except (BadSignature, SignatureExpired):
         return False
-    return constant_time_compare(signed, _password_reset_hmac(username, password, email))
+    return constant_time_compare(signed.partition('.')[0], _password_reset_hmac(username, password, email))
+
+
+def _reset_link_still_holds(user, token):
+    """Whether the link is recent, for the present password and address, and mailed after the last address change."""
+    from chardata.manage_account_view import _changed_since
+    if _is_closed(user) or not _password_reset_token_is_valid(user.username, user.password, user.email, token):
+        return False
+    value, seconds, _signature = token.rsplit(':', 2)
+    issued = value.partition('.')[2]
+    return not _changed_since(user, float(issued) if issued else signing.b62_decode(seconds))
+
+
+def one_account_per_address(email):
+    """Runs the block alone among those that give this address to an account."""
+    from chardata.rate_limit import one_at_a_time
+    return one_at_a_time('address:%s' % salted_hmac('chardata.address', email.strip().casefold()).hexdigest())
+
 
 def _get_non_social_users_for_email(email):
     non_social_users = []

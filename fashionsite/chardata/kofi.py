@@ -384,11 +384,13 @@ def _count(donation, coffees):
         donation.coffees = coffees
 
 
-def link(donation_id, user, coffees=None):
+def link(donation_id, user, coffees=None, only_waiting=False):
     """Return the credited account row, or None if no donation can be linked."""
+    linkable = Q(state=KofiDonation.WAITING)
+    if not only_waiting:
+        linkable |= Q(entry__isnull=False)
     with transaction.atomic():
-        donation = (KofiDonation.objects.select_for_update()
-                    .filter(Q(state=KofiDonation.WAITING) | Q(entry__isnull=False), pk=donation_id).first())
+        donation = KofiDonation.objects.select_for_update().filter(linkable, pk=donation_id).first()
         if donation is None:
             return None
         _count(donation, coffees)
@@ -414,12 +416,12 @@ def keep_anonymous(donation_id, coffees=None):
     return donation
 
 
-def undo(donation_id, state=KofiDonation.WAITING):
+def undo(donation_id, state=KofiDonation.WAITING, recipient=None):
     """Return (donation, account) after unlinking, or None if there is no link."""
     with transaction.atomic():
         donation = (KofiDonation.objects.select_for_update()
                     .filter(pk=donation_id, user__isnull=False).first())
-        if donation is None:
+        if donation is None or (recipient is not None and donation.user_id != recipient):
             return None
         user = donation.user
         supporters.take_back(user, donation)

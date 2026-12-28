@@ -197,6 +197,7 @@
     {% trans "Shared with other items: {total} needed in all, {missing} missing" as ws_shared_note %}
     {% trans "Saved" as ws_saved %}
     {% trans "Could not save" as ws_save_error %}
+    {% trans "Your stock changed. You now see the current counts." as ws_stock_changed %}
     {% trans "Not saved: {names}" as ws_not_saved %}
     {% trans "The site did not answer correctly." as ws_no_answer %}
     {% trans "Your session has ended. Log in again, then try again." as ws_session_ended %}
@@ -255,6 +256,7 @@ window.WORKSHOP_CONFIG = {
         sharedNote: "{{ ws_shared_note|escapejs }}",
         saved: "{{ ws_saved|escapejs }}",
         saveError: "{{ ws_save_error|escapejs }}",
+        stockChanged: "{{ ws_stock_changed|escapejs }}",
         notSaved: "{{ ws_not_saved|escapejs }}",
         noAnswer: "{{ ws_no_answer|escapejs }}",
         sessionEnded: "{{ ws_session_ended|escapejs }}",

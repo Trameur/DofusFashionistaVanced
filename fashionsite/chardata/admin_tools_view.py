@@ -402,7 +402,8 @@ def admin_ads_action(request):
                          'slots': slots})
 
 
-NO_SUCH_ACCOUNT = 'No account with that name. Give the name the site shows, or #<user id>.'
+NO_SUCH_ACCOUNT = ('No account with that name, or two answer to it. '
+                   'Give the name the site shows, or #<user id>.')
 
 PAST_THE_CAP = 'This would pass the cap of %d coffees: set the total by hand.' % supporters.MAX_COFFEES
 
@@ -428,7 +429,10 @@ def _donation_action(action, posted):
     if donation_id is None:
         return unknown
     if action == 'donation_undo':
-        undone = kofi.undo(donation_id)
+        recipient = _posted_id(posted.get('recipient'))
+        if recipient is None:
+            return unknown
+        undone = kofi.undo(donation_id, recipient=recipient)
         if undone is None:
             return unknown
         donation, user = undone
@@ -444,7 +448,7 @@ def _donation_action(action, posted):
         user = supporters.find_account(posted.get('account'))
         if user is None:
             return JsonResponse({'error': NO_SUCH_ACCOUNT}, status=404)
-        row = kofi.link(donation_id, user, coffees)
+        row = kofi.link(donation_id, user, coffees, only_waiting=True)
     except kofi.CapReached:
         return JsonResponse({'error': PAST_THE_CAP}, status=400)
     except ValueError:

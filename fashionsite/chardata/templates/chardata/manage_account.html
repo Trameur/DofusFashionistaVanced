@@ -42,6 +42,7 @@
                 </td>
                 <td align="left">
                 <input type="text" name="email" class="pretty-input change-modifies-state" id="email" maxlength="254" autocomplete="email" aria-label="{% trans "Email" %}"/>
+                <input type="hidden" name="email_shown" id="email-shown"/>
                 <br>
                 <label id="email-notice" role="status"></label>
                 </td>
@@ -60,6 +61,7 @@
                 <td align="right" class='input-stat-name' width="35%"> {% trans "Email language" %}:
                 </td>
                 <td align="left">
+                <input type="hidden" name="email_language_shown" id="email-language-shown"/>
                 <select name="email_language" class="pretty-input change-modifies-state" id="email_language" aria-label="{% trans "Email language" %}">
                     <option value="">{% trans "Automatic" %}</option>
                     <option value="en">{% trans "English" %}</option>
@@ -118,9 +120,7 @@
             <td align="left">
             <input type="password" name="password" id="password-confirm" class="pretty-input" autocomplete="new-password" aria-label="{% trans "Confirm New Password" %}"/> 
             <br>
-            <div style="width: 200px">
             <label id="password-error" role="status"></label>
-            </div>
             </td>
             </tr>
             </table>
@@ -179,7 +179,7 @@ var email_language = {{email_language_json | safe}};
 var preview_size = {{preview_size_json | safe}};
 
 function manageInit(state) {
-    $("#email").val(state.email);
+    $("#email, #email-shown").val(state.email);
     if (state.alias != null) {
         $('#alias').val(state.alias);
     } else {
@@ -188,15 +188,37 @@ function manageInit(state) {
         }
     }
     $('#notify_comments').prop('checked', state.notify_comments !== false);
-    $('#email_language').val(state.email_language || '');
+    $('#email_language, #email-language-shown').val(state.email_language || '');
     $('#preview_size').val(state.preview_size || 100);
 }
 
+var lastAccountSave;
+
+function accountData() {
+    if (!savesStateEngine.length) {
+        $('#email-language-shown').val(initialStateStateEngine.email_language || '');
+    }
+    var data = $('#main_form').serialize();
+    var previous = savesStateEngine.length && lastAccountSave;
+    if (data === previous) return;
+    lastAccountSave = data;
+    if (previous) {
+        var fields = new URLSearchParams(data);
+        var language = new URLSearchParams(previous).get('email_language');
+        if (fields.get('email_language') !== language) {
+            fields.set('email_language_shown', language);
+            return fields.toString();
+        }
+    }
+    return data;
+}
+
 function setLoggedUserAlias(newState) {
+    $('#email_language, #email-language-shown').val(newState.email_language || '');
     $('#logged_user_alias').text(newState.alias);
     $('#alias').val(newState.alias);
     $('#alias-notice').text(newState.alias_notice || '');
-    $('#email').val(newState.email);
+    $('#email, #email-shown').val(newState.email);
     $('#email-notice').text(newState.email_notice || '');
 }
 
@@ -222,7 +244,7 @@ $(document).ready(function() {
     setupStateEngine(manageInit,
             "{% game_url 'save_account' %}",
             state,
-            null,
+            accountData,
             setLoggedUserAlias);
 });
 </script>       

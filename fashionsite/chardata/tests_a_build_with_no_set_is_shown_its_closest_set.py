@@ -417,8 +417,8 @@ class TheClosestSolveKeepsToTheBudgetTests(_BuildMixin, TestCase):
         return clock, elastic, self.entry(char)
 
     def test_what_is_left_after_the_failed_solve_and_the_build_is_the_limit(self):
-        clock, elastic, entry = self.run_with(80, [(12, 'Optimal')], 3, known_build=3)
-        self.assertEqual([12], elastic.limits)
+        clock, elastic, entry = self.run_with(70, [(17, 'Optimal')], 3, known_build=3)
+        self.assertEqual([22 - lpproblem.MIN_RERUN_SECONDS], elastic.limits)
         self.assertEqual('found', entry['state'])
         self.assertLessEqual(clock.now, 1000 + fashion_action.GUARD_BUDGET_SECONDS)
 
@@ -443,18 +443,18 @@ class TheClosestSolveKeepsToTheBudgetTests(_BuildMixin, TestCase):
         self.assertLessEqual(clock.now, 1000 + fashion_action.GUARD_BUDGET_SECONDS)
 
     def test_the_tie_break_runs_only_with_its_least_solve_left(self):
-        clock, elastic, entry = self.run_with(20, [(fashion_action.CLOSEST_SECONDS, 'Optimal')],
-                                              40, known_build=3)
+        clock, elastic, entry = self.run_with(35, [(15, 'Optimal')], 40, known_build=3)
         self.assertEqual(1, len(elastic.limits))
         self.assertNotIn(('hold', 0.4), elastic.calls)
         self.assertEqual('found', entry['state'])
         self.assertLessEqual(clock.now, 1000 + fashion_action.GUARD_BUDGET_SECONDS)
 
     def test_both_solves_fit_when_the_failure_was_quick(self):
-        clock, elastic, _entry = self.run_with(2, [(30, 'Optimal'), (30, 'Optimal')], 10,
-                                               known_build=10)
+        clock, elastic, _entry = self.run_with(
+            2, [(fashion_action.CLOSEST_SECONDS, 'Optimal'),
+                (fashion_action.MIN_SOLVE_SECONDS, 'Optimal')], 10, known_build=10)
         self.assertEqual([fashion_action.CLOSEST_SECONDS,
-                          fashion_action.CLOSEST_TIE_BREAK_SECONDS], elastic.limits)
+                          fashion_action.MIN_SOLVE_SECONDS], elastic.limits)
         self.assertLessEqual(clock.now, 1000 + fashion_action.GUARD_BUDGET_SECONDS)
         self.assertEqual(lpproblem.TIME_LIMIT_SECONDS, lpproblem.SOLVER.timeLimit)
 
@@ -523,11 +523,10 @@ class ASetMeetingEveryMinimumAfterAStopIsTheAnswerTests(_BuildMixin, TestCase):
         page = self.client.get('/solution/%d/' % char.pk).content.decode('utf-8')
         self.assertIn('action="/continuesearch/%d/"' % char.pk, page)
 
-    def test_without_a_tie_break_it_waits_on_the_failure_page_to_be_kept(self):
+    def test_without_a_tie_break_it_is_stored_unproven(self):
         char = self.build()
         char.minimum_stats = pickle.dumps({'Vitality': 1})
         char.save()
-        before = bytes(char.minimal_solution or b'')
         clock = _Clock()
         elastic = _ElasticModel(clock, [(fashion_action.CLOSEST_SECONDS, 'Optimal')],
                                 [self.hat.id], shortfall=0.0, build_seconds=3, proven=False)
@@ -536,11 +535,25 @@ class ASetMeetingEveryMinimumAfterAStopIsTheAnswerTests(_BuildMixin, TestCase):
                 char, elastic, memory=_Memory(None),
                 pooled=_PooledModel(clock, 55, status='Not Solved'))
         self.assertEqual(1, len(elastic.limits))
-        self.assertIn('/infeasible/%d/' % char.pk, response.url)
-        self.assertEqual(before, bytes(char.minimal_solution or b''))
-        page = self.page(char)
-        self.assertIn('This set meets every minimum you asked for.', page)
-        self.assertIn('action="/keepclosest/%d/"' % char.pk, page)
+        self.assertIn('/solution/%d/' % char.pk, response.url)
+        char.refresh_from_db()
+        stored = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+        self.assertEqual(self.hat.id, stored.item_per_slot['hat'])
+        self.assertIs(False, stored.proven)
+
+    def test_a_tie_break_that_ends_without_a_set_leaves_it_the_answer(self):
+        char = self.build()
+        clock = _Clock()
+        elastic = _ElasticModel(clock, [(4, 'Optimal'), (3, 'Not Solved')], [self.hat.id],
+                                shortfall=0.0, build_seconds=3)
+        response, _memory, _borrowed, _returned = self.solve_to_failure(
+            char, elastic, memory=_Memory(None),
+            pooled=_PooledModel(clock, 40, status='Not Solved'))
+        self.assertEqual(2, len(elastic.limits))
+        self.assertIn('/solution/%d/' % char.pk, response.url)
+        char.refresh_from_db()
+        stored = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
+        self.assertIs(False, stored.proven)
 
     def test_after_a_proof_a_closest_set_is_never_called_the_answer(self):
         char = self.build()

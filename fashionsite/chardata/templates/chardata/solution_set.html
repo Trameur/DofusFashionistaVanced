@@ -22,6 +22,7 @@
                 {% endwith %}
             {% endfor %}
         </div>
+        <button type="button" class="solution-card-toggle" aria-label="{{ set_result.localized_name }}" aria-expanded="false"></button>
     </div>
     <div class="expand-content solution-set-expand-content">
         {% for line in set_result.stats_lines %}

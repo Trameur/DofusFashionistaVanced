@@ -236,6 +236,7 @@ class ItemTermsEnterTheObjectiveTests(_DofusThree):
         model.problem = _Recorder()
         model.input = {'objective_values': _weights(vit=25), 'char_level': 200}
         model.item_terms = {CHAOTIC_SCYTHE: 7.5}
+        model.items_list = []
         model.problem.run = mock.Mock()
         model.run(0, change_of=True)
         self.assertEqual(self._objective({CHAOTIC_SCYTHE: 7.5})[('p', CHAOTIC_SCYTHE)],

@@ -542,8 +542,12 @@ def repeats_ring(char, slot, item_id, locks):
     if slot not in ('ring1', 'ring2') or not item_id:
         return False
     other = locks.get('ring2' if slot == 'ring1' else 'ring1')
-    return (bool(other) and not get_game_version(char.game_version).rings_can_double
-            and item_id in _every_row_of(_structure_of(char), [other]))
+    structure = _structure_of(char)
+    if not other or item_id not in _every_row_of(structure, [other]):
+        return False
+    item = structure.get_item_by_id(item_id) if structure else None
+    return (not get_game_version(char.game_version).rings_can_double
+            or getattr(item, 'set', None) is not None)
 
 def _without_new_locks_it_cannot_wear(char, included):
     """The posted locks, less the new ones the build cannot wear. A stored lock stays."""

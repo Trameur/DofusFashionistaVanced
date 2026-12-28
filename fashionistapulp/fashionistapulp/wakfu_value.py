@@ -396,6 +396,30 @@ def _solve_weights(role, level, totals, turn=None):
     return linear_weights(role, level, totals, turn)
 
 
+def step_options(role, level, totals, turn):
+    """The resource_steps argument of a WakfuBuild, {} without any: the MP and WP totals from
+    which the damage turn deals more, each priced in percent of value. A spell that costs MP
+    adds nothing one MP short of its cost, so no slope at totals shows what it is worth."""
+    steps = {}
+    for key in ('mp', 'wp') if turn is not None else ():
+        def damage(number):
+            return turn.damage(collections.Counter(totals, **{key: number - totals[key]}))
+
+        top = OUT_OF_COMBAT_CAPS[key.upper()] + int(wakfu_sublimations.most_added(key, level))
+        before, most = damage(1), damage(top)
+        for number in range(2, top + 1):
+            if most <= before * (1 + 1e-9):
+                break
+            here = damage(number)
+            if here > before * (1 + 1e-9):
+                if before > 0:
+                    steps.setdefault(key, []).append(
+                        (number, 100 * as_role(role).shares.get('damage', 0)
+                         * math.log(here / before)))
+                before = here
+    return {'resource_steps': steps} if steps else {}
+
+
 def _frame(role, level, totals, turn, content, armor_turn):
     """(role, turn models or None, scales, armor turn) a value or a weight call works on."""
     role = as_role(role, content)
@@ -730,18 +754,17 @@ class ModelSolve(collections.namedtuple('ModelSolve', 'rounds best converged')):
     """Every round of a model solve, the best by value, and whether it settled.
 
     reason: why the last round gave no set (wakfu_model.INFEASIBLE or TIME_LIMIT), else None.
-    settled_by: 'key' when a round came back to the incumbent's set (to the set of the round
-    before when no sublimation or passive is picked), 'gap' when the gap certificate held, None
-    when the loop ran out of rounds or time. gap: the objective a round gained over the
-    incumbent's set on its own objective, the last one read, None before any. crashed: (round
-    number, message) of the round the solver died on, empty when none did; the loop stops
-    there and keeps the incumbent. They are attributes, so the three fields stay what callers
-    unpack. When sublimations or passives are picked, the first round is the floor: the best set
-    of a plain stage with the sublimations and passives solved on its pieces, whose status is
-    wakfu_model.STEPWISE; a crash in a later round of the plain stage or in the floor's own
-    solve counts as round 1 and the loop goes on. Only a round CBC proved settles the loop.
-    Another plain set solved the same way comes last when it beats every round, and the solve
-    is then not settled.
+    settled_by: 'key' when a round at the totals of the incumbent's set came back to it, 'gap'
+    when the gap certificate held, None when the loop stopped on neither. gap: the objective a
+    round gained over the incumbent's set on its own objective, the last one read, None before
+    any. crashed: (round number, message) of the round the solver died on, empty when none did;
+    the loop stops there and keeps the incumbent. They are attributes, so the three fields stay
+    what callers unpack. When sublimations or passives are picked, the first round is the
+    floor: the best set of a plain stage with the sublimations and passives solved on its
+    pieces, whose status is wakfu_model.STEPWISE; a crash in a later round of the plain stage
+    or in the floor's own solve counts as round 1 and the loop goes on. Only a round CBC proved
+    settles the loop. Another plain set solved the same way comes last when it beats every
+    round, and the solve is then not settled.
 
     The damage floor's fields are None, 0 or empty without a floor. damage_floor: the floor
     share the solve kept; damage_top: the most damage of the sets it saw; floor_seconds: the
@@ -987,8 +1010,8 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
     settles nothing; a round that does not improve and is not within GAP_TOL is followed by one
     round at the midpoint of the two sets' totals, and the loop stops unsettled when that one does
     not improve either. Otherwise the point moves toward each new set by 2/(k+2) of the way, a
-    Frank-Wolfe step, the rounds stop settled once a set comes back twice in a row, and
-    the best round by value is kept. turn: a
+    Frank-Wolfe step, the rounds stop once a set comes back twice in a row, settled only when it
+    is the best one, solved again at its own totals, and the best round by value is kept. turn: a
     wakfu_turn.TurnModel; each round then also prices every AP total by the
     turn at that AP (TurnModel.ap_values) instead of one AP weight. The generic
     model's best set, landed and valued on the turn, is then kept in place of
@@ -1211,10 +1234,11 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         at = nearest.totals
         wrole, wturn = weighted_role(role, t), weighted_turn(turn, role, t)
         weights = _solve_weights(wrole, level, at, wturn)
-        options = {}
+        options = {'moves_at': at}
         if turn is not None:
             options['ap_values'] = (wturn.ap_values(at) if high is None
                                     else wturn.ap_values(at, high))
+            options.update(step_options(wrole, level, at, wturn))
         if levels is not None:
             options['levels'] = levels
         pinned = [(item.id, position) for position, item in one.worn.items()]
@@ -1265,10 +1289,11 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         at point at, its set staged, then the damage set probe."""
         started = time.monotonic()
         weights = _solve_weights(stage_role, level, at, stage_turn)
-        options = {}
+        options = {'moves_at': at}
         if turn is not None:
             options['ap_values'] = (stage_turn.ap_values(at) if high is None
                                     else stage_turn.ap_values(at, high))
+            options.update(step_options(stage_role, level, at, stage_turn))
         if levels is not None:
             options['levels'] = levels
         try:
@@ -1376,10 +1401,11 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
             break
         one_minimum = False
         weights = _solve_weights(role, level, point, turn)
-        options = {}
+        options = {'moves_at': point}
         if turn is not None:
             options['ap_values'] = (turn.ap_values(point) if high is None
                                     else turn.ap_values(point, high))
+            options.update(step_options(role, level, point, turn))
         if levels is not None:
             options['levels'] = levels
         try:
@@ -1422,7 +1448,9 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         if not picking:
             done.append(ModelRound(weights, landed, worn, totals, worth))
             if len(done) > 1 and done[-2].key == done[-1].key:
-                settled_by = 'key'
+                if (point == totals and worn.status not in (TIME_LIMIT, STEPWISE)
+                        and worth >= max(one.value for one in done)):
+                    settled_by = 'key'
                 break
             point = blend(point, totals, 2 / (number + 2))
             if guard is not None and number == 0 and not out_of_time(deadline):
@@ -1442,9 +1470,15 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         if steps_first and totals == best.totals:
             steps_over = True
             continue
+        if damped:
+            # The midpoint round did not improve either
+            if steps_first:
+                steps_over = True
+                continue
+            break
         proven = worn.status not in (TIME_LIMIT, STEPWISE)
         # A round solved at other totals than the incumbent's proves nothing about it
-        elsewhere = not damped and point != best.totals
+        elsewhere = point != best.totals
         if proven and here.key == best.key:
             # A round CBC proved came back to the incumbent: its status is the round's
             best.worn.status = worn.status
@@ -1452,12 +1486,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
                 point = best.totals
                 continue
             settled_by, gap = 'key', 0.0
-            break
-        if damped:
-            # The midpoint round did not improve either
-            if steps_first:
-                steps_over = True
-                continue
             break
         gap = here.objective - build.objective_of(best.worn)
         if proven and gap <= GAP_TOL:
@@ -1684,9 +1712,10 @@ def _floor(structure, level, role, shared, deadline, extras, common, high, locke
     while queue:
         index, seed, point, start = queue.pop(0)
         weights = _solve_weights(role, level, point, turn)
-        options = {}
+        options = {'moves_at': point}
         if turn is not None:
             options['ap_values'] = turn.ap_values(point, high)
+            options.update(step_options(role, level, point, turn))
         if levels is not None:
             options['levels'] = levels
         pinned = [(item.id, position) for position, item in seed.worn.items()]

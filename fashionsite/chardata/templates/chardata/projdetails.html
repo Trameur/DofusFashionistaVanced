@@ -29,6 +29,16 @@
     .advanced-options-field { flex: 1 1 260px; min-width: 0; }
     .advanced-options-field > label { display: block; padding: 3px 0; }
     .advanced-options-field select { max-width: 100%; }
+    .setup-atelier button.build-boxes-tip { border: 0; padding: 0; background: none; color: inherit; cursor: help; }
+    html:not(.fm-modern, .fm-enhanced) .setup-atelier button.build-boxes-tip, html.fm-enhanced .setup-atelier button.build-boxes-tip { box-sizing: content-box; padding: 6px; margin: -6px -6px -4px -2px; }
+    .setup-atelier button.build-boxes-tip > img { display: block; width: 100%; height: 100%; }
+    .setup-atelier button.build-boxes-tip:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+    .setup-option-tip.spell-tip-panel {
+        position: fixed; box-sizing: border-box; width: min(292px, 78vw); max-width: none;
+        left: clamp(8px, var(--setup-tip-x), calc(100vw - min(292px, 78vw) - 8px));
+        right: auto; margin: 0; overflow: auto; pointer-events: auto;
+    }
+    .setup-option-tip.spell-tip-panel:popover-open { display: block; }
     html.fm-light:not(.fm-modern, .fm-enhanced) .build-boxes-title .red-text { color: #ff8a80; }
     @media (max-width: 480px) {
         .advanced-options-name { flex-basis: 100%; font-size: 13px; font-weight: 700; }
@@ -396,22 +406,44 @@ function get_questionmark_img()
     return question;
 }
 
+function optionWithHelp(resultHtml, tip) {
+    if (!tip) {
+        return $(resultHtml + '<br>');
+    }
+    var option = $(resultHtml);
+    var input = option.children('input');
+    var tipId = input.attr('id') + '-help';
+    input.attr('aria-describedby', tipId);
+    var help = $('<button type="button" class="build-boxes-tip">').attr({
+        'aria-label': '{{ _("Details")|escapejs }}: ' + option.text(),
+        'aria-describedby': tipId,
+        title: tip,
+        popovertarget: tipId
+    }).append($('<img alt="">').attr('src', get_questionmark_img()));
+    var panel = $('<span class="spell-tip-panel setup-option-tip" popover role="tooltip">')
+        .attr('id', tipId).text(tip);
+    help.click(function () {
+        var rect = this.getBoundingClientRect();
+        var below = window.innerHeight - rect.bottom;
+        var down = below >= 140 || below >= rect.top;
+        panel[0].style.setProperty('--setup-tip-x', rect.left + 'px');
+        panel.css({
+            top: down ? rect.bottom + 5 + 'px' : 'auto',
+            bottom: down ? 'auto' : window.innerHeight - rect.top + 5 + 'px',
+            maxHeight: Math.max(0, (down ? below : rect.top) - 13) + 'px'
+        });
+    });
+    return $([option[0], help[0], panel[0], document.createElement('br')]);
+}
+
 function createCheckbox(aspect, label, tip) {
     var resultHtml = '<label><input type="checkbox" name="check_' + aspect + '" id="check_' + aspect + '" class="change-modifies-state">' + label + '</label>';
-    if (tip) {
-        resultHtml += '<img alt="" class="build-boxes-tip" src=' + get_questionmark_img() + ' title="' + tip + '">';
-    }
-    resultHtml += '<br>';
-    return $(resultHtml);
+    return optionWithHelp(resultHtml, tip);
 }
 
 function createModeBox(mode, label, tip) {
     var resultHtml = '<label><input type="checkbox" id="mode_' + mode + '" value="' + mode + '" class="mode-box change-modifies-state">' + label + '</label>';
-    if (tip) {
-        resultHtml += '<img alt="" class="build-boxes-tip" src=' + get_questionmark_img() + ' title="' + tip + '">';
-    }
-    resultHtml += '<br>';
-    return $(resultHtml);
+    return optionWithHelp(resultHtml, tip);
 }
 
 function showSavedTurnReach(state) {
@@ -477,7 +509,7 @@ function showSavedOptions(state, afterSave) {
         setChangesPendingStateEngine(true);
     }
     if (state["base"] && typeof setupBaseRestore === 'function') {
-        setupBaseRestore(state["base"], afterSave);
+        setupBaseRestore(state["base"], afterSave, state);
     }
     if (state["forbids"] && typeof setupForbidsRestore === 'function') {
         setupForbidsRestore(state["forbids"], afterSave);
@@ -800,6 +832,9 @@ function saveButtonClicked() {
     if (recomputes && warnOnceWithoutElement()) {
         return null;
     }
+    if (typeof setupBaseOverspent === 'function' && setupBaseOverspent()) {
+        return null;
+    }
     if (typeof setupWeightsSending === 'function' && !setupWeightsSending()) {
         return null;
     }
@@ -836,10 +871,27 @@ function checkAndSubmit() {
         highlightAspectRules();
         return false;
     }
+    if (typeof setupBaseOverspent === 'function' && setupBaseOverspent()) {
+        return false;
+    }
     if (warnOnceWithoutElement()) {
         return false;
     }
     return true;
+}
+
+function guardCreation(form) {
+    var sent = null;
+    function release() {
+        clearTimeout(sent);
+        sent = null;
+    }
+    form.addEventListener('submit', function(event) {
+        if (event.defaultPrevented) { return; }
+        if (sent !== null) { event.preventDefault(); return; }
+        sent = setTimeout(release, 15000);
+    });
+    window.addEventListener('pageshow', release);
 }
 
 $(document).ready(function() {
@@ -875,6 +927,7 @@ $(document).ready(function() {
         $("#save-mode").remove();
         init(initialState);
         $("#main_form").submit(checkAndSubmit);
+        guardCreation(document.getElementById('main_form'));
     } else {
         $("#submit-mode").remove();
         setupStateEngine(init,

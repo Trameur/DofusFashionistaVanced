@@ -14,6 +14,7 @@ from collections import Counter
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.db import connection, transaction
 from django.db.models import F, Q
 from django.db.models.functions import Least
@@ -490,14 +491,38 @@ def _clamp_owned(value):
     return max(0, min(owned, MAX_STOCK_OWNED))
 
 
+def _lock_stock_owner(user):
+    # Missing stock rows cannot be locked against another stock writer.
+    User.objects.select_for_update().only('pk').get(pk=user.pk)
+
+
+def _stock_conflicts(user, game_version, expected):
+    rows = _stock_rows_for_keys(user, game_version, expected, for_update=True)
+    counts = {(ankama_id, subtype): owned for ankama_id, subtype, owned in
+              rows.values_list('ingredient_ankama_id', 'ingredient_subtype', 'owned')}
+    stored_ids = {ankama_id for ankama_id, _subtype in counts}
+    conflicts = {}
+    for key, previous in expected.items():
+        current = counts.get(key)
+        if current is None and connection.vendor == 'mysql' and key[0] in stored_ids:
+            current = (_stock_rows_for_keys(user, game_version, [key], for_update=True)
+                       .values_list('owned', flat=True).first())
+        current = current or 0
+        if type(previous) is not int or current != previous:
+            conflicts[key] = current
+    return conflicts
+
+
 @login_required
 @require_POST
+@transaction.atomic
 def workshop_set_stock(request):
     """Batch-set owned resource counts. Writing 0 deletes the row.
 
     POST body: JSON {"updates": [{"ingredient_ankama_id": int,
-    "subtype": str, "owned": int}, ...]}, at most MAX_STOCK_KEYS_PER_REQUEST
-    entries. Bad entries are skipped; out-of-range values are clamped.
+    "subtype": str, "owned": int, "previous_owned": int (optional)}, ...]},
+    at most MAX_STOCK_KEYS_PER_REQUEST entries. Bad entries are skipped;
+    out-of-range values are clamped.
     """
     game_version = getattr(request, 'game_version', 'dofus3')
     try:
@@ -515,6 +540,7 @@ def workshop_set_stock(request):
             {'error': _('Too many resources in one request')}, status=400)
 
     wanted = {}
+    expected = {}
     for entry in updates:
         if not isinstance(entry, dict):
             continue
@@ -527,10 +553,28 @@ def workshop_set_stock(request):
         subtype_raw = entry.get('subtype')
         if not isinstance(subtype_raw, str) or not subtype_raw:
             continue
-        wanted[(ankama_id, subtype_raw[:32])] = _clamp_owned(entry.get('owned'))
+        key = (ankama_id, subtype_raw[:32])
+        wanted[key] = _clamp_owned(entry.get('owned'))
+        if 'previous_owned' in entry:
+            expected[key] = entry['previous_owned']
+        else:
+            expected.pop(key, None)
 
     if not wanted:
         return JsonResponse({'error': _('Invalid request')}, status=400)
+
+    _lock_stock_owner(request.user)
+    conflicts = _stock_conflicts(request.user, game_version, expected)
+    for key in conflicts:
+        del wanted[key]
+
+    result = {_stock_key(*key): owned for key, owned in conflicts.items()}
+    response = {'success': True, 'stock': result}
+    if result:
+        response['conflicts'] = list(result)
+        response['all_stock'] = _stock_map(request.user, game_version)
+    if not wanted:
+        return JsonResponse(response)
 
     count = WorkshopStock.objects.filter(user=request.user, game_version=game_version).count()
     positive = {key for key, owned in wanted.items() if owned}
@@ -538,15 +582,16 @@ def workshop_set_stock(request):
         existing = _stock_rows_for_keys(request.user, game_version, positive).values_list(
             'ingredient_ankama_id', 'ingredient_subtype')
         if count + len(positive.difference(existing)) > MAX_STOCK_ROWS_PER_VERSION:
-            return JsonResponse(
-                {'error': _('Too many stocked resources for this version')},
-                status=400)
+            error = {'error': _('Too many stocked resources for this version')}
+            if conflicts:
+                error.update(stock=result, conflicts=response['conflicts'],
+                             all_stock=response['all_stock'])
+            return JsonResponse(error, status=400)
 
     unique_fields = None
     if connection.features.supports_update_conflicts_with_target:
         unique_fields = ['user', 'game_version', 'ingredient_ankama_id', 'ingredient_subtype']
 
-    result = {}
     batches = [([], [])]
     last_write = {}
     for (ankama_id, subtype), owned in sorted(wanted.items(), key=lambda entry: entry[0][0]):
@@ -568,16 +613,15 @@ def workshop_set_stock(request):
         else:
             deletes.append((ankama_id, subtype))
 
-    with transaction.atomic():
-        for deletes, writes in batches:
-            if deletes:
-                _stock_rows_for_keys(request.user, game_version, deletes).delete()
-            if writes:
-                WorkshopStock.objects.bulk_create(
-                    writes, update_conflicts=True, unique_fields=unique_fields,
-                    update_fields=['owned', 'updated_time'])
+    for deletes, writes in batches:
+        if deletes:
+            _stock_rows_for_keys(request.user, game_version, deletes).delete()
+        if writes:
+            WorkshopStock.objects.bulk_create(
+                writes, update_conflicts=True, unique_fields=unique_fields,
+                update_fields=['owned', 'updated_time'])
 
-    return JsonResponse({'success': True, 'stock': result})
+    return JsonResponse(response)
 
 
 def _solution_item_counts(char):
@@ -700,10 +744,12 @@ def workshop_add_set(request, set_id):
         if count >= MAX_CARDS_PER_VERSION:
             limited = True
             break
-        WorkshopItem.objects.create(
-            user=request.user, item_id=item_id, game_version=game_version, quantity=1)
-        count += 1
-        added += 1
+        _card, created = WorkshopItem.objects.get_or_create(
+            user=request.user, item_id=item_id, game_version=game_version,
+            defaults={'quantity': 1})
+        if created:
+            count += 1
+            added += 1
 
     response = {'success': True, 'added': added, 'craftable': len(craftable_ids)}
     if limited:
@@ -722,6 +768,7 @@ def craft_workshop_item(request, workshop_item_id):
     """
     game_version = getattr(request, 'game_version', 'dofus3')
     with transaction.atomic():
+        _lock_stock_owner(request.user)
         try:
             wi = WorkshopItem.objects.select_for_update().get(
                 id=workshop_item_id, user=request.user, game_version=game_version)
@@ -823,6 +870,7 @@ def uncraft_workshop_item(request, workshop_item_id):
     game_version = getattr(request, 'game_version', 'dofus3')
     stock_result = {}
     with transaction.atomic():
+        _lock_stock_owner(request.user)
         # Lock the card before the token, as craft does.
         peek = WorkshopUndo.objects.filter(
             user=request.user, workshop_item_id=workshop_item_id, game_version=game_version).first()
@@ -876,9 +924,11 @@ def uncraft_workshop_item(request, workshop_item_id):
 
 @login_required
 @require_POST
+@transaction.atomic
 def workshop_reset_stock(request):
     """Clear every owned count for this version; never touches WorkshopItem cards."""
     game_version = getattr(request, 'game_version', 'dofus3')
+    _lock_stock_owner(request.user)
     deleted, _details = WorkshopStock.objects.filter(
         user=request.user, game_version=game_version).delete()
     return JsonResponse({'success': True, 'removed_count': deleted})

@@ -31,7 +31,7 @@ function read() {
     return [liveTotalNeed('1:r'), liveTotalNeed('2:r'), count.textContent, buildMissingListText(list),
             buildMissingListCsv(list).includes('Ash'), buildMissingListCsv(list).includes('Oak')];
 }
-var click, undo, waiting, pendingQty = {}, pendingKeys = {}, cardsById = {};
+var click, undo, waiting, pendingQty = {}, pendingKeys = {}, cardsById = {}, savedStock = {};
 var cfg = {craftUrlBase: 'craft/', uncraftUrlBase: 'undo/'};
 document.querySelectorAll = () => [{
     getAttribute: name => name === 'data-item-id' ? '10' : '90',

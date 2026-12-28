@@ -33,6 +33,18 @@ def game_url(context, url_name, *args, **kwargs):
     return reverse(url_name, args=args, kwargs=kwargs)
 
 
+@register.filter
+def shared_slug(char):
+    from chardata.solution_view import _shared_build_slug
+    return _shared_build_slug(char)
+
+
+@register.filter
+def shared_spells_slug(char):
+    from chardata.spells_view import spells_linked_slug
+    return spells_linked_slug(char)
+
+
 @register.simple_tag(takes_context=True)
 def profile_url(context, name):
     """game_url of a public profile, empty for a stored name the route cannot carry."""

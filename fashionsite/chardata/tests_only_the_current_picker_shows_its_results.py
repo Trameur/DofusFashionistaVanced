@@ -107,7 +107,7 @@ class PickerReplyTests(SimpleTestCase):
                 self.assertEqual([1, 1, 1, 3, None], self._node("""
                     var input = {addEventListener: function(name, fn) { type = fn; }}, type, wait, reply;
                     var searchInput = input, search = input, results = {style: {}}, searchResults = results, found = results;
-                    var cfg = {searchUrl: ''}, config = cfg, searchUrl = '', SEARCH_POOL = '', box = {dataset: {}};
+                    var cfg = {searchUrl: ''}, config = cfg, searchUrl = '', SEARCH_POOL = '', box = {dataset: {}}, searchStatus = {};
                     var document = {getElementById: function() { return {value: 1}; }};
                     function searchingInventory() { return false; }
                     function clearTimeout() {}

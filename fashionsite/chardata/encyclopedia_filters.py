@@ -84,7 +84,7 @@ def parse_order_rows(query, is_valid_stat_key):
                         continue
                     order_keys.append(str(row.get('key', '')).strip())
                     order_dirs.append(str(row.get('dir', '')).strip().lower())
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, RecursionError):
             order_keys = []
             order_dirs = []
 

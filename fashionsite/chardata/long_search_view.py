@@ -23,11 +23,16 @@ def _no_store(response):
 
 
 def _budget(char, job):
-    from chardata.fashion_action import solve_budget_seconds
+    from chardata.fashion_action import (CLOSEST_RESERVE_SECONDS, may_look_for_the_closest_set,
+                                         solve_budget_seconds)
     if job.kind == CHANGE:
         from chardata.wakfu_search import CHANGE_SECONDS, OVERRUN_SECONDS
         return CHANGE_SECONDS + OVERRUN_SECONDS
-    return solve_budget_seconds(char) * job.scale
+    seconds = solve_budget_seconds(char) * job.scale
+    if (job.kind == SOLVE and job.scale > 1 and char.game_version != WAKFU
+            and may_look_for_the_closest_set(char)):
+        seconds += CLOSEST_RESERVE_SECONDS
+    return seconds
 
 
 def _page(request, char, template, context):

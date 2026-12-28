@@ -10084,7 +10084,7 @@ msgstr ""
 
 #: chardata/manage_account_view.py
 #, python-format
-msgid "We have sent a link to %(address)s. Your email address changes when you open it."
+msgid "We have sent a link to %(address)s. Open it and press the button on that page to change your email address."
 msgstr ""
 
 #: chardata/manage_account_view.py
@@ -12477,6 +12477,9 @@ msgid "This result comes from a Standard search, because the longer one you aske
 msgstr ""
 
 msgid "Piece locked: the next searches keep it."
+msgstr ""
+
+msgid "Nothing was changed: this character cannot wear this piece as it is."
 msgstr ""
 
 msgid "Piece unlocked."

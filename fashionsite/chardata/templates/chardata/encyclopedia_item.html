@@ -346,9 +346,13 @@
         {% endif %}
     {# Google lands here, so the page must point at the tool #}
         <div class="encyclopedia-cta">
+            {% if item.can_build_around %}
             <p class="encyclopedia-cta-line">{% blocktrans with item_name=item.name %}Looking for a set built around {{ item_name }}?{% endblocktrans %}</p>
+            {% endif %}
             <div class="encyclopedia-cta-buttons">
+                {% if item.can_build_around %}
                 <a class="encyclopedia-cta-btn" href="{% game_url 'setup' %}?item={{ item.ankama_id }}">{% trans "Build a set around it" %}</a>
+                {% endif %}
                 <a class="encyclopedia-cta-btn encyclopedia-cta-btn-ghost" href="{% game_url 'quickstart' %}">{% trans "Get a quick build in 3 clicks" %}</a>
             </div>
         </div>

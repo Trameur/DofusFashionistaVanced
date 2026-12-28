@@ -39,7 +39,8 @@ class Command(BaseCommand):
             return
         user = supporters.find_account(options['account'])
         if user is None:
-            raise CommandError('No account with that name. Give the name the site shows, or #<user id>.')
+            raise CommandError('No account with that name, or two answer to it. '
+                               'Give the name the site shows, or #<user id>.')
         name = '%s (id %d)' % (supporters.public_name(user), user.pk)
         if options['action'] == 'add':
             self._add(user, name, options)

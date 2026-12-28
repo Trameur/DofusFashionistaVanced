@@ -29,12 +29,14 @@
         {% blocktrans with version=target_name %} You already have a build on {{ version }}, and you can find it <a href="{{load_proj_link}}">here</a>. <a href="{{login_link}}">Log in</a> to keep several builds per version. {% endblocktrans %}
     </p>
     {% endif %}
-    {% if just_deleted %}
-    <form method="post" action="{% game_url 'restore_projects' %}" class="text" id="undo-delete" role="status" align="center">{% csrf_token %}
+    {% if error_msg == 'nothing_to_undo' %}<p class="text">{% trans "Nothing to undo" %}</p>{% endif %}
+    {% for deletion_batch, just_deleted in undo_batches %}
+    <form method="post" action="{% game_url 'restore_projects' %}" class="text" id="undo-delete{% if not forloop.first %}-{{ forloop.counter }}{% endif %}" role="status" align="center">{% csrf_token %}
+        <input type="hidden" name="batch" value="{{ deletion_batch }}">
         {% blocktrans with names=just_deleted|join:", "|truncatechars:120 %}Deleted: {{ names }}{% endblocktrans %}
         <button type="submit" class="button-thin" style="margin-left:8px; min-height:44px;">{% trans "Undo" %}</button>
     </form>
-    {% endif %}
+    {% endfor %}
     {% for version in unlisted_builds %}
     <p class='text unlisted-builds' align="center"><a href="{{ version.url }}">{% blocktrans with game=version.name %}Your builds on {{ game }}{% endblocktrans %}</a></p>
     {% endfor %}

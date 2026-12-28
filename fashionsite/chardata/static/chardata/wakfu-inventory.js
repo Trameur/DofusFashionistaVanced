@@ -7,14 +7,15 @@
     }
     var input = document.getElementById('wakfu-inv-search');
     var results = document.getElementById('wakfu-inv-results');
-    var line = document.getElementById('wakfu-inv-status');
+    var line = document.getElementById('wakfu-inv-save-status');
+    var searchStatus = document.getElementById('wakfu-inv-search-status');
     var token = box.querySelector('input[name=csrfmiddlewaretoken]').value;
     var timer = null;
     var asked = 0;
 
     function post(url, fields) {
         var body = new FormData();
-        body.append('csrfmiddlewaretoken', token);
+        body.append('csrfmiddlewaretoken', window.freshToken && window.freshToken() || token);
         Object.keys(fields).forEach(function (key) { body.append(key, fields[key]); });
         fetch(url, {method: 'POST', body: body, credentials: 'same-origin'})
             .then(function (response) { return response.json(); })
@@ -34,6 +35,7 @@
         clearTimeout(timer);
         asked += 1;
         results.style.display = 'none';
+        searchStatus.textContent = '';
     }
 
     function show(items) {
@@ -59,6 +61,8 @@
             results.textContent = box.dataset.none;
         }
         results.style.display = 'block';
+        searchStatus.textContent = items.length
+            ? box.dataset.resultsLabel + ' (' + items.length + ')' : box.dataset.none;
     }
 
     input.addEventListener('input', function () {

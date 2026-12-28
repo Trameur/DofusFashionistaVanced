@@ -27,8 +27,7 @@ class TheTopBarListsCloseOnEscapeTests(SimpleTestCase):
     def test_escape_closes_the_theme_list_and_focuses_its_button(self):
         handler = self._escape_handler()
         self.assertIn('$("#blanket-theme").is(":visible")', handler)
-        self.assertIn('$("#blanket-theme").click()', handler)
-        self.assertIn('$(".current-theme").first().focus()', handler)
+        self.assertIn('closeThemeChoices(true)', handler)
 
     def test_escape_stops_before_the_phone_nav_closes_too(self):
         self.assertEqual(self._escape_handler().count('e.stopPropagation()'), 2)

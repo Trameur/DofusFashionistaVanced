@@ -198,6 +198,16 @@ def beats(new, old):
     return new.value > old.value + 1e-9
 
 
+def with_top_of(kept, other):
+    """The set kept, a copy when the search of the other one saw more damage: it takes that top,
+    or the floor of the next search would be under the one the two were compared on."""
+    if (other.damage_top or 0) <= (kept.damage_top or 0):
+        return kept
+    raised = copy.copy(kept)
+    raised.damage_top = other.damage_top
+    return raised
+
+
 def _pieces(worn):
     return tuple(sorted(worn.items()))
 
@@ -243,7 +253,7 @@ def _rules_stamp():
 
 
 #: Add one when a corrected search has to answer again for the choices it already answered
-SOLVER_REVISION = 1
+SOLVER_REVISION = 2
 
 
 class WakfuMemory:
@@ -278,10 +288,15 @@ class WakfuMemory:
         if row is not None and held is None:
             logger.warning('a solution memory row is not the Wakfu one expected, left alone')
             return
-        if held is not None and not beats(solution, held):
-            if solution.scale <= held.scale:
-                return
-            held.scale, solution = solution.scale, held
+        if held is not None:
+            best, solution = with_top_of(held, solution), with_top_of(solution, held)
+            if not beats(solution, best):
+                if solution.scale <= held.scale and best is held:
+                    return
+                best.scale, solution = max(solution.scale, held.scale), best
+        if solution.earlier is not None or solution.pushed_out is not None:
+            solution = copy.copy(solution)
+            solution.earlier = solution.pushed_out = None
         SolutionMemory.objects.update_or_create(
             input_hash=self.row_hash(name),
             defaults={'input': name.encode('utf-8'), 'stored': pickle.dumps((name, solution))})

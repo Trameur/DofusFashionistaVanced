@@ -933,6 +933,9 @@
         var baseValue = (isMin ? damageHit.min_dam : damageHit.max_dam);
         // Same rule as dofus_constants.calculate_damage: stat and power are clamped at zero, weapon power joins power before the clamp, heals get none.
         var power = totalStats['pow'];
+        if (damageHit.trap) {
+            power += totalStats['trapdamper'] || 0;
+        }
         if (spell.type == 'weapon' || spell.type == 'weapon_non_mageable') {
             power += totalStats['powweap'];
         }
@@ -950,6 +953,9 @@
             var resolvedEl = resolveBestElement(damageHit.element, totalStats);
             var elementalDamage = resolvedEl + 'dam';
             linearDamage = totalStats['dam'] + totalStats[elementalDamage];
+            if (damageHit.trap) {
+                linearDamage += totalStats['trapdam'] || 0;
+            }
             if (isCrit) {
                 linearDamage += totalStats['cridam'];
             }
@@ -1036,7 +1042,8 @@
                 result.push(d);
             } else {
                 var resolvedElement = resolveBestElement(d.element, totalStats);
-                var resolvedHit = $.extend({}, d, {element: resolvedElement});
+                var trap = !d.heals && (spell.trap_rows || []).indexOf(i) !== -1;
+                var resolvedHit = $.extend({}, d, {element: resolvedElement, trap: trap});
                 var raisedBy = reachPercent && !whatRowWaitsFor(spell, i, isCrit) ? reachPercent : 0;
                 result.push({min_dam: calculateFinalDamageValue(resolvedHit, isCrit, true, spell, raisedBy),
                              max_dam: calculateFinalDamageValue(resolvedHit, isCrit, false, spell, raisedBy),

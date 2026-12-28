@@ -424,7 +424,8 @@
 
         var rollOutOfRange = '{{ t.ocr_out_of_range|escapejs }}';
 
-        function openEditor(invId) {
+        function openEditor(editButton) {
+            var invId = editButton.getAttribute('data-inv-id');
             var card = document.getElementById('inv-item-' + invId);
             var data = editorData[invId];
             if (!card || !data || card.querySelector('.inv-editor')) {
@@ -529,6 +530,9 @@
                         stats[key] = value;
                     }
                 });
+                if (document.activeElement === saveButton) {
+                    cancelButton.focus();
+                }
                 whileDisabled(saveButton, save({
                     name: cardName(card),
                     url: updateUrl,
@@ -541,23 +545,25 @@
             cancelButton.className = 'button-thin';
             cancelButton.textContent = '{{ t.editor_cancel|escapejs }}';
             cancelButton.addEventListener('click', function() {
-                editor.remove();
                 statsDiv.style.display = '';
                 actionsDiv.style.display = '';
+                editButton.focus();
+                editor.remove();
             });
 
             actions.appendChild(addSelect);
             actions.appendChild(saveButton);
             actions.appendChild(cancelButton);
 
+            body.appendChild(editor);
+            (editor.querySelector('.inv-editor-row input') || addSelect).focus();
             statsDiv.style.display = 'none';
             actionsDiv.style.display = 'none';
-            body.appendChild(editor);
         }
 
         document.querySelectorAll('.inv-edit').forEach(function(button) {
             button.addEventListener('click', function() {
-                openEditor(button.getAttribute('data-inv-id'));
+                openEditor(button);
             });
         });
 

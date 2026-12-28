@@ -291,6 +291,7 @@
         resourceTotalsByKey[keyOf(item.ankama_id, item.subtype)] = item;
     });
     var stock = jsonData('ws-stock-data') || {};
+    var savedStock = Object.assign({}, stock);
     var hideGathered = loadHideGathered();
     var stockLimits = jsonData('ws-stock-limits-data') || {};
     var maxOwned = stockLimits.max_owned || MAX_OWNED_DEFAULT;
@@ -1117,7 +1118,8 @@
             return {
                 ingredient_ankama_id: parseInt(key.slice(0, sep), 10),
                 subtype: key.slice(sep + 1),
-                owned: stock[key] || 0
+                owned: stock[key] || 0,
+                previous_owned: savedStock[key] || 0
             };
         });
     }
@@ -1161,21 +1163,58 @@
         sendBatch(batch).then(function (result) {
             var problem = saveProblem(result);
             saving = false;
+            if (!problem) {
+                failedSaves = 0;
+                batch.keys.forEach(function (key) {
+                    if (batch.pending[key] === sentSeq[key]) {
+                        delete batch.pending[key];
+                    }
+                });
+            }
+            var conflicts = result.data.conflicts || [];
+            if (batch.pending === pendingKeys) {
+                conflicts.forEach(function (key) {
+                    delete pendingKeys[key];
+                });
+                mergeStockResult(result.data.stock, true);
+                var others = {};
+                if (conflicts.length) {
+                    var all = result.data.all_stock || {};
+                    Object.keys(Object.assign({}, stock, all)).forEach(function (key) {
+                        if (!pendingKeys[key] && batch.keys.indexOf(key) === -1) {
+                            others[key] = all[key] || 0;
+                        }
+                    });
+                    mergeStockResult(others);
+                }
+                conflicts.concat(Object.keys(others)).forEach(function (key) {
+                    (rowElsByKey[key] || []).forEach(function (row) {
+                        row.input.value = String(stock[key] || 0);
+                    });
+                    refreshKey(key);
+                });
+            }
             if (problem) {
+                batch.keys = batch.keys.filter(function (key) {
+                    return conflicts.indexOf(key) === -1;
+                });
                 saveFailed(problem, batch, result.data.error);
+            } else if (conflicts.length) {
+                dropWaiting();
+            }
+            if (conflicts.length) {
+                announce(i18n.stockChanged || '');
+            }
+            if (problem) {
                 return;
             }
-            failedSaves = 0;
-            batch.keys.forEach(function (key) {
-                if (batch.pending[key] === sentSeq[key]) {
-                    delete batch.pending[key];
-                }
-            });
             if (nextBatch()) {
                 scheduleSave();
             } else if (!hasUnsavedEdits()) {
                 saveTrouble = null;
-                announce(i18n.saved || '');
+                if (!conflicts.length) {
+                    announce(i18n.saved || '');
+                }
             } else {
                 saveTrouble = {kind: 'refused', text: saveTrouble && saveTrouble.text};
                 dropWaiting();
@@ -1431,6 +1470,10 @@
 
     function onQuantityChange(card, qtyInput) {
         var itemId = card.dataset.itemId;
+        var typed = qtyInput.value.trim();
+        if (typed && !/^[+-]?\d+$/.test(typed)) {
+            return;
+        }
         multipliers[itemId] = clampQuantity(qtyInput.value);
 
         var keys = {};
@@ -1702,8 +1745,11 @@
         });
     }
 
-    function mergeStockResult(stockResult) {
+    function mergeStockResult(stockResult, savedEdit) {
         Object.keys(stockResult || {}).forEach(function (key) {
+            if (savedEdit || !pendingKeys[key]) {
+                savedStock[key] = stockResult[key];
+            }
             if (!pendingKeys[key]) {
                 stock[key] = stockResult[key];
             }

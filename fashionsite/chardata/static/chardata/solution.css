@@ -49,6 +49,10 @@
     cursor: help;
 }
 
+.solution-item-marks {
+    display: contents;
+}
+
 /* A shiny TemporiX piece, framed the way the Touch client frames its slot
    (slotShiny.png and shinyFx.svg): a golden border, lighter at the top, and a
    light that crosses the slot once every 10.7 s. */
@@ -172,6 +176,41 @@ html:not(.fm-modern, .fm-enhanced) .solution-item-section-column .solution-item-
 
 .solution-set-expand-header {
     display: table;
+}
+
+html.fm-light:not(.fm-modern, .fm-enhanced) .solution-inline-stat-line,
+html.fm-enhanced.fm-light .solution-inline-stat-line {
+    --fm-info: #0f4c72;
+    --fm-warn: #6b3f00;
+}
+
+html.fm-dark:not(.fm-modern, .fm-enhanced) .solution-inline-stat-line,
+html.fm-enhanced.fm-dark .solution-inline-stat-line {
+    --fm-info: #6bb5e6;
+    --fm-warn: #e09a2e;
+}
+
+.solution-item-expand-header.expand-header, .solution-set-expand-header {
+    position: relative;
+}
+
+.expand-header > .solution-card-toggle {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    pointer-events: none;
+}
+
+.expand-header > .solution-card-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
 }
 
 .solution-set-expand-header, .solution-set-expand-content {
@@ -384,7 +423,8 @@ button.item-exchange-name {
     margin-top: 2px;
 }
 
-.solution-additions-note {
+.solution-additions-note,
+.solution-additions-unused {
     font-size: 14px;
     opacity: 1;
 }
@@ -966,6 +1006,12 @@ html.fm-enhanced #popUpDiv .select-button-div button:disabled {
     border: 1px solid #c62828;
     box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
     font-weight: 700;
+}
+.solution-exo-mark:empty {
+    display: none;
+}
+.solution-lock-removed.brown-box {
+    border-color: currentColor;
 }
 .solution-not-saved[hidden], .solution-not-saved [hidden] {
     display: none;

@@ -16,6 +16,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import contextlib
 import hashlib
 import json
 import logging
@@ -73,11 +74,12 @@ DRACORUNE_TOTAL = 'draco_total'
 DRACORUNE_LOCKS = 'dracorune_locks'
 TRANSCENDENCE_OPTION = 'transcendence'
 # Goes up when a search stored in a build may no longer hold under the rows below, see solver_rules
-SOLVER_RULES_REVISION = 2
+SOLVER_RULES_REVISION = 3
 #: What each missing point of a minimum the closest set gives up last weighs; another minimum missed whole weighs 1
 GIVEN_UP_LAST = {'AP': 0.5, 'MP': 0.5}
 TRANSCENDENCE_KEY_REVISION = 1
-EXO_PLACEMENT_KEY_REVISION = 1
+EXO_PLACEMENT_KEY_REVISION = 2
+ADDITION_LOCKS_KEY_REVISION = 1
 TRANSCENDENCE_PREFIX = 'trans'
 TRANSCENDENCE_TOTAL = 'trans_total'
 EXO_PLACEMENT_PREFIX = 'exoon'
@@ -567,6 +569,7 @@ class Model:
         self.problem.finish_objective_function()
         shortfalls = getattr(self, '_shortfall_objective', None)
         if shortfalls:
+            self._own_objective = self.problem.pulp_lp.objective
             self.problem.pulp_lp.setObjective(
                 -pulp.lpSum(weight * variable for _name, variable, _asked, weight in shortfalls))
 
@@ -726,6 +729,7 @@ class Model:
         self._dracorune_constraints = []
         self._dracorune_variables = []
         self._dracorune_forced = {}
+        self._dracorune_slots = {}
         self.dracorune_columns = {}
 
     def _forget_transcendence_terms(self):
@@ -744,26 +748,38 @@ class Model:
                 or model_input.locked_equips or {})
 
     def _forced_transcendences(self, model_input, pool, candidates, by_stat):
-        """{item id: rune} the locked pieces already carry, the entries that no longer fit or that a locked Dracorune blocks being left out."""
-        locks = (model_input.options or {}).get(TRANSCENDENCE_LOCKS)
+        """{slot: (item id, rune)} the locked pieces already carry, the entries that no longer fit, that the Dracorune locked on the slot blocks or past one rune on the AP, the MP or the range being left out."""
+        options = model_input.options or {}
+        locks = options.get(TRANSCENDENCE_LOCKS)
         if not locks or not isinstance(locks, dict):
             return {}
         locked = self._locked_equips(model_input)
         runes = {rune['id']: rune for group in by_stat.values() for rune in group}
-        kinds = {}
-        for item_id, key in getattr(self, '_dracorune_forced', None) or {}:
-            kinds.setdefault(item_id, set()).add(dracorune_kind(key))
+        dracorunes = getattr(self, '_dracorune_forced', None) or {}
+        draconized = options.get(DRACORUNE_LOCKS) if dracorunes else {}
+        copies = Counter()
+        given = set()
         forced = {}
         for slot, rune_id in sorted(locks.items(), key=repr):
             item_id = locked.get(slot)
             rune = runes.get(rune_id) if isinstance(rune_id, int) else None
-            if (rune is None or item_id not in pool or item_id in forced
-                    or not rune_fits(rune, candidates[item_id].get(rune['stat_key']))
-                    or not all(rune_allowed_on(kind, rune['stat_key'])
-                               for kind in kinds.get(item_id, ()))):
+            if (rune is None or item_id not in pool or copies[item_id] >= self._copies_worn(item_id)
+                    or rune['stat_key'] in given
+                    or not rune_fits(rune, candidates[item_id].get(rune['stat_key']))):
                 continue
-            forced[item_id] = rune
+            key = draconized.get(slot)
+            if ((item_id, key) in dracorunes
+                    and not rune_allowed_on(dracorune_kind(key), rune['stat_key'])):
+                continue
+            forced[slot] = (item_id, rune)
+            copies[item_id] += 1
+            if rune['stat_key'] in self._EXO_STAT_KEYS:
+                given.add(rune['stat_key'])
         return forced
+
+    def _copies_worn(self, item_id):
+        """The most copies of the item the build may wear."""
+        return self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')].upBound or 0
 
     def _forced_dracorunes(self, model_input, pool):
         """{(item id, variant key): copies} the locked pieces already carry, the entries that no longer fit being left out."""
@@ -784,6 +800,7 @@ class Model:
                 continue
             taken[item_id] = taken.get(item_id, 0) + 1
             forced[(item_id, key)] = forced.get((item_id, key), 0) + 1
+            self._dracorune_slots[slot] = (item_id, key)
         return forced
 
     def _could_be_worn(self, item):
@@ -854,6 +871,7 @@ class Model:
         self._add_dracorune_terms(count, model_input, for_minimums)
         self._add_transcendence_terms(model_input)
         self._add_exo_placement_terms(model_input)
+        self._add_locked_copies_rows()
         self._add_exo_shown_rows(model_input.options or {})
         self._place_maximum_big_m_rows()
 
@@ -941,21 +959,25 @@ class Model:
             return
         pinned, free_weights, bounded_weights = self._transcendence_dominance(context)
         draconized = self._dracorune_columns_by_item()
+        carried = {}
+        for item_id, rune in forced.values():
+            carried.setdefault(item_id, []).append(rune)
         classes = {}
         kept_runes = {}
         slots = {}
         for item_id in pool:
             kept = copy_runes(by_stat, candidates[item_id], upper, capped, pinned,
                               free_weights, item_id in draconized, bounded_weights)
-            if item_id in forced and forced[item_id] not in kept:
-                kept = list(kept) + [forced[item_id]]
+            for rune in carried.get(item_id, ()):
+                if rune not in kept:
+                    kept = list(kept) + [rune]
             if kept and self._single_slot_type(item_id):
                 slots.setdefault(self._type_of(item_id), []).append((item_id, kept))
                 continue
             kept_stats = {rune['stat_key'] for rune in kept}
             key = (item_id in draconized, class_key(by_stat, candidates[item_id], kept_stats),
                    tuple(rune['id'] for rune in kept))
-            if item_id in forced:
+            if item_id in carried:
                 key += (item_id,)
             if kept:
                 classes.setdefault(key, []).append(item_id)
@@ -1000,12 +1022,12 @@ class Model:
             self._add_transcendence_global_rows(every, count, wearable)
 
     def _force_transcendence_columns(self, members, class_columns):
-        """The column of the rune a locked member carries takes it at least once."""
-        for item_id in members:
-            rune = self._transcendence_forced.get(item_id)
-            for column, kept in class_columns:
-                if rune is not None and kept['id'] == rune['id']:
-                    column.lowBound = 1
+        """The column of a rune locked members carry takes it at least once per copy that does."""
+        carried = Counter(rune['id'] for item_id, rune in self._transcendence_forced.values()
+                          if item_id in members)
+        for column, rune in class_columns:
+            if carried[rune['id']]:
+                column.lowBound = carried[rune['id']]
 
     def _type_of(self, item_id):
         return self.structure.get_type_name_by_id(self.structure.get_item_by_id(item_id).type)
@@ -1221,7 +1243,7 @@ class Model:
         self._exo_placement_constraints.append(name)
 
     def _forced_exos(self, model_input):
-        """{item id: stat key} of the exos the locked pieces already carry, the entries that no longer fit, that a locked rune or a worn exo of their stat already gives, being left out."""
+        """{slot: (item id, stat key)} of the exos the locked pieces already carry, the entries that no longer fit, that a locked rune or a worn exo of their stat already gives, being left out."""
         options = model_input.options or {}
         locks = options.get(EXO_LOCKS)
         candidates = getattr(self, 'exo_candidates', None) or {}
@@ -1229,7 +1251,8 @@ class Model:
             return {}
         locked = self._locked_equips(model_input)
         runes = getattr(self, '_transcendence_forced', None) or {}
-        given = {rune['stat_key'] for rune in runes.values()}
+        given = {rune['stat_key'] for _item_id, rune in runes.values()}
+        copies = Counter(item_id for item_id, _rune in runes.values())
         carriers = getattr(self, '_exo_carriers', None) or {}
         given |= {key for key, ids in carriers.items() if ids & set(locked.values())}
         if options.get('mp_exo') == 'gelano':
@@ -1240,11 +1263,13 @@ class Model:
             item_id = locked.get(slot)
             lines = candidates.get(item_id)
             if (not isinstance(key, str) or key not in self._EXO_STAT_KEYS
-                    or lines is None or lines.get(key)
-                    or key in given or item_id in runes or item_id in forced
-                    or item_id not in items or not self._could_be_worn(items[item_id])):
+                    or lines is None or lines.get(key, 0) > 0
+                    or key in given or slot in runes
+                    or item_id not in items or not self._could_be_worn(items[item_id])
+                    or copies[item_id] >= self._copies_worn(item_id)):
                 continue
-            forced[item_id] = key
+            forced[slot] = (item_id, key)
+            copies[item_id] += 1
             given.add(key)
         return forced
 
@@ -1253,12 +1278,13 @@ class Model:
         candidates = getattr(self, 'exo_candidates', None) or {}
         rune_group = {item_id: number for number, members in self.transcendence_classes.items()
                       for item_id in members}
+        locked = {item_id for item_id, _key in self._exo_forced.values()}
         groups = {}
         for item in self.items_list:
             lines = candidates.get(item.id)
             if lines is None or not self._could_be_worn(item):
                 continue
-            stats = tuple(key for key in keys if not lines.get(key))
+            stats = tuple(key for key in keys if lines.get(key, 0) <= 0)
             if self._single_slot_type(item.id):
                 group = ('type', self._type_of(item.id), rune_group.get(item.id))
             elif not stats:
@@ -1267,7 +1293,7 @@ class Model:
                 group = ('class', rune_group[item.id], stats)
             else:
                 group = ('free', self._type_of(item.id), stats)
-            if item.id in self._exo_forced:
+            if item.id in locked:
                 group += ('locked', item.id)
             groups.setdefault(group, []).append((item.id, stats))
         return groups
@@ -1278,8 +1304,10 @@ class Model:
         if not self._exos_placed or not getattr(self, 'exo_candidates', None):
             return
         self._exo_forced = self._forced_exos(model_input)
+        forced = set(self._exo_forced.values())
+        locked_keys = {key for _item_id, key in forced}
         keys = [key for key in sorted(self._EXO_STAT_KEYS)
-                if options.get('%s_exo' % key) is True or key in self._exo_forced.values()]
+                if options.get('%s_exo' % key) is True or key in locked_keys]
         if not keys:
             return
         runes = {rune['id']: rune for group in (self.transcendence_runes or {}).values()
@@ -1302,7 +1330,7 @@ class Model:
                 name = '%s_%s_%d' % (EXO_PLACEMENT_PREFIX, key, number)
                 column = self._exo_placement_column(name)
                 self.exo_placement_columns[name] = (key, ids)
-                if any(self._exo_forced.get(item_id) == key for item_id in ids):
+                if any((item_id, key) in forced for item_id in ids):
                     self._force_exo_column(column, key)
                 if len(ids) < len(entries):
                     self._add_exo_placement_row(
@@ -1319,8 +1347,10 @@ class Model:
                 '%s_room_%d' % (EXO_PLACEMENT_PREFIX, number))
             if group[0] == 'class':
                 by_class.setdefault(group[1], []).append((columns, entries))
+        draconized = self._dracorune_columns_by_item() if by_class else {}
         for number, class_groups in sorted(by_class.items()):
-            self._add_exo_placement_class_rows(number, class_groups, rune_columns.get(number, []))
+            self._add_exo_placement_class_rows(number, class_groups, rune_columns.get(number, []),
+                                               draconized)
         for key in keys:
             row = self.restrictions.exo_constraints.get(key)
             if not placed[key] or row is None:
@@ -1371,7 +1401,47 @@ class Model:
             self._add_exo_placement_row(column + pulp.lpSum(carriers) <= 1,
                                         '%s_lock_carrier_%s' % (EXO_PLACEMENT_PREFIX, key))
 
-    def _add_exo_placement_class_rows(self, number, class_groups, rune_columns):
+    def _add_locked_copies_rows(self):
+        """Two copies of a class, one with its Dracorune locked, the other with its exo or its rune, leave no room for one more rune that Dracorune blocks, nor for a free Dracorune that blocks the locked rune; both on one copy, the other takes every free addition."""
+        held = {slot: item_id for forced in (self._exo_forced, self._transcendence_forced)
+                for slot, (item_id, _addition) in forced.items()}
+        if not held or not self._dracorune_slots:
+            return
+        stats = {rune['id']: rune['stat_key'] for group in self.transcendence_runes.values()
+                 for rune in group}
+        draconized = self._dracorune_columns_by_item()
+        for number, members in sorted(self.transcendence_classes.items()):
+            worn = pulp.lpSum(self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
+                              for item_id in members)
+            pinned = {slot for slot, (item_id, _key) in self._dracorune_slots.items()
+                      if item_id in members and self._copies_worn(item_id) > 1}
+            for row, blocked, kinds in hall_rows():
+                full = {slot for slot, (item_id, key) in self._dracorune_slots.items()
+                        if item_id in members and dracorune_kind(key) in kinds}
+                others = {slot for slot, item_id in held.items() if item_id in members}
+                runes = [self.problem.pulp_vars[name]
+                         for name, (group, rune_id) in sorted(self.transcendence_columns.items())
+                         if group == number and blocked and stats[rune_id] in blocked]
+                if not runes:
+                    continue
+                kept = {slot for slot, (item_id, rune) in self._transcendence_forced.items()
+                        if item_id in members and rune['stat_key'] in blocked}
+                locked = len(kept)
+                taken = [column for item_id in members
+                         for column, kind in draconized.get(item_id, ()) if kind in kinds]
+                name = '%s_locked_free_%s_%d' % (TRANSCENDENCE_PREFIX, row.lower(), number)
+                if pinned and kept - pinned:
+                    self._add_transcendence_row(pulp.lpSum(taken) <= len(full), name)
+                elif len(pinned) == 1 and pinned == others:
+                    self._add_transcendence_row(
+                        pulp.lpSum(runes + taken) - worn <= len(full) + locked - 1, name)
+                if not full - others or not others - full:
+                    continue
+                self._add_transcendence_row(
+                    pulp.lpSum(runes) - worn <= locked - len(full | others),
+                    '%s_locked_%s_%d' % (TRANSCENDENCE_PREFIX, row.lower(), number))
+
+    def _add_exo_placement_class_rows(self, number, class_groups, rune_columns, draconized):
         """T1 to T4 of a rune class with its exos: the runes and exos fit on the class copies, and the runes a Dracorune kind blocks with the exos of one group fit on the copies that kind leaves plus those of the group; exact as a class is ring copies, two at most, so one exo beside a blocked rune."""
         worn = pulp.lpSum(self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
                           for item_id in self.transcendence_classes[number])
@@ -1379,7 +1449,6 @@ class Model:
         self._add_exo_placement_row(
             pulp.lpSum([column for column, _stat in rune_columns] + exos) - worn <= 0,
             '%s_t1_%d' % (EXO_PLACEMENT_PREFIX, number))
-        draconized = self._dracorune_columns_by_item()
         for row, blocked, kinds in hall_rows():
             if blocked is None:
                 continue
@@ -2716,57 +2785,85 @@ class Model:
         self.write_objective_function(self.input['objective_values'], self.input['char_level'])
 
     def hold_shortfall(self, shortfalls, ceiling):
-        """Keeps the weighted shortfall at ceiling and goes back to the build's own objective."""
+        """Keeps the weighted shortfall at ceiling and goes back to the build's own objective, whose value on the last set is returned."""
         self.problem.pulp_lp.addConstraint(
             pulp.lpSum(weight * variable for _name, variable, _asked, weight in shortfalls)
             <= ceiling * (1 + 1e-6) + 1e-6, 'elastic_hold')
         self._shortfall_objective = None
         self.write_objective_function(self.input['objective_values'], self.input['char_level'],
                                       getattr(self, 'item_terms', None))
+        return pulp.value(self.problem.pulp_lp.objective)
 
     def get_shortfall(self, shortfalls):
         return sum(weight * (variable.varValue or 0)
                    for _name, variable, _asked, weight in shortfalls)
 
     _RETRY_SEED_STEP = 101
+    _by_liked_pieces = False
+    _shortfall_objective = None
 
     def run(self, retries=0, change_of=False, warm_start=None, seed=None, gap=0, time_limit=None):
-        """Solves, again after a crash; when every try crashes, or the shortfall is the objective and no closer set comes in time, a set the solve without runes found stands, unproven."""
+        """Solves, again after a crash; when every try crashes, or no better set comes in time, the set found on the way stands, unproven."""
         self._runeless_set = None
-        self._kept_runeless = False
+        self._kept_runeless = self._likely_tried = False
+        self._relaxed_top = None
         try:
             self._run_tries(retries, change_of, warm_start, seed, gap, time_limit)
         except pulp.PulpSolverError:
             if not self._keep_runeless_set():
                 raise
-            logger.warning('Every try of the solve crashed, the set found without runes is kept')
+            logger.warning('Every try of the solve crashed, the set already found is kept')
         else:
-            if self._runeless_set_is_closer() and self._keep_runeless_set():
-                logger.info('No closer set came in time, the one found without runes is kept')
+            kept = self._runeless_set_is_better() and self._keep_runeless_set()
+            if kept:
+                logger.info('No better set came in time, the one already found is kept')
+            if not (kept and self._shortfall_objective):
+                self._spend_fewest_runes()
+        if warm_start is not None:
+            self.problem.start_objective = self._worth(self._start_with_passives(warm_start))
 
-    def _runeless_set_is_closer(self):
-        """Whether a shortfall solve ended on no set, or on one further from the minimums than the set found without runes."""
+    def _runeless_set_is_better(self):
+        """Whether the solve ended without a proof on no set, or on one worth less than the set found on the way."""
         problem = self.problem
-        if (self._runeless_set is None or not getattr(self, '_shortfall_objective', None)
-                or problem.get_status() == 'Infeasible'):
+        if (self._runeless_set is None or problem.get_status() == 'Infeasible'
+                or problem.solution_is_proven()):
             return False
-        reached = problem.objective_value
-        return reached is None or reached < problem.start_objective - 1e-6
+        return not self._reaches(self._runeless_set)
+
+    def _reaches(self, values):
+        worth, found = self._worth(values), self._found_values()
+        return found is not None and self._worth(found) >= worth - max(1e-6, 1e-9 * abs(worth))
+
+    def _worth(self, values):
+        """The objective on a {variable name: value}."""
+        objective = self.problem.pulp_lp.objective
+        return objective.constant + sum(coefficient * values.get(variable.name, 0)
+                                        for variable, coefficient in objective.items())
+
+    def _found_values(self):
+        """{variable name: value} of the last solve's set, None without one."""
+        if self.problem.get_status() != 'Optimal':
+            return None
+        self.problem.pulp_lp.roundSolution()
+        return {name: number for name, number in self.problem.get_result().items() if number}
 
     def _keep_runeless_set(self):
-        """Whether the solve without runes found a set that holds every row, then read as the solve's own, unproven."""
+        """Whether the set found on the way, without runes or around that one, holds every row, then read as the solve's own, unproven."""
         if self._runeless_set is None:
             return False
         problem = self.problem
         lp = problem.pulp_lp
-        for variable in lp.variables():
+        values = {variable: variable.varValue for variable in lp.variables()}
+        for variable in values:
             variable.varValue = self._runeless_set.get(variable.name, 0)
         if not self._solution_holds(()):
+            for variable, value in values.items():
+                variable.varValue = value
             return False
         lp.status, lp.sol_status = pulp.LpStatusOptimal, pulp.LpSolutionIntegerFeasible
         problem.objective_value = pulp.value(lp.objective)
-        problem.best_bound = None
-        self._kept_runeless = True
+        problem.best_bound = self._relaxed_top
+        self._kept_runeless = self._relaxed_top is None
         return True
 
     def _run_tries(self, retries, change_of, warm_start, seed, gap, time_limit):
@@ -2781,13 +2878,48 @@ class Model:
                 self._rebuild_rune_terms(*self._dracorune_setup)
             self.write_objective_function(self.input['objective_values'], self.input['char_level'],
                                           getattr(self, 'item_terms', None))
-        start, spent = warm_start, 0.0
+        start, spent, ceilings, answered = self._start_with_passives(warm_start), 0.0, {}, False
+        elastic = bool(self._shortfall_objective and limit)
         try:
-            if start is None:
-                start, spent = self._runeless_start(seed, gap, limit)
+            if (limit and not self._shortfall_objective and self._has_many_pieces()
+                    and self.problem.pulp_lp.objective
+                    and 'elastic_hold' not in self.problem.pulp_lp.constraints):
+                self._likely_tried = True
+                start, ceilings, answered = self._best_of_likely_pieces(
+                    start, seed, gap, started + limit)
+                spent = time.monotonic() - started
+            if start is None and not answered:
+                start, seconds = self._runeless_start(seed, gap, limit - spent if limit else limit)
+                spent += seconds
+                status = self.problem.get_status() if start is None and seconds else None
+                if status == 'Not Solved' and lpproblem.first_set_is_awaited():
+                    return
+                proven = elastic and (status == 'Infeasible' or self.problem.solution_is_proven())
+                if proven and not self._rune_columns():
+                    return
+                self._by_liked_pieces = elastic and not proven
                 start = self._runeless_set = self._start_with_passives(start)
-            left = max(1, limit - spent) if spent and limit else time_limit
-            self.problem.run(self._start_with_passives(start), seed, gap, time_limit=left)
+            if self._by_liked_pieces:
+                start = self._runeless_set = self._best_of_liked_pieces(
+                    self._start_with_passives(start), seed, gap, started + limit)
+                spent = time.monotonic() - started
+                if start is not None and (self._misses_nothing(start)
+                                          or limit - spent < self._WHOLE_SOLVE_SECONDS):
+                    return
+            if not answered:
+                left = max(1, limit - spent) if limit else None
+                if ceilings:
+                    left *= 2 / 3.0
+                first = lpproblem.seconds_for_a_first_set(left) if start is None else left
+                with self._under(ceilings):
+                    self.problem.run(self._start_with_passives(start), seed, gap, time_limit=first)
+                if self._relaxed_top is not None and not self._reaches(start):
+                    self.problem.forget_solution()
+                left = limit - (time.monotonic() - started) if limit and first != left else 0
+                if (left >= lpproblem.MIN_RERUN_SECONDS and self.problem.get_status() == 'Optimal'
+                        and not self.problem.solution_is_proven()):
+                    start = self._runeless_set = self._found_values()
+                    self.problem.run(start, seed, gap, time_limit=left)
         except pulp.PulpSolverError:
             left = limit - (time.monotonic() - started) if limit else None
             if retries <= 0 or (left is not None and left < lpproblem.MIN_RERUN_SECONDS):
@@ -2796,13 +2928,13 @@ class Model:
             if getattr(self, '_shortfall_objective', None):
                 self._run_tries(retries-1, False, start, seed, gap, left)
                 return
-            asked = self.input['objective_values']
+            asked, kept = self.input['objective_values'], self._runeless_set
             try:
                 self._run_tries(retries-1, True, start, seed, gap, left)
             finally:
                 self._back_to_the_asked_weights(asked, self._start_with_passives(start))
-        else:
-            self._spend_fewest_runes()
+                if kept and (not self._runeless_set or self._worth(kept) > self._worth(self._runeless_set)):
+                    self._runeless_set = kept
 
     def _back_to_the_asked_weights(self, asked, start):
         """After a retry solved with vit nudged: the asked objective back, and the set's state read under it, never proven."""
@@ -2811,7 +2943,7 @@ class Model:
                                       getattr(self, 'item_terms', None))
         problem = self.problem
         lp = problem.pulp_lp
-        problem.best_bound = None
+        problem.best_bound = self._relaxed_top = None
         if lp.sol_status == pulp.LpSolutionOptimal:
             lp.sol_status = pulp.LpSolutionIntegerFeasible
         objective = lp.objective
@@ -2830,27 +2962,257 @@ class Model:
         return [self.problem.pulp_vars[name] for name in names if name in self.problem.pulp_vars]
 
     def _runeless_start(self, seed, gap, limit):
-        """(values, seconds) of a solve with only the forced runes, its set being a start for the rune solve; values is None when it found none."""
+        """(values, seconds) of a solve with only the forced runes in a share of limit, its set being a start for the next solves; values is None when it found none."""
         columns = self._rune_columns()
-        if not columns:
+        if not columns and not (self._shortfall_objective and limit):
             return None, 0.0
-        share = max(1, limit * self._RUNELESS_START_SHARE) if limit else None
+        share = self._RUNELESS_START_SHARE if columns else 1 / 5
+        seconds = lpproblem.seconds_for_a_first_set(max(1, limit * share) if limit else None)
         bounds = [(column, column.upBound) for column in columns]
         started = time.monotonic()
         values = None
         try:
             for column, _bound in bounds:
                 column.upBound = column.lowBound or 0
-            self.problem.run(None, seed, gap, time_limit=share)
-            if self.problem.get_status() == 'Optimal':
-                values = {name: number for name, number in self.problem.get_result().items()
-                          if number}
+            self.problem.run(None, seed, gap, time_limit=seconds)
+            values = self._found_values()
         except pulp.PulpSolverError:
+            if not columns:
+                raise
             logger.exception('The runeless solve failed, the rune solve starts without a set')
+            self.problem.pulp_lp.status = pulp.LpStatusUndefined
         finally:
             for column, bound in bounds:
                 column.upBound = bound
         return values, time.monotonic() - started
+
+    _MANY_PIECES = 400
+    _MANY_RUNELESS_PIECES = 2850
+    _LIKELY_PIECES = (15, 60)
+    _LIKELY_LOSS = 0.025
+    _LIKELY_SECONDS = 10
+    _LOSS_MARGIN = 1e-5
+
+    def _piece_columns(self):
+        """{type: [(item, its x name)]} of the pieces the build may wear."""
+        columns = {}
+        for item in self.items_list:
+            if all(rows[item.id].constant <= -1 for rows in (
+                    self.restrictions.level_constraints, self.restrictions.forbidden_items_constraints)):
+                columns.setdefault(item.type, []).append(
+                    (item, 'x_%s' % str(item.id).replace('-', '_')))
+        return columns
+
+    @contextlib.contextmanager
+    def _worn_piece_rows(self):
+        """The block runs with one more row per set and slot: a set with a piece worn is not on its tier of none.
+
+        The other rows imply it, but it brings the relaxation close to the best set.
+        Never around a solve in whole numbers, where CBC then calls proven sets that are not the best.
+        """
+        lp, columns = self.problem.pulp_lp, self.problem.pulp_vars
+        known, names = list(lp.modifiedConstraints), []
+        try:
+            for item_set in self.sets_list:
+                slots = {}
+                for item_id in item_set.items:
+                    item = self.structure.get_item_by_id(item_id)
+                    if not item.removed:
+                        single = TYPE_NAME_TO_SLOT_NUMBER[self.structure.get_type_name_by_id(item.type)] == 1
+                        slots.setdefault(item.type if single else (item.type, item_id), []).append(
+                            columns['x_%s' % str(item_id).replace('-', '_')])
+                for pieces in slots.values():
+                    names.append('worn_piece_%d' % len(names))
+                    lp.addConstraint(pulp.lpSum(pieces + [columns['ss_%d_1' % item_set.id]]) <= 1, names[-1])
+            yield
+        finally:
+            for name in names:
+                lp.constraints.pop(name, None)
+            lp.modifiedConstraints = known
+
+    def _has_many_pieces(self):
+        many = self._MANY_PIECES if self._rune_columns() else self._MANY_RUNELESS_PIECES
+        return sum(len(columns) for columns in self._piece_columns().values()) > many
+
+    def _best_of_likely_pieces(self, start, seed, gap, deadline):
+        """(best set known, {column: highest value in a better set}, whether that set is the answer) after a solve over the pieces that cost the linear relaxation least.
+
+        A column whose reduced cost passes the room between the relaxation and the
+        found set is in no better set. When every other piece was in the solve,
+        its proof holds for the whole problem, and one more solve confirms it when
+        the time allows: CBC sometimes calls proven a set that is not the best.
+        """
+        problem = self.problem
+        relaxed_by = deadline
+        if start is None:
+            began = time.monotonic()
+            relaxed_by = began + lpproblem.seconds_for_a_first_set(deadline - began)
+        with self._worn_piece_rows():
+            relaxed = self._liking(False, relaxed_by)
+        if relaxed is None:
+            return start, {}, False
+        losses = self._least_losses(relaxed)
+        top = self._worth({name: value for name, (value, _cost) in relaxed.items()})
+        used = {name for name, (value, _cost) in relaxed.items() if value > 1e-6}
+        pools = [(count, 0) for count in self._LIKELY_PIECES]
+        if not self._rune_columns():
+            pools.insert(0, (pools[0][0], self._LIKELY_LOSS * abs(top)))
+        best, room = start, None
+        for count, cheap in pools:
+            likely = used.union(name for name, value in (best or {}).items() if value)
+            for pieces in losses.values():
+                likely.update(sorted(pieces, key=pieces.get)[:count])
+                likely.update(name for name, loss in pieces.items() if loss <= cheap)
+            began = time.monotonic()
+            seconds = deadline - began
+            if cheap:
+                seconds = min(seconds / 3, self._LIKELY_SECONDS)
+            elif seconds > 3 * self._WHOLE_SOLVE_SECONDS:
+                seconds *= 2 / 3.0
+            if best is None:
+                seconds = lpproblem.seconds_for_a_first_set(seconds)
+            found = self._solved_holding(
+                best or {}, [problem.pulp_vars[name] for pieces in losses.values()
+                             for name in pieces if name not in likely],
+                seed, gap, max(1, seconds), best is not None)
+            took, left = time.monotonic() - began, deadline - time.monotonic()
+            if found is not None and (room is None or self._reaches(best)):
+                best = self._runeless_set = found
+                self._relaxed_top = top
+                room = top - problem.objective_value + self._LOSS_MARGIN * abs(top)
+            if best is None:
+                left = lpproblem.seconds_for_a_first_set(left)
+            if left <= lpproblem.MIN_RERUN_SECONDS or found is not None and (
+                    not cheap or problem.search_finished()):
+                break
+        if room is None:
+            problem.forget_solution()
+            return start, {}, left <= lpproblem.MIN_RERUN_SECONDS
+        ceilings = self._ceilings(relaxed, losses, room)
+        solves_again = left >= max(lpproblem.MIN_RERUN_SECONDS, min(took, self._WHOLE_SOLVE_SECONDS))
+        if found is None or not self._reaches(best):
+            found = None
+            problem.forget_solution()
+        elif problem.search_finished() and all(
+                name in likely or loss > room
+                for pieces in losses.values() for name, loss in pieces.items()):
+            return best, ceilings, not solves_again
+        if solves_again:
+            return best, ceilings, False
+        if found is not None:
+            problem.pulp_lp.sol_status = pulp.LpSolutionIntegerFeasible
+            problem.best_bound = top
+        return best, ceilings, True
+
+    @staticmethod
+    def _loss(relaxed, name):
+        """The least the relaxation's objective loses for each unit this column takes, 0 when it already has some."""
+        value, cost = relaxed.get(name, (0, 0))
+        return max(0, -cost) if value < 1e-7 else 0
+
+    def _least_losses(self, relaxed):
+        """{type: {x name: the least the relaxation's objective loses in a set that wears the piece}}."""
+        tiers = {}
+        for item_set in self.sets_list:
+            names = ['ss_%d_%d' % (item_set.id, count + 1) for count in range(1, self._max_set_pieces + 1)]
+            tiers[item_set.id] = min((self._loss(relaxed, name) for name in names
+                                      if self.problem.pulp_vars[name].upBound), default=0)
+        return {item_type: {name: self._loss(relaxed, name) + self._loss(relaxed, 'p' + name[1:])
+                                  + tiers.get(item.set, 0) for item, name in pieces}
+                for item_type, pieces in self._piece_columns().items()}
+
+    def _ceilings(self, relaxed, losses, room):
+        ceilings = {self.problem.pulp_vars[name]: 0 for pieces in losses.values()
+                    for name, loss in pieces.items() if loss > room}
+        for column in self.problem.pulp_lp.variables():
+            loss = self._loss(relaxed, column.name)
+            if loss and column.lowBound == 0 and column not in ceilings:
+                highest = room / loss
+                if column.isInteger():
+                    highest = int(highest)
+                if column.upBound is None or highest < column.upBound:
+                    ceilings[column] = highest
+        return ceilings
+
+    @contextlib.contextmanager
+    def _under(self, ceilings):
+        """The block runs with these columns kept at their ceiling at most."""
+        bounds = [(column, column.upBound) for column in ceilings]
+        try:
+            for column, ceiling in ceilings.items():
+                column.upBound = ceiling
+            yield
+        finally:
+            for column, bound in bounds:
+                column.upBound = bound
+
+    _LIKED_PIECES = (0, 15, 30, 60)
+    _LIKED_SECONDS = 8
+    _WHOLE_SOLVE_SECONDS = 15
+    _OWN_SHARE = 1e-8
+
+    def _best_of_liked_pieces(self, start, seed, gap, deadline):
+        """The best set of solves from start over few pieces, None without one: those of the set in hand, then also those the linear relaxation uses, then the ones it likes best, more of each type every time, until the deadline."""
+        pieces = {}
+        for item in self.items_list:
+            pieces.setdefault(item.type, []).append(
+                self.problem.pulp_vars['x_%s' % str(item.id).replace('-', '_')])
+        best, liked = start, set()
+        for count in (None,) + self._LIKED_PIECES:
+            if best is None and count is None:
+                continue
+            if count == 0 or (count == self._LIKED_PIECES[1] and self._shortfall_objective):
+                liking = self._liking(bool(count), deadline)
+                if liking is None:
+                    break
+                liked.update(name for name, (value, _cost) in liking.items() if value > 1e-6)
+            seconds = min(self._LIKED_SECONDS, deadline - time.monotonic())
+            if (best is not None and self._misses_nothing(best)) or seconds < lpproblem.MIN_RERUN_SECONDS:
+                break
+            for columns in pieces.values() if count else ():
+                liked.update(column.name for column in sorted(
+                    columns, key=lambda column: liking[column.name], reverse=True)[:count])
+            found = self._solved_holding(
+                best or {}, [column for columns in pieces.values() for column in columns
+                             if not (column.name in liked or column.lowBound
+                                     or (count is not None and best and best.get(column.name)))],
+                seed, gap, seconds, best is not None)
+            if found is not None and (best is None or self._worth(found) > self._worth(best)):
+                best = found
+        self.problem.forget_solution()
+        return best
+
+    def _liking(self, own, deadline):
+        """The relaxation on the objective, a small share of the build's own added to a shortfall when own is set."""
+        lp = self.problem.pulp_lp
+        asked = lp.objective
+        try:
+            if own:
+                lp.objective = asked + self._OWN_SHARE * self._own_objective
+            return self.problem.relaxation(max(1, deadline - time.monotonic()))
+        except pulp.PulpSolverError:
+            logger.exception('The relaxation failed, no piece is preferred')
+            return None
+        finally:
+            lp.objective = asked
+
+    def _solved_holding(self, start, held, seed, gap, seconds, warm):
+        """The values of a solve with these columns held as in start, None when it gives no set."""
+        bounds = [(column, column.lowBound, column.upBound) for column in held]
+        try:
+            for column in held:
+                column.lowBound = column.upBound = round(start.get(column.name, 0))
+            self.problem.run(start if warm else None, seed, gap, time_limit=seconds)
+            return self._found_values()
+        except pulp.PulpSolverError:
+            logger.exception('A solve holding pieces failed, the set in hand stays')
+            return None
+        finally:
+            for column, low, high in bounds:
+                column.lowBound, column.upBound = low, high
+
+    def _misses_nothing(self, values):
+        return bool(self._shortfall_objective) and self._worth(values) >= -1e-9
 
     _FEWEST_RUNES_SECONDS = 10
     _HELD_PREFIXES = ('x_', 'p_', 'stat_point_', 'exo_')
@@ -2994,12 +3356,11 @@ class Model:
             result.exo_assumed = self._assumed_exos(grouped_vars)
         dracorunes, transcendences = self.useful_rune_choices(
             self.chosen_dracorunes(), self.chosen_transcendences())
-        if dracorunes:
-            result.place_dracorunes(dracorunes)
         picks = self.transcendence_picks(transcendences, item_id_list)
         exos = self.placed_exo_picks(item_id_list) if self._exos_placed else None
-        if picks or exos is not None:
-            result.place_transcendences(picks, exos)
+        options = self.input.get('options') or {}
+        result.place_additions(dracorunes, picks, exos, {
+            name: options.get(name) for name in (DRACORUNE_LOCKS, TRANSCENDENCE_LOCKS, EXO_LOCKS)})
         return result
 
     def _assumed_exos(self, grouped_vars):
@@ -3044,10 +3405,12 @@ class Model:
         return self.problem.search_finished()
 
     def get_search_state(self):
-        """See LpProblem2.get_search_state, with kept_runeless when every try crashed. Call before return_model."""
+        """See LpProblem2.get_search_state, with kept_runeless when run kept the set found on the way and likely_tried when it solved over the likely pieces first. Call before return_model."""
         state = self.problem.get_search_state()
         if getattr(self, '_kept_runeless', False):
             state['kept_runeless'] = True
+        if getattr(self, '_likely_tried', False):
+            state['likely_tried'] = True
         return state
 
 
@@ -3101,8 +3464,8 @@ class ModelInput(object):
         return sorted((name, tuple(entry))
                       for name, entry in (getattr(self, 'maximum_stats', None) or {}).items())
 
-    def _rune_keys(self):
-        """(options without the rune options, the key parts of those that are on, Dracorunes first)."""
+    def _rune_keys(self, rules=SOLVER_RULES_REVISION):
+        """(options without the rune options, the key parts of those that are on under those solver rules, Dracorunes first)."""
         from fashionistapulp.structure import get_current_game_version
         options = getattr(self, 'options', None)
         if not isinstance(options, dict):
@@ -3129,10 +3492,13 @@ class ModelInput(object):
         if EXO_PLACEMENT_OPTION in options:
             stripped.add(EXO_PLACEMENT_OPTION)
         if version in TRANSCENDENCE_VERSIONS and not get_game_version(version).exo_per_item:
+            revision = EXO_PLACEMENT_KEY_REVISION if rules >= 3 else 1
             if exos_global(options):
-                parts.append(['exo global', EXO_PLACEMENT_KEY_REVISION])
+                parts.append(['exo global', revision])
             elif any(options.get(option) is True for _key, option in EXO_OPTIONS):
-                parts.append(['exo placement', EXO_PLACEMENT_KEY_REVISION])
+                parts.append(['exo placement', revision])
+            if rules >= 3 and (options.get(EXO_LOCKS) or options.get(TRANSCENDENCE_LOCKS)):
+                parts.append(['addition locks', ADDITION_LOCKS_KEY_REVISION])
         if stripped:
             options = {key: value for key, value in options.items() if key not in stripped}
         return options, parts
@@ -3161,12 +3527,12 @@ class ModelInput(object):
             old_input['empty_slots'] = list(self.empty_slot_types)
         return old_input
 
-    def cache_key(self):
-        """Same in every process, unlike __hash__ (str hashes are randomised)."""
+    def cache_key(self, rules=SOLVER_RULES_REVISION):
+        """Same in every process, unlike __hash__ (str hashes are randomised); rules gives the key a search under those solver rules had."""
         from fashionistapulp.structure import get_current_game_version
         minimum_stats = dict(self.minimum_stats or {})
         adv_mins = minimum_stats.pop('adv_mins', None)
-        options, rune_parts = self._rune_keys()
+        options, rune_parts = self._rune_keys(rules)
         parts = [
             get_current_game_version(),
             self.char_level,

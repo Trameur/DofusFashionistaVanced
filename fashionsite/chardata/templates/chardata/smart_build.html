@@ -87,6 +87,9 @@
                 {% for a in interpretation.aspect_labels %}<span class="smart-chip">{{ a }}</span>{% endfor %}
             </div>
             {% if confirm %}
+            {% if replaced_class %}
+            <p>{% blocktrans with requested=replaced_class chosen=interpretation.class_name %}{{ requested }} is unavailable in this version. We used {{ chosen }} instead.{% endblocktrans %}</p>
+            {% endif %}
             {% if element_error %}<p class="smart-error" id="smart-element-error" role="alert">{{ element_error }}</p>{% endif %}
             <form method="post" class="smart-form smart-form-confirm">
                 {% csrf_token %}

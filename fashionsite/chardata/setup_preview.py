@@ -12,6 +12,7 @@ from django.utils.cache import patch_cache_control
 from django.views.decorators.http import require_safe
 
 from chardata.data_versions import current_data_version
+from chardata.fashionista_build import MAX_LEVEL
 from chardata.models import Char
 from chardata.presets import (DEFAULT_PLAY_MODE, DEFAULT_PRIORITY, GUARD_KIND, PRIORITY_BY_KEY,
                               MODE_OPTION_BOXES, followed_minimums, play_modes, recomputed_setup,
@@ -27,7 +28,6 @@ from fashionistapulp.dofus_constants import CHARACTER_CLASSES, STAT_NAME_TO_KEY
 from fashionistapulp.structure import get_current_game_version, set_current_game_version
 from fashionistapulp.temporix import version_has_temporix
 
-MAX_LEVEL = 200
 CACHE_ENTRIES = 512
 CACHE_SECONDS = 600
 BOX_PREFIX = 'check_'

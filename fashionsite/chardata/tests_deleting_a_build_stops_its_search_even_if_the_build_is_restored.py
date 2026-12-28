@@ -6,6 +6,7 @@ from django.test import RequestFactory, TestCase
 
 from chardata import long_search
 from chardata.models import LongSearch
+from chardata.tests_a_deleted_build_can_be_brought_back import undo_form
 from chardata.tests_every_search_runs_in_the_background_and_standard_never_waits_behind_max import (
     _QueueMixin)
 
@@ -29,7 +30,7 @@ class DeletedSearchTests(_QueueMixin, TestCase):
             self.assertEqual(LongSearch.CHANGED, job.state)
             self.assertIsNotNone(job.finished)
         self.standard(self.build())
-        self.assertRedirects(self.client.post('/restoreprojects/'), '/loadprojects/',
+        self.assertRedirects(self.client.post('/restoreprojects/', undo_form(self.client)), '/loadprojects/',
                              fetch_redirect_response=False)
         for char in (first, second):
             char.refresh_from_db()

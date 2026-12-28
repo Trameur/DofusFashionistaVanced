@@ -18,6 +18,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _, override as translation_override
 from django.views.decorators.http import require_POST
 
+from chardata import user_preferences
 from chardata.build_name import display_name
 from chardata.models import BuildComment, Char, CommentReport, UserAlias
 from chardata.moderation import validate_comment
@@ -81,6 +82,9 @@ def _build_share_url(request, build):
 
 def _author_language(owner):
     """Best-effort language of the build owner. Falls back to LANGUAGE_CODE."""
+    chosen = user_preferences.email_language(owner)
+    if chosen:
+        return chosen
     try:
         if owner.useralias and owner.useralias.language:
             return owner.useralias.language
@@ -175,6 +179,10 @@ def post_comment(request, build_id):
         comment, request.user, shows_badge(request.user))})
 
 
+def _discussion_is_visible(build):
+    return build.link_shared and not build.deleted and is_served(build.game_version)
+
+
 @login_required
 @require_POST
 def delete_comment(request, comment_id):
@@ -200,6 +208,8 @@ def report_comment(request, comment_id):
     except BuildComment.DoesNotExist:
         return JsonResponse({'error': _('Comment not found')}, status=404)
 
+    if not _discussion_is_visible(comment.build):
+        return JsonResponse({'error': _('Comment not found')}, status=404)
     if comment.user_id == request.user.id:
         return JsonResponse({'error': _('You cannot report your own comment')}, status=400)
 

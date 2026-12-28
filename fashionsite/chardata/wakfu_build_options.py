@@ -50,7 +50,7 @@ from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
 from fashionistapulp import (wakfu_companions, wakfu_criteria, wakfu_defense, wakfu_legality,
                              wakfu_presets, wakfu_runes, wakfu_sublimations, wakfu_value)
-from fashionistapulp.wakfu_model import SOLVE
+from fashionistapulp.wakfu_model import SOLVE, WakfuBuild
 from fashionistapulp.wakfu_slots import (COMPANION_SLOTS, EXCLUSIVE_PROPERTIES, LEGACY_RARITY,
                                          RARITIES)
 
@@ -84,10 +84,11 @@ PROPOSED_STATS = tuple(sorted(set().union(*STARTING_MINIMUMS.values())))
 
 CLASS, LEVEL, ROLE, REACH, ELEMENTS, ROLE_UNREADABLE = (
     'class', 'level', 'role', 'reach', 'elements', 'role_unreadable')
-APTITUDES, COMPANION, RUNES, STATE, MINIMUMS, RARITY, LOCKED, LOWEST_LEVEL = (
-    'aptitudes', 'companion', 'runes', 'state', 'minimums', 'rarities', 'locked', 'lowest_level')
+APTITUDES, COMPANION, RUNES, STATE, MINIMUMS, RARITY, LOCKED, LOCK_CLASH, LOWEST_LEVEL = (
+    'aptitudes', 'companion', 'runes', 'state', 'minimums', 'rarities', 'locked', 'lock_clash',
+    'lowest_level')
 CODES = (CLASS, LEVEL, ROLE, REACH, ELEMENTS, ROLE_UNREADABLE, APTITUDES, COMPANION, RUNES,
-         STATE, MINIMUMS, RARITY, LOCKED, LOWEST_LEVEL)
+         STATE, MINIMUMS, RARITY, LOCKED, LOCK_CLASH, LOWEST_LEVEL)
 
 
 class WakfuChoiceError(ValueError):
@@ -421,6 +422,31 @@ def problems(structure, level, choices):
     if too_high:
         found.append(WakfuChoiceError(LOCKED, ', '.join(too_high)))
     return found
+
+
+def lock_clash(structure, level, choices):
+    """The ids of the fewest locked pieces the solver refuses to put on this character, ()
+    when it takes them all. Pieces the game removed are left out."""
+    def refused(locks):
+        try:
+            WakfuBuild(structure, level, {}, locked=locks, class_id=choices.class_id, state=state)
+        except ValueError:
+            return True
+        return False
+
+    try:
+        state = player_state(structure, choices)
+    except ValueError:
+        return ()
+    items = {ident: structure.get_item_by_id(ident) for ident, _position in choices.locked}
+    clash = [one for one in choices.locked if items[one[0]] and not items[one[0]].removed]
+    if not refused(clash):
+        return ()
+    for one in tuple(clash):
+        others = [other for other in clash if other != one]
+        if refused(others):
+            clash = others
+    return tuple(ident for ident, _position in clash)
 
 
 def _solver_refusals(structure, level, choices):

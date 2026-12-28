@@ -36,11 +36,10 @@ from chardata.inclusions_view import (apply_edit_lock_group, lock_section, lock_
 from chardata.lock_forbid import (remove_invalid_inclusions, get_default_exclusions,
     set_exclusions_list_and_check_inclusions)
 from chardata.context_processors import listed_game_versions
-from chardata.anon_projects import (forget_anon_char, get_anon_char_id,
+from chardata.anon_projects import (claim_guest_builds, get_anon_char_id,
                                     get_anon_char_ids, remember_anon_char)
 from chardata.build_name import cleaned_at_creation, named_by_the_site
 from chardata.guest_replace import guest_replace_asked
-from chardata.just_deleted import claim_deleted
 from chardata import visitor_throttle
 from chardata.models import Char, CharBaseStats
 from chardata.search_effort import effort_context
@@ -62,7 +61,7 @@ from chardata.setup_edits import apply_edit_weight_groups, apply_touched_fields
 from chardata.setup_options import (apply_edit_dofus_group, apply_edit_option_groups,
                                     apply_option_groups, creation_scroll, edit_options_context,
                                     edit_options_state, more_options_context)
-from chardata.setup_preview import (detail_edits, edit_panel_context, edit_state, merged_details,
+from chardata.setup_preview import (MAX_LEVEL, detail_edits, edit_panel_context, edit_state, merged_details,
                                     panel_context, weight_snapshot)
 from chardata.smart_build import (get_char_aspects, ALL_ASPECTS,
                                   inert_aspects,
@@ -139,7 +138,7 @@ def setup(request, char_id=0):
     if is_new_char:
         char = Char()
         char.name = ''
-        char.level = 200
+        char.level = MAX_LEVEL
         char.char_name = ''
         char.char_class = ''
         char.char_build = ''
@@ -548,8 +547,7 @@ def _get_state_from_post(request, game_version):
     return {'proj_name': request.POST.get('project', 'NoName'),
             'char_name': request.POST.get('charname', 'NoName'),
             # Clamped like coaching_view.create_build: it goes to an IntegerField
-        'char_level': max(1, min(safe_int(request.POST.get('level', 200),
-                                          200), 230)),
+            'char_level': max(1, min(safe_int(request.POST.get('level'), MAX_LEVEL), MAX_LEVEL)),
             'char_class': request.POST.get('class', 'NoName'),
             'char_build_aspects_set': aspects_set,
             'where_to_go': where_to_go}
@@ -590,16 +588,7 @@ def understand_build_post(request):
     return JsonResponse(_get_aspect_checklist(aspects))
 
 @require_POST
-def save_project_to_user(request, char_id=None):
-    if request.user is None or request.user.is_anonymous:
-        return HttpResponseText('ok')
-    # A signed-out visitor holds one project per version; signing in claims them all.
-    char_ids = [char_id] if char_id else list(get_anon_char_ids(request).values())
-    for char in Char.objects.filter(pk__in=char_ids):
-        # Claimed even at the cap: the visitor would lose the build otherwise.
-        char.owner = request.user
-        logger.debug('saving char %s to user %s', char.pk, request.user)
-        char.save()
-    claim_deleted(request)
-    forget_anon_char(request)
+def save_project_to_user(request):
+    if request.user is not None and not request.user.is_anonymous:
+        claim_guest_builds(request, request.user)
     return HttpResponseText('ok')

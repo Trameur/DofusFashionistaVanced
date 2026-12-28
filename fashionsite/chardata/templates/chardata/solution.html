@@ -73,7 +73,7 @@
             <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Build score" %}</span><span class="fm-sol-num-v fm-num">{% if build_score_lines %}<span aria-label="{% trans "Build score" %}" class="spell-tip score-tip" role="button" tabindex="0">{{ build_score|floatformat:"0g" }}{% include "chardata/score_breakdown_panel.html" with lines=build_score_lines %}</span>{% else %}{{ build_score|floatformat:"0g" }}{% endif %}</span>{% if build_score_hits %}<span class="fm-sol-num-later">{% blocktrans with points=build_score_hits|floatformat:"0g" %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</div>
             {% endif %}
             {% if best_turn %}
-            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Best turn" %}</span><span class="fm-sol-num-v fm-num">{% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}</span>{% if best_turn_later %}<span class="fm-sol-num-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}</div>
+            <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Best turn" %}</span><span class="fm-sol-num-v fm-num">{% if encoded_char_id %}<a href="{% game_url 'spells_linked' char|shared_spells_slug encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}</span>{% if best_turn_later %}<span class="fm-sol-num-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}</div>
             {% endif %}
             <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/AP.png' %}" alt="">{% trans "AP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="ap">{{ shown_totals.ap }}</span></div>
             <div class="fm-sol-num"><span class="fm-sol-num-k"><img src="{% static 'chardata/MP.png' %}" alt="">{% trans "MP" %}</span><span class="fm-sol-num-v fm-num" data-fm-stat="mp">{{ shown_totals.mp }}</span></div>
@@ -405,7 +405,7 @@
     {% endif %}
 
     {% if aimed_fight %}
-    {% if encoded_char_id %}{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id as aim_spells_url %}{% else %}{% game_url 'spells' char_id as aim_spells_url %}{% endif %}
+    {% if encoded_char_id %}{% game_url 'spells_linked' char|shared_spells_slug encoded_char_id as aim_spells_url %}{% else %}{% game_url 'spells' char_id as aim_spells_url %}{% endif %}
     {% include "chardata/aimed_fight.html" with fight=aimed_fight spells_url=aim_spells_url %}
     {% elif not aimed_fight_known %}
     <div class="solution-history-notice solution-aim-note"><div><strong>{% trans "Monster to fight" %}</strong><br>{{ turn_unfinished }} <a href="{{ request.get_full_path }}" rel="nofollow">{% trans "Try again" %}</a></div></div>
@@ -623,7 +623,7 @@
         <button id="show_ingredients_btn" type="button" class="button-generic" onclick="toggleSolutionIngredients();">
             {% trans "Show crafting ingredients" %}
         </button>
-        <span id="workshop_feedback" style="margin-left: 8px; font-size: 0.9em; opacity: 0.85;"></span>
+        <span id="workshop_feedback" role="status" style="margin-left: 8px; font-size: 0.9em; opacity: 0.85;"></span>
         <div style="margin-top: 4px; font-size: 0.85em; opacity: 0.85;">
             <label for="workshop_add_mode">{% trans "For items already in the workshop:" %}</label>
             <select id="workshop_add_mode" style="min-height: 36px;">
@@ -686,7 +686,7 @@
                     <div class="solution-build-score" title="{{ best_turn_note }}">
                         <span class="solution-build-score-label">{% trans "Best turn" %}</span>
                         <span class="solution-build-score-value">
-                            {% if encoded_char_id %}<a href="{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}">{{ best_turn }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn }}</a>{% endif %}
+                            {% if encoded_char_id %}<a href="{% game_url 'spells_linked' char|shared_spells_slug encoded_char_id %}">{{ best_turn }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn }}</a>{% endif %}
                             {% if best_turn_reach %}<span class="solution-turn-reach">({{ best_turn_reach }})</span>{% endif %}
                             {% if best_turn_later %}<span class="solution-turn-later">{% blocktrans with damage=best_turn_later %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}
                         </span>
@@ -885,7 +885,7 @@
             {% endfor %}
         </ol>
         {% if best_turn_note %}<p class="fm-sol-note">{{ best_turn_note }}</p>{% endif %}
-        <a class="button-generic fm-btn-sm fm-sol-turn-link" href="{% if encoded_char_id %}{% game_url 'spells_linked' char.char_name|default:'shared' encoded_char_id %}{% else %}{% game_url 'spells' char_id %}{% endif %}">{% trans "All spells and their damage" %}</a>
+        <a class="button-generic fm-btn-sm fm-sol-turn-link" href="{% if encoded_char_id %}{% game_url 'spells_linked' char|shared_spells_slug encoded_char_id %}{% else %}{% game_url 'spells' char_id %}{% endif %}">{% trans "All spells and their damage" %}</a>
     </section>
     {% elif not best_turn_known %}
     <section class="fm-sol-turn fm-card" aria-labelledby="fm-sol-turn-title">
@@ -1350,6 +1350,7 @@
         <a id="solution-not-saved-login" href="{% game_url 'login_page' %}" target="_blank" rel="noopener" hidden>{% trans "Log in" %}</a>
         <button type="button" class="button-thin" id="solution-not-saved-retry" hidden>{% trans "Try again" %}</button>
     </div>
+    <div class="solution-not-saved solution-lock-removed brown-box" id="solution-lock-removed" role="status" hidden></div>
     <script>
         $.ajaxSetup({
           data: {csrfmiddlewaretoken: '{{ csrf_token }}' },
@@ -1361,10 +1362,10 @@
         var popupSetBonusBox = {{ set_bonus_box_json|default:"false"|safe }};
         usePopupSwapAccount({{ swap_account_json|default:"null"|safe }});
         var options = {{options_json | safe}};
-        var baseOptions = {% if base_options_json %}{{base_options_json | safe}}{% else %}options{% endif %};
         var EXO_PER_ITEM = {% if exo_per_item %}true{% else %}false{% endif %};
         var MAX_STAT_VALUE = {{ max_stat_value|stringformat:"d" }};
         var EXO_POINTS = {{ exo_points_json|default:"null"|safe }};
+        var PIECE_EXOS = {{ piece_exos_json|default:"null"|safe }};
         var external = {{link_external_image | safe}};
         var loader = {{ ajax_loader | safe }};
 
@@ -1394,26 +1395,22 @@
         
         function toggle_expand() {
             var $header = $(this);
-            var $content = $header.next();
-            if ($content.css('display') == 'none') {
-                $header.css("border-radius", "10px 10px 0 0");
-                $header.parent().addClass('fm-open');
-                $content.slideToggle(250);
+            if ($header.find('.solution-card-toggle').attr('aria-expanded') === 'true') {
+                collapse_expand($header);
             } else {
-                $content.slideToggle(250, function () {
-                    $header.css("border-radius", "10px");
-                    $header.parent().toggleClass('fm-open', $content.is(':visible'));
-                });
+                expand_expand($header);
             }
         }
         function expand_expand($header) {
-            var $content = $header.next();
-            $header.css("border-radius", "10px 10px 0px 0px" );
+            var $content = $header.next().stop(true, true);
+            $header.find('.solution-card-toggle').attr('aria-expanded', 'true');
+            $header.css("border-radius", "10px 10px 0px 0px");
             $header.parent().addClass('fm-open');
             $content.slideDown(250);
         }
         function collapse_expand($header) {
-            var $content = $header.next();
+            var $content = $header.next().stop(true, true);
+            $header.find('.solution-card-toggle').attr('aria-expanded', 'false');
             $content.slideUp(250, function () {
                 $header.css("border-radius", "10px");
                 $header.parent().removeClass('fm-open');
@@ -1424,6 +1421,11 @@
         var stats_base = {{stats_base_json | safe}};
         var stats_gear = {{stats_gear_json | safe}};
         var stats_total = {{stats_total_json | safe}};
+        var STAT_CAPS = {{ stat_caps_json|default:"{}"|safe }};
+        function countOverTheCaps() {
+            $.each(STAT_CAPS, function(statKey, limit) { stats_total[statKey] += limit.over; });
+        }
+        countOverTheCaps();
         // Where each of those totals comes from: {stat: [{label, value, kind}]},
         // built by solution_result.stat_sources() so the lines are the same
         // numbers the panel prints rather than a second opinion.
@@ -1431,7 +1433,12 @@
         var STAT_GEAR_KINDS = {item: 1, set: 1, exo: 1};
         var STAT_PLUS_POWER = {str: 1, int: 1, cha: 1, agi: 1};
         var STAT_PLUS_DAMAGE = {earthdam: 1, firedam: 1, waterdam: 1, airdam: 1, neutdam: 1};
+        var EXO_LABEL = '{% filter escapejs %}{% blocktrans with item="{item}" %}{{ item }}, exo{% endblocktrans %}{% endfilter %}';
+        var EXO_MARK = '{% filter escapejs %} <span class="solution-item-mark" title="{% trans "Exo: this piece carries a line, or an AP, MP or Range point, beyond its encyclopedia values." %}">{% trans "Exo" context "exo mark on an item" %}</span>{% endfilter %}';
+        var EXO_OPTION_LABEL = '{% filter escapejs %}{% trans "Exotic bonus" %}{% endfilter %}';
+        var CAP_LABEL = '{% filter escapejs %}{% trans "Above the caps of the game" %}{% endfilter %}';
         var currentTotals = {};
+        var exoAdjusts = {};
 
         var FM_GROUP_DIGITS = document.documentElement.classList.contains('fm-modern');
         function formatDofusStatValue(value) {
@@ -1460,16 +1467,24 @@
             return buffed;
         }
 
+        function shownStats(equipOnly, exoAdjust) {
+            var stats = {};
+            $.each(equipOnly ? stats_gear : stats_total, function(statKey, value) {
+                value += exoAdjust[statKey] || 0;
+                stats[statKey] = equipOnly || !STAT_CAPS[statKey] ? value : Math.min(value, STAT_CAPS[statKey].cap);
+            });
+            return applyBuffsToStats(stats);
+        }
+
         function update_stats() {
-            if ($("input[name='total_mode']:checked").val() == "equip") {
-                new_stats = applyBuffsToStats(stats_gear);
+            var equipOnly = $("input[name='total_mode']:checked").val() == "equip";
+            if (equipOnly) {
                 $(".solution-stat-summary-value-header").text('{% trans "Equip" %}');
             } else {
-                new_stats = applyBuffsToStats(stats_total);
                 $(".solution-stat-summary-value-header").text('{% trans "Total" %}');
             }
 
-            currentTotals = new_stats;
+            readPieceLines();
             var exoOverride = countOverrideExo();
             // Strict === true on purpose: mp_exo can be "gelano", which is NOT a free
             // exo (the MP comes from equipping the Gelano ring), so it must not show +1.
@@ -1477,9 +1492,9 @@
             var actualMpExo = options["mp_exo"] === true ? 1 : 0;
             var actualRangeExo = options["range_exo"] === true ? 1 : 0;
             // wantedExo: show +1 only if user has an override documenting it, or explicitly checked the option
-            var wantedApExo = exoOverride.ap > 0 ? 1 : (baseOptions["ap_exo"] === true ? actualApExo : 0);
-            var wantedMpExo = exoOverride.mp > 0 ? 1 : (baseOptions["mp_exo"] === true ? actualMpExo : 0);
-            var wantedRangeExo = exoOverride.range > 0 ? 1 : (baseOptions["range_exo"] === true ? actualRangeExo : 0);
+            var wantedApExo = exoOverride.ap > 0 ? 1 : actualApExo;
+            var wantedMpExo = exoOverride.mp > 0 ? 1 : actualMpExo;
+            var wantedRangeExo = exoOverride.range > 0 ? 1 : actualRangeExo;
             if (EXO_PER_ITEM && EXO_POINTS) {
                 var exoAtLoad = exoBaseline();
                 actualApExo = EXO_POINTS.ap || 0;
@@ -1488,29 +1503,36 @@
                 wantedApExo = Math.max(0, actualApExo + exoOverride.ap - exoAtLoad.ap);
                 wantedMpExo = Math.max(0, actualMpExo + exoOverride.mp - exoAtLoad.mp);
                 wantedRangeExo = Math.max(0, actualRangeExo + exoOverride.range - exoAtLoad.range);
+            } else if (PIECE_EXOS) {
+                actualApExo = PIECE_EXOS.points.ap;
+                actualMpExo = PIECE_EXOS.points.mp;
+                actualRangeExo = PIECE_EXOS.points.range;
+                wantedApExo = pieceExoPoint('ap');
+                wantedMpExo = pieceExoPoint('mp');
+                wantedRangeExo = pieceExoPoint('range');
             }
             // apAdjust compensates for the difference between what's baked in stats_total and what we want to show
             var apAdjust = wantedApExo - actualApExo;
             var mpAdjust = wantedMpExo - actualMpExo;
             var rangeAdjust = wantedRangeExo - actualRangeExo;
+            exoAdjusts = {ap: apAdjust, mp: mpAdjust, range: rangeAdjust};
+            var new_stats = shownStats(equipOnly, exoAdjusts);
+            currentTotals = new_stats;
 
             $.each(new_stats, function(stat_key, stat_value) {
                 var statValueString;
                 if (stat_key === "ap") {
-                    var apVal = stat_value + apAdjust;
                     statValueString = wantedApExo > 0
-                        ? formatDofusStatValue(apVal - wantedApExo) + "+" + wantedApExo
-                        : formatDofusStatValue(apVal);
+                        ? formatDofusStatValue(stat_value - wantedApExo) + "+" + wantedApExo
+                        : formatDofusStatValue(stat_value);
                 } else if (stat_key === "mp") {
-                    var mpVal = stat_value + mpAdjust;
                     statValueString = wantedMpExo > 0
-                        ? formatDofusStatValue(mpVal - wantedMpExo) + "+" + wantedMpExo
-                        : formatDofusStatValue(mpVal);
+                        ? formatDofusStatValue(stat_value - wantedMpExo) + "+" + wantedMpExo
+                        : formatDofusStatValue(stat_value);
                 } else if (stat_key === "range") {
-                    var rangeVal = stat_value + rangeAdjust;
                     statValueString = wantedRangeExo > 0
-                        ? formatDofusStatValue(rangeVal - wantedRangeExo) + "+" + wantedRangeExo
-                        : formatDofusStatValue(rangeVal);
+                        ? formatDofusStatValue(stat_value - wantedRangeExo) + "+" + wantedRangeExo
+                        : formatDofusStatValue(stat_value);
                 } else {
                     statValueString = formatDofusStatValue(stat_value);
                 }
@@ -1522,7 +1544,8 @@
                 }
                 $("td[name=stat_value_" + stat_key + "]").html(statValueString);
             });
-            updateStatTips($("input[name='total_mode']:checked").val() == "equip");
+            updateStatTips(equipOnly);
+            updateExoMarks();
             $("[data-fm-stat]").each(function() {
                 $(this).text($("td[name=stat_value_" + $(this).data("fm-stat") + "]").text().trim());
             });
@@ -1536,9 +1559,9 @@
         // The panel says how much; this says where it came from. Rebuilt on
         // every update because the Equip toggle drops everything that is not
         // gear, and the buff toggle adds a line of its own.
-        function statTipLines(statKey, equipOnly) {
+        function statTipLines(statKey, equipOnly, sources) {
             var lines = [];
-            $.each(STAT_SOURCES[statKey] || [], function(i, source) {
+            $.each(sources || STAT_SOURCES[statKey] || [], function(i, source) {
                 if (equipOnly && !STAT_GEAR_KINDS[source.kind]) return;
                 lines.push({label: source.label, value: source.value});
             });
@@ -1561,7 +1584,8 @@
         function updateStatTips(equipOnly) {
             $('.solution-stat-summary-name[data-stat-key]').each(function() {
                 var cell = $(this);
-                var lines = statTipLines(cell.data('stat-key'), equipOnly);
+                var statKey = cell.data('stat-key');
+                var lines = statTipLines(statKey, equipOnly, currentSources(statKey));
                 // The panel is appended to the cell itself, so it has to go
                 // with the rest or every update stacks another one on top.
                 cell.find('.spell-tip, .spell-tip-panel').remove();
@@ -1587,9 +1611,12 @@
             return true;
         }
 
+        var LOCK_REMOVED_KEY = 'fm_lock_removed_{{char_id}}';
         var overridesToSend = {};
         var savingOverrides = {};
         var notSavedTimer = null;
+        var edits = 0;
+        var cardLines = {};
 
         // Without overrides left to send, the page has already put the control back.
         function sayNotSaved(answer) {
@@ -1608,6 +1635,8 @@
 
         function saveOverride(posted, done) {
             var key = posted.item_id + ':' + posted.stat_id;
+            edits++;
+            delete cardLines[posted.item_id];
             delete overridesToSend[key];
             if (savingOverrides[key]) {
                 savingOverrides[key].next = [posted, done];
@@ -1626,10 +1655,12 @@
                 if (!Object.keys(overridesToSend).length) {
                     document.getElementById('solution-not-saved').hidden = true;
                 }
+                askSheet();
             }).fail(function(xhr) {
                 if (!finish()) return;
                 overridesToSend[key] = [posted, done];
                 sayNotSaved(xhr);
+                askSheet();
             });
         }
 
@@ -1756,6 +1787,88 @@
         var statOverrides = {};
         {% endif %}
 
+        var loadedOverrides = JSON.parse(JSON.stringify(statOverrides));
+
+        function readPieceLines() {
+            $.each(rollLimits, function(itemIdStr, data) {
+                pieceLines[itemIdStr] = {};
+                $.each(data.stats || [], function(_, stat) {
+                    if (!stat.isAdded) pieceLines[itemIdStr][String(stat.stat_id)] = stat.value;
+                });
+            });
+        }
+
+        // STAT_SOURCES with the rolls and exos typed since the page opened
+        function currentSources(statKey) {
+            var rows = (STAT_SOURCES[statKey] || []).map(function(row) {
+                return {label: row.label, value: row.value, kind: row.kind};
+            });
+            function move(label, kind, value) {
+                if (!value) return;
+                var row = rows.filter(function(one) { return one.kind === kind && one.label === label; })[0];
+                if (row) row.value += value;
+                else rows.push({label: label, value: value, kind: kind});
+            }
+            var sidStr = Object.keys(statIdToKey).filter(function(sid) { return statIdToKey[sid] === statKey; })[0];
+            var isExo = !!exoStatIds[sidStr];
+            $.each(itemIds, function(slot, itemId) {
+                if (!pieceLines[itemId]) return;
+                function worn(overrides) {
+                    var roll = (overrides[itemId] || {})[sidStr];
+                    var own = ownLine(slot, sidStr);
+                    return roll === undefined ? own : isExo ? Math.min(roll, own) : roll;
+                }
+                move(transItemNames[slot], 'item', worn(statOverrides) - worn(loadedOverrides));
+                if (isExo && EXO_PER_ITEM) {
+                    move(EXO_LABEL.replace('{item}', transItemNames[slot]), 'exo',
+                         exoCountsOf(String(itemId))[statKey] - ((exoBaselineByItem[itemId] || {})[statKey] || 0));
+                }
+            });
+            if (isExo && PIECE_EXOS) {
+                rows = rows.filter(function(row) { return row.kind !== 'exo'; });
+                if (pieceExoPoint(statKey)) {
+                    move(!PIECE_EXOS.on_pieces && options[statKey + '_exo'] === true ? EXO_OPTION_LABEL
+                         : EXO_LABEL.replace('{item}', transItemNames[exoHolder(statKey)]), 'exo', 1);
+                }
+            }
+            var limit = STAT_CAPS[statKey];
+            if (limit) {
+                var more = Math.max(0, stats_total[statKey] + (exoAdjusts[statKey] || 0) - limit.cap) - limit.over;
+                rows.forEach(function(row) {
+                    if (row.kind !== 'cap') return;
+                    var value = Math.min(0, row.value - more);
+                    more -= row.value - value;
+                    row.value = value;
+                });
+                if (more > 0) move(CAP_LABEL, 'cap', -more);
+            }
+            return rows.filter(function(row) { return row.value; }).sort(function(a, b) {
+                return (a.kind === 'cap') - (b.kind === 'cap') || b.value - a.value
+                    || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0);
+            });
+        }
+
+        function wearsExoMark(slot) {
+            var itemIdStr = String(itemIds[slot]);
+            var typed = trueExoOverrides[itemIdStr] || {};
+            return Object.keys(statOverrides[itemIdStr] || {}).some(function(sidStr) {
+                var key = exoStatIds[sidStr];
+                if (!key || !typed[sidStr]) {
+                    return !(sidStr in pieceLines[itemIdStr]) && statOverrides[itemIdStr][sidStr] !== 0;
+                }
+                if (!PIECE_EXOS) return true;
+                var malus = malusLimits(slot, {stat_id: sidStr, value: ownLine(slot, sidStr)});
+                if (malus) return !malus.placed && malus.max > ownLine(slot, sidStr);
+                return !(PIECE_EXOS.on_pieces && exoIsPlaced(key) && PIECE_EXOS.holders[key] === slot);
+            });
+        }
+
+        function updateExoMarks() {
+            $.each(itemIds, function(slot, itemId) {
+                if (pieceLines[itemId]) $('#exo-mark-' + slot).html(wearsExoMark(slot) ? EXO_MARK : '');
+            });
+        }
+
         var exoStatIds = {};
         var apStatId = null, mpStatId = null, rangeStatId = null;
         var statIdToKey = {};
@@ -1771,15 +1884,81 @@
 
         var trueExoOverrides = {};  // {itemIdStr: {statIdStr: true}}, stat not in item's base
 
+        var pieceLines = {};  // {itemIdStr: {statIdStr: value}}, the item's own lines
+
+        function ownLine(slot, sidStr) {
+            return (pieceLines[String(itemIds[slot])] || {})[sidStr] || 0;
+        }
+
+        function addToStats(itemId, statKey, value) {
+            $.each(itemIds, function(slot, wornId) {
+                if (String(wornId) !== String(itemId)) return;
+                if (stats_gear[statKey] !== undefined) stats_gear[statKey] += value;
+                if (stats_total[statKey] !== undefined) stats_total[statKey] += value;
+            });
+        }
+
         function countOverrideExo() {
             var result = {ap: 0, mp: 0, range: 0};
             $.each(trueExoOverrides, function(itemIdStr, statMap) {
                 var overrides = statOverrides[itemIdStr] || {};
-                if (apStatId && statMap[apStatId] && overrides[apStatId] > 0) result.ap = EXO_PER_ITEM ? result.ap + 1 : 1;
-                if (mpStatId && statMap[mpStatId] && overrides[mpStatId] > 0) result.mp = EXO_PER_ITEM ? result.mp + 1 : 1;
-                if (rangeStatId && statMap[rangeStatId] && overrides[rangeStatId] > 0) result.range = EXO_PER_ITEM ? result.range + 1 : 1;
+                if (apStatId && statMap[apStatId] && overrides[apStatId] !== undefined) result.ap = EXO_PER_ITEM ? result.ap + 1 : 1;
+                if (mpStatId && statMap[mpStatId] && overrides[mpStatId] !== undefined) result.mp = EXO_PER_ITEM ? result.mp + 1 : 1;
+                if (rangeStatId && statMap[rangeStatId] && overrides[rangeStatId] !== undefined) result.range = EXO_PER_ITEM ? result.range + 1 : 1;
             });
             return result;
+        }
+
+        function readTypedExos() {
+            $.each(PIECE_EXOS ? PIECE_EXOS.typed : {}, function(itemIdStr, keys) {
+                trueExoOverrides[itemIdStr] = {};
+                $.each(keys, function(_, key) { trueExoOverrides[itemIdStr][exoStatIdOf(key)] = true; });
+            });
+        }
+        readTypedExos();
+
+        function exoStatIdOf(key) {
+            return {ap: apStatId, mp: mpStatId, range: rangeStatId}[key];
+        }
+
+        function exoIsPlaced(key) {
+            return PIECE_EXOS.placed.indexOf(key) !== -1;
+        }
+
+        function exoHolder(key) {
+            function typedIn(slot) {
+                return !!(trueExoOverrides[String(itemIds[slot])] || {})[exoStatIdOf(key)];
+            }
+            var holder = PIECE_EXOS.holders[key];
+            if (holder && exoIsPlaced(key)) return holder;
+            var typed = Object.keys(itemIds).filter(typedIn);
+            var free = typed.filter(function(slot) { return ownLine(slot, exoStatIdOf(key)) >= 0; });
+            if (free.length) typed = free;
+            return typed.indexOf(holder) !== -1 ? holder : typed[0] || null;
+        }
+
+        function pieceExoPoint(key) {
+            if (exoIsPlaced(key)) return PIECE_EXOS.points[key];
+            if (exoHolder(key)) return 1;
+            return !PIECE_EXOS.on_pieces && options[key + '_exo'] === true ? 1 : 0;
+        }
+
+        function malusLimits(slot, stat) {
+            var key = exoStatIds[String(stat.stat_id)];
+            if (!PIECE_EXOS || !key || stat.isAdded || stat.value >= 0) return null;
+            var byOption = !PIECE_EXOS.on_pieces && options[key + '_exo'] === true;
+            var holder = exoHolder(key);
+            if (byOption || (holder && holder !== slot)) return {max: stat.value};
+            return {placed: exoIsPlaced(key), max: stat.value + 1};
+        }
+
+        function shownRoll(slot, itemId, stat) {
+            var typed = (statOverrides[String(itemId)] || {})[String(stat.stat_id)];
+            var roll = typed !== undefined ? typed : stat.value;
+            var limits = malusLimits(slot, stat);
+            if (!limits) return roll;
+            if (limits.placed) return Math.min(roll, stat.value) + 1;
+            return Math.min(roll, limits.max);
         }
 
         var exoBaselineByItem = {};
@@ -1789,7 +1968,7 @@
             var overrides = statOverrides[itemIdStr] || {};
             var counts = {ap: 0, mp: 0, range: 0};
             $.each(exoStatIds, function(sidStr, key) {
-                if (statMap[sidStr] && overrides[sidStr] > 0) counts[key] = 1;
+                if (statMap[sidStr] && overrides[sidStr] !== undefined) counts[key] = 1;
             });
             return counts;
         }
@@ -1812,20 +1991,18 @@
 
         function rebuildStatsDisplay(slot, itemId, itemStats) {
             var statLines = $("#stat-lines-" + slot);
-            var itemOverrides = statOverrides[String(itemId)] || {};
             statLines.empty();
             $.each(itemStats, function(_, stat) {
-                var overrideVal = itemOverrides[String(stat.stat_id)];
-                var displayVal = overrideVal !== undefined ? overrideVal : stat.value;
-                var isOver = !stat.isAdded && overrideVal !== undefined && displayVal > stat.value;
-                var isUnder = !stat.isAdded && overrideVal !== undefined && displayVal < stat.value;
+                var displayVal = shownRoll(slot, itemId, stat);
+                var isOver = !stat.isAdded && displayVal > stat.value;
+                var isUnder = !stat.isAdded && displayVal < stat.value;
                 var isBlue = isOver || stat.isAdded;
                 var isOrange = isUnder;
                 var isRed = displayVal < 0;
-                                var row = $("<span class='solution-inline-stat-line'></span>");
+                var row = $("<span class='solution-inline-stat-line'></span>");
                 if (isRed) row.addClass('solution-negative-stat-text');
-                else if (isBlue) row.css('color', '#4a9fd5');
-                else if (isOrange) row.css('color', '#C47A00');
+                else if (isBlue) row.css('color', 'var(--fm-info, #4a9fd5)');
+                else if (isOrange) row.css('color', 'var(--fm-warn, #C47A00)');
                 if (stat.icon_url) {
                     row.append($("<img class='solution-inline-stat-icon' alt=''>")
                         .attr('src', stat.icon_url)
@@ -1837,20 +2014,20 @@
             });
         }
 
+        var workshopAdding = {};
+
         function showEditMode(slot, itemId, itemStats) {
             var statLines = $("#stat-lines-" + slot);
             statLines.empty();
 
-            var itemOverrides = statOverrides[String(itemId)] || {};
             var existingStatIds = {};
 
             $.each(itemStats, function(_, stat) {
                 existingStatIds[String(stat.stat_id)] = true;
-                var overrideVal = itemOverrides[String(stat.stat_id)];
-                var displayVal = overrideVal !== undefined ? overrideVal : stat.value;
+                var displayVal = shownRoll(slot, itemId, stat);
                 var isExo = exoStatIds[String(stat.stat_id)];
-                var isOver = !stat.isAdded && overrideVal !== undefined && displayVal > stat.value;
-                var isUnder = !stat.isAdded && overrideVal !== undefined && displayVal < stat.value;
+                var isOver = !stat.isAdded && displayVal > stat.value;
+                var isUnder = !stat.isAdded && displayVal < stat.value;
                 var isBlue = isOver || stat.isAdded;
                 var isOrange = isUnder;
 
@@ -1859,8 +2036,13 @@
                     row.append($("<img>").attr('alt', '').attr('src', stat.icon_url)
                         .css({width:'15px',height:'15px',verticalAlign:'middle',flexShrink:'0'}));
                 }
-                var input = $("<input type='number' style='width:55px;flex-shrink:0;'>").val(displayVal);
-                if (isExo) input.attr('min', 0).attr('max', stat.isAdded ? 1 : stat.value + 1);
+                var rollName = stat.name + ' - ' + statLines.attr('data-roll-piece');
+                var input = $("<input type='number' style='width:55px;flex-shrink:0;'>")
+                    .attr('aria-label', rollName).val(displayVal);
+                var limits = malusLimits(slot, stat);
+                if (isExo) input.attr('max', limits ? limits.max : stat.isAdded ? 1 : stat.value + 1);
+                if (isExo && stat.value >= 0) input.attr('min', 0);
+                if (limits && limits.placed) input.attr('min', displayVal).attr('max', displayVal);
                 if (isBlue) input.css('outline', '2px solid #4a9fd5');
                 else if (isOrange) input.css('outline', '2px solid #C47A00');
 
@@ -1871,6 +2053,7 @@
                 var feedback = $("<span class='save-feedback' style='font-size:0.85em;color:#4CAF50;display:none;'><svg viewBox='0 0 24 24' width='13' height='13' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px'><path d='M5 12.5l4.5 4.5L19 6.5'/></svg></span>");
 
                 var delBtn = $("<button type='button' style='background:none;border:none;cursor:pointer;color:#888;font-size:1em;padding:0 2px;flex-shrink:0;line-height:1;'>×</button>");
+                delBtn.attr('aria-label', '{% trans "Reset" as reset_roll_label %}{{ reset_roll_label|escapejs }} ' + rollName);
                 delBtn.click((function(capturedStat) {
                     return function() {
                         var sidStr = String(capturedStat.stat_id);
@@ -1883,16 +2066,14 @@
                             var delTarget = capturedStat.isAdded ? 0 : capturedStat.value;
                             var delD = delTarget - delPrevOverride;
                             if (delD !== 0) {
-                                if (stats_gear[delGearKey] !== undefined) stats_gear[delGearKey] += delD;
-                                if (stats_total[delGearKey] !== undefined) stats_total[delGearKey] += delD;
+                                addToStats(itemId, delGearKey, delD);
                             }
                         } else if (delGearKey && exoStatIds[sidStr] && !capturedStat.isAdded && delPrevOverride !== undefined) {
                             var delTarget = capturedStat.value;
                             var cappedPrev = Math.min(delPrevOverride, delTarget);
                             var delD = delTarget - cappedPrev;
                             if (delD !== 0) {
-                                if (stats_gear[delGearKey] !== undefined) stats_gear[delGearKey] += delD;
-                                if (stats_total[delGearKey] !== undefined) stats_total[delGearKey] += delD;
+                                addToStats(itemId, delGearKey, delD);
                             }
                         }
                         update_stats();
@@ -1903,7 +2084,7 @@
                             showEditMode(slot, itemId, itemStats);
                         } else {
                             var inp = $(this).closest('.sol-stat-edit-row').find('input');
-                            inp.val(capturedStat.value).css('outline', '');
+                            inp.val(shownRoll(slot, itemId, capturedStat)).css('outline', '');
                             $(this).closest('.sol-stat-edit-row').find('span:not(.save-feedback)').css('color', '');
                         }
                     };
@@ -1914,6 +2095,11 @@
                         var inp = $(this);
                         var fb = inp.siblings('.save-feedback');
                         var newVal = inp.val().trim();
+                        var malus = malusLimits(slot, {stat_id: capturedStatId, value: capturedOriginalValue, isAdded: capturedIsAdded});
+                        if (malus && malus.placed) {
+                            inp.val(shownRoll(slot, itemId, {stat_id: capturedStatId, value: capturedOriginalValue}));
+                            return;
+                        }
                         var prevOverride = (statOverrides[String(itemId)] || {})[String(capturedStatId)];
                         if (newVal !== '' && Math.abs(parseInt(newVal)) > MAX_STAT_VALUE) {
                             inp.val(prevOverride !== undefined ? prevOverride : capturedOriginalValue);
@@ -1923,6 +2109,7 @@
                         var isExoStat = !!exoStatIds[String(capturedStatId)];
                         var exoMaxVal = capturedIsAdded ? 1 : capturedOriginalValue + 1;
                         if (EXO_PER_ITEM && isExoStat && holdsAnotherExo(itemId, capturedStatId)) exoMaxVal -= 1;
+                        if (malus) exoMaxVal = malus.max;
                         if (isExoStat && newVal !== '' && parseInt(newVal) > exoMaxVal) {
                             newVal = String(exoMaxVal);
                             inp.val(exoMaxVal);
@@ -1935,8 +2122,7 @@
                         if (capturedIsAdded && (newVal === '' || parseInt(newVal) === 0)) {
                             if (gearKey && !isExoStat) {
                                 var oldContrib = prevOverride !== undefined ? prevOverride : 0;
-                                if (stats_gear[gearKey] !== undefined) stats_gear[gearKey] -= oldContrib;
-                                if (stats_total[gearKey] !== undefined) stats_total[gearKey] -= oldContrib;
+                                addToStats(itemId, gearKey, -oldContrib);
                             }
                             saveOverride({item_id: itemId, stat_id: capturedStatId, value: ''});
                             if (statOverrides[String(itemId)]) delete statOverrides[String(itemId)][String(capturedStatId)];
@@ -1949,7 +2135,7 @@
                             return;
                         }
                         var oldContrib = prevOverride !== undefined ? prevOverride : capturedOriginalValue;
-                        if (newVal === '' || parseInt(newVal) === capturedOriginalValue) {
+                        if (newVal === '' || (!capturedIsAdded && parseInt(newVal) === capturedOriginalValue)) {
                             newVal = '';
                             inp.css('outline', '');
                             inp.siblings('span:not(.save-feedback)').css('color', '');
@@ -1962,15 +2148,13 @@
                             if (gearKey && !isExoStat) {
                                 var d = capturedOriginalValue - oldContrib;
                                 if (d !== 0) {
-                                    if (stats_gear[gearKey] !== undefined) stats_gear[gearKey] += d;
-                                    if (stats_total[gearKey] !== undefined) stats_total[gearKey] += d;
+                                    addToStats(itemId, gearKey, d);
                                 }
                             } else if (gearKey && isExoStat && !capturedIsAdded) {
                                 var cappedOld = Math.min(oldContrib, capturedOriginalValue);
                                 var d = capturedOriginalValue - cappedOld;
                                 if (d !== 0) {
-                                    if (stats_gear[gearKey] !== undefined) stats_gear[gearKey] += d;
-                                    if (stats_total[gearKey] !== undefined) stats_total[gearKey] += d;
+                                    addToStats(itemId, gearKey, d);
                                 }
                             }
                         } else {
@@ -1998,16 +2182,14 @@
                             if (gearKey && !isExoStat) {
                                 var d = newValInt - oldContrib;
                                 if (d !== 0) {
-                                    if (stats_gear[gearKey] !== undefined) stats_gear[gearKey] += d;
-                                    if (stats_total[gearKey] !== undefined) stats_total[gearKey] += d;
+                                    addToStats(itemId, gearKey, d);
                                 }
                             } else if (gearKey && isExoStat && !capturedIsAdded) {
                                 var cappedOld = Math.min(oldContrib, capturedOriginalValue);
                                 var cappedNew = Math.min(newValInt, capturedOriginalValue);
                                 var d = cappedNew - cappedOld;
                                 if (d !== 0) {
-                                    if (stats_gear[gearKey] !== undefined) stats_gear[gearKey] += d;
-                                    if (stats_total[gearKey] !== undefined) stats_total[gearKey] += d;
+                                    addToStats(itemId, gearKey, d);
                                 }
                             }
                         }
@@ -2021,7 +2203,7 @@
                 statLines.append(row);
             });
 
-            var addRow = $("<div class='sol-stat-add-row' style='margin-top:6px;display:flex;gap:4px;align-items:center;border-top:1px solid rgba(128,128,128,0.3);padding-top:5px;'></div>");
+            var addRow = $("<div class='sol-stat-add-row' style='margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;border-top:1px solid rgba(128,128,128,0.3);padding-top:5px;'></div>");
             var statSelect = $("<select style='font-size:0.85em;max-width:130px;'></select>");
             statSelect.append($("<option value=''>{% trans "Add a stat..." %}</option>"));
             $.each(statFilterOptions, function(_, opt) {
@@ -2062,8 +2244,7 @@
                 } else {
                     var addGearKey = statIdToKey[String(newStatId)];
                     if (addGearKey && newVal !== 0) {
-                        if (stats_gear[addGearKey] !== undefined) stats_gear[addGearKey] += newVal;
-                        if (stats_total[addGearKey] !== undefined) stats_total[addGearKey] += newVal;
+                        addToStats(itemId, addGearKey, newVal);
                     }
                 }
                 saveOverride({item_id: itemId, stat_id: newStatId, value: newVal},
@@ -2102,7 +2283,7 @@
                     if (!key) return;
                     var overrideVal = (statOverrides[String(itemId)] || {})[String(stat.stat_id)];
                     var displayVal = overrideVal !== undefined ? overrideVal : stat.value;
-                    if (displayVal > 0) statsPayload[key] = displayVal;
+                    if (overrideVal !== undefined || displayVal > 0) statsPayload[key] = displayVal;
                 });
                 var postData = {item_id: itemId, stats: JSON.stringify(statsPayload)};
                 if (invSelect.val()) {
@@ -2128,13 +2309,17 @@
             // Adds this item to the user's Workshop craft list (quantity 1,
             // or +1 when it is already listed).
             var wsRow = $("<div style='margin-top:6px;display:flex;gap:4px;align-items:center;'></div>");
-            var wsBtn = $("<button type='button' class='button-generic' style='font-size:0.8em;padding:2px 6px;'>{% trans "Add to workshop" %}</button>");
+            var wsBtn = $("<button type='button' class='button-generic sol-item-workshop-add' style='font-size:0.8em;padding:2px 6px;'>{% trans "Add to workshop" %}</button>")
+                .prop('disabled', !!workshopAdding[slot]);
             var wsFeedback = $("<span class='save-feedback' style='font-size:0.85em;color:#4CAF50;display:none;'><svg viewBox='0 0 24 24' width='13' height='13' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px'><path d='M5 12.5l4.5 4.5L19 6.5'/></svg></span>");
             var wsError = $("<span role='status' style='font-size:0.85em;'></span>");
             function showWsError(resp) {
                 wsError.text((resp && (resp.message || resp.error)) || '{{ _("Could not save")|escapejs }}');
             }
             wsBtn.click(function() {
+                if (workshopAdding[slot]) return;
+                workshopAdding[slot] = true;
+                wsBtn.prop('disabled', true);
                 wsError.text('');
                 $.post(apiBase + "/workshop/add/", {item_id: itemId, quantity: 1}, function(resp) {
                     if (resp && resp.success) {
@@ -2144,6 +2329,9 @@
                     }
                 }).fail(function(xhr) {
                     showWsError(xhr.responseJSON);
+                }).always(function() {
+                    delete workshopAdding[slot];
+                    statLines.find('.sol-item-workshop-add').prop('disabled', false);
                 });
             });
             wsRow.append(wsBtn).append(wsFeedback).append(wsError);
@@ -2178,6 +2366,7 @@
             var first = box.data('locked') === undefined;
             box.data('locked', locked);
             box.find('.solution-additions-note').prop('hidden', locked);
+            if (!first) box.find('.solution-additions-unused').prop('hidden', true);
             box.find('.solution-additions-select').each(function() {
                 var select = $(this);
                 select.prop('disabled', !locked);
@@ -2218,45 +2407,138 @@
             } 
         }
 
+        function pieceStats(itemId) {
+            var itemStats = ((rollLimits[String(itemId)] || {}).stats || []).slice();
+            $.each(statOverrides[String(itemId)] || {}, function(sidStr, val) {
+                if (itemStats.some(function(stat) { return String(stat.stat_id) === sidStr; })) return;
+                var option = statFilterOptions.filter(function(opt) { return String(opt.id) === sidStr; })[0];
+                if (option) itemStats.push({stat_id: parseInt(sidStr), name: option.label, value: val, icon_url: option.icon_url, isAdded: true});
+            });
+            return itemStats;
+        }
+
+        function flagTypedExos(itemIdStr) {
+            var own = {};
+            $.each(rollLimits[itemIdStr].stats || [], function(_, stat) { own[String(stat.stat_id)] = stat.value; });
+            trueExoOverrides[itemIdStr] = {};
+            $.each(statOverrides[itemIdStr] || {}, function(sidStr, val) {
+                if (exoStatIds[sidStr] ? val > (own[sidStr] || 0) : !(sidStr in own)) {
+                    trueExoOverrides[itemIdStr][sidStr] = true;
+                }
+            });
+            if (EXO_PER_ITEM) exoBaselineByItem[itemIdStr] = exoCountsOf(itemIdStr);
+        }
+
+        function words(box) {
+            return box.text().replace(/\s+/g, '');
+        }
+
+        function rememberCardLines(slot, itemId, html) {
+            if (!cardLines[itemId]) cardLines[itemId] = {};
+            cardLines[itemId][slot] = html;
+        }
+
+        function drawPiece(slot) {
+            var itemId = itemIds[slot], itemStats = pieceStats(itemId), statLines = $("#stat-lines-" + slot);
+            if (!$("#stat-override-btn-sol-" + slot).data('editing')) {
+                var savedLines = (cardLines[itemId] || {})[slot];
+                if (savedLines) {
+                    if (words(statLines) !== words($('<div>').html(savedLines))) statLines.html(savedLines);
+                } else if (!$("#dracorune-" + slot).length && !$("#transcendence-" + slot).length) rebuildStatsDisplay(slot, itemId, itemStats);
+                return;
+            }
+            var typed = statLines.find('.sol-stat-edit-row input').map(function() { return this.value; }).get();
+            var rolls = itemStats.map(function(stat) { return shownRoll(slot, itemId, stat); });
+            if (typed.join() !== rolls.join() && !statLines[0].contains(document.activeElement)) {
+                showEditMode(slot, itemId, itemStats);
+            }
+        }
+
         function rebuildOverriddenItems() {
             if (isGuest) return;
-            $.each(statOverrides, function(itemIdStr, overrides) {
-                var slot = null;
-                $.each(itemIds, function(slotKey, itemId) {
-                    if (String(itemId) === itemIdStr) { slot = slotKey; return false; }
-                });
-                if (!slot) return;
-                var itemId = parseInt(itemIdStr);
-                $.post(apiBase + "/getitemdetails/", {item: itemId}, function(data) {
-                    rollLimits[String(itemId)] = data;
-                    var itemStats = data.stats || [];
-                    var knownIds = {};
-                    var baseStatValues = {};
-                    $.each(itemStats, function(_, s) {
-                        knownIds[String(s.stat_id)] = true;
-                        baseStatValues[String(s.stat_id)] = s.value;
-                    });
-                    trueExoOverrides[itemIdStr] = {};
-                    $.each(overrides, function(sidStr, val) {
-                        var baseVal = baseStatValues.hasOwnProperty(sidStr) ? baseStatValues[sidStr] : 0;
-                        var isNewStat = !knownIds[sidStr];
-                        var isOverStat = exoStatIds[sidStr] && val > baseVal;
-                        if (isNewStat || isOverStat) {
-                            trueExoOverrides[itemIdStr][sidStr] = true;
-                        }
-                        if (isNewStat) {
-                            var iconUrl = null, name = '';
-                            $.each(statFilterOptions, function(_, opt) {
-                                if (String(opt.id) === sidStr) { name = opt.label; iconUrl = opt.icon_url; return false; }
-                            });
-                            if (name) itemStats.push({stat_id: parseInt(sidStr), name: name, value: val, icon_url: iconUrl, isAdded: true});
-                        }
-                    });
-                    if (EXO_PER_ITEM) exoBaselineByItem[itemIdStr] = exoCountsOf(itemIdStr);
-                    if (!$("#dracorune-" + slot).length && !$("#transcendence-" + slot).length) rebuildStatsDisplay(slot, itemId, itemStats);
+            $.each(statOverrides, function(itemIdStr) {
+                var slots = Object.keys(itemIds).filter(function(slot) { return String(itemIds[slot]) === itemIdStr; });
+                if (!slots.length) return;
+                $.post(apiBase + "/getitemdetails/", {item: itemIdStr}, function(data) {
+                    rollLimits[itemIdStr] = data;
+                    flagTypedExos(itemIdStr);
+                    slots.forEach(drawPiece);
                     update_stats();
                 });
             });
+        }
+
+        var sheetAsked = false, copyWaits = false;
+
+        function sheetSettled() {
+            sheetAsked = false;
+            if (copyWaits) copyBuildText();
+        }
+
+        function askSheet() {
+            if (Object.keys(savingOverrides).length) return;
+            if (Object.keys(overridesToSend).length) {
+                sheetSettled();
+                return;
+            }
+            var asked = edits;
+            sheetAsked = true;
+            $.ajax({
+                url: apiBase + "/solution/{{char_id}}/", type: 'POST', data: {sheet: 1}, dataType: 'json', timeout: 15000
+            }).done(function(sheet) {
+                if (asked !== edits) return;
+                if (wearsTheSame(sheet.item_ids)) takeSheet(sheet);
+                sheetSettled();
+            }).fail(function() {
+                if (asked === edits) sheetSettled();
+            });
+        }
+
+        function wearsTheSame(worn) {
+            return Object.keys(Object.assign({}, itemIds, worn)).every(function(slot) {
+                return String(itemIds[slot] || '') === String(worn[slot] || '');
+            });
+        }
+
+        function takeSheet(sheet) {
+            stats_gear = sheet.stats_gear;
+            stats_total = sheet.stats_total;
+            STAT_CAPS = sheet.stat_caps;
+            countOverTheCaps();
+            STAT_SOURCES = sheet.stat_sources;
+            EXO_POINTS = sheet.exo_points;
+            PIECE_EXOS = sheet.piece_exos;
+            SPELL_BUFFS = sheet.spell_buffs;
+            statOverrides = sheet.overrides;
+            loadedOverrides = JSON.parse(JSON.stringify(statOverrides));
+            trueExoOverrides = {};
+            exoBaselineByItem = {};
+            readTypedExos();
+            $.each(itemIds, function(slot, itemId) {
+                if (rollLimits[itemId]) flagTypedExos(String(itemId));
+            });
+            readPieceLines();
+            $.each(sheet.cards, function(slot, html) { takeCard(slot, $('<div>').html(html)); });
+            var text = document.getElementById('build_share_text');
+            if (text) {
+                var url = text.value.slice(text.value.lastIndexOf('\n') + 1);
+                text.value = sheet.share_text;
+                updateCopiedLink(url);
+            }
+            update_stats();
+            if (window.linkSpellTipPanels) window.linkSpellTipPanels();
+        }
+
+        function takeCard(slot, fresh) {
+            var card = $('#item-container-' + slot);
+            card.find('.solution-item-marks').html(fresh.find('.solution-item-marks').html());
+            var icon = card.find('.solution-item-icon-container'), freshIcon = fresh.find('.solution-item-icon-container');
+            if (icon.hasClass('shiny-slot') !== freshIcon.hasClass('shiny-slot')) icon.replaceWith(freshIcon);
+            var itemId = itemIds[slot];
+            if (!statOverrides[itemId] || !rollLimits[itemId]) {
+                rememberCardLines(slot, itemId, fresh.find('#stat-lines-' + slot).html());
+            }
+            drawPiece(slot);
         }
 
         $(document).ready(function() {
@@ -2317,10 +2599,10 @@
             document.addEventListener('click', waitForSlotChanges, true);
             document.addEventListener('submit', waitForSlotChanges, true);
 
-            changePiece = function(url, data, failed) {
+            changePiece = function(url, data, failed, success) {
                 slotWrites++;
                 if (!afterSlotWrites) afterSlotWrites = function() { location.reload(); };
-                postSlotChange(url, data).fail(failed).always(slotWriteFinished);
+                postSlotChange(url, data, success).fail(failed).always(slotWriteFinished);
             };
 
             function postSlotChange(url, data, success) {
@@ -2495,32 +2777,18 @@
                             e.stopPropagation();
                             var btn = $(this);
                             if (btn.data('editing')) {
-                                var currentStats = btn.data('itemStats') || [];
-                                rebuildStatsDisplay(capturedKey, capturedItemId, currentStats);
                                 btn.data('editing', false);
+                                drawPiece(capturedKey);
+                                if (window.linkSpellTipPanels) window.linkSpellTipPanels();
                                 btn.text('{% trans "Customize stats" %}').attr('title','{% trans "Customize stats" %}').removeClass('fm-editing');
                             } else {
                                 $.post(apiBase + "/getitemdetails/", {item: capturedItemId}, function(data) {
                                     rollLimits[String(capturedItemId)] = data;
-                                    var itemStats = data.stats || [];
-                                    var knownIds = {};
-                                    $.each(itemStats, function(_, s) { knownIds[String(s.stat_id)] = true; });
-                                    $.each(statOverrides[String(capturedItemId)] || {}, function(sidStr, val) {
-                                        if (!knownIds[sidStr]) {
-                                            var iconUrl = null, name = '';
-                                            $.each(statFilterOptions, function(_, opt) {
-                                                if (String(opt.id) === sidStr) {
-                                                    name = opt.label;
-                                                    iconUrl = opt.icon_url;
-                                                    return false;
-                                                }
-                                            });
-                                            if (name) itemStats.push({stat_id: parseInt(sidStr), name: name, value: val, icon_url: iconUrl, isAdded: true});
-                                        }
-                                    });
-                                    btn.data('itemStats', itemStats);
+                                    if (!statOverrides[String(capturedItemId)]) {
+                                        rememberCardLines(capturedKey, capturedItemId, $("#stat-lines-" + capturedKey).html());
+                                    }
                                     btn.data('editing', true);
-                                    showEditMode(capturedKey, capturedItemId, itemStats);
+                                    showEditMode(capturedKey, capturedItemId, pieceStats(capturedItemId));
                                     btn.text('{% trans "Done" %}').attr('title','{% trans "Done" %}').addClass('fm-editing');
                                 });
                             }
@@ -2576,6 +2844,14 @@
             $(".solution-additions").click(function(e) {
                 e.stopPropagation();
             });
+            try {
+                var lockRemoved = sessionStorage.getItem(LOCK_REMOVED_KEY);
+                sessionStorage.removeItem(LOCK_REMOVED_KEY);
+                if (lockRemoved) {
+                    var removedBox = $('#solution-lock-removed').text(lockRemoved).prop('hidden', false);
+                    setTimeout(function() { removedBox.prop('hidden', true); }, 8000);
+                }
+            } catch (e) {}
             $(".solution-additions-select").change(function() {
                 var select = $(this);
                 var box = select.closest('.solution-additions');
@@ -2587,6 +2863,8 @@
                     showAddition(select);
                     box.find('.solution-additions-select').prop('disabled', !itemIsLocked[box.data('slot')]);
                     sayNotSaved(xhr);
+                }, function(answer) {
+                    try { if (answer.message) sessionStorage.setItem(LOCK_REMOVED_KEY, answer.message); } catch (e) {}
                 });
             });
             $(".solution-additions-bar").change(function() {
@@ -2603,6 +2881,9 @@
                             $('.solution-additions[data-item="' + change.item_id + '"] select[data-field="transcendence"]').each(function() {
                                 var select = $(this).val('').data('kept', '');
                                 showAddition(select);
+                            });
+                            $('.solution-additions[data-item="' + change.item_id + '"] .solution-additions-unused[data-lock="rune"]').each(function() {
+                                this.hidden = true;
                             });
                         }
                     }).fail(function(xhr) {
@@ -2856,8 +3137,10 @@
         function copyBuildText() {
             var ta = document.getElementById('build_share_text');
             if (!ta) return;
-            var txt = ta.value;
             $('#copy_text_feedback').text('');
+            copyWaits = sheetAsked || Object.keys(savingOverrides).length > 0;
+            if (copyWaits) return;
+            var txt = ta.value;
             function done() { $('#copy_text_feedback').text("{% trans 'Copied!' %}"); }
             function fallback() {
                 ta.select();
@@ -2881,6 +3164,9 @@
             var $btn = $('#add_to_workshop_btn');
             var $fb = $('#workshop_feedback');
             var mode = $('#workshop_add_mode').val() || 'missing';
+            function showWorkshopError(resp) {
+                $fb.text(resp && resp.error ? resp.error : "{% trans 'Could not add to workshop' %}");
+            }
             $btn.prop('disabled', true);
             $fb.text('');
             $.ajax({
@@ -2888,18 +3174,18 @@
                 type: 'POST',
                 data: { 'csrfmiddlewaretoken': '{{ csrf_token }}', 'mode': mode },
                 success: function(resp) {
-                    if (resp.success) {
-                        var text = "{% trans 'Added' %} (" + resp.added + ").";
-                        if (resp.limited && resp.message) {
-                            text += ' ' + resp.message;
-                        }
-                        $fb.text(text);
+                    if (!resp || !resp.success) {
+                        showWorkshopError(resp);
+                        return;
                     }
+                    var text = "{% trans 'Added' %} (" + resp.added + ").";
+                    if (resp.limited && resp.message) {
+                        text += ' ' + resp.message;
+                    }
+                    $fb.text(text);
                 },
                 error: function(xhr) {
-                    $fb.text(xhr.responseJSON && xhr.responseJSON.error
-                        ? xhr.responseJSON.error
-                        : "{% trans 'Could not add to workshop' %}");
+                    showWorkshopError(xhr.responseJSON);
                 },
                 complete: function() {
                     $btn.prop('disabled', false);

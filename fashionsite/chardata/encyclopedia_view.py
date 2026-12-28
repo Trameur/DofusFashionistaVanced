@@ -751,18 +751,14 @@ def _absolute_versioned_url(path, game_version='dofus3', language=None):
     return 'https://dofusfashionista.gg%s' % path
 
 
-def _paginated_canonical(request, path, game_version, page_obj):
+def _paginated_canonical(request, path, game_version, page_obj, filtered):
     """Canonical of a list page, in the url's language; filtered views point at the plain list."""
     from chardata.url_language import split_language_prefix
     prefix, _rest = split_language_prefix(request.path_info)
     url = _absolute_versioned_url(path, game_version,
                                   language=prefix.lstrip('/') or settings.LANGUAGE_CODE)
-    # Tracking params and empty values (?q=) are not filters
-    filters = {key for key, valeur in request.GET.lists()
-               if key != 'page' and _is_filter(key)
-               and any((v or '').strip() for v in valeur)}
     number = getattr(page_obj, 'number', 1) or 1
-    if filters or number <= 1:
+    if filtered or number <= 1:
         return url
     return '%s?page=%d' % (url, number)
 
@@ -1055,24 +1051,17 @@ def _get_builds_using(ankama_id, game_version, limit=6):
     """Shared builds wearing this item, most viewed first, from the reindex_builds_by_item index."""
     from chardata.models import CHAR_BLOBS, ItemInSharedBuild
     try:
-        lignes = (ItemInSharedBuild.objects
-                  .filter(ankama_id=ankama_id, game_version=game_version)
-                  .select_related('char')
-                  .defer(*('char__' + field for field in CHAR_BLOBS))
-                  .order_by('-char__view_count', '-char__modified_time')
-                  [:limit * 3])
+        lignes = list(ItemInSharedBuild.objects
+                      .filter(ankama_id=ankama_id, game_version=game_version,
+                              char__deleted=False, char__link_shared=True)
+                      .select_related('char')
+                      .defer(*('char__' + field for field in CHAR_BLOBS))
+                      .order_by('-char__view_count', '-char__modified_time')
+                      [:limit])
     except Exception:
         # Optional block, never break the page
         return []
-    builds = []
-    for ligne in lignes:
-        build = ligne.char
-        if build is None or build.deleted or not build.link_shared:
-            continue
-        builds.append(_build_link(build))
-        if len(builds) >= limit:
-            break
-    return builds
+    return [_build_link(ligne.char) for ligne in lignes]
 
 
 def _build_link(build):
@@ -1100,7 +1089,8 @@ def _get_builds_using_set(ankama_ids, game_version, limit=6):
                       .filter(pieces__gte=SET_PIECES_WORN)
                       .order_by('-pieces', '-views', '-char_id')
                       .values_list('char_id', flat=True)[:limit])
-        builds = Char.objects.defer(*CHAR_BLOBS).in_bulk(ranked)
+        builds = (Char.objects.filter(deleted=False, link_shared=True)
+                  .defer(*CHAR_BLOBS).in_bulk(ranked))
     except Exception:
         # Optional block, never break the page
         return []
@@ -2181,14 +2171,20 @@ def encyclopedia(request):
     t = _ui_text()
 
     search_text = (request.GET.get('q') or '').strip()
+    types = type_names_for(game_version)
     selected_type = (request.GET.get('type') or '').strip()
+    if selected_type not in types:
+        selected_type = ''
     min_level = safe_int(request.GET.get('min_level'), None)
     max_level = safe_int(request.GET.get('max_level'), None)
 
+    searchable_stats = [stat for stat in structure.get_stats_list()
+                        if _is_searchable_stat_key(stat.key)]
+    offered_keys = {stat.key for stat in searchable_stats}
     selected_stat_rows, selected_stat_filters = parse_stat_rows(
-        request.GET, _is_searchable_stat_key)
+        request.GET, offered_keys.__contains__)
     selected_order_rows, selected_stat_orders = parse_order_rows(
-        request.GET, _is_searchable_stat_key)
+        request.GET, offered_keys.__contains__)
 
     normalized_search = _normalized_text(search_text) if search_text else ''
     resource_results = []
@@ -2279,6 +2275,8 @@ def encyclopedia(request):
     page_obj.object_list = cards
 
     query_without_page = request.GET.copy()
+    if not selected_type:
+        query_without_page.pop('type', None)
     if 'page' in query_without_page:
         del query_without_page['page']
     page_query_prefix = query_without_page.urlencode()
@@ -2291,8 +2289,7 @@ def encyclopedia(request):
             'name': _localized_label(structure.get_stat_by_key(stat.key).name, language),
             'icon_url': _get_stat_icon_url(stat.key) or '',
         }
-        for stat in structure.get_stats_list()
-        if _is_searchable_stat_key(stat.key)
+        for stat in searchable_stats
     ]
     stat_options = sorted(stat_options, key=lambda entry: STAT_ORDER.get(entry['key'], 9999))
 
@@ -2301,8 +2298,14 @@ def encyclopedia(request):
             'value': type_name,
             'label': _localized_label(type_name, language),
         }
-        for type_name in type_names_for(game_version)
+        for type_name in types
     ]
+
+    canonical_url = _paginated_canonical(
+        request, '/encyclopedia/', game_version, page_obj,
+        filtered=bool(search_text or selected_type or min_level is not None
+                      or max_level is not None or selected_stat_filters
+                      or selected_stat_orders))
 
     return set_response(
         request,
@@ -2312,13 +2315,10 @@ def encyclopedia(request):
             'char_id': 0,
             't': t,
             'mt': _monster_ui_text(),
-            'canonical_url': _paginated_canonical(
-                request, '/encyclopedia/', game_version, page_obj),
+            'canonical_url': canonical_url,
             'breadcrumb_jsonld': _breadcrumb_jsonld([
                 ('Dofus Fashionista', _absolute_versioned_url('/')),
-                (t.get('title') or 'Encyclopedia',
-                 _paginated_canonical(request, '/encyclopedia/', game_version,
-                                      page_obj)),
+                (t.get('title') or 'Encyclopedia', canonical_url),
             ]),
             'items_page': page_obj,
             'page_links': pagination_items(page_obj),
@@ -2338,6 +2338,8 @@ def encyclopedia(request):
             'selected_stat_filters': selected_stat_filters,
             'selected_stat_rows': selected_stat_rows,
             'selected_order_rows': selected_order_rows,
+            'max_stat_rows': MAX_STAT_ROWS,
+            'max_order_rows': MAX_ORDER_ROWS,
             'stat_options': stat_options,
             'page_query_prefix': page_query_prefix,
         },
@@ -2632,7 +2634,8 @@ def encyclopedia_sets(request):
 
     sets_canonical = _paginated_canonical(
         request, '/encyclopedia/sets/',
-        getattr(request, 'game_version', 'dofus3'), sets_page)
+        getattr(request, 'game_version', 'dofus3'), sets_page,
+        filtered=bool(search_text or sort_key != 'name'))
 
     return set_response(
         request,
@@ -2857,6 +2860,8 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         (localized_name, canonical_url),
     ])
 
+    owns_its_id = (getattr(structure.get_item_by_ankama_id(representative_item.ankama_id),
+                           'ankama_type', None) == representative_item.ankama_type)
     _item_contexte = {
         # Internal id, passed to the quick start by "build around this item"
         'id': representative_item.id,
@@ -2869,11 +2874,11 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         'image_url': static(get_image_url(
             type_name, representative_item.name, game_version)),
         # The link carries the bare id, which means the equipment when a mount shares it
-        'can_build_around': (a_new_build_can_wear(representative_item)
-                             and getattr(structure.get_item_by_ankama_id(representative_item.ankama_id),
-                                         'ankama_type', None) == representative_item.ankama_type),
+        'can_build_around': a_new_build_can_wear(representative_item) and owns_its_id,
+        'owns_its_id': owns_its_id,
     }
-    _popularite = _get_popularity(representative_item.ankama_id, game_version)
+    _popularite = (_get_popularity(representative_item.ankama_id, game_version)
+                   if owns_its_id else None)
 
     return set_response(
         request,
@@ -2916,8 +2921,8 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
             'similar_items': _get_similar_items(
                 structure, language, game_version, representative_item),
             'similar_items_label': t['similar_items_label'],
-            'builds_using': _get_builds_using(representative_item.ankama_id,
-                                              game_version),
+            'builds_using': (_get_builds_using(representative_item.ankama_id, game_version)
+                             if owns_its_id else []),
             'builds_using_label': t['builds_using_label'],
             'item_popularity': _popularite,
             'item_title_detail': _item_title_detail(_item_contexte),
@@ -3395,9 +3400,11 @@ def _append_monster_drop(drop_groups, monster_id, name, rate, kind, ankama_id,
                          subtype=None, ankama_type=None):
     if not name:
         return
-    key = (name, kind, ankama_id, subtype, ankama_type)
+    key = (kind, ankama_id or name, subtype, ankama_type)
     current = drop_groups[monster_id].get(key)
-    if current is None or (rate or 0) > (current['rate'] or 0):
+    if current is not None:
+        current['rate'] = max(current['rate'] or 0, rate or 0)
+    else:
         drop_groups[monster_id][key] = {
             'name': name,
             'rate': rate,
@@ -3495,6 +3502,7 @@ def _get_monster_drop_previews(cursor, monster_ids, language, game_version, limi
             FROM item_drops d
             JOIN items i ON i.id = d.item
             WHERE d.monster_ankama_id IN (%s) AND COALESCE(i.removed, 0) = 0
+            ORDER BY i.id
             """ % (item_name_sql, placeholders),
             item_params)
         for monster_id, name, rate, ankama_id, ankama_type in cursor.fetchall():
@@ -3557,9 +3565,12 @@ def _build_monster_core(game_version):
         if _db_table_exists(cursor, 'item_drops'):
             item_names = defaultdict(set)
             hidden = set()
+            group_of = {}
             if _db_table_exists(cursor, 'items'):
-                cursor.execute('SELECT id, name, removed FROM items')
-                for item_id, name, removed in cursor.fetchall():
+                cursor.execute('SELECT id, name, removed, ankama_id, ankama_type FROM items')
+                for item_id, name, removed, ankama_id, ankama_type in cursor.fetchall():
+                    if ankama_id:
+                        group_of[item_id] = (ankama_type, ankama_id)
                     if removed:
                         hidden.add(item_id)
                     if name:
@@ -3570,10 +3581,14 @@ def _build_monster_core(game_version):
                     if name:
                         item_names[item_id].add(norm(name))
             cursor.execute('SELECT item, monster_ankama_id FROM item_drops')
+            counted = set()
             for item_id, monster_id in cursor.fetchall():
                 if item_id in hidden:
                     continue
-                item_counts[monster_id] += 1
+                pair = (monster_id, group_of.get(item_id, item_id))
+                if pair not in counted:
+                    counted.add(pair)
+                    item_counts[monster_id] += 1
                 item_aliases[monster_id].update(item_names.get(item_id, ()))
 
         level_spans = {}
@@ -3853,7 +3868,9 @@ def encyclopedia_monsters(request):
         )
 
     monsters_canonical = _paginated_canonical(
-        request, '/encyclopedia/monsters/', game_version, page_obj)
+        request, '/encyclopedia/monsters/', game_version, page_obj,
+        filtered=bool(search_text or drop_kind != 'all' or sort_key != 'name'
+                      or weakness != 'all'))
 
     return set_response(
         request,
@@ -4220,8 +4237,16 @@ def encyclopedia_monster(request, monster_id, slug=None):
                 ORDER BY d.rate DESC, localized_name ASC
                 """,
                 (language, target_monster_id))
-            for (_item_id, rate, item_ankama_id, item_ankama_type, item_name, item_level,
-                 item_type_name, localized_item_name, conditions) in cursor.fetchall():
+            rows = cursor.fetchall()
+            first_ids = {}
+            for row in rows:
+                group = row[2:4] if row[2] else row[0]
+                first_ids[group] = min(row[0], first_ids.get(group, row[0]))
+            shown_ids = set(first_ids.values())
+            for (item_id, rate, item_ankama_id, item_ankama_type, item_name, item_level,
+                 item_type_name, localized_item_name, conditions) in rows:
+                if item_id not in shown_ids:
+                    continue
                 item_drops.append({
                     'name': localized_item_name,
                     'level': item_level,

@@ -32,7 +32,7 @@
             <button id="link_sharing_button" class="button-generic"{% if compare_link_shared %} style="display: none;"{% endif %}>{% trans "Get link to share" %}</button>
         </div>
         <div style="display: inline-block;" class="compare-share-part">
-            <input class='pretty-input' type="text" id="link_sharing_url_text" value="" style="width: 600px; text-align: center;{% if not compare_link_shared %} display: none;{% endif %}" readonly />
+            <input class='pretty-input' type="text" id="link_sharing_url_text" aria-label="{% trans "Public link" %}" value="" style="width: 600px; text-align: center;{% if not compare_link_shared %} display: none;{% endif %}" readonly />
         </div>
     </div>
     <br>
@@ -394,7 +394,9 @@ function setLinkSharing() {
     $.post('{{get_compare_link_url}}' + (window.location.search || ""), {}, function(data) {
         link = data;
         initLinkSharing();
-        $("#link_sharing_url_text").select();
+        var field = document.getElementById('link_sharing_url_text');
+        field.focus();
+        field.select();
     }).fail(function(answer) {
         alert(answer.status === 400 ? answer.responseText : '{{ _("Could not save")|escapejs }}');
     });
@@ -431,7 +433,7 @@ allCharIds.push(compareCharId);
 allStatTotals[compareCharId] = {{dict.stats_total_json | safe}};
 allStatGears[compareCharId] = {{dict.stats_gear_json | safe}};
 allOptions[compareCharId] = {{dict.options_json | safe}}
-allExoPoints[compareCharId] = {{ dict.exo_points_json|default:"null"|safe }};
+allExoPoints[compareCharId] = {{ dict.exo_points_json|default:"null"|safe }} || ({{ dict.piece_exos_json|default:"null"|safe }} || {}).points;
 allStatSources[compareCharId] = {{dict.stat_sources_json | safe}};
 {% endwith %}
 {% endfor %}
@@ -670,6 +672,9 @@ function calculateCompareDamageValue(damageHit, isCrit, isMin, spell, stats) {
         [damageHit.element] || getCompareBestElementKey(stats);
     var baseValue = (isMin ? damageHit.min_dam : damageHit.max_dam);
     var power = getCompareNumber(stats, 'pow');
+    if (damageHit.trap) {
+        power += getCompareNumber(stats, 'trapdamper');
+    }
     if (spell.type == 'weapon' || spell.type == 'weapon_non_mageable') {
         power += getCompareNumber(stats, 'powweap');
     }
@@ -685,6 +690,9 @@ function calculateCompareDamageValue(damageHit, isCrit, isMin, spell, stats) {
         var elementalDamage = resolvedEl + 'dam';
         linearDamage = (getCompareNumber(stats, 'dam')
                         + getCompareNumber(stats, elementalDamage));
+        if (damageHit.trap) {
+            linearDamage += getCompareNumber(stats, 'trapdam');
+        }
         if (isCrit) {
             linearDamage += getCompareNumber(stats, 'cridam');
         }
@@ -810,7 +818,9 @@ function summarizeCompareHits(spell, hits, isCrit, stats, faces, hpShare, wait) 
     }
     var landing = [];
     $.each(hits || [], function(index, hit) {
-        landing.push(compareRowWaitsFor(spell, index, isCrit) === (wait || '') ? hit : null);
+        var trap = (spell.trap_rows || []).indexOf(index) !== -1;
+        landing.push(compareRowWaitsFor(spell, index, isCrit) === (wait || '')
+            ? $.extend({}, hit, {trap: trap}) : null);
     });
     var groups = [landing];
     if (faces && hits) {

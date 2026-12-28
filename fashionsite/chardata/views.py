@@ -33,7 +33,7 @@ from chardata.closest_set import failure_context
 from chardata.data_versions import is_listed
 from chardata.expired_page_view import from_a_script, page_of_the_form
 from chardata.inventory_changes import last_changes
-from chardata.just_deleted import builds_just_deleted
+from chardata.just_deleted import builds_just_deleted, deletion_batches
 from chardata.middleware import called_by_other_programs, looks_like_a_robot
 from chardata.min_stats import maximums_below_their_minimum, minimums_above_their_cap
 from chardata.models import Char, LongSearch
@@ -102,14 +102,19 @@ def load_projects_error(request, error):
     wrapped = [WrappedChar(char, changes) for char in chars]
     for one in wrapped:
         one.search_url = running.get(one.char.pk)
+    undo = []
+    for entry in deletion_batches(request):
+        names = [display_name(char) if char.game_version == 'wakfu' else char.name
+                 for char in builds_just_deleted(request, entry)]
+        if names:
+            undo.append((entry['batch'], names))
     return set_response(request, 
                         'chardata/load_projects.html',
                         {'chars': wrapped,
                          'char_id': 0,
                          'noindex': True,
                          'has_projects': has_projects,
-                         'just_deleted': [display_name(char) if char.game_version == 'wakfu' else char.name
-                                          for char in builds_just_deleted(request)],
+                         'undo_batches': undo,
                          'unlisted_builds': _builds_on_unlisted_versions(request, game_version),
                          'compare_preselect': request.GET.get('compare') or '',
                          'needle': json.dumps(get_needle_URL(request)),

@@ -26,7 +26,7 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.mail import get_connection, send_mail
 from django.core.validators import validate_email
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare, salted_hmac
@@ -41,9 +41,10 @@ from chardata.character_look import PREVIEW_SIZES, preview_is_on
 from chardata.login_view import (MIN_PASSWORD_LENGTH, _get_from_email,
                                  _get_non_social_users_for_email,
                                  clear_login_failures, login_is_throttled,
-                                 note_login_failure)
+                                 note_login_failure, one_account_per_address)
 from chardata.models import Char, UserAlias
-from chardata.rate_limit import clear_hits, hits, note_hit, window_start
+from chardata import user_preferences
+from chardata.rate_limit import ADDRESS_CHANGED, clear_hits, hits, note_hit, window_start
 from chardata.public_name import (clean_public_name, default_public_name,
                                   looks_like_an_address, public_name_is_taken)
 from chardata.util import get_alias, json_for_script, set_response
@@ -57,8 +58,6 @@ def _get_or_create_alias(user):
     except UserAlias.DoesNotExist:
         return UserAlias.objects.create(user=user)
 
-
-EMAIL_LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 EMAIL_CHANGE_SALT = 'chardata.email_change'
 EMAIL_CHANGE_MAX_AGE = 24 * 60 * 60
@@ -122,8 +121,8 @@ def _send_email_change_link(request, new_address):
         return _('The confirmation email could not be sent. Try again later.')
     for key, _ceiling in keys:
         note_hit(key, EMAIL_CHANGE_WINDOW)
-    return _('We have sent a link to %(address)s. Your email address changes '
-             'when you open it.') % {'address': new_address}
+    return _('We have sent a link to %(address)s. Open it and press the button on that page '
+             'to change your email address.') % {'address': new_address}
 
 
 def _tell_the_former_address(former_address):
@@ -151,6 +150,10 @@ def _link_still_holds(user, change, token):
             and not _changed_since(user, moment))
 
 
+def _belongs_to_another(address, user):
+    return any(other.pk != user.pk for other in _get_non_social_users_for_email(address))
+
+
 def confirm_email_change(request, token):
     try:
         change = signing.loads(token, salt=EMAIL_CHANGE_SALT,
@@ -160,7 +163,7 @@ def confirm_email_change(request, token):
         return _email_change_outcome('invalid')
     if not _link_still_holds(user, change, token):
         return _email_change_outcome('invalid')
-    if any(other.pk != user.pk for other in _get_non_social_users_for_email(change['new'])):
+    if _belongs_to_another(change['new'], user):
         return _email_change_outcome('taken')
     # Mail scanners open links: only the button on this page applies the change
     if request.method != 'POST':
@@ -169,10 +172,12 @@ def confirm_email_change(request, token):
                              'new_address': change['new'],
                              'account': user.username})
     # The address, its counter and the deletion hold stand or fall together
-    with transaction.atomic():
+    with one_account_per_address(change['new']):
         user = User.objects.select_for_update().filter(pk=user.pk).first()
         if user is None or not _link_still_holds(user, change, token):
             return _email_change_outcome('invalid')
+        if _belongs_to_another(change['new'], user):
+            return _email_change_outcome('taken')
         former_address = user.email
         user.email = change['new']
         user.save(update_fields=['email'])
@@ -201,7 +206,7 @@ DELETED_SESSION_KEY = 'account_deleted'
 
 
 def _deletion_hold_key(user):
-    return 'account-deletion-hold:%d' % user.pk
+    return '%s%d' % (ADDRESS_CHANGED, user.pk)
 
 
 def _start_deletion_hold(user):
@@ -211,13 +216,20 @@ def _start_deletion_hold(user):
     note_hit(key, ACCOUNT_DELETION_HOLD)
 
 
-def _deletion_token(user, session_bound=False):
+def _deletion_binding(session):
+    return salted_hmac(ACCOUNT_DELETION_SALT, session.session_key, algorithm='sha256').hexdigest()
+
+
+def _deletion_token(user, session=None):
     # A new password or address ends the link, as for an address change
     payload = {'user': user.pk, 'current': _account_fingerprint(user)}
-    if session_bound:
-        # Made for the session that proved the password: no other session may use it
-        payload['bound'] = True
+    if session is not None:
+        payload['bound'] = _deletion_binding(session)
     return signing.dumps(payload, salt=ACCOUNT_DELETION_SALT)
+
+
+class DeletionRefused(Exception):
+    pass
 
 
 def _deletion_refusal(user):
@@ -326,7 +338,7 @@ def delete_account_with_password(request):
     update_session_auth_hash(request, proven)
     return HttpResponseRedirect(
         reverse('confirm_account_deletion',
-                args=(_deletion_token(proven, session_bound=True),)))
+                args=(_deletion_token(proven, request.session),)))
 
 
 @never_cache
@@ -341,8 +353,11 @@ def confirm_account_deletion(request, token):
         return _deletion_outcome('invalid')
     if not constant_time_compare(current, _account_fingerprint(user)):
         return _deletion_outcome('invalid')
-    if change.get('bound') and not (request.user.is_authenticated
-                                    and request.user.pk == user.pk):
+    if 'bound' in change and not (request.user.is_authenticated
+                                  and request.user.pk == user.pk
+                                  and request.session.session_key
+                                  and constant_time_compare(change['bound'],
+                                                            _deletion_binding(request.session))):
         return _deletion_outcome('invalid')
     refusal = _deletion_refusal(user)
     if refusal:
@@ -357,8 +372,18 @@ def confirm_account_deletion(request, token):
                              'box_missing': request.method == 'POST'})
     # Read before the row goes: the lazy user would look it up again and find nobody
     signed_in_as_it = request.user.is_authenticated and request.user.pk == user.pk
+
+    def check_locked(locked):
+        if not constant_time_compare(current, _account_fingerprint(locked)):
+            raise DeletionRefused('invalid')
+        reason = _deletion_refusal(locked)
+        if reason:
+            raise DeletionRefused(reason)
+
     try:
-        removed = destroy_account(user.pk)
+        removed = destroy_account(user.pk, check_locked)
+    except DeletionRefused as refusal:
+        return _deletion_outcome(str(refusal))
     except DatabaseError as error:
         logger.error('Account deletion failed: %s', type(error).__name__)
         return _deletion_outcome('failed')
@@ -405,7 +430,7 @@ def manage_account(request):
         deletion_with_password = request.user.has_usable_password()
         try:
             notify_comments = bool(request.user.useralias.notify_comments)
-            email_language = request.user.useralias.language or ''
+            email_language = user_preferences.email_language(request.user)
             preview_size = request.user.useralias.preview_size
         except UserAlias.DoesNotExist:
             notify_comments = True
@@ -457,24 +482,30 @@ def save_account(request):
             wanted_alias = alias.alias or default_name
     alias.alias = wanted_alias
     alias.notify_comments = form_notify_comments
-    if 'email_language' in request.POST:
-        form_email_language = request.POST['email_language']
-        if form_email_language in EMAIL_LANGUAGES:
-            alias.language = form_email_language
-        elif form_email_language == '':
-            # "Automatic": clear the choice, the login backfill takes over.
-            alias.language = None
+    edited = ['alias', 'notify_comments']
+    if 'email_language_shown' in request.POST:
+        form_email_language = request.POST.get('email_language')
+        if (form_email_language in ('', *user_preferences.EMAIL_LANGUAGES)
+                and form_email_language != request.POST['email_language_shown']
+                and form_email_language != user_preferences.email_language(request.user)):
+            try:
+                user_preferences.set_email_language(request.user, form_email_language)
+            except user_preferences.TooLarge:
+                pass
     if 'preview_size' in request.POST:
         try:
             wanted = int(request.POST['preview_size'])
         except (TypeError, ValueError):
             wanted = 100
         alias.preview_size = wanted if wanted in PREVIEW_SIZES else 100
-    alias.save()
+        edited.append('preview_size')
+    alias.save(update_fields=edited)
 
     # The stored address only changes from the link mailed to the new one
     email_notice = ''
-    if form_email and form_email != request.user.email:
+    # A page left open since a change still shows the former address, which nobody typed
+    if (form_email and 'email_shown' in request.POST
+            and form_email not in (request.user.email, request.POST['email_shown'])):
         email_notice = _send_email_change_link(request, form_email)
 
     return JsonResponse({
@@ -483,6 +514,6 @@ def save_account(request):
         'email': request.user.email,
         'email_notice': email_notice,
         'notify_comments': alias.notify_comments,
-        'email_language': alias.language or '',
+        'email_language': user_preferences.email_language(request.user),
         'preview_size': alias.preview_size,
     })

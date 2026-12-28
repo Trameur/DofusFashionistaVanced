@@ -70,7 +70,7 @@ def public_name(user):
 
 
 def find_account(text):
-    """Find an account by public name or #<user ID>."""
+    """Find an account by public name or #<user ID>, None when another account shows that #<user ID> as its name."""
     from django.contrib.auth.models import User
     from chardata.profile_view import _resolve_user
     text = (text or '').strip()
@@ -78,7 +78,8 @@ def find_account(text):
         return None
     by_id = _ID.match(text)
     if by_id:
-        return User.objects.filter(pk=int(by_id.group(1))).first()
+        user = User.objects.filter(pk=int(by_id.group(1))).first()
+        return user if _resolve_user(text) in (None, user) else None
     user = _resolve_user(text)
     if user is not None:
         return user

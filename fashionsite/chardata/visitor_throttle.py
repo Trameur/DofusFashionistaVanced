@@ -25,6 +25,9 @@ def _visitor(request):
 def _keys(request, name, per_session, per_address):
     from chardata.fashionista_build_view import _caller
     keys = [('%s-address:%s' % (name, _caller(request)), per_address)]
+    if name == 'import-post-account':
+        keys.append(('%s:%s' % (name, request.user.pk), per_session))
+        return keys
     visitor = _visitor(request)
     if visitor:
         keys.append(('%s-session:%s' % (name, visitor), per_session))

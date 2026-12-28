@@ -16,15 +16,18 @@
 
 """Closest achievable totals when a Wakfu build misses the requested minimums."""
 
+import math
 import time
 
 from . import (wakfu_companions, wakfu_criteria, wakfu_defense, wakfu_presets, wakfu_runes,
                wakfu_sublimations)
-from .wakfu_model import SOLVE, WakfuBuild
+from .wakfu_model import LIFE, SOLVE, WakfuBuild
 from .wakfu_solve import _set_up
 
 SHORT = 'sh'
 SHORT_COST = -1000
+MISSED_LIFE = 'shl'
+TANGENT_STEP = 1.05
 
 
 class ShortBuild(WakfuBuild):
@@ -47,6 +50,7 @@ class ShortBuild(WakfuBuild):
                 # A negative life percent raises the raw life needed to reach the minimum.
                 self.problem.setup_variable(SHORT, key, 0, 100 * missable)
                 self._life_minimum(required, [(1, SHORT, key)])
+                self._missed_life(required)
                 continue
             self.problem.setup_variable(SHORT, key, 0, missable)
             self.problem.restriction_lt_eq(
@@ -54,10 +58,36 @@ class ShortBuild(WakfuBuild):
                 [(-value, category, name) for value, category, name in total.terms]
                 + [(-1, SHORT, key)])
 
+    def _missed_life(self, required):
+        """A column for the life missed once the percent of life counts.
+
+        With W the life asked and L the life reached, it is 2 * (W - sqrt(W * L)): it falls as L
+        rises, and is W - L near W. The square root of raw life times percent is concave, so its
+        tangents hold it without a whole number column."""
+        raw, percent = self.fight_total_expr('hp'), self.fight_total_expr(wakfu_defense.LIFE_PERCENT)
+        shift = wakfu_defense.raw_life(self.level, {}) - self._base.get('hp', (0, 0))[0]
+        wanted, beside = required + shift, raw.low + shift
+        least = max(-99, math.floor(percent.low + percent.lowest))
+        most = max(least, math.ceil(percent.low + percent.highest))
+        self.problem.declare_variable('%s_hp' % MISSED_LIFE, 0, 2 * max(0, wanted), integer=False)
+        self.problem.restriction_lt_eq(
+            0, [((100 + least) / 100, SHORT, 'hp'), (-1, MISSED_LIFE, 'hp')])
+        if wanted <= 0 or least == most:
+            return
+        slope = math.sqrt(wanted * (100 + least) / 100 / max(1, beside + raw.highest))
+        steepest = math.sqrt(wanted * (100 + most) / 100 / max(1, beside + raw.lowest))
+        while slope < steepest * TANGENT_STEP:
+            self.problem.restriction_lt_eq(
+                slope * beside + wanted / slope * (1 + percent.low / 100) - 2 * wanted,
+                [(-slope, LIFE, 'hp'), (-wanted / slope / 100, LIFE, wakfu_defense.LIFE_PERCENT),
+                 (-1, MISSED_LIFE, 'hp')])
+            slope *= TANGENT_STEP
+
     def _objective(self):
         super()._objective()
         for key, required in self.wanted.items():
-            self.problem.add_to_of(SHORT, key, SHORT_COST / max(1, abs(required)))
+            self.problem.add_to_of(MISSED_LIFE if key == 'hp' else SHORT, key,
+                                   SHORT_COST / max(1, abs(required)))
         self.problem.finish_objective_function()
 
 

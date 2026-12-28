@@ -41,6 +41,15 @@ class Command(BaseCommand):
         niveaux = collections.Counter()
         lus = illisibles = public = 0
         previous = get_current_game_version()
+        structures = {}
+
+        def structure_of(version):
+            if version not in structures:
+                try:
+                    structures[version] = get_structure(version)
+                except Exception:
+                    structures[version] = None
+            return structures[version]
 
         with TemporaryFile(mode='w+t', encoding='utf-8') as stage:
             for build in self._builds(builds, limit):
@@ -49,7 +58,7 @@ class Command(BaseCommand):
                     set_current_game_version(version)
                     solution = get_solution(build)
                     worn = (None if solution is None else
-                            {getattr(item, 'ankama_id', None) for item in (solution.item_list or [])})
+                            self._levels_by_id(structure_of(version), solution.item_list or []))
                 except Exception:
                     worn = None
                 finally:
@@ -60,10 +69,8 @@ class Command(BaseCommand):
                 lus += 1
                 if complet:
                     niveaux[(version, build.level or 0)] += 1
-                for ankama_id in worn:
-                    if not ankama_id:
-                        continue
-                    if complet:
+                for ankama_id, level in worn.items():
+                    if complet and (build.level or 0) >= level:
                         portes[(version, ankama_id)] += 1
                     if build.link_shared:
                         public += 1
@@ -77,7 +84,7 @@ class Command(BaseCommand):
                 self.stdout.write(self.style.WARNING('limited pass: no data changed.'))
                 return
 
-            comptes = (self._eligible_par_objet(get_structure, portes, niveaux)
+            comptes = (self._eligible_par_objet(structure_of, portes, niveaux)
                        if complet else [])
             stage.seek(0)
             with transaction.atomic():
@@ -120,7 +127,21 @@ class Command(BaseCommand):
             if limit:
                 limit -= size
 
-    def _eligible_par_objet(self, get_structure, portes, niveaux):
+    def _levels_by_id(self, structure, items):
+        """{ankama id: level} of these items; a mount that shares its id with an equipment is left out."""
+        levels = {}
+        for item in items:
+            ankama_id = getattr(item, 'ankama_id', None)
+            if not ankama_id:
+                continue
+            owner = structure.get_item_by_ankama_id(ankama_id) if structure is not None else None
+            if owner is not None and (getattr(owner, 'ankama_type', None)
+                                      != getattr(item, 'ankama_type', None)):
+                continue
+            levels[ankama_id] = getattr(owner, 'level', 0) or 0
+        return levels
+
+    def _eligible_par_objet(self, structure_of, portes, niveaux):
         """Builds at or above each item's level, per version, from a level histogram."""
         au_dessus = {}
         for version in {v for v, _ in niveaux}:
@@ -135,14 +156,8 @@ class Command(BaseCommand):
 
         import bisect
         comptes = []
-        structures = {}
         for (version, ankama_id), n in portes.items():
-            if version not in structures:
-                try:
-                    structures[version] = get_structure(version)
-                except Exception:
-                    structures[version] = None
-            structure = structures[version]
+            structure = structure_of(version)
             item = (structure.get_item_by_ankama_id(ankama_id)
                     if structure is not None else None)
             niveau_objet = getattr(item, 'level', 0) or 0

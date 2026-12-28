@@ -16,6 +16,20 @@
     }
     refreshSubmittedSetup();
 
+    function sendOnce() {
+        var sent = null;
+        function release() {
+            clearTimeout(sent);
+            sent = null;
+        }
+        form.addEventListener('submit', function (event) {
+            if (sent !== null) { event.preventDefault(); return; }
+            sent = setTimeout(release, 15000);
+        });
+        window.addEventListener('pageshow', release);
+    }
+    sendOnce();
+
     function checked(name) {
         var one = form.querySelector('input[name="' + name + '"]:checked');
         return one ? one.value : '';
@@ -47,6 +61,7 @@
     var starting = document.getElementById('wk-starting-minimums');
     var byLevel = starting ? JSON.parse(starting.dataset.byLevel) : {};
     var storedLevel = starting ? parseInt(starting.dataset.storedLevel, 10) : NaN;
+    var stored = starting && starting.dataset.stored ? JSON.parse(starting.dataset.stored) : {};
     var proposed = startingMinimums();
     var followed = (starting && starting.dataset.followed || 'ap mp').split(' ');
 
@@ -55,6 +70,7 @@
     }
 
     function startingMinimums() {
+        if (levelNow() === storedLevel) { return stored; }
         var level = checked('role') === 'mule' ? 0 : levelNow();
         var low = Math.max.apply(null, Object.keys(byLevel).map(Number).filter(function (one) {
             return one <= level;

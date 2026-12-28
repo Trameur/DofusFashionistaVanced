@@ -30,7 +30,7 @@ import jsonpickle
 import re
 from urllib.parse import urlencode, urlparse
 
-from chardata import wakfu_builds
+from chardata import public_counts, wakfu_builds
 from chardata.build_name import display_name
 from chardata.char_blobs import read_char_blob
 from chardata.character_assets import asset_formats, asset_token
@@ -184,7 +184,11 @@ def _resolve_compare_build(request, char_str):
     char = get_char_possibly_encoded_or_raise(request, char_str)
     if char.game_version != game_version:
         raise Http404
-    solution = get_solution(char)
+    try:
+        solution = get_solution(char)
+    except Exception:
+        logger.warning('build %s has an unreadable solution', char.id, exc_info=True)
+        solution = None
     if solution is None:
         raise Http404
     is_guest = not char_belongs_to_user(request, char)
@@ -903,6 +907,8 @@ def get_sharing_link(request, sets_params):
     for char in to_publish:
         char.link_shared = True
         char.save()
+        if not char.deleted:
+            public_counts.after_commit(char.game_version)
     return HttpResponseText(_generate_share_compare_link(
         request, char_ids, _compare_share_query_string(request)))
 

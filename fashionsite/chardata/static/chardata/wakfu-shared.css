@@ -17,11 +17,6 @@ html.fm-enhanced .shared-builds-container > h1 + .text {
     white-space: normal;
 }
 
-html:not(.fm-modern, .fm-enhanced) .load-project-line .visibility-toggle,
-html.fm-enhanced .load-project-line .visibility-toggle {
-    margin-left: 6px;
-}
-
 html .build-compact-stat-value {
     white-space: nowrap;
 }

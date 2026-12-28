@@ -20,7 +20,7 @@ from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
-from chardata import wakfu_counted, wakfu_enchant, wakfu_game_text
+from chardata import wakfu_counted, wakfu_enchant, wakfu_game_text, wakfu_items
 from chardata import wakfu_encyclopedia_data as data
 from chardata.util import (HttpResponseJson, get_char_or_raise, json_for_script,
                            remove_cache_for_char, set_response)
@@ -218,7 +218,8 @@ def _reading(structure, snap, choices, names):
 
 def _worn_names(structure, snap):
     items = data.index(_game_language()).by_id
-    return {position: (items[item.id].name if item.id in items else item.name)
+    return {position: (items[item.id].name if item.id in items
+                       else wakfu_items.item_name(item.id, _game_language()) or item.name)
             for position, item in wakfu_enchant.worn_items(structure, snap).items()}
 
 

@@ -28,6 +28,9 @@
             {% if controls.runes or controls.exos %}
             <div class="solution-weapon-forge-note solution-additions-note"{% if controls.locked %} hidden{% endif %}>{% if not controls.exos %}{% trans "Lock the piece to keep a rune on it." %}{% elif not controls.runes %}{% trans "Lock the piece to keep an exo on it." %}{% else %}{% trans "Lock the piece to keep a rune or an exo on it." %}{% endif %}</div>
             {% endif %}
+            {% if controls.unused_text %}
+            <div class="solution-weapon-forge-note solution-additions-unused" data-lock="{% if controls.rune %}rune{% else %}exo{% endif %}">{{ controls.unused_text }}</div>
+            {% endif %}
             {% for kind, text, barred in controls.bans %}
             <div class="solution-weapon-forge-row">
                 <label class="solution-weapon-forge-label solution-additions-bar-label"><input type="checkbox" class="solution-additions-bar" data-bar="{{ kind }}"{% if barred %} checked{% endif %}> {{ text }}</label>

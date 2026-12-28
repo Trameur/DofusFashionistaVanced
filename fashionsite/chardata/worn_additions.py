@@ -28,6 +28,13 @@ def rune_for(version, item, rune_id, rolled=None, dracorune=None):
     return rune
 
 
+def _raised(version, item, key, rolled):
+    """Whether the rolls already bring that line of the piece above its own."""
+    stat = get_structure(version).get_stat_by_key(key)
+    own = sum(value for stat_id, value in item.stats if stat is not None and stat_id == stat.id)
+    return (rolled or {}).get(key, own) > own
+
+
 def held_by(version, item, sent, rolled, taken_exos):
     """({field: value} of sent the piece can hold, [the other fields]); sent has 'dracorune', 'transcendence' or 'exo'."""
     kept, refused = {}, []
@@ -39,7 +46,7 @@ def held_by(version, item, sent, rolled, taken_exos):
     if rune_id is not None and rune_for(version, item, rune_id, rolled, kept.get('dracorune')):
         kept['transcendence'] = rune_id
     exo = sent.get('exo')
-    if (isinstance(exo, str) and exo not in taken_exos and exo not in (rolled or {})
+    if (isinstance(exo, str) and exo not in taken_exos and not _raised(version, item, exo, rolled)
             and 'transcendence' not in kept
             and exo in piece_additions.fitting_exos(version, item)):
         kept['exo'] = exo

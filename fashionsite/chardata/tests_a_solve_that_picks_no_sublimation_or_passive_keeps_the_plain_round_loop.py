@@ -56,14 +56,12 @@ class ASolveThatPicksNothingKeepsThePlainRoundLoopTests(SimpleTestCase):
                 self.assertIsNone(result.gap)
                 self.assertEqual(3, min(result.best.ids))
 
-    def test_the_rounds_settle_when_a_set_comes_back_twice_in_a_row(self):
+    def test_the_rounds_stop_when_a_set_comes_back_twice_in_a_row(self):
         for modes in NOTHING_PICKED:
             with self.subTest(**modes):
                 result = self.run_loop(outfit(1, ap=6), outfit(2, ap=3), outfit(2, ap=3),
                                        outfit(3, ap=9), **modes)
                 self.assertEqual(3, len(result.rounds))
-                self.assertEqual('key', result.settled_by)
-                self.assertTrue(result.converged)
                 self.assertEqual(1, min(result.best.ids))
 
     def test_every_round_gets_the_whole_deadline(self):

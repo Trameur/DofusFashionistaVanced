@@ -16,6 +16,7 @@
 
 """The page that reads a Wakfu build back from our JSON file, and the export of that file."""
 
+from django.contrib import messages
 from django.db import transaction
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
@@ -169,6 +170,8 @@ def _shown(request, text, create=False):
             import_capture.note(attempt_id, 'partial', reason='left_out',
                                 summary={'level': reading.level,
                                          'warnings': ', '.join(reading.warnings)})
+    if 'choices' in reading.warnings:
+        messages.warning(request, wakfu_build_file.WARNINGS['choices'])
     return HttpResponseRedirect(reverse('wakfu:solution', args=(char.pk,)))
 
 

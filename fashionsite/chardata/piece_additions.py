@@ -11,7 +11,9 @@ from fashionistapulp.exo_options import exo_per_item, exos_global
 from fashionistapulp.model import (ADDITION_BANS, BANNED_DRACORUNE, BANNED_TRANSCENDENCE, EXO_LOCKS,
                                     TRANSCENDENCE_LOCKS, readable_runes,
                                     readable_transcendence_runes)
+from fashionistapulp.modelresult import exo_points_shown
 from fashionistapulp.structure import get_structure
+from fashionistapulp.translation import get_supported_language
 from fashionistapulp.transcendence_terms import (TRANSCENDENCE_VERSIONS, copy_takes_rune,
                                                  rune_fits, runes_by_stat,
                                                  transcendence_slot_count)
@@ -89,12 +91,12 @@ def offered_runes(runes, kept_ids=()):
 
 
 def fitting_exos(version, item):
-    """Return exo stat keys for stats absent from the item's lines."""
+    """Return exo stat keys for stats the item's lines do not raise."""
     structure = get_structure(version)
     if not exos_placed(version) or not _takes_addition(structure, item):
         return []
     lines = _lines(structure, item)
-    return [key for key in EXO_KEYS if not lines.get(key)]
+    return [key for key in EXO_KEYS if lines.get(key, 0) <= 0]
 
 
 def _item(version, inclusions, slot):
@@ -360,8 +362,39 @@ def locked_additions(char):
     return found
 
 
-def card_controls(char, items):
-    """Add rune locks, exo locks and ban controls to worn item cards."""
+def removed_locks_text(char, before, slot):
+    """Name the locks of before, from locked_additions, that the other pieces no longer hold, or return ''."""
+    from chardata.lock_forbid import get_inclusions_dict
+    after = locked_additions(char)
+    inclusions = get_inclusions_dict(char)
+    found = []
+    for other, labels in before.items():
+        item = _item(char.game_version, inclusions, other)
+        gone = [label for label in labels if label not in after.get(other, ())]
+        if other != slot and item is not None and gone:
+            found.append(_('Lock removed: %(item)s (%(addition)s)') % {
+                'item': get_structure(char.game_version).get_item_name_in_language(item, get_supported_language()),
+                'addition': ', '.join(gone)})
+    return ' / '.join(found)
+
+
+def _global_exo_keys(options):
+    return exo_points_shown(options, ()) if exos_global(options) else set()
+
+
+def _unused_lock_text(rune_stat, exo, given, not_given):
+    """Say why the locked rune or exo is not used, or return ''. given and not_given are the stat keys with and without a global exo."""
+    if rune_stat in given:
+        return _('The locked rune is not used: the global %(stat)s exo is on.') % {'stat': exo_option_label(rune_stat)}
+    if exo in given:
+        return _('The locked exo is not used: the global %(stat)s exo is on.') % {'stat': exo_option_label(exo)}
+    if exo in not_given:
+        return _('The locked exo is not used: exos are set to Global.')
+    return ''
+
+
+def card_controls(char, items, solved_options=None):
+    """Add rune locks, exo locks and ban controls to worn item cards. solved_options are those the shown set was solved with."""
     from chardata.lock_forbid import get_inclusions_dict
     version = char.game_version
     kinds = offered_kinds(version)
@@ -373,6 +406,12 @@ def card_controls(char, items):
               BANNED_TRANSCENDENCE: _('No transcendence rune')}
     structure = get_structure(version)
     global_exos = exos_global(options)
+    solved_options = solved_options or {}
+    given_now, given_then = _global_exo_keys(options), _global_exo_keys(solved_options)
+    given = given_now & given_then
+    not_given = (set(EXO_KEYS) - given_now - given_then
+                 if global_exos and exos_global(solved_options) else set())
+    solved_locks = solved_options.get(TRANSCENDENCE_LOCKS) or {}
     for result_item in items:
         result_item.addition_controls = None
         item = (structure.get_item_by_id(result_item.id)
@@ -394,6 +433,9 @@ def card_controls(char, items):
             'solved_exo': getattr(result_item, 'assumed_exo', None) or '',
             'bans': [(kind, labels[kind], kind in bans.get(item.id, ())) for kind in kinds],
         }
+        left_out = rune and rune == solved_locks.get(result_item.slot) and rune != solved.get('id')
+        controls['unused_text'] = _unused_lock_text(
+            _rune_stat(version, rune) if left_out else None, controls['exo'], given, not_given)
         free = _("Optimizer's choice")
         controls['rune_text'] = dict(controls['runes']).get(controls['rune'], free)
         controls['exo_text'] = dict(controls['exos']).get(controls['exo'], free)

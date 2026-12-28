@@ -28,6 +28,7 @@ $.post = function(url, posted) {
 function answer(index, saved) {
     requests[index][saved ? 'yes' : 'no'].forEach(function(run) { run('ok'); });
 }
+function askSheet() {}
 function type(value) { saveOverride({item_id: 1, stat_id: 2, value: value}); }
 """
 

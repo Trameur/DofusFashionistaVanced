@@ -18,8 +18,10 @@ from chardata.create_project_view import (guest_create_refused,
                                           note_guest_create,
                                           project_cap_refused,
                                           wants_to_publish)
+from chardata.fashionista_build import MAX_LEVEL
 from chardata.guest_replace import guest_replace_asked
-from chardata.lock_forbid import get_default_exclusions, set_exclusions_list_and_check_inclusions
+from chardata.lock_forbid import (_every_row_of, get_default_exclusions,
+                                  set_exclusions_list_and_check_inclusions)
 from chardata.anon_projects import remember_anon_char
 from chardata.models import Char, CharBaseStats
 from chardata.new_build_defaults import apply_build_defaults
@@ -36,7 +38,7 @@ from fashionistapulp.dofus_constants import (CHARACTER_CLASSES, STATS_NAMES,
 from fashionistapulp.game_versions import main_game
 
 
-DEFAULT_LEVELS = [20, 50, 100, 150, 180, 200]
+DEFAULT_LEVELS = [20, 50, 100, 150, 180, MAX_LEVEL]
 
 
 def _locale_class_options(game_version):
@@ -98,7 +100,8 @@ def included_set_for(game_version, value, language=None):
     for item_id in getattr(item_set, 'items', None) or []:
         item = structure.get_item_by_id(item_id)
         if (item is None or getattr(item, 'removed', False)
-                or not a_new_build_can_wear(item)):
+                or not a_new_build_can_wear(item)
+                or item_id in _every_row_of(structure, [piece['id'] for piece in pieces])):
             continue
         type_name = structure.get_type_name_by_id(item.type)
         slot = next((s for s, t in SLOT_NAME_TO_TYPE.items()
@@ -138,7 +141,7 @@ def _fits(piece, char):
 def level_options_for(included_level, highest_level=None):
     """Return (offered levels, selected level)."""
     if included_level is None:
-        return DEFAULT_LEVELS, 200
+        return DEFAULT_LEVELS, MAX_LEVEL
     levels = [lvl for lvl in DEFAULT_LEVELS if lvl >= included_level
               and (highest_level is None or lvl <= highest_level)]
     if included_level not in levels:
@@ -146,8 +149,7 @@ def level_options_for(included_level, highest_level=None):
     if (highest_level is not None and highest_level > included_level
             and highest_level not in levels):
         levels = sorted(levels + [highest_level])
-    return levels, (200 if 200 in levels
-                    else min(levels, key=lambda lvl: abs(lvl - 200)))
+    return levels, min(levels, key=lambda lvl: abs(lvl - MAX_LEVEL))
 
 
 def coaching(request):
@@ -215,7 +217,7 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
     """Use smart_build keys for aspects."""
     char_class = version_class(char_class, game_version)
 
-    char_level = max(1, min(int(char_level), 230))
+    char_level = max(1, min(int(char_level), MAX_LEVEL))
 
     char = Char()
     if not request.user.is_anonymous:
@@ -272,9 +274,9 @@ def _create_from_coaching(request, game_version, element):
     char_class = version_class(request.POST.get('char_class', ''), game_version)
 
     try:
-        char_level = int(request.POST.get('char_level', 200))
+        char_level = int(request.POST.get('char_level', MAX_LEVEL))
     except (TypeError, ValueError):
-        char_level = 200
+        char_level = MAX_LEVEL
 
     style = offered_style(request.POST.get('play_style', DEFAULT_STYLE), game_version)
 

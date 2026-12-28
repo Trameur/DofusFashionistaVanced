@@ -256,7 +256,7 @@ class CommunityTests(SharedWakfuCase):
     def test_the_feed_and_the_profile_list_the_builds_of_wakfu(self):
         self.client.post('/wakfu/follow/%d/' % self.owner.id)
         self.assertTrue(UserFollow.objects.filter(follower=self.reader).exists())
-        link = '/wakfu/s/shared/%s/' % encode_char_id(self.char.id)
+        link = '/wakfu/s/iop-110/%s/' % encode_char_id(self.char.id)
         self.assertIn(link, self.text('/wakfu/feed/'))
         self.assertIn(link, self.text('/wakfu/user/wakfu_owner/'))
         self.assertNotIn(link, self.text('/feed/'))

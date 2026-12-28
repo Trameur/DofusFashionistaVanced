@@ -56,7 +56,7 @@ msgstr "Choose"
 #: .\admin\js\SelectFilter2.js:69
 #: chardata/static/chardata/setup.js
 msgid "Remove"
-msgstr "Retirer "
+msgstr "Retirer"
 
 #: .\admin\js\SelectFilter2.js:75
 #, javascript-format

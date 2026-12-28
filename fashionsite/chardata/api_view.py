@@ -8,6 +8,7 @@
 """Public read-only REST API, no auth, open CORS."""
 
 from django.db.models import Count, Case, When, F, IntegerField, Value
+from chardata import public_counts
 from chardata.build_name import display_name
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import build_patch_info
@@ -67,12 +68,17 @@ def _kept_while_public(view):
     @wraps(view)
     def answered(request, *args, **kwargs):
         versions = served_versions()
-        prefix = 'builds:' + ','.join(versions)
+        version = request.GET.get('game_version', 'dofus3')
+        mark = public_counts.mark(version) if version in versions and not (args or kwargs) else ''
+        prefix = 'builds:%s:%s' % (mark, ','.join(versions))
         kept = cache_page(60, key_prefix=prefix)(computed)
         response = kept(request, *args, **kwargs)
         build_ids = getattr(response, 'build_ids', ())
-        if build_ids and not getattr(request, 'just_computed', False) and len(build_ids) > Char.objects.filter(
-                id__in=build_ids, link_shared=True, deleted=False, game_version__in=versions).count():
+        detail = getattr(response, 'detail_version', None)
+        if build_ids and not getattr(request, 'just_computed', False) and (
+                detail and response.detail_mark != public_counts.mark(detail)
+                or len(build_ids) > Char.objects.filter(
+                    id__in=build_ids, link_shared=True, deleted=False, game_version__in=versions).count()):
             keys = [get_cache_key(request, key_prefix=prefix, method=method) for method in ('GET', 'HEAD')]
             cache.delete_many([key for key in keys if key])
             response = kept(request, *args, **kwargs)
@@ -91,13 +97,17 @@ def _build_payload(char, names, tags_by_char=None, include_tags=True,
     """One shared build, as all three endpoints render it."""
     encoded = encode_char_id(int(char.id))
     patches = build_patch_info(char, has_solution=has_solution)
+    level = char.level
+    if char.game_version == 'wakfu':
+        from chardata.wakfu_builds import shown_level
+        level = char._gallery_level = shown_level(char)
     payload = {
         'id': encoded,
         # Never empty, consumers print it as is
         'name': display_name(char),
         'char_name': char.char_name,
         'char_class': char.char_class,
-        'level': char.level,
+        'level': level,
         'game_version': char.game_version,
         'creator': names.get(char.owner_id),
         'like_count': getattr(char, 'like_count', None) or 0,
@@ -232,6 +242,8 @@ def api_shared_build_detail(request, encoded_id):
     }
     response = _json(payload)
     response.build_ids = [char.id]
+    response.detail_version = char.game_version
+    response.detail_mark = public_counts.mark(char.game_version)
     return response
 
 
@@ -288,6 +300,12 @@ def api_tier_list(request):
             owners.add(row.owner)
 
     names = shown_names(owners)
+    if game_version == 'wakfu':
+        selected = [row for rows in picked.values() for row in rows]
+        solutions = dict(Char.objects.filter(pk__in=[row.pk for row in selected])
+                         .values_list('pk', 'minimal_solution'))
+        for row in selected:
+            row.minimal_solution = solutions.get(row.pk, b'')
 
     sections = []
     for cls, rows in picked.items():

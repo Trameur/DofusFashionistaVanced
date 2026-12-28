@@ -72,7 +72,7 @@ class AStandardSearchWithTwoSolvesEndsInsideItsBudgetTests(_RetroFlow, TestCase)
         started = clock.now
         with mock.patch('chardata.fashion_action.weapon_hit_terms',
                         side_effect=lambda char, result, model_input: (
-                            {'weapon': 1} if result is not None else None)), \
+                            {'weapon': 1} if result is not None else None)) as self.hits, \
                 mock.patch('chardata.fashion_action.crit_hinges', return_value=None):
             model, location = self.fashion(char, *outcomes, clock=clock)
         self.assert_on_the_set(char, location)
@@ -85,6 +85,10 @@ class AStandardSearchWithTwoSolvesEndsInsideItsBudgetTests(_RetroFlow, TestCase)
         model, seconds = self.hard_search(self.build_at())
         self.assertEqual([lpproblem.TIME_LIMIT_SECONDS], model.limits)
         self.assertLessEqual(seconds, GUARD_BUDGET_SECONDS)
+
+    def test_no_hit_is_read_when_the_first_solve_leaves_no_time_for_another(self):
+        self.hard_search(self.build_at())
+        self.hits.assert_not_called()
 
     def test_the_weapon_hits_solve_gets_what_the_first_left_of_the_budget(self):
         model, _seconds = self.search(self.build_at(),

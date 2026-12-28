@@ -679,8 +679,10 @@ def inventory_update(request):
         structure, item, custom_stats, parse_custom_stats(row.custom_stats, structure))
     if out_of_reach:
         return _refused_rolls(structure, out_of_reach)
-    row.custom_stats = json.dumps(custom_stats) if custom_stats else ''
-    row.save()
+    saved = InventoryItem.objects.filter(pk=row.pk, folder_id=row.folder_id).update(
+        custom_stats=json.dumps(custom_stats) if custom_stats else '')
+    if not saved:
+        return JsonResponse({'ok': False}, status=400)
     note_change(request.user, row.folder.game_version)
     return JsonResponse({'ok': True})
 

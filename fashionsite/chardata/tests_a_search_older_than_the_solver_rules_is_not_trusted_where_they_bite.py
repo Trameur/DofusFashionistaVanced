@@ -25,7 +25,7 @@ from fashionistapulp.structure import get_structure
 
 
 class _OldSearch(_FlowMixin):
-    """Builds that ask for no % resistance below 0, which the later rules leave alone."""
+    """Builds that ask for no % resistance below 0 and no exo, which the later rules leave alone."""
     version = 'dofus2'
     prefix = '/dofus2'
 
@@ -33,6 +33,8 @@ class _OldSearch(_FlowMixin):
         char = super().build(priority)
         structure = get_structure(self.version)
         set_min_stats(char, {structure.get_stat_by_key(key).name: 0 for key in PERCENT_RESIST_KEYS})
+        set_options(char, dict(get_options(char), ap_exo=False, mp_exo=False, range_exo=False))
+        char.save()
         return char
 
     def owning(self, copies):
@@ -54,7 +56,7 @@ class _OldSearch(_FlowMixin):
         asked = current_input(self.request(char), char)
         asked.single_copies = ()
         if getattr(minimal, 'search', None):
-            minimal.search = dict(minimal.search, key=asked.cache_key())
+            minimal.search = dict(minimal.search, key=asked.cache_key(0))
         char.minimal_solution = pickle.dumps(minimal)
         char.save(update_fields=['minimal_solution'])
         return char
@@ -103,13 +105,14 @@ class AnOldProofTests(_OldSearch, TestCase):
         refused = next(item.id for item in structure.get_available_items_list()
                        if any(stat_id == ap for stat_id, _value in item.max_stats_to_equip))
         minimal = _Worn(refused)
-        for options, expected in (({'ap_exo': True, EXO_PLACEMENT_OPTION: EXO_GLOBAL}, True),
-                                  ({'ap_exo': True}, False),
-                                  ({'mp_exo': True, EXO_PLACEMENT_OPTION: EXO_GLOBAL}, False)):
+        for options, expected, widened in (
+                ({'ap_exo': True, EXO_PLACEMENT_OPTION: EXO_GLOBAL}, True, False),
+                ({'ap_exo': True}, False, True),
+                ({'mp_exo': True, EXO_PLACEMENT_OPTION: EXO_GLOBAL}, False, False)):
             with self.subTest(options=options):
                 char.options = pickle.dumps(options)
                 self.assertIs(expected, set_may_be_refused(char, minimal))
-                self.assertFalse(rules_widened(char))
+                self.assertIs(widened, rules_widened(char))
         char.options = pickle.dumps({'ap_exo': True, EXO_PLACEMENT_OPTION: EXO_GLOBAL,
                                      'transcendence': 2})
         self.assertTrue(rules_widened(char))

@@ -78,4 +78,4 @@ class AccountFieldTests(SimpleTestCase):
 
     def test_the_classic_account_page_leaves_out_its_character_on_a_phone(self):
         self.assertRegex(_read('static', 'chardata', 'responsive.css'),
-                         r'\.fm-page-art:has\(\.fm-acct\) > tbody > tr > td:first-child \{ display: none; \}')
+                         r'\.fm-page-art:has\(\.fm-acct\) > tbody > tr > td:has\(> img\) \{ display: none; \}')

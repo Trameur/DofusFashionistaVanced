@@ -20,6 +20,7 @@ import contextlib
 
 from chardata import wakfu_encyclopedia_data as data
 from chardata.wakfu_encyclopedia_view import _item_path, _picture
+from chardata.wakfu_game_text import TextSource
 from fashionistapulp.structure import get_structure
 from fashionistapulp.translation import get_supported_language
 from static_s3.templatetags.static_s3 import static
@@ -46,6 +47,12 @@ def cards(idents, language=None):
     """Return {ID: card} for IDs found in the Wakfu database."""
     index = data.index(language or get_supported_language())
     return {ident: card(index.by_id[ident], index) for ident in idents if ident in index.by_id}
+
+
+def item_name(ident, language=None):
+    """The name of an item, removed from the game or not; None when the database lacks it."""
+    with contextlib.closing(data.connect()) as conn:
+        return TextSource(conn, language or get_supported_language()).item_name(ident)
 
 
 def picture(ident):

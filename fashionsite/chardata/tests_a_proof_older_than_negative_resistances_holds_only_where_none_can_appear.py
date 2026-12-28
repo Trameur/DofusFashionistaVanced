@@ -12,6 +12,7 @@ from chardata.encoded_char_id import encode_char_id
 
 from chardata.lock_forbid import set_exclusions_list_and_check_inclusions
 from chardata.min_stats import set_max_stats, set_min_stats
+from chardata.options import get_options, set_options
 from chardata.presets import PERCENT_RESIST_KEYS
 from chardata.proof import ABOVE_ZERO, HOLDS, UNKNOWN, proof_scope
 from chardata.shared_builds_view import _get_shared_build_meta
@@ -46,6 +47,12 @@ class _Worn(object):
 class ASetOlderThanNegativeResistancesTests(_FlowMixin, TestCase):
     version = 'dofus2'
     prefix = '/dofus2'
+
+    def build(self, priority=None):
+        char = super().build(priority)
+        set_options(char, dict(get_options(char), ap_exo=False, mp_exo=False, range_exo=False))
+        char.save()
+        return char
 
     def stored(self, char, *outcome, **more):
         self.solve(char, _outcome(self.hat, *outcome, **more))

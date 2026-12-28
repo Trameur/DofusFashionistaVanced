@@ -114,6 +114,7 @@ html.fm-dark:not(.fm-modern, .fm-enhanced) .compare-cart-toggle{ color:#f1f1f4; 
   font-size:.9em; font-weight:500; white-space:nowrap; opacity:0; pointer-events:none;
   box-shadow:0 6px 20px rgba(0,0,0,.3); transition:opacity .2s, transform .2s;
 }
+.cc-toast-failed{ background:#c0392b; }
 .cc-toast-show{ opacity:1; transform:translateX(-50%) translateY(0); }
 @media (max-width:600px){ .compare-cart-panel{ width:230px; } }
 html.fm-modern .compare-page{ border-collapse:separate; border-spacing:0; }
@@ -740,6 +741,9 @@ html.fm-modern .load-project-line .visibility-toggle:focus-visible, html.fm-mode
 html.fm-modern #button-delete-project, html.fm-modern #button-compare-projects, html.fm-modern #button-duplicate-project, html.fm-modern .button-copy-to-version{ background:transparent; color:var(--fm-text); border:1.5px solid var(--fm-btnline); border-radius:999px; min-height:44px; padding:8px 18px; margin:6px 8px 0 0; font-weight:600; cursor:pointer; }
 html.fm-modern #button-delete-project:hover, html.fm-modern #button-compare-projects:hover, html.fm-modern #button-duplicate-project:hover, html.fm-modern .button-copy-to-version:hover{ border-color:var(--fm-gold); background:var(--fm-accent-soft); }
 html.fm-modern #button-delete-project:focus-visible, html.fm-modern #button-compare-projects:focus-visible, html.fm-modern #button-duplicate-project:focus-visible, html.fm-modern .button-copy-to-version:focus-visible{ outline:none; box-shadow:var(--fm-ring); }
+@media (min-width:1024px){
+  html.fm-modern .load-project-line .visibility-state{ margin-right:6px; }
+}
 @media (max-width:1023px){
   html.fm-modern .load-project-table{ display:block; width:100% !important; }
   html.fm-modern .load-project-table > tbody{ display:block; }

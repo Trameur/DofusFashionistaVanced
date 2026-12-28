@@ -10,6 +10,8 @@ SWAP_DRACORUNES = 'swap_dracorunes'
 SWAP_SET_BONUSES = 'swap_set_bonuses'
 PUBLISH_NEW_BUILDS = 'publish_new_builds'
 NEW_BUILDS = 'new_builds'
+EMAIL_LANGUAGE = 'email_language'
+EMAIL_LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 FLAGS = {SWAP_DRACORUNES: False, SWAP_SET_BONUSES: True, PUBLISH_NEW_BUILDS: True}
 DEFAULT_GROUPS = ('exos', 'dracorunes', 'transcendence', 'mounts', 'dofus', 'passives', 'scrolls',
                   'points')
@@ -51,6 +53,8 @@ def clean(preferences):
         return {}
     cleaned = {key: preferences[key] for key in FLAGS
                if isinstance(preferences.get(key), bool)}
+    if preferences.get(EMAIL_LANGUAGE) in EMAIL_LANGUAGES:
+        cleaned[EMAIL_LANGUAGE] = preferences[EMAIL_LANGUAGE]
     builds = preferences.get(NEW_BUILDS)
     if isinstance(builds, dict):
         kept = {}
@@ -89,6 +93,15 @@ def set_flag(user, key, on):
     preferences = read(user)
     preferences[key] = bool(on)
     return write(user, preferences)
+
+
+def email_language(user):
+    """The language the account picked for its emails, '' to follow the site's."""
+    return read(user).get(EMAIL_LANGUAGE, '')
+
+
+def set_email_language(user, language):
+    return write(user, {**read(user), EMAIL_LANGUAGE: language})
 
 
 def set_swap_dracorunes(user, on):

@@ -65,7 +65,7 @@ class DecidingADonationTests(TestCase):
         self.assertIn('No donation waiting.', html)
         self.assertIn('linked by hand', html)
         self.assertIn('data-donation-act="undo"', html)
-        self.assertTrue(self.post('donation_undo', donation).json()['success'])
+        self.assertTrue(self.post('donation_undo', donation, recipient=self.donor.pk).json()['success'])
         self.assertFalse(Supporter.objects.filter(user=self.donor).exists())
         self.assertFalse(KofiName.objects.exists())
 

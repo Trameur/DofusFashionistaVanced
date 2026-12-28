@@ -77,7 +77,7 @@ class EachWeaponIsPricedWithTheSavedConversionTests(TestCase):
                     self.char, solution, WEIGHTS, 'dofus3', stored_only=True))
 
     def test_a_stored_search_stops_when_the_conversion_changes_or_is_cleared(self):
-        plain = _input(WEIGHTS, minimum_stats={}, cache_key=lambda: 1, aim=None)
+        plain = _input(WEIGHTS, minimum_stats={}, cache_key=lambda *_rules: 1, aim=None)
         state = {'objective': 38, 'bound': 40, 'values': {'x_1': 1}}
         stored = SimpleNamespace(proven=False, data_version='test', rules=SOLVER_RULES_REVISION,
                                  search=fashion_action._new_search(state, plain, 90))

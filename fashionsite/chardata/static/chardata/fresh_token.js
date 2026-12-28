@@ -7,6 +7,8 @@
         return match ? match[1] : '';
     }
 
+    window.freshToken = current;
+
     function refresh() {
         var token = current();
         if (!token) {

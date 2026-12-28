@@ -130,7 +130,7 @@ class _Assembler:
 
     def item_name(self, ident):
         found = self.cards([ident]).get(ident)
-        return found['name'] if found else str(ident)
+        return found['name'] if found else wakfu_items.item_name(ident) or str(ident)
 
     def rune_name(self, ident):
         names = self.structure.shards[ident].names
@@ -469,7 +469,8 @@ class _Assembler:
                     if position in worn and (kind, position) not in out}
         return {
             'level': self.out.level, 'class_id': self.out.class_id, 'preset': self.out.preset,
-            'elements': self.out.elements, 'battleground': False, 'worn': worn,
+            'elements': self.out.elements, 'battleground': False,
+            'movement': None, 'worn': worn,
             'levels': {ident: level for ident, level in self.levels.items()
                        if ident in worn.values()},
             'runes': on_worn(self.runes),

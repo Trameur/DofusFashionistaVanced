@@ -13,7 +13,7 @@ from fashionistapulp.model import Model
 
 class APrioritySearchStartsFromTheBalancedSetTests(_BuildMixin, TestCase):
 
-    def searched(self, char):
+    def searched(self, char, terms=None):
         """(start given, whether CBC took it, values found) of each solve of one search."""
         runs = []
         real = Model.run
@@ -25,7 +25,7 @@ class APrioritySearchStartsFromTheBalancedSetTests(_BuildMixin, TestCase):
                          state['start_objective'], state['objective']))
 
         with mock.patch.object(Model, 'run', run), \
-                mock.patch('chardata.fashion_action.weapon_hit_terms', return_value={}), \
+                mock.patch('chardata.fashion_action.weapon_hit_terms', return_value=terms or {}), \
                 mock.patch('chardata.fashion_action.crit_hinges', return_value=None), \
                 mock.patch('chardata.fashion_action.range_hinges', return_value=()), \
                 mock.patch('chardata.fashion_action.MEMORY', DatabaseSolutionMemory()):
@@ -39,6 +39,16 @@ class APrioritySearchStartsFromTheBalancedSetTests(_BuildMixin, TestCase):
         self.assertEqual(balanced[2], guarded[0])
         self.assertTrue(guarded[1])
         self.assertGreaterEqual(guarded[4], guarded[3])
+
+    @pulp_solver_required
+    def test_the_start_is_the_balanced_set_kept_and_not_the_last_one_solved(self):
+        with mock.patch('chardata.fashion_action._worth_more',
+                        side_effect=lambda char, solved, weighed, model_input: solved):
+            runs = self.searched(self.build({'str'}, 'damage'), {self.hat.id: 1e7})
+        kept, priced = runs[0][2], runs[1][2]
+        self.assertNotEqual(kept, priced)
+        self.assertEqual(kept, runs[2][0])
+        self.assertTrue(runs[2][1])
 
     @pulp_solver_required
     def test_a_balanced_set_read_from_memory_is_a_start_too(self):

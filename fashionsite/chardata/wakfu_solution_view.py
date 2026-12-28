@@ -97,6 +97,10 @@ NOTES = {
     'shorter': gettext_lazy('This result comes from a Standard search, because the longer one '
                             'you asked for could not start. Try it again later.'),
     'locked': gettext_lazy('Piece locked: the next searches keep it.'),
+    'lock_clash': gettext_lazy('Nothing was changed: this piece cannot be locked together with the '
+                               'ones you locked before. Unlock one of them first.'),
+    'cannot_wear': gettext_lazy('Nothing was changed: this character cannot wear this piece '
+                                'as it is.'),
     'unlocked': gettext_lazy('Piece unlocked.'),
     'forbidden': gettext_lazy('Piece forbidden: the next searches leave it out.'),
     'allowed': gettext_lazy('Piece allowed again.'),
@@ -560,7 +564,15 @@ def _worn_at(char, item_id):
                  if ident == item_id), None) if stored is not None else None
 
 
+def _clashes(char, before, after):
+    """Whether the locks of after are refused together while those of before were not."""
+    structure = get_structure(data.GAME_VERSION)
+    return bool(wakfu_build_options.lock_clash(structure, char.level, after)
+                and not wakfu_build_options.lock_clash(structure, char.level, before))
+
+
 @require_POST
+@locks_the_build
 def set_item_locked(request, char_id):
     char = get_char_or_raise(request, char_id)
     choices = wakfu_build_options.read(char)
@@ -572,6 +584,13 @@ def set_item_locked(request, char_id):
         item = _posted_item(request)
         position = _slot_of(request.POST)
         _check_fits(item, position)
+        if item.level > char.level:
+            return _to('solution', char, 'above_level', position)
+        if _clashes(char, choices, wakfu_build_options.lock(choices, item.id, position)):
+            alone = dataclasses.replace(choices, locked=((item.id, position),))
+            unfit = wakfu_build_options.lock_clash(
+                get_structure(data.GAME_VERSION), char.level, alone)
+            return _to('solution', char, 'cannot_wear' if unfit else 'lock_clash', position)
         wakfu_build_options.revise(
             char, lambda held: wakfu_build_options.lock(held, item.id, position))
     else:

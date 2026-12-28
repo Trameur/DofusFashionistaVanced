@@ -38,14 +38,14 @@ from chardata.presets import gear_elements, strong_elements
 from chardata.rate_limit import hits, note_hit
 from chardata.screenshot_reader import OCR_LANGUAGES, language_options
 from chardata.text_build_import import (MAX_LIGNES, _jets_de_la_piece, elements_in_a_name,
-                                        is_gift_code, read_items)
+                                        is_gift_code, read_items, refuse_extra_exos, refused_roll)
 from chardata.translation_util import localized_stat_name, stat_label_for_count
 from chardata.util import set_response, safe_int
 from chardata.version_copy import import_offers, in_version, link_build_in
 from chardata import visitor_throttle, worn_additions
 from chardata.weapon_forge_text import conversion_line
 from chardata.wear_conditions import (class_condition_text, left_out_text,
-                                      reasons_not_worn)
+                                      reasons_not_worn, unusable_condition_text)
 from fashionistapulp.dofus_constants import (STATS_NAMES,
                                              max_scroll_for_version)
 from fashionistapulp import weapon_forge
@@ -53,6 +53,7 @@ from fashionistapulp.exo_options import exo_count, exo_per_item
 from fashionistapulp.game_versions import get_game_version, sibling_versions
 from fashionistapulp.structure import (fits_the_class, get_current_game_version,
                                        get_structure)
+from fashionistapulp.temporix import temporix_only_item_ids
 from fashionistapulp.translation import get_supported_language
 
 logger = logging.getLogger(__name__)
@@ -468,7 +469,9 @@ _ALREADY_ON_THE_PAGE = frozenset((
 
 def _warnings_to_show(build):
     return list(dict.fromkeys(warning['message'] for warning in build.get('warnings') or ()
-                              if warning['code'] not in _ALREADY_ON_THE_PAGE))
+                              if warning['code'] not in _ALREADY_ON_THE_PAGE
+                              and not (warning['code'] == 'exo_not_on_piece'
+                                       and '.stats[' in warning.get('path', ''))))
 
 
 def _pieces_du_lien(build, structure, version):
@@ -491,9 +494,7 @@ def _pieces_du_lien(build, structure, version):
             overrides[piece['id']] = appliques
         for d in detail:
             if not d['applied']:
-                refuses.append({'name': piece['name'], 'stat': d['name'],
-                                'value': d['value'], 'too_large': d['too_large'],
-                                'key': d['key'], 'limit': d['limit']})
+                refuses.append(refused_roll(piece['name'], d))
     return pieces, overrides, refuses
 
 
@@ -759,6 +760,17 @@ def _autre_jeu(request, texte, source, ici, action, formulaire):
     }, formulaire)
 
 
+def _no_wearable_piece(request, text, version, action, form, names):
+    return _reponse(request, {
+        'text': text,
+        'version_label': get_game_version(version).label,
+        'error': ', '.join(names),
+        'error_detail': left_out_text([unusable_condition_text()]),
+        'form_action': action,
+        'login_problem': is_anon_cant_create(request),
+    }, form)
+
+
 def _lis(request, texte, version_page, formulaire, action=None):
     """Read a paste; formulaire holds the confirm step's fields, empty for a preview only."""
     from_screenshot = formulaire.get('used_screenshot') == '1'
@@ -833,6 +845,9 @@ def _lis(request, texte, version_page, formulaire, action=None):
         if autre is not None and lien_erreur.reason == 'unknown_game':
             return _autre_jeu(request, texte, autre, version_page, action, formulaire)
         raisons = _raisons_du_lien()
+        refused = getattr(lien_erreur, 'temporix_only', None)
+        if refused:
+            return _no_wearable_piece(request, texte, version_page, action, formulaire, refused)
         return _reponse(request, {
             'text': texte,
             'version_label': get_game_version(version_page).label,
@@ -984,6 +999,21 @@ def _lis(request, texte, version_page, formulaire, action=None):
     for piece, item_id in zip(lu['matched'], lu['item_ids']):
         piece.setdefault('id', item_id)
     structure = get_structure(version)
+    temporix = (build or {}).get('temporix') or lu['temporix']
+    banned = set() if temporix else temporix_only_item_ids(structure)
+    if banned:
+        item_ids = [item_id for item_id in item_ids if item_id not in banned]
+        if not item_ids:
+            names = [piece['name'] for piece in pieces_du_lien + lu['matched']]
+            return _no_wearable_piece(request, texte, version_page, action, formulaire, names)
+        for item_id in banned:
+            overrides.pop(item_id, None)
+    for piece in lu['matched']:
+        item_id = piece['id']
+        if item_id in overrides_du_lien and item_id in overrides:
+            extra = refuse_extra_exos(structure, structure.get_item_by_id(item_id),
+                                      overrides[item_id], piece['rolls'])
+            refuses.extend(refused_roll(piece['name'], line) for line in extra)
     left_out_pieces = _pieces_left_out(build, structure) if build else []
     trouvees = pieces_du_lien + left_out_pieces + lu['matched']
     sex = sex_the_pieces_ask_for(structure, [
@@ -998,6 +1028,8 @@ def _lis(request, texte, version_page, formulaire, action=None):
         item = structure.get_item_by_id(piece['id']) if piece.get('id') else None
         reasons = (reasons_not_worn(version, item, gender=sex, char_name='')
                    if item is not None else [])
+        if piece.get('id') in banned:
+            reasons.append(unusable_condition_text())
         if reasons:
             non_portees.append((piece['name'], left_out_text(reasons)))
     autre_classe = [piece['name'] for piece in trouvees
@@ -1006,7 +1038,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
 
     if not formulaire.get('confirm') or not class_ok:
         gardes, sans_place = items_that_fit(
-            structure, item_ids, char_class if class_ok else None, sex)
+            structure, item_ids, char_class if class_ok else None, sex, temporix=temporix)
         noms_sans_place = [structure.get_item_name_in_language(
             structure.get_item_by_id(item_id), get_supported_language()) for item_id in sans_place]
         import_capture.note(tentative, 'previewed', unread={

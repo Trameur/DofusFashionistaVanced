@@ -135,6 +135,10 @@ def best_turn(asked, totals, class_id, level, deck, limits=None):
         return damage_turn(
             class_id, level, asked.elements, asked.reach, totals, asked.target, asked.movement,
             asked.orientation, asked.berserk, deck.actives if asked.deck_only else None)
+    if asked.reach == BOTH:
+        return max((best_turn(types.SimpleNamespace(**dict(vars(asked), reach=one)),
+                              totals, class_id, level, deck, limits) for one in REACHES),
+                   key=lambda found: found.turn.damage)
     figures = data.figures(class_id, level)
     conditions = aura_condition(figures.aura, asked.reach)
     if asked.berserk:

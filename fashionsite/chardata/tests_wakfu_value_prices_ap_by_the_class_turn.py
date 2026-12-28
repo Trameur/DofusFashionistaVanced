@@ -267,7 +267,7 @@ class TheModelSolveUsesTheClassTurnTests(SimpleTestCase):
 
     def test_without_a_turn_no_round_gets_an_ap_table(self):
         _result, solved = self.run_solve(None, outfit(1, ap=2), outfit(1, ap=2))
-        self.assertEqual([{}, {}], [build.options for build in solved])
+        self.assertEqual([{'moves_at'}] * 2, [set(build.options) for build in solved])
 
     def test_the_generic_set_is_kept_when_the_class_turn_values_it_higher(self):
         result, solved = self.run_solve(FakeTurn(), outfit(1, ap=1), outfit(1, ap=1),
