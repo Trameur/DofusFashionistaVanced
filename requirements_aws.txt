@@ -46,7 +46,7 @@ s3transfer==0.19.4
 six==1.17.0
 social-auth-app-django==8.3.0
 social-auth-core==7.4.0
-soupsieve==4.1.5
+soupsieve==4.1.6
 sqlparse==0.6.1
 typing_extensions==4.16.0
 tzdata==2026.6
