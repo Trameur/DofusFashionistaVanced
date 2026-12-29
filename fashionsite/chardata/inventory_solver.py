@@ -5,14 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""How a project's inventory choice feeds the solver and the solution display.
-
-The Options page / wizard store two keys in the char's options pickle:
-inventory_mode ('all' | 'mixed' | 'only') and inventory_folder (id). 'mixed'
-keeps the whole encyclopedia but applies the player's saved rolls as stat
-overrides; 'only' additionally restricts the item pool to the folder. The
-same merged overrides must be used when rendering the solution, so the
-displayed items carry the rolls the solver optimized with."""
+"""How a project's inventory choice feeds the solver and the solution display."""
 
 import copy
 from collections import Counter
@@ -25,8 +18,7 @@ from fashionistapulp.structure import get_structure
 
 
 def get_inventory_mode(options):
-    """Normalized item-source mode. Projects saved before the mode existed
-    only stored a folder, which meant 'only'."""
+    """Normalized item-source mode; a stored folder without a mode means 'only'."""
     mode = options.get('inventory_mode')
     if mode not in ('all', 'mixed', 'only'):
         mode = 'only' if options.get('inventory_folder') else 'all'
@@ -36,8 +28,7 @@ def get_inventory_mode(options):
 
 
 def get_inventory_solver_settings(char):
-    """('all'|'mixed'|'only', folder) for this project. The folder must still
-    belong to the project owner and match the project's game version."""
+    """('all'|'mixed'|'only', folder); the folder must match the owner and game version."""
     if hasattr(char, '_solution_inventory'):
         return char._solution_inventory
     options = read_char_blob(char.options, {}, 'options', char)
@@ -60,8 +51,7 @@ def inventory_item_ids(folder):
 
 
 def apply_inventory_restriction(char, exclusions, folder):
-    """Exclude every item that is not in the folder. Explicitly locked items
-    stay allowed so an inclusion always wins."""
+    """Exclude every item not in the folder; locked items stay allowed."""
     structure = get_structure()
     owned_ids = {structure.current_item_id(item_id) for item_id in inventory_item_ids(folder)}
     included_ids = set()
@@ -100,13 +90,7 @@ def rings_by_copies(char, folder):
 
 
 def _with_or_siblings(items, kept_ids):
-    """The kept ids, plus every row that shares an OR name with one of them.
-
-    An item gated behind alternative conditions ships as several rows, and the
-    solver forbids the whole group as soon as one row is forbidden. A folder
-    only ever holds the row the encyclopedia lists, so excluding the siblings
-    took the owned row down with them: 44 Retro items and 20 Touch ones could
-    not be equipped from a folder that held them."""
+    """The kept ids plus every row sharing an OR name, since forbidding one forbids all."""
     groups = {}
     for item in items:
         groups.setdefault((item.dofus_touch, item.or_name), []).append(item.id)
@@ -118,9 +102,7 @@ def _with_or_siblings(items, kept_ids):
 
 
 def get_inventory_stat_overrides(folder):
-    """The folder's saved rolls as a stat-override map
-    {item_id: {stat_id: value}}. When the user owns several copies of an
-    item, the most recently added copy wins."""
+    """{item_id: {stat_id: value}} of the folder's rolls; the newest copy of an item wins."""
     from chardata.inventory_view import parse_custom_stats
     structure = get_structure()
     overrides = {}
@@ -155,9 +137,7 @@ def read_solution_rolls(char):
 
 
 def get_effective_stat_overrides(char):
-    """The overrides the solver runs with and the solution must display:
-    inventory rolls (when an inventory mode is active) with the project's
-    manual per-item overrides applied on top."""
+    """Inventory rolls with the project's manual per-item overrides on top."""
     if hasattr(char, '_shared_solution_rolls'):
         rolls = char._shared_solution_rolls
         if isinstance(rolls, dict):

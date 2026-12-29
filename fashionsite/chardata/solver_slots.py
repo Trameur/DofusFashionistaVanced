@@ -5,21 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A ceiling on the solves a host runs at once, and on the solves one client starts.
-
-A solve holds a gunicorn worker for as long as the search runs. Without a ceiling a
-handful of parallel requests keeps every worker busy and the pages wait behind them.
-
-    with solver_turn(request, char):
-        ... solve ...
-
-raises SolverRefused when no slot is free or the client has asked for too many solves,
-and refused_response() turns that into the page the player sees.
-
-The slots are lock files, so every worker of the host shares them and the operating
-system frees a slot when its holder dies. A host that sets no slot count has no
-ceiling at all.
-"""
+"""Ceilings on the solves a host runs at once and on those one client starts."""
 import contextlib
 import errno
 import logging
@@ -191,7 +177,7 @@ def _fight_place(ceilings):
 
 
 def fight_turn(request):
-    """solver_turn for the turn searches of the pages: a slot of their own, one search at a time on the host, and for each client the CPU they took in place of their number."""
+    """solver_turn for page turn searches: one at a time per host, each client limited by CPU used."""
     return _fight_place(_fight_ceilings(request))
 
 

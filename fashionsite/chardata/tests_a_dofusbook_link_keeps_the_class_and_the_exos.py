@@ -1,11 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""A DofusBook build link brings its class, gender and exos, on every game their hosts map to.
-
-Measured on 2026-12-10: their public build answer has no character_class any more;
-stuff.allowed_classes holds Ankama breed ids (their spell encyclopedia /sorts/12 is
-Pandawa, /sorts/20 Forgelance), stuff.character_gender is 0 or 1, and an exo is a line
-of fmItems whose final value passes the top of the piece's own line.
-"""
+"""A DofusBook build link brings its class, gender and exos, on every game their hosts map to."""
 
 from unittest import mock
 

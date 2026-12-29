@@ -25,9 +25,7 @@ from chardata.image_store import get_image_url
 from chardata.inventory_changes import note_change
 from chardata.models import InventoryFolder, InventoryItem
 from chardata.roll_limits import encyclopedia_ranges, rolls_out_of_reach
-# Languages the screenshot reader supports, with their Tesseract model names.
-# Shared with the text import, which reads the same tooltips a whole build at
-# a time: two copies of this list would drift without anything going red.
+# Screenshot reader languages with their Tesseract model names, shared with the text import
 from chardata.screenshot_reader import OCR_LANGUAGES, language_options
 from chardata.stat_icons import get_stat_icon_path
 from chardata.util import safe_int, set_response, version_reverse
@@ -420,8 +418,7 @@ def _ocr_name_variants(normalized, lang):
 
 
 def _ocr_stat_lexicon(structure):
-    """{lang: {normalized stat name: stat key}}, for mapping OCR'd stat lines and
-    for guessing the screenshot's language by which lexicon matches most lines."""
+    """{lang: {normalized stat name: stat key}}, to map OCR'd lines and guess the screenshot's language."""
     lexicon = {}
     for lang, _tess in OCR_LANGUAGES:
         names = []
@@ -621,8 +618,7 @@ def inventory_folder_delete(request):
 @login_required
 @require_POST
 def inventory_add(request):
-    """Add one owned item to a folder: folder_id or new_folder_name, optional
-    stats JSON of the item's real rolls."""
+    """Add one owned item to a folder, with optional stats JSON of its real rolls."""
     game_version = getattr(request, 'game_version', 'dofus3')
     structure = get_structure(game_version)
 

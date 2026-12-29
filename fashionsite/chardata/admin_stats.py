@@ -39,7 +39,7 @@ def counted_versions():
     return [slug for slug, _label in switcher_versions()]
 
 
-# key -> (label, length in days). None means back to the first row there is.
+# key -> (label, days); None means since the first row
 PERIODS = OrderedDict([
     ('7d', ('7 days', 7)),
     ('30d', ('30 days', 30)),
@@ -161,11 +161,7 @@ def last_full_day():
 
 
 def resolve_period(key=None, start=None, end=None, scan=True):
-    """A custom start and end wins over the preset key. Bad input falls back.
-
-    Without scan, the all time preset never reads the tables: its start is the
-    cached first day, else the earliest date, and the period is flagged approximate.
-    """
+    """A custom start and end wins over the preset; bad input falls back."""
     today = last_full_day()
     first, last = _parse_day(start), _parse_day(end)
     if first or last:
@@ -241,10 +237,7 @@ COPY_RUN_TOLERANCE = datetime.timedelta(seconds=1)
 
 
 def untouched_copy_q():
-    """An anonymous copy nobody touched: following a copy link makes one, and crawlers follow links.
-
-    A batch save moves modified_time, so an untouched copy it reached still counts.
-    """
+    """An untouched anonymous copy, as crawlers following copy links make."""
     from chardata.projects_view import COPY_SUFFIXES
     created = F('created_time')
     named_as_a_copy = Q()
@@ -429,9 +422,7 @@ def _engagement(total, comments, votes):
             for label, low, high in ENGAGEMENT_BANDS]
 
 
-#: The day pages started counting once a browser shows them. Older page reads and
-#: direct arrivals also hold crawlers posing as browsers, and cannot be corrected:
-#: the user agent was never stored.
+# The day pages started counting once a browser shows them; older reads include crawlers
 REAL_BROWSERS_SINCE = datetime.date(2026, 11, 8)
 
 #: Rows of readers, and rows counted before readers and robots were told apart
@@ -755,8 +746,7 @@ def dashboard(refresh=False, period_key=None, version=None, start=None, end=None
         cache.delete(FIRST_DAY_KEY)
     period = resolve_period(period_key, start, end)
     version = resolve_version(version)
-    # Only presets are cached: a custom range mints a key per date pair, in a
-    # cache the whole site shares.
+    # Only presets are cached, as a custom range would mint a key per date pair
     key = None if period.custom else '%s:%s:%s:%s' % (
         CACHE_KEY, period.key, version or 'all', ','.join(counted_versions()))
     if key and not refresh:
@@ -914,10 +904,7 @@ def snapshot_plan():
 
 
 def build_snapshots(force=False):
-    """Store every planned section whose snapshot is missing or stale. Answers (stored, skipped).
-
-    Snapshots of another shape version are dropped first.
-    """
+    """Store every section whose snapshot is missing or stale; answers (stored, skipped)."""
     AdminSnapshot.objects.exclude(key__startswith='v%d:' % SNAPSHOT_VERSION).delete()
     stored = skipped = 0
     for period_key, version in snapshot_plan():
@@ -936,7 +923,7 @@ def build_snapshots(force=False):
     return stored, skipped
 
 
-# --- charts ---------------------------------------------------------------
+# --- charts ---
 
 # One day of data must not fill the whole chart
 WIDEST_BAR = 40
@@ -994,10 +981,7 @@ def _legend(keys, colours, hatched):
 
 
 def stacked_chart(series_by_key, colours, width=560, height=150, hatched=(), pattern_id='est'):
-    """{key: [(label, value)]}, every series with the same labels in the same order.
-
-    The keys in hatched are drawn with a hatch pattern instead of a flat fill.
-    """
+    """{key: [(label, value)]} with the same labels; keys in hatched are drawn hatched."""
     keys = [k for k in series_by_key if series_by_key[k]]
     if not keys:
         return ''

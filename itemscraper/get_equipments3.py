@@ -54,28 +54,24 @@ from fashionistapulp.fashionistapulp.dofus_constants import (
 
 SETS_EQUIPPED_ID = {limit + 1: condition_id
                     for condition_id, limit in SETS_EQUIPPED_LIMIT_FROM_ID.items()}
-#current_directory = os.path.dirname(__file__)
 
 LANGUAGES = ['en', 'fr', 'es', 'pt', 'de']
 
-# Mounts and equipment share ankama_ids, and one ankama_id can cover several
-# items (same id, different conditions), so both get an offset.
+# Mounts and equipment share ankama_ids, and one ankama_id can cover several items
 MOUNT_ID_OFFSET = 1000000
 DUPLICATE_ID_OFFSET = 100000000
 
 ankama_id_counter = {}
 
 def get_item_id(item):
-    """Get the database ID for an item, accounting for mount and duplicate offsets"""
+    """Database ID of an item, offset for mounts and duplicates."""
     ankama_id = item['ankama_id']
     
-    # Track duplicates
     if ankama_id not in ankama_id_counter:
         ankama_id_counter[ankama_id] = 0
     else:
         ankama_id_counter[ankama_id] += 1
     
-    # Calculate ID
     if item.get('ankama_type') == 'mounts':
         new_id = MOUNT_ID_OFFSET + ankama_id
         if ankama_id_counter[ankama_id] > 0:
@@ -175,8 +171,7 @@ def escape_single_quotes(s):
     return s.replace("'", "''")
 
 def best_roll(first, second):
-    # The larger end is the best roll on a bonus and on a malus alike: -1 beats
-    # -100. The scrapers do not agree on which end comes first.
+    # The larger end is the best roll on a bonus and on a malus; the scrapers order the ends differently
     return max(v for v in (first, second) if v is not None)
 
 
@@ -215,7 +210,7 @@ def checked_dump(path, previous):
         with closing(sqlite3.connect(':memory:')) as check:
             check.executescript(Path(temp.name).read_text(encoding='utf-8'))
             counts = table_counts(check)
-            # Later steps add their own tables. These two equipment tables are optional.
+            # These two equipment tables are optional.
             for table in counts.keys() | {'item_class_conditions', 'forgeable_items'}:
                 before, after = previous.get(table, 0), counts.get(table, 0)
                 if after * 10 < before * 9:
@@ -226,7 +221,6 @@ def checked_dump(path, previous):
             os.remove(temp.name)
 
 
-# Read the original JSON file
 with open(os.path.join(input_dir, 'transformed_equipment.json'), 'r', encoding='utf-8') as f:
     original_data = json.load(f)
 
@@ -250,27 +244,20 @@ if dump_path.stem in ('item_db_dumped_touch', 'item_db_dumped_touchbeta'):
     if _args.touch_counts:
         _args.touch_counts.write_text(json.dumps(deferred), encoding='utf-8')
 with checked_dump(dump_path, previous_counts) as f:
-    # Write initial SQL commands
     f.write("PRAGMA foreign_keys=OFF;\nBEGIN TRANSACTION;\nCREATE TABLE item_types\n             (id INTEGER PRIMARY KEY AUTOINCREMENT, name text);\n")
 
-    # Write item_types INSERT commands, a version-only type when the version has one
     worn_types = {item.get('w_type') for item in original_data}
     for index, item in enumerate(TYPE_NAME_TO_SLOT, start=1):
         if item in EXTRA_TYPE_NAMES and item not in worn_types:
             continue
         f.write(f"INSERT INTO item_types VALUES ({index},'{item}');\n")
 
-    # Write CREATE TABLE for stats
     f.write("CREATE TABLE stats\n             (id INTEGER PRIMARY KEY AUTOINCREMENT, name text,\n             key text);\n")
 
-    # Write stats INSERT commands
     for index, item in enumerate(STAT_NAME_TO_KEY_LOCAL, start=1):
         f.write(f"INSERT INTO stats VALUES({index},'{item}','{STAT_NAME_TO_KEY_LOCAL[item]}');\n")
 
-    # Write CREATE TABLE for stats_of_items
-    #f.write("CREATE TABLE stats_of_items\n             (item INTEGER, stat INTEGER, value INTEGER,\n             FOREIGN KEY(item) REFERENCES items(id),\n             FOREIGN KEY(stat) REFERENCES stats(id));\n")
 
-    # Write CREATE TABLE for sets
     f.write("""CREATE TABLE "sets" (
 	    `id`	INTEGER PRIMARY KEY,
 	    `name`	text,
@@ -278,13 +265,11 @@ with checked_dump(dump_path, previous_counts) as f:
 	    `dofustouch`	INTEGER
     );\n""")
 
-    #INSERT INTO sets VALUES(1,'Pink Piwi Set',70,NULL);
 
     for item in original_sets:
         set_id = item['ankama_id']
         f.write(f"INSERT INTO sets VALUES({set_id},'{escape_single_quotes(item['name_en'])}',{item['ankama_id']},NULL);\n")
 
-    # Write CREATE TABLE for items
     f.write("""CREATE TABLE "items" (
         `id` INTEGER PRIMARY KEY,
         `name` text,
@@ -299,13 +284,10 @@ with checked_dump(dump_path, previous_counts) as f:
         FOREIGN KEY(`item_set`) REFERENCES sets (id)
     );\n""")
 
-    #INSERT INTO items VALUES(6854,'Leurnettes',12,1,NULL,340,'equipment',0,1);
     
-    # Dictionary to store item_id for each item (to reuse when writing stats)
     item_to_id = {}
     
     for item in original_data:
-        # Write INSERT command for items
         if item['w_type'] == 'Trophy':
             item['w_type'] = 'Dofus'
             item['is_trophy'] = True
@@ -333,29 +315,19 @@ with checked_dump(dump_path, previous_counts) as f:
                 set_id = set_item['ankama_id']  # Using the set's ankama_id
                 break
 
-        # Use 'NULL' if set_id is None, otherwise use the set_id
         set_id_or_null = 'NULL' if set_id is None else set_id
-        # Use ankama_id as the primary key (id), with offset for mounts
         item_id = get_item_id(item)
-        # Store the item_id for later use in stats
         item_to_id[id(item)] = item_id
         f.write(f"INSERT INTO items VALUES({item_id},'{escape_single_quotes(item['name_en'])}',{item['level']},{list(TYPE_NAME_TO_SLOT.values()).index(item['w_type'].lower()) + 1},{set_id_or_null},{item['ankama_id']},'{item['ankama_type']}',NULL,NULL);\n")
 
-    # Write CREATE TABLE for stats_of_items
-    # value is the best roll, the higher end on a bonus and the end nearest zero
-    # on a malus; min_value/max_value are the two ends of the range, NULL when
-    # the item has a single fixed value.
     f.write("""CREATE TABLE stats_of_item
             (item INTEGER, stat INTEGER, value INTEGER,
             min_value INTEGER, max_value INTEGER,
             FOREIGN KEY(item) REFERENCES items(id),
             FOREIGN KEY(stat) REFERENCES stats(id));\n""")
 
-    # Track skipped stats
     skipped_stats = []
-    # Write INSERT commands for stats_of_items
     for item in original_data:
-        # Reuse the item_id that was calculated during item insertion
         item_id = item_to_id[id(item)]
         for stat in item['stats']:
             if stat[2] not in STAT_NAME_TO_KEY_LOCAL:
@@ -370,13 +342,11 @@ with checked_dump(dump_path, previous_counts) as f:
                 low = high = 'NULL'
             f.write(f"INSERT INTO stats_of_item VALUES({item_id},{list(STAT_NAME_TO_KEY_LOCAL).index(stat[2]) + 1},{stat_value},{low},{high});\n")
 
-    # Write CREATE TABLE for set_bonus
     f.write("""CREATE TABLE set_bonus
              (item_set INTEGER, num_pieces_used INTEGER, stat INTEGER, value INTEGER,
               FOREIGN KEY(item_set) REFERENCES sets(id),
               FOREIGN KEY(stat) REFERENCES stats(id));\n""")
     
-    # Write INSERT commands for set_bonus
     for set_data in original_sets:
         set_id = set_data['ankama_id']
         if 'stats_list' in set_data:
@@ -390,7 +360,6 @@ with checked_dump(dump_path, previous_counts) as f:
                         continue
                     f.write(f"INSERT INTO set_bonus VALUES({set_id},{effect_key},{list(STAT_NAME_TO_KEY_LOCAL).index(bonus[2]) + 1},{bonus[0]});\n")
 
-    # Write CREATE TABLE for set_max_caps
     f.write("""CREATE TABLE set_max_caps
              (item_set INTEGER, num_pieces_used INTEGER, stat INTEGER, max_value INTEGER,
               FOREIGN KEY(item_set) REFERENCES sets(id),
@@ -430,13 +399,11 @@ with checked_dump(dump_path, previous_counts) as f:
                     hex_data = pickle.dumps(lines).hex()
                     f.write(f"INSERT INTO set_extra_lines VALUES({set_data['ankama_id']},{effect_key},X'{hex_data}','{lang}');\n")
 
-    # Write CREATE TABLE for min_stat_to_equip
     f.write("""CREATE TABLE min_stat_to_equip
              (item INTEGER, stat INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id),
               FOREIGN KEY(stat) REFERENCES stats(id));\n""")
     
-    # Write INSERT commands for min_stat_to_equip
     for item in original_data:
         item_id = item_to_id[id(item)]
         if 'conditions' in item:
@@ -455,13 +422,11 @@ with checked_dump(dump_path, previous_counts) as f:
                     elif operator == '=':
                         f.write(f"INSERT INTO min_stat_to_equip VALUES({item_id},{stat_index},{int(stat_value)});\n")
 
-    # Write CREATE TABLE for max_stat_to_equip
     f.write("""CREATE TABLE max_stat_to_equip
              (item INTEGER, stat INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id),
               FOREIGN KEY(stat) REFERENCES stats(id));\n""")
     
-    # Write INSERT commands for max_stat_to_equip
     for item in original_data:
         item_id = item_to_id[id(item)]
         if 'conditions' in item:
@@ -477,9 +442,7 @@ with checked_dump(dump_path, previous_counts) as f:
                     elif operator == '=':
                         f.write(f"INSERT INTO max_stat_to_equip VALUES({item_id},{stat_index},{int(stat_value)});\n")
 
-    # An item the game lets you wear when EITHER gate holds, "MP < 6 | AP < 12".
-    # The two tables above can only AND, so such a condition used to be dropped
-    # and the item went unconstrained; branch groups them for the solver.
+    # Either-gate conditions like "MP < 6 | AP < 12" are grouped by branch for the solver
     f.write("""CREATE TABLE item_or_conditions
              (item INTEGER, branch INTEGER, stat INTEGER, is_max INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id),
@@ -517,9 +480,7 @@ with checked_dump(dump_path, previous_counts) as f:
                 for stat_index, is_max, value in gates:
                     f.write(f"INSERT INTO item_or_conditions VALUES({item_id},{number},{stat_index},{is_max},{value});\n")
 
-    # An item whose branches used to ship as one row each keeps those rows'
-    # ids pointing at it, so a build saved before the change still finds every
-    # piece it stored. The old numbering was ankama_id + 100000000 * n.
+    # Old per-branch row ids were ankama_id + 100000000 * n
     f.write("""CREATE TABLE legacy_item_ids
              (old_id INTEGER PRIMARY KEY, item INTEGER,
               FOREIGN KEY(item) REFERENCES items(id));\n""")
@@ -548,7 +509,6 @@ with checked_dump(dump_path, previous_counts) as f:
     for old_id, item_id in aliases.items():
         f.write(f"INSERT OR IGNORE INTO legacy_item_ids VALUES({old_id},{item_id});\n")
 
-    # Write CREATE TABLE for min_rank_to_equip
     f.write("""CREATE TABLE min_rank_to_equip
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id));\n""")
@@ -596,8 +556,7 @@ with checked_dump(dump_path, previous_counts) as f:
              (item INTEGER, value INTEGER,
               FOREIGN KEY(item) REFERENCES items(id));\n""")
 
-    # How many swings the turn allows. Retro never limited a weapon and writes
-    # no row at all.
+    # Casts per turn; Retro never limits a weapon
     for item in original_data:
         item_id = item_to_id[id(item)]
         if item.get('uses_per_turn'):
@@ -640,33 +599,28 @@ with checked_dump(dump_path, previous_counts) as f:
         if 'stats' in item:
             i = 0
             for stat in item['stats']:
-                # Extract values and description
                 min_value, max_value, description = stat
 
                 if max_value is None:
                     max_value = min_value
 
-                # Hit lines come parenthesized, "(Fire heals)"; the dofus2 source
-                # double-wraps them, and legacy lines read "Fire Steal".
+                # Hit lines read "(Fire heals)"; dofus2 double-wraps them, legacy reads "Fire Steal"
                 normalized_description = description.strip()
                 is_parenthesized_hit = (
                     normalized_description.startswith("(")
                     and normalized_description.endswith(")")
                 )
-                # Strip every surrounding parenthesis layer (single or double).
                 while (normalized_description.startswith("(")
                        and normalized_description.endswith(")")):
                     normalized_description = normalized_description[1:-1].strip()
 
                 parts = normalized_description.lower().split()
-                # Retro and Touch write the weapon heal with no element, modern
-                # types it "Fire heals". Intelligence scales it in every version,
-                # so it is stored as fire either way.
+                # Retro and Touch write the weapon heal with no element; Intelligence scales it, so store fire
                 if is_parenthesized_hit and parts == ['heals']:
                     f.write(f"INSERT INTO weapon_hits VALUES({item_id},{i},{min_value},{max_value},0,1,'fire');\n")
                     i += 1
                     continue
-                # "Best Element" arrives as two words; the element set uses "best-element".
+                # "Best Element" is two words; the element set uses "best-element"
                 if len(parts) >= 2 and parts[0] == 'best' and parts[1] == 'element':
                     parts = ['best-element'] + parts[2:]
                 if len(parts) >= 2:
@@ -674,7 +628,7 @@ with checked_dump(dump_path, previous_counts) as f:
                     damage_type = parts[1]
 
                     if element in {'neutral', 'earth', 'fire', 'water', 'air', 'best-element'} and damage_type in {'damage', 'steal', 'steals', 'heal', 'heals', 'healing'}:
-                        # Unparenthesized "Fire Damage" is a stat, not a hit line.
+                        # Unparenthesized "Fire Damage" is a stat, not a hit line
                         if not is_parenthesized_hit and damage_type == 'damage':
                             continue
 
@@ -725,14 +679,13 @@ with checked_dump(dump_path, previous_counts) as f:
                     if not (desc.startswith('(') and desc.endswith(')')):
                         f.write(f"INSERT INTO item_flags VALUES({item_id}, '{escape_single_quotes(desc)}');\n")
 
-    # Trophies share the Dofus slot and internal type, so only this flag tells
-    # them apart once w_type has been overwritten to 'Dofus'.
+    # Trophies share the Dofus slot and internal type, so only this flag tells them apart
     for item in original_data:
         if item.get('is_trophy'):
             item_id = item_to_id[id(item)]
             f.write(f"INSERT INTO item_flags VALUES({item_id}, 'Trophy');\n")
 
-    # The classes allowed to wear a piece, for the pieces the game restricts
+    # Classes allowed to wear a restricted piece
     if any(item.get('classes') for item in original_data):
         f.write("""CREATE TABLE item_class_conditions (item INTEGER, class text, FOREIGN KEY(item) REFERENCES items(id));\n""")
         for item in original_data:
@@ -740,7 +693,7 @@ with checked_dump(dump_path, previous_counts) as f:
             for char_class in item.get('classes') or ():
                 f.write(f"INSERT INTO item_class_conditions VALUES({item_id}, '{escape_single_quotes(char_class)}');\n")
 
-    # The equip criteria as the game writes them, and what the solver reads from them
+    # The game's equip criteria and what the solver reads from them
     f.write("""CREATE TABLE item_criteria (item INTEGER, criteria text, FOREIGN KEY(item) REFERENCES items(id));\n""")
     f.write("""CREATE TABLE max_level_to_equip (item INTEGER, value INTEGER, FOREIGN KEY(item) REFERENCES items(id));\n""")
     f.write("""CREATE TABLE unusable_items (item INTEGER, FOREIGN KEY(item) REFERENCES items(id));\n""")
@@ -784,13 +737,10 @@ with checked_dump(dump_path, previous_counts) as f:
                 if special_spell_key in item:
                     description = item[special_spell_key]
                     
-                    # Split the description into lines and store in a list
                     description_lines = [clean_display_name(line) for line in description.split('\n')]
 
-                    # Serialize the list using pickle
                     pickled_data = pickle.dumps(description_lines)
 
-                    # Convert the pickled data to a hexadecimal string
                     hex_data = pickled_data.hex()
 
                     f.write(f"INSERT INTO extra_lines VALUES({item_id}, X'{hex_data}', '{lang}');\n")
@@ -807,10 +757,7 @@ with checked_dump(dump_path, previous_counts) as f:
                 name = item[name_key]
                 f.write(f"INSERT INTO item_names VALUES({item_id}, '{lang}', '{escape_single_quotes(name)}');\n")
 
-    # Every encyclopedia page resolves a localized name with a correlated
-    # subquery on (item, language), twice per row: once for the reader and once
-    # for the English fallback. Without this the drop-preview query is 10 ms
-    # instead of 0.3 ms.
+    # The encyclopedia pages look names up by (item, language)
     f.write("""CREATE INDEX IF NOT EXISTS idx_item_names_item ON item_names (item, language);\n""")
 
     f.write("""CREATE TABLE set_names (item_set INTEGER, language text, name text, FOREIGN KEY(item_set) REFERENCES sets(id));\n""")
@@ -832,8 +779,7 @@ with checked_dump(dump_path, previous_counts) as f:
         if 'conditions' in item:
             _conds = item["conditions"]
             _cond_text = _conds if isinstance(_conds, str) else ' '.join(str(c) for c in _conds)
-            # light_set: "Set bonus < 3" -> id 1 (cap 2); the stricter
-            # "Set bonus < 2" -> id 3 (cap 1). See LIGHT_SET_LIMIT_FROM_ID.
+            # light_set: "Set bonus < 3" is id 1 (cap 2), "Set bonus < 2" id 3 (cap 1)
             if 'Set bonus < 2' in _cond_text:
                 f.write(f"INSERT INTO item_weird_conditions VALUES({item_id}, 3);\n")
             elif 'Set bonus <' in _cond_text:

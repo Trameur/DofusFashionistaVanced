@@ -5,39 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""What a player asked of a Wakfu build, kept on its Char and handed to the solver.
-
-The choices live in Char.options under the key 'wakfu'; the level stays in Char.level and
-the class name in Char.char_class.
-
-    read(char)                       WakfuChoices, or None when the char holds none
-    store(char, choices, field=value, ...)
-                                     saves them on the char, with other columns of its row
-    revise(char, change)             saves change(choices), read from the row as it is now
-    change(char, field=value, ...)   revise(char, replace(..., field=value)), the new
-                                     WakfuChoices
-    check(structure, level, choices) raises WakfuChoiceError(code, detail) on a choice the
-                                     solver would refuse; the codes are CODES
-    problems(structure, level, choices)
-                                     the list of all of them
-    solve_arguments(structure, level, choices)
-                                     the keyword arguments of wakfu_solve.solve_build, level
-                                     included; add seconds and rounds yourself
-    solve_key(arguments)             a stable text of those arguments, the game and the data
-                                     version, to key a stored result
-    lock(choices, item_id, position=None), unlock(choices, item_id)
-    forbid(choices, item_id), allow(choices, item_id)
-                                     new WakfuChoices; an item is never locked and forbidden
-
-So a result page does:
-
-    choices = wakfu_build_options.read(char)
-    arguments = wakfu_build_options.solve_arguments(structure, char.level, choices)
-    result = wakfu_solve.solve_build(structure, seconds=60, **arguments)
-
-solve_build still raises ValueError for what only it can see (a class with no damage turn in
-those elements, two locks that need one slot): show it as a refusal, not as a crash.
-"""
+"""What a player asked of a Wakfu build, kept on its Char and handed to the solver."""
 
 import dataclasses
 import hashlib
@@ -61,17 +29,14 @@ APTITUDES_OFF = 'none'
 
 ACCESSIBLE, REALISTIC, MAXIMUM = 'accessible', 'realistic', 'maximum'
 BUDGETS = (ACCESSIBLE, REALISTIC, MAXIMUM)
-# The dearest rune a budget pays for: the last tier before the price of the next one is
-# multiplied by more than this
+# A budget stops before a rune tier whose price is more than this many times the previous one
 BUDGET_RUNE_STEP = {ACCESSIBLE: 2, REALISTIC: 3}
 BUDGET_RARITIES_OUT = {ACCESSIBLE: ('relic', 'epic')}
 
 # Resistances are left out: a line spread over several elements lands after the solve
 MINIMUM_STATS = ('ap', 'mp', 'wp', 'range', 'ferocity', 'block', 'hp')
 MINIMUM_CEILING = 99999
-# {level: what the setup page writes from that level on}. Medians of 156 published builds of
-# levels 50 to 245, read on 22/12/2026 per bracket of 15 levels, the lower quartile where a
-# bracket has fewer than 8, and never above what a higher bracket shows
+# {level: what the setup page writes from that level on}
 STARTING_MINIMUMS = {
     50: {'ap': 10, 'mp': 4},
     80: {'ap': 10, 'mp': 5},
@@ -103,15 +68,7 @@ class WakfuChoiceError(ValueError):
 
 @dataclasses.dataclass(frozen=True)
 class WakfuChoices:
-    """class_id: Ankama's id. preset: a key of wakfu_presets.PRESETS, which holds the range of
-    a damage role. elements: () only for the mule. movement: None or the share of MP spent
-    moving. rarities_out: rarity numbers no piece may have. budget: one of BUDGETS, on top of
-    rarities_out and rune_tier. minimums: {stat key: lowest total the player reads}. proposed:
-    the keys of minimums the setup page wrote and the player left as they were. locked:
-    ((item id, position or None), ...). aptitudes: 'solve', 'none' or {ability id: points}.
-    pet_level, mount_level, rune_tier: None for the highest. state: {option of
-    wakfu_criteria.STATE_OPTIONS: value}, citizenship being {nation id: points}, only the ones
-    that differ from the start of the game."""
+    """A Wakfu build's choices; locked is ((item id, position or None), ...)."""
     class_id: int = None
     preset: str = None
     elements: tuple = ()
@@ -176,9 +133,7 @@ def as_stored(choices):
 
 
 def write_options(char, change, check=None, columns=None, **fields):
-    """Saves change(options) and those columns alone, on the row as it is now: char may have been
-    read before a search stored a set or another page saved its own options. check(row) raises
-    to save nothing. columns(row) supplies values that depend on the locked row."""
+    """Saves change(options) and columns(row) on the locked row; check(row) raises to save nothing."""
     with transaction.atomic():
         row = (char if char.pk is None
                else type(char).objects.select_for_update().get(pk=char.pk))
@@ -236,8 +191,6 @@ def allow(choices, item_id):
 
 
 def preset_of(role, reach=None, target='single'):
-    """The preset a role, a range and a target name; WakfuChoiceError without a role, or
-    without a range for a damage role."""
     if role in wakfu_presets.ROLE_PRESETS:
         return role
     if role != 'damage':
@@ -261,8 +214,7 @@ def refused_roles(class_id, level):
 
 
 def starting_minimums(level, preset=None):
-    """{stat key: value} the setup page writes for a new build of that level; none for a
-    mule, no published build is one."""
+    """{stat key: value} the setup page writes for a new build of that level, none for a mule."""
     known = [low for low in STARTING_MINIMUMS if low <= (level or 0)]
     return dict(STARTING_MINIMUMS[max(known)]) if known and preset != 'mule' else {}
 
@@ -275,16 +227,14 @@ def with_proposed(level, choices):
 
 
 def followed_minimums(level, choices):
-    """The keys whose minimum follows the level: what the setup page wrote and the player left,
-    a field left empty where the page writes nothing included."""
+    """The keys whose minimum follows the level."""
     page = starting_minimums(level, choices.preset)
     return tuple(key for key in PROPOSED_STATS if key in choices.proposed
                  or key not in choices.minimums and key not in page)
 
 
 def at_level(level, choices, old_level, old, shown_level=None):
-    """choices with the followed minimums of the stored old ones moved to a new level.
-    shown_level: the level whose values the form showed, None for the stored ones."""
+    """choices with the followed minimums moved to a new level; shown_level is the level the form showed."""
     if level == old_level:
         return choices
     page = starting_minimums(level, choices.preset)
@@ -334,8 +284,7 @@ def rarities_out(choices):
 
 
 def forbidden_items(structure, choices):
-    """Item ids the solver may not pick. A lock outranks a rarity or a level, never the
-    player's own forbid; the legacy items are left to allow_legacy."""
+    """Item ids the solver may not pick; a lock outranks a rarity or a level, never the player's forbid."""
     out = rarities_out(choices) - {LEGACY_RARITY}
     # A relic by property may carry another rarity
     flags = {RARITIES[number] for number in out} & set(EXCLUSIVE_PROPERTIES.values())
@@ -425,8 +374,7 @@ def problems(structure, level, choices):
 
 
 def lock_clash(structure, level, choices):
-    """The ids of the fewest locked pieces the solver refuses to put on this character, ()
-    when it takes them all. Pieces the game removed are left out."""
+    """The ids of the fewest locked pieces the solver refuses on this character, () when it takes all."""
     def refused(locks):
         try:
             WakfuBuild(structure, level, {}, locked=locks, class_id=choices.class_id, state=state)

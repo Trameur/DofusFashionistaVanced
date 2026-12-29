@@ -36,6 +36,7 @@ from chardata import gallery_filters, public_counts
 from chardata.translation_util import (LOCALIZED_CHARACTER_CLASSES,
                                        localized_stat_name)
 from chardata.data_versions import build_patch_info
+from chardata.middleware import account_vanished
 from chardata.models import BuildComment, BuildTag, BuildVote, Char, CHAR_BLOBS
 from chardata.official_site import _slugify_name
 from chardata.version_compat import class_exists_in_version
@@ -420,10 +421,7 @@ def _most_voted_rows(rows, order_by):
 
 
 class MostVotedFirst:
-    """The ids of builds for a paginator, most voted first, then the others in their own order.
-
-    The voted ones are ranked from their votes, so the votes are never joined to a whole gallery.
-    """
+    """Build ids for a paginator, most voted first, then the others in their own order."""
 
     def __init__(self, builds, vote_type):
         self._builds = builds
@@ -616,8 +614,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
     tag_filter = (request.GET.get('tag') or '').strip().lower()
     page_number = request.GET.get('page', 1)
 
-    # Dofus Touch only: on every other version the control is hidden and
-    # the parameter is ignored, whatever value it carries.
+    # Dofus Touch only, ignored on other versions
     game_version = getattr(request, 'game_version', 'dofus3')
     temporix_filter = request.GET.get('temporix', '')
     if main_game(game_version) != 'touch' or temporix_filter not in _TEMPORIX_FILTER_VALUES:
@@ -652,8 +649,7 @@ def _gallery(request, forced_class=None, forced_levels=None):
 
     # Filter by selected build aspects (if any)
     if selected_aspects:
-        # Special handling for Balanced: if Balanced is selected, we need to filter differently
-        # because balanced builds don't have focus aspects stored in char_build
+        # Balanced builds store no focus aspect
         if 'balanced' in selected_aspects:
             # Get all the focus aspects that should NOT be in the build
             focus_aspects = ['vit', 'glasscannon', 'dam', 'heal', 'aprape', 'mprape', 
@@ -1021,6 +1017,8 @@ def vote_build(request, build_id):
         })
     except Char.DoesNotExist:
         return JsonResponse({'error': _('Build not found')}, status=404)
-    except Exception:
+    except Exception as error:
+        if account_vanished(request, error):
+            raise
         logger.exception('Unexpected error while voting on build', extra={'build_id': build_id})
         return JsonResponse({'error': _('Internal server error')}, status=500)

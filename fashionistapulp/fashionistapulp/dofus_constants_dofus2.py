@@ -4342,7 +4342,7 @@ DAMAGE_SPELLS = {
             [['13-17'], ['27-31'], ['37-41'], ['47-51']],
             None,
             [FIRE, FIRE, FIRE, FIRE],
-        ), aggregates=[('Trap damage', [0, 1, 2, 3])], is_linked=(2, 'Sickrat Trap'), casting={'ap': [4], 'per_turn': [1]}, spell_id=12941, conditional={0: 'trap', 1: 'trap', 2: 'trap', 3: 'trap'}),
+        ), aggregates=[('Trap damage', [0]), ('', [1]), ('', [2]), ('', [3])], is_linked=(2, 'Sickrat Trap'), casting={'ap': [4], 'per_turn': [1]}, spell_id=12941, conditional={0: 'trap', 1: 'trap', 2: 'trap', 3: 'trap'}),
         Spell('Drift Trap', [65, 131, 198], Effects(
             [['12-14', '15-17', '17-19']],
             None,

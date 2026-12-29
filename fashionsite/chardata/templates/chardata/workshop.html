@@ -17,7 +17,7 @@
 
     <div class="workshop-wrapper tools-atelier" data-user="{{ request.user.id|unlocalize }}">
         <p class="workshop-meta">
-            <span>
+            <span id="ws-meta-count">
                 {% blocktrans trimmed count counter=workshop_count %}
                 {{ counter }} item · {{ workshop_total_units }} total
                 {% plural %}
@@ -181,6 +181,7 @@
 
     {{ workshop_card_rows|json_script:"ws-card-rows-data" }}
     {{ workshop_resource_totals|json_script:"ws-resource-totals-data" }}
+    {{ workshop_meta_forms|json_script:"ws-meta-forms-data" }}
     {{ workshop_stock|json_script:"ws-stock-data" }}
     {{ workshop_stock_limits|json_script:"ws-stock-limits-data" }}
 

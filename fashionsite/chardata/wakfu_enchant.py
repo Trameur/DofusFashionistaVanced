@@ -5,10 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The runes, sublimations and aptitudes a player sets by hand on a solved Wakfu build.
-
-Every rule and every total comes from the modules the solver uses.
-"""
+"""The runes, sublimations and aptitudes a player sets by hand on a solved Wakfu build."""
 
 import collections
 import copy
@@ -275,9 +272,7 @@ def _place_of(worn, position, ident):
 
 
 def _carried(structure, before, held, after, solves, points_fit, cap):
-    """(Choices, what was kept, whether something was lost): the player's changes to one set
-    put on another, each kept only when it breaks no rule there and the build still asks for
-    its kind. What was kept is slots, with APTITUDES for the points."""
+    """(Choices, what was kept, whether something was lost): the player's changes moved to another set."""
     solved, choices = solver_choices(before), solver_choices(after)
     kept, lost = [], False
 
@@ -324,8 +319,7 @@ def _asks_otherwise(before, saved, asked, cap):
 
 
 def drop_the_story(char):
-    """For a copy of someone's build, which the caller saves: the changes that make its set stay,
-    those of an older set, what a search kept of them and the sets worn before go."""
+    """For a copy of a build the caller saves: keeps the set-making changes, drops older sets."""
     solution = wakfu_solution.read(char)
     if solution is not None and (solution.earlier or solution.pushed_out):
         solution.earlier = solution.pushed_out = None
@@ -343,8 +337,7 @@ def drop_the_story(char):
 
 
 def carry(char, solution):
-    """Moves the player's changes to the set about to replace the build's, in char.options
-    alone: the caller saves the row. A change that does not fit stays with the older set."""
+    """Moves the player's changes to the replacing set, in char.options alone; the caller saves."""
     before = stored_result(char)
     held = _saved(char, before) if before else None
     if held is None:
@@ -379,8 +372,7 @@ def carry(char, solution):
 
 
 def swap(char, solution):
-    """Puts the build's set among the earlier ones of the set a changed piece gives, and gives
-    back the player's changes to that one, in char.options alone."""
+    """Files the set among earlier ones and returns the changes to the new one, in char.options alone."""
     before = wakfu_solution.read(char)
     if before is None or before.item_per_slot == solution.item_per_slot:
         return
@@ -399,8 +391,7 @@ def swap(char, solution):
 
 
 def after_search(char, solution):
-    """(what a search kept of the player's changes, whether some were left out), None when
-    the changes are the ones made to this very set or there are none."""
+    """(what a search kept of the player's changes, whether some were left out), or None."""
     held = _held(char)
     snap = stored_result(char)
     if not held or snap is None:
@@ -560,11 +551,7 @@ def _set_problems(structure, snap, worn, build, landing):
 
 
 def read(structure, snap, choices):
-    """The Reading of a set of choices: what breaks a rule counts for nothing in the totals.
-
-    A rule the solver's own set already breaks (a player state the site does not know) is
-    not held against the player's choices.
-    """
+    """The Reading of a set of choices; a choice breaking a rule counts for nothing."""
     kept, problems = judge(structure, snap, choices)
     build = _build(structure, snap, kept)
     worn = _worn_set(structure, snap, kept)
@@ -586,8 +573,7 @@ def read(structure, snap, choices):
 
 
 def edited_solution(structure, char, solution):
-    """The WakfuSolution of a build with the player's enchantment in place of the solver's,
-    the solver's own when the player changed nothing."""
+    """The build's WakfuSolution with the player's enchantment in place of the solver's."""
     snap = stored_result(char)
     if snap is None:
         return solution

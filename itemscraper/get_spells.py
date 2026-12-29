@@ -225,6 +225,13 @@ def _convert_zone(zone: Optional[Mapping[str, Any]]) -> Optional[Dict[str, Any]]
     return converted
 
 
+def _zone_from_text(raw: Optional[str]) -> Optional[Dict[str, int]]:
+    if not raw:
+        return None
+    sizes = [int(part) if part.isdigit() else 0 for part in raw[1:].split(",")] + [0, 0]
+    return {"shape": ord(raw[0]), "param1": sizes[0], "param2": sizes[1]}
+
+
 def _convert_preview_zones(node: Any) -> List[Dict[str, Any]]:
     zones: List[Dict[str, Any]] = []
     for preview in _unwrap_array(node):
@@ -393,7 +400,7 @@ class SpellTransformer:
                 "max": effect.get("diceSide"),
             },
             "display_zero": effect.get("displayZero"),
-            "zone": _convert_zone(effect.get("zoneDescr")),
+            "zone": _convert_zone(effect.get("zoneDescr") or _zone_from_text(effect.get("rawZone"))),
             "flags": effect.get("m_flags"),
         }
         metadata = self._convert_effect_metadata(effect_id)

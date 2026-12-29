@@ -133,10 +133,7 @@ def token_shapes(text):
 
 
 class TextSource:
-    """The game's texts in one language, read lazily; a text the language lacks falls back to
-    English and is remembered in `fallbacks` so a test can fail on it. With `keep_elements`
-    a line keeps each element icon of the game as one private character. With `marked_at`, a
-    character level, icon words and numbers of the level are resolved between their marks."""
+    """The game's texts in one language, falling back to English and recording it in `fallbacks`."""
 
     def __init__(self, conn, language, keep_elements=False, marked_at=None):
         self.conn = conn
@@ -323,8 +320,6 @@ def _grouped(digits):
 
 
 def localized(text, language):
-    """`text` with the renderer's internal thousands mark turned into the separator the
-    language's official pages use; German shows the English game text."""
     return text.replace(THOUSANDS_SEPARATOR,
                         GROUP_SEPARATORS.get(language, DEFAULT_GROUP_SEPARATOR))
 
@@ -448,8 +443,7 @@ def chance(effect, level):
 
 
 def effects_of_container(conn, container_type, container, kind=None):
-    """The effects of an item, in the order the game lists them; `kind` keeps only the
-    NORMAL or the CRITICAL rows."""
+    """The effects of an item in the game's order; `kind` keeps the NORMAL or CRITICAL rows."""
     sql = 'SELECT %s FROM effects WHERE container_type = ? AND container = ?' % EFFECT_COLUMNS
     params = (container_type, container)
     if kind is not None:
@@ -460,8 +454,7 @@ def effects_of_container(conn, container_type, container, kind=None):
 
 
 def render_effect(source, effect, level, depth=0, simplified=False):
-    """The text of one effect, line breaks kept; None when the game shows nothing. A
-    simplified rendering ignores the effect's own text, as the game does for a [se] part."""
+    """The text of one effect, None when the game shows nothing."""
     if not effect.display or depth > 8 or not holds_at(effect, level):
         return None
     conn = source.conn
@@ -568,8 +561,7 @@ def _paw_word(language, before, after):
 
 
 def _said_beside(source, icon, word, before, after):
-    """Whether the text already says the word of an icon right beside it; a caster is also
-    said by the name of a class."""
+    """Whether the text already says the word of an icon beside it; a class name says the caster."""
     if icon.startswith('rune'):
         return False
     names = {one.lower() for one in re.findall(r'\w+', word) if len(one) >= 4}
@@ -625,9 +617,7 @@ def _drop_unknown_tokens(source, text, owner):
 
 
 def _member_at(conn, members, path):
-    """The effect a path like $2$1 names: member 1 of member 2, None past the end. Four
-    sublimations write $1$n for member n of a group whose member 1 holds no group: the
-    leading $1 is then the group itself."""
+    """The effect a path like $2$1 names; in four sublimations a leading $1 is the group itself."""
     positions = [int(one) for one in path.split('$')[1:]]
     ident, held = None, members
     for position in positions:
@@ -675,9 +665,7 @@ def _lines_of(text):
 
 
 def effect_lines(source, effects, level, depth=0):
-    """The lines the game shows for a list of effects, resistance and mastery lines of one
-    value gathered where the first of them stands. The game writes such a group as one line,
-    the value then the elements' icons: here each element keeps its own line instead."""
+    """Effect lines in the game's order, one line per element where the game writes one."""
     lines = []
     merged = collections.OrderedDict()
     anchor = None
@@ -708,8 +696,7 @@ def effect_lines(source, effects, level, depth=0):
 
 
 def worn_effects_by_item(conn, item_ids=None):
-    """{item id: [Effect]} for every item or for the given ones, in the order the game lists
-    them."""
+    """{item id: [Effect]} in the order the game lists them."""
     out = collections.defaultdict(list)
     sql = "SELECT container, %s FROM effects WHERE container_type = 'ITEM_EQUIP'" % EFFECT_COLUMNS
     params = ()
@@ -730,9 +717,7 @@ def item_lines(source, item_id, level, effects=None):
 
 
 def gives_nothing(source, effect, level):
-    """True for a displayed bonus worth 0 at a level, such as the '0 Lock' of the Makabra
-    items. An effect with a text of its own is never one: its first
-    number may be 0 while the text states another."""
+    """True for a bonus worth 0 at a level, such as the '0 Lock' of the Makabra items."""
     if not effect.display or effect.action == STATE_ACTION or len(effect.params) < 2 \
             or source.effect_text(effect.id):
         return False
@@ -740,8 +725,7 @@ def gives_nothing(source, effect, level):
 
 
 def use_lines(source, item_id, level, kind='NORMAL'):
-    """The lines of an item's use effects of one kind: the NORMAL rows by default, the
-    CRITICAL rows when asked, never both."""
+    """The lines of an item's use effects, NORMAL rows or CRITICAL rows, never both."""
     return effect_lines(source, effects_of_container(source.conn, 'ITEM_USE', item_id,
                                                      kind), level)
 

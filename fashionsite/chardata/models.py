@@ -108,7 +108,7 @@ CHAR_BLOBS = tuple(field.name for field in Char._meta.local_fields
 
 
 def blobs_a_list_skips(game_version):
-    """The stored columns a list of builds reads nothing from; the name and the role of a Wakfu build are read from its set."""
+    """The stored columns a list of builds reads nothing from."""
     read = ('minimal_solution', 'options') if game_version == 'wakfu' else ()
     return [name for name in CHAR_BLOBS if name not in read]
 
@@ -488,7 +488,7 @@ class LongSearch(models.Model):
     args = models.TextField(blank=True, default='', db_default='')
     #: Searched on past its first stop, the parked in-request rule now run by the worker
     extended = models.BooleanField(default=False, db_default=False)
-    #: The most CBC threads one of its solves was given, None before 2026-12-14
+    # The most CBC threads one of its solves was given, None on older rows
     threads = models.IntegerField(null=True, blank=True)
 
     def __str__(self):
@@ -507,7 +507,6 @@ class ActiveVisitor(models.Model):
     seen = models.DateTimeField(db_index=True)
     human = models.BooleanField()
 
-# Signals live here, Django always imports models.py
 from django.contrib.auth.signals import user_logged_in
 from django.utils import translation as _translation
 

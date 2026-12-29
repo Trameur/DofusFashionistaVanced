@@ -64,13 +64,10 @@ OWN_PERCENT_ACTIONS = frozenset((120, 122, 123, 124, 125, 130, 132, 133, 134, 13
 OWN_PERCENT_PARAM = 2
 # The breed the client gives the passives every class can take
 GENERIC_BREED = -2
-# A source kept, a share of it added to a target, up to a share of the level: the child
-# (source, target and share in percent) and the cap, as the parent effect's percent of level
+# Add-share effect: the child holds (source, target, percent), the parent the cap in percent of level
 RECOMPUTED = 999
 ADD_SHARE = 1038
-# A recomputed effect whose plain children each take a share of the character level: the
-# share is param 14 plus param 15 times the state level, in percent, and a child's second
-# value is its factor
+# Level-share effect: percent is param 14 plus param 15 times the state level
 LEVEL_SHARE_BASE_PARAM = 14
 LEVEL_SHARE_PER_PARAM = 15
 # The trigger the client gives the recomputed effect of a share added to another stat
@@ -79,16 +76,13 @@ ADD_SHARE_SOURCE, ADD_SHARE_TARGET, ADD_SHARE_PERCENT = 0, 2, 6
 ADD_SHARE_CAP_PARAM = 14
 # Param 4 of the child is 0 in the shape read here; any other value is another shape
 ADD_SHARE_KEPT_PARAM = 4
-# 913 params that shape the converted amount: an offset and a factor, each a base plus so much
-# per state level, then two that are not understood. A short list holds the factor alone.
+# 913 shape params: offset and factor, each base plus per state level; a short list is the factor
 SHAPE_PARAM = 16
 PLAIN_SHAPE = ((0, 0), (1, 0))
 # A stat small enough for a conversion with an offset to be written out point by point
 POINT_STATS = frozenset(('ap', 'mp', 'wp', 'range'))
 MOST_POINTS = 20
-# The sign the spell table gives what a cast takes of a class resource. The client's texts settle
-# it: Resonance "costs an extra 25 QB per rune possessed" and holds -25 to -100, Hot Wheels makes
-# the Microbot spell cost "1 SP" and that spell holds 1.
+# Sign of what a cast takes of a class resource in the client's spell table
 COST_SIGNS = {'HUPPERMAGE_RESOURCE': -1, 'SP': 1}
 # {class resource: (breed, state the class always holds)}: that state fills the gauge from the WP
 GAUGE_STATES = {'huppermage_resource': (19, 4069), 'sp': (16, 7675)}
@@ -108,8 +102,7 @@ KINDS = ('normal', 'relic', 'epic', 'gear', 'passives')
 TRIGGER_LETTERS = 'QRSTUVW'
 TURN_LETTERS = 'QRST'
 START_OF_COMBAT = ('V', 1028)
-# V1003 fires at the start of each round, so the client's texts read it as the start of the
-# fight too, and V1001 as the start of each turn, which comes after both.
+# V1003 is read as the start of the fight, V1001 as the start of each turn, which comes after
 ROUND_START = ('V', 1003)
 FIGHT_START = frozenset((START_OF_COMBAT, ROUND_START))
 TURN_START = ('V', 1001)
@@ -131,14 +124,11 @@ LATE_FUNCTION = 'GetCharacLate'
 STATE_LEVEL = 'StateLevel'
 # Said of the leaves that wait for another turn than the first
 ANOTHER_TURN = 'holds on later turns only'
-# Tests a hit or a turn settles, whose usual answer is known: at full health, and closer than
-# the distance asked. A penalty is counted under them, a bonus is not.
+# Tests with a known usual answer: a penalty is counted under them, a bonus is not
 USUAL_TESTS = {'GetTotalHpInPercent': ('>', '>='), 'GetCharacInPct': ('>', '>='),
                'GetDistanceBetweenCasterAndTarget': ('<', '<=')}
 
-# Calls a criterion can hold, by what they say. Anything else makes the leaf E. A stat call
-# names the build whatever its target argument says: at the start of combat the effect target
-# is the state bearer (the text of state 7256 reads its "target" masteries as the bearer's).
+# Criteria calls; at the start of combat the effect target of a stat call is the state bearer
 BUILD_CALLS = frozenset(wakfu_criteria.STAT_FUNCTIONS) | frozenset(
     wakfu_criteria.LEVEL_FUNCTIONS) | {'GetLevel', 'IsBreed', 'HasWeaponType'}
 TURN_CALLS = frozenset((
@@ -162,16 +152,12 @@ ARMOR_ACTIONS = (1011, 1013)
 DAMAGE_ACTIONS = (1, 1083)
 # Rescales the damage, heal or bonus its carrier has just received
 RESCALE = 430
-# "Mise a jour du modificateur final de l'effet declencheur (HPLoss, HPGain ou ArmorGain)" in
-# the client, whose damage and heal formulas add it to the damage inflicted and the heals
-# performed percent. The trigger names what is changed, and the side byte of the effect that
-# carries the trigger who does it: 1 the state bearer, 2 somebody else, on the bearer.
+# Final modifier of the triggering effect; side byte 1 is the state bearer, 2 somebody else
 FINAL_SHARE = 1093
 FINAL_SHARE_KEYS = {('Q', 2): 'final_dmg_in_percent', ('Q', 1): 'final_heal_in_percent',
                     ('Q', 5): 'final_dmg_fire_percent', ('Q', 6): 'final_dmg_water_percent',
                     ('Q', 7): 'final_dmg_air_percent', ('Q', 8): 'final_dmg_earth_percent'}
-# Light damage, which takes the element its caster has the most mastery in: the share an element
-# gets there under that test is the one of its key, read on both.
+# Light takes the caster's highest element, so that element's share reads both
 LIGHT_HIT = ('Q', 11)
 HIGHEST_MASTERY = re.compile(
     r'GetCharac\("DMG_([A-Z]+)_PERCENT"\)\s*>=?\s*GetCharac\("DMG_([A-Z]+)_PERCENT"\)')
@@ -179,8 +165,7 @@ SECOND_APPLICATION = 'not HasState(6500)'
 ELEMENT_SHARES = {'final_dmg_%s_percent' % element: element
                   for element in ('fire', 'water', 'earth', 'air')}
 NO_TRIGGER = 'on the damage, heals or armor of a trigger that is not modelled'
-# The ones a test about the hit itself settles keep the hits it names: a hit is a critical one or
-# not, and element 6 of the client is Light.
+# Hit tests with their own keys; element 6 of the client is Light
 HIT_KEYS = {
     ('final_dmg_in_percent', 'IsTriggeringEffectCritical()'): 'final_dmg_critical_percent',
     ('final_dmg_in_percent', 'not IsTriggeringEffectCritical()'): 'final_dmg_normal_percent',
@@ -299,8 +284,7 @@ def trigger_pairs(effect):
 
 
 class Analysis:
-    """What a conjunction of criteria says: calls met, whether an `or` is in it, and the
-    comparisons (function, key, operator, value) it holds."""
+    """What a conjunction of criteria says: the calls, whether it has an `or`, and its comparisons."""
 
     def __init__(self):
         self.names = set()
@@ -361,8 +345,7 @@ _NEGATED = re.compile(r'^\s*(?:not\s+|!)\s*[A-Za-z_]')
 
 
 def _stat_atoms(text, breeds):
-    """The conditions of a criterion that compares stats in a way the plain tree does not carry
-    (an `or`, a sum, a remainder, the level), or None."""
+    """The conditions of a criterion the plain tree does not carry, or None."""
     found = wakfu_fight_criteria.alternatives(text, breeds)
     if found is None:
         return None
@@ -371,8 +354,7 @@ def _stat_atoms(text, breeds):
 
 
 def on_some_hits(key, criteria):
-    """(key, criteria left) of a FINAL_SHARE value: the key of the hits one of its tests names
-    and the other tests, or the two as they came when none does."""
+    """(key, criteria left) of a FINAL_SHARE value."""
     tests = [re.split(r'\s+and\s+', text.strip()) if not re.search(r'\sor\s', text) else [text]
              for text in criteria]
     named = [one for one in {part for parts in tests for part in parts}
@@ -389,8 +371,7 @@ def share_text(base, per_level):
 
 
 def highest_mastery(criteria):
-    """The element, as the keys spell it, that criteria ask to be the highest elemental mastery
-    of the build and nothing else, or None."""
+    """The element the criteria ask to be the highest elemental mastery, or None."""
     text = ' '.join(criteria)
     pairs = HIGHEST_MASTERY.findall(text)
     left = HIGHEST_MASTERY.sub('', text).replace(SECOND_APPLICATION, '')
@@ -401,8 +382,7 @@ def highest_mastery(criteria):
 
 
 def with_their_light(leaves):
-    """The leaves with the share of one element and the same share on Light told once, by the key
-    of the element, which reads both. A share with no such twin is not a line."""
+    """The leaves with an element's share and the same Light share merged under the element's key."""
     lit = {(leaf.light_of, leaf.reason) for leaf in leaves if leaf.light_of}
     told = set()
     for leaf in leaves:
@@ -417,10 +397,7 @@ def with_their_light(leaves):
 
 
 def analyse(texts, breeds=None, own=None):
-    """The Analysis of criteria that all hold (a conjunction of the texts).
-
-    With `breeds` ({client name: id}) the turn number is read as on the first turn, and `own`
-    is the spell the character has in the deck."""
+    """The Analysis of criteria that all hold; breeds is {client name: id}, own the spell in the deck."""
     analysis = Analysis()
     for text in texts:
         if breeds is not None:
@@ -463,9 +440,7 @@ def is_penalty(leaf):
 
 
 def is_late(leaf, analysis):
-    """True for a leaf of each turn's start that holds while some stat totals are not above
-    zero ("the secondary masteries are 0 or less"): the first turn reads them once the start
-    of the fight has been applied. So does a penalty for the bearer's own armor."""
+    """True for a turn-start leaf that holds while some stat totals are not above zero."""
     others = {pair for pair in leaf.triggers if pair != START_OF_COMBAT}
     if others == {TURN_START} and is_penalty(leaf) \
             and analysis.atoms == [('GetCharac', 'armor', '>', 0)]:
@@ -477,8 +452,7 @@ def is_late(leaf, analysis):
 
 
 def on_first_turn(leaf, analysis):
-    """True for a leaf that is there during the bearer's whole first turn although it comes with
-    the start of the turn or goes with its end."""
+    """True for a leaf present the whole first turn although tied to the turn's start or end."""
     others = {pair for pair in leaf.triggers if pair not in FIGHT_START}
     if not others or not others <= AFTER_THE_TURN | {TURN_START} \
             or not set(leaf.triggers) & (FIGHT_START | {TURN_START}):
@@ -498,9 +472,7 @@ def is_usual(leaf, analysis):
 
 
 def keyed_family(key, triggers, analysis, convert, late=False):
-    """(family, reason) of a leaf that names a characteristic; the match order is the
-    design's: C, H, A, B, D, F, G, E. late: the leaf is there on the whole first turn, so its
-    triggers do not matter."""
+    """(family, reason) of a leaf naming a characteristic, matched in order C, H, A, B, D, F, G, E."""
     if 'False' in analysis.names:
         return 'E', '%s %s' % (key.upper(), ANOTHER_TURN)
     others = set() if late else {pair for pair in triggers if pair not in FIGHT_START}
@@ -541,8 +513,7 @@ def share_family(leaf, analysis):
 
 
 def shape_of(effect):
-    """((base, per level) of the offset, (base, per level) of the factor) of a conversion, None
-    when a parameter is not understood."""
+    """((base, per level) offset, (base, per level) factor) of a conversion, or None."""
     values = [round(value, 6) for value in effect['params'][SHAPE_PARAM:]]
     if len(values) == 2:
         # A short list with no factor moves the whole stat ("reduces Dodge to 0")
@@ -567,8 +538,7 @@ def reads_shape(leaf, state, cap):
 
 
 def point_lines(leaves, cap):
-    """{(level, points): value} the leaves of conversions with an offset add together, each
-    pair being what one more point of the source gives at a state level."""
+    """{(level, points): value} of the leaves of conversions with an offset, added together."""
     out = {}
     for level in range(1, cap + 1):
         before = 0
@@ -628,10 +598,7 @@ class Tables:
             raise GeneratorError('tables.json has no trigger arrays: decode the client again')
 
     def share_children(self, effect):
-        """[(source, target, share, cap)] of a recomputed effect whose children each add a
-        share of one characteristic to another, the source kept; None for any other shape.
-
-        cap is the parent's limit as a share of the level, None when it names none."""
+        """[(source, target, share, cap)] of an add-share effect, else None; cap is a share of the level."""
         children = [self.effects.get(member) for member in self.groups.get(effect['id'], ())]
         if not children or any(child is None or child['action_id'] != ADD_SHARE
                                or len(child['params']) <= ADD_SHARE_PERCENT
@@ -656,9 +623,7 @@ class Tables:
         return found
 
     def level_shares(self, effect):
-        """([(key, base, per level)], rest) of a recomputed effect: its plain children, or the
-        plain effects of a state it applies, each take a share of the character level, in
-        percent. rest: another child waits for a trigger. None for any other shape."""
+        """([(key, base, per level)], rest) of a level-share effect, else None."""
         params = effect['params']
         if len(params) <= LEVEL_SHARE_PER_PARAM:
             return None
@@ -691,10 +656,7 @@ class Tables:
         return (found, bool(waiting)) if found else None
 
     def final_shares(self, effect, event, triggers, criteria, convert, levels, shaped):
-        """[Leaf] of a FINAL_SHARE effect: one per kind of value the bearer deals that it
-        changes for every hit or heal, else one that says why it is not counted.
-
-        event: (carrier, triggers and criteria met above it) of the nearest trigger."""
+        """[Leaf] of a FINAL_SHARE effect, one per kind of value it changes, else one saying why not."""
         effect_id, params = effect['id'], effect['params']
         carrier, armed, asked = event or (None, triggers, criteria)
         pairs = trigger_pairs(carrier) if carrier else ()
@@ -841,8 +803,7 @@ class Tables:
         return leaves
 
     def apply_level(self, effect, criteria, leaves):
-        """Read the leaves of a state applied at the start of a round at the level the effect
-        gives it, base plus per level of its own; one that stacks grows from round to round."""
+        """The leaves of a round-start state at the level the effect gives it."""
         inner, params = self.states[int(effect['params'][0])], effect['params']
         first_only = any(FIRST_ROUND.search(text) for text in criteria)
         base, per = params[2:4] if len(params) > 3 else (0, 1)
@@ -852,11 +813,7 @@ class Tables:
 
     def classify(self, leaf, own=None, ended=frozenset(), given=frozenset(), cap=None,
                  lost=frozenset()):
-        """Set the family, the reason and the comparisons of a leaf.
-
-        ended: the effects something in the fight takes away; given: the keys the source
-        already gives for good at the start of the fight, which a turn's start repeats; cap:
-        the most levels a sublimation counts; lost: the states a later moment takes away."""
+        """Sets the family, the reason and the comparisons of a leaf."""
         analysis = analyse(leaf.criteria, self.breeds, own)
         leaf.atoms = analysis.atoms
         if leaf.added:
@@ -906,10 +863,7 @@ class Tables:
         return analysis
 
     def entry(self, roots, seen, cap=None, own=None):
-        """The block entry of an effect tree: family, lines, conditions, conversions and
-        uncounted leaves, plus the Leaf list for display.
-
-        cap: the most levels a sublimation counts; own: the spell id of a passive."""
+        """The block entry of an effect tree; cap is a sublimation's most levels, own a passive's spell id."""
         leaves = self.walk(roots, seen)
         leaves = with_their_light(leaves)
         ended = {int(leaf.p0) for leaf in leaves if leaf.action == REMOVE_EFFECT
@@ -965,9 +919,7 @@ class Tables:
 
 
 def keep_the_lower_figure(entries):
-    """Settle the lines the start of the fight takes away, `losses`, on a stat that conditions of
-    the start of the fight read: which comes first is not known, so the loss is counted first
-    where that can only give less, the stat being read by nothing but a least value asked."""
+    """Counts a start-of-fight loss first on a stat that is only read by a least value asked."""
     asked, other = collections.defaultdict(set), set()
     for entry in entries:
         for condition in entry['conditions']:
@@ -1061,8 +1013,6 @@ def item_state_lines(items, positions):
 
 
 def item_shares(items, positions, tables):
-    """{item: ((stat key, percent), ...)}: the lines of the worn items that are a share of the
-    level of the character who wears them."""
     found = {}
     for record in items:
         definition = record['definition']
@@ -1084,8 +1034,7 @@ def item_shares(items, positions, tables):
 
 
 def read_caps(items, state_of_item):
-    """{state: {source: lowest cap read}} from the descriptions of the sublimation items,
-    each state's items together."""
+    """{state: {source: lowest cap read}} from the sublimation item descriptions."""
     caps = collections.defaultdict(dict)
     for record in items:
         item = record['definition']['item']
@@ -1101,8 +1050,7 @@ def read_caps(items, state_of_item):
 
 
 def activations(tables, state, level):
-    """How many times the counter test of a state's tree passes at `level`, or None when the
-    tree holds no such test."""
+    """How many times the counter test of a state's tree passes at `level`, or None."""
     for effect in tables.effects.values():
         found = ACTIVATION_TEST.search(effect.get('criterion') or '')
         if found and int(found.group(1)) == state:
@@ -1112,9 +1060,7 @@ def activations(tables, state, level):
 
 
 def changed_by_notes(data, tables, sublimations):
-    """{state: (note, status, source)} for the sublimations the 1.92 and 1.93 notes change.
-
-    A state is CONCORDANT only where the client's own tree gives the numbers of the notes."""
+    """{state: (note, status, source)} for the sublimations the patch notes change."""
     by_title = collections.defaultdict(set)
     for item, (state, _level, _kind, _pattern) in sublimations.items():
         by_title[data['titles'][item]].add(state)
@@ -1135,8 +1081,7 @@ def changed_by_notes(data, tables, sublimations):
 
 
 def spell_casts(tables, breeds):
-    """{class spell id: (casts per turn, casts per target, turns of cooldown)}, 0 for no limit.
-    A class spell without an AP, MP or WP cost is a passive unless it holds a limit."""
+    """{class spell id: (casts per turn, per target, turns of cooldown)}, 0 for no limit."""
     casts = {}
     for ident, spell in sorted(tables.spells.items()):
         if spell['breed'] not in breeds and spell['breed'] != GENERIC_BREED:
@@ -1152,8 +1097,7 @@ def spell_casts(tables, breeds):
 
 
 def spell_costs(records, characteristics):
-    """{spell id: ((class resource, least, most),)}: what a cast takes of it, over the cases of
-    the spell and the cost it has when none holds."""
+    """{spell id: ((class resource, least, most),)} taken by a cast."""
     names = {number: name for name, number in characteristics.items()}
     costs = {}
     for record in records:
@@ -1209,8 +1153,6 @@ def _runes(tables, state):
 
 
 def _given_back(tables, spell, runes):
-    """((element of the rune held, or how many are held, what the cast gives back),) of the
-    runes a spell takes."""
     levels = '(%s)' % '+'.join('GetStateLevel(%d)' % rune for rune in sorted(runes))
     given = collections.defaultdict(list)
     for effect, above in _leaves_below(tables, tables.spells[spell]['effect_ids']):

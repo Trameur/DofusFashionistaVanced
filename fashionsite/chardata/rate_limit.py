@@ -5,20 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Counters for the limits that have to hold across the whole site.
-
-Failed logins and password reset mails were counted in the cache. The cache here
-is local memory, one per gunicorn worker, so a pool of four multiplied every
-ceiling by four and a reload forgot the counts. These live in one row per key
-instead, which every worker reads and writes.
-
-    if hits('login-fail-user:bob', 900) >= 10:  ...
-    note_hit('login-fail-user:bob', 900)
-    clear_hits('login-fail-user:bob')
-
-A window is the number of seconds a count is worth: a row older than that starts
-again from zero rather than being pruned on a schedule nobody runs.
-"""
+"""Site-wide rate limit counters, kept in the database so every worker shares them."""
 import contextlib
 import datetime
 
@@ -114,9 +101,7 @@ def _prune_once_committed():
 
 
 def _prune():
-    """Drop what no window can still cover. Called when a key appears for the
-    first time, which is rare enough to carry it and often enough to keep the
-    table from growing."""
+    """Drop rows no window can still cover, when a key first appears."""
     from chardata.models import RateCounter
     now = timezone.now()
     reset_links = datetime.timedelta(seconds=settings.PASSWORD_RESET_TIMEOUT)

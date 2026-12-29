@@ -14,10 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""A Wakfu build as a fashionista-build JSON file, written and read back.
-
-The file holds what the player chose and the set worn. The figures are worked out again when it
-is read, and what a solver proved stays with the build it was proved on."""
+"""A Wakfu build as a fashionista-build JSON file, written and read back."""
 
 import collections
 import dataclasses
@@ -300,9 +297,7 @@ _SET_CHOICES = ('class_id', 'preset', 'elements', 'battleground', 'movement')
 
 
 def finished(structure, choices, given):
-    """The whole of a set section as its page counts it, broken the rules of the game it breaks.
-
-    ValueError for a section that makes no build at all."""
+    """The set section as its page counts it, broken rules apart; ValueError when it makes no build."""
     level = given['level']
     choices = dataclasses.replace(choices, **{name: given[name] for name in _SET_CHOICES})
     problems = wakfu_build_options.problems(structure, level, dataclasses.replace(
@@ -443,8 +438,7 @@ def read(text):
 
 
 def write(char, reading):
-    """Puts the set, the changes made by hand and the deck of a file on a build that holds its
-    choices."""
+    """Puts a file's set, hand changes and deck on a build that holds its choices."""
     if reading.solution is not None:
         reading.solution.key = wakfu_search.Search(char).key if reading.current else None
         if not wakfu_search.keep(char, reading.solution):

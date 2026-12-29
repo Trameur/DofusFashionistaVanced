@@ -14,13 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu's damage and resistance formulas, and the solver weights they give a role.
-
-value = the sum over a role's components of share x log(component): the damage of its best
-turn, its effective life, its heals, armor, placement and hindrance, its lock, dodge and
-initiative, its wisdom and prospection. A weight is 100 times the derivative, so one point
-of a stat is worth weight percent of the value.
-"""
+"""Wakfu's damage and resistance formulas, and the solver weights they give a role."""
 
 import collections
 import contextlib
@@ -64,23 +58,17 @@ COMPONENTS = ('damage', 'life') + FAMILY_COMPONENTS + tuple(SCALED) + ('mule',)
 MIN_ROUND_SECONDS = 10
 #: Seconds kept back from each CBC run for building the model and reading the answer
 SOLVE_MARGIN_SECONDS = 3
-#: A round whose set is no better stops the loop when the objective it gains over the
-#: incumbent's set is at most this (objective units are percent of the value)
+# Objective gain, in percent of the value, at or below which a round stops the loop
 GAP_TOL = 0.1
 #: Share of the remaining time the first step of a stepwise round may take
 FIRST_STEP_SHARE = 0.6
-#: Share of the remaining time a joint round may take when sublimations or passives are
-#: solved, so that a round which ends on its clock leaves time for the stepwise rounds
+# Share of the time left for a joint round that solves sublimations or passives
 JOINT_SHARE = 0.6
-#: Share of the time left that the plain stage of a solve which picks sublimations or
-#: passives may take, before they are solved on the plain set it found
+# Share of the time left for the plain stage when sublimations or passives are picked
 PLAIN_SHARE = 0.5
-#: Most times the sublimations and passives picked on the plain set are picked again at the
-#: totals they gave: what one is worth moves with the others, as a bonus on normal hits does
-#: with the critical hits
+# Most times the sublimations and passives are solved again on the plain set
 REFITS = 0
-#: A solve which picks sublimations or passives needs this many seconds left to run the
-#: plain stage and the floor; with less its floor is the set of one plain round
+# With fewer seconds left, the floor is the set of one plain round
 FLOOR_SECONDS = 3 * MIN_ROUND_SECONDS
 #: Seconds kept back from the caller's budget for landing the set and reading it
 FINISH_SECONDS = 5
@@ -94,9 +82,7 @@ def out_of_time(deadline):
 
 
 def joint_deadline(deadline, picking):
-    """The monotonic deadline of a joint round: a share of what is left when sublimations or
-    passives are picked, the whole deadline otherwise; the whole deadline too when the share
-    would leave less than a stepwise round needs."""
+    """The monotonic deadline of a joint round."""
     if deadline is None or not picking:
         return deadline
     now = time.monotonic()
@@ -120,16 +106,14 @@ def plain_deadline(deadline):
 
 
 def plain_modes(sublimations, passives):
-    """The sublimation and passive arguments of the plain stage: the ones that are picked
-    become none, the others are kept."""
+    """The sublimation and passive arguments of the plain stage."""
     return (wakfu_sublimations.NONE if sublimations == wakfu_sublimations.OPTIMISTIC
             else sublimations,
             wakfu_sublimations.NONE if passives == wakfu_sublimations.SOLVE else passives)
 
 
 def picks_sublimations_or_passives(sublimations, passives):
-    """True when the solver chooses sublimations or passives. Otherwise the solve keeps the
-    plain round loop and the whole time budget."""
+    """True when the solver chooses sublimations or passives."""
     return (sublimations == wakfu_sublimations.OPTIMISTIC
             or passives == wakfu_sublimations.SOLVE)
 
@@ -157,11 +141,7 @@ def rule(name):
 
 class DamageDealer(collections.namedtuple(
         'DamageDealer', 'elements reach defense damage_inflicted movement')):
-    """A damage role: the elements it casts, its reach and its defence weight.
-
-    movement: share of the turn's MP spent moving, 0 to 1; None spends none
-    and leaves the caster_does_not_move rule to say whether the caster stood still.
-    """
+    """A damage role; movement is the share of the turn's MP spent moving, 0 to 1, or None."""
 
     def __new__(cls, elements, reach, defense=None,
                 damage_inflicted=0, movement=None):
@@ -183,10 +163,7 @@ class DamageDealer(collections.namedtuple(
                                damage_inflicted, movement)
 
     def minimums(self, base):
-        """{stat key: lowest total, base included} every set of the role keeps.
-
-        base: {stat key: (low, high)}, wakfu_criteria.base_values.
-        """
+        """{stat key: lowest total, base included}; base is wakfu_criteria.base_values."""
         floors = {name.lower(): base[name.lower()][0]
                   for name in rule('resources_kept_at_base')}
         if self.reach == 'distance':
@@ -203,15 +180,7 @@ class DamageDealer(collections.namedtuple(
 class Role(collections.namedtuple(
         'Role', 'elements reach target content berserk movement damage_inflicted shares floors',
         defaults=((),))):
-    """What a build is for: the damage it casts and the components it is valued on.
-
-    elements: the damage elements, empty only when the role has no damage share. reach:
-    melee, distance or mixed (half of each). target: single, or area, where area damage rows
-    count area_targets times. content: pvm or pvp, for the hits the life takes. berserk:
-    the berserk conditions hold. movement and damage_inflicted: as in DamageDealer. shares:
-    {component: share >= 0}, see COMPONENTS; the value is the sum of share x log(component).
-    floors: ((stat key, lowest total), ...) the player asks for, base included.
-    """
+    """shares is {component: share >= 0}; floors is ((stat key, lowest total, base included), ...)."""
 
     def __new__(cls, elements, reach, target='single', content='pvm', berserk=False,
                 movement=None, damage_inflicted=0, shares=None, floors=()):
@@ -304,10 +273,7 @@ def bare_totals(base):
 
 
 def resource_ceiling(base):
-    """A bare character's totals with AP, MP and WP at their caps.
-
-    A class turn that deals nothing there deals nothing on any set.
-    """
+    """A bare character's totals with AP, MP and WP at their caps."""
     totals = bare_totals(base)
     for name, cap in OUT_OF_COMBAT_CAPS.items():
         totals[name.lower()] = cap
@@ -337,14 +303,7 @@ def turn_damage(role, totals):
 
 
 def value(role, level, totals, turn=None, content=None, armor_turn=0):
-    """sum over the role's components of share x log(component), see components().
-
-    role: a Role, or a DamageDealer (damage 1, life its defense). turn: a
-    wakfu_turn.TurnModel (the damage turn, whose best turn replaces AP x damage_factor) or
-    a wakfu_turn.RoleTurns; without one the damage is the closed form and the components that
-    need spells or scales are left out. content: the role's, unless given; armor_turn: the
-    class's self armor in one turn, taken from the turns' armor model when 0.
-    """
+    """Sum over the role's components of share x log(component); turn is a TurnModel, RoleTurns or None."""
     role, models, scales, armor_turn = _frame(role, level, totals, turn, content, armor_turn)
     total = 0.0
     for name in COMPONENTS:
@@ -367,11 +326,7 @@ def components(role, level, totals, turn=None, content=None, armor_turn=0):
 
 
 def linear_weights(role, level, totals, turn=None, content=None, armor_turn=0):
-    """{stat key: percent of value per point}, the slope of value just above totals.
-
-    Elemental mastery and resistance carry no weight of their own: the solver
-    adds the four element weights for them. The other arguments are those of value().
-    """
+    """{stat key: percent of value per point}; elemental mastery and resistance get none."""
     role, models, scales, armor_turn = _frame(role, level, totals, turn, content, armor_turn)
     weights = collections.Counter()
     for name in COMPONENTS:
@@ -385,8 +340,7 @@ def linear_weights(role, level, totals, turn=None, content=None, armor_turn=0):
 
 
 def _solve_weights(role, level, totals, turn=None):
-    """linear_weights for a solve, ferocity at or past the critical cap priced as its last
-    point below it: the model takes back what goes past (WakfuBuild._wasted_ferocity)."""
+    """linear_weights for a solve, ferocity past the critical cap priced as the last point under it."""
     from .wakfu_model import ferocity_room
 
     last = ferocity_room() - 1
@@ -397,9 +351,7 @@ def _solve_weights(role, level, totals, turn=None):
 
 
 def step_options(role, level, totals, turn):
-    """The resource_steps argument of a WakfuBuild, {} without any: the MP and WP totals from
-    which the damage turn deals more, each priced in percent of value. A spell that costs MP
-    adds nothing one MP short of its cost, so no slope at totals shows what it is worth."""
+    """The resource_steps of a WakfuBuild: the MP and WP totals where the damage turn deals more."""
     steps = {}
     for key in ('mp', 'wp') if turn is not None else ():
         def damage(number):
@@ -443,8 +395,7 @@ def _need(models, name):
 
 
 def _reaches(role, models):
-    """[(share of the damage, the role at that reach, its turn model or None)]; a reach
-    with no model is priced by the closed form."""
+    """[(share of the damage, the role at that reach, its turn model or None)]."""
     models = models or {}
     if role.reach == 'mixed':
         return [(0.5, role._replace(reach=reach), models.get(reach))
@@ -453,7 +404,7 @@ def _reaches(role, models):
 
 
 def damage_worth(role, totals, models=None):
-    """The damage component: the best damage turn, a mixed reach half melee and half distance."""
+    """The damage component; a mixed reach is half melee and half distance."""
     return sum(share * (model.damage(totals) if model is not None
                         else turn_damage(part, totals))
                for share, part, model in _reaches(role, models))
@@ -472,9 +423,7 @@ def damage_turn(turn, role):
 
 
 def weighted_role(role, t):
-    """The role with every share but the damage's multiplied by t: the role itself at 1 and,
-    with a damage share of 1, its damage alone at 0. The linear weights of the objective
-    ln(damage) + t x (value - ln(damage)) are those of this role."""
+    """The role with every share but the damage's multiplied by t."""
     role = as_role(role)
     return role._replace(shares={name: share if name == 'damage' else share * t
                                  for name, share in role.shares.items()
@@ -482,8 +431,7 @@ def weighted_role(role, t):
 
 
 def weighted_turn(turn, role, t):
-    """The turns of weighted_role(role, t), which price AP the way that role weighs it; a
-    TurnModel already prices damage alone."""
+    """The turns of weighted_role(role, t)."""
     if getattr(turn, 'models', None) is None:
         return turn
     return type(turn)(weighted_role(role, t), turn.level, turn.models, turn.scales)
@@ -634,8 +582,7 @@ def _weights(name, share, role, level, totals, models, scales, armor_turn):
 
 
 def _aptitude_most(structure, key, top):
-    """The most the aptitudes give of a stat at level top: each category's points go to the
-    abilities that give the most per point."""
+    """The most the aptitudes give of a stat at level top."""
     if not getattr(structure, 'aptitude_abilities', None):
         return 0
     table = wakfu_aptitudes.table(structure, top, False)
@@ -656,8 +603,6 @@ def _aptitude_most(structure, key, top):
 
 
 def _rune_most(structure, stat, item, position):
-    """The most the sockets of an item give of a stat at a position: every socket holds the
-    best rune."""
     sockets = wakfu_runes.sockets_of(item)
     if not sockets or not getattr(structure, 'shards', None):
         return 0
@@ -670,9 +615,7 @@ def _rune_most(structure, stat, item, position):
 
 
 def stat_scale(structure, key, top):
-    """The most a set could hold of a stat at level top, to scale a 1 + total / scale
-    component: over equipment positions the highest value of the stat among the items at or
-    below top, their sockets filled with the best rune, plus what the aptitudes give at top."""
+    """The most a set could hold of a stat at level top, the scale of a 1 + total / scale component."""
     stat = structure.get_stat_by_key(key)
     if stat is None:
         return 0
@@ -725,10 +668,7 @@ def _damage_weights(role, totals):
 class ModelRound(collections.namedtuple('ModelRound',
                                         'weights build worn totals value objective',
                                         defaults=(None,))):
-    """weights: what the round solved on; build: the landing totals and value use.
-
-    objective: the round's own objective on its set, None where it was not read.
-    """
+    """objective is the round's own objective on its set, or None."""
 
     @property
     def ids(self):
@@ -736,8 +676,7 @@ class ModelRound(collections.namedtuple('ModelRound',
 
     @property
     def key(self):
-        """What a round settled on: the pieces, the aptitude points, the runes, the
-        sublimations with their positions, the specials and the passives."""
+        """The pieces, aptitude points, runes, sublimations, specials and passives of a round."""
         runes = collections.Counter(
             (position, socket.rune, socket.tier)
             for position, sockets in self.worn.runes.items()
@@ -751,33 +690,7 @@ class ModelRound(collections.namedtuple('ModelRound',
 
 
 class ModelSolve(collections.namedtuple('ModelSolve', 'rounds best converged')):
-    """Every round of a model solve, the best by value, and whether it settled.
-
-    reason: why the last round gave no set (wakfu_model.INFEASIBLE or TIME_LIMIT), else None.
-    settled_by: 'key' when a round at the totals of the incumbent's set came back to it, 'gap'
-    when the gap certificate held, None when the loop stopped on neither. gap: the objective a
-    round gained over the incumbent's set on its own objective, the last one read, None before
-    any. crashed: (round number, message) of the round the solver died on, empty when none did;
-    the loop stops there and keeps the incumbent. They are attributes, so the three fields stay
-    what callers unpack. When sublimations or passives are picked, the first round is the
-    floor: the best set of a plain stage with the sublimations and passives solved on its
-    pieces, whose status is wakfu_model.STEPWISE; a crash in a later round of the plain stage
-    or in the floor's own solve counts as round 1 and the loop goes on. Only a round CBC proved
-    settles the loop. Another plain set solved the same way comes last when it beats every
-    round, and the solve is then not settled.
-
-    The damage floor's fields are None, 0 or empty without a floor. damage_floor: the floor
-    share the solve kept; damage_top: the most damage of the sets it saw; floor_seconds: the
-    seconds the floor's own work took (its damage stage, its damage set probe, its landings on
-    the bound and its weight search), which solve adds to the generic model's deadline;
-    floor_cut_seconds: the seconds the hard end took from the search without the floor, from
-    its round loop or, after a class turn, from the generic model's solve;
-    pre_floor: the final set of the search without the floor, judged and landed as the others;
-    pre_floor_value: that set's value before it was landed on the bound, the one the search
-    without the floor kept it by;
-    probes: one record per probe, {kind, t, pieces, damage, life, value, holds, seconds};
-    floor_timing: {stage: seconds} of the floor's parts.
-    """
+    """Rounds of a model solve; settled_by is 'key', 'gap' or None."""
 
     FLOOR_FIELDS = ('damage_top', 'damage_floor', 'floor_seconds', 'floor_cut_seconds',
                     'pre_floor', 'probes', 'floor_timing', 'pre_floor_value')
@@ -816,8 +729,7 @@ class SolverCrashed(RuntimeError):
 
 
 def _crashed_after(classed, crashes):
-    """The class turn's solve, not settled, with the generic model's crashed rounds counted
-    after its own."""
+    """The class turn's solve, with the generic model's crashed rounds counted after its own."""
     return ModelSolve(classed.rounds, classed.best, False, classed.reason, None, classed.gap,
                       classed.crashed + tuple((len(classed.rounds) + number, message)
                                               for number, message in crashes),
@@ -844,12 +756,7 @@ def land(structure, level, role, build, worn, turn=None, locked=(), class_id=Non
          state=None, aptitudes=None, battleground=False, levels=None,
          runes=None, rune_tier=None, sublimations=None, passives=None, opt_in=None,
          least_damage=None):
-    """(value, build, totals) of the best landing tried for a set's spread lines.
-
-    Each pass lands them on the weights at the totals the pass before gave. The
-    aptitude points, the runes, the sublimations and the passives of the set are held as
-    they are, so its totals keep them; the totals are the fight's.
-    """
+    """(value, build, totals) of the best landing tried for a set's spread lines; totals are the fight's."""
     from .wakfu_model import WakfuBuild
 
     totals = build.totals(worn)
@@ -871,12 +778,7 @@ def land(structure, level, role, build, worn, turn=None, locked=(), class_id=Non
 
 
 def element_starts(role):
-    """Weights that rank the role's elements in each order, for starting a landing from.
-
-    A spread line goes where the weights rank highest, and the player chooses that place,
-    so every order of the role's elements is a landing the game allows. A role without an
-    element has none.
-    """
+    """Weights that rank the role's elements in every order, to start a landing from."""
     chosen = [name for name in ELEMENTS if name in role.elements]
     if not chosen:
         return
@@ -891,12 +793,7 @@ def best_landing(structure, level, role, kept, turn=None, locked=(), class_id=No
                  state=None, aptitudes=None, battleground=False, levels=None,
                  runes=None, rune_tier=None, sublimations=None, passives=None, opt_in=None,
                  least_damage=None):
-    """The ModelRound of the best landing among the starts tried, the kept one on a tie.
-
-    The kept round is the baseline; for a role with elements the starts are the empty weights
-    and one weighting per order of its elements, each landed as land does, the highest value
-    winning. A set that carried a report is reported again on the landing that wins.
-    """
+    """The ModelRound of the best landing among the starts tried, the kept one on a tie."""
     from .wakfu_model import WakfuBuild
 
     if not kept.build.spread_lines(kept.worn):
@@ -933,8 +830,7 @@ def on_asked_elements(structure, level, role, kept, turn=None, locked=(), class_
                       state=None, aptitudes=None, battleground=False, levels=None,
                       runes=None, rune_tier=None, sublimations=None, passives=None, opt_in=None,
                       least_damage=None):
-    """The ModelRound kept with the mastery no spell of its turn reads moved to the role's
-    elements, kept itself when its value or its damage floor would lose by it."""
+    """The ModelRound with unread mastery moved to the role's elements, if nothing is lost."""
     from .wakfu_model import WakfuBuild
 
     if not role.elements or not kept.build.spread_lines(kept.worn):
@@ -963,8 +859,7 @@ def on_asked_elements(structure, level, role, kept, turn=None, locked=(), class_
 def land_on_floor(guard, one, structure, level, role, turn=None, locked=(), class_id=None,
                   state=None, aptitudes=None, battleground=False, levels=None, runes=None,
                   rune_tier=None, **extras):
-    """Round one landed again by best_landing on the bound of DamageFloor guard, a landing
-    and no solve, then seen by the guard: the set as the floor judges it."""
+    """Round one landed on the floor's bound, as the floor judges it."""
     one = best_landing(structure, level, role, one, turn, locked, class_id, state, aptitudes,
                        battleground, levels, runes, rune_tier, least_damage=guard.bound(),
                        **extras)
@@ -973,10 +868,7 @@ def land_on_floor(guard, one, structure, level, role, turn=None, locked=(), clas
 
 
 def _judged(guard, sets, relanded, top=None):
-    """sets as the floor of DamageFloor guard judges them: each one that breaks it landed again
-    by relanded. A landing can raise the top past what an earlier set was judged at, so they are
-    judged again until the top stops rising; top: the top they were last judged at, None when
-    they never were."""
+    """sets as the floor judges them, judged again until the top stops rising."""
     while top is None or guard.top > top:
         top = guard.top
         sets = [one if guard.holds(one.totals) else relanded(one) for one in sets]
@@ -988,80 +880,7 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
           battleground=False, levels=None, runes=wakfu_runes.OPTIMISTIC, rune_tier=None,
           sublimations=None, passives=None, opt_in=None, damage_floor=None, point=None,
           damage_top=None):
-    """Best set by value; each round solves on the tangent at a point of the sets found.
-
-    The first round linearizes at the bare character. When sublimations or passives are
-    picked, a plain stage on half the time left comes first, and its best set with the
-    sublimations and passives solved on its pieces is the incumbent. The rounds then run in two
-    steps, each at the totals of the incumbent, the best landed set, and once they stop
-    improving it, or give no set, the time left goes to the joint rounds. These climb on their
-    own from the same start, the first at the plain best's totals, so that the steps take
-    nothing from them when they have the time; at high levels the first ends on its clock with
-    less than the steps gave, and the rounds after it go on from the better set. The better of
-    the two climbs is the incumbent. The stage's other sets with them solved on their
-    pieces never steer the rounds; the best of them is kept when it beats every round. With
-    less than FLOOR_SECONDS left the plain stage is one round and its set is the floor as it
-    stands, so that a joint round which ends on its clock still leaves a legal set; the first joint
-    round then starts with MIN_ROUND_SECONDS left and the damage stage is skipped.
-    The loop then stops settled when a round CBC proved returns the incumbent's set, or when the
-    round's objective on its own set is within GAP_TOL of the incumbent's on the same objective;
-    the joint round at the plain best's totals settles nothing when the incumbent's differ, and
-    is followed by a round at those; a round that ended on its clock or was solved in steps
-    settles nothing; a round that does not improve and is not within GAP_TOL is followed by one
-    round at the midpoint of the two sets' totals, and the loop stops unsettled when that one does
-    not improve either. Otherwise the point moves toward each new set by 2/(k+2) of the way, a
-    Frank-Wolfe step, the rounds stop once a set comes back twice in a row, settled only when it
-    is the best one, solved again at its own totals, and the best round by value is kept. turn: a
-    wakfu_turn.TurnModel; each round then also prices every AP total by the
-    turn at that AP (TurnModel.ap_values) instead of one AP weight. The generic
-    model's best set, landed and valued on the turn, is then kept in place of
-    the rounds' best when it is worth more, so best may be none of the rounds, and the solve
-    is then not settled: no round came back to that set. A crash in
-    a round of the generic model leaves the solve not settled, crashed counting that round
-    after the class turn's; a crash on its first round keeps the class turn's rounds.
-
-    locked: (item id, position or None) pairs every set wears. deadline: a
-    time.monotonic() value; each CBC run is cut to what is left, and no round
-    starts with less than MIN_ROUND_SECONDS left, so the solve is then not settled.
-
-    class_id: the breed, whose pieces and base values count. state: the
-    PlayerState the pieces' player-state conditions are read against.
-    aptitudes, battleground, levels, runes, rune_tier, sublimations, passives and opt_in:
-    as in wakfu_model.WakfuBuild. The rounds that pick them run in two steps before the joint
-    round, and after it when it ends on its clock; the set they give has the status
-    wakfu_model.STEPWISE; such a round starts only with 2 x MIN_ROUND_SECONDS left, as does
-    every joint round after the floor, and the generic model's solve after a class turn only with
-    FLOOR_SECONDS left. No such round starts either with less left than the longest joint model of
-    the solve, or the two models of a round in steps, took to build, plus MIN_ROUND_SECONDS: the
-    solver's limit follows the clock, the build does not. A
-    plain round starts the solver from the best plain round so far; a joint round starts cold,
-    except when the plain stage has no set: any set that meets the minimums is then solved for
-    first, and the joint rounds start from it.
-    damage_floor: a damage preset's floor share (DamageFloor). A damage stage sets top first:
-    when sublimations or passives are picked, a stage of one round on the damage first from the
-    plain best's totals, with them solved on its pieces, after the plain stage; otherwise one
-    round on the damage first at the first round's totals, after that round. Damage first is the
-    role at the weight rule('damage_floor_weight_least') of its life term, so that the points
-    and slots the damage leaves free are never left unspent. Right after it the
-    damage set probe solves the pieces of the stage's set with the most damage once, at the
-    weight rule('damage_floor_weight_least') of the life term, so that the life those pieces
-    leave free is taken. The time of both is added to the deadline, never taken from it, except
-    that the deadline never passes the hard end: the deadline given plus rule('damage_floor_seconds')
-    and SOLVE_MARGIN_SECONDS. After a class turn the generic model's deadline gets back the floor's
-    seconds up to rule('damage_floor_seconds'). The seconds those caps take from the search
-    without the floor are floor_cut_seconds. The round loop
-    then runs as it does without a floor: no floor row, the incumbent by value, the same points,
-    starts and time. Every set the search saw is then landed again by best_landing on the floor's
-    bound, a landing and no solve, before the floor judges it, every plain set with its
-    sublimations and passives included, and judged again whenever a landing
-    raises the top, and best is DamageFloor.pick over every set seen, the generic model's after a
-    class turn included: when the pre-floor search's final set keeps the floor after
-    best_landing, the floored search never returns a set of lower value. That set is reported as
-    pre_floor. Only when no set of the round loop keeps the floor does the weight search run, up
-    to the hard end (see _weight_search). rounds are then the sets seen.
-    point: {stat key: total} the first round linearizes at, in place of the bare character.
-    damage_top: the most damage an earlier search of the same choices saw, which top starts at.
-    """
+    """Best set by value; locked is (item id, position or None) pairs, deadline a time.monotonic() value."""
     extras = _given(sublimations, passives, opt_in)
     if turn is None:
         return _solve(structure, level, role, forbidden, rounds, full_set,
@@ -1078,9 +897,7 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
                      levels, runes, rune_tier, damage_floor=damage_floor, point=point,
                      damage_top=damage_top, **extras)
     if deadline is not None and classed.damage_floor is not None:
-        # What the cap on floor_seconds takes from the generic solve: its time with all of the
-        # floor's seconds given back, less its time now. After a loop that ran to its cut clock
-        # this is the loop's own cut again, so the larger of the two is kept
+        # What the cap on floor_seconds takes from the generic solve, overlapping the loop's own cut
         now = time.monotonic()
         uncapped = deadline + sum((classed.floor_timing or {}).values()) - now
         left = deadline + classed.floor_seconds - now
@@ -1126,8 +943,7 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
 
     sets = list(classed.rounds) + [relanded(
         ModelRound(generic.weights, landed, generic.worn, totals, worth))]
-    # The set the search without the floor would have returned: the class turn's best merged
-    # with the generic model's
+    # The set the search without the floor would have returned
     before = classed.pre_floor if classed.pre_floor_value >= worth else sets[-1]
     judged = _judged(guard, sets, relanded)
     best = guard.pick(judged)
@@ -1189,9 +1005,7 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
     slowest = 0.0
 
     def extend(started, part):
-        """Counts the floor's own work since started and, until the round loop ends, gives its
-        time back to the loop, up to the hard end; what that cap takes is cut. No deadline is
-        read after the loop, so nothing is cut there."""
+        """Counts the floor's own work and gives its time back to the round loop, up to the hard end."""
         nonlocal deadline, spent, cut
         took = time.monotonic() - started
         spent += took
@@ -1208,8 +1022,7 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
                              state, aptitudes, battleground, levels, runes, rune_tier, **extras)
 
     def keep_staged(one):
-        """Sees a set of the damage stage and keeps it valued on the role, then landed again
-        on the bound when that lands it otherwise; the set as kept."""
+        """Keeps a set of the damage stage, landed on the bound when that changes it."""
         guard.see(one.totals)
         one = one._replace(value=value(role, level, one.totals, turn))
         staged.append(one)
@@ -1219,17 +1032,11 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         return again
 
     def probe_need():
-        """The time left a probe needs to start: the longest probe so far, else the rule's."""
         return max((one['seconds'] for one in probes),
                    default=rule('damage_floor_probe_seconds'))
 
     def probe(one, t, nearest, limit, keep, kind):
-        """(the set keep made of it, crashes) of one probe: the pieces of set one pinned,
-        everything else solved on the weights of weighted_role(role, t) at the totals of
-        nearest, a set on those pieces, from nearest's solution; limit: the monotonic
-        deadline of the solve. The role's minimums hold, MP, WP and a ferocity past the
-        critical cap at least at the knees of the pieces (_knees). The set is landed on the
-        bound, handed to keep, and recorded; None when the solver found none."""
+        """(the set keep made of it, crashes) of one probe on the pieces of set one, at weight t."""
         started = time.monotonic()
         at = nearest.totals
         wrole, wturn = weighted_role(role, t), weighted_turn(turn, role, t)
@@ -1271,8 +1078,7 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         return here, ()
 
     def damage_probe():
-        """The crashes of the damage set probe: one probe on the pieces of the staged set with
-        the most damage, at the least weight of the life term."""
+        """The crashes of one probe on the pieces of the staged set with the most damage."""
         if not staged:
             return ()
         started = time.monotonic()
@@ -1285,8 +1091,7 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         return more
 
     def damage_round(at):
-        """The crashes of one round on the damage first, at the least weight of the life term,
-        at point at, its set staged, then the damage set probe."""
+        """The crashes of one damage-first round at point at, then of the damage set probe."""
         started = time.monotonic()
         weights = _solve_weights(stage_role, level, at, stage_turn)
         options = {'moves_at': at}
@@ -1319,9 +1124,7 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         return damage_probe()
 
     def first_set():
-        """The crashes of a solve for any set that meets the minimums, kept in done: without a
-        plain set the joint round starts cold and may end on its clock with no set at all. When
-        it proves that no set meets them, reason says so and no round is solved."""
+        """The crashes of a solve for any set that meets the minimums."""
         nonlocal best, point, reason
         options = {} if turn is None else {
             'ap_values': turn.ap_values(point) if high is None else turn.ap_values(point, high)}
@@ -1543,15 +1346,7 @@ FLAT_KNEES = ('ferocity',)
 
 
 def _knees(guard, totals, own, minimums):
-    """{stat key: lowest total} the MP and WP of a probe on the pieces of a set keep, and its
-    ferocity where the set's critical chance is at its cap.
-
-    For each the knee of the set: the smallest total, at or below the one of totals, at which
-    the damage of totals with that total lowered still equals the set's damage, found by a
-    downward scan as TurnModel.ap_values scans. It is at least the role's minimum and at most
-    own, the set's total in the probe's model, so the set's own solution stays feasible.
-    Ferocity is kept only when one more point adds no damage and its knee is above the role's
-    minimum: a probe does not sell it below the cap, where each point costs damage."""
+    """{stat key: lowest total} of MP, WP and ferocity that a probe on a set's pieces keeps."""
     here = guard.damage(totals)
     knees = {}
     for key in KNEES + FLAT_KNEES:
@@ -1574,9 +1369,7 @@ def _knees(guard, totals, own, minimums):
 
 
 class _PieceSet:
-    """A piece set the weight search narrows: lo, the largest weight of the life term at which
-    it kept the floor, hi, the smallest at which it broke (1 until one did), and held, its
-    latest probe that kept the floor, the one the next probe starts from."""
+    """A piece set of the weight search: lo and hi are the life-term weights that kept and broke the floor."""
 
     def __init__(self, one, held, lo):
         self.one, self.held, self.lo, self.hi = one, held, lo, 1.0
@@ -1591,22 +1384,7 @@ def _pieces_of(one):
 
 
 def _weight_search(guard, seen, stage_set, probe, need, relanded, limit):
-    """The crashes of the search on the weight t of the life term, each set it lands added to
-    seen.
-
-    The objective is ln(damage) + t x (value - ln(damage)), t = 1 the value and t = 0 the
-    damage alone, so a weight between keeps pieces that carry the damage and gives the rest
-    to the life. Each probe pins the pieces of one set seen, solves everything else, and is
-    landed on the bound, so a set always comes back and is judged as it lands. The pieces are
-    those of stage_set['set'], the damage set the damage set probe has already solved at the
-    least weight, when that probe kept the floor, then of the sets seen that break it, the
-    most damage first, up to rule('damage_floor_weight_sets') probed in all; a set whose value
-    is not above the best set that keeps the floor is skipped, since a lower weight on fixed
-    pieces only gives value away. A new set is probed at the least weight and dropped when
-    that breaks the floor. Each kept set is then narrowed by bisection, the one with the most value
-    first, until its weights are rule('damage_floor_weight_step') apart. A probe starts only
-    when the time left before limit, a monotonic deadline or None, covers need() seconds; a
-    crash ends the search."""
+    """The crashes of the search on the life-term weight t; each set it lands is added to seen."""
     least = rule('damage_floor_weight_least')
     step = rule('damage_floor_weight_step')
 
@@ -1663,25 +1441,7 @@ def _weight_search(guard, seen, stage_set, probe, need, relanded, limit):
 
 
 def _floor(structure, level, role, shared, deadline, extras, common, high, locked_sets=None):
-    """(round, seeded, point, crashed) of the floor, (None, None, None, ()) when it is not run.
-
-    A plain stage on PLAIN_SHARE of the time left finds sets with sublimations and passives
-    left out. The floor is the better, on the systems model at the plain best's totals, of the
-    plain best itself and the plain best with sublimations and passives solved on its pieces;
-    the rounds after the floor climb from it. point: the plain best's totals. seeded is the
-    best of the floor and of every other distinct plain set (best plain value first) with
-    sublimations and passives solved on its pieces, each landed at its own totals; it never
-    steers the rounds. On the plain best's pieces they are solved again at the totals they gave, up
-    to REFITS times, nearer the best after one that gives less. Only the pieces are pinned, so each
-    locked solve holds the locked piece of a position alone. A solve after the first runs only with
-    FLOOR_SECONDS left, and the first is skipped when the plain stage left no time for it.
-    With less than FLOOR_SECONDS left the plain stage is one round and no locked solve runs, so
-    the floor is the plain set itself. That round may take all the time but the
-    MIN_ROUND_SECONDS of a joint round, and all of it when less than two of them are left.
-    crashed: (1, message) of each crash in a later round of the plain stage or in a locked
-    solve, as both build round 1. locked_sets: a list that gets the ModelRound of every locked
-    solve, for a damage floor to judge: the best by value may break one that another keeps.
-    """
+    """(round, seeded, point, crashed) of the floor, (None, None, None, ()) when it is not run."""
     from .wakfu_model import STEPWISE, WakfuBuild
 
     short = deadline is not None and deadline - time.monotonic() < FLOOR_SECONDS
@@ -1777,13 +1537,7 @@ def _floor(structure, level, role, shared, deadline, extras, common, high, locke
 
 
 def _in_steps(structure, level, weights, common, locked, options, extras, best, deadline):
-    """(build, worn, seconds) of one round solved in two steps, worn None when a step gave no set
-    and seconds what building the models of its steps took.
-
-    Step 1 is the model without sublimations and passives, the incumbent's counted as lines no
-    choice changes, and it picks the pieces; it starts from the incumbent's values. Step 2 is the
-    whole model on those pieces, pruned to them, and starts from step 1's values.
-    """
+    """(build, worn, seconds) of one round solved in two steps: pieces first, then the whole model."""
     from .wakfu_model import WakfuBuild
 
     held = {} if best is None else best.build.held_lines(best.worn)

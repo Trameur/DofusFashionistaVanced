@@ -152,8 +152,7 @@ def answered(char, scale):
 
 
 def _first_set(asked, deadline, ends, longest=SEARCH_SECONDS):
-    """The set of the Standard search, or of one on all the time left when that one ends on its
-    clock without a set."""
+    """The set of the Standard search, or of one on all the time left when that one times out."""
     try:
         return asked.run(deadline, longest=longest)
     except NoSet as none:
@@ -164,17 +163,12 @@ def _first_set(asked, deadline, ends, longest=SEARCH_SECONDS):
 
 
 def _from_set(solution):
-    """What a search that goes on from a set starts with: its totals, and the most damage seen,
-    so that its floor is not under the one beats() compares the two sets on."""
+    """What a continued search starts with: the set's totals and the most damage seen."""
     return {'point': collections.Counter(solution.totals), 'damage_top': solution.damage_top}
 
 
 def _go_on(asked, deadline, scale, held):
-    """The best set of a search `scale` times as long as the Standard one. It starts from the
-    remembered set, else from the one of a Standard search, so that more time never gives a
-    lesser set. The time left goes to a search from the totals of that set, and to one more
-    each time a better set comes. When the first of them ends without a set nor a proof, the
-    set it started from keeps its own scale."""
+    """The best set of a search `scale` times the Standard one, never lesser than a shorter one's."""
     ends = time.monotonic() + SEARCH_SECONDS * scale
     best = first = held if held is not None else _first_set(asked, deadline, ends)
     while not is_finished(best) and ends - time.monotonic() >= GO_ON_SECONDS:
@@ -194,9 +188,7 @@ def _go_on(asked, deadline, scale, held):
 
 
 def search(asked, deadline, fresh=False, scale=1):
-    """The set of the build's choices: the remembered one when it was searched as long, else
-    the better of it and a new solve; always a new solve when `fresh`. A solve that ends without
-    a set nor a proof leaves the remembered one, still to be searched as long."""
+    """The remembered set if searched as long, else the better of it and a new solve."""
     held = MEMORY.get(asked.key)
     if not fresh and answers(held, scale):
         return held
@@ -249,8 +241,7 @@ def _reachable(asked, deadline, **changes):
 
 
 def closest(asked, deadline):
-    """The set that misses the minimums by the least; NoSet when the minimums are not what
-    leaves the build without one, or on time."""
+    """The set missing the minimums by least; NoSet when the minimums are not the cause or on time."""
     key = closest_key(asked.key, asked.choices)
     held = MEMORY.get(key, CLOSEST)
     if held is not None:
@@ -289,8 +280,7 @@ def _off_hand_back(structure, stored, worn):
 
 
 def with_piece(structure, stored, position, item_id):
-    """{slot: item id} of the stored pieces the game still has, with one put in, or taken off
-    for item_id None. The off-hand comes back when a two-handed weapon leaves."""
+    """{slot: item id} of the stored pieces still in the game, with one put in or taken off."""
     worn = {place: ident for place, ident in stored.item_per_slot.items()
             if not getattr(structure.get_item_by_id(ident), 'removed', True)}
     worn.pop(position, None)
@@ -348,9 +338,7 @@ def worn_before(asked, stored, worn):
 
 
 def change_piece(asked, stored, position, item_id, deadline):
-    """The stored set with one piece put in, or taken off for item_id None. The build finds
-    again the set it had with the same pieces; else the runes, the sublimations, the aptitudes
-    and the passives are solved again around them."""
+    """The stored set with one piece put in or taken off; the rest is solved again around it."""
     worn = with_piece(asked.structure, stored, position, item_id)
     found = worn_before(asked, stored, worn)
     if found is None:

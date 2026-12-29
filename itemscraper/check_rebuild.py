@@ -56,10 +56,7 @@ for path in (PROJECT_ROOT, CURRENT_DIR, os.path.join(PROJECT_ROOT, 'fashionistap
 from fashionistapulp.fashionista_config import get_items_db_path  # noqa: E402
 from fashionistapulp.game_versions import dofus_versions
 
-# The Dofus versions, from the registry rather than a list written out
-# by hand. A version added there and missed here is a version this
-# quietly skips, which is the whole failure the registry exists to end.
-# Wakfu is not among them: it is not a Dofus version.
+# Wakfu is not a Dofus version
 VERSIONS = tuple(dofus_versions())
 # dofus3 keeps its committed copy in the dump and builds items.db from it.
 COMMITTED = {
@@ -86,12 +83,7 @@ def committed_bytes(path, rev='HEAD'):
 
 
 def _items_columns(text):
-    """Column names of the items table, in order, from the dump's own schema.
-
-    Reading the schema rather than counting from the end is the point: the old
-    parser guessed a position, the `skin` column arrived, and the guess landed
-    on `removed` without anyone noticing.
-    """
+    """Column names of the items table, in order, from the dump's own schema."""
     start = text.find('CREATE TABLE "items" (')
     if start < 0:
         return []
@@ -113,10 +105,7 @@ def _unquote(value):
 
 
 def _sql_values(payload):
-    """Split an INSERT payload on its top-level commas.
-
-    Item names carry commas and doubled quotes, so str.split is not enough.
-    """
+    """Split an INSERT payload on top-level commas; item names hold commas and doubled quotes."""
     values, buffer, quoted, i = [], [], False, 0
     while i < len(payload):
         char = payload[i]
@@ -248,10 +237,6 @@ def main(argv=None):
     parser.add_argument('--only', help='one game version')
     parser.add_argument('--tolerance', type=float, default=0.03,
                         help='share of rows a table may lose without a word')
-    # Once a bad dump is committed it becomes the reference and HEAD sees
-    # nothing. The Touch pet numbering went that way: broken on the 15th,
-    # committed the same hour, and only a comparison with the day before
-    # showed the 82 pets that had changed owner.
     parser.add_argument('--since', default='HEAD', metavar='REV',
                         help='compare against this revision instead of HEAD')
     args = parser.parse_args(argv)

@@ -32,13 +32,7 @@ UINT = -6
 VECTOR = -99
 NO_RECORD = (-1, struct.unpack('>i', b'\xaa\xaa\xaa\xaa')[0])
 
-# Ankama's serialiser writes the four-letter word "null" rather than an empty
-# string when a String field holds nothing. The dofusdude mirror normalises it
-# to the empty string, and matching that is what makes a table decoded here
-# interchangeable with the ones already in the dump: decoded this way, our
-# Spells.d2o reproduces the mirror's spells.json on all 15655 records, field
-# for field. Keeping the marker instead would disagree on 24388 fields and
-# prove nothing.
+# The client writes "null" for an empty String; the dofusdude mirror writes ""
 NULL_STRING = 'null'
 NULL_STRING_AS = ''
 
@@ -120,8 +114,7 @@ def _read_value(kind, reader, classes):
     if which == VECTOR:
         return [_read_value(inner, reader, classes)
                 for _ in range(reader.int32())]
-    # Anything else is a class id, but the record names its own class again,
-    # so the declared one is only a hint and the stream decides.
+    # The record names its own class, so the declared one is only a hint
     return _read_record(reader, classes)
 
 

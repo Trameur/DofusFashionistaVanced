@@ -21,20 +21,15 @@ STANCE_PIXELS_PER_UNIT = 1.0
 PAD = 2
 SAMPLES = 3
 
-# The standing idle, its name carrying the breed number. The same skeletons also
-# carry AnimStatiqueExploRetro (older stance) and AnimStatiqueCombat (fists up,
-# two orientations). Riders and mounts spell the idle AnimStatique_<orientation>.
+# Standing idle, named with the breed number; riders and mounts use AnimStatique_<orientation>
 ANIMATIONS = (re.compile(r'^AnimStatiqueExploNewAge\d*_(\d)$'),
               re.compile(r'^AnimStatique_(\d)$'),
               re.compile(r'^AnimStatiqueExplo0_(\d)$'))
-# Bellaphone's own skeleton only fights: it stands in the animation all classes share.
+# Bellaphone's skeleton only fights, so it stands in the animation all classes share
 CLASS_BONES = re.compile(r'^1-\d+-static$')
 SHARED_BONES = '1-static'
 
-# Flag bitfield. Bit 4 marks a record, bit 5 says its node index is real, bit 0
-# that a symbol id follows, bit 2 that four bytes of colour sit before the
-# matrix. So a record is 36 or 40 bytes, and the ones without bit 5 are drawings
-# of the bone itself.
+# Flags: bit 4 record, bit 5 node index, bit 0 symbol id, bit 2 colour bytes (36 or 40 bytes)
 FLAG_RECORD = 0x10
 FLAG_NODE = 0x20
 FLAG_SYMBOL = 0x01
@@ -115,8 +110,7 @@ class Skin(object):
                 if name not in inner or not INNER_PIECE.match(name)]
 
     def paint_list(self, name):
-        """What the part paints, in order: (colour slot, triangles) or
-        (node, matrix) where another skin may draw instead."""
+        """What the part paints, in order: (colour slot, triangles) or (node, matrix)."""
         part, out = self.parts[name], []
         chunks, after = iter(part['skinChunks']), 0
         for at, entry in enumerate(part['DisplayListEntry']):
@@ -283,8 +277,7 @@ def bake_layer(faces, textures, ppu=PIXELS_PER_UNIT):
 
 
 def bake_skin(skin, names=None, ppu=PIXELS_PER_UNIT):
-    """The pictures of a skin by (part, layer) and, per part, its layers in
-    paint order: a picture with its colour slot, or a shared node with its place."""
+    """The pictures of a skin by (part, layer), and each part's layers in paint order."""
     textures = [_premultiplied(texture) for texture in skin.textures]
     images, manifest = {}, {}
     for name in skin.drawn_names() if names is None else names:
@@ -320,8 +313,7 @@ class _Geometry(object):
 
 
 def _recoloured(times, plus):
-    """What a row adds to its matrix: nothing, its alpha, or its alpha, three
-    factors and four additions. 127 is one."""
+    """What a row adds to its matrix: nothing, alpha, or alpha, factors and additions; 127 is one."""
     if times[:3] + plus == PLAIN[0][:3] + PLAIN[1]:
         return () if times[3] == 127 else times[3:]
     return times[3:] + times[:3] + plus
@@ -359,8 +351,7 @@ class Bone(object):
         raise ValueError('%s is not a bone' % path)
 
     def _offsets(self, animation):
-        """The block offsets. The header counts the table first and the frames
-        last, and the two differ: reading `frames` entries walks past the table."""
+        """The block offsets; the header counts the table first and the frames last."""
         raw = self.animations[animation]
         table, _records, _unused, frames = struct.unpack_from('<4H', raw, 0)
         table = min(table, max(0, (len(raw) - 8) // 4))
@@ -377,9 +368,7 @@ class Bone(object):
         return raw, offsets[index], end
 
     def frames(self, animation):
-        """Every frame as (node or drawing or None, rows it covers, place),
-        in paint order. The place is a matrix, then what `_recoloured` tells.
-        A record holds only what changed in its slot since the frame before."""
+        """Every frame as (node, drawing or None, rows covered, place), in paint order; records are deltas."""
         raw = self.animations[animation]
         count, slots, labels = struct.unpack_from('<3H', raw, 0)
         at = 8
@@ -413,11 +402,7 @@ class Bone(object):
 
 
 class Mount(Bone):
-    """A mount keeps its own art in its bone bundle.
-
-    Its records carry no node name: the symbol is the index into the bundle's
-    `graphics` table, which also names the mesh to index into.
-    """
+    """A mount keeps its art in its bone bundle, indexed by symbol through `graphics`."""
 
     def __init__(self, path):
         env = _unity().load(path)
@@ -453,11 +438,7 @@ class Mount(Bone):
         return holder, part['name']
 
     def key_frame(self, animation):
-        """The mount's pieces in paint order.
-
-        Only a record with the symbol bit carries art; one without it names the
-        pieces that follow, which is where their colour slot comes from.
-        """
+        """The mount's pieces in paint order; only records with the symbol bit carry art."""
         raw, start, end = self._bounds(animation, 0)
         out, pos, named = [], start, ''
         while pos + HEADER <= end:
@@ -484,8 +465,7 @@ class Mount(Bone):
         return out
 
 
-# A bone or skin id as it may appear in a file name. Ascii only: \w matches
-# letters no filesystem should have to reason about.
+# A bone or skin id as it may appear in a file name, ASCII only
 SAFE_ID = re.compile(r'\A[A-Za-z0-9_-]{1,64}\Z')
 STANCE = re.compile(r'\Astance-([0-9]{1,2})\Z')
 OWN_ART = re.compile(r'\A[a-z0-9]{1,16}-[0-9]{1,9}\Z')
@@ -496,8 +476,7 @@ class UnsafeAssetId(ValueError):
 
 
 def _safe_id(value):
-    """The id, once proven to be a single harmless path component. These ids
-    all reach here from a url."""
+    """The id, once proven a single harmless path component; ids come from URLs."""
     token = str(value)
     if not SAFE_ID.match(token):
         raise UnsafeAssetId(token)
@@ -633,10 +612,7 @@ def _skin_cache(skin_id):
 
 
 def pack_atlas(pieces, gap=1):
-    """Lay the baked pieces out in rows, tallest first, on one square-ish sheet.
-
-    Returns (atlas image, {name: (x, y)}).
-    """
+    """(atlas image, {name: (x, y)}) of the pieces laid out in rows, tallest first."""
     from PIL import Image
     order = sorted(pieces, key=lambda name: -pieces[name].height)
     total = sum(pieces[name].width * pieces[name].height for name in order)
@@ -746,7 +722,7 @@ def ensure_skin(skin_id):
         return manifest
 
 
-# In the cache file name. Nothing expires it, so a decoder change needs a bump.
+# In the cache file name; nothing expires it, so a decoder change needs a bump
 POSE_FORMAT = 6
 MOUNT_FORMAT = 5
 SKIN_FORMAT = 7
@@ -757,8 +733,7 @@ def _pose_path(bone_id):
 
 
 def pose_of(frames):
-    """The nodes with how many of the next rows they cover, the matrices, and per
-    frame the pairs (node, matrix) in paint order."""
+    """Nodes with the rows they cover, matrices and per frame (node, matrix) pairs in paint order."""
     nodes, places, out = {}, {}, []
     for frame in frames:
         named = [bool(name and matrix) and not name.startswith('carried_')
@@ -831,14 +806,12 @@ def asset_token():
 
 
 def asset_formats():
-    """The format numbers the cache file names carry, so the client can ask for
-    a file nginx serves from disk."""
+    """The format numbers of the cache file names, which nginx serves from disk."""
     return {'pose': POSE_FORMAT, 'mount': MOUNT_FORMAT, 'skin': SKIN_FORMAT}
 
 
 def expected_skins():
-    """Every skin the site can ask for: class bodies and heads, plus the skin of
-    every item in the versions that have art."""
+    """Every class body, head and item skin the site can ask for."""
     from chardata.character_look import VERSIONS_WITH_ART, _breed_looks
     from fashionistapulp.structure import get_structure
     wanted = set()
@@ -854,8 +827,7 @@ def expected_skins():
 
 
 def cache_report():
-    """What the preview would find on this machine. Production ships no bundles
-    and bakes nothing, so a missing cache draws nothing and raises nothing."""
+    """What the preview finds here; production ships no bundles and bakes nothing."""
     root = os.path.join(cache_dir(), 'parts')
     baked = set()
     try:
@@ -944,8 +916,7 @@ def look_files(look, stamps=None):
 
 
 def preload_links(look):
-    """The urls the preview will ask for. They must match the names the client
-    builds, or the browser fetches everything twice."""
+    """The urls the preview asks for, which must match the client's names."""
     if not look:
         return []
     base = '/character'
@@ -982,8 +953,7 @@ def _versioned(request, fingerprint, response):
 
 
 def _same_format(fmt, current):
-    """The format in the url names the file on disk; another one is a stale
-    client asking for art this build cannot produce."""
+    """The format in the url names the file on disk; another one is a stale client."""
     return fmt is None or fmt == str(current)
 
 

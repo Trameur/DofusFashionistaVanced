@@ -46,10 +46,7 @@ def may_be_deleted(user):
 
 
 def destroy_account(user_pk, check=None):
-    """Removes the account and detaches its builds. None when there is nothing to remove.
-
-    A DatabaseError leaves everything as it was.
-    """
+    """Removes the account and detaches its builds; None when there is nothing to remove."""
     with transaction.atomic():
         user = User.objects.select_for_update().filter(pk=user_pk).first()
         if user is None:
@@ -121,11 +118,7 @@ def blanked_builds():
 
 def purge_detached_builds(build_ids, batch_size=PURGE_BATCH_SIZE,
                           budget=PURGE_BUDGET_SECONDS, clock=time.monotonic):
-    """Deletes these builds, only while they are still detached and flagged.
-
-    Stops when the budget is spent or the database refuses; what is left stays
-    hidden. Answers how many builds were deleted.
-    """
+    """Deletes these builds while still detached and flagged; answers how many were deleted."""
     started = clock()
     ids = list(build_ids)
     removed = 0

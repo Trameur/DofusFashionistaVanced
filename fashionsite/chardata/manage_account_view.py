@@ -143,7 +143,7 @@ def _email_change_outcome(outcome):
 def _link_still_holds(user, change, token):
     moment, counts = change.get('at'), (0,)
     if moment is None:
-        # Mailed before 'at' was in it, with a count of the changes instead: can go after 2027-01-31
+        # Links mailed before 'at' existed carry a change count instead
         moment, counts = signing.b62_decode(token.split(':')[-2]), range(10)
     return (any(constant_time_compare(change['current'], _account_fingerprint(user, applied))
                 for applied in counts)

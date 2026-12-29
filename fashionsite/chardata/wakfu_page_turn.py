@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The best turn of a Wakfu build: the result page and the spell pages both read it here,
-with the same spells, critical values and cast limits."""
+"""The best turn of a Wakfu build, shared by the result and spell pages."""
 
 import collections
 import itertools
@@ -96,9 +95,7 @@ def gauge(found):
 
 def damage_turn(class_id, level, elements, reach, totals, target='single', movement=None,
                 orientation='front', berserk=False, only=None):
-    """The Found of the best damage turn, None without an element or a range; both ranges give
-    the better of the two. only: ids of the spells of a deck, None for every spell of the
-    class."""
+    """The best damage Found, None without an element or range; only limits to a deck's spell ids."""
     if not elements or reach is None:
         return None
     level = min(level, data.TOP_LEVEL)
@@ -127,8 +124,7 @@ def damage_turn(class_id, level, elements, reach, totals, target='single', movem
 
 
 def best_turn(asked, totals, class_id, level, deck, limits=None):
-    """The Found of the settings, None when they miss an element or a reach.
-    limits: {spell id: casts}, from cast_limits."""
+    """The Found of the settings, None without an element or reach; limits is {spell id: casts}."""
     if asked.reach is None:
         return None
     if asked.goal == DAMAGE:
@@ -168,11 +164,7 @@ def best_turn(asked, totals, class_id, level, deck, limits=None):
 
 
 def with_an_answer(asked, totals, class_id, level, deck, limits=None):
-    """The settings on their own goal when it gives a figure, else on the armor for allies or the
-    heal that gives the most, else on the armor for the caster, else on the damage. A support
-    opens on the greatest of its armor for allies and its heals.
-    The range is the one that gives the most and, when both give the same, the one the set has
-    the most mastery of."""
+    """The settings on their own goal when it gives a figure, else another goal, else damage."""
     for goals in (HELP if asked.goal == ALLY_ARMOR else (asked.goal,), HELP,
                   (SELF_ARMOR,), (DAMAGE,)):
         answers = []

@@ -5,10 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Staff-only dashboard with lightweight moderation and site tools.
-
-A non-admin gets a plain 404 on every entry point, not a 403.
-"""
+"""Staff-only dashboard with moderation and site tools; a non-admin gets a plain 404."""
 import hashlib
 from collections import defaultdict
 from datetime import timedelta
@@ -68,7 +65,6 @@ def _pending_report_count():
 
 def _moderation(week_ago):
     """The reported comments, the recent feed and the at-a-glance numbers."""
-    # --- Reported comments still awaiting a decision -------------------------
     pending_comment_ids = list(
         CommentReport.objects.filter(processed=False)
         .values_list('comment_id', flat=True).distinct())
@@ -98,7 +94,6 @@ def _moderation(week_ago):
                 'build_url': _build_url(c.build),
             })
 
-    # --- Recent comments (moderation feed) ----------------------------------
     recent_comments = []
     for c in (BuildComment.objects
               .select_related('user', 'user__useralias', 'build')
@@ -110,7 +105,6 @@ def _moderation(week_ago):
             'build_url': _build_url(c.build),
         })
 
-    # --- At-a-glance stats --------------------------------------------------
     stats = {
         'users_total': User.objects.count(),
         'users_new_7d': User.objects.filter(date_joined__gte=week_ago).count(),
@@ -422,8 +416,7 @@ def _posted_id(text):
 
 
 def _donation_action(action, posted):
-    """Decide a Ko-fi donation: donation_link onto an account, donation_anonymous, donation_undo a link.
-    A donation in another currency needs its coffees with either of the first two."""
+    """Decide a Ko-fi donation; one in another currency needs its coffees."""
     unknown = JsonResponse({'error': 'This donation was already decided. Reload the list.'}, status=404)
     donation_id = _posted_id(posted.get('donation'))
     if donation_id is None:
@@ -463,10 +456,7 @@ def _donation_action(action, posted):
 
 @require_POST
 def admin_supporter_action(request):
-    """Note a donation. action = add | set | remove for an account (name the site shows or #<user id>;
-    the first two take a since and the donor's kofi_name, both optional),
-    anonymous for a donor without one (coffees and since only), link to move such an entry (entry)
-    onto an account, remove_entry to drop it. The donation_ actions are for what Ko-fi sent."""
+    """Note a donation: action = add, set, remove, anonymous, link or remove_entry."""
     _require_admin(request)
     action = request.POST.get('action')
     if action in ('donation_link', 'donation_anonymous', 'donation_undo'):
@@ -558,17 +548,7 @@ def admin_comment_action(request):
 
 
 def provenance(request):
-    """Where the readers of the last 7 and 30 days came from.
-
-    The site has always known how many people come and nothing at all about how
-    they found it -- and 77 % of its search clicks are people typing its own
-    name, so "how they found it" is the only question that matters for growth.
-    This reads the table VisitSourceMiddleware fills, which holds a count per
-    day and per provenance and nothing about any person.
-
-    Admin-only, like every other page here: it is an instrument for the owner,
-    not a public dashboard.
-    """
+    """Where the readers of the last 7 and 30 days came from."""
     _require_admin(request)
 
     from django.db.models import Sum
@@ -599,9 +579,6 @@ def provenance(request):
             'hidden': max(0, len(rows) - 40),
             'total': total,
             'support_clicks': clicks,
-            # The number the whole instrument exists to produce. Below the
-            # threshold written down in advance, courting content creators is
-            # not worth the evenings it would cost.
             'support_rate': round(100.0 * clicks / total, 3) if total else None,
             'robots': admin_stats.robots(VisitSource.objects.filter(day__gte=since, day__lte=today),
                                         total),

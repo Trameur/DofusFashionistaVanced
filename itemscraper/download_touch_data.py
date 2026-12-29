@@ -19,10 +19,7 @@ FALLBACK_DATA_URL = touch_channels.fallback_data_url('login')
 # The data API does not gate on the UA.
 USER_AGENT = "Dofus/2 CFNetwork"
 
-# ShieldModelsLevels says how many ranks each shield model has: the transform
-# reads a shield's final line off it (models 1 to 5 have 100 ranks, the
-# TemporiX Shield of Infinity's model 7 has 1000). It carries no name, so it is
-# fetched in the primary language only.
+# ShieldModelsLevels holds each shield model's rank count; no names, so primary language only
 DEFAULT_CLASSES = [
     'Items', 'ItemSets', 'ItemTypes', 'Effects', 'Recipes', 'Breeds', 'Monsters',
     'ShieldModelsLevels', 'Documents',
@@ -30,14 +27,12 @@ DEFAULT_CLASSES = [
 
 NAME_TABLES = ('Items', 'ItemSets', 'ItemTypes', 'Monsters', 'Recipes')
 
-# Languages this scraper knows how to ask for. Which of them Touch still
-# SERVES is read from the live config at run time, never assumed: see
-# served_languages below.
+# The languages Touch still serves are read from its config at run time
 ALL_LANGS = ['fr', 'en', 'es', 'pt', 'de']
 
 
 def served_languages(lang: str = 'fr', channel: str = touch_channels.DEFAULT_CHANNEL) -> set:
-    """The languages Touch still serves, from its own config; a dropped language is answered in English with no marker, and an empty set means unreadable, so the caller skips nothing"""
+    """Languages Touch serves; a dropped one is answered in English, an empty set means unreadable."""
     try:
         resp = requests.get(f"{touch_channels.config_url(channel)}?lang={lang}",
                             headers={'User-Agent': USER_AGENT}, timeout=30)
@@ -118,8 +113,7 @@ def main(argv=None):
             print(f"  FAILED {cls} ({args.lang}): {exc}", file=sys.stderr)
             failures += 1
 
-    # Other languages: only the name-bearing tables (Recipes carries the
-    # localized jobName).
+    # Other languages carry only the name tables
     if args.all_langs:
         name_tables = [c for c in NAME_TABLES if c in args.classes]
         served = served_languages(args.lang, args.channel)
@@ -127,8 +121,7 @@ def main(argv=None):
             if lang == args.lang:
                 continue
             if served and lang not in served:
-                # Asking anyway would hand us the failover language and
-                # overwrite a real translation with it.
+                # A dropped language is answered in the failover one
                 print(f"  ! {lang} is no longer in serverLanguages "
                       f"({', '.join(sorted(served))}); keeping the "
                       f"{lang} files already on disk", file=sys.stderr)

@@ -78,12 +78,10 @@ HERE = Path(__file__).resolve().parent.parent
 DOFUS_DB = HERE / 'fashionistapulp' / 'fashionistapulp' / 'items.db'
 WAKFU_DB = HERE / 'fashionistapulp' / 'fashionistapulp' / 'items_wakfu.db'
 
-# The site reads names in these five; the data only carries four, and the
-# decoder has already put English under 'de'.
+# The data carries four of these five languages; English is already under 'de'
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
-# A slot a build fills. The rest (costumes) is kept out of the item table
-# rather than carried and then filtered everywhere downstream.
+# Costumes are not a build slot
 GEAR = set(SOLVED_SLOTS)
 
 
@@ -412,11 +410,7 @@ def write_shards(conn, item, effects, stat_ids, socketed, counts):
 
 
 def write_breeds(conn, dump, stat_ids, counts, defaults=None):
-    """Fill breeds and their base values; the set of breed names.
-
-    A stat the breed record does not carry starts at the client's default for that
-    characteristic, when it is not 0.
-    """
+    """Fill breeds and their base values, defaulting to the client's defaults; the set of breed names."""
     by_key = {key.lower(): number for key, number in stat_ids.items()}
     start = {}
     for name, value in sorted((defaults or {}).items()):
@@ -473,12 +467,7 @@ def write_labels(conn, dump, counts):
 
 
 def screen(item, stat_keys, breed_names, gear_ids, counts):
-    """The derivation of one item's EQUIP text, or None when it has none.
-
-    Raises CriteriaError, naming the item, on anything the screen does not
-    know: an unreviewed kind or property, a text that does not parse, a
-    function outside the four classes or a shape the derivation refuses.
-    """
+    """The derivation of one item's EQUIP text, or None; CriteriaError on anything unknown."""
     try:
         for kind in item.get('other_criteria') or {}:
             if kind not in wakfu_criteria.REVIEWED_KINDS:
@@ -688,9 +677,7 @@ CLIENT_TEXT_TABLES = (
     ('INSERT INTO action_texts (action, language, text) VALUES (?, ?, ?)',
      ('action_texts',), 'SELECT DISTINCT action FROM effects'),
 )
-# (insert statement, the text family, whether its ids are numbers): every id or key of the
-# family is written, whatever the parent tables hold: job_names holds 14 of the 15 jobs
-# and breeds 19 of the 20 classes
+# Written for every id of the family: the parent tables miss some jobs and classes
 CLIENT_FREE_TEXT_TABLES = (
     ('INSERT INTO client_job_names (job, language, name) VALUES (?, ?, ?)',
      'job_names', True),
@@ -969,11 +956,7 @@ def write_spells_pets_and_monsters(conn, tables, item_ids, counts):
 
 
 def write_client_pictures(conn, tables, decoded, counts):
-    """Fill client_pictures: the file number or key the client draws for each row.
-
-    An item gfx or a monster picture of 0 or less names no file, and neither does an
-    empty state key.
-    """
+    """Fill client_pictures; a picture id of 0 or less or an empty state key names no file."""
     def add(family, ident, picture):
         conn.execute('INSERT INTO client_pictures (family, id, picture) VALUES (?, ?, ?)',
                      (family, ident, str(picture)))
@@ -1005,8 +988,7 @@ def write_client_pictures(conn, tables, decoded, counts):
 
 
 def store_plain_line_breaks(conn):
-    """The game's files write \\r\\n in some texts and conditions, which a dump written in text
-    mode on Windows reads back as two line breaks."""
+    """The game's files write \\r\\n in some texts, which a text-mode dump on Windows reads as two breaks."""
     for (table,) in conn.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table'"
             " AND name NOT LIKE 'sqlite_%'").fetchall():
@@ -1018,8 +1000,7 @@ def store_plain_line_breaks(conn):
 
 
 def build(dump_path, db_path, out_dir='itemscraper/wakfu_raw', client_dir=None):
-    # Built beside the database and swapped in last, so a failure keeps the old one.
-    # The name is the one load_item_db.py uses, which .gitignore covers
+    # The name load_item_db.py uses, which .gitignore covers
     temp_path = db_path.with_name('%s.tmp.%d' % (db_path.name, os.getpid()))
     for stale in db_path.parent.glob(db_path.name + '.tmp.*'):
         try:
@@ -1051,10 +1032,7 @@ def build_into(dump_path, db_path, conn, out_dir, client_dir):
     create_tables(conn)
     counts = collections.Counter()
 
-    # The item types, under Ankama's own ids and names, with the positions each
-    # one fills beside them. A Ring has two rows there and everything else has
-    # one, which is the slot count Dofus keeps by hand in
-    # TYPE_NAME_TO_SLOT_NUMBER.
+    # Ankama's item type ids and names; a Ring fills two positions, every other type one
     types = {}
     for item in dump['equipment']:
         positions = sorted(p for p in item['positions'] if p in GEAR)
@@ -1064,8 +1042,7 @@ def build_into(dump_path, db_path, conn, out_dir, client_dir):
                  for language, text in (item.get('type_name') or {}).items()}
         types.setdefault(item['type_id'], (names, positions))
     for type_id, (names, positions) in sorted(types.items()):
-        # A brace here means Ankama used a plural form this build has never
-        # seen. Better to stop than to print "Anneau{[~1]?x:}" at a reader.
+        # A brace means a plural form this build does not know
         for language, name in sorted(names.items()):
             if '{' in name or not name.strip():
                 raise ValueError('type %d has no usable %s name: %r'
@@ -1142,9 +1119,7 @@ def build_into(dump_path, db_path, conn, out_dir, client_dir):
                   % (item['id'], item['name'].get('en')))
             counts['leveled item without a cap'] += 1
             continue
-        # The item points at its type; where that type is worn is one join
-        # away in item_type_position, so nothing about the slot is copied onto
-        # the item and the two can never disagree.
+        # The item's slot comes from item_type_position
         item_id = item['id']
         named_in, name = canonical_name(item['name'])
         if not name:
@@ -1152,8 +1127,7 @@ def build_into(dump_path, db_path, conn, out_dir, client_dir):
             continue
         if named_in != 'en':
             counts['missing translation, named in %s' % named_in] += 1
-        # A set the encyclopedia no longer has a page for keeps its items
-        # and simply goes unnamed, rather than the items losing their set.
+        # A set without an encyclopedia page keeps its items, unnamed
         set_id = item.get('set_id')
         if set_id and set_id not in sets:
             counts['set with no page'] += 1
@@ -1241,8 +1215,7 @@ def build_into(dump_path, db_path, conn, out_dir, client_dir):
             else:
                 stat_actions[(stat_ids[key], line['action'])][0 if value > 0 else 1] += 1
             if line.get('elements'):
-                # Named in full so structure.py can check the two tables
-                # against each other instead of trusting a row order.
+                # Named in full so structure.py can check the two tables against each other
                 conn.execute(
                     'INSERT INTO stat_element_count (item, line, stat, value,'
                     ' elements) VALUES (?, ?, ?, ?, ?)',

@@ -86,22 +86,18 @@ def main():
         if not isinstance(monster, dict):
             continue
         monster_id = monster.get('id')
-        # Only monsters the version actually names: the archive carries entries
-        # this release never shipped, and an unnamed row shows on no page.
+        # The archive carries monsters this release never shipped
         if monster_id not in known:
             skipped += 1
             continue
         for grade in monster.get('grades') or []:
             row = [monster_id, grade.get('grade')]
             row.extend(grade.get(field) for field in GRADE_FIELDS)
-            # The 2.73 archive carries the same empty shells the later versions
-            # do. A row with no level or no life points renders as dashes.
+            # A row with no level or life points is an empty shell
             if not row[2] or not row[3]:
                 empty += 1
                 continue
-            # -1 and -100 turn up in the AP and MP columns: the client's
-            # way of saying a creature does not move, not a value a player
-            # ever sees. Store the absence and let the page print a dash.
+            # -1 and -100 in AP and MP mean the creature does not move
             for i in (4, 5):
                 if row[i] is not None and row[i] < 0:
                     row[i] = None

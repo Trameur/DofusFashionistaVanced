@@ -41,8 +41,7 @@ BASE_COUNTED = frozenset(name.lower() for name in OUT_OF_COMBAT_CAPS)
 
 
 class WakfuSolution:
-    """Plain values only, so an old one always reads back. item_per_slot is the name every
-    reader of a stored set uses."""
+    """Plain values only, so an old one always reads back."""
     item_per_slot = {}
     level = class_id = preset = value = seconds = status = settled_by = None
     elements = passives = states = spread = set_tiers = casts = unlocks = shortfalls = ()
@@ -182,8 +181,7 @@ def from_result(structure, level, choices, key, result, damage=None, origin=SEAR
 
 
 def beats(new, old):
-    """Whether a set of the same choices is worth more than another: a damage role compares
-    values only between sets that keep the damage floor."""
+    """Whether a set of the same choices is worth more; damage values compare only within the floor."""
     if old is None:
         return True
     if new.value is None or old.value is None:
@@ -199,8 +197,7 @@ def beats(new, old):
 
 
 def with_top_of(kept, other):
-    """The set kept, a copy when the search of the other one saw more damage: it takes that top,
-    or the floor of the next search would be under the one the two were compared on."""
+    """The set kept, a copy taking the higher damage top the other search saw."""
     if (other.damage_top or 0) <= (kept.damage_top or 0):
         return kept
     raised = copy.copy(kept)
@@ -213,8 +210,7 @@ def _pieces(worn):
 
 
 def with_earlier(solution, changes=None):
-    """The earlier sets of the one that takes the place of solution, which joins them with the
-    player's changes to it. The first set of all stays, the others go from the oldest."""
+    """The earlier sets once solution is replaced: the first ever stays, the oldest others go."""
     bare = copy.copy(solution)
     bare.earlier = None
     pieces = _pieces(solution.item_per_slot)
@@ -226,8 +222,7 @@ def with_earlier(solution, changes=None):
 
 
 def earlier_set(solution, worn):
-    """(the set of those pieces among solution and the ones before it, the player's changes to
-    it), (None, None) when it wore them never."""
+    """(set of those pieces, the player's changes to it), or (None, None) if never worn."""
     pieces = _pieces(worn)
     if _pieces(solution.item_per_slot) == pieces:
         return solution, None
@@ -243,8 +238,7 @@ def read(char):
 
 @functools.lru_cache(maxsize=1)
 def _rules_stamp():
-    """Changes with the states and passives the solver reads, which can be corrected without a
-    new game version."""
+    """Changes with the states and passives the solver reads, without a new game version."""
     block = wakfu_sublimations.load()
     if block is None:
         return ''
@@ -252,13 +246,12 @@ def _rules_stamp():
         return hashlib.sha256(source.read()).hexdigest()[:16]
 
 
-#: Add one when a corrected search has to answer again for the choices it already answered
+# Bump when a corrected search must answer again for choices already answered
 SOLVER_REVISION = 2
 
 
 class WakfuMemory:
-    """SolutionMemory rows of Wakfu. The rows of the Dofus games share the table, so each
-    row carries its own name and a row without it is a miss."""
+    """Wakfu's SolutionMemory rows, sharing the Dofus table under their own row name."""
 
     @staticmethod
     def row_hash(name):

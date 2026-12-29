@@ -1049,7 +1049,23 @@
         });
     }
 
+    function refreshHeading() {
+        var el = document.getElementById('ws-meta-count');
+        var forms = jsonData('ws-meta-forms-data') || [];
+        var kept = Object.keys(cardsById).filter(function (itemId) { return !removedIds[itemId]; });
+        var form = forms[Math.min(kept.length, 2)];
+        if (el && form) {
+            el.textContent = format(form, {
+                count: formatQuantity(kept.length),
+                units: formatQuantity(kept.reduce(function (sum, itemId) {
+                    return sum + multipliers[itemId];
+                }, 0))
+            });
+        }
+    }
+
     function refreshSummary() {
+        refreshHeading();
         var el = document.getElementById('ws-summary');
         var totalCards = 0;
         var readyCards = 0;
@@ -1481,6 +1497,7 @@
             keys[keyOf(row.ankama_id, row.subtype)] = true;
         });
         Object.keys(keys).forEach(refreshKey);
+        refreshHeading();
 
         editSeq++;
         pendingQty[itemId] = editSeq;

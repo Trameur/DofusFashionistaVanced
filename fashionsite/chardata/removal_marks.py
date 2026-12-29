@@ -7,6 +7,16 @@ import copy
 MARK = 'mark'
 
 
+def trap_rows(spell):
+    """Return the indexes of the rows a trap deals, the ones the trap bonuses raise."""
+    rows = {index for index, trigger in (getattr(spell, 'conditional', None) or {}).items()
+            if trigger in ('trap', 'trap_then_later_turn')}
+    for label, indexes in spell.get_effects_digest().aggregates or ():
+        if label == 'Trap damage':
+            rows.update(indexes)
+    return rows
+
+
 def read_marks(castable, marks, level_index):
     spell_id = castable.spell_id
     mark = marks['marks'].get(spell_id)
@@ -58,6 +68,8 @@ def _mark_hit(castable, faces, level_index):
     hit.hits = hit.alternatives[0]
     hit.crit_rate = 0
     hit.bonus_stats = {}
+    hit.lands_from_a_mark = True
+    hit.lands_from_a_trap = trap_rows(castable.spell).issuperset(faces)
     hit.modifiers = []
     hit.buffs, hit.every_buff = [], []
     hit.waiting_plain, hit.waiting_crit = [], []

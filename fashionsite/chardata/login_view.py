@@ -66,7 +66,7 @@ def _prehash_password(raw_password):
 MIN_PASSWORD_LENGTH = 8
 
 
-# Per-process cache counters: a worker pool multiplies the ceiling, still far from unbounded
+# Per-process cache counters, so each worker counts on its own
 LOGIN_FAIL_WINDOW = 15 * 60
 LOGIN_FAIL_MAX_PER_USER = 10
 LOGIN_FAIL_MAX_PER_IP = 30
@@ -106,7 +106,7 @@ def note_login_failure(request, username):
 
 
 def clear_login_failures(username):
-    # The per-address counter stays: logging into one's own account must not reset a guessing run
+    # Logging in does not reset the per-address counter
     from chardata.rate_limit import clear_hits
     if username:
         clear_hits(_username_key(username))

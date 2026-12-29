@@ -37,8 +37,8 @@ from chardata.create_project_view import project_cap_reached
 from chardata.encoded_char_id import decode_char_id
 from chardata.fashionista_build_view import _caller as trusted_client_address
 from chardata.guest_replace import guest_replace_asked
-from chardata.just_deleted import (builds_just_deleted, deletion_batches, forget_deleted,
-                                   remember_deleted)
+from chardata.just_deleted import (already_restored, builds_just_deleted, deletion_batches,
+                                   forget_deleted, remember_deleted, remember_restored)
 from chardata.long_search import ACTIVE
 from chardata.models import Char, LongSearch
 from chardata.rate_limit import hits, note_hit
@@ -69,7 +69,8 @@ def delete_projects(request):
     if not all(type(project) is int or isinstance(project, str) and project.isdecimal()
                for project in projects):
         raise Http404
-    ids = list(dict.fromkeys(safe_int(project) for project in projects))
+    # One order for every request: two that lock the same builds would wait for each other
+    ids = sorted({safe_int(project, 0) for project in projects})
     with transaction.atomic():
         chars = [get_char_or_raise(request, pk) for pk in ids]
         for char in chars:
@@ -94,6 +95,8 @@ def restore_projects(request):
     entry = next((item for item in deletion_batches(request) if item['batch'] == batch), None)
     builds = builds_just_deleted(request, entry) if entry else []
     if not builds:
+        if already_restored(request, batch, entry):
+            return HttpResponseRedirect(version_reverse(request, 'load_projects'))
         return HttpResponseRedirect(version_reverse(request, 'load_projects_error', 'nothing_to_undo'))
     for index, char in enumerate(builds):
         if project_cap_reached(request.user, char.game_version):
@@ -106,6 +109,7 @@ def restore_projects(request):
         if request.user.is_anonymous:
             remember_anon_char(request, char)
     forget_deleted(request, batch)
+    remember_restored(request, batch, builds)
     return HttpResponseRedirect(version_reverse(request, 'load_projects'))
 
 

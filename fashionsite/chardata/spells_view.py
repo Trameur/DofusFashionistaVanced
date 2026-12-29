@@ -23,6 +23,7 @@ from chardata.given_casts import given_spells, sources_left_out
 from chardata.image_store import get_image_url, list_static_dir
 from chardata.item_spells import without_unworn_item_spells
 from chardata.models import Char
+from chardata.removal_marks import trap_rows
 from chardata.solution import get_solution
 from chardata.spell_buffs import (get_damage_spells_for_version, retro_spell_module,
                                   touch_spell_module)
@@ -535,7 +536,7 @@ def _weapon_castable(solution, reach=MIXED, distance=MIN_DISTANCE):
 WEAPON_REACH = object()
 
 
-def _reach_percents(char, solution, game_version, modifiers):
+def _reach_percents(char, solution, game_version, modifiers, char_class=None):
     """Return reach damage stat keys by spell and rank, or an empty dict for mixed reach."""
     from chardata.spell_combo import castable_spells
     reach, distance = turn_reach(char), turn_distance(char)
@@ -543,12 +544,13 @@ def _reach_percents(char, solution, game_version, modifiers):
     stat = DEALT_AT.get(stats.get(HIT_REACH))
     if not stat:
         return {}
+    char_class = char_class or char.char_class
     names = {spell.name: len(spell.level_req) for spell
-             in get_damage_spells_for_version(game_version).get(char.char_class, [])}
+             in get_damage_spells_for_version(game_version).get(char_class, [])}
     ranks = max(names.values(), default=0)
     found = {name: [0] * ranks for name in names}
     for rank in range(ranks):
-        castables = castable_spells(char.char_class, char.level, game_version,
+        castables = castable_spells(char_class, char.level, game_version,
                                     levels=dict.fromkeys(names, rank), modifiers=modifiers)
         for castable in within_reach(castables, reach, distance, range_of(stats)):
             if castable.name in found and deals_damage(castable):
@@ -1842,13 +1844,9 @@ def _create_spell_web_digest(spell, game_version='dofus3', char_level=None,
     web_digest['ap_growth'] = (getattr(spell, 'casting', None) or {}).get('ap_growth')
     web_digest['ap_growth_cap'] = (getattr(spell, 'casting', None) or {}).get('ap_growth_cap')
     conditional = getattr(spell, 'conditional', None) or {}
-    trap_rows = {index for index, trigger in conditional.items()
-                 if trigger in ('trap', 'trap_then_later_turn')}
-    for label, indices in digest.aggregates or ():
-        if label == 'Trap damage':
-            trap_rows.update(indices)
-    if trap_rows:
-        web_digest['trap_rows'] = sorted(trap_rows)
+    from_a_trap = trap_rows(spell)
+    if from_a_trap:
+        web_digest['trap_rows'] = sorted(from_a_trap)
     web_digest['conditional'] = {
         str(index): str(_CONDITIONAL_LABELS.get(trigger, trigger))
         for index, trigger in conditional.items()}

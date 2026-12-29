@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu spell pages: the spells of each class, and those of a build with its deck and
-its best turn. Every figure is computed by wakfu_turn."""
+"""The Wakfu spell pages: each class's spells and a build's deck and best turn."""
 
 import collections
 import types
@@ -234,8 +233,7 @@ def _row_context(row, name, element, figures, marks):
 
 
 def _plain_rows(class_id, family, idx):
-    """{spell id: ids of the heal or armor rows that land on a plain target}: their figure
-    is in the text of the spell and they ask for no state, passive or summon."""
+    """{spell id: ids of the heal or armor rows on a plain target whose figure is in the spell's text}."""
     plain = {}
     for spell in getattr(data.figures(class_id, data.TOP_LEVEL), family):
         text = data.figures_of_the_text(idx.spells[spell.id])
@@ -246,8 +244,7 @@ def _plain_rows(class_id, family, idx):
 
 
 def _shown_rows(rows, plain, idx, marks_of=lambda row: []):
-    """[(row, marks)] of the heal or armor rows of a spell: one the client switched off is left
-    out, and so is one the text does not explain when its figure is shown already."""
+    """[(row, marks)] of a spell's heal or armor rows, without switched-off and repeated ones."""
     unnamed, read = [str(UNNAMED_CONDITION)], []
     for row in rows:
         if wakfu_family.never_lands(row):
@@ -469,10 +466,7 @@ def set_of(char, class_id):
 
 
 def sheet_totals(worn, class_id):
-    """{stat key: total} of a set, of a character with no equipment without one.
-
-    The states count here and the passives do not: the page adds those of its deck.
-    """
+    """{stat key: total} of a set, without one of a character with no equipment; passives excluded."""
     if worn is None:
         return wakfu_value.bare_totals(
             wakfu_criteria.base_values(get_structure('wakfu'), class_id))
@@ -496,8 +490,7 @@ def _state_lines(worn):
 
 
 def _fight_reports(passives, totals, level, class_id, worn):
-    """The reports of the passives and, with a set, of its states beside them, read on totals,
-    which hold what the states of the set gave."""
+    """The reports of the passives and, with a set, of its states, read on totals."""
     choices = [(wakfu_sublimations.PASSIVE, ident) for ident in passives]
     block = wakfu_sublimations.load()
     if worn is None or block is None:
@@ -527,8 +520,7 @@ def _stat_text(key, value, idx):
 
 
 def passive_effects(passives, totals, level, class_id, idx, worn=None):
-    """({stat key: value} the passives add, [context of each passive]). With a set, the first
-    holds too what its states give more, or less, than the totals hold of them."""
+    """({stat key: value} the passives add, [context of each passive])."""
     reports = _fight_reports(passives, totals, level, class_id, worn)
     added = collections.Counter()
     for report in reports.values():
@@ -580,8 +572,7 @@ def state_changes(passives, totals, level, class_id, idx, worn):
 
 
 def _asked(query, totals, made_for, class_id, has_deck):
-    """The reader's settings of the turn; what is not asked comes from made_for, the set of the
-    build or its choices."""
+    """The reader's turn settings; unasked ones come from made_for."""
     sheet, beside = collections.Counter(totals), beside_the_totals()
     for key in SHEET_KEYS:
         value = safe_int(query.get('s_' + key), None)
@@ -704,8 +695,7 @@ def _without_a_deck(worn, class_id, level, unlocks):
 
 
 def _turn_of_the_set(worn, found, asked, usual):
-    """The figure of the turn the page of the build shows, when this page shows another one while its
-    reader changed no setting; None otherwise."""
+    """The build page's turn figure when this page differs with no setting changed, else None."""
     if worn is None or found is None or not wakfu_page_turn.shows_figure(worn.preset):
         return None
     if any(getattr(asked, name) != getattr(usual, name)

@@ -14,10 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The row table the Wakfu model is written in; the Dofus model keeps lpproblem.LpProblem2.
-
-It runs on lpproblem's solver, so a limit set on lpproblem.SOLVER holds here too.
-"""
+"""The row table the Wakfu model is written in, run on lpproblem's solver."""
 
 from collections import namedtuple
 import logging
@@ -45,24 +42,13 @@ _SITE_STATUS = {LpStatusOptimal: 'Optimal',
 
 
 def read_outcome(status, sol_status):
-    """The status string the site compares and whether the solver ended the search itself.
-
-    CBC stopped on its time limit with a set in hand reads as Optimal with a
-    sol_status of Integer feasible, so only the pair says the search finished.
-    A stop within a relative gap reads as a finished search too: the caller
-    knows the gap it gave, see RowTableProblem.solution_is_proven.
-    """
+    """The status string and whether the solver ended the search itself, not on its time limit."""
     return SolveOutcome(_SITE_STATUS.get(status, 'Undefined'),
                         status == LpStatusOptimal and sol_status == LpSolutionOptimal)
 
 
 class RowHandle:
-    """A row the site owns: terms as (coefficient, variable name), a sense and a right-hand side.
-
-    The row table of RowTableProblem holds the same object, so a change made here is
-    the change the next solve sees. Reading and writing go by name; no solver
-    object is kept outside the problem.
-    """
+    """A row the site owns: terms as (coefficient, variable name), a sense and a right-hand side."""
 
     __slots__ = ('_problem', 'name', 'terms', 'sense', 'rhs', 'auto', '_constraint')
 
@@ -95,15 +81,7 @@ _SENSES = ('<=', '>=', '==')
 
 
 class RowTableProblem:
-    """The model the solver is given: variables by name, rows as handles, and one objective.
-
-    The rows and the objective are data held here. The solver library's problem
-    is built from them, with columns only for the variables a row or the
-    objective names, and is brought up to date on first use after a change: a
-    row added is appended, a right-hand side changed is written through, and
-    any other change (a row removed or moved) builds the problem again from the
-    table.
-    """
+    """Variables by name, rows as handles and one objective, turned into the library's problem on use."""
 
     WRITE_THROUGH = True
 
@@ -127,10 +105,7 @@ class RowTableProblem:
         self.handed_over = False
 
     def hand_over(self):
-        """Builds the library's problem for the one run left, giving up the terms of each row as it goes.
-
-        A model of 1.3 million terms is then held once and not twice while CBC runs, and let
-        go once run has read the values; the names, the status and the values stay."""
+        """Builds the library's problem for the last run, dropping the rows' terms as it goes."""
         self.handed_over = True
         self._sync()
         for row in self._rows.values():
@@ -266,13 +241,7 @@ class RowTableProblem:
         return '_C%d' % self._last_unused
 
     def add_row(self, terms, sense, rhs, name=None):
-        """Adds terms (sense) rhs as a row and returns its handle.
-
-        terms is [(coefficient, variable name)]. A row name is unique, and a row
-        given none is named _C1, _C2 and so on, as the library names them. A row
-        with no terms needs no column and is held by its handle alone; one that
-        cannot hold is refused.
-        """
+        """Adds terms (sense) rhs as a row and returns its handle; unnamed rows are _C1, _C2."""
         if sense not in _SENSES:
             raise ValueError('a row is <=, >= or ==, not %r' % (sense,))
         terms = tuple((coefficient, variable) for coefficient, variable in terms)
@@ -392,21 +361,7 @@ class RowTableProblem:
         return self._outcome().status
 
     def get_solution_status(self):
-        """Did the solver PROVE this is the best set, or only find it?
-
-        `get_status` cannot answer that, and reading it as if it could is the
-        trap: PuLP maps a CBC run stopped by its own time limit back onto
-        LpStatusOptimal. In pulp/apis/coin_api.py, when CBC writes
-        "Stopped on time - objective value X", get_status turns
-        LpStatusNotSolved into LpStatusOptimal and files the truth in
-        `sol_status` instead. So `get_status() == 'Optimal'` is true both for a
-        closed gap and for the best set found before the clock ran out.
-
-        This returns the field that keeps them apart: "Optimal Solution Found"
-        when CBC closed the gap, "Solution Found" when it timed out holding an
-        incumbent. Every solver here runs with TIME_LIMIT_SECONDS, so the second case
-        is reachable on a hard search.
-        """
+        """PuLP reports a CBC time-limit stop as Optimal; only sol_status tells the two apart."""
         return LpSolution[self._lp.sol_status]
 
     def solution_is_proven(self):
@@ -414,12 +369,7 @@ class RowTableProblem:
         return self.search_finished() and not getattr(self, 'gap', 0)
 
     def search_finished(self):
-        """True when CBC ended the search itself, on a proof or within the gap it was given, not on its time limit.
-
-        CBC writes "Optimal" in its solution file when it stops within a
-        relative gap, so PuLP sets sol_status to LpSolutionOptimal for that
-        stop as for a proof.
-        """
+        """True when CBC ended the search itself, on a proof or within the gap, not on its time limit."""
         return self._outcome().finished
 
     def get_search_state(self):

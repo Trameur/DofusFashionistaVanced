@@ -147,11 +147,7 @@ def build(db_path, raw_dir):
                 counts['names'] += 1
 
             for level, row in sorted(levels.items(), key=lambda kv: int(kv[0])):
-                # Straight from `rows`, which carries the label, the per cent
-                # sign and whether the row is conditional. Reading the derived
-                # `damage` and `healing` lists instead would lose both marks,
-                # and a build shown the sum of alternatives is a build shown a
-                # number the game never deals.
+                # From `rows`: `damage` and `healing` lose the percent sign and the conditional mark
                 paired = (iter(value for _element, value in row['critical_damage'])
                           if len(row['critical_damage']) == len(row['damage']) else None)
                 position = 0

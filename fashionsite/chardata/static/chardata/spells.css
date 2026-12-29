@@ -941,6 +941,14 @@ html.fm-enhanced .best-combo-picker {
     .best-combo-running {
         display: none;
     }
+    :is(.best-combo-later-rows, .best-combo-conditional-rows) > li {
+        flex-wrap: wrap;
+    }
+    :is(.best-combo-later-rows, .best-combo-conditional-rows) .best-combo-name {
+        flex: 0 1 auto;
+        white-space: normal;
+        overflow: visible;
+    }
     .best-combo-ap {
         width: 3.5em;
     }

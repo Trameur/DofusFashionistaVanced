@@ -173,11 +173,7 @@ def piece_card(source, piece):
 
 
 class Lines:
-    """The lines of items, states and spells, from the cache the encyclopedia fills. The effects
-    table has no index, so what the cache lacks is read in one pass over it.
-
-    wanted: [(container type, id)] of everything the page may ask.
-    wearer: the level of the character, for the lines that are a share of it."""
+    """Lines of items, states and spells for wanted [(container type, id)]; wearer is the character level."""
 
     def __init__(self, source, wanted, wearer=0):
         self.source = source
@@ -399,8 +395,7 @@ class _Page:
         return out
 
     def lowered(self):
-        """The names of what takes a stat away at the start of the fight and of what reads that
-        stat then, where the block keeps the lower figure of the two orders."""
+        """What takes a stat away at the start of the fight and what reads that stat then."""
         held = {}
         for ident, name, entries in (
                 [(ident, self.source.state_name(ident), 'STATES')
@@ -468,8 +463,7 @@ class _Page:
         return ('%d-%d%%' if least >= 0 else '%d / %d%%') % (least, most)
 
     def stats(self):
-        """The stats in groups; a resistance and a mastery of one element holds the part every
-        element gets."""
+        """The stats in groups; a one-element resistance or mastery holds the shared element part."""
         shown = set(MAIN) | set(MASTERIES) | set(RESISTANCES) | {
             'dmg_in_percent', 'res_in_percent', 'hp_percent'}
         keys = (set(self.solution.totals) | set(self.solution.sheet_totals)
@@ -494,8 +488,7 @@ class _Page:
         }
 
     def summons(self):
-        """The names of the creatures no figure counts, and of those only the spells' own
-        texts count."""
+        """The names of creatures no figure counts, and of those only the spells' texts count."""
         spells, creatures = self.summoned
         return {
             'summons': [self.spell(ident)['name'] for ident in spells],
@@ -504,8 +497,7 @@ class _Page:
         }
 
     def battleground_bonuses(self):
-        """The names of the sets whose bonus the worn pieces reach and only a battleground
-        gives, when the build does not count them."""
+        """Sets whose bonus the worn pieces reach but only a battleground gives, when not counted."""
         if self.solution.battleground:
             return []
         table = wakfu_aptitudes.table(self.structure, self.solution.level, True)
@@ -544,8 +536,7 @@ def unlimited_kind(structure, piece):
 
 
 def past_limit(structure, pieces):
-    """[{kind, names}] of the relics, then of the epics, that a set wears beside another one
-    because they do not count toward the limit."""
+    """[{kind, names}] of relics then epics worn beside another, not counting toward the limit."""
     out = []
     for kind in EXCLUSIVE_PROPERTIES.values():
         free = [one.name for one in pieces if unlimited_kind(structure, one) == kind]
@@ -566,8 +557,7 @@ def named(idents, language):
 
 
 def candidates(conn, language, position, level):
-    """[Piece] a character of that level may wear in a slot, the highest first; a pet and a
-    mount have no level to reach."""
+    """[Piece] wearable in a slot at that level, highest first; pets and mounts have no level."""
     names = {}
     for held in (game_text.FALLBACK_LANGUAGE, language):
         names.update(conn.execute(

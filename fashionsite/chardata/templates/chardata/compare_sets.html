@@ -413,6 +413,7 @@ var COMPARE_GEAR_KINDS = {item: 1, set: 1, exo: 1};
 var compareSpellDigests = {{ spell_preview_digests_json|safe }};
 var compareSpellDigestsByChar = {{ spell_digests_by_char_json|safe }};
 var compareWeaponDigests = {{ weapon_digests_json|safe }};
+var compareReachPercents = {{ reach_percents_json|safe }};
 var compareCharLevels = {{ char_levels_json|safe }};
 var compareSpellsByKey = {};
 var COMPARE_LEVEL_TO_ELEMENT = ['N', 'E', 'F', 'W', 'A'];
@@ -667,7 +668,7 @@ function compareHealAfterFinalHeals(value, finalHeals) {
     return value * (100 + finalHeals) / 100;
 }
 
-function calculateCompareDamageValue(damageHit, isCrit, isMin, spell, stats) {
+function calculateCompareDamageValue(damageHit, isCrit, isMin, spell, stats, reachPercent) {
     var mainStat = {neut: 'str', earth: 'str', fire: 'int', water: 'cha', air: 'agi'}
         [damageHit.element] || getCompareBestElementKey(stats);
     var baseValue = (isMin ? damageHit.min_dam : damageHit.max_dam);
@@ -711,6 +712,9 @@ function calculateCompareDamageValue(damageHit, isCrit, isMin, spell, stats) {
     }
     if ((spell.type != 'weapon' && spell.type != 'weapon_non_mageable') && (!damageHit.heals)) {
         finalDamage *= (100 + getCompareNumber(stats, 'perspedam')) / 100;
+    }
+    if (reachPercent && !damageHit.heals) {
+        finalDamage *= Math.max(100 + reachPercent, 0) / 100;
     }
     return Math.round(finalDamage);
 }
@@ -811,7 +815,7 @@ function appendCompareHpShareTip(cell, spell, lines) {
     return true;
 }
 
-function summarizeCompareHits(spell, hits, isCrit, stats, faces, hpShare, wait) {
+function summarizeCompareHits(spell, hits, isCrit, stats, faces, hpShare, wait, reachPercent) {
     var hasHpShare = hpShare !== null && hpShare !== undefined;
     if (!hits && !hasHpShare) {
         return null;
@@ -851,15 +855,15 @@ function summarizeCompareHits(spell, hits, isCrit, stats, faces, hpShare, wait) 
                 var drawnDamage = 0;
                 $.each(hit.drawn, function(d, roll) {
                     var landed = $.extend({}, resolvedHit, {min_dam: roll[0], max_dam: roll[0]});
-                    drawnDamage += roll[1] * calculateCompareDamageValue(landed, isCrit, true, spell, stats);
+                    drawnDamage += roll[1] * calculateCompareDamageValue(landed, isCrit, true, spell, stats, reachPercent);
                 });
                 minDamage += drawnDamage;
                 maxDamage += drawnDamage;
                 hitCount += 1;
                 return;
             }
-            minDamage += calculateCompareDamageValue(resolvedHit, isCrit, true, spell, stats);
-            maxDamage += calculateCompareDamageValue(resolvedHit, isCrit, false, spell, stats);
+            minDamage += calculateCompareDamageValue(resolvedHit, isCrit, true, spell, stats, reachPercent);
+            maxDamage += calculateCompareDamageValue(resolvedHit, isCrit, false, spell, stats, reachPercent);
             hitCount += 1;
         });
         if (hitCount > 0 || hasHpShare) {
@@ -908,14 +912,15 @@ function summarizeCompareSpell(spell, stats, charLevel, hp, wait) {
     }
     stats = compareStatsForSpell(spell, stats);
     var level = getCompareSpellLevel(spell, charLevel);
+    var reachPercent = wait ? 0 : getCompareNumber(stats, (spell.reach_percent || [])[level]);
     var normal = summarizeCompareHits(
         spell, spell.non_crit_dams && spell.non_crit_dams[level], false, stats,
         getCompareScoredFaces(spell, 'non_crit', level),
-        wait ? null : compareHpShareDamage(spell, false, level, hp), wait);
+        wait ? null : compareHpShareDamage(spell, false, level, hp), wait, reachPercent);
     var critical = summarizeCompareHits(
         spell, spell.crit_dams && spell.crit_dams[level], true, stats,
         getCompareScoredFaces(spell, 'crit', level),
-        wait ? null : compareHpShareDamage(spell, true, level, hp), wait);
+        wait ? null : compareHpShareDamage(spell, true, level, hp), wait, reachPercent);
     if (!normal && !critical) {
         return null;
     }
@@ -958,11 +963,11 @@ function formatCompareSpellDiff(firstSummary, secondSummary) {
 }
 
 function getCompareSpellForRow(rowKey, charId) {
-    if (rowKey == 'weapon') {
-        return compareWeaponDigests[charId.toString()];
-    }
     var worn = compareSpellDigestsByChar[charId.toString()] || {};
-    return worn[rowKey] || compareSpellsByKey[rowKey];
+    var spell = rowKey == 'weapon' ? compareWeaponDigests[charId.toString()]
+                                   : worn[rowKey] || compareSpellsByKey[rowKey];
+    var percents = (compareReachPercents[charId.toString()] || {})[rowKey];
+    return spell && percents ? $.extend({}, spell, {reach_percent: percents}) : spell;
 }
 
 function updateSpellPreview() {

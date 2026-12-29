@@ -1,12 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Tunes the default weights of a version on the sets the site's own doors give.
-
-A weight is a ratio of the played characteristic's weight. Each round reads, on the set the door returned, what a
-point of every stat is worth to the best turn and to the effective HP, blends it into the ratios and solves again.
-A cell ships only when it also gains on the credited score, which counts the effect-table items the reader cannot see.
-
-    py fashionsite/manage.py tune_weights --version dofus3 --out <folder outside the repository>
-"""
+"""Tunes the default weights of a version on the sets the site's own doors give."""
 import hashlib
 import json
 import logging
@@ -101,8 +94,7 @@ GUARDED_PRIORITY = {'glasscannon': 'damage', 'tank': 'defense'}
 #: (tier, split) of the five instances of a cell
 INSTANCE_PLAN = (('high', 'dev_a'), ('mid', 'dev_a'), ('rest', 'dev_b'), ('tail', 'dev_b'), ('low', 'test'))
 DEV_SPLITS = ('dev_a', 'dev_b')
-#: tier: (heaviest pieces of the first engine set it skips, pieces it forbids after them)
-#: No two instances of a cell forbid the same pieces, so that none of them repeats another's solve.
+# tier: (heaviest pieces of the first engine set it skips, pieces it forbids after them)
 TIER_FORBIDDEN = {'high': (0, 0), 'mid': (0, 3), 'rest': (6, 3), 'tail': (9, 3), 'low': (0, 6)}
 SMOKE_INSTANCES = (('Iop', ('str',), 'glasscannon', 'high'), ('Cra', ('agi',), 'plain', 'high'))
 
@@ -199,10 +191,7 @@ def read_gains(view, keys, step=STEP):
 
 
 def ap_gain(view):
-    """The turn of a point of AP: the next one below the AP cap, the last one worn at the cap.
-
-    The turn is read on the AP the set has. Above the cap a next point does not exist, so the secant goes backwards.
-    """
+    """The turn of a point of AP: the next one below the AP cap, the last one worn at the cap."""
     reader = view.reader
     cap = get_stat_maximum(reader.game_version, temporix=False).get('AP')
     here = reader.full(view.worn)
@@ -243,11 +232,7 @@ def element_split(view, played):
 
 
 def read_ratios(view, totals, played, lam):
-    """Read(ratios, switched, turn, ehp, g_char) on one set, None when it has no turn to read.
-
-    r_k = (g_k + lam * (T / E) * e_k) / g_char, with e the gain in effective HP of a point of the stat. A set with no
-    weapon reads nothing for the stats only a weapon moves, so the blend leaves them where they are.
-    """
+    """Read(ratios, switched, turn, ehp, g_char) on one set, None when it has no turn to read."""
     ehp = effective_hp(totals)
     hp = totals.get('hp', 0)
     turn = view.reader.full(view.worn)
@@ -402,8 +387,7 @@ def _english(entry):
 
 
 def gate_characteristic(level, game_version):
-    """What the gear of the reference set of store_default_elements gives its main characteristic at the nearest of its
-    levels, None when neither the version nor its main game has the set."""
+    """What the gear of the reference set gives its main characteristic at the nearest level, or None."""
     from chardata.default_elements import default_elements_table, nearest_level
     from fashionistapulp.game_versions import main_game
     for owner in (game_version, main_game(game_version)):
@@ -414,19 +398,7 @@ def gate_characteristic(level, game_version):
 
 
 def visible_damage_share(char_class, level, game_version):
-    """Share of the class's damage per AP that best_turn evaluates, None when the data cannot price all of it.
-
-    The rest is what the data holds but the turn leaves out: bombs, traps and glyphs, which wait, the spells the turn
-    cannot cast, and what one summon of each summoning spell lands on one target in one of its turns.
-
-    Both sides are priced on the same character: gate_characteristic in every element, no Power, no flat damage, no
-    critical hit. A summon fights with its own characteristics at that level plus the share the game gives it of those.
-    A share of HP is not raised by a characteristic and keeps its percentage as its worth.
-
-    A summon the game files do not settle leaves the share unknown when the damage data has no rows for its spell
-    (_unpriced_summons), or when counting it for nothing and for the most it can land fall on two sides of BLIND_SHARE.
-    Otherwise it counts for the most it can land. The rows a summoning spell has of its own count once.
-    """
+    """Share of the class's damage per AP best_turn evaluates, None if some is unpriced."""
     from chardata.spell_buffs import get_damage_spells_for_version
     from chardata.spell_combo import (BOOSTED_COPIES, PLACED_LABEL, Castable, HpShare, _chosen_level, cast_cost,
                                       castable_spells, landed_index, recast_alternatives, summon_only_spells)
@@ -458,17 +430,7 @@ def visible_damage_share(char_class, level, game_version):
             (row.min_dam, row.max_dam) for row in rows if not getattr(row, 'heals', False))
 
     def per_ap(castable):
-        """What a cast is worth per AP, as (landing now, waiting).
-
-        Both read the best alternative, as best_turn does: the rows that wait for the same trigger are one per element
-        or per stage, so only the best of them lands. A boosted copy of the cast's own rows waits for its boost alone.
-        A row that never lands on the target, on an ally or in a ring around it, waits for nothing. A bomb cast on the
-        target lands its hit there instead of placing the bomb, so its explosion waits only when the cast lands nothing.
-        The turn holds its target at the higher face of its life: a row for a target under a share of its HP waits
-        for nothing when the same trigger has the row for a target at that share or more. The hit of a mark lands when
-        another cast of the class sets it off, as best_turn counts it.
-        A spell whose cost grows with each cast is priced over the casts a turn allows, each at the cost it pays.
-        """
+        """What a cast is worth per AP, as (landing now, waiting)."""
         cost = castable.cost or 1
 
         def landing(alternatives):
@@ -650,8 +612,6 @@ class DoorResult(object):
         return self.proven is True and not (self.guarded and any(facts.get(name) for name in GUARD_UNFIT))
 
     def evaluation(self):
-        """What the acceptance reads: the credited and the panel score at both ends of lambda, the power share, the
-        facts, and the stats the score cannot see."""
         ends = SCENARIO_LAMBDA[self.instance.scenario]
         return {'valid': self.credit is not None and self.judgeable, 'proven': self.proven,
                 'T': self.credit.turn if self.credit else None, 'E': self.credit.ehp if self.credit else None,
@@ -753,10 +713,7 @@ class DoorRunner(object):
                 self.retries - retries)
 
     def run(self, instance, ratios=None, forbid=(), time_limit=TIME_LIMIT, guarded=False, budget_factor=1):
-        """DoorResult of the instance with `ratios` as its cell (the engine's weights when None).
-
-        `budget_factor` stretches the wall clock a guarded request shares between its solves.
-        """
+        """DoorResult of the instance with `ratios` as its cell (the engine's weights when None)."""
         table = cell_table(instance.char_class, instance.elements, instance.scenario, ratios) if ratios else None
         with override_weight_table(self.game_version, table):
             char = self._build(instance, forbid, guarded)
@@ -832,7 +789,6 @@ class Round(object):
 
 
 class TuneRun(object):
-    """What the loop did on one instance."""
 
     def __init__(self, instance):
         self.instance = instance
@@ -863,11 +819,7 @@ class TuneRun(object):
 
 
 def blend(current, read, index, unit, switched=()):
-    """The next ratios: Frank-Wolfe step 2 / (k + 2) towards the read, at most TRUST_FACTOR times either way.
-
-    A change smaller than one unit of weight leaves the ratio as it was, and so does a stat whose raise changed the cast
-    list: its gain was read on a turn that another cast list replaces.
-    """
+    """Next ratios: Frank-Wolfe step 2 / (k + 2), within TRUST_FACTOR either way."""
     step = 2.0 / (index + 2)
     out = {}
     for stat, value in current.items():
@@ -988,7 +940,7 @@ def _switched_runs(runs, stat):
 
 
 def _held_read(usable, stat):
-    """What the runs read for a held stat, kept for the day a read can price it: {'builds': per run, 'median'}."""
+    """{'builds': per run, 'median'} of what the runs read for a held stat."""
     builds = {instance_key(run.instance): run.best_round.read.ratios[stat] for run in usable
               if run.best_round.read is not None and run.best_round.read.ratios.get(stat) is not None}
     return {'builds': builds, 'median': _median(list(builds.values()))}
@@ -1054,11 +1006,7 @@ def _tie_shares(head, tail):
 
 
 def pool_cell(runs, engine_ratios_, group=None, stamp=None):
-    """{stat: entry} of one cell from its dev runs; a weak stat is read over the group's runs, else it keeps the engine.
-
-    `group` is the dev runs of every cell sharing the class, the number of elements and the scenario. A duo's shares
-    are pooled as one stat, the first element's, and the other takes the rest of 2.
-    """
+    """{stat: entry} of one cell from its dev runs; a weak stat is read over the group's runs."""
     unit = unit_of(runs[0].instance.elements, runs[0].instance.scenario) if runs else 1
     usable = [run for run in runs if run.usable]
     pair = [stat for stat in SHARE_STATS if stat in engine_ratios_]
@@ -1086,10 +1034,7 @@ def _sets_the_pair(run, stat):
 
 
 def _pooled_value(group, stat, engine):
-    """The group's median move of a stat, applied to this cell's engine weight, when its two folds agree, else None.
-
-    Only the runs of cells that weigh the stat count, so a cell that plays another element does not pull it to zero.
-    """
+    """The group's median move of a stat on this cell's engine weight when its two folds agree, else None."""
     runs = [run for run in group if run.usable and _over_engine(run, stat) is not None and _sets_the_pair(run, stat)]
     if not runs or _switched_runs(runs, stat) > SWITCH_SHARE * len(runs):
         return None
@@ -1111,12 +1056,7 @@ def owned_stats(entries):
 
 
 def numeraire_factor(entries, engine, sums):
-    """What the engine's high set is worth over what it is worth under the pooled prices, kept as a diagnostic.
-
-    Every ratio is read against the played characteristic, which is in no basket, so the factor is no correction: the
-    pooled prices are already in that numeraire and none is rescaled. The record is {'factor', 'owned', 'engine_value',
-    'table_value'}, over the owned stats; the factor is 1 when nothing is applied or a value is not positive.
-    """
+    """{'factor', 'owned', 'engine_value', 'table_value'} of the engine's high set, a diagnostic."""
     owned = owned_stats(entries)
     record = {'factor': 1.0, 'owned': owned, 'engine_value': None, 'table_value': None}
     if not sums or not owned or not applied_ratios(entries):
@@ -1129,8 +1069,7 @@ def numeraire_factor(entries, engine, sums):
 
 
 def _damp(entry, unit):
-    """Moves an applied entry to the geometric midpoint of the engine's ratio and its pooled one, keeping the pooled
-    value as `full`; a move of less than a unit of weight at the midpoint is dropped, as in the pooling."""
+    """Moves an applied entry to the geometric midpoint of the engine's ratio and its pooled one."""
     entry['full'] = entry['value']
     half = math.sqrt(entry['engine'] * entry['value'])
     if abs(half - entry['engine']) * unit < 1:
@@ -1140,11 +1079,7 @@ def _damp(entry, unit):
 
 
 def damped_entries(entries, unit):
-    """The entries of a cell with each applied stat halfway to the engine's ratio, in the geometric sense.
-
-    A duo's first share goes to the midpoint and the second takes the rest of 2, as the pooling ties them. The entries
-    nothing applied are as they were, and `entries` is not changed.
-    """
+    """The entries of a cell with each applied stat halfway to the engine's ratio, geometrically."""
     damped = {stat: dict(entry) for stat, entry in entries.items()}
     applied = applied_ratios(entries)
     shares = [stat for stat in SHARE_STATS if stat in entries]
@@ -1225,11 +1160,7 @@ def _same_set(pairs):
 
 
 def _dev_gain_missing(valid, dev_gains, median):
-    """Whether the dev median fails to gain at one end, weak dominance being read where it is held at zero.
-
-    A median of exactly zero, where every pair that gains exactly zero at that end has the engine's own set, passes
-    the end when no pair loses more than MAX_LOSS at either and a pair gains more than DOMINANCE_GAIN at this one.
-    """
+    """Whether the dev median fails to gain at one end."""
     for end, gain in median.items():
         if gain is not None and gain > 0:
             continue
@@ -1245,11 +1176,7 @@ def _loses(gains_per_pair):
 
 
 def dev_failure(dev):
-    """The first check on the dev pairs alone that a step fails, in the order accept_cell reads them: 'dev_runs' when
-    fewer than MIN_DEV_RUNS pairs are comparisons, one of DEV_CHECKS, or None when it passes them all.
-
-    The test pair is not read, so that a step can be chosen without it.
-    """
+    """The first check on the dev pairs alone that a step fails, or None; the test pair is not read."""
     valid = _usable_pairs(dev)
     if len(valid) < MIN_DEV_RUNS:
         return 'dev_runs'
@@ -1270,14 +1197,7 @@ def dev_failure(dev):
 
 
 def accept_cell(value, dev, test, guarded, blind_share):
-    """{'status': 'shipped' or 'engine', 'reason', ...} from the pooled entries and the evaluations.
-
-    dev and test hold {'engine': evaluation, 'table': evaluation} per instance; guarded the same plus the guard facts,
-    None when the scenario has no guarded door, or a function that makes the pair, which is called only when the cell
-    reaches the guarded check and whose pair the verdict then holds under 'guarded'. The table's sets must keep the
-    engine's range (the median of the dev pairs and the test pair give up at most MAX_RANGE_LOSS) and its MP (no pair
-    changes it), which no score sees, and the test pair must hold on the panel's turn alone as the dev median does.
-    """
+    """{'status', 'reason', ...}; dev and test hold {'engine', 'table'} per instance."""
     out = {'status': 'engine', 'reason': None, 'blind_share': blind_share}
     if blind_share is None or blind_share < BLIND_SHARE:
         out['reason'] = 'blind'
@@ -1389,13 +1309,7 @@ def symmetric_forbids(engine_high, table_high):
 
 
 def _dev_pairs(runner, runs, applied, time_limit):
-    """(pairs, forbids): the dev instances solved on the engine's weights and on the cell's, with the same pieces taken
-    away from both sides.
-
-    The table's high set is solved first; each tier then loses its cut of that set as well as of the engine's, so that
-    neither side keeps a piece the other was denied. The rounds of a run only propose values: what the acceptance reads
-    are these solves, so that the weights it judges are the ones that would ship.
-    """
+    """(pairs, forbids): dev instances on engine and cell weights, with the same forbids."""
     runs = [run for run in runs if run.engine is not None]
     head = runs[0]
     table_high, reason = _solve_proven(runner, head.instance, applied, (), time_limit)
@@ -1416,8 +1330,7 @@ def _dev_pairs(runner, runs, applied, time_limit):
 
 
 def _damped_dev_pairs(runner, runs, pairs, applied, forbids, time_limit):
-    """The dev pairs of a damped step: the engine sides and the forbidden pieces of the full step's pairs are kept, and
-    only the table sides are solved again, on the damped ratios."""
+    """The dev pairs of a damped step; only the table sides are solved again."""
     runs = [run for run in runs if run.engine is not None]
     out = []
     for run, pair in zip(runs, pairs):
@@ -1451,8 +1364,7 @@ def _guarded_fit(result):
 
 
 def _guarded_solve(runner, instance, ratios, time_limit):
-    """A guarded solve, made once more on a budget of twice the time when it ran short, fell back or ran out of time,
-    and a last time on LAST_ATTEMPT_BUDGET times the budget, with the limit of the retry, when that is no comparison."""
+    """A guarded solve, made again on longer budgets while it is no comparison."""
     result = runner.run(instance, ratios, (), time_limit, guarded=True)
     if _guarded_fit(result):
         return result
@@ -1683,10 +1595,7 @@ def ship_table(run_path, game_version, solver=None):
 
 
 def merge_table(base, shipped):
-    """The base table with the cells of the shipped run's classes replaced, under the run's header.
-
-    The header lists in earlier_runs the run each class it kept was tuned on.
-    """
+    """The base table with the cells of the shipped run's classes replaced, under the run's header."""
     run_classes = set(shipped['cells'])
     cells = {char_class: by_key for char_class, by_key in (base.get('cells') or {}).items()
              if char_class not in run_classes}
@@ -1709,9 +1618,7 @@ def merge_table(base, shipped):
 
 
 def cell_seconds(scenario, call_seconds=CALL_SECONDS, read_seconds=READ_SECONDS, rounds=EXPECTED_ROUNDS):
-    """Seconds of one process on a cell: its dev instances, their solves on the pooled weights and the engine's again
-    under the symmetric forbids, its test instance and, when it has one, the guarded pair with the share of them made
-    again."""
+    """Seconds of one process on a cell."""
     per_round = call_seconds + read_seconds
     dev = (1 + rounds) * per_round * RESOLVE_MARGIN
     pooled = 2 * per_round * RESOLVE_MARGIN
@@ -1728,10 +1635,7 @@ def projection(cells, processes, call_seconds=CALL_SECONDS, rounds=EXPECTED_ROUN
 
 
 def shard_stopped(records):
-    """Whether more than SHARD_WEAK_LIMIT of the finished cells could not be judged, the blind classes left out.
-
-    A cell that was judged and kept the engine's weights is the tuner doing its job, not a broken run.
-    """
+    """Whether over SHARD_WEAK_LIMIT of finished cells are unjudged, blind classes aside."""
     finished = [record for record in records if record.get('reason') != 'blind']
     unjudged = [record for record in finished if record.get('reason') in UNJUDGEABLE]
     return len(finished) >= SHARD_MIN_CELLS and len(unjudged) > SHARD_WEAK_LIMIT * len(finished)
@@ -1744,11 +1648,7 @@ def _cell_gained(record):
 
 
 def _fold_agreements(record):
-    """One bool per distinct fold pair of a cell: whether its two folds agree.
-
-    A stat both folds weigh at zero is left out, and the stats of a group that carry the same pair (the five
-    resistances, hp and vit) are one measure and count once.
-    """
+    """One bool per distinct fold pair of a cell: whether its two folds agree."""
     agreements = {}
     for stat, entry in sorted((record.get('ratios') or {}).items()):
         first, second = entry.get('folds') or (None, None)
@@ -1767,12 +1667,7 @@ def _ceiling_breached(record):
 
 
 def e1a_verdict(records):
-    """The E1a gate over the records of its cells, {'passed', 'checks', ...}.
-
-    A class the blind gate cannot price keeps the engine whatever the tuner finds, so it cannot gain. The gains, the
-    convergence, the fold agreement and the ceiling are counted over the live cells, all but one of which must gain,
-    and the blind cells must have kept the engine without a run.
-    """
+    """The E1a gate over the records of its cells, {'passed', 'checks', ...}."""
     blind = [record for record in records if record.get('reason') == 'blind']
     live = [record for record in records if record.get('reason') != 'blind']
     gained = sum(1 for record in live if _cell_gained(record))

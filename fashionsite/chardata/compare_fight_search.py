@@ -8,8 +8,9 @@ import time
 from django.conf import settings
 from django.utils.translation import get_language
 
-from chardata.spell_combo import BEST_TURN_CACHE_SECONDS
+from chardata.spell_combo import BEST_TURN_CACHE_SECONDS, BEST_TURN_REVISION
 from chardata.turn_limits import REQUEST_CPU_SECONDS, SearchStopped, keep_shared, read_shared, until
+from fashionistapulp.combat.rules import load_rules
 
 FAILED_KEPT_SECONDS = 300
 BEST_TURN_FIELDS = ('total', 'later_total', 'melee_note', 'reach_note', 'buff_note', 'rank_note',
@@ -111,7 +112,9 @@ class FightSearches(object):
                 for build in self.builds.values()}
         target = self.target
         on = '' if target is None else _of_set(*target.source) if target.source else target.token()
-        shared = (self.game_version, getattr(settings, 'SITE_VERSIONS', {}).get(self.game_version, ''), get_language())
+        rules = load_rules(self.game_version)
+        shared = (BEST_TURN_REVISION, self.game_version, rules.key() if rules else None,
+                  getattr(settings, 'SITE_VERSIONS', {}).get(self.game_version, ''), get_language())
 
         def key(*parts):
             return 'fight:' + hashlib.sha256(repr(shared + parts).encode('utf-8')).hexdigest()

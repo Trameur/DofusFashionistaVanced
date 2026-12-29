@@ -453,12 +453,7 @@ class Worn(dict):
 
 
 class TheScriptedFloorSearchTests(SimpleTestCase):
-    """The floored search on scripted sets, each given its damage, value and objective.
-
-    The script names the set each solve returns, in call order; a probe past the script takes
-    the damage and value that curve(pieces, t) gives, and by default breaks the floor. now is
-    the clock; a solve takes the seconds of its set, else of '*', or runs to its deadline when
-    its set is in to_clock."""
+    """The floored search on scripted sets, each with its damage, value and objective."""
 
     def setUp(self):
         self.sets, self.landed, self.relanded, self.script = {}, {}, {}, []
@@ -535,8 +530,7 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
 
     def stage(self, structure, level, role, shared, deadline, extras, common, high,
               locked_sets=None):
-        """The value stage on the role itself, the damage stage on the role at the least weight
-        of its life from a point in one round; any other call fails."""
+        """Scripts the value and damage stages; any other call fails."""
         if role is self.role and 'point' not in shared:
             locked_sets += [self.round_of(name) for name in self.stages.get('locked', ())]
             return self.stages['value']
@@ -1054,9 +1048,7 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
 
     def generic(self, classed, best, top, generic, deadline=None, floor_seconds=0.0, pre=None,
                 pre_value=None):
-        """solve() on a class turn whose own solve returns the sets classed, as judged, and
-        best; pre_value: the pre-floor set's value before its landing on the bound, its value
-        as judged when None."""
+        """solve() on a class turn whose own solve returns the sets classed, as judged, and best."""
         turn = mock.Mock(damage=lambda totals: 1)
         rounds = tuple(self.round_of(one) for one in classed)
         pre_floor = rounds[classed.index(pre or best)]
@@ -1089,8 +1081,7 @@ class TheScriptedFloorSearchTests(SimpleTestCase):
         self.assertEqual({'P'}, solved.best.ids)
 
     def head_calls(self):
-        """The solver calls of a preset without a floor: kind, the point its weights were taken
-        at, whether it started cold, the locks and the deadline less the one given."""
+        """The solver calls of a preset without a floor."""
         calls = []
         self.now = 100.0
         self.given(V1=(900, 5.0), V2=(950, 5.5), V3=(940, 5.6), J1=(800, 5.0), J2=(850, 5.2))

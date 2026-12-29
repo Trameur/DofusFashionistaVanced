@@ -30,9 +30,7 @@ try:
 except ImportError:
     import image_guard
 
-# Ahead of the import, not in a fallback: the repo root holds a `fashionistapulp`
-# directory that shadows the package as a namespace one, so a first attempt binds
-# the wrong `fashionistapulp` in sys.modules and no retry can undo it.
+# Before the import: the repo root's `fashionistapulp` folder shadows the package
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fashionistapulp"))
 
 from fashionistapulp.reserved_filenames import safe_asset_stem  # noqa: E402
@@ -290,8 +288,7 @@ def load_damage_spell_names(constants_path: Path) -> Set[str]:
 
 
 def load_class_spell_ids(game_version: str) -> Dict[str, Set[int]]:
-    """{English name: spell ids} for every class spell the version's page
-    lists, from the spell reference the page reads."""
+    """{English name: spell ids} for every class spell the version's page lists."""
     path = (Path("fashionsite") / "chardata" / "spell_reference"
             / ("%s.json" % game_version))
     if not path.exists():
@@ -322,9 +319,7 @@ def load_given_spell_ids(game_version: str) -> Dict[str, Set[int]]:
 
 
 def load_class_spell_names(game_version: str) -> Set[str]:
-    """Every class spell the version has, from the spell reference the page
-    reads: the damage ones plus the spells that only move or protect, and
-    the ones a worn item or set gives."""
+    """Every class spell the version has, including those of worn items and sets."""
     return {name.casefold() for name in (*load_class_spell_ids(game_version),
                                          *load_given_spell_ids(game_version))}
 
@@ -336,8 +331,6 @@ def filter_spell_records(records: Sequence[SpellIconRecord], scope: str,
         return list(records)
     allowed_names = load_damage_spell_names(constants_path)
     if scope == "class":
-        # The whole class book, not only what deals damage. 'all' would drag in
-        # every monster spell: 10000 icons and 130 MB.
         allowed_names = allowed_names | load_class_spell_names(game_version)
     filtered = [record for record in records if record.english_name.casefold() in allowed_names]
     if not filtered:
@@ -351,10 +344,7 @@ NamedRecord = Tuple[SpellIconRecord, str]
 def select_filename(record: SpellIconRecord,
                     ids_by_name: Dict[str, Set[int]],
                     given: Dict[str, Set[int]] | None = None) -> str:
-    """Of the class spells sharing a name, the lowest id keeps the bare name
-    and each other one is "<name> (<id>)", as the reader asks. So is a given
-    spell named like a class one. A spell the page does not list competes for
-    the bare name and loses it."""
+    """The lowest id of spells sharing a name keeps the bare name, the others get "<name> (<id>)"."""
     ids = ids_by_name.get(record.english_name, ())
     listed = set(ids) | (given or {}).get(record.english_name, set())
     if ids and record.ankama_id in listed and record.ankama_id != min(ids):
@@ -400,9 +390,7 @@ def sanitize_spell_name(name: str, fallback: str) -> str:
     cleaned = WHITESPACE_RE.sub(" ", cleaned).strip()
     if not cleaned:
         cleaned = fallback
-    # The Sram's Con is the one spell whose name Windows reserves, and git
-    # cannot index the file at all: `git add` reports "no such file" on a name
-    # Python has just written. spells_view escapes it the same way.
+    # Windows reserves the name of the Sram's Con spell
     return safe_asset_stem(cleaned)
 
 
@@ -456,14 +444,10 @@ def copy_spell_icons(
     return stats, produced
 
 
-#: Every version whose pages read the shared spell directory. dofus3 owns it
-#: and the other four fall back to it, so what one run produces is never the
-#: whole of what the directory has to hold.
+# The versions whose pages read the shared spell directory
 SHARED_ICON_VERSIONS = ("dofus3", "beta", "dofus2", "retro", "touch")
 
-#: The versions whose constants expose DAMAGE_SPELLS under that name. Retro and
-#: touch keep theirs under RETRO_DAMAGE_SPELLS / TOUCH_DAMAGE_SPELLS in modules
-#: of their own, and their class spells come from the reference below anyway.
+# Retro and touch keep their damage spells under other names
 CONSTANTS_BY_VERSION = {
     "dofus3": Path("fashionistapulp/fashionistapulp/dofus_constants.py"),
     "beta": Path("fashionistapulp/fashionistapulp/dofus_constants_beta.py"),
@@ -472,12 +456,7 @@ CONSTANTS_BY_VERSION = {
 
 
 def names_the_pages_can_ask_for() -> Set[str]:
-    """Every spell name any version's pages can put an icon behind.
-
-    The class reference is what a spell page lists, and DAMAGE_SPELLS carries
-    a few the reference does not: the Ebony Dofus is a default spell rather
-    than a class one, which is how it went missing.
-    """
+    """Every spell name any version's pages can put an icon behind."""
     names: Set[str] = set()
     for version in SHARED_ICON_VERSIONS:
         names |= load_class_spell_names(version)
@@ -493,14 +472,7 @@ def names_the_pages_can_ask_for() -> Set[str]:
 
 def prune_stale_icons(destination_dir: Path, expected_files: Set[str],
                       protected: Set[str] | None = None) -> int:
-    """Delete icons no page can ask for.
-
-    `expected_files` is only what THIS run produced, and one run covers one
-    version at one scope. Pruning on that alone emptied the shared directory of
-    297 icons on 2026-08-27, every one of them still named by a page: 297 by
-    dofus3 itself, 134 by dofus2, 81 by touch, 44 by retro. The run had scope
-    'damage', 552 icons, against the 849 the pages list.
-    """
+    """Delete icons no page can ask for."""
     removed = 0
     if not destination_dir.exists():
         return removed

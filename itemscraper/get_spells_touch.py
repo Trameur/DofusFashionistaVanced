@@ -388,10 +388,6 @@ def _caster_states(effect):
 
 
 def _line_of_a_caster_state(effect, effect_list, assumed=frozenset()):
-    """A row dealt in place of the plain line its effect list writes for a caster out of the state.
-
-    The states in assumed are the other way round: the turn has its caster in them.
-    """
     if assumed and {'*e%s' % state for state in assumed} & set(
             str(effect.get('targetMask') or '').split(',')):
         return True
@@ -1959,7 +1955,7 @@ def _levels_out_of(state, spell, spell_levels):
 
 
 def _rows_of_assumed_states(decoded, put_on_by, decode_without, known_from):
-    """{state: {'spell_id': the spell putting it on, 'rows': indexes of the rows that read otherwise out of it, 'from_level': the level that spell is known from}}."""
+    """{state: {'spell_id', 'rows' that read otherwise out of it, 'from_level'}}."""
     def lines(entry):
         entry = entry or {}
         plain = entry.get('non_crit_ranges') or []
@@ -1981,7 +1977,7 @@ def _rows_of_assumed_states(decoded, put_on_by, decode_without, known_from):
 
 
 def assumed_state_boosts(breeds, spells, spell_levels):
-    """{spell id: {'levels_req', 'lends': {stat: [per rank]}}} what a spell putting on an assumed state lends its caster for as long as the state."""
+    """{spell id: {'levels_req', 'lends': {stat: [per rank]}}} for spells putting on an assumed state."""
     out = {}
     for bid in CLASS_ID_TO_NAME:
         ranks_of = {sid: _levels_of(spells[str(sid)], spell_levels)

@@ -1,19 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Keep the skin matches the release order backs up.
-
-Item ids and skin ids both come from counters that advance with time, so the
-matches that are already sure trace a curve, and an item's skin id can be
-guessed from where its neighbours landed. A pick the picture is unsure about
-but that lands on the curve anyway has two independent things saying the same
-thing, which is enough to keep it.
-
-    python itemscraper/order_rerank_skins.py --candidates item_skins_topk.json \
-        --input item_skins.json --out item_skins_backed.json
-
---candidates is what match_item_skins.py writes with --candidates. Picks that
-already clear their margin are passed through untouched.
-"""
+"""Keep the skin matches that the release order of item and skin ids backs up."""
 from __future__ import annotations
 
 import argparse
@@ -29,14 +16,10 @@ from item_skin_margins import MIN_MARGIN  # noqa: E402
 
 WINDOW = 20
 
-# How close to the curve a pick has to land, judged on sheets of icon against
-# render. Cloaks are left out whatever the width: their curve scatters four
-# times wider than the others.
+# How close to the curve a pick must land; cloaks are left out, their curve scatters too wide
 BAND = {'Hat': 0.02, 'Shield': 0.02, 'Weapon': 0.04}
 
-# Much wider, but only for a pick no better scoring item wants. Judged on two
-# sheets: 7 right and 0 wrong up to 0.08, then 8 right and 1 wrong up to 0.12,
-# against 4 and 4 for the picks another item claims.
+# Much wider, but only for a pick no better scoring item wants
 WIDE_BAND = {'Hat': 0.12, 'Shield': 0.12, 'Weapon': 0.12}
 
 
@@ -65,10 +48,6 @@ def expected_rank(anchor_ids, anchor_ranks, ankama_id):
 
 
 def mutual_best(candidates):
-    """Ankama ids whose top skin no better scoring item of the same type claims.
-
-    An item can wear one skin and a skin almost always dresses one item, so a
-    pick another item wants more is the weaker of the two."""
     owner = {}
     for ankama_id, row in candidates.items():
         for skin, score in row['top']:

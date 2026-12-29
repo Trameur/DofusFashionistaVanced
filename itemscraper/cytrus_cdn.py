@@ -121,13 +121,7 @@ def iter_files(manifest):
 
 
 def iter_entries(manifest):
-    """(fragment, name, size, hash) for every file, in one pass.
-
-    find_file walks the whole fragment table per name it is asked about, so
-    asking it for N files costs N walks. Reading all 9428 Retro clips this way
-    is eight times cheaper than nine find_file calls, on a manifest already in
-    memory. Use this whenever the question is about a SET of files.
-    """
+    """(fragment, name, size, hash) for every file in one pass, cheaper than find_file for many files."""
     for fragment in _root(manifest).tables(0):
         fragment_name = fragment.string(0)
         for entry in fragment.tables(1):
@@ -181,8 +175,7 @@ def fetch_file(entry, timeout=180, game='dofus'):
 
 
 def _runs(entry):
-    """[(bundle, [(bundle offset, size, chunk hash)])]: the distinct chunks of a file, in
-    runs that sit side by side in one bundle, so a run is one range request."""
+    """[(bundle, [(offset, size, chunk hash)])]: distinct chunks in adjacent runs, one range request each."""
     by_bundle = collections.defaultdict(set)
     for chunk in entry['chunks']:
         bundle_hash, offset, size = entry['placement'][chunk['hash']]
@@ -211,12 +204,7 @@ def _read_exactly(resp, size):
 
 
 def fetch_file_to(entry, path, timeout=180, game='dofus'):
-    """Write a chunked file to `path` without holding it in memory.
-
-    One range request per run of chunks that sit side by side in a bundle. Every chunk
-    and the whole file are checked against their sha1; the file appears under its name
-    only when both match, and nothing is left behind otherwise.
-    """
+    """Write a chunked file to `path`, checking every chunk and the whole file against their sha1."""
     part = str(path) + '.part'
     offsets = collections.defaultdict(list)
     for chunk in entry['chunks']:

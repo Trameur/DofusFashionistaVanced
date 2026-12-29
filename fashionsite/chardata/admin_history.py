@@ -5,11 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The site history shown to staff: a stored snapshot plus the live figures counted after it.
-
-The snapshot lives in SiteSetting under KEY and is written only by the
-load_site_history command. Nothing here raises on a missing or damaged snapshot.
-"""
+"""The site history shown to staff: a stored snapshot plus the live figures counted after it."""
 import copy
 import datetime
 import json
@@ -412,11 +408,7 @@ def _shown_metrics():
 
 
 def payload(refresh=False):
-    """What the history page draws from.
-
-    Only a complete answer is cached: a missing snapshot or a failed read must not
-    keep saying so after the cause is gone, and each worker has its own cache.
-    """
+    """What the history page draws from; only a complete answer is cached."""
     shown = _shown_metrics()
     if not refresh:
         cached = cache.get(PAYLOAD_KEY)
@@ -453,7 +445,6 @@ def payload(refresh=False):
 
 
 def estimated_before(metric, first_month):
-    """The snapshot rows older than first_month that are not measured."""
     snapshot = load()
     if not snapshot:
         return []

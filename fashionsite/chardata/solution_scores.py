@@ -18,7 +18,8 @@ from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
 from chardata.own_value import _effects_value, _scored, objective_of, solver_stats, weights_input
 from chardata.presets import counts_damage
-from chardata.spell_combo import ap_back_for_version, caster_gauge, gives_ap_once, has_held_state_hits
+from chardata.spell_combo import (ap_back_for_version, caster_gauge, gives_ap_once, has_held_state_hits,
+                                  lays_traps)
 from chardata.spell_modifier_values import credited
 from chardata.turn_reach import turn_distance, turn_reach
 from chardata.weapon_terms import VERSIONS as WEAPON_HIT_VERSIONS, worn_weapon_hits
@@ -141,10 +142,11 @@ def _get_stats_gear_for_version(solution, game_version=None):
 def _weapon_hits_key(char, solution, weights, game_version):
     worn = sorted((piece.slot, piece.id) for piece in solution.item_list if piece.item_added)
     options = (getattr(solution, 'input', None) or {}).get('options') or {}
+    stats = solution.get_stats_total()
     parts = (WEAPON_HITS_REVISION, game_version,
              char.char_class, char.level, turn_reach(char), turn_distance(char),
              getattr(char, 'weapon_forge', '') or '', bool(options.get('temporix')),
-             sorted(weights.items()), worn, sorted(solution.get_stats_total().items()))
+             sorted(weights.items()), worn, sorted(stats.items()))
     if getattr(char, 'weapon_forge', ''):
         parts += (('forged_hits', 1),)
     if (char.char_class in ap_back_for_version(game_version)
@@ -154,6 +156,8 @@ def _weapon_hits_key(char, solution, weights, game_version):
         parts += (('held_state_hits', 1),)
     if gives_ap_once(game_version, char.char_class):
         parts += (('ap_gain_stack', 1),)
+    if (stats.get('trapdam') or stats.get('trapdamper')) and lays_traps(game_version, char.char_class):
+        parts += (('trap_bonuses', 1),)
     return 'weapon_hits:' + hashlib.sha256(repr(parts).encode('utf-8')).hexdigest()
 
 

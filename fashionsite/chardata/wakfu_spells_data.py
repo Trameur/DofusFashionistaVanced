@@ -5,8 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The spells of the Wakfu classes: their texts in the reader's language, read from sqlite
-only, and their figures at one level, read by wakfu_turn."""
+"""The Wakfu class spells: texts in the reader's language and figures at one level."""
 
 import collections
 import contextlib
@@ -88,8 +87,7 @@ def _client_lines(conn, source, spell, kind):
 
 
 def _with_units(lines, client):
-    """The lines of the game's site, which drops the unit of a line on a characteristic, each such
-    line taken from the client."""
+    """The lines of the game's site, a characteristic line's unit taken from the client."""
     units = {found.group(1): line for line in client
              for found in [re.match(r'(-?\d+)\s?%', line)] if found}
     return tuple(units.get(found.group(), line) if found else line
@@ -191,9 +189,7 @@ def figures(class_id, level):
 
 
 def figures_of_the_text(spell):
-    """Every whole number of a spell's effect text, which holds the figures at TOP_LEVEL.
-
-    Two figures side by side ('60 793') read as one grouped number too, so both are kept."""
+    """Every whole number of a spell's effect text, adjacent figures also read as one grouped number."""
     return {int(one) for line in spell.lines for text in (line, _GROUPING.sub('', line))
             for one in _NUMBER.findall(text)}
 
@@ -256,8 +252,7 @@ def state_looks(idents, language):
 
 
 def cast_limits(idx):
-    """{spell id: casts in one turn on one target, None where the game sets no limit}, or None
-    where the generated block does not hold them."""
+    """{spell id: casts per turn on one target, None for no limit}, or None without the block."""
     known = wakfu_sublimations.cast_limits() or {}
     return {ident: known[ident] for ident in idx.spells if ident in known} or None
 

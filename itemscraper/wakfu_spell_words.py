@@ -76,8 +76,7 @@ def _repeats(word, beside, synonyms):
 
 
 def _neighbour(word, token):
-    """The words of a neighbour that can say `word` again. A longer icon word holds a shorter
-    one ("Burning Glyph" and "Glyph"), never the reverse."""
+    """The words of a neighbour that can say `word` again; only a longer icon word holds a shorter one."""
     if token[0] != WORD:
         return [token]
     names = re.findall(r'\w+', token)
@@ -104,11 +103,7 @@ def _places(held, plain):
 
 
 def completed(text, client, synonyms, spaced_colon):
-    """(text with the icon words and the numbers of the level, what found no place).
-
-    An icon that only repeats the word beside it adds nothing. `synonyms` gives the other
-    words an icon word can repeat; French writes a space before a colon. A line of the
-    client starts a line of the text."""
+    """(text with icon words and level numbers, what found no place)."""
     held, told = _tokens(text), _tokens(client)
     plain = [token for token in told if token[0][0] != WORD]
     place, numbers = _places(held, plain)

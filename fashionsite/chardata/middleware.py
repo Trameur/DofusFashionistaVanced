@@ -4,8 +4,9 @@ import re
 
 from django.conf import settings
 from django.core import signing
+from django.db import IntegrityError
 from django.db.models import F
-from django.http import JsonResponse
+from django.http import HttpResponseRedirect, JsonResponse
 from django.utils import timezone, translation
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
@@ -212,6 +213,21 @@ class PrivateForSignedInMiddleware:
         return bool(user is not None and user.is_authenticated)
 
 
+#: MySQL: the row this one points at does not exist
+NO_SUCH_PARENT = 1452
+
+
+def account_vanished(request, error):
+    """Whether a request failed because the account that sent it was deleted while it ran."""
+    from django.contrib.auth.models import User
+    if not (isinstance(error, User.DoesNotExist)
+            or isinstance(error, IntegrityError) and error.args[:1] == (NO_SUCH_PARENT,)):
+        return False
+    user = getattr(request, 'user', None)
+    return (user is not None and user.is_authenticated
+            and not User.objects.filter(pk=user.pk).exists())
+
+
 class EndedSessionMiddleware:
     """A script whose session has ended gets a 401 it can read, a reader the login page of the address they asked."""
 
@@ -234,6 +250,10 @@ class EndedSessionMiddleware:
             with translation.override(language):
                 response['Location'] = version_reverse(request, 'login_page') + mark + query
         return response
+
+    def process_exception(self, request, exception):
+        if account_vanished(request, exception):
+            return HttpResponseRedirect(settings.LOGIN_URL)
 
 
 def called_by_other_programs(request):

@@ -1,12 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The HTML minifier: the output of django-htmlmin (html5lib, then BeautifulSoup) in a fraction of its time.
-
-django-htmlmin spent about two thirds of a build page's server time parsing with
-html5lib. This parser is the standard library's, and the serializer repeats
-what BeautifulSoup printed: attributes sorted, double quotes, empty values
-written out, void tags closed with "/>", the implied html, head, body and
-tbody added, comments dropped and the whitespace rules of htmlmin.minify.
-"""
+"""The HTML minifier, printing what django-htmlmin did in a fraction of its time."""
 import re
 from html.parser import HTMLParser
 

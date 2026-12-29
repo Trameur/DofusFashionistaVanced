@@ -77,21 +77,7 @@ REFERENCE = (ROOT / 'fashionsite' / 'chardata' / 'spell_reference'
 
 
 def reference_spells():
-    """Icon stem -> spell id for every Dofus 2 class spell a page can put an
-    icon behind.
-
-    DAMAGE_SPELLS is not that population. The page lists the whole class book
-    from spell_reference/dofus2.json, damage or not, and it asks for an icon
-    for each. While the reference walked breedSpellsId without following
-    spell_variants.json it named 418 spells and the two sets happened to
-    overlap; the day it followed them and reached 836, twelve spells arrived on
-    the page with no icon and no run could have fetched them.
-
-    Reading the reference rather than the literal means this tool covers
-    whatever the page covers, without anyone remembering to widen it. When two
-    class spells share a name, the lowest id keeps the bare name and each other
-    one is filed as "<name> (<id>)", which is what the page asks for.
-    """
+    """Icon stem -> spell id for every Dofus 2 class spell; same names file as "<name> (<id>)"."""
     if not REFERENCE.exists():
         return {}
     with REFERENCE.open(encoding='utf-8') as handle:
@@ -224,8 +210,7 @@ def main():
 
     pool = Path(args.pool)
     if not pool.is_dir():
-        # The pool belongs to the Dofus 3 image step, so a Dofus 2 rebuild on a
-        # machine that never ran it keeps the committed icons instead of failing.
+        # Without the Dofus 3 icon pool, keep the committed icons
         print('WARNING: no icon pool at %s (Dofus 3 spell-images step); '
               'the committed icons stay as they are.' % pool)
         return
@@ -243,8 +228,7 @@ def main():
     missing = []
     not_in_pool = {}
     for name, spell_id in sorted(wanted.items()):
-        # Windows reserves a handful of stems and git cannot index a file named
-        # after one, so the page asks for the escaped name and so must this.
+        # Windows reserves some stems, which the page asks for escaped
         stem = safe_asset_stem(name)
         if (SHARED / ('%s.png' % stem)).exists():
             borrowed += 1

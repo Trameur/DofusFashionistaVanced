@@ -116,8 +116,7 @@ def decode(folder, client_version, hashes):
 
 
 def sidekick_rows(monsters, items, code):
-    """The sidekicks: the monsters that hold the sidekick property, with the items that
-    give each one."""
+    """The sidekicks: the monsters holding the sidekick property, with the items that give each."""
     givers = collections.defaultdict(list)
     for ident, item in items.items():
         for action, first, _second in item['action_rows']:
@@ -133,12 +132,7 @@ def sidekick_rows(monsters, items, code):
 
 
 def decode_tables(folder, client_version, items, code):
-    """The tables.json payload: the effect, group, set, state, ability, spell, pet,
-    mount, monster, sidekick and loot list tables.
-
-    items: the items of decode(), whose ids are kept because an effect can name an
-    item the client no longer has. code: the constants of decode_code().
-    """
+    """The tables.json payload: effect, group, set, spell, monster, sidekick and other tables."""
     def path(number):
         return folder / TABLE_JARS[number].rsplit('/', 1)[1]
 
@@ -174,8 +168,7 @@ def decode_tables(folder, client_version, items, code):
 
 
 def decode_texts(folder, client_version, sidekicks=()):
-    """The texts.json payload: {family: {language: {id: text}}}, the whole families but the
-    item texts, of which only those of the items that give a sidekick are kept."""
+    """The texts.json payload: {family: {language: {id: text}}}, item texts only for sidekick items."""
     items = {ident for one in sidekicks for ident in one['items']}
     texts = {family: {} for family in wakfu_client.ALL_TEXT_FAMILIES}
     for language, path in LABEL_JARS.items():
@@ -200,8 +193,7 @@ def decode_code(folder, client_version):
 
 
 def is_current(folder, wanted):
-    """True when decoded.json, tables.json, client_code.json and a texts.json holding
-    every family are there, made from these sha1s."""
+    """True when the decoded files and a full texts.json are there, made from these sha1s."""
     path = folder / 'decoded.json'
     if not path.exists() or not (folder / 'tables.json').exists() \
             or not (folder / 'texts.json').exists() \

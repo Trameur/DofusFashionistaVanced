@@ -281,8 +281,6 @@ def unspent_points(structure, level, aptitudes):
 
 
 def preset_turns(structure, level, class_id, role):
-    """(RoleTurns of a preset's role, {spell id: name}, class spells, mechanics),
-    the turns each value of the role is read from."""
     from . import wakfu_presets, wakfu_turn
 
     book = wakfu_turn.SpellBook()
@@ -320,45 +318,7 @@ def solve_build(structure, *, level, elements, reach, class_id=None,
                 rune_tier=None, sublimations=wakfu_sublimations.OPTIMISTIC,
                 passives=wakfu_sublimations.SOLVE, opt_in=None, preset=None,
                 content='pvm', minimums=None, point=None, damage_top=None):
-    """Best legal set for a role within `seconds` of wall time.
-
-    Without a preset the role is a damage dealer: elements (1 to 4 of fire, water, earth,
-    air) and reach ('distance' or 'melee') are required, ValueError otherwise. With a
-    preset (a key of wakfu_presets.PRESETS) the role comes from the registry for class_id
-    at the level and content ('pvm' or 'pvp'): elements are required except for the mule
-    (pass ()), reach is None and defense is None (the preset's own), and the class turns of every
-    component the preset shares in price the value. locked: (item id, position or
-    None) pairs; a lock the rules cannot honour raises ValueError.
-    class_id: Ankama class id; its best turn is reported, and the solve prices
-    every AP total by that turn unless on_class_turn is false. state: a
-    wakfu_criteria.PlayerState, the game's start values by default; a piece
-    whose player-state condition it fails stays out of the solve. Raises
-    WakfuIllegalSet rather than return a set that breaks a rule.
-
-    aptitudes: SOLVE lets the solver spread the points of every category, a
-    dict {ability id: points} fixes them (ValueError when one breaks a cap or
-    a budget), None leaves aptitudes out. battleground: the set bonus tiers of
-    the build's bracket count.
-
-    pet_level, mount_level: the level the pet and the mount are worn at, the
-    highest each allows when none is given. item_levels: {item id: level} for
-    single items. A level that cannot be worn raises ValueError.
-
-    runes: 'optimistic' fills every socket of the worn pieces with the runes the solver
-    picks, 'none' leaves them out. rune_tier: the highest tier a socket may hold, the
-    one its piece's level allows when None; 0 is the same as 'none'. A mode outside
-    wakfu_runes.MODES or a tier the rune table lacks raises ValueError.
-
-    sublimations: 'optimistic' lets the solver place a sublimation in every position whose
-    pieces have the sockets, 'none' counts only the states the worn pieces carry, None
-    leaves them out as before. passives: 'solve' picks the passives of class_id that the
-    level opens (with no class none are taken, and a warning says so), 'none' takes none.
-    opt_in: {family: rate} with families E to H and rates in [0, 1]; ValueError otherwise.
-    minimums: {stat key: lowest total, base values included} every set keeps, with a preset
-    only; no set and INFEASIBLE when nothing reaches them.
-    point: {stat key: total} the search starts from, the totals of a set found before.
-    damage_top: the most damage the search of that set saw, which the damage floor counts too.
-    """
+    """Best legal set for a role within `seconds`; without a preset, elements and reach are required."""
     started = time.monotonic()
     deadline = started + seconds
     wakfu_sublimations.read_options(structure, sublimations, passives)
@@ -517,10 +477,7 @@ def solve_weights(structure, *, level, weights, forbidden=(), locked=(),
                   aptitudes=SOLVE, battleground=False, pet_level=None,
                   mount_level=None, item_levels=None, runes=wakfu_runes.OPTIMISTIC,
                   rune_tier=None):
-    """Best legal set for hand-written weights, within `seconds`.
-
-    aptitudes, battleground, the levels, runes and rune_tier: as in solve_build.
-    """
+    """Best legal set for hand-written weights, within `seconds`."""
     started = time.monotonic()
     rune_mode, rune_tier = wakfu_runes.read_options(structure, runes, rune_tier)
     levels = wakfu_companions.read_levels(structure, pet_level, mount_level,

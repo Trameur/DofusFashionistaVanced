@@ -76,8 +76,7 @@ VERSION_WEIGHT_TUNING = {
 VERSION_WEIGHT_TUNING['touchbeta'] = VERSION_WEIGHT_TUNING['touch']
 VERSION_WEIGHT_TUNING['retrobeta'] = VERSION_WEIGHT_TUNING['retro']
 
-# Hand-set weight literals of _set_weights, which keeps its own operand order;
-# pairs and triples are read by position
+# Weights of _set_weights; pairs and triples are read by position
 ENGINE_PARAMS = {
     'b': 20,
     'ap_weight': (20, 100),
@@ -648,10 +647,7 @@ RACE_TO_BUILD_PROFILE = {
             'airdam': 6.0,
         },
     },
-    # Reach and vitality read by class_reach: no damage spell takes range and its AP removal cannot be dodged.
-    # Dodge and heals are judged on the kit (meta/dofus3_3.8/bellaphone_kit_0812.md in the loop folder). On the
-    # 3.8.2.5 door bench (bellaphone_variants_grid_0812.json) a cridam of 0.25 and a pushback weight of 0.1 cost
-    # water up to 4.4% of the turn, and air without range lost 1.8% (plain) and 11.5% (glass cannon)
+    # No Bellaphone damage spell takes range, and its AP removal cannot be dodged
     'Bellaphone': {
         'all': {
             'meleeness': 0.0,
@@ -672,7 +668,6 @@ RACE_TO_BUILD_PROFILE = {
         },
         'agi': {
             'airdam': 6.0,
-            # Its range pieces carry its best air sets: +11.3% turn plain, 0 in glass cannon
             'range_importance': 0.5,
         },
     },
@@ -1082,7 +1077,7 @@ def _wakfu_standard_weights(char):
 
 
 def vit_follows_the_level(char):
-    """Whether the version weighs vitality by level at the level of the build, which it did not always do."""
+    """Whether the version weighs vitality by level at the level of the build."""
     points = VERSION_WEIGHT_TUNING.get(char.game_version, {}).get('vit_share_by_level')
     return bool(points) and _share_at(char.level, points) != 1
 

@@ -82,8 +82,7 @@ def _localized(label, language):
 
 
 def _stats_text(structure, item, language):
-    """What the piece gives, short. The last thing that can tell two pieces
-    apart: if their values matched too they would be one piece."""
+    """What the piece gives, short: the last thing that tells two namesakes apart."""
     parts = []
     with translation.override(language):
         for stat_id, value in (item.stats or ())[:3]:
@@ -111,30 +110,12 @@ def _what_could_tell_them_apart(structure, item, language):
 
 
 def _one_door_per_piece(structure, language, forbiddable_id):
-    """{what the reader types: every piece id that door closes}.
-
-    A door is a name the reader can type into the forbid box. The page used to
-    receive a plain {name: id} map, so two different pieces sharing a name in
-    his language overwrote each other and one of them had no door at all: 45
-    pieces on Dofus 2 in Spanish, 66 on Retro. And 20 of the Retro collisions
-    are one ring per set, which a player picks between every day.
-
-    Each piece now gets its own door, and the door says what separates it from
-    its namesake: its type and level, then its set, then the name Ankama gives
-    it, then what it carries. Pieces that even those four cannot separate are
-    indistinguishable to this reader, so they share one door that closes every
-    one of them rather than a row he cannot choose between.
-    """
+    """{what the reader types: every piece id it forbids}, namesakes told apart by their labels."""
     def door(item_ids):
-        # One number when the door closes one piece, a list when it closes
-        # several: the page carries one of these per catalogue entry, and the
-        # brackets alone cost 8 to 12 kB on every load.
+        # One number when the door closes one piece, a list when it closes several
         return item_ids[0] if len(item_ids) == 1 else item_ids
 
-    # An item gated behind alternative conditions ships as several rows under
-    # one name: the Gelano is one ring the reader forbids once, not two. The
-    # suite caught this one; the catalogue's repeated rows are the other way a
-    # piece spans several ids.
+    # Alternative-condition rows and repeated catalogue rows give one piece several ids
     or_families = structure.get_available_or_items()
 
     def which_piece(item):
@@ -154,8 +135,7 @@ def _one_door_per_piece(structure, language, forbiddable_id):
                 continue
             pieces.setdefault(which_piece(item), []).append(item)
         if len(pieces) < 2:
-            # One id per piece is enough: the solver closes the other rows of
-            # the same piece by itself.
+            # The solver closes the other rows of the same piece by itself
             doors[name] = door([forbiddable_id(item_ids[0])])
             continue
         marks = {key: _what_could_tell_them_apart(structure, items[0], language)
@@ -268,11 +248,7 @@ def _build_catalogue_body(structure, language):
     forbiddable_id = _forbiddable_id_for(structure)
 
     doors = _one_door_per_piece(structure, language, forbiddable_id)
-    # A set is forbidden through the plain name of each of its pieces, which
-    # is what get_complete_sets_list hands out. A plain name that is still a
-    # door needs no entry here, so this map only carries the few that lost
-    # their key to a qualified label: a handful per language, not a second
-    # copy of the whole catalogue.
+    # Only the plain set names that are no longer a door
     ids_by_plain_name = {
         name: [forbiddable_id(item_id) for item_id in item_ids]
         for name, item_ids
@@ -297,8 +273,7 @@ def forbid_catalogue(request):
     if set(request.GET) != {'v'} or len(stamp) != 1 or not _STAMP.fullmatch(stamp[0]):
         return JsonResponse({'error': 'invalid'}, status=400)
     structure = get_structure()
-    # Unprefixed, the language would come from the cookie or the header, which a
-    # public cache does not see: the URL alone names the language.
+    # A public cache sees no cookie or header, so the URL alone names the language
     prefixed = translation.get_language_from_path(request.path_info)
     with translation.override(translation.get_language() if prefixed else settings.LANGUAGE_CODE):
         body = _catalogue_body(structure, get_supported_language(),
@@ -317,9 +292,7 @@ def exclusions(request, char_id):
 def exclusions_post(request, char_id):
     char = get_char_or_raise(request, char_id)
     
-    # A missing list used to raise out of the view, and a list that is not a
-    # list of numbers used to raise out of json or int: three 500s for a request
-    # the page never sends and a stale tab does.
+    # A stale tab may post a missing or malformed list
     exclusions_string = request.POST.get('exclusions', None)
     if exclusions_string is None:
         return HttpResponseBadRequest('exclusions list not received')

@@ -56,9 +56,9 @@ from chardata.spell_buffs import (compute_full_buff_stats,
                                  get_damage_spells_for_version)
 from chardata.spell_combo import hp_share_hits_for_version
 from chardata.spell_modifiers import worn_spell_modifiers
-from chardata.spells_view import (_create_spell_web_digest,
+from chardata.spells_view import (WEAPON_REACH, _create_spell_web_digest,
                                   _create_weapon_web_digest,
-                                  _item_effects_note, _protections_note,
+                                  _item_effects_note, _protections_note, _reach_percents,
                                   _TARGET_REFUSED_NOTE, target_version)
 from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
 from chardata.turn_limits import PAGE_CPU_SECONDS, at_most
@@ -560,11 +560,31 @@ def _build_spell_preview_context(request, chars, model_results):
             unpicklable=False),
         'weapon_digests_json': jsonpickle.encode(
             weapon_digests, unpicklable=False),
+        'reach_percents_json': json.dumps(
+            _reach_by_char(chars, model_results, displayed_spell_entries, selected_spell_class, game_version)),
         'non_elemental_hits_json': jsonpickle.encode(
             list(NON_ELEMENTAL_HIT_TYPES), unpicklable=False),
         'char_levels_json': json.dumps(
             {str(char.pk): char.level for char in chars}),
     }
+
+
+def _reach_by_char(chars, model_results, entries, char_class, game_version):
+    """{build: {row key: the % melee or ranged stat of its turn per rank}} for the builds with a reach."""
+    out = {}
+    for char in chars:
+        solution = model_results.get(char.pk)
+        if solution is None:
+            continue
+        percents = _reach_percents(char.char, solution, game_version, worn_spell_modifiers(solution, game_version),
+                                   char_class)
+        own = {entry['digest']['compare_key']: percents[entry['value']] for entry in entries
+               if any(percents.get(entry['value'], ()))}
+        if WEAPON_REACH in percents:
+            own['weapon'] = percents[WEAPON_REACH]
+        if own:
+            out[str(char.pk)] = own
+    return out
 
 
 def _worn_spell_digests(chars, model_results, entries, game_version):

@@ -25,7 +25,6 @@ from chardata.char_blobs import read_char_blob
 import re
 from django.core.cache import cache
 from fashionistapulp.fashion_util import strip_accents
-#import cProfile
 
 from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_POST
@@ -60,11 +59,7 @@ from django.utils.translation import gettext as _
 
 
 def _picker_temporix(char):
-    """Whether the build's stored solve is a TemporiX one, read once a request.
-
-    The stored solve and not the switch: switch_item wears a swapped piece by
-    the solve's options, and the list has to show what the swap will give.
-    """
+    """The stored solve, not the switch: a swapped piece wears the options of the solve."""
     cached = getattr(char, '_picker_temporix', None)
     if cached is None:
         cached = solution_uses_temporix(get_solution(char), char.game_version)
@@ -117,8 +112,7 @@ def _unusable_last(char, slot, items):
 
 
 def _without_temporix_only(char, structure, items):
-    """A classic build is not offered the pieces only TemporiX has: the Shield
-    of Infinity led every classic Touch shield list, at 7500 Vitality."""
+    """Classic builds are not offered TemporiX-only pieces."""
     if _picker_temporix(char):
         return items
     banned = temporix_only_item_ids(structure)
@@ -193,13 +187,7 @@ MOST_ORDERED_ON_THE_SET = 1000
 
 def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
                  set_context=None, set_value=None):
-    """The items by score; with runes, each item's best Dracorune copy too when it scores higher.
-
-    With set_context (see _set_context), the score also counts the set
-    bonuses the build gains or loses by wearing the item. With set_value
-    (see _set_value), the best items are ordered by what the whole set is
-    worth with them.
-    """
+    """The items by score, counting set bonuses (set_context) and the set's worth (set_value)."""
     structure = get_structure()
     items = structure.get_unique_items_by_type_and_level(item_type, char.level)
     search_term = strip_accents((search_term or '').lower())
@@ -368,10 +356,6 @@ def _counts_set_bonuses(request, char, slot, order_by_stats):
 
 
 def _set_context(char, slot):
-    """(pieces worn per set, set of the piece in the slot) of the solved build, None without a solution.
-
-    Counted as add_all_sets counts: worn pieces only.
-    """
     result = get_solution(char)
     if result is None:
         return None
@@ -424,8 +408,7 @@ def _source_filter(request):
 
 
 def _apply_source_filter(items, wanted):
-    """Keep items with a known craft or drop source. Unknown is not
-    unobtainable: quest and achievement rewards are not in the source data."""
+    """Unknown sources are kept out: quest and achievement rewards are not in the source data"""
     if not wanted:
         return items
     structure = get_structure()
@@ -451,8 +434,6 @@ def _hide_removed_item(item):
     return True
 
 def _owned_item_ids(request, char):
-    """Inventory item ids of the build owner for this game version, or None
-    for a guest."""
     if not request.user.is_authenticated or char.owner_id != request.user.id:
         return None
     from chardata.models import InventoryItem
@@ -480,7 +461,6 @@ def _order_by_hits(item_type, char, search_term, stat_filters=None):
     if solution is None:
         return items
     sorted_items = sorted(items, key=lambda item: _get_weapon_rate(item, char, solution), reverse=True)
-    #print sorted_items[:5]
     return sorted_items
 
 def _item_contains_term(item, search_term):
@@ -663,13 +643,7 @@ def get_items_to_exchange(request, char_id):
     max_page = math.ceil(len(items_to_exchange) / 10.0)
 
     items_to_return = items_to_exchange[(page - 1) * 10 : page * 10]
-    # Keyed by the piece's number, not its name. Ankama gives two different
-    # pieces the same name, and this window is per slot, so the pairs that
-    # matter are the ones sharing a type: 17 names on Touch and 40 on Retro,
-    # none at all on the three modern versions. Keyed by name, the second one
-    # overwrote the first and the reader read another item's numbers under the
-    # one he was looking at. 14 of the 17 Touch pairs carry genuinely
-    # different values; two cloaks called "Caracape" showed the same line.
+    # Keyed by item id: two pieces of one slot type can share a name
     violations = {}
     differences = {}
     itemResults = []
@@ -891,8 +865,7 @@ def _get_weapon_rate(weapon, char, result, stat_overrides=None, dracorune=None):
     total_damage = 0
     for damage in calculated_damage[element]:
         total_damage += (damage.min_dam + damage.max_dam)/2
-    # Four Retro weapons carry no weapon data at all in the game files, so they
-    # reach here with no AP cost. Damage per AP means nothing for them.
+    # Some Retro weapons have no weapon data, so no AP cost
     if not weapon_obj.ap:
         rating_non_crit = 0
     else:

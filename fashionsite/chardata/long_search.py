@@ -32,18 +32,18 @@ DEAD_SECONDS = 90
 #: A queued search no page asked about for this long is dropped
 UNSEEN_SECONDS = 600
 KEPT_DAYS = 2
-#: High and Max searches one visitor and one address may start per day; one queued or running at a time
+# High and Max searches per visitor and address per day; one queued or running at a time
 DAILY_PER_VISITOR = 40
 DAILY_PER_ADDRESS = 150
 #: With this many High and Max searches waiting or running, a new one runs as Standard
 QUEUE_CAP = 10
 #: With this many Standard searches waiting or running, a new one is refused as busy
 STANDARD_QUEUE_CAP = 30
-#: Wakfu may fill one part in this many of either queue, so the Dofus games always find room
+# Wakfu fills at most one part in this many of either queue
 WAKFU_PART = 2
-#: Places of the Wakfu part of the Standard queue only a piece change takes, so full searches never refuse one
+# Standard queue places kept for Wakfu piece changes
 CHANGE_PLACES = 3
-#: Beside a running Wakfu search, another lets pass the searches of the other games that came up to this long after it
+# A running Wakfu search lets another game's search pass if it came up to this long after
 PASS_SECONDS = 600
 #: Searches of one visitor waiting or running at once
 ACTIVE_PER_VISITOR = 3
@@ -56,8 +56,7 @@ EXIT_OVERRUN = 3
 PACE_SEARCHES, PACE_LEAST = 20, 3
 #: Seconds a Standard search and a piece change take when the searches ahead are counted
 USUAL_SECONDS, USUAL_CHANGE_SECONDS = 60, 5
-# A Standard Wakfu search takes this share of its time while another waits; at 0.4 the solver skips
-# its first stages and the sets are far weaker
+# At 0.4 the solver skips its first stages
 SHARED_SCALE = 0.6
 
 ACTIVE = (LongSearch.QUEUED, LongSearch.RUNNING)
@@ -192,10 +191,7 @@ def active_search(char):
 
 
 def queue(request, char, level, scale, kind=SOLVE, args=None):
-    """(job, None) with the build's active search or a new one; (None, why) when none is queued.
-
-    A High or Max search the visitor may not start now runs as Standard, and
-    its args say shorter."""
+    """(job, None) with the build's active or new search, or (None, why); args say shorter if downgraded."""
     from chardata.fashionista_build_view import _caller
     from chardata.middleware import looks_like_a_robot
     from chardata.search_effort import DEFAULT_EFFORT
@@ -264,7 +260,7 @@ def touch(job, now=None):
         LongSearch.objects.filter(pk=job.pk).update(seen=now)
 
 
-#: MySQL deadlock and lock wait timeout: every poll and the worker run the same sweep, the next one ends it
+# MySQL deadlock and lock wait timeout
 SWEEP_LOCK_ERRORS = (1213, 1205)
 #: Times the set and the end of a search are written before such an error stops them
 FINISH_TRIES = 3
@@ -308,7 +304,7 @@ def _retry_or_fail(running, now, holder=None, lane=0):
 
 
 def expire(now=None):
-    """Retries searches whose worker stopped beating, and fails queued ones nobody waits for or no worker will run."""
+    """Retries searches whose worker stopped beating and fails queued ones nobody will run."""
     now = now or timezone.now()
     _retry_or_fail(LongSearch.objects.filter(state=LongSearch.RUNNING, beat__lt=now - timedelta(
         seconds=DEAD_SECONDS)), now)
@@ -539,11 +535,7 @@ def _ran_change_last(lane):
 
 
 def _wakfu_in_turn(waiting, lane):
-    """The Wakfu searches the lane may start: a piece change, then a full search, the other way round after a change.
-
-    Full searches start in the order they came whatever their level: the Standard lane would
-    otherwise run them one after the other while a High or Max one waits. The piece changes of a
-    player whose full search is next and waited PASS_SECONDS wait for it."""
+    """The Wakfu searches the lane may start: piece changes and full searches alternate."""
     queued = (LongSearch.objects.filter(state=LongSearch.QUEUED, char__game_version=WAKFU)
               .order_by('created', 'id'))
     full = queued.exclude(kind=CHANGE).first()
@@ -563,9 +555,7 @@ def _waiting(lane):
 
 
 def startable(lane):
-    """The queued searches the lane may start now, in order: the other games oldest first, and the Wakfu ones in their turn.
-
-    While a Wakfu search runs, a second one lets those of the other games pass, for PASS_SECONDS."""
+    """The queued searches the lane may start now, in order."""
     waiting = _waiting(lane)
     turns = list(waiting.exclude(char__game_version=WAKFU).order_by('created', 'id')[:10])
     if WAKFU in closed_versions():
@@ -627,10 +617,7 @@ def prune(now=None):
 
 
 def release(holder, job_id=None, lane=0, tries=None):
-    """Hands the lane to the next worker, failing the search this one leaves unfinished.
-
-    The lease stays fresh with no holder: the queue keeps its searches while the next worker starts,
-    and expires them as usual if none comes."""
+    """Hands the lane to the next worker, failing the search this one leaves unfinished."""
     now = timezone.now()
     if job_id is not None:
         running = LongSearch.objects.filter(pk=job_id, state=LongSearch.RUNNING)

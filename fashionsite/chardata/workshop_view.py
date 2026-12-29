@@ -212,18 +212,13 @@ def _stock_rows_for_keys(user, game_version, keys, for_update=False):
     for ankama_id, subtype in keys:
         query |= Q(ingredient_ankama_id=ankama_id, ingredient_subtype=subtype)
     rows = WorkshopStock.objects.filter(query, user=user, game_version=game_version)
-    # A fixed lock order across every caller avoids a MySQL deadlock between
-    # two transactions locking the same rows in different orders.
+    # One lock order for every caller avoids a MySQL deadlock
     rows = rows.order_by('ingredient_ankama_id', 'ingredient_subtype')
     return rows.select_for_update() if for_update else rows
 
 
 def _stock_row_get_or_create(user, game_version, ankama_id, subtype):
-    """The WorkshopStock row for this resource, locked; created at owned=0 if absent.
-
-    get_or_create() retries its own get() on IntegrityError, so two requests
-    racing to create the same row never raise.
-    """
+    """The WorkshopStock row for this resource, locked, created at owned=0 if absent."""
     return WorkshopStock.objects.select_for_update().get_or_create(
         user=user, game_version=game_version,
         ingredient_ankama_id=ankama_id, ingredient_subtype=subtype,
@@ -231,11 +226,7 @@ def _stock_row_get_or_create(user, game_version, ankama_id, subtype):
 
 
 def _per_unit_recipe_needs(item_id, game_version):
-    """{(ankama_id, subtype): quantity} for one unit of a WorkshopItem.item_id.
-
-    Goes through workshop_breakdown, so a retired id still resolves to its
-    current recipe (Structure.current_item_id).
-    """
+    """{(ankama_id, subtype): quantity} for one unit of a WorkshopItem.item_id, retired ids included."""
     breakdown = workshop_breakdown([(item_id, 1)], get_supported_language(), game_version)
     needs = {}
     for row in breakdown['items'].get(item_id, []):
@@ -248,6 +239,13 @@ def craftable_items(request):
     """JSON: the Wakfu items with a recipe a text finds, in the shape workshop.js reads."""
     from chardata.wakfu_items import search
     return JsonResponse({'items': search(request.GET.get('q'), craftable_only=True)})
+
+
+def _meta_forms():
+    """The header line for 0, 1 and several cards, with its two numbers left to fill in."""
+    return [ngettext('%(counter)s item · %(workshop_total_units)s total',
+                     '%(counter)s items · %(workshop_total_units)s total', count)
+            % {'counter': '{count}', 'workshop_total_units': '{units}'} for count in (0, 1, 2)]
 
 
 @login_required
@@ -265,6 +263,7 @@ def workshop(request):
                          'workshop_count': len(items),
                          'workshop_total_units': number_format(
                              sum(it['quantity'] for it in items), force_grouping=True),
+                         'workshop_meta_forms': _meta_forms(),
                          'workshop_job_summary': job_summary,
                          # For the template to hand to workshop.js through json_script
                          'workshop_card_rows': breakdown['items'],
@@ -288,11 +287,7 @@ MAX_SOURCE_ID = 2 ** 31 - 1
 
 
 def _parse_source_keys(raw):
-    """[(ankama_id, subtype), ...] from a "id:subtype,id:subtype" query string.
-
-    Malformed entries are dropped rather than rejected outright; the caller
-    still sees an empty list and answers accordingly.
-    """
+    """[(ankama_id, subtype), ...] from "id:subtype,id:subtype"; malformed entries are dropped."""
     keys = []
     for chunk in (raw or '').split(','):
         chunk = chunk.strip()
@@ -311,11 +306,7 @@ def _parse_source_keys(raw):
 
 @login_required
 def workshop_sources(request):
-    """JSON source info (top monsters, crafted flag) for a batch of resources.
-
-    GET ?keys=<ankama_id>:<subtype>,<ankama_id>:<subtype>,..., at most
-    MAX_SOURCE_KEYS_PER_REQUEST entries.
-    """
+    """JSON source info (top monsters, crafted flag) for ?keys=<ankama_id>:<subtype>,..."""
     game_version = getattr(request, 'game_version', 'dofus3')
     raw_keys = request.GET.get('keys', '')
     if len(raw_keys.split(',')) > MAX_SOURCE_KEYS_PER_REQUEST:
@@ -332,17 +323,7 @@ def workshop_sources(request):
 
 @login_required
 def workshop_subrecipe(request):
-    """JSON: one level of the recipe for a batch of craftable ingredients.
-
-    GET ?keys=<ankama_id>:<subtype>,..., at most MAX_SUBRECIPE_KEYS_PER_REQUEST
-    entries. &depth=<n> is the depth of the children being requested (a
-    card's own ingredient row is depth 0, so its first "Craftable" tag asks
-    for depth 1); requests past MAX_SUBRECIPE_DEPTH are refused. &path=<keys>
-    carries every ancestor already opened above these keys, in the same
-    "<id>:<subtype>" shape; a key already present in its own path is a
-    circular recipe and is refused on its own, without failing the rest of
-    the batch.
-    """
+    """JSON one recipe level for ?keys=<ankama_id>:<subtype>,...&depth=<n>&path=<ancestor keys>."""
     game_version = getattr(request, 'game_version', 'dofus3')
     raw_keys = request.GET.get('keys', '')
     if len(raw_keys.split(',')) > MAX_SUBRECIPE_KEYS_PER_REQUEST:
@@ -398,6 +379,21 @@ def _increment_worn_quantity(card, worn):
             return added
 
 
+def _add_card(user, item_id, game_version, quantity):
+    """(quantity on the card, whether it is new); a card crafted away or removed meanwhile is made again."""
+    while True:
+        card, created = WorkshopItem.objects.get_or_create(
+            user=user, item_id=item_id, game_version=game_version,
+            defaults={'quantity': quantity})
+        if created:
+            return quantity, True
+        with transaction.atomic():
+            _increment_quantity(card, quantity)
+            held = WorkshopItem.objects.filter(pk=card.pk).values_list('quantity', flat=True).first()
+        if held is not None:
+            return held, False
+
+
 @login_required
 @require_POST
 def add_to_workshop(request):
@@ -418,38 +414,29 @@ def add_to_workshop(request):
     if not already and _card_count(request.user, game_version) >= MAX_CARDS_PER_VERSION:
         return _workshop_full_response()
 
-    obj, created = WorkshopItem.objects.get_or_create(
-        user=request.user, item_id=item_id, game_version=game_version,
-        defaults={'quantity': quantity_delta})
-    if not created:
-        _increment_quantity(obj, quantity_delta)
-        obj.refresh_from_db(fields=['quantity'])
-
+    quantity, created = _add_card(request.user, item_id, game_version, quantity_delta)
     total = WorkshopItem.objects.filter(user=request.user, game_version=game_version).count()
     return JsonResponse({'success': True, 'created': created,
-                         'quantity': obj.quantity, 'workshop_count': total})
+                         'quantity': quantity, 'workshop_count': total})
 
 
 @login_required
 @require_POST
 def set_workshop_quantity(request, workshop_item_id):
     game_version = getattr(request, 'game_version', 'dofus3')
-    try:
-        wi = WorkshopItem.objects.get(
-            id=workshop_item_id, user=request.user, game_version=game_version)
-    except WorkshopItem.DoesNotExist:
+    quantity = _coerce_quantity(request.POST.get('quantity', 1))
+    if not WorkshopItem.objects.filter(
+            id=workshop_item_id, user=request.user,
+            game_version=game_version).update(quantity=quantity):
         return JsonResponse({'error': _('Item not found')}, status=404)
-    wi.quantity = _coerce_quantity(request.POST.get('quantity', 1))
-    wi.save(update_fields=['quantity'])
-    return JsonResponse({'success': True, 'quantity': wi.quantity})
+    return JsonResponse({'success': True, 'quantity': quantity})
 
 
 @login_required
 @require_POST
 def remove_from_workshop(request, workshop_item_id):
     game_version = getattr(request, 'game_version', 'dofus3')
-    # A live undo token for this card must go with it, or a later uncraft
-    # call would resurrect a card the user explicitly removed.
+    # Drop the card's undo token, or an uncraft would bring the removed card back
     with transaction.atomic():
         deleted, _details = WorkshopItem.objects.filter(
             id=workshop_item_id, user=request.user, game_version=game_version).delete()
@@ -517,13 +504,7 @@ def _stock_conflicts(user, game_version, expected):
 @require_POST
 @transaction.atomic
 def workshop_set_stock(request):
-    """Batch-set owned resource counts. Writing 0 deletes the row.
-
-    POST body: JSON {"updates": [{"ingredient_ankama_id": int,
-    "subtype": str, "owned": int, "previous_owned": int (optional)}, ...]},
-    at most MAX_STOCK_KEYS_PER_REQUEST entries. Bad entries are skipped;
-    out-of-range values are clamped.
-    """
+    """Batch-set owned resource counts from a JSON POST; writing 0 deletes the row."""
     game_version = getattr(request, 'game_version', 'dofus3')
     try:
         payload = json.loads(request.body.decode('utf-8') or '{}',
@@ -656,11 +637,7 @@ def _readable_char(request, char_id):
 @login_required
 @require_POST
 def add_solution_to_workshop(request, char_id):
-    """Bulk-add every equipped item of a solved Char to the user's workshop.
-
-    mode=increment (default): adds the copies worn of every item. mode=missing: adds
-    only the items absent from the workshop, an already-listed item is untouched.
-    """
+    """Add every equipped item of a solved Char to the workshop; mode is increment or missing."""
     char = _readable_char(request, char_id)
     if char is None:
         return JsonResponse({'error': _('Build not found')}, status=404)
@@ -761,11 +738,7 @@ def workshop_add_set(request, set_id):
 @login_required
 @require_POST
 def craft_workshop_item(request, workshop_item_id):
-    """Craft one unit: consumes the recipe from stock, lowers the multiplier by 1.
-
-    Only runs when every row of the card is already met for its current
-    multiplier. Keeps a short-lived undo record for uncraft_workshop_item.
-    """
+    """Craft one unit: consumes the recipe from stock and lowers the multiplier by 1."""
     game_version = getattr(request, 'game_version', 'dofus3')
     with transaction.atomic():
         _lock_stock_owner(request.user)
@@ -800,9 +773,7 @@ def craft_workshop_item(request, workshop_item_id):
             row = stock_by_key.get(key)
             owned_before = row.owned if row is not None else 0
             new_owned = max(0, owned_before - per_unit)
-            # The amount actually subtracted, not the pre-craft snapshot: undo
-            # must add this back onto whatever the row holds by then, since a
-            # card sharing this resource can change it before the undo click.
+            # The amount actually subtracted, which undo adds back onto the row
             stock_deltas.append({'ankama_id': ankama_id, 'subtype': subtype,
                                  'per_unit': per_unit})
             if new_owned == 0:
@@ -832,8 +803,7 @@ def craft_workshop_item(request, workshop_item_id):
                 'game_version': game_version,
                 'item_id': item_id,
                 'stock_deltas': stock_deltas,
-                # Explicit, not auto_now_add: a re-craft of the same card
-                # resets its own undo window instead of inheriting an older one.
+                # Set explicitly so a re-craft resets the undo window
                 'created_time': timezone.now(),
             })
         WorkshopUndo.objects.filter(
@@ -849,24 +819,7 @@ def craft_workshop_item(request, workshop_item_id):
 @login_required
 @require_POST
 def uncraft_workshop_item(request, workshop_item_id):
-    """Undo the last craft on this card, within its short window.
-
-    Adds back exactly what the craft subtracted, onto whatever the card and
-    its stock rows hold right now, instead of overwriting them with a
-    pre-craft snapshot. That keeps any change made to a shared resource, or
-    to the card itself, in the meantime (another card's craft, a manual edit,
-    a reset).
-
-    Claiming the WorkshopUndo row and applying the restore happen in the same
-    transaction, so two racing uncrafts can never both apply it: whichever
-    request's delete removes zero rows treats the token as already gone.
-
-    Locks WorkshopItem before WorkshopUndo, the same order craft_workshop_item
-    uses (its update_or_create on WorkshopUndo runs last); the reverse order
-    here would let a racing craft and uncraft on the same card deadlock each
-    other on MySQL. Not exercised by the sqlite test backend, where
-    select_for_update is a no-op.
-    """
+    """Undo the last craft on this card by adding back what it subtracted; locks in craft's order."""
     game_version = getattr(request, 'game_version', 'dofus3')
     stock_result = {}
     with transaction.atomic():
@@ -883,8 +836,7 @@ def uncraft_workshop_item(request, workshop_item_id):
         except WorkshopItem.DoesNotExist:
             wi = None
 
-        # Re-locked and re-checked by pk: the peek above was unlocked, so the
-        # token may have been claimed or gone stale by now.
+        # Re-locked and re-checked: the read above was unlocked
         token = WorkshopUndo.objects.select_for_update().filter(
             pk=peek.pk, user=request.user, workshop_item_id=workshop_item_id,
             game_version=game_version).first()
@@ -897,8 +849,7 @@ def uncraft_workshop_item(request, workshop_item_id):
             return JsonResponse({'error': _('Nothing to undo')}, status=404)
 
         if wi is None:
-            # The card was crafted away (quantity reached 0) and nothing
-            # re-added it since: recreate it at quantity 1.
+            # The card was crafted away and not re-added: recreate it at quantity 1
             wi = WorkshopItem.objects.create(
                 user=request.user, item_id=token.item_id,
                 game_version=game_version, quantity=1)
@@ -906,8 +857,7 @@ def uncraft_workshop_item(request, workshop_item_id):
             wi.quantity = min(MAX_QUANTITY, wi.quantity + 1)
             wi.save(update_fields=['quantity'])
 
-        # Same fixed lock order as _stock_rows_for_keys, so a racing craft or
-        # uncraft on another card cannot deadlock against this one.
+        # Same lock order as _stock_rows_for_keys, to avoid a deadlock
         deltas = sorted(token.stock_deltas, key=lambda d: (d['ankama_id'], d['subtype']))
         for delta in deltas:
             ankama_id, subtype = delta['ankama_id'], delta['subtype']

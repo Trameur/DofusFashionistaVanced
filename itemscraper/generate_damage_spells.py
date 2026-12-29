@@ -895,6 +895,7 @@ CASTS_A_SPELL_EFFECT_IDS = frozenset((792, 1160, 2960))
 PLACES_AN_AURA_EFFECT_ID = 1091
 POINT_ZONE_SHAPE = ord("P")
 RING_ZONE_SHAPE = ord("O")
+DISC_ZONE_SHAPE = ord("C")
 
 # Effect uids the Dofus 2 client marks forClientOnly, read in main
 CLIENT_ONLY_EFFECTS: frozenset = frozenset()
@@ -1889,10 +1890,7 @@ def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mappin
                       dofus2_rows: Sequence[Mapping[str, Any]] = (), needs_hold: bool = False,
                       late_runs: bool = False
                       ) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]]]:
-    """({class: AP its casts give back}, {class: spells with AP not counted}, {class: spells leaving a state unsure}), the spells outside DAMAGE_SPELLS with their own casting.
-
-    Run it last: the Dofus 2 rows lend their zones to all_spells.
-    """
+    """AP casts give back, uncounted AP and unsure states per class; run last, Dofus 2 rows lend zones."""
     try:
         from . import ap_given_back
     except ImportError:
@@ -3138,8 +3136,7 @@ def _label_counter_groups(
     spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
     read_at: Optional[Mapping[str, int]] = None,
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Name each alternative group after its counter gate, the one the counter starts in first
-    (or holds at the value `read_at` gives it)."""
+    """Name each alternative group after its counter gate, the starting one first."""
     if not aggregates or not any(gates):
         return aggregates
     base = len(gates)
@@ -3391,7 +3388,7 @@ def _one_distance_from_the_centre(situation: Any) -> Optional[int]:
         return None
     if shape == POINT_ZONE_SHAPE:
         return 0
-    if shape == RING_ZONE_SHAPE and not inner:
+    if shape == RING_ZONE_SHAPE and not inner or shape == DISC_ZONE_SHAPE and size == inner:
         return size
     return None
 

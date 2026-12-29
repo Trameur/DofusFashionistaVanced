@@ -211,11 +211,7 @@ def _pushed_string(info, opcode, operand):
 
 
 def classes_with_strings(jar, strings):
-    """[ClassInfo] of the jar's classes that load every one of `strings`.
-
-    `jar` is a path or an open ZipFile. The raw bytes are searched first, so only the
-    few candidates are parsed.
-    """
+    """[ClassInfo] of the jar's classes that load every one of `strings`."""
     wanted = tuple(text.encode('utf-8') for text in strings)
     archive = jar if isinstance(jar, zipfile.ZipFile) else zipfile.ZipFile(jar)
     found = []
@@ -231,11 +227,7 @@ def classes_with_strings(jar, strings):
 
 
 def enum_arguments(info):
-    """[(name, [ints])] of an enum's constants, in <clinit> order.
-
-    Each constant is `new, dup, ldc name, ordinal, arguments, invokespecial`. The ints are
-    the ordinal, then every int pushed as an argument.
-    """
+    """[(name, [ordinal, ints])] of an enum's constants, in <clinit> order."""
     code = info.method('<clinit>')
     if code is None:
         raise ClientCodeError('%s has no static initializer' % info.name)
@@ -260,11 +252,7 @@ def enum_arguments(info):
 
 
 def enum_constants(info):
-    """[(name, ordinal, first int argument)] of an enum's constants, in <clinit> order.
-
-    The first int argument is the first int pushed after the ordinal (the id, for the enums
-    read here).
-    """
+    """[(name, ordinal, first int argument)] of an enum's constants, in <clinit> order."""
     constants = []
     for name, pushed in enum_arguments(info):
         if len(pushed) >= 2:
@@ -275,10 +263,7 @@ def enum_constants(info):
 
 
 def enum_last_strings(info):
-    """{name: the last text pushed as an argument} of an enum's constants.
-
-    A constant that pushes no text beside its name is left out.
-    """
+    """{name: last text pushed} of an enum's constants that push one."""
     code = info.method('<clinit>')
     if code is None:
         raise ClientCodeError('%s has no static initializer' % info.name)
@@ -300,8 +285,7 @@ def enum_last_strings(info):
     return found
 
 
-# Position of the default value among the ints a characteristic constant pushes: ordinal,
-# id, minimum, maximum, lowest start, highest start, default
+# Int order of a characteristic: ordinal, id, min, max, lowest start, highest start, default
 CHARACTERISTIC_DEFAULT_AT = 6
 
 
@@ -406,10 +390,7 @@ def equipment_slots(info):
 
 
 def sidekick_slots(jar):
-    """([[slot id, item type, label key]] a sidekick can wear, the field they come from).
-
-    The sidekick model opens those slots, and no other, on the equipment it builds.
-    """
+    """([[slot id, item type, label key]] a sidekick can wear, the field they come from)."""
     enum = _only(jar, EQUIPMENT_SLOT_ANCHOR, 'equipment slots')
     wanted = '[L%s;' % enum.name
     readers = set()
@@ -467,8 +448,7 @@ def read_constants(jar_path):
         characteristics = _only(jar, CHARACTERISTIC_ANCHOR, 'characteristics')
         rarities = _only(jar, RARITY_ANCHOR, 'rarities')
         kinds = _only(jar, SPELL_KIND_ANCHOR, 'spell kinds')
-        # Another class loads the key without reading a slot table: only the class whose
-        # method reads an int array beside the key is the anchor
+        # The anchor is the class whose method reads an int array beside the key
         readers = [(info, reference) for info in classes_with_strings(jar, (PASSIVE_SLOTS_KEY,))
                    for reference in getstatic_fields(info, PASSIVE_SLOTS_KEY)
                    if reference[2] == INT_ARRAY]

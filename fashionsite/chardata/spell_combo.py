@@ -1000,9 +1000,12 @@ def apply_spell_modifiers(castable, modifiers):
 
 
 def _add_bonus_stats(stats, castable):
-    """Adds the stats a worn item gives this one spell."""
+    """Adds the stats a worn item gives this one spell, and the trap bonuses to the hit of a trap."""
     for stat, value in (getattr(castable, 'bonus_stats', None) or {}).items():
         stats[stat] = stats.get(stat, 0) + value
+    if getattr(castable, 'lands_from_a_trap', False):
+        for stat, bonus in (('pow', 'trapdamper'), ('dam', 'trapdam')):
+            stats[stat] = stats.get(stat, 0) + (stats.get(bonus) or 0)
     return stats
 
 
@@ -1469,7 +1472,7 @@ def counter_moves_for_version(game_version):
     return _COUNTER_MOVES_CACHE[game_version]
 
 
-# Marks in a turn's caster states the value of the class's gauge: life left, Rage, or for a Pandawa 0 Sober, 1 Drunk, 2 Sober after being Drunk this turn
+# The class gauge in a turn's states: life left, Rage, or Pandawa 0 sober, 1 drunk, 2 sober after
 GAUGE = 'gauge'
 FULL_LIFE = 100
 # Life left of a caster in the last Suffering level, which starts at 0
@@ -1725,6 +1728,11 @@ def has_held_state_hits(game_version, char_class):
                for label, _indices in spell.get_effects_digest().aggregates or ())
 
 
+def lays_traps(game_version, char_class):
+    marks = turn_tables(game_version, char_class)[0] or {}
+    return any(mark.get('placed') for mark in marks.get('marks', {}).values())
+
+
 def gives_ap_once(game_version, char_class):
     return any((spell.casting or {}).get('ap_gain_stack')
                for spell in get_damage_spells_for_version(game_version).get(char_class) or ())
@@ -1903,9 +1911,7 @@ def under_their_own_names(given, spells):
 
 def castable_spells(char_class, char_level, game_version, crit=False,
                     levels=None, modifiers=None, start=None, standing=None, weapon=None, given=()):
-    """Class spells, the masteries of the worn `weapon` when one is given and the `given` Spells of the worn pieces; `levels` is {spell name: rank index}, `modifiers`
-    {spell id: [SpellModifier]} from the worn items, `start` one of starting_values, `standing`
-    {spell name: stacks} of the buffs already in the stats."""
+    """The castables of class spells, the worn weapon's masteries and the Spells given by worn pieces."""
     from chardata.spell_reference import (_rank_of, push_info, pushing_spell_ids,
                                           reference_by_spell_id, strips_pushback_resist,
                                           target_state_face, target_state_moves,
@@ -2439,6 +2445,14 @@ def least_cost(castable):
     return min(view.cost for view in views.values()) if views else castable.cost
 
 
+def first_cost(castable):
+    """The AP the first cast of this spell costs, its counter where the turn starts it."""
+    start = turn_counters([castable])
+    if not start:
+        return castable.cost
+    return castable.counter_views[counter_face(castable.counter, start[castable.counter['id']])].cost
+
+
 def turn_counters(spells):
     """{counter id: start} of the caster counters one castable steps and another reads; one fed by the hit of a mark, when such a hit can land."""
     read = {spell.counter['id']: spell.counter for spell in spells
@@ -2563,8 +2577,6 @@ def reads_its_hand(castable):
 
 
 def counter_views_by_cast(spells, order, target_states=None):
-    """[(castable as cast, {counter id: value it was cast at})] along the order, a cast on a
-    target in its face state as that face, one its hand or the target's elements change as it lands then."""
     by_name = {spell.name: spell for spell in spells}
     counters = turn_counters(spells)
     values = dict(counters)
@@ -2781,7 +2793,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
         if getattr(spell, 'gauge_views', None):
             spell = spell.gauge_views.get(lift[-1][1], spell)
         spell = as_held(spell, lift)
-        buffed = dict(stats)
+        buffed = dict(without_reach(stats) if getattr(spell, 'lands_from_a_mark', False) else stats)
         for index, other in enumerate(spells):
             if not counts[index]:
                 continue
@@ -3512,7 +3524,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                 for _cast in range(0 if not times else 1 if mark.mark['once'] else casts_of(index)):
                     for left in range(room, int(net_costs[index]) - 1, -1):
                         hits[left] = max(hits[left], hits[left - int(net_costs[index])] + times)
-            set_off_within[len(spells) + place] = [min(count, mark.mark['hits']) for count in hits]
+            set_off_within[len(spells) + place] = hits
         if fed_faces:
             triggers = {spell.mark['trigger'] for spell in feeders.values()}
             removals, lays = [0] * (room + 1), [0] * (room + 1)
@@ -3726,7 +3738,8 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
                     for left in range(room, cost - 1, -1):
                         total = bound[left - cost] + landed[index]
                         if index in marks_left_by:
-                            total += set_off_within[marks_left_by[index]][left - cost] * landed[marks_left_by[index]]
+                            total += (min(set_off_within[marks_left_by[index]][left - cost], spells[index].mark['hits'])
+                                      * landed[marks_left_by[index]])
                         if total > bound[left]:
                             bound[left] = total
             return bound
@@ -4119,7 +4132,7 @@ def same_turn(stats, spells, ap, order, standing=None, game_version=None, pushba
 def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=False,
                     caster_level=0, target=None, target_states=None, reach=MIXED,
                     distance=MIN_DISTANCE):
-    """(burst, delayed) mean damage of the first cast of this spell alone, on the target when one is given: normal and critical weighted by the crit odds, delayed being what lands after this turn and burst the rest; the search is not cached."""
+    """(burst, delayed) mean damage of the first cast of this spell alone, crit odds weighted."""
     spells = without_unfed_counters(within_reach([castable], reach, distance, range_of(stats)))
     if not spells:
         return 0.0, 0.0
@@ -4136,7 +4149,7 @@ def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=
             (value for value in range(gauge['values'])
              if value not in gauge_bars(spells[0], gauge)), default=gauge['start'],
             key=lambda value: abs(value - gauge['start'])))
-    _total, order = _search_best_turn(dict(stats), spells, max(least_cost(spells[0]), 1),
+    _total, order = _search_best_turn(dict(stats), spells, max(first_cost(spells[0]), 1),
                                       standing=standing, game_version=game_version,
                                       pushback=pushback, caster_level=caster_level,
                                       target=target, target_states=target_states)
@@ -4149,6 +4162,7 @@ def one_cast_damage(stats, castable, standing=None, game_version=None, pushback=
 
 
 BEST_TURN_CACHE_SECONDS = 6 * 60 * 60
+BEST_TURN_REVISION = 8
 _PLAIN_TYPES = (type(None), bool, int, float, str)
 _DAMAGE_ROW_MODULES = ('dofus_constants', 'dofus_constants_beta', 'dofus_constants_dofus2')
 
@@ -4271,7 +4285,7 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
               target=None, target_states=None, reach=MIXED):
     kept = _within_ap(spells, ap)
     key = _TurnKey()
-    key.parts.append(('best_turn', 6))
+    key.parts.append(('best_turn', BEST_TURN_REVISION))
     for value in (game_version, get_current_game_version(),
                   getattr(settings, 'SITE_VERSIONS', {}).get(game_version, ''),
                   ap, crit, pushback, caster_level, standing, dict(stats)):
@@ -4294,7 +4308,7 @@ def _turn_key(stats, spells, ap, crit, standing, game_version, pushback, caster_
 def best_turn(stats, spells, ap, crit=False, standing=None, game_version=None,
               pushback=False, caster_level=0, target=None, target_states=None, reach=MIXED,
               distance=MIN_DISTANCE, again=None):
-    """(total, [(spell name, damage), ...]) for the best single turn fitting the AP, on the target when one is given; a turn may begin in any caster state its casts need. again is _search_best_turn's, left empty by a turn read from the cache."""
+    """(total, [(spell name, damage), ...]) for the best single turn fitting the AP."""
     spells = _armed_spells(spells, standing, game_version)
     spells = within_reach(spells, reach, distance, range_of(stats))
     settle_buffs(spells, stats)

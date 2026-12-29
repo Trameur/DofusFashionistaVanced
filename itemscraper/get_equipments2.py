@@ -186,16 +186,11 @@ STAT_TRANSLATE = {
 LANGUAGES = ['en', 'fr', 'es', 'pt', 'de']
 
 
-# In-fight effects that take AP or MP off the target. Their type name is the
-# bare characteristic, like the wielder bonus, so only is_active tells them
-# apart: dofusdude's effect numbers are minted per dump and differ per version.
+# In-fight AP or MP removal has the wielder bonus's type name; only is_active tells them apart
 IN_FIGHT_REMOVAL_HITS = {'AP': '(removes ap)', 'MP': '(removes mp)'}
 
 
-# A spell modifier targets one named spell rather than a characteristic:
-# "Fracture: +2 Maximum Range". Names and effect ids drift between dumps, so it
-# is recognised by shape: the SPELL id sits in int_minimum, int_maximum is
-# ignored, and the formatted text opens on the spell name, not on a number.
+# Spell modifier shape: spell id in int_minimum, int_maximum ignored, text opens on the spell name
 def is_spell_modifier(eff):
     if not eff.get('ignore_int_max') or eff.get('int_maximum'):
         return False
@@ -215,23 +210,13 @@ def effect_row(eff):
     hit = IN_FIGHT_REMOVAL_HITS.get(name)
     if hit is None:
         return [lo, hi, f"({name})"]
-    # The source writes the removal as a negative bonus, "-3 to -2 AP"; store the
-    # amount taken, 2 to 3, the way the Touch client reports the same line.
+    # The source writes the removal as a negative bonus; the amount taken is stored
     taken = sorted(abs(v) for v in (lo, hi) if v is not None)
     return [taken[0], taken[-1], hit] if taken else [lo, hi, hit]
 
 
 def parse_conditions(tree):
-    """
-    Recursive function to traverse the condition tree
-    and return a list of all possible AND conditions.
-    this is used to flatten items with multiple conditions.
-    I.E : Lassay's Dagger Agility > 250 or Strength > 150
-    will be flattened to:
-    Lassay's Dagger Agility > 250
-    Lassay's Dagger Strength > 150
-    Creating a different item for each condition.
-    """
+    """One list of AND conditions per branch of the condition tree."""
     def traverse(node):
         # Dofus 2 atomic condition: {operator, int_value, element} with no tree wrapper
         if isinstance(node, dict) and 'operator' in node and 'is_operand' not in node and 'relation' not in node:
@@ -264,10 +249,7 @@ def parse_conditions(tree):
     return traverse(tree)
 
 def convert_to_and_conditions(data):
-    """Convert a list of conditions to a single AND condition tree.
-    Some items conditions are stored as a list and a AND is assumed.
-    This function converts the list to a tree structure anyway.
-    """
+    """A list of conditions as one AND tree."""
     if isinstance(data, list):
         data = {'is_operand': False, 'relation': 'and', 'children': data}
 
@@ -277,7 +259,6 @@ def convert_to_and_conditions(data):
     return result
 
     
-# Function to load data for each language
 def load_data_for_language(lang, data_type):
     path = os.path.join(current_directory, f'all_{data_type}_{lang}.json')
     if not os.path.exists(path):
@@ -285,7 +266,6 @@ def load_data_for_language(lang, data_type):
     with open(path, 'r', encoding='utf-8') as file:
         return json.load(file)
     
-# Load equipment data for all languages
 equipment_data = {lang: load_data_for_language(lang, 'equipment') for lang in LANGUAGES}
 equipment_data['en']['items'], misfiled_items = untyped_items.split_misfiled(
     equipment_data['en']['items'],
@@ -316,13 +296,10 @@ if _args.raw_dir:
         print(f"Item texts kept as the source wrote them, missing or unreadable in "
               f"{_args.raw_dir}: {', '.join(missing_raw)}")
 
-# Create a list to store the new formatted items
 new_data = []
 
-# Initialize a dictionary to keep track of item name counts
 name_counts = {}
 
-# Iterate through the items
 for item in equipment_data['en']['items']:
     item_type_name = item.get('type', {}).get('name', '')
     if ('Certificate' in item_type_name or 'Sidekick' in item_type_name or 'Badge' in item_type_name
@@ -428,15 +405,10 @@ for item in equipment_data['en']['items']:
         transformed_item["stats"] = []
    
     if "image_urls" in item:
-        # "sd" is the 128 px rendition and the one we resize from, but the
-        # source does not always render it: skin 1332 (item 32204, Mister
-        # Penguin Chain) answers 404 at 128 px and 200 at 64 px, which is why
-        # that single icon had to be committed by hand in a9c6eb918. Keep the
-        # 64 px address so the download step can fall back to it.
+        # The 128 px 'sd' image is missing for some items, so keep the 64 px address as a fallback
         transformed_item["image_url"] = item["image_urls"]["sd"]
         transformed_item["image_url_fallback"] = item["image_urls"].get("icon")
     transformed_item["dofustouch"] = False
-    # Conditions treatment moved to the end to copy the item and add the condition to the new item
     if "conditions" in item:
         transformed_item["has_conditions"] = bool(item["conditions"])
         flattened_or_conditions = parse_conditions(item["conditions"])
@@ -446,11 +418,7 @@ for item in equipment_data['en']['items']:
             name = STAT_TRANSLATE.get(cond['element']['name'], cond['element']['name'])
             return f"{name} {cond['operator']} {cond['int_value']}"
 
-        # An item the game lets you wear when any one branch holds used to ship
-        # as one row per branch, "(#1)" and "(#2)". The solver models the
-        # disjunction now, so it stays one item and the branches are joined by
-        # ' | ', each branch's own gates by ' & '. The rows those copies had are
-        # kept resolvable for builds saved before this, see legacy_item_ids.
+        # An OR condition keeps one item: branches joined by ' | ', each branch's gates by ' & '
         if len(flattened_or_conditions) > 1:
             transformed_item["conditions"] = [
                 ' | '.join(' & '.join(gate(cond) for cond in branch)
@@ -506,11 +474,7 @@ for item in mount_data['en']['mounts']:
     if "conditions" in item:
         transformed_item["has_conditions"] = bool(item["conditions"])
     if "image_urls" in item:
-        # "sd" is the 128 px rendition and the one we resize from, but the
-        # source does not always render it: skin 1332 (item 32204, Mister
-        # Penguin Chain) answers 404 at 128 px and 200 at 64 px, which is why
-        # that single icon had to be committed by hand in a9c6eb918. Keep the
-        # 64 px address so the download step can fall back to it.
+        # The 128 px 'sd' image is missing for some items, so keep the 64 px address as a fallback
         transformed_item["image_url"] = item["image_urls"]["sd"]
         transformed_item["image_url_fallback"] = item["image_urls"].get("icon")
 
@@ -529,14 +493,11 @@ for item in new_data:
                     print(f"Missing translation for: '{original_stat_name}'")
             stat[-1] = translated_stat_name  # Update the name in the stat list
 
-# Write the new JSON file
 with open(f'{current_directory}/transformed_equipment.json', 'w', encoding='utf-8') as f:
     json.dump(new_data, f, ensure_ascii=False, indent=4)
 
 def _normalize_set_effects(effects):
-    """Dofus 2 ships set effects as a list-of-lists (one sublist per N-piece
-    bonus, each effect carrying its own ``item_combination``); Dofus 3 ships a
-    dict keyed by piece count. Returns the dict shape."""
+    """Dofus 2 ships set effects as one list per piece bonus, Dofus 3 as a dict by piece count."""
     if not isinstance(effects, list):
         return effects
     by_combo = {}
@@ -580,7 +541,6 @@ for item in set_data['en']["sets"]:
     if "effects" in item:
         item["effects"] = _normalize_set_effects(item["effects"])
 
-    # Translate `effects` names
     if "effects" in item:
         for effect_key, effect_group in item["effects"].items():  # Iterate over key-value pairs
             if effect_group is None:
@@ -602,12 +562,7 @@ for item in set_data['en']["sets"]:
         for lang in LANGUAGES:
             lang_name_key = f"name_{lang}"
             lang_item = next((i for i in set_data[lang]['sets'] if i['ankama_id'] == item['ankama_id']), None)
-            # Set names went through raw where item names are cleaned above,
-            # so an upstream "[!]" reached the page: 3.6.10.11 tagged the
-            # French Panoplie d'apparat de la loterie Ivoire and the rebuild
-            # shipped the tag. sanitize_untranslated_tags.py exists to correct
-            # a stored version, but it cannot stop the next rebuild writing it
-            # again, which is why the cleaning belongs here.
+            # Set names can carry upstream tags such as "[!]"
             transformed_item[lang_name_key] = (
                 clean_display_name(lang_item['name']) if lang_item else None)
     if "items" in item:
@@ -636,6 +591,5 @@ for item in set_data['en']["sets"]:
 
     new_data.append(transformed_item)            
 
-# Write the new JSON file
 with open(f'{current_directory}/transformed_sets.json', 'w', encoding='utf-8') as f:
     json.dump(new_data, f, ensure_ascii=False, indent=4)

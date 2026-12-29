@@ -14,10 +14,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Store the spells each monster casts, from the datacenter dump.
-
-    python store_monster_spells.py [--game-version dofus3|beta|dofus2] --tag 3.6.8.8
-"""
+"""Store the spells each monster casts, from the datacenter dump."""
 
 import argparse
 import io
@@ -77,21 +74,12 @@ def _labels(dump_dir):
 
 
 _OPTIONAL = re.compile(r'\{\{?~1~2(.*?)\}\}?')
-# Ankama's agreement markup: "Repousse de #1 case{{~ps}}{{~zs}}". A marker
-# holds slots written ~<letter><payload>; ~p is what a plural adds and ~s what
-# a singular adds. ~z is a second slot, and no label in the dump carries it
-# without ~p, so it only ever repeats a decision already made. ~f and ~m are
-# the gender of a referent a spell line never names. Inside one marker an empty
-# payload takes the next segment's, which is how "{{~p~zies}}" spells
-# territories.
+# Agreement markers: ~p plural, ~s singular, ~z repeats ~p, ~f/~m gender; empty takes the next payload
 _AGREEMENT = re.compile(r'\{\{?~([^{}]*?)\}\}?')
 _SPACES = re.compile(r'\s{2,}')
-# Prose keeps its paragraph breaks, so only runs of horizontal space collapse.
+# Only horizontal space collapses, paragraph breaks stay
 _HORIZONTAL = re.compile(r'[^\S\n]{2,}')
-# "{{spell,24510,1::<color=#ebc304>Telefrag</color>}}" is a link to another
-# spell; the part after :: is what the client shows. The colour is the link's,
-# and <sprite name="PA"> is an inline icon that always sits next to the word it
-# illustrates ("1 <sprite name=\"PA\"> AP used"), so it says nothing on its own.
+# {{spell,id::text}} shows the text after ::; an inline <sprite> icon says nothing on its own
 _SPELL_LINK = re.compile(r'\{\{?spell,[^:}]*::(.*?)\}\}?')
 _DISPLAY_TAG = re.compile(r'</?(?:sprite|color|font|ul|li|i|b)\b[^>]*>')
 _LETTER = re.compile(r'[^\W\d_]', re.UNICODE)
@@ -126,12 +114,7 @@ def _agree(text, plural):
 
 
 def render_effect(template, dice_num, dice_side, monster_names=None):
-    """One effect row read the way the client reads it, or None.
-
-    A template carries two numbers and a segment that only appears when the row
-    is a range: "#1{{~1~2 a }}#2 dommages Eau" reads "13 a 16 dommages Eau" when
-    both are set, "20% des PV max" when the second is 0.
-    """
+    """One effect row read the way the client reads it, or None."""
     if not template:
         return None
     dice_num = dice_num or 0
@@ -167,8 +150,7 @@ def strip_display_markup(text):
 
 
 def summon_effects(effects, entries):
-    """The summon effects plus those sharing their icon whose text holds only #1, or
-    in a dump without icons (Dofus 2) those whose English text summons #1."""
+    """Summon effects, including those sharing their icon (Dofus 2: English text "summons #1")."""
     if not any('textIconReferenceId' in effect for effect in effects.values()):
         return _SUMMON_EFFECTS | {
             effect_id for effect_id, effect in effects.items()
@@ -293,8 +275,7 @@ def _grade_texts(spell, levels, effects, entries, monsters, language, summons):
 
 def spell_description(spell, levels, effects, entries, monsters, language='en',
                       summons=_SUMMON_EFFECTS):
-    """What a monster spell does, in one line: Ankama's prose description, or
-    failing that the effect rows of the spell's first grade."""
+    """One line on what a monster spell does: the prose description, else the first grade's effect rows."""
     prose = _prose(spell, entries)
     if prose:
         return prose
@@ -333,8 +314,7 @@ NORMAL_ONLY, CRITICAL_ONLY, BOTH = 0, 1, 2
 
 
 def damage_kind(effect_id, effect, text):
-    """How an effect hits, from its English text: 'damage' and 'steal' are raised by the caster's
-    characteristics, 'fixed' is not, 'other' reads a life, AP or MP. None for anything else."""
+    """'damage' and 'steal' scale with characteristics, 'fixed' does not, 'other' reads life, AP or MP."""
     lowered = _DISPLAY_TAG.sub('', text or '').lower()
     best = any(token in lowered for token in BEST_ELEMENT_DESCRIPTION_TOKENS)
     if (effect.get('category') != 2 or _HEALS.search(lowered)
@@ -366,8 +346,7 @@ def _zone(row):
 
 
 def draw_chances(rows):
-    """The % odds each row lands: 0 when no draw decides it. One draw picks a row, and the rows
-    sharing its group land with it; group 0 is no group."""
+    """% odds each row lands, 0 when no draw decides it; rows of a group land together, 0 is no group."""
     weights = [row.get('random') or 0 for row in rows]
     total = sum(weights)
     groups = {}

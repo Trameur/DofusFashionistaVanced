@@ -7,6 +7,7 @@ from chardata.anon_projects import get_anon_char_id
 from chardata.models import Char
 
 SESSION_KEY = 'builds_just_deleted'
+RESTORED_KEY = 'builds_just_restored'
 UNDO_WINDOW = 10 * 60
 
 
@@ -45,6 +46,21 @@ def forget_deleted(request, batch, remaining=()):
         request.session[SESSION_KEY] = dict(kept[0], pending=kept[1:])
     else:
         request.session.pop(SESSION_KEY, None)
+
+
+def remember_restored(request, batch, builds):
+    request.session[RESTORED_KEY] = {'batch': batch, 'at': time.time(),
+                                     'ids': [char.pk for char in builds]}
+
+
+def already_restored(request, batch, entry=None):
+    """Whether another press on this undo form has just brought its builds back."""
+    entry = entry or request.session.get(RESTORED_KEY)
+    if not entry or entry['batch'] != batch or time.time() - entry['at'] > UNDO_WINDOW:
+        return False
+    states = Char.objects.filter(pk__in=entry['ids'], owner_id=request.user.pk,
+                                 game_version=getattr(request, 'game_version', 'dofus3'))
+    return set(states.values_list('deleted', flat=True)) == {False}
 
 
 def claim_deleted(request, user):

@@ -90,8 +90,7 @@ FAMILY_OF = {element: generic for generic, family in SPREAD_FAMILIES.items()
 
 def same_item(item):
     """Key shared by every rarity of one item: its type and French title."""
-    # Each rarity is its own id; the English title can differ between them
-    # (Kralaring, Kringlove)
+    # Each rarity has its own id, and the English title can differ between rarities
     return item.type, (item.localized_names or {}).get('fr') or item.name
 
 
@@ -122,8 +121,7 @@ class _Source:
         self.unions = {}
         # The conditions of the entry, then the ones the model derives from them
         self.tests = list(entry['conditions'])
-        # (key, guard set or None, p0, p1, levels) and
-        # (origin, target, p0, p1, sign, guard set, levels), levels a test of the state's own
+        # (key, guard set or None, p0, p1, levels), (origin, target, p0, p1, sign, guard set, levels)
         self.lines = []
         self.shares = []
         # (key, p0, p1) of the lines that are on before the start of the fight
@@ -200,8 +198,7 @@ class WakfuSet(dict):
         # Status of the every-slot model when it gave no set, else None
         self.full_set_status = full_set_status
         self.no_candidate = tuple(no_candidate)
-        # PROVEN when the search closed its gap, TIME_LIMIT when CBC stopped
-        # on its clock holding this set
+        # PROVEN when the search closed its gap, TIME_LIMIT when CBC stopped on its clock with a set
         self.status = status
 
     @property
@@ -225,52 +222,7 @@ class WakfuSet(dict):
 
 
 class WakfuBuild:
-    """Best set at a level; `weights` is keyed by stats.key.
-
-    ap_values: optional {AP total: worth}, base included; the set is then worth
-    the entry of its AP total instead of weights['ap'] per AP.
-
-    resource_steps: optional {stat key: ((total, worth), ...)}, base included; the set is
-    worth that much more once its total in the fight reaches each of them.
-
-    moves_at: optional {stat key: total}, the totals the weights are the slopes at. A state of a
-    piece that converts a stat is counted for what it moves on these totals, not on the set's
-    own; without them it is left out.
-
-    locked: (item id, position or None) pairs; each item is worn, in that
-    position when one is given. A lock the rules cannot honour raises
-    ValueError here, before any solve. After solve(), reason says why a solve
-    gave no set: INFEASIBLE or TIME_LIMIT.
-
-    class_id: the breed; its base values count and its class pieces are
-    candidates. With none, a piece that asks for a class is left out and the
-    base values are the range over every breed. state: the PlayerState the
-    pieces' player-state conditions are read against, the game's start values
-    by default.
-
-    aptitudes: None leaves aptitudes out; SOLVE lets the solver spread the
-    points of every category; a dict {ability id: points} fixes them, and an
-    unknown id or a negative or non-integer count raises ValueError. The
-    budgets and caps of a fixed dict are checked by wakfu_legality, not here.
-    battleground: the set bonus tiers count, those of the bracket of the level.
-
-    levels: a wakfu_companions.Levels; a pet or a mount gives the lines it has
-    at its level, the highest it allows when none is given. WakfuSet.levels
-    reports the level each worn one was read at.
-
-    runes: None or 'none' leaves the runes out; 'optimistic' fills every socket
-    a worn piece can have with the runes the solver picks. rune_tier: the
-    highest tier a socket may hold, the one its piece's level allows when None.
-    WakfuSet.runes reports each socket of each worn piece.
-
-    sublimations: None leaves them out, with every rule on them; 'none' counts only
-    the states worn pieces carry; 'optimistic' lets the solver place a sublimation in any
-    position whose pieces have the sockets, the colours free. passives: None or 'none'
-    take no passive; 'solve' lets the solver pick the passives of the class, as many as its
-    level opens. opt_in: {family: rate} with families E to H, carried and read by
-    wakfu_sublimations.fight_lines. WakfuSet.sublimations, specials, passives and states
-    report the choices, sheet_totals the totals the conditions read and totals the fight's.
-    """
+    """Best set at a level; `weights` is keyed by stats.key, locked is (item id, position or None) pairs."""
 
     def __init__(self, structure, level, weights, forbidden=(),
                  full_set=True, minimums=None, ap_values=None, locked=(),
@@ -536,8 +488,7 @@ class WakfuBuild:
         kept = {(item.id, position) for item, position in wearable
                 if not self._statless(item) or item.id in locked
                 or position not in with_stats}
-        # A kept piece brings in the piece it must be worn with, and goes when
-        # that piece cannot be worn at all
+        # A kept piece brings its required companion piece, and goes when that one cannot be worn
         by_id = collections.defaultdict(list)
         for item, position in wearable:
             by_id[item.id].append((item, position))
@@ -577,11 +528,7 @@ class WakfuBuild:
                 for name in SPREAD_FAMILIES[generic]}
 
     def _lands_on(self, generic, value, elements):
-        """Elements a spread line feeds: the best N, the worst N for a loss.
-
-        A loss, or a gain where every element weighs the same, follows the game's order. Else
-        a gain that ties goes to the last of that order: Elemental Concentration gives its
-        share to the highest mastery and, between equal ones, to the first of that order."""
+        """Elements a spread line feeds: the best N, the worst N for a loss; ties follow the game's order."""
         weights = self._element_weights(generic)
         if value >= 0 and len(set(weights.values())) > 1:
             ranked = sorted(reversed(weights), key=lambda name: -weights[name])
@@ -726,8 +673,7 @@ class WakfuBuild:
         return keys
 
     def _stats_a_state_wants(self, read):
-        """(stat keys a state or a passive on offer asks to stay under a number or another stat,
-        those it asks to reach one or turns into a stat the weights price or a row reads)."""
+        """(stat keys a state or passive on offer wants kept low, those it wants reached or converts)."""
         rules, block = wakfu_sublimations, self._block
         if not self._fight_on:
             return set(), set()
@@ -752,9 +698,7 @@ class WakfuBuild:
         return wanted['<='], wanted['>='] | turned
 
     def _kept_runes(self, tiers, position, read, low=()):
-        """The runes a band of this position may hold: those a row reads, and for each
-        colour the best of the others, which any other of its colour cannot beat, with the
-        best of those no state on offer wants low."""
+        """The runes a band of this position may hold, dominated ones left out."""
         kept = []
         best = {}
         for ident, rune in sorted(self._runes.items()):
@@ -857,11 +801,7 @@ class WakfuBuild:
         bounds[key][1] += highest
 
     def _prepare_source(self, name, entry, passive):
-        """The _Source of a state or a passive: the lines and conversions the model reads.
-
-        A test on the character alone is settled here. A line behind a test the model does
-        not read is left out, with a note.
-        """
+        """The _Source of a state or a passive: the lines and conversions the model reads."""
         rules = wakfu_sublimations
         source = _Source(name, entry, passive)
 
@@ -1019,9 +959,7 @@ class WakfuBuild:
         return Part(terms, lowest, highest)
 
     def _state_offers(self):
-        """{state: [(item id, level, kind, pattern)]}, the lowest item id for each level,
-        kind and colour counts a state's sublimations come in, the scrolls the client has no
-        record of left out."""
+        """{state: [(item id, level, kind, pattern)]}, lowest item id per level, kind and colours."""
         best = {}
         for ident, (state, level, kind, pattern) in sorted(self._block.SUBLIMATIONS.items()):
             if not wakfu_sublimations.is_offered(ident, self._block):
@@ -1168,8 +1106,7 @@ class WakfuBuild:
                 '<=', 1, 'special_%s_one' % kind)
 
     def _source_columns(self, source):
-        """The stack, passive, condition and product columns of a kept source, and the lines
-        they feed into the fight totals and the objective."""
+        """The columns of a kept source, and the lines they feed into the totals and the objective."""
         if source.passive:
             source.levels = [self.level]
             source.column = str(source.spell)
@@ -1225,8 +1162,7 @@ class WakfuBuild:
                 '<=', 0, 'stack_%s_cap' % name)
 
     def _indicator(self, source, found, level):
-        """(category, name) of the column that is 1 when the lines of a guard set count at
-        this level: the stack column, the condition column, or the product of both."""
+        """(category, name) of the column that is 1 when the lines of a guard set count at this level."""
         if found is None:
             return ((PASSIVE, source.column) if source.passive
                     else (STACK, '%s_%d' % (source.name, level)))
@@ -1321,8 +1257,7 @@ class WakfuBuild:
         return capped
 
     def _clamped(self, origin, total, low, high, indicator, label):
-        """The column that is 1 when `indicator` is 1 and the sheet total of `origin` is not
-        negative: a negative total moves nothing."""
+        """The column that is 1 when `indicator` is 1 and the sheet total of `origin` is not negative."""
         if origin not in self._clamps:
             column = 'h_%s' % origin
             self.problem.setup_variable(ACTIVE, column, 0, 1)
@@ -1354,10 +1289,7 @@ class WakfuBuild:
         return BOTH, both
 
     def _conversion_rows(self, name, indicator, total, scale, most, low, high):
-        """v is floor(scale x X / SHARE_SCALE) while the indicator is 1, and 0 otherwise.
-
-        The fraction is reduced by its gcd, which keeps the rows exact when every term and
-        the base are whole numbers, the only case where v and X are both integers."""
+        """v is floor(scale x X / SHARE_SCALE) while the indicator is 1, and 0 otherwise."""
         category, ident = indicator
         unit = SHARE_SCALE
         if (all(value == int(value) for value, _cat, _one in total.terms)
@@ -1383,8 +1315,7 @@ class WakfuBuild:
             '<=', unit - 1 - scale * total.low + above, 'convert_%s_down' % name)
 
     def _clause_expression(self, coefficients, turn=False):
-        """(terms, base, lowest, highest) of a sum of the totals the start of the fight finds, on
-        the lowest base; of the totals after it when `turn`."""
+        """(terms, base, lowest, highest) of a sum of sheet totals, of fight totals when `turn`."""
         terms = []
         base = lowest = highest = 0
         for key, coefficient in sorted(coefficients.items()):
@@ -1401,8 +1332,6 @@ class WakfuBuild:
         return terms, base, lowest, highest
 
     def _clause_total(self, key, turn):
-        """The total a clause compares: a stat's, or the count of worn weapons of the types a
-        weapon condition names."""
         types = wakfu_sublimations.weapon_types(key)
         if types is None:
             return self._fight_expr(key, False) if turn else self._read_expr(key)
@@ -1414,11 +1343,7 @@ class WakfuBuild:
         return StatTotal(key, 0, 0, terms, 0, len(places))
 
     def _clause_rows(self, source, condition, part, sets):
-        """The rows that tie b (the clause holds) and f (it fails) to the sheet totals.
-
-        Every big-M is the distance between the bound and the sum's own lowest or highest
-        value, read from the bounds of the totals.
-        """
+        """The rows that tie b (the clause holds) and f (it fails) to the sheet totals."""
         coefficients, operator, bound = source.clauses[condition][part]
         terms, base, lowest, highest = self._clause_expression(
             coefficients, source.tests[condition][0] == wakfu_sublimations.LATE)
@@ -1491,13 +1416,11 @@ class WakfuBuild:
                 '<=', 1, 'both_%s_c' % column)
 
     def fight_total_expr(self, key):
-        """A stat's total in the fight: the sheet total plus what the sublimations, the worn
-        pieces' states and the passives add. The sheet total itself when none touches it."""
+        """A stat's fight total: the sheet total plus what sublimations, states and passives add."""
         return self._fight_expr(key, True)
 
     def _fight_expr(self, key, after):
-        """fight_total_expr, or with `after` False the total the first turn starts from: the
-        lines guarded by a condition on those totals left out."""
+        """fight_total_expr, or with `after` False the total the first turn starts from."""
         sheet = self.stat_total_expr(key) if after else self._landed_expr(key)
         cache = self._fight_totals if after else self._start_totals
         if key not in cache:
@@ -1521,8 +1444,7 @@ class WakfuBuild:
         return cache[key]
 
     def _read_expr(self, key):
-        """The total the conditions and the conversions of the start of the fight read: the
-        sheet total and the lines with no trigger, on as soon as their state is."""
+        """The sheet total and the lines with no trigger, read by conditions and conversions."""
         if key not in self._read_totals:
             sheet = self._landed_expr(key)
             part = self._gear_state_part(key, placed=True)
@@ -1534,8 +1456,7 @@ class WakfuBuild:
         return self._read_totals[key]
 
     def _in_a_column(self, total, label=''):
-        """The total with its terms summed in one column: a state names it in each of its rows,
-        and a row that repeats every piece is far slower to solve."""
+        """The total with its terms summed in one column."""
         if len(total.terms) < 2:
             return total
         name = label + total.key
@@ -1550,8 +1471,7 @@ class WakfuBuild:
                          total.lowest, total.highest)
 
     def _landed_expr(self, key):
-        """The sheet total the states read: each spread line on the elements it lands on and
-        off its generic stat, as sheet_totals counts it."""
+        """The sheet total the states read, spread lines counted on the elements they land on."""
         if key not in self._landed_totals:
             sheet = self.stat_total_expr(key)
             terms = []
@@ -1580,15 +1500,12 @@ class WakfuBuild:
         return self._landed_totals[key]
 
     def report(self, worn):
-        """Read the set's totals and states off this build: the spread lines land as this
-        build's weights put them, and the states read the totals that gives."""
+        """Reads the set's totals and states off this build's spread-line landing."""
         worn.sheet_totals = self.sheet_totals(worn)
         worn.totals = self.totals(worn)
         worn.states = self._fight_lines(worn)[1]
 
     def held_lines(self, worn):
-        """{stat key: value} the set's sublimations, specials and passives give in the fight,
-        the worn pieces' own states left out."""
         return self._fight_lines(worn, gear=False)[0]
 
     def _fight_lines(self, worn, gear=True, landing=None):
@@ -1627,8 +1544,7 @@ class WakfuBuild:
                                               self.opt_in, weapons)
 
     def objective_of(self, worn):
-        """What this build's objective is worth on any set: the columns' worth read from the
-        set's own choices, so it equals the solver's objective on the set the solver gave."""
+        """What this build's objective is worth on any set."""
         total = 0.0
         for item in worn.values():
             total += self._worth(item)
@@ -1821,12 +1737,7 @@ class WakfuBuild:
         self.problem.restriction_lt_eq(short, [(-1, UNREACHED, key)])
 
     def _life_minimum(self, required, missed=()):
-        """A life of `required` or more, the percent of life counted (wakfu_defense.
-        counted_life). missed: parcels that stand for raw life the set may lack.
-
-        The raw life asked falls convexly as the percent rises, so the lines that join it at
-        neighbouring whole percents let in the sets that reach it and no other.
-        """
+        """A life of `required` or more, the percent of life counted (wakfu_defense.counted_life)."""
         raw, percent = self.fight_total_expr('hp'), self.fight_total_expr(LIFE_PERCENT)
         beside = raw_life(self.level, {}) - self._base.get('hp', (0, 0))[0] + raw.low
         wanted = 100 * (required + raw_life(self.level, {}) - self._base.get('hp', (0, 0))[0])
@@ -1941,8 +1852,7 @@ class WakfuBuild:
                                                   'max' if upper else 'min', tag))
 
     def _min_gate_rows(self, item, key, bound, total, value, tag=''):
-        """A minimum read per placement: the piece and the runes in its own sockets are
-        left out of the reading without it, and the reading with it must hold too."""
+        """A minimum read per placement, without the piece and the runes in its own sockets."""
         for one, position in self._placements:
             if one.id != item.id:
                 continue
@@ -1983,8 +1893,7 @@ class WakfuBuild:
                     self._gate_rows(item, key, bound, upper=True)
 
     def _gate_rows(self, item, key, bound, upper):
-        """A condition holds on the sheet total, and on the fight total where a state
-        touches it."""
+        """A condition holds on the sheet total, and on the fight total where a state touches it."""
         self._gate_row(item, key, bound, upper)
         fight = self.fight_total_expr(key)
         if fight is not self.stat_total_expr(key):
@@ -2041,9 +1950,7 @@ class WakfuBuild:
         self.problem.finish_objective_function()
 
     def _wasted_ferocity(self):
-        """A column that takes back what the ferocity past the critical cap adds.
-
-        A set's totals leave out the base ferocity, which critical_chance adds."""
+        """Takes back the ferocity past the critical cap; totals leave out the base ferocity."""
         weight = self._plain_weight('ferocity')
         total = self.fight_total_expr('ferocity')
         room = ferocity_room() + self._base.get('ferocity', (0, 0))[0] - total.low
@@ -2065,14 +1972,7 @@ class WakfuBuild:
             self.problem.run(warm_start=self.start)
 
     def solve(self, deadline=None):
-        """WakfuSet or None; drops full_set only when that model is infeasible.
-
-        deadline: a time.monotonic() value; each CBC run, the fallback run
-        included, is cut to what is left when it starts.
-
-        With no set, reason says why: INFEASIBLE, TIME_LIMIT, or the solver's
-        own word for any other status.
-        """
+        """WakfuSet or None; drops full_set only when infeasible. deadline is a time.monotonic() value."""
         if self.problem is None or self.problem.handed_over:
             self.build()
         self.reason = None
@@ -2185,8 +2085,7 @@ class WakfuBuild:
             doubled, wakfu_runes.shards_at(rune, tier))
 
     def _arranged(self, count, filled, pattern):
-        """The sockets of a piece: the pattern first, each rune in a socket of its colour,
-        the extra sockets after it, an empty extra socket with no colour."""
+        """The sockets of a piece: the pattern first, then the extra sockets, colourless when empty."""
         pool = list(filled)
         sockets = [None] * count
         for index, colour in enumerate(pattern):
@@ -2221,9 +2120,7 @@ class WakfuBuild:
         return out
 
     def _check_landing(self, worn, given):
-        """Raise ValueError for a landing that names no spread line of worn, an element
-        outside the family of its line, or the wrong number of elements. Only a
-        StoredLanding may repeat an element."""
+        """Raise ValueError for a landing naming a wrong line, element or number of elements."""
         for (position, index), names in given.items():
             spread = worn[position].element_spread if position in worn else None
             if not spread or not 0 <= index < len(spread):
@@ -2239,11 +2136,7 @@ class WakfuBuild:
                                  % (list(names), (position, index)))
 
     def where_the_spread_lands(self, worn, landing=None):
-        """{stat key: total} for the elements a build's spread lines feed.
-
-        landing: {(position, line index in item.element_spread): element keys} for the lines
-        whose elements are given; a line it does not name lands as this build's weights say.
-        """
+        """{stat key: total} of the spread lines; landing is {(position, line index): element keys}."""
         landed_on = collections.Counter()
         given = landing or {}
         self._check_landing(worn, given)
@@ -2263,17 +2156,13 @@ class WakfuBuild:
         return landed_on
 
     def totals(self, worn, landing=None):
-        """Stat totals of a set in the fight: the sheet totals and the lines of the
-        sublimations, the worn pieces' states and the passives. landing is the one of
-        where_the_spread_lands."""
+        """Stat totals of a set in the fight; landing is as in where_the_spread_lands."""
         out = self.sheet_totals(worn, landing)
         out.update(self._fight_lines(worn, landing=landing)[0])
         return out
 
     def sheet_totals(self, worn, landing=None):
-        """Stat totals of the sheet: worn lines, spread lines landed, aptitudes, set bonus
-        tiers, runes and base values. The lines of sublimations and passives are left out.
-        landing is the one of where_the_spread_lands."""
+        """Stat totals of the sheet, without the lines of sublimations and passives."""
         out = collections.Counter()
         for item in worn.values():
             for stat_id, value in self._plain_lines(item):

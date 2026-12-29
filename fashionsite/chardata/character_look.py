@@ -47,9 +47,7 @@ SLOT_TO_NODE = {
     'weapon': 'Arme',
 }
 
-# A weapon never draws: no skeleton positions its Arme node in any animation
-# and the weapon skin carries only geometry with an identity transform, so the
-# placement is worked out at runtime from data we do not download.
+# Weapons never draw: no skeleton positions their Arme node
 UNDRAWN_SLOTS = ('weapon',)
 
 MOUNT_SLOT = 'mount'
@@ -208,11 +206,7 @@ def _breed_looks(family=None):
 
 
 def covered_nodes(skins, breed, gender):
-    """The nodes the worn pieces hide on this class, hair under a hat for one.
-
-    A number names the same piece in Dofus 2 and Dofus 3. The Dofus 2 file says what it
-    hides, except for the hair that only the heads of Dofus 3 keep apart.
-    """
+    """The nodes the worn pieces hide on this class, hair under a hat for one."""
     global _covers
     if _covers is None:
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -238,8 +232,7 @@ def preview_is_on():
 
 
 def get_character_look(char, solution, game_version='dofus3'):
-    """None if the preview is off, the version has no art, or the class is
-    unknown."""
+    """None if the preview is off, the version has no art, or the class is unknown."""
     if not preview_is_on():
         return None
     if game_version not in VERSIONS_WITH_ART:
@@ -306,8 +299,7 @@ def _drawn_look(char, solution, game_version, breed, stamps):
         if skin:
             look['gear'][node] = art_of(skin, game_version, stamps)
         elif result_item.slot not in UNDRAWN_SLOTS:
-            # Many hats and capes have no skin: the matcher cannot tell their
-            # two best candidates apart.
+            # Many hats and capes have no skin
             look['undrawn'].append(result_item.slot)
     # The body of Dofus 2 is hidden by what its pieces draw, the lists are for Dofus 3's.
     listed = [skin for skin in look['gear'].values() if not look['family'] or str(skin).isdigit()]
