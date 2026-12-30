@@ -128,7 +128,6 @@ def _process_parameters(sets_params):
 
 
 def _buffs_by_char(builds, game_version):
-    """Each compared build has its own class, so its own self-buffs."""
     return {build.pk: compute_full_buff_stats(build.char, game_version, build.solution.get_stats_total())
             for build in builds}
 
@@ -143,7 +142,6 @@ def _shows_pvp_resistances(model_results):
 
 
 def _compare_previews(builds, game_version):
-    """The drawable look of each compared set, keyed to its own canvas."""
     if not preview_is_on() or game_version not in VERSIONS_WITH_ART:
         return []
     previews = []
@@ -197,7 +195,6 @@ def _resolve_compare_build(request, char_str):
 
 
 def _compared_builds(request, sets_params):
-    """The builds of the address the viewer may see, a 404 under two of them."""
     chars = []
     for char_str in _process_parameters(sets_params):
         try:
@@ -217,7 +214,6 @@ def _compared_columns(chars):
 
 
 def _fight_context(chars, game_version, target, target_refused, searches, refused=False):
-    """The best turn and the rows under it from what is known now, an answer still to be searched left blank, or given up with a sentence when the visitor is refused more searches."""
     from chardata.duels import may_land_later
     found = searches.of('turn')
     before = searches.before('turn')
@@ -260,7 +256,7 @@ def _fight_context(chars, game_version, target, target_refused, searches, refuse
 @require_GET
 @never_cache
 def compare_turns(request, sets_params):
-    """{'rows', 'best_note', 'note', 'waiting'} the compare page puts in place of its blanks, to be asked again while waiting: one request stops at its CPU budget and a 429 finds the search place taken. A robot starts no search."""
+    """Asked again while waiting: one request stops at its CPU budget. A robot starts no search"""
     game_version = getattr(request, 'game_version', 'dofus3')
     if looks_like_a_robot(request):
         return JsonResponse({'rows': '', 'best_note': '', 'note': '', 'waiting': False})
@@ -373,7 +369,6 @@ def compare_sets(request, sets_params):
 
 
 def _compare_target(request, game_version):
-    """(Target or None, refusal) of the ?target= both sets are cast on."""
     value = (request.GET.get('target') or '').strip()
     if not value:
         return None, ''
@@ -385,7 +380,6 @@ def _compare_target(request, game_version):
 
 
 def _target_notes(combo):
-    """The sentences a target adds to the best-turn note: what is not counted, the cap, and the raw spell rows."""
     stages = combo.get('stages') or {}
     resistances = (combo.get('target') or {}).get('resistances') or []
     capped = any(line.get('counted') is not None and line.get('percent') is not None
@@ -396,15 +390,12 @@ def _target_notes(combo):
 
 
 def _best_turn_rows(builds, game_version, found, before=None, target=None):
-    """({build id: its best turn}, None when it cannot be computed or is not known yet, the second set less the first, the note) of the turns found; before holds what is known of the turns to come, for the note alone."""
     values = {build.id: found[build.id]['total'] if found.get(build.id) else None for build in builds}
     told = {**(before or {}), **found}
     combos = [told[build.id] for build in builds if told.get(build.id)]
     names = [build.name for build in builds if told.get(build.id)]
     note = ''
     if combos:
-        # Same notes as the spells page; no buff or level is picked here.
-        # The build-dependent ones cover every set that has a total.
         first_combo = combos[0]
         melee_notes = [(name, combo['melee_note']) for name, combo in zip(names, combos)
                        if combo.get('melee_note')]
@@ -428,7 +419,6 @@ def _best_turn_rows(builds, game_version, found, before=None, target=None):
         if target is not None:
             note = ' '.join(part for part in (note,) + _target_notes(
                 max(combos, key=lambda combo: len(' '.join(combo.get('not_counted') or ())))) if part)
-    # Diff is set 2 minus set 1, like the other tables
     diff = None
     if len(builds) == 2:
         first, second = (values[build.id] for build in builds)
@@ -570,7 +560,6 @@ def _build_spell_preview_context(request, chars, model_results):
 
 
 def _reach_by_char(chars, model_results, entries, char_class, game_version):
-    """{build: {row key: the % melee or ranged stat of its turn per rank}} for the builds with a reach."""
     out = {}
     for char in chars:
         solution = model_results.get(char.pk)
@@ -588,7 +577,6 @@ def _reach_by_char(chars, model_results, entries, char_class, game_version):
 
 
 def _worn_spell_digests(chars, model_results, entries, game_version):
-    """{build: {compare key: digest}} for the spells its worn items change."""
     out = {}
     for char in chars:
         worn = worn_spell_modifiers(model_results.get(char.pk), game_version)
@@ -609,7 +597,6 @@ def _worn_spell_digests(chars, model_results, entries, game_version):
 
 
 def _landing_and_waits(spell, digest):
-    """(does damage land with the cast itself, the labels of what waits for something else) of the faces the page scores for one cast."""
     shares = digest['hp_share'] or {}
     lands = any(line['counted'] for ranks in shares.values() for lines in ranks or () for line in lines)
     labels = []
@@ -648,7 +635,6 @@ def _is_direct_damage_effect(effect):
 
 
 def _acquisition_by_char(solutions, game_version):
-    """What each compared build costs to assemble."""
     summaries = {}
     for char_id, solution in solutions.items():
         items = [item for item in solution['item_per_slot'].values()
@@ -782,7 +768,6 @@ def _compare_picker_entries(request, chars):
             'name': display_name(char),
             'class_label': class_label(char.char_class, char.game_version),
             'level': char.level,
-            # The translated label, as everywhere else
             'build': (wakfu_builds.role_label(char) if wakfu_builds.is_wakfu(char)
                       else build_label(char.char_build)),
             'link': link,
@@ -819,7 +804,6 @@ def choose_compare_sets_post(request):
     if len(links_digested) > 4:
         return _get_text_error_response(_('Choose at most 4 builds to compare'))
 
-    # Validation
     char_ids = []
     for i, mystery_char_id in enumerate(links_digested):
         if not mystery_char_id:
@@ -913,7 +897,6 @@ def get_sharing_link(request, sets_params):
             if not char.link_shared:
                 to_publish.append(char)
         else:
-            # Verify it had a signature and was shared.
             if not was_encoded:
                 raise PermissionDenied
             if char.deleted:

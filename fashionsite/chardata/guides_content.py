@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Guide content per slug and language: title, description and HTML body."""
 from __future__ import annotations
 
 ORDER = ['getting-started', 'beginner-mistakes', 'choosing-your-class', 'which-element-for-my-class', 'what-to-wear-at-each-level', 'how-it-works', 'stats-explained', 'critical-hits', 'scrolls-and-characteristics', 'ap-mp-range-caps', 'tuning-your-weights', 'game-modes', 'reading-an-item', 'set-bonuses', 'dofus-and-trophies', 'understanding-your-solution', 'mono-vs-multi-element', 'resistance-explained', 'monster-weaknesses', 'vitality-and-hp', 'gearing-up', 'comparing-builds', 'forgemagie-planning', 'crafting-and-professions', 'prospecting-and-drops', 'pets-mounts-and-shields', 'building-on-a-budget', 'inventory-and-your-own-rolls', 'gearing-a-healer',
@@ -5511,7 +5510,6 @@ GUIDES = {
 
 
 def _lang(code):
-    """Normalize a Django language code (e.g. 'fr-fr') to one we ship."""
     if not code:
         return 'en'
     code = code.split('-')[0].lower()
@@ -5527,7 +5525,6 @@ _DEFAULT_GUIDE_GROUP = 'modern'
 
 
 def _guide_group(guide, game_version):
-    """The content group for a per-version guide, None for a plain one."""
     if 'i18n_by_group' not in guide:
         return None
     groups = guide.get('version_groups') or {}
@@ -5545,13 +5542,11 @@ def _guide_block(guide, lang, game_version):
 
 
 def is_version_specific(slug):
-    """True when this guide's content depends on the game version."""
     guide = GUIDES.get(slug)
     return bool(guide and 'i18n_by_group' in guide)
 
 
 def _name_own_version(text, game_version, named):
-    """The tokens naming the page's own version, set to name another one."""
     token = '[[version:%s]]' % named
     if _SLOT_VERSION in text and _slot_catalogue(game_version)[0] == game_version:
         text = text.replace(_SLOT_VERSION, token)
@@ -5559,7 +5554,6 @@ def _name_own_version(text, game_version, named):
 
 
 def _reading(guide, game_version, named):
-    """The page's fields in every language, its own version named as another."""
     for lang in ('en', 'fr', 'es', 'pt', 'de'):
         block = _guide_block(guide, lang, game_version)
         for field in ('title', 'desc', 'lead', 'body'):
@@ -5569,7 +5563,6 @@ def _reading(guide, game_version, named):
 
 
 def guide_canonical_version(slug, game_version='dofus3'):
-    """The first version whose page reads like this one, dofus3 first."""
     game_version = indexed_version(game_version)
     guide = GUIDES.get(slug)
     if guide is None:
@@ -5587,7 +5580,6 @@ def guide_canonical_version(slug, game_version='dofus3'):
 
 
 def canonical_versions(slug):
-    """Versions whose page of this guide is its own canonical."""
     return [version for version in version_keys()
             if guide_canonical_version(slug, version) == version]
 
@@ -5596,7 +5588,6 @@ _NAMED_DESC = {'en': '%s: %s', 'fr': '%s : %s', 'es': '%s: %s', 'pt': '%s: %s', 
 
 
 def head_title_and_desc(key, language_code, game_version='dofus3', canonical_version=None):
-    """(title, desc) of the page head, naming the version when a self-canonical page reads like another one."""
     guide = GUIDES[key]
     lang = _lang(language_code)
 
@@ -5623,7 +5614,6 @@ def head_title_and_desc(key, language_code, game_version='dofus3', canonical_ver
 
 
 def results_title(title, game_version='dofus3'):
-    """The title for a results page: one too long loses what follows its colon and names its version."""
     lead, colon, _tail = title.partition(': ')
     if len(title) <= TITLE_LIMIT or not colon:
         return title
@@ -5635,7 +5625,6 @@ def results_title(title, game_version='dofus3'):
 
 
 def list_guides(language_code, game_version='dofus3'):
-    """[{slug, title, desc}] in display order for a language and version."""
     lang = _lang(language_code)
     out = []
     for key in ordered_slugs():
@@ -5654,7 +5643,6 @@ _SLUG_INDEX = None
 
 
 def _slug_index():
-    """Localised slug -> (guide key, language), built once."""
     global _SLUG_INDEX
     if _SLUG_INDEX is None:
         index = {}
@@ -5666,12 +5654,10 @@ def _slug_index():
 
 
 def resolve_slug(slug):
-    """(guide key, language) for a URL slug, or (None, None)."""
     return _slug_index().get(slug, (None, None))
 
 
 def slug_for(key, language_code):
-    """URL slug of a guide in one language, the guide key if missing."""
     return GUIDE_SLUGS.get(key, {}).get(_lang(language_code)) or key
 
 
@@ -5687,12 +5673,10 @@ def _version_specific_slugs():
 _MEASURED = re.compile(r'\[\[spells:([A-Za-z]+)(?::([a-z0-9]+))?\]\]')
 
 
-# {(class, version): (spell table read, count)}
 _SPELL_COUNTS = {}
 
 
 def _usable_spell_count(char_class, game_version):
-    """Spells the best turn panel can cast at level 200."""
     from chardata import spell_combo
     from fashionistapulp.structure import (get_current_game_version,
                                            set_current_game_version)
@@ -5712,12 +5696,10 @@ def _usable_spell_count(char_class, game_version):
 
 _DIFFERING = '[[differing-spell-names]]'
 
-# {'count': (spell tables read, count)}
 _DIFFERING_COUNT = {}
 
 
 def _differing_spell_names():
-    """Spell names Dofus 3 and Dofus 2 do not share, over the classes both have."""
     from chardata.spell_buffs import get_damage_spells_for_version
     from chardata.version_compat import filter_classes_for_version
     from fashionistapulp.dofus_constants import CHARACTER_CLASSES
@@ -5752,7 +5734,6 @@ _CATALOGUE = re.compile(
 _IF_CARRIED = re.compile(r'\[\[if:(\d+)(?::(lines|nolines))?\]\](.*?)\[\[/if\]\]', re.S)
 _IF_MONSTERS = re.compile(r'\[\[if-monsters:([a-z-]+)\]\](.*?)\[\[/if-monsters\]\]', re.S)
 _MONSTER_CONDITIONS = {'push-weak': 'push_damage_reduction < 0'}
-# The version whose Dofus slot the piece tokens read
 _SLOT_VERSION = '[[slot-version]]'
 _READABLE_VERSIONS = re.compile(r'\[\[versions:(count|plain|prose|sets)\]\]')
 _IF_READABLE = re.compile(r'\[\[if-readable:([a-z0-9]+)\]\](.*?)\[\[/if-readable\]\]', re.S)
@@ -5789,7 +5770,6 @@ def _version_name(game_version, language):
 
 
 def _scope_of(structure, item):
-    """'pet', 'dofus' (Dofus, trophies, Prysmaradites) or 'worn'."""
     type_name = structure.get_type_name_by_id(item.type)
     return type_name.lower() if type_name in ('Pet', 'Dofus') else 'worn'
 
@@ -5804,7 +5784,6 @@ _STAT_LINES = weakref.WeakKeyDictionary()
 
 
 def _stat_lines(game_version, stat_key):
-    """(item, scope, value) for every line of one stat in a version's catalogue."""
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
     by_stat = _STAT_LINES.setdefault(structure, {})
@@ -5833,7 +5812,6 @@ def _count(game_version, spec):
 
 
 def _pieces(game_version, group, type_name=None):
-    """'pvp', 'maxed-pets' (entries of a feeding table) or 'fed-pets' (the pets behind them)."""
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
     if group == 'pvp':
@@ -5853,7 +5831,6 @@ def _in_scope(where, scope):
 
 
 def _top(game_version, spec, scope):
-    """(size, pieces) of the biggest line, or loss for '-dodge'; scope 'nopet' leaves pets out."""
     loss = spec.startswith('-')
     lines = [(item, abs(value))
              for item, where, value in _stat_lines(game_version, spec.lstrip('-'))
@@ -5880,7 +5857,6 @@ _HAS_TROPHIES = weakref.WeakKeyDictionary()
 
 
 def _slot_catalogue(game_version):
-    """(version, structure) of the Dofus slot tokens; the default version's when this one has no trophies."""
     from fashionistapulp.game_versions import DEFAULT_VERSION
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
@@ -5889,12 +5865,11 @@ def _slot_catalogue(game_version):
                                        for item in structure.get_available_items_list())
     if _HAS_TROPHIES[structure] or game_version == DEFAULT_VERSION:
         return game_version, structure
-    # Retro numbers its items on its own, its 12712 is a ring
+    # Retro numbers its items on its own
     return DEFAULT_VERSION, get_structure(DEFAULT_VERSION)
 
 
 def _slot_item(game_version, ankama_id):
-    """(version, structure, item), item None when that catalogue's Dofus slot lacks the piece."""
     version, structure = _slot_catalogue(game_version)
     item = structure.get_item_by_ankama_id(ankama_id)
     if (item is None or item.removed
@@ -5908,7 +5883,6 @@ def _has_lines(item):
 
 
 def _item_lines(game_version, ankama_id, language):
-    """'+15 Agility and +1% Critical', the piece's lines in Ankama's words."""
     from django.utils import translation
     from chardata.translation_util import localized_stat_name
     version, structure, item = _slot_item(game_version, ankama_id)
@@ -5940,7 +5914,6 @@ def _item_level(game_version, ankama_id):
 
 
 def _trophy_condition(game_version, language):
-    """The set condition some trophies carry; the default version's when this one has no trophies."""
     _version, structure = _slot_catalogue(game_version)
     items = structure.get_available_items_list()
     caps = set()
@@ -6038,7 +6011,6 @@ def _keep_monster_passages(text, game_version):
 
 
 def _fill_readable_versions(text, language):
-    """Fills the version count, lists and passages with the versions readers can reach."""
     lang = _lang(language)
     reachable = readable_versions.readable_keys()
     text = _IF_READABLE.sub(lambda match: match.group(2) if match.group(1) in reachable else '', text)
@@ -6057,7 +6029,6 @@ def _fill_readable_versions(text, language):
 
 
 def _fill_measured_numbers(body, game_version, language='en'):
-    """Fills the guide tokens from the version's data."""
     if '[[' not in body:
         return body
     body = _fill_readable_versions(body, language)
@@ -6084,7 +6055,6 @@ def _fill_measured_numbers(body, game_version, language='en'):
 
 
 def _localize_body_links(body, game_version, language_code='en'):
-    """Points the English guide links of a body at the page's language."""
     lang = _lang(language_code)
     for key in ordered_slugs():
         target = slug_for(key, lang)
@@ -6100,7 +6070,6 @@ def _localize_body_links(body, game_version, language_code='en'):
 
 
 def get_guide(slug, language_code, game_version='dofus3'):
-    """{key, slug, title, desc, lead, body} by key or localised slug, or None."""
     guide = GUIDES.get(slug)
     if not guide:
         key, _language = resolve_slug(slug)

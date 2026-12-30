@@ -48,34 +48,33 @@ from collections import Counter
 
 logger = logging.getLogger(__name__)
 
-#: minimum_stats key: HP / (1 - mean of the five % resists / 100) must reach it
+# Minimum on HP / (1 - mean of the five % resists / 100)
 EFFECTIVE_HP_MINIMUM = 'Effective HP'
 EFFECTIVE_HP_CONSTRAINT = 'effective_hp_minimum'
 PERCENT_RESISTS = ('% Neutral Resist', '% Earth Resist', '% Fire Resist', '% Water Resist',
                    '% Air Resist')
 
-#: maximum_stats modes: the set never goes above, or what is above no longer scores
+# Never go above, or stop scoring what is above
 MAXIMUM_ABSOLUTE = 'absolute'
 MAXIMUM_TRUNCATE = 'truncate'
 MAXIMUM_MODES = (MAXIMUM_ABSOLUTE, MAXIMUM_TRUNCATE)
 
-#: A build weighing none of these gets no value for the effects of its pieces
+# A build weighing none of these gets no value for the effects of its pieces
 EFFECT_WEIGHT_KEYS = ('dam', 'hp', 'ap', 'mp', 'ch', 'permedam', 'perrandam',
                       'str', 'int', 'agi', 'pow', 'heals', 'trocadeur')
 
 TRUNCATED_PREFIX = 'statmax'
 MAXIMUM_CONSTRAINT = 'stat_maximum_%s'
 
-#: Right hand side of a point cap the player left empty, above any value points can give
 NO_POINT_CAP = 100000
 
 DRACORUNE_PREFIX = 'draco'
 DRACORUNE_TOTAL = 'draco_total'
 DRACORUNE_LOCKS = 'dracorune_locks'
 TRANSCENDENCE_OPTION = 'transcendence'
-# Goes up when a search stored in a build may no longer hold under the rows below, see solver_rules
+# Bump when a search stored in a build may no longer hold under the rows below
 SOLVER_RULES_REVISION = 3
-#: What each missing point of a minimum the closest set gives up last weighs; another minimum missed whole weighs 1
+# Weight of each missing AP or MP point; another minimum missed whole weighs 1
 GIVEN_UP_LAST = {'AP': 0.5, 'MP': 0.5}
 TRANSCENDENCE_KEY_REVISION = 1
 EXO_PLACEMENT_KEY_REVISION = 2
@@ -94,7 +93,6 @@ PASSIVE_PREFIX = 'passive'
 
 
 def banned_items(options, kind):
-    """Ids of the pieces the build keeps free of that kind of addition, BANNED_DRACORUNE or BANNED_TRANSCENDENCE."""
     bans = (options or {}).get(ADDITION_BANS)
     if not isinstance(bans, dict):
         return set()
@@ -110,17 +108,14 @@ def _positive_count(options, key):
 
 
 def dracorune_count(options):
-    """The runes a build allows, 0 unless its options carry a positive int."""
     return _positive_count(options, 'dracorunes')
 
 
 def transcendence_count(options):
-    """The transcendence runes a build allows, 0 unless its options carry a positive int."""
     return _positive_count(options, TRANSCENDENCE_OPTION)
 
 
 def readable_runes(version):
-    """The version's runes file as load_runes reads it, None without one or when it cannot be read."""
     try:
         return dracorunes.load_runes(version)
     except (AttributeError, KeyError, OSError, TypeError, ValueError):
@@ -129,7 +124,6 @@ def readable_runes(version):
 
 
 def dracorune_signature(version):
-    """[source tag, short sha of the content] of the version's runes file, None without a readable one."""
     runes = readable_runes(version)
     if runes is None:
         return None
@@ -139,7 +133,6 @@ def dracorune_signature(version):
 
 
 def readable_transcendence_runes(version):
-    """The version's transcendence runes, [] outside TRANSCENDENCE_VERSIONS, without a file or when it cannot be read."""
     if version not in TRANSCENDENCE_VERSIONS:
         return []
     try:
@@ -150,7 +143,6 @@ def readable_transcendence_runes(version):
 
 
 def transcendence_signature(version):
-    """Short sha of the version's transcendence runes, None when it offers none."""
     runes = readable_transcendence_runes(version)
     if not runes:
         return None
@@ -164,13 +156,11 @@ def _dracorune_slug(key):
 
 
 def _effective_hp_terms(floor):
-    """(coefficient, stat name) of the effective HP row for that floor."""
     return ([(1, 'HP'), (1, 'Vitality')]
             + [(floor / 500.0, name) for name in PERCENT_RESISTS])
 
 
 def required_passives(options):
-    """The spell ids of the passives the options require, () for a build that never set any."""
     if not isinstance(options, dict):
         return ()
     return tuple(sorted({spell_id for spell_id in options.get(REQUIRED_PASSIVES_OPTION) or ()
@@ -178,7 +168,6 @@ def required_passives(options):
 
 
 def _minimum_dependencies(version):
-    """{stat name: [[stat names], [multipliers]]}, the stats a minimum on that stat also counts."""
     wisdom_rate = 1.0 / wisdom_per_ap_mp_dodge_point(version)
     dependencies = {'Dodge': [['Agility'],[0.1]],
                     'Lock': [['Agility'],[0.1]],
@@ -198,7 +187,6 @@ def _minimum_dependencies(version):
     return dependencies
 
 def _minimum_bound(version, stat_name, value, level):
-    """What the stat and its dependencies must sum to for a minimum of value."""
     if stat_name == 'HP':
         return value - 55 - 5*(level-1)
     if stat_name == 'Prospecting' and main_game(version) == 'touch':
@@ -237,13 +225,11 @@ class Model:
 
     @property
     def _exos_placeable(self):
-        """True where the version lets the solver place each exo on a worn piece, like a transcendence rune."""
         return (getattr(self.structure, 'game_version', 'dofus3') in TRANSCENDENCE_VERSIONS
                 and not self._exo_per_item)
 
     @property
     def _exos_placed(self):
-        """True where an exo point is only gained on a worn piece the solver places it on, unless the build keeps its exos global."""
         return self._exos_placeable and not self._exo_global
 
     def _apply_stat_overrides(self, stat_overrides):
@@ -301,7 +287,6 @@ class Model:
         self.items_list = new_items_list
         
     def _build_dracorune_candidates(self):
-        """{item id: [Variant]} of the worn lines, empty when the version has no runes file."""
         self.dracorune_candidates = {}
         runes = readable_runes(getattr(self.structure, 'game_version', 'dofus3'))
         try:
@@ -314,7 +299,6 @@ class Model:
         self.dracorune_candidates = found
 
     def _build_transcendence_candidates(self):
-        """{item id: {stat key: line}} of the pieces a transcendence rune may go on, and the runes by stat; empty outside TRANSCENDENCE_VERSIONS."""
         self.transcendence_candidates = {}
         self.transcendence_runes = {}
         self.exo_candidates = self._rune_free_pieces() if self._exos_placeable else {}
@@ -330,7 +314,6 @@ class Model:
         self.transcendence_runes = by_stat
 
     def _rune_free_pieces(self):
-        """{item id: {stat key: line}} of the pieces that may take a rune or an exo: forgeable, no over, no exo of their own, not TemporiX, not the exo Gelano."""
         carriers = set().union(*(getattr(self, '_exo_carriers', None) or {}).values())
         overed = getattr(self, '_overed_items', None) or set()
         exo_gelano = self._exo_gelano_id()
@@ -391,7 +374,7 @@ class Model:
                                                 percent_resist_cap(self.structure.game_version))
     
     def create_item_number_variables(self):
-        # Dofus 2/3 allow two copies of a setless ring; Retro 1.29 never allows the same ring twice.
+        # Dofus 2 and 3 allow two copies of a setless ring, Retro 1.29 never
         rings_can_double = get_game_version(self.structure.game_version).rings_can_double
         self._doublable_rings = set()
         for item in self.items_list:
@@ -419,7 +402,6 @@ class Model:
             for slot_number in range(0, self._max_set_pieces + 2):
                 self.problem.setup_variable('ss', '%d_%d' % (item_set.id, slot_number), 0, 1)    
 
-    # Bound on the points worn gear can give above a set cap
     _OVERAGE_ROOM = 100
 
     def create_stat_total_variables(self):
@@ -445,7 +427,6 @@ class Model:
                 self.problem.setup_variable('stat', stat.id, None, self.stat_maximum[stat.name])
                 # Gear total, not capped: 13 AP of gear is equippable, the sheet reads 12
                 self.problem.setup_variable('total', stat.id, None, None)
-                # 1 when the total is over the cap
                 self.problem.setup_variable('capped', stat.id, 0, 1)
             else:
                 self.problem.setup_variable('stat', stat.id, None, None)
@@ -479,7 +460,6 @@ class Model:
         self.problem.setup_variable('prysmaradite', 1, 0,  1)
 
     def create_passive_variables(self):
-        """Reads a passive on its item when that is its only source, else on its own variable."""
         item_ids = {item.id for item in self.items_list}
         set_ids = {item_set.id for item_set in self.sets_list}
         self._passive_sources = {}
@@ -501,7 +481,6 @@ class Model:
         self._passive_carrier_columns = self._passive_carriers()
 
     def _passive_carriers(self):
-        """{item id: column} of the items whose only passive also comes from another source: their effect is that passive's."""
         carriers = {}
         for spell_id, sources in self._passive_sources.items():
             for category, item_id in sources:
@@ -576,7 +555,6 @@ class Model:
     _AP_TIER_BIG_M = 100
 
     def modify_spell_modifier_terms(self, modifier_values, modifier_overlaps=None):
-        """modifier_values is {item id: {AP: value}}, modifier_overlaps {(item id, item id): {AP: value}}."""
         lp = self.problem.pulp_lp
         for name in getattr(self, '_modifier_constraints', ()):
             constraint = lp.constraints.pop(name, None)
@@ -700,7 +678,6 @@ class Model:
             self._range_hinge_terms[('rangehinge', number)] = value
 
     def _drop_rune_entries(self, terms, constraints, variables):
-        """Takes these row terms, named rows and columns out of the LP."""
         lp = self.problem.pulp_lp
         for restriction, variable in terms:
             restriction.expr.pop(variable, None)
@@ -747,7 +724,6 @@ class Model:
                 or model_input.locked_equips or {})
 
     def _forced_transcendences(self, model_input, pool, candidates, by_stat):
-        """{slot: (item id, rune)} the locked pieces already carry, entries that no longer fit left out."""
         options = model_input.options or {}
         locks = options.get(TRANSCENDENCE_LOCKS)
         if not locks or not isinstance(locks, dict):
@@ -777,11 +753,9 @@ class Model:
         return forced
 
     def _copies_worn(self, item_id):
-        """The most copies of the item the build may wear."""
         return self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')].upBound or 0
 
     def _forced_dracorunes(self, model_input, pool):
-        """{(item id, variant key): copies} on locked pieces, entries that no longer fit left out."""
         locks = (model_input.options or {}).get(DRACORUNE_LOCKS)
         if not locks or not isinstance(locks, dict):
             return {}
@@ -814,7 +788,6 @@ class Model:
         return slots is None or -slots.constant > 0
 
     def dracorune_context(self, model_input, items):
-        """The pruning context of a setup: weights, G, L and C by stat id, for these candidates."""
         structure = self.structure
         version = getattr(structure, 'game_version', 'dofus3')
         weights = {}
@@ -862,7 +835,6 @@ class Model:
         return dracorune_terms.build_context(weights, lower | both, upper | both, capped)
 
     def _rebuild_rune_terms(self, count, model_input, for_minimums=False):
-        """Forgets both rune kinds, then adds up to count Dracorunes and the transcendence runes model_input allows."""
         self._forget_exo_placement_terms()
         self._forget_transcendence_terms()
         self._forget_dracorune_terms()
@@ -875,7 +847,6 @@ class Model:
         self._place_maximum_big_m_rows()
 
     def _add_dracorune_terms(self, count, model_input, for_minimums=False):
-        """Up to count worn copies take a rune: a column per kept variant on its stat rows; for_minimums also keeps what the minimums alone could use."""
         candidates = getattr(self, 'dracorune_candidates', None)
         if not count or not candidates:
             return
@@ -938,7 +909,6 @@ class Model:
             self._dracorune_constraints.append(DRACORUNE_TOTAL)
 
     def _add_transcendence_terms(self, model_input):
-        """Up to N worn copies take a transcendence rune: a column per rune of each one-slot type or class of ring copies, their Hall rows, the exo rows and the count row."""
         candidates = getattr(self, 'transcendence_candidates', None)
         by_stat = getattr(self, 'transcendence_runes', None)
         if not candidates or not by_stat:
@@ -1021,7 +991,6 @@ class Model:
             self._add_transcendence_global_rows(every, count, wearable)
 
     def _force_transcendence_columns(self, members, class_columns):
-        """The column of a rune locked members carry takes it at least once per copy that does."""
         carried = Counter(rune['id'] for item_id, rune in self._transcendence_forced.values()
                           if item_id in members)
         for column, rune in class_columns:
@@ -1032,12 +1001,10 @@ class Model:
         return self.structure.get_type_name_by_id(self.structure.get_item_by_id(item_id).type)
 
     def _single_slot_type(self, item_id):
-        """True when the item's type has one slot and the item one copy."""
         worn = self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
         return TYPE_NAME_TO_SLOT_NUMBER.get(self._type_of(item_id)) == 1 and worn.upBound == 1
 
     def _add_transcendence_slot(self, number, entries, draconized, rows):
-        """A column per rune the pieces of a one-slot type keep, a row per rune for the pieces it fits, and T1 to T4 for the one worn piece."""
         members = [item_id for item_id, _kept in entries]
         worn = {item_id: self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
                 for item_id in members}
@@ -1104,7 +1071,7 @@ class Model:
         return class_columns
 
     def _transcendence_stats(self, context):
-        """(U, L) as stat keys: the stats a rune may usefully raise, and those a bigger rune may overshoot."""
+        """(U, L): stat keys a rune may usefully raise, and those a bigger rune may overshoot."""
         def keys(ids):
             return {stat.key for stat in map(self.structure.get_stat_by_id, ids)
                     if stat is not None}
@@ -1113,7 +1080,6 @@ class Model:
         return keys(raised | context.lower), keys(lowered | context.upper)
 
     def _transcendence_dominance(self, context):
-        """(pinned, free weights, bounded weights) as stat keys: the stats a minimum or condition reads, the weight of each stat nothing but its own row reads, and that of each other stat a maximum or cap bounds."""
         rows = self.restrictions.stat_total_constraints
         pinned = {stat.key for stat in map(self.structure.get_stat_by_id, context.lower)
                   if stat is not None}
@@ -1130,23 +1096,19 @@ class Model:
         return pinned, free, bounded
 
     def _exo_gelano_id(self):
-        """Id of Gelano (#1), whose MP line is the build's MP exo, None without it."""
         gelano = self.structure.get_item_by_name('Gelano (#1)')
         return None if gelano is None else gelano.id
 
     def _presence(self, item_id):
-        """The p column of an item."""
         return self.problem.pulp_vars['p_%s' % str(item_id).replace('-', '_')]
 
     def _dracorune_columns_by_item(self):
-        """{item id: [(column, kind)]} of the Dracorune columns the setup kept."""
         found = {}
         for name, (item_id, key) in getattr(self, 'dracorune_columns', {}).items():
             found.setdefault(item_id, []).append((self.problem.pulp_vars[name], dracorune_kind(key)))
         return found
 
     def _add_transcendence_class_rows(self, number, worn, class_columns, draconized=()):
-        """T1 to T4: the runes a Dracorune kind blocks fit on the class copies that kind leaves alone."""
         for row, blocked, kinds in hall_rows():
             runes = [column for column, rune in class_columns
                      if blocked is None or rune['stat_key'] in blocked]
@@ -1158,7 +1120,6 @@ class Model:
                 '%s_%s_%d' % (TRANSCENDENCE_PREFIX, row.lower(), number))
 
     def _add_transcendence_global_rows(self, columns, count, wearable):
-        """The count row, at most one AP, MP or range from exos, the exo Gelano and runes, and a piece for each rune and counted exo."""
         self._add_transcendence_row(
             pulp.lpSum(column for column, _rune in columns) <= count, TRANSCENDENCE_TOTAL)
         exos = {stat.key: self.problem.pulp_vars['exo_%s' % stat.id]
@@ -1177,7 +1138,6 @@ class Model:
             self._add_transcendence_pieces_row(columns, exos, wearable)
 
     def _add_transcendence_pieces_row(self, columns, exos, wearable):
-        """Runes and the exos worn pieces bring fit on the free forgeable copies worn, a carrier holding its own exo."""
         carriers = getattr(self, '_exo_carriers', None) or {}
         overed = getattr(self, '_overed_items', None) or set()
         holding = set().union(*carriers.values()) if carriers else set()
@@ -1207,7 +1167,6 @@ class Model:
             '%s_pieces' % TRANSCENDENCE_PREFIX)
 
     def _add_held_exo(self, key, exo, holders):
-        """A column for the stat's exo when a worn carrier holds it, which takes no free piece."""
         name = '%s_held_%s' % (TRANSCENDENCE_PREFIX, key)
         column = pulp.LpVariable(name, 0, 1, pulp.LpInteger)
         self.problem.pulp_vars[name] = column
@@ -1242,7 +1201,6 @@ class Model:
         self._exo_placement_constraints.append(name)
 
     def _forced_exos(self, model_input):
-        """{slot: (item id, stat key)} of the locked pieces' exos, misfits left out."""
         options = model_input.options or {}
         locks = options.get(EXO_LOCKS)
         candidates = getattr(self, 'exo_candidates', None) or {}
@@ -1273,7 +1231,6 @@ class Model:
         return forced
 
     def _exo_placement_groups(self, keys):
-        """{group: [(item id, stats it may take an exo on)]} of the worn candidates."""
         candidates = getattr(self, 'exo_candidates', None) or {}
         rune_group = {item_id: number for number, members in self.transcendence_classes.items()
                       for item_id in members}
@@ -1298,7 +1255,6 @@ class Model:
         return groups
 
     def _add_exo_placement_terms(self, model_input):
-        """A column per stat and group of equivalent pieces for each exo an option asks for."""
         options = model_input.options or {}
         if not self._exos_placed or not getattr(self, 'exo_candidates', None):
             return
@@ -1361,7 +1317,6 @@ class Model:
                                         '%s_once_%s' % (EXO_PLACEMENT_PREFIX, key))
 
     def _add_exo_shown_rows(self, options):
-        """The solve counts the point the sheet always shows, as an exo, as the rune that point replaces or as the MP of the exo Gelano."""
         if self._exo_per_item:
             return
         carriers = getattr(self, '_exo_carriers', None) or {}
@@ -1389,7 +1344,6 @@ class Model:
                     '%s_%s_%s' % (EXO_SHOWN_PREFIX, stat.key, str(item.id).replace('-', '_')))
 
     def _force_exo_column(self, column, key):
-        """A locked exo is placed, counted, and no worn piece carries one of its stat beside it."""
         column.lowBound = 1
         stat_id = self.structure.get_stat_by_key(key).id
         self._add_exo_placement_row(column - self.problem.pulp_vars['exo_%s' % stat_id] <= 0,
@@ -1401,7 +1355,6 @@ class Model:
                                         '%s_lock_carrier_%s' % (EXO_PLACEMENT_PREFIX, key))
 
     def _add_locked_copies_rows(self):
-        """Rows keeping two copies of a class from taking a rune that a locked Dracorune blocks."""
         held = {slot: item_id for forced in (self._exo_forced, self._transcendence_forced)
                 for slot, (item_id, _addition) in forced.items()}
         if not held or not self._dracorune_slots:
@@ -1441,7 +1394,6 @@ class Model:
                     '%s_locked_%s_%d' % (TRANSCENDENCE_PREFIX, row.lower(), number))
 
     def _add_exo_placement_class_rows(self, number, class_groups, rune_columns, draconized):
-        """T1 to T4 of a rune class with its exos."""
         worn = pulp.lpSum(self.problem.pulp_vars['x_%s' % str(item_id).replace('-', '_')]
                           for item_id in self.transcendence_classes[number])
         exos = [column for columns, _entries in class_groups for column in columns]
@@ -1466,7 +1418,6 @@ class Model:
                     '%s_%s_%d_%d' % (EXO_PLACEMENT_PREFIX, row.lower(), number, index))
 
     def placed_exo_picks(self, worn_ids):
-        """[(ids of the worn pieces that may carry it, stat key)] of each exo point the last solution places, a stat a worn exo carrier holds left out."""
         worn = set(worn_ids)
         carriers = getattr(self, '_exo_carriers', None) or {}
         picks = []
@@ -1482,7 +1433,6 @@ class Model:
         return picks
 
     def chosen_transcendences(self):
-        """[(class number, rune id)], once per rune the last solution counts."""
         chosen = []
         for name, (number, rune_id) in sorted(getattr(self, 'transcendence_columns', {}).items()):
             column = self.problem.pulp_vars.get(name)
@@ -1491,7 +1441,6 @@ class Model:
         return chosen
 
     def chosen_dracorunes(self):
-        """[(item id, variant key)], once per draconized copy in the last solution."""
         chosen = []
         for name, (item_id, key) in sorted(getattr(self, 'dracorune_columns', {}).items()):
             column = self.problem.pulp_vars.get(name)
@@ -1502,7 +1451,6 @@ class Model:
     _WASTED_RUNE_TOLERANCE = 1e-6
 
     def _solution_holds(self, changed):
-        """True when every row and the bounds of the changed variables hold on the current values."""
         eps = self._WASTED_RUNE_TOLERANCE
         for variable in changed:
             value = variable.varValue
@@ -1519,11 +1467,9 @@ class Model:
             return False
 
     def _values_without_one_rune(self, column):
-        """{variable: value} once one copy of the column is off, its stat rows still balanced."""
         return self._values_after({column: -1})
 
     def _values_after(self, moves):
-        """{variable: value} once each column of moves {column: copies} moves by its copies, its stat rows still balanced."""
         variables = self.problem.pulp_vars
         values = {column: column.varValue + copies for column, copies in moves.items()}
         for stat in self.stats_list:
@@ -1548,7 +1494,6 @@ class Model:
         return values
 
     def _keep_useful(self, chosen, names, owed, start, best):
-        """chosen less the runes without which the rows and the objective still hold."""
         objective = self.problem.pulp_lp.objective
         kept = []
         for pair in sorted(chosen, key=repr):
@@ -1575,7 +1520,6 @@ class Model:
         return kept
 
     def useful_rune_choices(self, dracorunes, transcendences):
-        """(dracorunes, transcendences) less the runes the solution keeps every row and objective without."""
         dracorune_columns = getattr(self, 'dracorune_columns', None) or {}
         transcendence_columns = getattr(self, 'transcendence_columns', None) or {}
         if (not (dracorunes or transcendences) or not (dracorune_columns or transcendence_columns)
@@ -1599,7 +1543,6 @@ class Model:
         return kept_dracorunes, kept_transcendences
 
     def _raise_transcendences(self, chosen, names, start):
-        """chosen with each weighed-stat rune raised to the highest rune of its class when every row holds."""
         objective = self.problem.pulp_lp.objective
         best = objective.value()
         if not chosen or best is None:
@@ -1641,11 +1584,9 @@ class Model:
         return raised
 
     def useful_dracorunes(self, chosen):
-        """chosen less each rune the solution keeps every row and its objective without, so a wasted rune is not shown."""
         return self.useful_rune_choices(chosen, [])[0]
 
     def transcendence_picks(self, chosen, worn_ids):
-        """[(ids of the worn members that fit the rune, rune id, stat key)] of the chosen runes, less a rune on a stat the page's exo point already gives."""
         if not chosen:
             return []
         worn = set(worn_ids)
@@ -1682,7 +1623,6 @@ class Model:
         self.create_advanced_minimum_stat_constraints()
         self.create_or_item_count_constraints()
         self.create_locked_equip_constraints()
-#        self.create_two_handed_constraints()
         self.create_forbidden_items_constraints()
         self.create_stats_points_constraints()
         self.create_light_set_constraints()
@@ -1692,7 +1632,6 @@ class Model:
         self.create_passive_constraints()
         
     def _gelano_locks_read_by_the_option(self, locked_equips, options):
-        """The locks on either Gelano row moved to the row the MP exo option lets the build wear."""
         gelano1 = self.structure.get_item_by_name('Gelano (#1)')
         gelano2 = self.structure.get_item_by_name('Gelano (#2)')
         if not (gelano1 and gelano2) or not locked_equips:
@@ -1747,7 +1686,6 @@ class Model:
                                       self.item_terms)
     
     def create_passive_constraints(self):
-        """A passive with several sources is there exactly when one of them is worn, and counts once."""
         for spell_id, sources in self._passive_sources.items():
             self.problem.restriction_lt_eq(0, [(1, PASSIVE_PREFIX, spell_id)]
                                            + [(-1, category, key) for category, key in sources])
@@ -1755,7 +1693,6 @@ class Model:
                 self.problem.restriction_lt_eq(0, [(1, category, key), (-1, PASSIVE_PREFIX, spell_id)])
 
     def modify_required_passives(self, spell_ids):
-        """The passives the build must have; one unknown to this version is left out."""
         required = set(spell_ids)
         for spell_id, (category, key) in self._passive_columns.items():
             variable = self.problem.pulp_vars['%s_%s' % (category, key)]
@@ -1842,14 +1779,12 @@ class Model:
                            (5, 'stat_point', 'statpoint_5_%d' % stat.id)])
         restriction = self.problem.restriction_lt_eq(0, matrix)
         self.restrictions.fourth_stats_points_constraint = restriction 
-        # Characteristic value the points give, the scrolls apart
         for stat in self.main_stats_list:
             self.restrictions.point_cap_constraints[stat.key] = self.problem.restriction_lt_eq(
                 NO_POINT_CAP, [(1, 'stat_point', 'statpoint_%d_%d' % (i, stat.id)) for i in range(0, 6)])
 
     def modify_stats_points_constraints(self, char_class, stat_points, base_stats_by_attr=None,
                                         point_caps=None):
-        """point_caps is {stat key: most characteristic value the points may give}."""
         game_version = getattr(self.structure, 'game_version', 'dofus3')
         caps = get_soft_caps_for(game_version, char_class)
         base_stats_by_attr = base_stats_by_attr or {}
@@ -1876,7 +1811,6 @@ class Model:
             restriction.changeRHS(NO_POINT_CAP if cap is None else max(0, cap))
     
     def _left_out_by_an_option(self, item, options):
-        """Whether a box of the options turns the piece's whole family off."""
         return bool(
             (not options.get('shields', True) and item.type == self.structure.get_type_id_by_name('Shield'))
             or (not options.get('trophies', True) and 'Trophy' in item.flags)
@@ -1926,7 +1860,7 @@ class Model:
             temporix_only = set()
         else:
             temporix_only = temporix_only_item_ids(self.structure)
-            # Keep locked pieces, banning them makes the build infeasible
+            # Banning a locked piece would make the build infeasible
             temporix_only -= locked
         emblem_type = self.structure.get_type_id_by_name('Emblem')
         valued = getattr(self, '_valued_items', None) or set()
@@ -1962,7 +1896,6 @@ class Model:
                     else 0)
     
     def create_or_item_count_constraints(self):
-        """The "(#1)" and "(#2)" rows of one item count as one item."""
         for _name, members in self.structure.get_available_or_items().items():
             if len(members) < 2:
                 continue
@@ -1976,7 +1909,6 @@ class Model:
             self.restrictions.or_item_count_constraints[first.id] = restriction
 
     def modify_single_copies(self, single_copies):
-        """A ring owned once is worn once; the others keep the two copies the game allows."""
         single = set(single_copies or ())
         for item_id in self._doublable_rings:
             copies = 1 if item_id in single else 2
@@ -2042,7 +1974,6 @@ class Model:
             self._add_set_tier_rows(item_set, most, pieces[item_set.id])
 
     def _add_set_tier_rows(self, item_set, most, pieces):
-        """One tier binary per piece count, the one taken being s; a count over the set's pieces is out."""
         tiers = [(count, 'ss', '%d_%d' % (item_set.id, count + 1)) for count in range(0, most + 1)]
         self.restrictions.third_set_constraints[item_set.name] = self.problem.restriction_eq(
             1, [(1, family, key) for _count, family, key in tiers])
@@ -2054,7 +1985,6 @@ class Model:
                 self.problem.pulp_vars['%s_%s' % (family, key)].upBound = 0
 
     def create_set_max_cap_constraints(self):
-        """Big-M constraints for the stat caps a set tier or a worn item imposes (e.g. Cire Momore MP/Range limits)."""
         overage_ss_per_stat = {}
 
         for item_set in self.sets_list:
@@ -2104,11 +2034,8 @@ class Model:
             self.problem.restriction_lt_eq(0, overage_matrix)
 
     def create_light_set_constraints(self):
-        """Caps on set bonuses and trophies from the "light_set" weird condition."""
         N_TOTAL_SETS = len(self.sets_list)
-        # Count 1 for each bonus 2 for all item sets tested
         matrix = [(1, 'ss', '%d_%d' % (item_set.id, 2 + 1)) for item_set in self.sets_list]
-        # Count 2 for each bonus 3 for all item sets tested
         matrix += [(2, 'ss', '%d_%d' % (item_set.id, 3 + 1)) for item_set in self.sets_list]
         matrix.append((-N_TOTAL_SETS, 'ytrophy', 1))
         # Light-set trophy cap: "Set bonus < 3" allows 2, "Set bonus < 2" allows 1.
@@ -2126,7 +2053,6 @@ class Model:
         self.restrictions.second_light_set_constraint = restriction
         
         plist = []
-        # Limits the number of bonus 4 or more to 0
         for set_bonus in range(4, self._max_set_pieces + 1): 
             plist.extend([(1, 'ss', '%d_%d' % (item_set.id, set_bonus + 1)) for item_set in self.sets_list])
         plist.append((-N_TOTAL_SETS, 'ytrophy', 2))
@@ -2137,11 +2063,10 @@ class Model:
                                                                               (1, 'trophies', 1)]) 
         self.restrictions.fourth_light_set_constraint = restriction
         plist = []
-        # Count one for each item with weird_condition 'light_set'
         for item in self.items_list:
             if item.weird_conditions['light_set']:
                 plist.append((1, 'x', item.id))
-        #This will only work while all the items with this condition are trophies
+        # This only works while all the items with this condition are trophies
         MAXIMUM_TROPHIES = 6
         plist.append((-MAXIMUM_TROPHIES, 'trophies', 1))
 
@@ -2149,13 +2074,12 @@ class Model:
         self.restrictions.fifth_light_set_constraint = restriction
 
     def create_sets_equipped_constraints(self):
-        """Trophies with "Sets equipped < N": at most N - 1 sets with two pieces or more, of any size."""
+        """Trophies with "Sets equipped < N": at most N - 1 sets with two pieces or more."""
         caps = sorted({item.weird_conditions.get('sets_equipped')
                        for item in self.items_list} - {None, False})
         if not caps:
             return
         n_total_sets = len(self.sets_list)
-        # Equipped sets = all sets minus those with 0 or 1 piece worn
         unequipped_sets = [(-1, 'ss', '%d_%d' % (item_set.id, pieces + 1))
                            for item_set in self.sets_list for pieces in (0, 1)]
         maximum_trophies = 6
@@ -2172,7 +2096,6 @@ class Model:
             self.problem.restriction_lt_eq(0, worn)
     
     def create_not_worn_together_constraints(self):
-        """Pieces the game refuses together, like the Dofus 2 Belladonna rings."""
         self._not_worn_together = {}
         present = {item.id for item in self.items_list}
         for item in self.items_list:
@@ -2227,7 +2150,6 @@ class Model:
         self.create_or_condition_constraints()
 
     def _condition_gate(self, stat, value):
-        """The binary holding stat at value or more when 1, shared by the pieces with that condition."""
         gate = '%s_%s' % (stat, value)
         if gate not in self._condition_gates:
             self.problem.setup_variable('gate', gate, 0, 1)
@@ -2237,7 +2159,6 @@ class Model:
         return gate
 
     def create_or_condition_constraints(self):
-        """OR conditions like "MP < 6 or AP < 12": one binary per branch."""
         for item in self.items_list:
             if not item.or_conditions:
                 continue
@@ -2248,7 +2169,6 @@ class Model:
                 selectors.append((1, 'b', key))
                 for stat, is_max, value in gates:
                     if is_max:
-                        # stat <= value unless this branch is off or the item is out
                         restriction = self.problem.restriction_lt_eq(
                             200000 + value,
                             [(100000, 'p', item.id), (100000, 'b', key),
@@ -2260,7 +2180,6 @@ class Model:
                              (-1, 'stat', stat)])
                     self.restrictions.or_condition_contraints[
                         (item.id, number, stat)] = restriction
-            # at least one branch when the item is worn: p - sum(b) <= 0
             restriction = self.problem.restriction_lt_eq(
                 0, [(1, 'p', item.id)] + [(-c, family, key)
                                           for c, family, key in selectors])
@@ -2300,14 +2219,11 @@ class Model:
                 continue
             cap = self.stat_maximum[stat.name]
             constraints = [
-                # stat <= total
                 self.problem.restriction_lt_eq(
                     0, [(1, 'stat', stat.id), (-1, 'total', stat.id)]),
-                # stat >= total unless the cap is what binds
                 self.problem.restriction_lt_eq(
                     0, [(1, 'total', stat.id), (-1, 'stat', stat.id),
                         (-big_m, 'capped', stat.id)]),
-                # stat >= cap when the cap is what binds
                 self.problem.restriction_lt_eq(
                     big_m - cap, [(big_m, 'capped', stat.id),
                                   (-1, 'stat', stat.id)]),
@@ -2315,7 +2231,6 @@ class Model:
             self.restrictions.stat_cap_constraints[stat.name] = constraints
 
     def create_exo_constraints(self):
-        """exo <= (1 when the option is on) + worn pieces that carry one."""
         carriers = getattr(self, '_exo_carriers', None) or {}
         for stat in self.stats_list:
             if stat.key not in self._EXO_STAT_KEYS:
@@ -2330,7 +2245,6 @@ class Model:
             self._create_exo_per_item_constraints(carriers)
 
     def _create_exo_per_item_constraints(self, carriers):
-        """Exos fit on the forgeable pieces worn, and an owned exo always counts."""
         overed = getattr(self, '_overed_items', None) or set()
         exo_stats = [stat for stat in self.stats_list
                      if stat.key in self._EXO_STAT_KEYS]
@@ -2367,7 +2281,6 @@ class Model:
     def modify_stat_total_constraints(self, base_stats_by_attr, options):
         for stat in self.stats_list:
             restriction = self.restrictions.stat_total_constraints[stat.name]
-            # The exo point is not in the base, see the 'exo' variable
             value = base_stats_by_attr.get(stat.name, 0)
             restriction.changeRHS(-value)
         self.modify_exo_constraints(options)
@@ -2421,7 +2334,6 @@ class Model:
         self.modify_advanced_minimum_stat_constraints(minimum_stats.get('adv_mins', {}))
 
     def modify_effective_hp_constraint(self, floor, level):
-        """Only present while a solve asks for it: HP + floor * mean resist >= floor."""
         lp = self.problem.pulp_lp
         previous = lp.constraints.pop(EFFECTIVE_HP_CONSTRAINT, None)
         if previous is not None:
@@ -2443,14 +2355,12 @@ class Model:
             restriction.changeRHS(-minimum_stats.get(stat['name'], -10000))
 
     def _scored_stat_variable(self, stat_id):
-        """The variable the objective reads for a stat: its truncated copy when it has one."""
         truncated = getattr(self, '_truncated_stats', None) or {}
         if stat_id in truncated:
             return truncated[stat_id]
         return self.problem.pulp_vars['stat_%s' % stat_id]
 
     def _maximum_expression(self, stat, dependencies):
-        """The stat as the sheet shows it, minus the base the bound takes off: stat plus what counts toward it."""
         names, multipliers = dependencies.get(stat.name, [[], []])
         terms = [(1, stat)]
         for name, multiplier in zip(names, multipliers):
@@ -2461,7 +2371,6 @@ class Model:
                 for multiplier, other in terms]
 
     def _range_groups(self):
-        """{variable name: ('type', type name) or ('set', set id)} of the item and set tier columns."""
         groups = getattr(self, '_range_group_cache', None)
         if groups is None:
             groups = {}
@@ -2475,13 +2384,11 @@ class Model:
         return groups
 
     def _stat_point_room(self):
-        """The most points one stat can take: the points to spend over the cheapest tier."""
         row = self.restrictions.fourth_stats_points_constraint
         costs = [cost for _variable, cost in row.items() if cost > 0]
         return max(0, -row.constant) / min(costs) if costs else 0
 
     def _stat_value_range(self, stat):
-        """(lowest, highest) the stat variable can reach: one piece per slot, one tier per set, every point on it and a rune on each piece."""
         row = self.restrictions.stat_total_constraints[stat.name]
         slots = sum(TYPE_NAME_TO_SLOT_NUMBER.values())
         heads = {'stat_%s' % stat.id, 'total_%s' % stat.id}
@@ -2527,7 +2434,6 @@ class Model:
         return int(math.floor(low)), int(math.ceil(high))
 
     def _cap_tiers(self, stat):
-        """[(indicator, cap)] of the set tiers and pieces that cap the stat below its global maximum."""
         global_max = self.stat_maximum[stat.name]
         variables = self.problem.pulp_vars
         tiers = []
@@ -2554,7 +2460,6 @@ class Model:
         self._maximum_constraints.append(name)
 
     def _add_big_m_row(self, name, build):
-        """A row whose big-M comes from the stat ranges, built again each time the rune columns change."""
         self._maximum_big_m.append((name, build))
         self._maximum_constraints.append(name)
 
@@ -2570,7 +2475,6 @@ class Model:
                 lp.addConstraint(built, name)
 
     def _add_sheet_value_rows(self, stat):
-        """Keeps a set capped stat at what the sheet shows: either no overage, or the stat at the lowest cap worn."""
         variables = self.problem.pulp_vars
         shown = variables['stat_%s' % stat.id]
         overage = variables['overage_%s' % stat.id]
@@ -2591,7 +2495,6 @@ class Model:
         self._add_maximum_row(prefix + '_shown', pulp.lpSum(picks) >= 1)
 
     def _add_truncated_rows(self, stat, bound, read_below=False):
-        """scored = min(own, bound): only the stat's own part is cut."""
         variables = self.problem.pulp_vars
         prefix = '%s_%s' % (TRUNCATED_PREFIX, stat.id)
         scored = pulp.LpVariable(prefix)
@@ -2618,7 +2521,6 @@ class Model:
         self._truncated_stats[stat.id] = scored
 
     def modify_maximum_stats(self, maximum_stats, level, objective_values=None, crit_hinges=None):
-        """{stat name: (value, mode)}: absolute caps the stat, truncate stops scoring above."""
         lp = self.problem.pulp_lp
         for name in getattr(self, '_maximum_constraints', ()):
             constraint = lp.constraints.pop(name, None)
@@ -2676,7 +2578,7 @@ class Model:
         self._place_maximum_big_m_rows()
 
     def add_elastic_maximums(self):
-        """The absolute maximums turned into ones an excess can break, as [(name, excess, asked, 1 / asked)]; never on a pooled model."""
+        """Absolute maximums an excess can break; never call on a pooled model."""
         lp = self.problem.pulp_lp
         excesses = []
         for number, (name, asked, bound, terms, constraint_name) in enumerate(
@@ -2694,7 +2596,6 @@ class Model:
         return excesses
 
     def whole_excesses(self, excesses):
-        """Rounds the excesses of the last solution up to whole points, as the sheet does; True when one was in between, and they stay whole in the next runs."""
         between = False
         for _name, variable, _asked, _weight in excesses:
             reached = variable.varValue or 0
@@ -2706,7 +2607,6 @@ class Model:
         return between
 
     def add_elastic_minimums(self, minimum_stats, level):
-        """The minimums turned into ones a shortfall can make up, as [(name, shortfall, asked, weight)]."""
         lp = self.problem.pulp_lp
         self.modify_minimum_stat_constraints({}, level)
         setup = getattr(self, '_dracorune_setup', None)
@@ -2758,12 +2658,10 @@ class Model:
         return shortfalls
 
     def minimise_shortfall(self, shortfalls):
-        """The objective becomes the weighted shortfall, minimised; see hold_shortfall."""
         self._shortfall_objective = list(shortfalls)
         self.write_objective_function(self.input['objective_values'], self.input['char_level'])
 
     def hold_shortfall(self, shortfalls, ceiling):
-        """Keeps the weighted shortfall at ceiling and goes back to the build's own objective, whose value on the last set is returned."""
         self.problem.pulp_lp.addConstraint(
             pulp.lpSum(weight * variable for _name, variable, _asked, weight in shortfalls)
             <= ceiling * (1 + 1e-6) + 1e-6, 'elastic_hold')
@@ -2781,7 +2679,6 @@ class Model:
     _shortfall_objective = None
 
     def run(self, retries=0, change_of=False, warm_start=None, seed=None, gap=0, time_limit=None):
-        """Solves, again after a crash; when every try fails, the set found on the way stands, unproven."""
         self._runeless_set = None
         self._kept_runeless = self._likely_tried = False
         self._relaxed_top = None
@@ -2801,7 +2698,6 @@ class Model:
             self.problem.start_objective = self._worth(self._start_with_passives(warm_start))
 
     def _runeless_set_is_better(self):
-        """Whether the solve ended without a proof on no set, or on one worth less than the set found on the way."""
         problem = self.problem
         if (self._runeless_set is None or problem.get_status() == 'Infeasible'
                 or problem.solution_is_proven()):
@@ -2813,20 +2709,17 @@ class Model:
         return found is not None and self._worth(found) >= worth - max(1e-6, 1e-9 * abs(worth))
 
     def _worth(self, values):
-        """The objective on a {variable name: value}."""
         objective = self.problem.pulp_lp.objective
         return objective.constant + sum(coefficient * values.get(variable.name, 0)
                                         for variable, coefficient in objective.items())
 
     def _found_values(self):
-        """{variable name: value} of the last solve's set, None without one."""
         if self.problem.get_status() != 'Optimal':
             return None
         self.problem.pulp_lp.roundSolution()
         return {name: number for name, number in self.problem.get_result().items() if number}
 
     def _keep_runeless_set(self):
-        """Whether the set found on the way holds every row, then read as the solve's own, unproven."""
         if self._runeless_set is None:
             return False
         problem = self.problem
@@ -2845,7 +2738,7 @@ class Model:
         return True
 
     def _run_tries(self, retries, change_of, warm_start, seed, gap, time_limit):
-        """Solves; after a crash, again on another CBC seed for the time left, vit weighed one more unless the shortfall is the objective."""
+        """After a CBC crash, retry on another seed with vit weighed one more."""
         started = time.monotonic()
         limit = lpproblem.SOLVER.timeLimit if time_limit is None else time_limit
         if change_of:
@@ -2915,7 +2808,6 @@ class Model:
                     self._runeless_set = kept
 
     def _back_to_the_asked_weights(self, asked, start):
-        """After a retry solved with vit nudged: the asked objective back, and the set's state read under it, never proven."""
         self.input['objective_values'] = asked
         self.write_objective_function(asked, self.input['char_level'],
                                       getattr(self, 'item_terms', None))
@@ -2940,7 +2832,6 @@ class Model:
         return [self.problem.pulp_vars[name] for name in names if name in self.problem.pulp_vars]
 
     def _runeless_start(self, seed, gap, limit):
-        """(values, seconds) of a solve with only the forced runes in a share of limit, its set being a start for the next solves; values is None when it found none."""
         columns = self._rune_columns()
         if not columns and not (self._shortfall_objective and limit):
             return None, 0.0
@@ -2972,7 +2863,6 @@ class Model:
     _LOSS_MARGIN = 1e-5
 
     def _piece_columns(self):
-        """{type: [(item, its x name)]} of the pieces the build may wear."""
         columns = {}
         for item in self.items_list:
             if all(rows[item.id].constant <= -1 for rows in (
@@ -2983,7 +2873,7 @@ class Model:
 
     @contextlib.contextmanager
     def _worn_piece_rows(self):
-        """Adds rows barring a worn set from its tier of none; never around a MIP solve."""
+        """Never add these rows around a MIP solve."""
         lp, columns = self.problem.pulp_lp, self.problem.pulp_vars
         known, names = list(lp.modifiedConstraints), []
         try:
@@ -3009,7 +2899,6 @@ class Model:
         return sum(len(columns) for columns in self._piece_columns().values()) > many
 
     def _best_of_likely_pieces(self, start, seed, gap, deadline):
-        """(best set known, {column: highest value in a better set}, whether it is the answer)."""
         problem = self.problem
         relaxed_by = deadline
         if start is None:
@@ -3074,12 +2963,10 @@ class Model:
 
     @staticmethod
     def _loss(relaxed, name):
-        """The least the relaxation's objective loses for each unit this column takes, 0 when it already has some."""
         value, cost = relaxed.get(name, (0, 0))
         return max(0, -cost) if value < 1e-7 else 0
 
     def _least_losses(self, relaxed):
-        """{type: {x name: the least the relaxation's objective loses in a set that wears the piece}}."""
         tiers = {}
         for item_set in self.sets_list:
             names = ['ss_%d_%d' % (item_set.id, count + 1) for count in range(1, self._max_set_pieces + 1)]
@@ -3104,7 +2991,6 @@ class Model:
 
     @contextlib.contextmanager
     def _under(self, ceilings):
-        """The block runs with these columns kept at their ceiling at most."""
         bounds = [(column, column.upBound) for column in ceilings]
         try:
             for column, ceiling in ceilings.items():
@@ -3120,7 +3006,6 @@ class Model:
     _OWN_SHARE = 1e-8
 
     def _best_of_liked_pieces(self, start, seed, gap, deadline):
-        """The best set of solves from start over growing sets of likely pieces, None without one."""
         pieces = {}
         for item in self.items_list:
             pieces.setdefault(item.type, []).append(
@@ -3151,7 +3036,6 @@ class Model:
         return best
 
     def _liking(self, own, deadline):
-        """The relaxation on the objective, a small share of the build's own added to a shortfall when own is set."""
         lp = self.problem.pulp_lp
         asked = lp.objective
         try:
@@ -3165,7 +3049,6 @@ class Model:
             lp.objective = asked
 
     def _solved_holding(self, start, held, seed, gap, seconds, warm):
-        """The values of a solve with these columns held as in start, None when it gives no set."""
         bounds = [(column, column.lowBound, column.upBound) for column in held]
         try:
             for column in held:
@@ -3186,7 +3069,7 @@ class Model:
     _HELD_PREFIXES = ('x_', 'p_', 'stat_point_', 'exo_')
 
     def _spend_fewest_runes(self):
-        """Re-solves for the fewest runes at the same score; status and gap stay the first's."""
+        """Status and gap stay those of the first solve."""
         problem = self.problem
         names = list(getattr(self, 'dracorune_columns', None) or {}) + list(
             getattr(self, 'transcendence_columns', None) or {})
@@ -3240,7 +3123,6 @@ class Model:
             variable.varValue = value
 
     def _start_with_passives(self, warm_start):
-        """The start with each passive column set from its sources, as a start stored before those columns existed lacks them."""
         if warm_start is None:
             return None
         start = dict(warm_start)
@@ -3321,7 +3203,6 @@ class Model:
         return result
 
     def _assumed_exos(self, grouped_vars):
-        """{stat key: exos the solver counted beyond the owned ones worn}."""
         worn = {int(k) for k, v in grouped_vars['x'].items() if v and round(v) > 0}
         carriers = getattr(self, '_exo_carriers', None) or {}
         exos = grouped_vars.get('exo', {})
@@ -3337,7 +3218,7 @@ class Model:
         return self.problem.get_status()
 
     def get_candidate_pool(self):
-        """{type name: items the solver could pick}. Call before return_model."""
+        """Call before return_model."""
         pool = {}
         for item in self.items_list:
             level = self.restrictions.level_constraints.get(item.id)
@@ -3352,7 +3233,6 @@ class Model:
         return pool
 
     def get_solution_status(self):
-        """"Optimal Solution Found" or "Solution Found", see LpProblem2.get_solution_status."""
         return self.problem.get_solution_status()
 
     def solution_is_proven(self):
@@ -3362,7 +3242,7 @@ class Model:
         return self.problem.search_finished()
 
     def get_search_state(self):
-        """See LpProblem2.get_search_state, with kept_runeless when run kept the set found on the way and likely_tried when it solved over the likely pieces first. Call before return_model."""
+        """Call before return_model."""
         state = self.problem.get_search_state()
         if getattr(self, '_kept_runeless', False):
             state['kept_runeless'] = True
@@ -3391,27 +3271,19 @@ class ModelInput(object):
         self.stat_points_to_distribute = stat_points_to_distribute
         self.empty_slot_types = empty_slot_types or []
         self.stat_overrides = stat_overrides or {}
-        # Spell modifiers of the pieces, see Model.modify_spell_modifier_terms
         self.modifier_values = modifier_values or {}
         self.modifier_overlaps = modifier_overlaps or {}
-        # Sex (0 male, 1 female) and character name some pieces ask for, None is not checked
+        # Sex (0 male, 1 female) and name some pieces ask for, None is not checked
         self.gender = gender
         self.char_name = char_name
-        # {item id: objective term} added to what the weights give
         self.item_terms = item_terms or {}
-        # ((crit breakpoint, drop in the weight above it), ...), see Model.modify_crit_hinges
         self.crit_hinges = tuple(tuple(hinge) for hinge in crit_hinges or ())
         self.gap = gap or 0
-        # {stat name: (value, mode)}, see Model.modify_maximum_stats
         self.maximum_stats = dict(maximum_stats or {})
-        # ((total range, value), ...), see Model.modify_range_hinges
         self.range_hinges = tuple(tuple(hinge) for hinge in range_hinges or ())
-        # {stat key: most characteristic value the distributed points may give}
         self.point_caps = {key: int(cap) for key, cap in (point_caps or {}).items()
                            if cap is not None}
-        # What the weights are aimed at, with its key_parts(); the model reads only the weights
         self.aim = aim
-        # Ids of the rings the build may wear once although the game allows two copies
         self.single_copies = tuple(sorted(single_copies or ()))
 
     def _point_cap_items(self):
@@ -3422,7 +3294,6 @@ class ModelInput(object):
                       for name, entry in (getattr(self, 'maximum_stats', None) or {}).items())
 
     def _rune_keys(self, rules=SOLVER_RULES_REVISION):
-        """(options without the rune options, the key parts of those that are on under those solver rules, Dracorunes first)."""
         from fashionistapulp.structure import get_current_game_version
         options = getattr(self, 'options', None)
         if not isinstance(options, dict):
@@ -3461,7 +3332,6 @@ class ModelInput(object):
         return options, parts
 
     def _barred_to_the_wearer(self):
-        """The pieces the sex and name rule out, None when neither is checked."""
         gender = getattr(self, 'gender', None)
         char_name = getattr(self, 'char_name', None)
         if gender is None and char_name is None:
@@ -3485,7 +3355,7 @@ class ModelInput(object):
         return old_input
 
     def cache_key(self, rules=SOLVER_RULES_REVISION):
-        """Same in every process, unlike __hash__; rules gives the key under those solver rules."""
+        """Same in every process, unlike __hash__."""
         from fashionistapulp.structure import get_current_game_version
         minimum_stats = dict(self.minimum_stats or {})
         adv_mins = minimum_stats.pop('adv_mins', None)
@@ -3605,7 +3475,6 @@ def _is_number(value):
 
 
 def _canonical(value):
-    """value with dicts and sets sorted, for a stable digest."""
     if isinstance(value, dict):
         return ['d', sorted(([_canonical(k), _canonical(v)]
                              for k, v in value.items()), key=repr)]
@@ -3619,7 +3488,7 @@ def _canonical(value):
 
 
 def _stable_digest(value):
-    """Signed 64-bit digest (SolutionMemory keys on a BigIntegerField)."""
+    """Signed 64-bit: SolutionMemory keys on a BigIntegerField."""
     payload = json.dumps(_canonical(value), sort_keys=True,
                          separators=(',', ':'), ensure_ascii=True)
     return int.from_bytes(hashlib.sha256(payload.encode('ascii')).digest()[:8],

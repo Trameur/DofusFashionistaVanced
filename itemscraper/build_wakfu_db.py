@@ -86,7 +86,6 @@ GEAR = set(SOLVED_SLOTS)
 
 
 def dofus_schema():
-    """Every CREATE statement of the shared schema, read from items.db."""
     conn = sqlite3.connect('file:%s?mode=ro' % DOFUS_DB, uri=True)
     try:
         rows = conn.execute(
@@ -98,12 +97,10 @@ def dofus_schema():
 
 
 def stat_name(key):
-    """A readable name for a characteristic the client only names in caps."""
     return key.replace('_PERCENT', '').replace('_', ' ').title()
 
 
 def canonical_name(names):
-    """(language, name): English first, else the first language that names it."""
     for language in LANGUAGES:
         if names.get(language):
             return language, names[language]
@@ -111,7 +108,6 @@ def canonical_name(names):
 
 
 def read_sets(out_dir, version):
-    """{set id: {language: name}} from get_sets_wakfu.py, or nothing yet."""
     path = Path(out_dir) / version / 'sets.json'
     if not path.exists():
         return {}
@@ -154,7 +150,6 @@ PREVIOUS = {
 
 
 def read_previous(db_path):
-    """Every row the database held before this build, by table."""
     if not db_path.exists():
         return None
     conn = sqlite3.connect(db_path.resolve().as_uri() + '?mode=ro', uri=True)
@@ -174,7 +169,6 @@ def read_previous(db_path):
 
 
 def level_caps(tables):
-    """{item id: (slot, level cap)} of the client's pets and mounts that name an item."""
     caps = {}
     if tables is None:
         return caps
@@ -190,7 +184,6 @@ def level_caps(tables):
 
 
 def check_leveled_line(item_id, line):
-    """Stop on a leveled line the structure has no reading for."""
     params = line['params']
     template = (line.get('template') or {}).get('en') or ''
     if line.get('elements'):
@@ -204,7 +197,6 @@ def check_leveled_line(item_id, line):
 
 
 def keep_removed(conn, previous, written, stat_ids, set_ids, type_ids):
-    """Add back, flagged removed, the items the new build no longer has."""
     gone = {row[0] for row in previous['items']} - written
     if not gone:
         return 0
@@ -332,14 +324,12 @@ def keep_removed(conn, previous, written, stat_ids, set_ids, type_ids):
 
 
 def socketed_positions(dump):
-    """The positions at least one item with sockets is worn in."""
     return {position for item in dump['equipment']
             if (item.get('shard_slots') or [0, 0])[1]
             for position in item['positions'] if position in GEAR}
 
 
 def write_shards(conn, item, effects, stat_ids, socketed, counts):
-    """Fill the rune tables from a rune of the dump and the client's effect ranges."""
     rune_id = item['id']
     shard = item['shard']
     curve, requirement = shard['curve'] or [], shard['requirement'] or []
@@ -410,7 +400,6 @@ def write_shards(conn, item, effects, stat_ids, socketed, counts):
 
 
 def write_breeds(conn, dump, stat_ids, counts, defaults=None):
-    """Fill breeds and their base values, defaulting to the client's defaults; the set of breed names."""
     by_key = {key.lower(): number for key, number in stat_ids.items()}
     start = {}
     for name, value in sorted((defaults or {}).items()):
@@ -442,7 +431,6 @@ def write_breeds(conn, dump, stat_ids, counts, defaults=None):
 
 
 def with_fallback_languages(by_language):
-    """A copy of {language: table} with each CLIENT_TEXT_FALLBACK language it lacks."""
     out = dict(by_language)
     for language, source in CLIENT_TEXT_FALLBACK.items():
         if language not in out and source in out:
@@ -451,7 +439,6 @@ def with_fallback_languages(by_language):
 
 
 def write_labels(conn, dump, counts):
-    """Fill criteria_labels and nations, every language the client carries, de from en."""
     labels = with_fallback_languages(dump.get('labels') or {})
     nations = with_fallback_languages(dump.get('nations') or {})
     for language, table in sorted(labels.items()):
@@ -467,7 +454,6 @@ def write_labels(conn, dump, counts):
 
 
 def screen(item, stat_keys, breed_names, gear_ids, counts):
-    """The derivation of one item's EQUIP text, or None; CriteriaError on anything unknown."""
     try:
         for kind in item.get('other_criteria') or {}:
             if kind not in wakfu_criteria.REVIEWED_KINDS:
@@ -492,7 +478,6 @@ def screen(item, stat_keys, breed_names, gear_ids, counts):
 
 
 def write_conditions(conn, item, stat_ids, breed_names, gear_ids, counts):
-    """Write what the client says about wearing one item."""
     item_id = item['id']
     by_key = {key.lower(): number for key, number in stat_ids.items()}
     derived = screen(item, set(by_key), breed_names, gear_ids, counts)
@@ -538,7 +523,6 @@ def write_conditions(conn, item, stat_ids, breed_names, gear_ids, counts):
 
 
 def find_client_tables(client_dir, version, name='tables.json'):
-    """The `name` file of the client whose game version is that of `version`, or None."""
     wanted = '.'.join(version.split('.')[:3])
     found = []
     for path in sorted(Path(client_dir).glob('*/' + name)):
@@ -556,7 +540,6 @@ ITEM_CONTAINERS = ('ITEM_EQUIP', 'ITEM_USE')
 
 
 def write_client_tables(conn, tables, counts):
-    """Fill the effect, state, ability and set tables from a decoded client."""
     item_ids = set(tables['item_ids'])
     effects = {effect['id']: effect for effect in tables['effects']}
     if any('criterion' not in effect or 'target_mask' not in effect
@@ -697,7 +680,6 @@ CLIENT_TEXT_FALLBACK = {'de': 'en'}
 
 
 def write_client_texts(conn, texts, counts):
-    """Fill the client's name and text tables, pairing each text with its row by id."""
     families = texts['texts']
     for sql, family, numeric in CLIENT_FREE_TEXT_TABLES:
         table = sql.split()[2]
@@ -742,7 +724,6 @@ AREA_TAG = re.compile(r'\[ar(\d+)\]')
 
 
 def write_area_names(conn, texts, counts):
-    """Fill criteria_labels with the glyphs, traps and auras the effect texts name."""
     named = {ident for effects in (texts['texts'].get('effect_texts') or {}).values()
              for text in effects.values() for ident in AREA_TAG.findall(text or '')}
     by_language = with_fallback_languages(texts['texts'].get('area_names') or {})
@@ -754,7 +735,6 @@ def write_area_names(conn, texts, counts):
 
 
 def write_condition_names(conn, texts, counts):
-    """Fill criteria_labels with the achievements and places the items' conditions name."""
     criteria = [text for (text,) in conn.execute(
         'SELECT criteria FROM item_criteria UNION SELECT criteria FROM item_other_criteria')]
     for family, key, pattern in CONDITION_NAMES:
@@ -769,7 +749,6 @@ def write_condition_names(conn, texts, counts):
 
 
 def write_rarity_names(conn, texts, code, counts):
-    """Fill rarity_names: each rarity of the client's enum, named in every language."""
     names = texts['texts'].get('rarity_names')
     if names is None or not code.get('rarities'):
         counts['rarity names missing'] += 1
@@ -786,7 +765,7 @@ def write_rarity_names(conn, texts, code, counts):
 
 
 def write_elements(conn, code, counts):
-    """Fill client_elements: the id an effect text writes as [el<id>] and its name."""
+    """client_elements: the id an effect text writes as [el<id>]."""
     for name, ident in code['elements'].items():
         conn.execute('INSERT INTO client_elements (id, name) VALUES (?, ?)',
                      (ident, name.lower()))
@@ -794,7 +773,6 @@ def write_elements(conn, code, counts):
 
 
 def write_sidekicks(conn, tables, code, texts, counts):
-    """Fill the sidekick tables."""
     active = code['spell_kinds']['ACTIVE']
     spells = {spell['id']: spell for spell in tables['spells']}
     backgrounds = texts['texts']['sidekick_texts']
@@ -851,7 +829,6 @@ def write_sidekicks(conn, tables, code, texts, counts):
 
 
 def write_item_descriptions(conn, out_dir, version, counts):
-    """Fill item_descriptions from the CDN's items.json, de from en like the names."""
     path = Path(out_dir) / version / 'items.json'
     if not path.is_file():
         print('%s is missing: the item descriptions stay empty' % path)
@@ -873,7 +850,6 @@ def write_item_descriptions(conn, out_dir, version, counts):
 
 
 def write_stat_actions(conn, used, counts):
-    """Fill stat_actions from {(stat id, action): [positive lines, negative lines]}."""
     best = {}
     for (stat, action), (positive, _negative) in sorted(used.items()):
         if stat not in best or positive > used[(stat, best[stat])][0]:
@@ -892,7 +868,6 @@ def write_data_version(conn, version, client_version, counts):
 
 
 def write_spells_pets_and_monsters(conn, tables, item_ids, counts):
-    """Fill the spell, pet, mount, monster and loot list tables of a decoded client."""
     for spell in tables.get('spells', ()):
         conn.execute(
             'INSERT INTO client_spells (id, breed, ap, mp, wp, range_min, range_max,'
@@ -956,7 +931,7 @@ def write_spells_pets_and_monsters(conn, tables, item_ids, counts):
 
 
 def write_client_pictures(conn, tables, decoded, counts):
-    """Fill client_pictures; a picture id of 0 or less or an empty state key names no file."""
+    """A picture id of 0 or less, or an empty state key, names no file."""
     def add(family, ident, picture):
         conn.execute('INSERT INTO client_pictures (family, id, picture) VALUES (?, ?, ?)',
                      (family, ident, str(picture)))

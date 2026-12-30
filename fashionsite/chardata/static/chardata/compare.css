@@ -7,6 +7,14 @@
     padding: 8px;
 }
 
+.compare-page .brown-table td[align="center"] {
+    vertical-align: top;
+}
+
+.compare-spell-preview-title label {
+    margin-right: 6px;
+}
+
 .compare-item-meta {
     font-size: 12px;
     opacity: 0.75;
@@ -422,6 +430,10 @@ td[name^="spell_damage_"][name$="_diff"] {
 }
 
 @media (max-width: 480px) {
+    .compare-sets-4 .brown-table td.text > b {
+        font-size: 12px;
+    }
+
     html:not(.fm-modern, .fm-enhanced) .compare-spell-name-cell,
     html.fm-enhanced .compare-spell-name-cell {
         min-width: 84px;

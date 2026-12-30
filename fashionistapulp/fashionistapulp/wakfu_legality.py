@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Check Wakfu equipment against the catalogue's equip rules."""
-
 import collections
 
 from .game_versions import get_game_version
@@ -96,7 +94,6 @@ class _Rules:
 
 
 def _pairs(worn):
-    """Return [(position, item)] from pairs or a mapping with single items or lists."""
     entries = worn.items() if hasattr(worn, 'items') else worn
     out = []
     for position, held in entries:
@@ -108,7 +105,6 @@ def _pairs(worn):
 
 
 def aptitude_violations(structure, level, aptitudes):
-    """Return [(rule, text)] for aptitude caps and category budgets exceeded."""
     found = []
     spent = collections.Counter()
     for ident, points in sorted((aptitudes or {}).items(), key=lambda one: str(one[0])):
@@ -143,7 +139,6 @@ def _budget(structure, category, level):
 
 
 def _aptitude_lines(structure, level, aptitudes, battleground):
-    """Return a Counter of stats granted by aptitude points."""
     lines = collections.Counter()
     if not aptitudes:
         return lines
@@ -157,7 +152,6 @@ def _aptitude_lines(structure, level, aptitudes, battleground):
 
 
 def _tier_reader(structure, level, battleground):
-    """Return a function from worn item IDs to set bonus stats, or None outside battlegrounds."""
     if not battleground:
         return None
     table = wakfu_aptitudes.table(structure, level, True)
@@ -173,7 +167,6 @@ def _tier_reader(structure, level, battleground):
 
 
 def companion_levels(pairs, levels):
-    """Return ({item ID: level or None}, [(rule, text)]) for worn items."""
     given = levels or {}
     read = {}
     found = []
@@ -197,7 +190,6 @@ def companion_levels(pairs, levels):
 
 
 def rune_violations(structure, held, runes, rune_tier=None):
-    """Return [(rule, text)] for rune rules that a build breaks."""
     found = []
     for position, sockets in sorted((runes or {}).items()):
         filled = wakfu_runes.entries(sockets)
@@ -242,7 +234,6 @@ def rune_violations(structure, held, runes, rune_tier=None):
 
 
 def _by_position(given):
-    """Return {position: [IDs]} from single IDs or lists."""
     out = collections.defaultdict(list)
     for position, held in (given.items() if hasattr(given, 'items') else (given or ())):
         if isinstance(held, (list, tuple, set, frozenset)):
@@ -258,7 +249,6 @@ def _rendered_colours(sockets):
 
 
 def _placed(block, ident, normal, found):
-    """Return the sublimation row, or report a violation and return None."""
     row = block.SUBLIMATIONS.get(ident) if block else None
     if row is None:
         found.append((SUBLIMATION_UNKNOWN,
@@ -272,7 +262,6 @@ def _placed(block, ident, normal, found):
 
 
 def sublimation_violations(held, sublimations, specials, runes):
-    """Return [(rule, text)] for normal and special sublimations."""
     found = []
     block = wakfu_sublimations.load()
     normals = _by_position(sublimations)
@@ -326,7 +315,6 @@ def _pattern_violations(ident, pattern, piece, position, sockets):
 
 
 def passive_violations(level, class_id, passives):
-    """Return [(rule, text)] for invalid passive choices."""
     found = []
     block = wakfu_sublimations.load()
     chosen = collections.Counter(passives or ())
@@ -359,7 +347,6 @@ def _state_entry(block, key):
 
 
 def state_violations(reported, computed):
-    """Return [(rule, text)] for differences between reported and computed states."""
     found = []
     block = wakfu_sublimations.load()
     for key, report in sorted((reported or {}).items(), key=lambda one: str(one[0])):
@@ -384,7 +371,6 @@ def state_violations(reported, computed):
 
 
 def _gear_totals(structure, level, wearing, read, spread=None):
-    """Return a Counter of worn gear stats, placing spread lines on the chosen elements."""
     totals = collections.Counter()
     for item in wearing:
         for stat_id, value in wakfu_companions.worn_lines(
@@ -403,7 +389,6 @@ def _gear_totals(structure, level, wearing, read, spread=None):
 
 
 def _sheet_lines(structure, level, wearing, held, aptitudes, battleground, runes):
-    """Return (sheet stat Counter, set tier reader, stats by position)."""
     lines = _aptitude_lines(structure, level, aptitudes, battleground)
     tiers = _tier_reader(structure, level, battleground)
     lines.update(tiers({item.id for item in wearing}) if tiers else {})
@@ -415,7 +400,6 @@ def _sheet_lines(structure, level, wearing, held, aptitudes, battleground, runes
 
 
 def _fight_choices(block, pairs, sublimations, specials, passives):
-    """Return [(kind, ID)] for fight effects from gear, sublimations and passives."""
     choices = [(wakfu_sublimations.SUBLIMATION, ident)
                for given in (sublimations, specials)
                for ids in _by_position(given).values() for ident in ids]
@@ -427,7 +411,6 @@ def _fight_choices(block, pairs, sublimations, specials, passives):
 
 def _fights(structure, level, class_id, pairs, extra, sublimations, specials, passives,
             opt_in):
-    """Return {breed: (fight stat Counter, {state: StateReport})}."""
     block = wakfu_sublimations.load()
     if block is None:
         return {}
@@ -447,7 +430,6 @@ def _fights(structure, level, class_id, pairs, extra, sublimations, specials, pa
 def warnings(structure, level, worn, class_id=None, aptitudes=None, battleground=False,
              levels=None, runes=None, sublimations=None, specials=None, passives=None,
              opt_in=None, spread=None):
-    """Return [(ORDER, text)] for start-of-combat conditions another effect could flip."""
     if runes is None:
         runes = getattr(worn, 'runes', None)
     if sublimations is None:
@@ -520,7 +502,6 @@ def violations(structure, level, worn, forbidden=(), locked=(), minimums=None,
                class_id=None, state=None, aptitudes=None, battleground=False,
                levels=None, runes=None, rune_tier=None, sublimations=None,
                specials=None, passives=None, opt_in=None, states=None, spread=None):
-    """Return [(rule, text)] for equipment violations, or [] for a legal set."""
     rules = _Rules(structure)
     found = []
     pairs = []
@@ -699,7 +680,6 @@ def _rule_of(node):
 
 def _conditions(structure, pairs, level, class_id, state, lines=None, tiers=None,
                 levels=None, runes=None, fights=None):
-    """Check each item's EQUIP text with and without the item and its bonuses."""
     bases = structure.get_breed_base_values()
     names = structure.get_breed_names()
     breeds = [class_id] if class_id is not None else sorted(bases)

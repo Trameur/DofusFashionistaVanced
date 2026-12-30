@@ -5,11 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The numbers, names and tables of the Wakfu guides, read from the data and the solver's modules.
-
-A guide body holds [[name]] or [[name:argument:...]] tokens and [[if:sublimations]]...[[/if]]
-passages; fill() replaces them for one language.
-"""
+"""Guide bodies hold [[name:argument:...]] tokens and [[if:sublimations]]...[[/if]] passages."""
 
 import contextlib
 import functools
@@ -237,7 +233,6 @@ _IF_SUBLIMATIONS = re.compile(r'\[\[if:sublimations\]\](.*?)\[\[/if\]\]', re.S)
 
 
 def number(value, language, digits=0):
-    """A number as the language writes it, without a useless zero after the point."""
     text = '{:,.{}f}'.format(value, digits)
     whole, _point, fraction = text.partition('.')
     whole = whole.replace(',', GROUPING.get(language, '.'))
@@ -261,7 +256,6 @@ def _game_language(language):
 
 
 def game_text(text, language):
-    """Escaped game text, marked as English where the game has no text in the language."""
     escaped = html.escape(text, quote=False)
     if language in ENGLISH_ONLY_LANGUAGES:
         return '<span lang="en">%s</span>' % escaped
@@ -269,7 +263,7 @@ def game_text(text, language):
 
 
 def _table(heads, rows, language):
-    """rows: lists of cells, the first one a row heading; a bare string is a full-width heading."""
+    """Rows are lists of cells, the first a row heading; a bare string is a full-width heading."""
     out = ['<div class="fm-guide-table" tabindex="0"><table><thead><tr>']
     out.extend('<th scope="col">%s</th>' % head for head in heads)
     out.append('</tr></thead><tbody>')
@@ -427,7 +421,6 @@ def _average(mastery, critical_mastery, ferocity):
 
 
 def critical_rows():
-    """[(chance, average hit, gain of 100 mastery, of 100 critical mastery, of 10 % chance)]."""
     bare = wakfu_value.rule('base_critical_hit_percent')
     mastery, critical = EXAMPLE['mastery'], EXAMPLE['critical_mastery']
     rows = []
@@ -472,7 +465,6 @@ def _table_resistance(language):
 
 
 def role_shares():
-    """[(role key, {component: share})] before what a class changes, damage first."""
     damage = {'damage': 1, 'life': wakfu_value.rule('defense_weight')}
     return [('damage', damage)] + list(wakfu_presets.STARTING_SHARES.items())
 
@@ -625,7 +617,6 @@ def _token_sublimations(language, kind, counted=None):
 
 @functools.lru_cache(maxsize=None)
 def trigger_share_states():
-    """States holding a share of damage or heals applied when a hit triggers it, at any depth."""
     return frozenset(state for state, in _query(
         "WITH RECURSIVE tree(state, effect) AS ("
         " SELECT container, id FROM effects WHERE container_type = 'STATE'"
@@ -636,8 +627,6 @@ def trigger_share_states():
 
 
 def fixed_sublimations():
-    """States of the three-socket sublimations whose readable part is plain stats, a gain among
-    them, with no condition and on every turn."""
     states = wakfu_sublimations.load().STATES
     found = []
     for state in _states_of('normal'):
@@ -678,7 +667,6 @@ def _table_sublimations(language):
 
 
 def pattern_examples(state):
-    """[(socket colours, whether the sublimation fits)] around its own order."""
     pattern = tuple(_pattern_of(state))
     other = next(one for one in wakfu_runes.RUNE_COLOURS if one not in pattern)
     shuffled = (pattern[1], pattern[0]) + pattern[2:]
@@ -731,7 +719,6 @@ def _token_budget(language, category, level=None):
 
 
 def unweighed_aptitudes():
-    """Aptitudes the solver gives no worth to in any role."""
     return sorted(set(wakfu_solve.UNVALUED_APTITUDES) - set(wakfu_solve.PRICED_BY))
 
 
@@ -783,7 +770,6 @@ def _token_most(language, ident):
 
 
 def intelligence_rows():
-    """[(% HP already there, gain of 10 points in % HP, in resistance)], effective life."""
     level = top_level()
     share = wakfu_defense.share_taken
     raised = EXAMPLE['resistance'] + 10 * _line(RESISTANCE)
@@ -805,7 +791,6 @@ def _table_intelligence(language):
 
 
 def mastery_spread():
-    """(mastery with every point in the elemental one, with distance filled first)."""
     structure, level = _structure(), top_level()
     budget = wakfu_aptitudes.budgets(structure, level)[STRENGTH]
     filled = wakfu_aptitudes.caps(structure, level)[DISTANCE]
@@ -818,7 +803,6 @@ def _token_spread(language, which):
 
 
 def _token_life(language, spent_in=None):
-    """Health points of a bare character of the top level, one category spent on them."""
     budgets = wakfu_aptitudes.budgets(_structure(), top_level())
     totals = {}
     if spent_in == 'percent':
@@ -829,7 +813,6 @@ def _token_life(language, spent_in=None):
 
 
 def fortune_rows():
-    """[(aptitude, gain in percent of the average hit)] for 20 points in each."""
     mastery, critical = EXAMPLE['mastery'], EXAMPLE['critical_mastery']
     ferocity = EXAMPLE['ferocity']
     now = _average(mastery, critical, ferocity)
@@ -851,7 +834,6 @@ def _table_fortune(language):
 
 
 def major_rows():
-    """[(AP before, gain of one AP, gain of the damage inflicted)], percent of a turn."""
     role = wakfu_value.DamageDealer(('fire',), 'distance')
     turn = functools.partial(wakfu_value.turn_damage, role)
     rows = []
@@ -921,7 +903,6 @@ def _resolved(text, language, _stamp, _active_language):
 
 
 def fill(text, language):
-    """`text` with its tokens replaced, kept until the database file changes."""
     if '[[' not in text:
         return text
     return _resolved(text, language, data._stamp(), translation.get_language())

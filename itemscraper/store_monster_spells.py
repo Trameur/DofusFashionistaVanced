@@ -51,7 +51,6 @@ LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
 
 def _table(path):
-    """A datacenter table as {id: record}."""
     with io.open(path, encoding='utf-8') as handle:
         data = json.load(handle)
     if isinstance(data, list):
@@ -94,7 +93,6 @@ _DEFAULT_SEPARATORS = (': ', '; ')
 
 
 def _agree(text, plural):
-    """Resolve the agreement markers, keeping the form the count calls for."""
     def one(match):
         parts = [part for part in match.group(1).split('~') if part]
         slots = [(part[0], part[1:]) for part in parts]
@@ -114,7 +112,6 @@ def _agree(text, plural):
 
 
 def render_effect(template, dice_num, dice_side, monster_names=None):
-    """One effect row read the way the client reads it, or None."""
     if not template:
         return None
     dice_num = dice_num or 0
@@ -141,7 +138,6 @@ def render_effect(template, dice_num, dice_side, monster_names=None):
 
 
 def strip_display_markup(text):
-    """A description as a reader sees it, without the client's own markup."""
     if not text:
         return text
     text = _SPELL_LINK.sub(lambda match: match.group(1), text)
@@ -208,7 +204,6 @@ def _join_groups(groups, language):
 
 def grade_description(level, effects, entries, monsters, language='en',
                       summons=_SUMMON_EFFECTS):
-    """One spell grade's effect rows in one line, under the monsters they target, or None."""
     groups = []
     for row in _unwrap_array(level.get('effects')):
         if not isinstance(row, dict) or _targets_nobody(row.get('targetMask'), monsters):
@@ -275,7 +270,6 @@ def _grade_texts(spell, levels, effects, entries, monsters, language, summons):
 
 def spell_description(spell, levels, effects, entries, monsters, language='en',
                       summons=_SUMMON_EFFECTS):
-    """One line on what a monster spell does: the prose description, else the first grade's effect rows."""
     prose = _prose(spell, entries)
     if prose:
         return prose
@@ -285,7 +279,6 @@ def spell_description(spell, levels, effects, entries, monsters, language='en',
 
 def grade_descriptions(spell, levels, effects, entries, monsters, language='en',
                        summons=_SUMMON_EFFECTS):
-    """{spell grade: text} when the grades of a spell without prose read differently, else {}."""
     if _prose(spell, entries):
         return {}
     by_grade = {grade: text for grade, text in _grade_texts(

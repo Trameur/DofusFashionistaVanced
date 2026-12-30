@@ -74,7 +74,6 @@ def _touch_raw(version):
 
 
 def _retro_raw(version):
-    """The lang folder of a Retro key, None for a key of another game."""
     release = retro_release.release_of(version)
     return str(retro_release.raw_dir(release)) if release else None
 
@@ -103,7 +102,7 @@ def available_languages(version, tag=None, raw_dir=None):
 
 
 def touch_languages(previous=None, version='touch'):
-    """([languages Touch still serves], notes); it answers the others in English."""
+    """Touch answers in English for the languages it no longer serves."""
     from download_touch_data import served_languages
     on_disk = available_languages(version)
     served = served_languages(channel=touch_channels.channel_of(version))
@@ -117,7 +116,6 @@ def touch_languages(previous=None, version='touch'):
 
 
 def _modern_items(folder):
-    """({id: (record, effects, is_weapon)}, flag): the 3.x Unity export or the 2.73 list."""
     data = _load_json(Path(folder) / 'items.json')
     if isinstance(data, list):
         return {int(record['id']): (record, record.get('possibleEffects') or [],
@@ -141,7 +139,6 @@ def _modern_items(folder):
 
 
 def _named(effect, english):
-    """(kind, element) of an effect: its elementId, and the last word of its English text."""
     if effect is None:
         return None
     element = ELEMENT_ID_TO_TOKEN.get(effect.get('elementId'))
@@ -151,7 +148,6 @@ def _named(effect, english):
 
 
 def client_codes(folder, items=None, english=None):
-    """{base effect id: (kind, element)}, from 3.x effectId or 2.73 baseEffectId."""
     folder = Path(folder)
     effects = _load_datacenter_table(folder / 'effects.json')
     if english is None:
@@ -175,7 +171,7 @@ def client_codes(folder, items=None, english=None):
 
 
 def _tiers(levels):
-    """{level: tier}, the highest level strong and the lowest weak; None past three levels."""
+    """The highest level is strong and the lowest weak; None past three levels."""
     ordered = sorted(set(levels), reverse=True)
     names = {1: TIERS[:1], 2: (TIERS[0], TIERS[-1]), 3: TIERS}.get(len(ordered))
     return dict(zip(ordered, names)) if names else None
@@ -218,7 +214,6 @@ def _rate_order(rate):
 
 
 def _effect_rows(items, names_of, notes, codes):
-    """(conversion rows, gem rows) of {id: (record, effects, ...)}."""
     rows = []
     gems = []
     for ankama_id, item in sorted(items.items()):
@@ -302,7 +297,7 @@ def _retro_items(language, version='retro'):
 
 
 def retro_element_words(language=RETRO_LANGUAGE, version='retro'):
-    """{word: element}, as Retro's own damage effects end on it: '(eau)'."""
+    """Retro's own damage effects end on the element word, as in '(eau)'."""
     from get_equipments_retro import ELEMENT_BY_EFFECT
     effects = _load_json(_retro_file('effects', language, version))['E']
     words = {}
@@ -314,7 +309,6 @@ def retro_element_words(language=RETRO_LANGUAGE, version='retro'):
 
 
 def _retro_jobs(criteria):
-    """Jobs whose members the criteria let use the item."""
     from item_criteria import CriteriaError, atoms, parse
     try:
         tree = parse(criteria)
@@ -374,7 +368,6 @@ def _retro(languages, notes, source_language=RETRO_LANGUAGE, version='retro'):
 
 
 def extract(version, tag=None, languages=None, source_language=RETRO_LANGUAGE, raw_dir=None):
-    """(table, notes): what the version's client states, and what it could not read."""
     notes = []
     if languages is None:
         languages = available_languages(version, tag, raw_dir)

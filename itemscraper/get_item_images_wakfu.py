@@ -65,7 +65,6 @@ PICTURE_RETRY_CODES = wakfu_http.RETRY_CODES - {403}
 
 
 def wanted(dump_path):
-    """Every distinct picture the gear in the dump points at."""
     with io.open(dump_path, encoding='utf-8') as handle:
         dump = json.load(handle)
     ids = {item['gfx_id'] for item in dump['equipment']
@@ -74,7 +73,6 @@ def wanted(dump_path):
 
 
 def fetch(gfx_id, size):
-    """The picture bytes, transient failures retried; a 403 or 404 is raised at once."""
     request = urllib.request.Request(URL % (size, gfx_id),
                                      headers={'User-Agent': BROWSER})
     used = {}
@@ -93,7 +91,6 @@ def fetch(gfx_id, size):
 
 
 def store(body, path):
-    """Write the picture as webp, keeping the transparency Ankama sends."""
     from PIL import Image
     with Image.open(io.BytesIO(body)) as picture:
         picture.load()

@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The transcendence runes, Dracorunes and exos an imported build puts on its pieces, and what else it holds beside them."""
 
 from chardata import dracorune_import, piece_additions
 from chardata.char_blobs import read_char_blob
@@ -19,7 +18,6 @@ KEYS = ('dracorunes', 'transcendences', 'placed_exos')
 
 
 def rune_for(version, item, rune_id, rolled=None, dracorune=None):
-    """The transcendence rune of that id when the piece can take it with its rolls and its Dracorune, else None."""
     rune = next((rune for rune in piece_additions.fitting_runes(version, item, rolled)
                  if rune['id'] == rune_id), None)
     if rune is None or not rune_allowed_on(dracorune_kind(dracorune) if dracorune else None,
@@ -29,14 +27,12 @@ def rune_for(version, item, rune_id, rolled=None, dracorune=None):
 
 
 def _raised(version, item, key, rolled):
-    """Whether the rolls already bring that line of the piece above its own."""
     stat = get_structure(version).get_stat_by_key(key)
     own = sum(value for stat_id, value in item.stats if stat is not None and stat_id == stat.id)
     return (rolled or {}).get(key, own) > own
 
 
 def held_by(version, item, sent, rolled, taken_exos):
-    """({field: value} of sent the piece can hold, [the other fields]); sent has 'dracorune', 'transcendence' or 'exo'."""
     kept, refused = {}, []
     key = sent.get('dracorune')
     if key is not None and dracorune_terms.offers(item, key, get_structure(version),
@@ -57,7 +53,6 @@ def held_by(version, item, sent, rolled, taken_exos):
 
 
 def merged(build, read):
-    """{key: [(item id, value)]} of a link's build and of the text around it, the link's first."""
     found = {}
     for key in KEYS:
         ours = list((build or {}).get(key) or [])
@@ -67,7 +62,6 @@ def merged(build, read):
 
 
 def rune_names(pairs, version, language):
-    """['Rune name (item name)'] for [(item id, transcendence rune id)]."""
     runes = {rune['id']: rune for rune in readable_transcendence_runes(version)}
     names = dracorune_import.item_names([item_id for item_id, _rune_id in pairs], version, language)
     return ['%s (%s)' % (rune_name(runes[rune_id], language), name)
@@ -75,14 +69,12 @@ def rune_names(pairs, version, language):
 
 
 def set_options(char, build, read):
-    """Turns on what the build's options must say before its gear is placed."""
     if (build or {}).get('temporix') or read.get('temporix'):
         if version_has_temporix(char.game_version):
             set_setup_choices(char, {'temporix': True})
 
 
 def put_on_solution(char, additions):
-    """Writes the runes and the placed exos on the char's saved solution; call after the gear is placed."""
     dracorune_import.put_on_solution(char, additions)
     runes = {rune['id']: rune for rune in readable_transcendence_runes(char.game_version)}
     picks = [({item_id}, rune_id, runes[rune_id]['stat_key'])
@@ -117,7 +109,6 @@ def put_on_solution(char, additions):
 
 
 def set_look(char, look):
-    """The colors and the hidden pieces of the preview."""
     if not look:
         return
     char.colors = ','.join(look.get('colors') or ())

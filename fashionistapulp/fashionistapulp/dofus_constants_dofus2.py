@@ -239,32 +239,9 @@ STAT_MAXIMUM = {
 
 STAT_KEY_TO_NAME = {v: k for k, v in STAT_NAME_TO_KEY.items()}
 
-# Stats still in projects (weights, minimums) but not used anymore.
-# Adding them here prevents crashes with legacy projects that still have them.
-# If a migration is done to remove them from all projects, they can be cleaned
-# up from DEPRECATED_STATS.
+# Unused stats kept so that old projects holding them do not crash
 DEPRECATED_STATS = {
-    'besteldam': None,  # accidentally added during dev, not a real stat
-#     'Neutral Resist in PVP': 'pvpneutres',
-#     'Water Resist in PVP': 'pvpwaterres',
-#     'Air Resist in PVP': 'pvpairres',
-#     'Fire Resist in PVP': 'pvpfireres',
-#     'Earth Resist in PVP': 'pvpearthres',
-#     '% Neutral Resist in PVP': 'pvpneutresper',
-#     '% Air Resist in PVP': 'pvpairresper',
-#     '% Fire Resist in PVP': 'pvpfireresper',
-#     '% Water Resist in PVP': 'pvpwaterresper',
-#     '% Earth Resist in PVP': 'pvpearthresper',
-#    'pvpneutres',
-#    'pvpearthres',
-#    'pvpfireres',
-#    'pvpwaterres',
-#    'pvpairres',
-#    'pvpneutresper',
-#    'pvpearthresper',
-#    'pvpfireresper',
-#    'pvpwaterresper',
-#    'pvpairresper',
+    'besteldam': None,
 }
 
 AGI_TARGETS = [
@@ -318,7 +295,7 @@ class Spell:
                  delayed=None, delayed_crit=None, stacks_on_recast=False,
                  recast_needs_prey=False, waiting_buffs=None, caster_states=None, counter=None,
                  drawn_hits=None, held_hand=False):
-        # Ankama spell id from the 2.73 archive, None for hand-written specs
+        # Ankama spell id, None for hand-written specs
         self.spell_id = spell_id
         self.name = name
         self.level_req = level_req
@@ -350,7 +327,6 @@ class Spell:
         self.counter = counter
 
     def ap_cost(self, level_index=-1):
-        """AP a cast costs at that spell level, or None if it is not known."""
         if not self.casting:
             return None
         costs = self.casting['ap']
@@ -442,10 +418,6 @@ class BaseDamage:
         return '%d-%d (%s)' % (self.min_dam,
                                self.max_dam,
                                self.element)    
-        #return '%s%d-%d (%s)' % (('%s ' % self.hit_name) if self.hit_name else '',
-        #                           self.min_dam,
-        #                           self.max_dam,
-        #                           self.element)  
                                             
     def average(self):
         return (self.min_dam + self.max_dam) / 2.0
@@ -5083,7 +5055,6 @@ def raised_by_percent(base, percent):
     product = base * (100 + percent)
     if isinstance(product, int):
         return product // 100
-    # Truncate toward zero like int()
     return int(product / 100.0)
 
 
@@ -5093,7 +5064,7 @@ def calculate_damage(base_damage, char_stats, critical_hit, is_spell):
         if dam.element in NON_ELEMENTAL_HIT_TYPES:
             continue
         element = dam.element
-        if element == 'best' or element == 'damage' or element == 'best-element': #best/damage/best-element = damage in best element
+        if element == 'best' or element == 'damage' or element == 'best-element':
             element = ATTRIBUTE_TO_ELEMENT[get_best_element(char_stats)]
         element_val = max(char_stats[DAMAGE_TYPE_TO_MAIN_STAT[element]], 0)
         if not dam.heals:

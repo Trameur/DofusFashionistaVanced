@@ -14,7 +14,6 @@ KEY = 'dracorune_locks'
 
 
 def stored_locks(char):
-    """Return the stored {slot: variant key} map."""
     if not char.options:
         return {}
     locks = read_char_blob(char.options, {}, 'options', char).get(KEY)
@@ -22,7 +21,6 @@ def stored_locks(char):
 
 
 def valid_locks(locks, inclusions, version):
-    """Return {slot: variant key} for locked pieces that can still take the rune."""
     runes = readable_runes(version) if locks and isinstance(locks, dict) else None
     if not runes or not isinstance(inclusions, dict):
         return {}
@@ -48,7 +46,6 @@ def _save(char, locks):
 
 
 def drop_changed_locks(char, new_inclusions):
-    """Clear rune locks for slots whose piece lock is removed or changed."""
     locks = stored_locks(char)
     if not locks:
         return
@@ -61,14 +58,12 @@ def drop_changed_locks(char, new_inclusions):
 
 
 def record_lock(char, slot, item_id):
-    """Lock the rune from the slot's saved solution."""
     if readable_runes(char.game_version) is None:
         return
     _store(char, slot, _rune_in_solution(char, slot, item_id))
 
 
 def lock_rune(char, slot, item_id, key):
-    """Lock a variant or clear it with None. Return whether the slot holds that key."""
     from chardata.lock_forbid import get_inclusions_dict
     if (readable_runes(char.game_version) is None
             or get_inclusions_dict(char).get(slot) != item_id):
@@ -94,14 +89,12 @@ def _store(char, slot, key):
 
 
 def rune_slots(version):
-    """Return the slots that accept Dracorunes in this version."""
     runes = readable_runes(version)
     return [slot for slot in slots_for(version)
             if dracorunes.eligible(SLOT_NAME_TO_TYPE[slot], runes)]
 
 
 def locked_runes(char):
-    """Return {slot: (variant key, label)} for locked Dracorunes."""
     from chardata.lock_forbid import get_inclusions_dict
     from chardata.solution_result import dracorune_label
     locks = stored_locks(char)
@@ -127,7 +120,6 @@ def _rune_in_solution(char, slot, item_id):
 
 
 def forget_stale_locks(char, options):
-    """Drop rune locks for slots without an eligible locked piece."""
     from chardata.lock_forbid import get_inclusions_dict
     locks = options.get(KEY)
     if not locks:

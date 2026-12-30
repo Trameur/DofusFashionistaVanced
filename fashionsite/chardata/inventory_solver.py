@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""How a project's inventory choice feeds the solver and the solution display."""
-
 import copy
 from collections import Counter
 
@@ -20,7 +18,7 @@ from fashionistapulp.structure import get_structure
 
 
 def get_inventory_mode(options):
-    """Normalized item-source mode; a stored folder without a mode means 'only'."""
+    """A stored folder without a mode means 'only'."""
     mode = options.get('inventory_mode')
     if mode not in ('all', 'mixed', 'only'):
         mode = 'only' if options.get('inventory_folder') else 'all'
@@ -30,7 +28,6 @@ def get_inventory_mode(options):
 
 
 class _WholeInventory:
-    """Every folder of the build's owner read as one, where a missing folder leaves a search."""
     id = None
 
     def __init__(self, char):
@@ -44,7 +41,7 @@ class _WholeInventory:
 
 
 def get_inventory_solver_settings(char):
-    """('all'|'mixed'|'only', folder); the folder must match the owner and game version, 'only' without one reads the owner's whole inventory."""
+    """'only' without a matching folder reads the whole inventory."""
     if hasattr(char, '_solution_inventory'):
         return char._solution_inventory
     options = read_char_blob(char.options, {}, 'options', char)
@@ -67,7 +64,7 @@ def inventory_item_ids(folder):
 
 
 def apply_inventory_restriction(char, exclusions, folder):
-    """Exclude every item not in the folder; locked items stay allowed."""
+    """Locked items stay allowed."""
     structure = get_structure()
     owned_ids = {structure.current_item_id(item_id) for item_id in inventory_item_ids(folder)}
     included_ids = set()
@@ -87,7 +84,7 @@ def apply_inventory_restriction(char, exclusions, folder):
 
 
 def rings_by_copies(char, folder):
-    """(ids of the doublable rings the build may wear once, ids of those it may wear twice) from the folder, a lock counting as a copy owned."""
+    """A lock counts as a copy owned."""
     structure = get_structure()
     owned = Counter(structure.current_item_id(item_id) for item_id in inventory_item_ids(folder))
     locked = Counter(get_inclusions_dict(char).values())
@@ -106,7 +103,7 @@ def rings_by_copies(char, folder):
 
 
 def _with_or_siblings(items, kept_ids):
-    """The kept ids plus every row sharing an OR name, since forbidding one forbids all."""
+    """Forbidding one row of an OR name forbids them all."""
     groups = {}
     for item in items:
         groups.setdefault((item.dofus_touch, item.or_name), []).append(item.id)
@@ -118,7 +115,7 @@ def _with_or_siblings(items, kept_ids):
 
 
 def get_inventory_stat_overrides(folder):
-    """{item_id: {stat_id: value}} of the folder's rolls; the newest copy of an item wins."""
+    """The newest copy of an item wins."""
     from chardata.inventory_view import parse_custom_stats
     structure = get_structure()
     overrides = {}
@@ -142,7 +139,6 @@ def get_inventory_stat_overrides(folder):
 
 
 def read_solution_rolls(char):
-    """Keep the request's folder, rolls and inventory-only restriction together."""
     vars(char).pop('_solution_inventory', None)
     vars(char).pop('_shared_solution_rolls', None)
     char._solution_inventory = get_inventory_solver_settings(char)
@@ -153,7 +149,7 @@ def read_solution_rolls(char):
 
 
 def get_effective_stat_overrides(char):
-    """Inventory rolls with the project's manual per-item overrides on top."""
+    """The project's manual overrides win over inventory rolls."""
     if hasattr(char, '_shared_solution_rolls'):
         rolls = char._shared_solution_rolls
         if isinstance(rolls, dict):

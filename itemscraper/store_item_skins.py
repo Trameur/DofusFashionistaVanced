@@ -48,7 +48,6 @@ def same_item(name, other):
 
 
 def flat_name(name):
-    """Names differ only by our numbering and by case across versions."""
     return DISAMBIGUATION.sub('', name or '').casefold().strip()
 
 
@@ -84,8 +83,7 @@ def export(conn, path):
 
 
 def names_index(conn):
-    """The same decisions keyed by type and name. A name carrying two different
-    skins is left out."""
+    """Keyed by (type, name); a name carrying two different skins is left out."""
     rows = conn.execute("""
         SELECT t.name, i.name, i.skin FROM items i JOIN item_types t ON t.id = i.type
         WHERE i.skin IS NOT NULL AND t.name IN (%s)""" % ','.join('?' * len(VISIBLE_TYPES)),
@@ -154,7 +152,6 @@ def main():
             ORDER BY i.id""" % ','.join('?' * len(VISIBLE_TYPES)), VISIBLE_TYPES):
             known.setdefault(ankama_id, []).append((item_id, type_name, item_name))
         def decided(match, item_type, item_name):
-            """The skin this mapping stands behind for the item, or None."""
             if match is None:
                 return None
             if isinstance(match, int):  # already decided, no margin to weigh

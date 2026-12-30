@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Tunes the default weights of a version on the sets the site's own doors give."""
 import hashlib
 import json
 import logging
@@ -24,23 +23,22 @@ from fashionistapulp.item_effects import (ELEMENT_KEYS, PLAYED_SHARE, counted_eq
 
 logger = logging.getLogger(__name__)
 
-#: bumped by hand when the reader, the score, the instances or the acceptance change
+# Bump when the reader, the score, the instances or the acceptance change
 GENERATOR_VERSION = 6
 
 STEP = CHARACTERISTIC_STEP
 MAX_ROUNDS = 4
 TIME_LIMIT = 90
 RETRY_FACTOR = 2
-#: the guard budget of the last attempt at a guarded solve that the retry left no comparison
+# Budget factor of the last attempt at a guarded solve
 LAST_ATTEMPT_BUDGET = 4
 TRUST_FACTOR = 2
 BOUNDS = (0.25, 4)
 FOLD_AGREEMENT = 1.25
 MIN_DEV_RUNS = 4
 MAX_LOSS = 0.01
-#: the gain a pair must beat for a dev median held at zero by identical sets to count as weak dominance
+# Gain a pair must beat when identical sets hold the dev median at zero
 DOMINANCE_GAIN = 0.01
-#: the range a table's set may give up against the engine's: the dev median and the test pair, no more
 MAX_RANGE_LOSS = 1
 CEILING_FACTOR = 1.5
 CEILING_FLOOR = 0.20
@@ -50,68 +48,54 @@ PLACED_OR_LANDED = frozenset(('bomb',))
 SET_OFF_LATER = PLACED_OR_LANDED | {'trap'}
 SPLIT_TOLERANCE = 0.10
 SHARE_MARGIN = 0.02
-#: a shard stops when more than this share of its finished cells could not be judged, from SHARD_MIN_CELLS of them
 SHARD_WEAK_LIMIT = 0.25
 SHARD_MIN_CELLS = 8
-#: the reasons that say a cell was not judged at all: a cell that was judged and lost is no sign of a broken run
+# Not judged at all: a cell that was judged and lost is no sign of a broken run
 UNJUDGEABLE = ('engine_run', 'dev_runs', 'test_run', 'guarded_run')
-#: the checks the dev pairs alone can fail, in the order they are read
+# Checked on the dev pairs alone, in this order
 DEV_CHECKS = ('dev_gain', 'panel_gain', 'loss', 'range', 'mp', 'ceiling')
-#: the E1a gate: the shares of instances that converge and of fold pairs that agree, and the ceiling breaches allowed
 E1A_CONVERGED = 0.70
 E1A_FOLDS_AGREE = 0.75
 E1A_CEILING_CELLS = 1
 SWITCH_SHARE = 0.5
-#: the stats no read prices cap-aware yet: they stay at the engine's weight, their read is recorded for later
+# Not priced cap-aware yet: they keep the engine's weight
 HELD_STATS = ('ap',)
-#: the stats the score cannot see, whose change between the engine set and the table set is recorded
 BLIND_STATS = ('range', 'mp', 'init', 'lock', 'dodge')
-#: the guard facts of a safeguarded solve that say it was not the comparison it stands for
 GUARD_UNFIT = ('fallback', 'out_of_time')
-#: what the guarded pair of a cell that stopped before the guarded check says it was dropped for
 GUARDED_NOT_RUN = 'not_run'
 DRY_ROUNDS = 2
 PROBE_RUNS = 3
-#: for the projection of --plan: seconds of one door call, of the reads after it, and of the reads of a guarded pair
+# Seconds, for the projection of --plan
 CALL_SECONDS = 18.7
 READ_SECONDS = 2.5
 GUARDED_READ_SECONDS = 3
-#: the share of guarded solves expected to be made again on a longer budget, for the compute projection
 GUARDED_RETRY_SHARE = 0.25
 EXPECTED_ROUNDS = 3
 RESOLVE_MARGIN = 1.1
 DEV_INSTANCES = 4
 
-#: scenario: the lambda of the fit and the two ends the acceptance is read at
 SCENARIO_LAMBDA = {'plain': {'lo': 0.25, 'fit': 0.25, 'hi': 0.4},
                    'glasscannon': {'lo': 0.15, 'fit': 0.15, 'hi': 0.29},
                    'tank': {'lo': 0.8, 'fit': 1.0, 'hi': 1.2}}
-#: scenario: the style of the door and its priority
 SCENARIO_DOOR = {'plain': (None, 'balanced'), 'glasscannon': ('solo_pvm', 'balanced'),
                  'tank': ('group_pvm', 'balanced')}
-#: scenario: the priority of its guarded door, which has no style
 GUARDED_PRIORITY = {'glasscannon': 'damage', 'tank': 'defense'}
-#: (tier, split) of the five instances of a cell
 INSTANCE_PLAN = (('high', 'dev_a'), ('mid', 'dev_a'), ('rest', 'dev_b'), ('tail', 'dev_b'), ('low', 'test'))
 DEV_SPLITS = ('dev_a', 'dev_b')
 # tier: (heaviest pieces of the first engine set it skips, pieces it forbids after them)
 TIER_FORBIDDEN = {'high': (0, 0), 'mid': (0, 3), 'rest': (6, 3), 'tail': (9, 3), 'low': (0, 6)}
 SMOKE_INSTANCES = (('Iop', ('str',), 'glasscannon', 'high'), ('Cra', ('agi',), 'plain', 'high'))
 
-#: the words of a reference text that says a spell summons something that hits
 SUMMONS = re.compile(r'\bsummons?\b|\breplaces\b')
 HITS = re.compile(r'\b(?:inflicts?|steals?)\b')
 
-#: the equivalents of an effect-table item that reach the panel's turn
 CREDITED_STATS = ELEMENT_KEYS + ('pow', 'dam', 'perspedam', 'ch', 'ap')
 TURN_STATS = ('pow',) + DAMAGE_STATS + ('perspedam', 'perweadam')
 LIFE_STATS = ('hp', 'vit')
-#: the stats only a worn weapon can move
 WEAPON_ONLY_STATS = ('perweadam',)
 PERCENT_RESIST_KEYS = RESIST_STATS
-#: stats that carry one measurement under several names: a fold pair is counted once per group
+# One measurement under several names: a fold pair is counted once per group
 FOLD_GROUPS = (LIFE_STATS, RESIST_STATS)
-#: every stat a cell can hold: the table's, and a duo's shares on its characteristics
 READ_STATS = TABLE_STATS + SHARE_STATS
 
 Cell = namedtuple('Cell', 'char_class elements scenario band')
@@ -129,7 +113,6 @@ def instance_key(instance):
 
 
 def lot1_cells(classes=None, elements=None, scenarios=None):
-    """The cells of the grid, one or two elements, filtered by class, element key and scenario."""
     cells = []
     for char_class in GRID_CLASSES:
         for played in grid_element_sets():
@@ -147,13 +130,11 @@ def instances_for(cell):
 
 
 def split_digest(instances):
-    """sha1 of the instances and their splits: a pure function of the instance keys."""
     rows = sorted(list(map(str, instance)) for instance in instances)
     return hashlib.sha1(json.dumps(rows).encode('utf-8')).hexdigest()
 
 
 def groups_of(cells):
-    """The cells grouped by class, number of elements and scenario, in order: the unit a worker runs."""
     groups = {}
     for cell in cells:
         groups.setdefault((cell.char_class, len(cell.elements), cell.scenario), []).append(cell)
@@ -161,12 +142,9 @@ def groups_of(cells):
 
 
 def integer_weights(ratios, unit):
-    """The whole weights the door sees: the ratios over the unit, rounded and clamped like the stored ones."""
     from chardata.stats_weights import MAX_STAT_WEIGHT as cap
     return {stat: max(-cap, min(cap, int(round(value * unit)))) for stat, value in ratios.items()}
 
-
-# The reader
 
 def effective_hp(totals):
     from chardata.presets import effective_hp as site_effective_hp
@@ -178,7 +156,6 @@ def _order_counts(order):
 
 
 def read_gains(view, keys, step=STEP):
-    """({stat: best-turn gain per point}, the stats whose raise changes the cast list), each raised alone by `step`."""
     base, order = view.reader.cast(view.worn)
     names = _order_counts(order)
     gains, switched = {}, set()
@@ -191,7 +168,7 @@ def read_gains(view, keys, step=STEP):
 
 
 def ap_gain(view):
-    """The turn of a point of AP: the next one below the AP cap, the last one worn at the cap."""
+    """At the AP cap, the gain of the last point worn instead of the next one"""
     reader = view.reader
     cap = get_stat_maximum(reader.game_version, temporix=False).get('AP')
     here = reader.full(view.worn)
@@ -201,13 +178,12 @@ def ap_gain(view):
 
 
 def share_bounds():
-    """(lowest, highest) share of a duo's two: far enough apart that both stay played once the weights are whole."""
+    """The margin keeps both elements played once the weights are rounded"""
     low = 2 * PLAYED_SHARE / (1 + PLAYED_SHARE) + SHARE_MARGIN
     return low, 2 - low
 
 
 def clamp_shares(shares):
-    """A duo's shares kept inside share_bounds, still summing to 2."""
     if len(shares) != 2:
         return dict(shares)
     low, high = share_bounds()
@@ -217,7 +193,7 @@ def clamp_shares(shares):
 
 
 def element_split(view, played):
-    """{element: share}: each element's own gain sets its share, equal unless the single gains miss the joint one."""
+    """Shares follow each element's own gain, and stay equal when those gains do not add up to the joint one"""
     count = len(played)
     equal = {key: 1.0 for key in played}
     if count != 2:
@@ -232,7 +208,6 @@ def element_split(view, played):
 
 
 def read_ratios(view, totals, played, lam):
-    """Read(ratios, switched, turn, ehp, g_char) on one set, None when it has no turn to read."""
     ehp = effective_hp(totals)
     hp = totals.get('hp', 0)
     turn = view.reader.full(view.worn)
@@ -254,7 +229,6 @@ def read_ratios(view, totals, played, lam):
 
 
 def fit_score(view, totals, lam):
-    """ln T + lam * ln E on the set, None when either is not positive."""
     turn = view.reader.full(view.worn)
     ehp = effective_hp(totals)
     if not (turn > 0 and ehp > 0):
@@ -262,11 +236,7 @@ def fit_score(view, totals, lam):
     return math.log(turn) + lam * math.log(ehp)
 
 
-# The credited score
-
 class _CreditedSolution(object):
-    """A solution whose totals carry extra stats, for reading the panel's turn on them."""
-
     def __init__(self, solution, extra):
         self._solution = solution
         self._extra = extra
@@ -285,7 +255,6 @@ _EFFECT_INDEX = {}
 
 
 def _effect_entries(effect_table):
-    """{site item id: effect-table entry} of the valued entries."""
     key = id(effect_table)
     if key not in _EFFECT_INDEX:
         # The table stays referenced beside its index so that its id is not handed to another table
@@ -296,7 +265,6 @@ def _effect_entries(effect_table):
 
 
 def worn_equivalents(char, solution, effect_table, weights):
-    """(extra stats, % final damage, hp points) of the valued effect-table items the set wears."""
     played = played_characteristics(weights)
     entries = _effect_entries(effect_table)
     extra, final, hp_points = {}, 0, 0
@@ -318,7 +286,6 @@ def worn_equivalents(char, solution, effect_table, weights):
 
 
 def worn_effect_points(char, solution, effect_table, stat):
-    """What the valued effect-table items the set wears are worth in one stat, action or movement points included."""
     from chardata.stats_weights import get_stats_weights
     played = played_characteristics(get_stats_weights(char, persist=False))
     entries = _effect_entries(effect_table)
@@ -327,7 +294,6 @@ def worn_effect_points(char, solution, effect_table, stat):
 
 
 def credited_turn(char, solution, effect_table, weights=None, deltas=None):
-    """The panel's best turn plus the equivalents of the worn effect-table items, times 1 + final / 100."""
     from chardata.presets import _panel_turn
     from chardata.stats_weights import get_stats_weights
     weights = weights if weights is not None else get_stats_weights(char, persist=False)
@@ -341,7 +307,6 @@ def credited_turn(char, solution, effect_table, weights=None, deltas=None):
 
 
 def credited_parts(char, solution, effect_table):
-    """Credit(turn, effective HP) of the set with the worn effect-table items counted, None without a turn."""
     from chardata.stats_weights import get_stats_weights
     weights = get_stats_weights(char, persist=False)
     turn = credited_turn(char, solution, effect_table, weights)
@@ -355,7 +320,6 @@ def credited_parts(char, solution, effect_table):
 
 
 def credited_score(char, solution, lam, effect_table=None):
-    """ln T_acc + lam * ln E_acc, None when the set has no credited turn."""
     effect_table = load_effect_table(char.game_version) if effect_table is None else effect_table
     credit = credited_parts(char, solution, effect_table)
     if credit is None:
@@ -364,7 +328,6 @@ def credited_score(char, solution, lam, effect_table=None):
 
 
 def power_share(char, solution, effect_table=None):
-    """The share of the credited turn that power brings: credited gain per power point times the power worn."""
     from chardata.stats_weights import get_stats_weights
     effect_table = load_effect_table(char.game_version) if effect_table is None else effect_table
     weights = get_stats_weights(char, persist=False)
@@ -376,7 +339,6 @@ def power_share(char, solution, effect_table=None):
 
 
 def _unpriced_summons(entries, priced_ids):
-    """The reference spells that summon something that hits, when the damage data holds no rows for them."""
     return [entry for entry in entries
             if entry.get('id') not in priced_ids
             and (entry.get('summon_push') or (SUMMONS.search(_english(entry)) and HITS.search(_english(entry))))]
@@ -387,7 +349,6 @@ def _english(entry):
 
 
 def gate_characteristic(level, game_version):
-    """What the gear of the reference set gives its main characteristic at the nearest level, or None."""
     from chardata.default_elements import default_elements_table, nearest_level
     from fashionistapulp.game_versions import main_game
     for owner in (game_version, main_game(game_version)):
@@ -398,7 +359,6 @@ def gate_characteristic(level, game_version):
 
 
 def visible_damage_share(char_class, level, game_version):
-    """Share of the class's damage per AP best_turn evaluates, None if some is unpriced."""
     from chardata.spell_buffs import get_damage_spells_for_version
     from chardata.spell_combo import (BOOSTED_COPIES, PLACED_LABEL, Castable, HpShare, _chosen_level, cast_cost,
                                       castable_spells, landed_index, recast_alternatives, summon_only_spells)
@@ -506,10 +466,7 @@ def visible_damage_share(char_class, level, game_version):
     return shares[1] if (shares[0] < BLIND_SHARE) == (shares[1] < BLIND_SHARE) else None
 
 
-# The door
-
 def database_is_in_memory(database):
-    """Whether a DATABASES entry is the in-memory sqlite the tuner needs."""
     return (database.get('ENGINE') == 'django.db.backends.sqlite3'
             and 'memory' in str(database.get('NAME') or '').lower())
 
@@ -525,7 +482,6 @@ def path_is_inside(path, folder):
 
 @contextmanager
 def guard_budget(factor):
-    """The wall clock of a guarded request, and of its balanced phase, multiplied by `factor` while the block runs."""
     from chardata import fashion_action
     saved = (fashion_action.GUARD_BUDGET_SECONDS, fashion_action.BALANCED_SECONDS)
     fashion_action.GUARD_BUDGET_SECONDS = saved[0] * factor
@@ -537,7 +493,6 @@ def guard_budget(factor):
 
 
 def item_stat_sums(structure, item_ids):
-    """{stat key: the sum of that stat over the items}: what a set brings before the character's own points."""
     sums = {}
     for item_id in item_ids:
         for stat_id, value in structure.get_item_by_id(item_id).stats:
@@ -547,8 +502,6 @@ def item_stat_sums(structure, item_ids):
 
 
 class DoorResult(object):
-    """A solve through a door and what the tuner reads from the set."""
-
     def __init__(self, instance, ratios, **facts):
         self.instance = instance
         self.ratios = ratios
@@ -593,21 +546,19 @@ class DoorResult(object):
         return math.log(self.credit.turn) + lam * math.log(self.credit.ehp)
 
     def u_panel(self, lam):
-        """The score on the panel's turn alone, the effect-table credit left out: ln T + lam * ln E of the set."""
+        """Score without the effect-table credit"""
         if not (self.panel_turn and self.panel_turn > 0 and self.totals and self.ehp and self.ehp > 0):
             return None
         return math.log(self.panel_turn) + lam * math.log(self.ehp)
 
     @property
     def credit_turn(self):
-        """What the effect table adds to the panel's turn on this set, None when either is unknown."""
         if self.credit is None or self.panel_turn is None:
             return None
         return self.credit.turn - self.panel_turn
 
     @property
     def judgeable(self):
-        """Whether the solve is a comparison: proven, and a guarded one did not fall back or run out of time."""
         facts = self.guard or {}
         return self.proven is True and not (self.guarded and any(facts.get(name) for name in GUARD_UNFIT))
 
@@ -623,8 +574,6 @@ class DoorResult(object):
 
 
 class DoorRunner(object):
-    """Builds and solves instances through the site's doors on an in-memory test database."""
-
     def __init__(self, game_version):
         import django
         from django.conf import settings
@@ -713,7 +662,6 @@ class DoorRunner(object):
                 self.retries - retries)
 
     def run(self, instance, ratios=None, forbid=(), time_limit=TIME_LIMIT, guarded=False, budget_factor=1):
-        """DoorResult of the instance with `ratios` as its cell (the engine's weights when None)."""
         table = cell_table(instance.char_class, instance.elements, instance.scenario, ratios) if ratios else None
         with override_weight_table(self.game_version, table):
             char = self._build(instance, forbid, guarded)
@@ -757,17 +705,12 @@ class DoorRunner(object):
 
 
 def forbid_for(tier, engine_result):
-    """The pieces of the first engine set that a tier takes away, the set ranked by weight in the objective."""
     ranked = sorted(engine_result.contributions, key=lambda item_id: (-engine_result.contributions[item_id], item_id))
     skipped, count = TIER_FORBIDDEN[tier]
     return set(ranked[skipped:skipped + count])
 
 
-# The loop
-
 class Round(object):
-    """One round of an instance: the ratios the door was fed, the set it gave and what was read from it."""
-
     def __init__(self, index, ratios, result, read, u_fit, changed, set_change=((), ())):
         self.index = index
         self.ratios = ratios
@@ -819,7 +762,7 @@ class TuneRun(object):
 
 
 def blend(current, read, index, unit, switched=()):
-    """Next ratios: Frank-Wolfe step 2 / (k + 2), within TRUST_FACTOR either way."""
+    """Frank-Wolfe step, bounded by TRUST_FACTOR"""
     step = 2.0 / (index + 2)
     out = {}
     for stat, value in current.items():
@@ -839,7 +782,6 @@ def blend(current, read, index, unit, switched=()):
 
 
 def _solve_proven(runner, instance, ratios, forbid, time_limit):
-    """(result, dropped reason): an unproven solve is made again at twice the limit, then dropped."""
     result = runner.run(instance, ratios, forbid, time_limit)
     if result.infeasible:
         return None, 'infeasible'
@@ -854,7 +796,6 @@ def _solve_proven(runner, instance, ratios, forbid, time_limit):
 
 def tune_instance(runner, instance, start=None, max_rounds=MAX_ROUNDS, forbid=(), time_limit=TIME_LIMIT,
                   on_round=None):
-    """TuneRun: round 0 on the engine's weights (or `start`), then up to max_rounds blended rounds, best kept."""
     from chardata.weight_table import SCENARIOS as _scenarios
     assert instance.scenario in _scenarios
     lam = SCENARIO_LAMBDA[instance.scenario]['fit']
@@ -907,14 +848,11 @@ def tune_instance(runner, instance, start=None, max_rounds=MAX_ROUNDS, forbid=()
     return run
 
 
-# Pooling and acceptance
-
 def _median(values):
     return statistics.median(values) if values else None
 
 
 def _folds_disagree(first, second, engine):
-    """Whether two fold values differ by more than FOLD_AGREEMENT or move opposite ways from the engine."""
     if first is None or second is None:
         return True
     low, high = sorted((first, second))
@@ -924,7 +862,6 @@ def _folds_disagree(first, second, engine):
 
 
 def _fold_values(runs, stat):
-    """({instance key: ratio} of the usable runs, the median of each dev fold)."""
     values = {instance_key(run.instance): run.best_round.ratios.get(stat) for run in runs if run.usable
               and run.best_round.ratios.get(stat) is not None}
     folds = {}
@@ -940,19 +877,16 @@ def _switched_runs(runs, stat):
 
 
 def _held_read(usable, stat):
-    """{'builds': per run, 'median'} of what the runs read for a held stat."""
     builds = {instance_key(run.instance): run.best_round.read.ratios[stat] for run in usable
               if run.best_round.read is not None and run.best_round.read.ratios.get(stat) is not None}
     return {'builds': builds, 'median': _median(list(builds.values()))}
 
 
 def _group_key(instance):
-    """[class, number of elements, scenario]: the cells whose dev runs are pooled together, as groups_of keys them."""
     return [instance.char_class, len(instance.elements), instance.scenario]
 
 
 def _pool_stat(stat, engine, usable, group, unit, stamp, limits=None):
-    """The entry of one stat; `limits` is (lowest, highest) in place of the bounds around the engine value."""
     values, folds = _fold_values(usable, stat)
     entry = {'builds': values, 'n': len(values), 'engine': engine, 'folds': [folds['dev_a'], folds['dev_b']],
              'weak': False}
@@ -995,7 +929,6 @@ def _pool_stat(stat, engine, usable, group, unit, stamp, limits=None):
 
 
 def _tie_shares(head, tail):
-    """A duo's two shares are one measure: the first element's entry sets the second's, so that they sum to 2."""
     tail['value'] = 2 - head['value']
     tail['weak'] = head['weak']
     for name in ('reason', 'pooled', 'group'):
@@ -1006,7 +939,6 @@ def _tie_shares(head, tail):
 
 
 def pool_cell(runs, engine_ratios_, group=None, stamp=None):
-    """{stat: entry} of one cell from its dev runs; a weak stat is read over the group's runs."""
     unit = unit_of(runs[0].instance.elements, runs[0].instance.scenario) if runs else 1
     usable = [run for run in runs if run.usable]
     pair = [stat for stat in SHARE_STATS if stat in engine_ratios_]
@@ -1020,7 +952,6 @@ def pool_cell(runs, engine_ratios_, group=None, stamp=None):
 
 
 def _over_engine(run, stat):
-    """A run's ratio of a stat over the engine's ratio in its own cell, None where that cell weighs it at zero."""
     engine = run.engine_ratios.get(stat)
     value = run.best_round.ratios.get(stat)
     if not engine or value is None:
@@ -1029,12 +960,10 @@ def _over_engine(run, stat):
 
 
 def _sets_the_pair(run, stat):
-    """Whether a stat is no share, or the share that sets its duo's pair: the first element's."""
     return stat not in SHARE_STATS or run.instance.elements[0] == stat
 
 
 def _pooled_value(group, stat, engine):
-    """The group's median move of a stat on this cell's engine weight when its two folds agree, else None."""
     runs = [run for run in group if run.usable and _over_engine(run, stat) is not None and _sets_the_pair(run, stat)]
     if not runs or _switched_runs(runs, stat) > SWITCH_SHARE * len(runs):
         return None
@@ -1045,18 +974,15 @@ def _pooled_value(group, stat, engine):
 
 
 def applied_ratios(entries):
-    """{stat: ratio} the table would apply: the entries that are not weak and that moved."""
     return {stat: entry['value'] for stat, entry in entries.items()
             if not entry.get('weak') and entry['value'] != entry['engine']}
 
 
 def owned_stats(entries):
-    """The stats the table writes: the entries of a table stat that are not weak."""
     return sorted(stat for stat, entry in entries.items() if stat in TABLE_STATS and not entry.get('weak'))
 
 
 def numeraire_factor(entries, engine, sums):
-    """{'factor', 'owned', 'engine_value', 'table_value'} of the engine's high set, a diagnostic."""
     owned = owned_stats(entries)
     record = {'factor': 1.0, 'owned': owned, 'engine_value': None, 'table_value': None}
     if not sums or not owned or not applied_ratios(entries):
@@ -1069,7 +995,6 @@ def numeraire_factor(entries, engine, sums):
 
 
 def _damp(entry, unit):
-    """Moves an applied entry to the geometric midpoint of the engine's ratio and its pooled one."""
     entry['full'] = entry['value']
     half = math.sqrt(entry['engine'] * entry['value'])
     if abs(half - entry['engine']) * unit < 1:
@@ -1079,7 +1004,6 @@ def _damp(entry, unit):
 
 
 def damped_entries(entries, unit):
-    """The entries of a cell with each applied stat halfway to the engine's ratio, geometrically."""
     damped = {stat: dict(entry) for stat, entry in entries.items()}
     applied = applied_ratios(entries)
     shares = [stat for stat in SHARE_STATS if stat in entries]
@@ -1097,7 +1021,6 @@ def damped_entries(entries, unit):
 
 
 def _gains(pairs, score='u_acc'):
-    """{end: table minus engine} of one instance, None when either side has no score."""
     out = {}
     for end in ('lo', 'hi'):
         engine = (pairs['engine'].get(score) or {}).get(end)
@@ -1107,7 +1030,6 @@ def _gains(pairs, score='u_acc'):
 
 
 def _ceiling_holds(pairs):
-    """Whether the table's set keeps its power share under max(1.5 x the engine's, 0.20)."""
     engine, table = pairs['engine']['pow_share'], pairs['table']['pow_share']
     if engine is None or table is None:
         return False
@@ -1115,7 +1037,6 @@ def _ceiling_holds(pairs):
 
 
 def _stat_deltas(pairs, stat):
-    """Table minus engine of a stat the score cannot see, one per pair, None where either side did not report it."""
     out = []
     for pair in pairs:
         engine = (pair['engine'].get('stats') or {}).get(stat)
@@ -1125,7 +1046,6 @@ def _stat_deltas(pairs, stat):
 
 
 def _dev_range(valid):
-    """The median change of range over the dev pairs, None when a pair did not report it."""
     deltas = _stat_deltas(valid, 'range')
     return None if None in deltas else _median(deltas)
 
@@ -1139,13 +1059,11 @@ def _mp_kept(deltas):
 
 
 def _guard_unfit(evaluation):
-    """The guard facts of a guarded solve that say it is no comparison, [] when it is one or has no guard."""
     facts = evaluation.get('guard') or {}
     return [name for name in GUARD_UNFIT if facts.get(name)]
 
 
 def _median_gains(gains_per_pair):
-    """{end: median over the pairs}, an end a pair has no gain at being left out."""
     return {end: _median([gains[end] for gains in gains_per_pair if gains[end] is not None]) for end in ('lo', 'hi')}
 
 
@@ -1154,13 +1072,11 @@ def _gain_missing(gains):
 
 
 def _same_set(pairs):
-    """Whether the table's set of a pair is the engine's own, so that the two cannot differ in score."""
     engine = pairs['engine'].get('set')
     return bool(engine) and engine == pairs['table'].get('set')
 
 
 def _dev_gain_missing(valid, dev_gains, median):
-    """Whether the dev median fails to gain at one end."""
     for end, gain in median.items():
         if gain is not None and gain > 0:
             continue
@@ -1176,7 +1092,6 @@ def _loses(gains_per_pair):
 
 
 def dev_failure(dev):
-    """The first check on the dev pairs alone that a step fails, or None; the test pair is not read."""
     valid = _usable_pairs(dev)
     if len(valid) < MIN_DEV_RUNS:
         return 'dev_runs'
@@ -1197,7 +1112,6 @@ def dev_failure(dev):
 
 
 def accept_cell(value, dev, test, guarded, blind_share):
-    """{'status', 'reason', ...}; dev and test hold {'engine', 'table'} per instance."""
     out = {'status': 'engine', 'reason': None, 'blind_share': blind_share}
     if blind_share is None or blind_share < BLIND_SHARE:
         out['reason'] = 'blind'
@@ -1267,10 +1181,7 @@ def accept_cell(value, dev, test, guarded, blind_share):
     return out
 
 
-# A cell and a group
-
 def _evaluation(result, dropped=None):
-    """The evaluation of a door result; a solve that was dropped gives an invalid one that names why."""
     if result is None:
         return {'valid': False, 'dropped': dropped}
     evaluation = result.evaluation()
@@ -1283,7 +1194,6 @@ def _difference(table, engine):
 
 
 def _delta(engine, table):
-    """Table minus engine: the credited turn, the panel turn, the effect credit and the stats the score cannot see."""
     if engine.get('T') is None or table.get('T') is None:
         return None
     return {'T': table['T'] - engine['T'], 'T_panel': _difference(table.get('T_panel'), engine.get('T_panel')),
@@ -1292,24 +1202,20 @@ def _delta(engine, table):
 
 
 def _pair(engine, table, dropped=None):
-    """{'engine', 'table', 'delta'}: the evaluations of the two solves of one instance and what the table changed."""
     pair = {'engine': _evaluation(engine, dropped), 'table': _evaluation(table, dropped)}
     pair['delta'] = _delta(pair['engine'], pair['table'])
     return pair
 
 
 def guarded_not_run():
-    """The guarded pair of a cell that stopped before the guarded check: neither solve was made, so none compares."""
     return _pair(None, None, GUARDED_NOT_RUN)
 
 
 def symmetric_forbids(engine_high, table_high):
-    """{tier: the pieces both sides of a pair give up}: the tier's cut of the engine's high set and of the table's."""
     return {tier: forbid_for(tier, engine_high) | forbid_for(tier, table_high) for tier in TIER_FORBIDDEN}
 
 
 def _dev_pairs(runner, runs, applied, time_limit):
-    """(pairs, forbids): dev instances on engine and cell weights, with the same forbids."""
     runs = [run for run in runs if run.engine is not None]
     head = runs[0]
     table_high, reason = _solve_proven(runner, head.instance, applied, (), time_limit)
@@ -1330,7 +1236,6 @@ def _dev_pairs(runner, runs, applied, time_limit):
 
 
 def _damped_dev_pairs(runner, runs, pairs, applied, forbids, time_limit):
-    """The dev pairs of a damped step; only the table sides are solved again."""
     runs = [run for run in runs if run.engine is not None]
     out = []
     for run, pair in zip(runs, pairs):
@@ -1345,7 +1250,6 @@ def _damped_dev_pairs(runner, runs, pairs, applied, forbids, time_limit):
 
 
 def _dev_reading(dev, applied):
-    """What the dev pairs of a step said: the check they failed (None when none), the ratios applied and the medians."""
     valid = _usable_pairs(dev)
     reading = {'failure': dev_failure(dev), 'applied': dict(applied), 'pairs': len(valid)}
     if valid:
@@ -1364,7 +1268,6 @@ def _guarded_fit(result):
 
 
 def _guarded_solve(runner, instance, ratios, time_limit):
-    """A guarded solve, made again on longer budgets while it is no comparison."""
     result = runner.run(instance, ratios, (), time_limit, guarded=True)
     if _guarded_fit(result):
         return result
@@ -1385,7 +1288,6 @@ def _usable_pairs(pairs):
 
 
 def tune_group(runner, cells, max_rounds=MAX_ROUNDS, time_limit=TIME_LIMIT, log=None):
-    """The records of cells sharing class, number of elements and scenario: their dev runs are pooled together."""
     from chardata.stats_weights import MAX_STAT_WEIGHT
     version = runner.game_version
     records, tuned = [], []
@@ -1418,7 +1320,7 @@ def tune_group(runner, cells, max_rounds=MAX_ROUNDS, time_limit=TIME_LIMIT, log=
         step, fallback = 'full', None
         failure = dev_failure(dev) if applied else None
         if failure in DEV_CHECKS:
-            # the step is chosen on the dev pairs alone; the test pair is solved once, for the step chosen
+            # The step is chosen on the dev pairs alone; the test pair is solved once, for that step
             damped = damped_entries(entries, unit)
             damped_applied = applied_ratios(damped)
             fallback = {'trigger': failure, 'chosen': 'full', 'full': dict(_dev_reading(dev, applied), dev=dev),
@@ -1456,7 +1358,6 @@ def _fit_gain(run):
 
 
 def _repeated_sets(runs):
-    """How many dev runs gave, on the engine's weights, a set another dev run had already given."""
     sets = [run.engine.set_ids for run in runs if run.engine is not None]
     return len(sets) - len(set(sets))
 
@@ -1468,7 +1369,6 @@ def _notes(runs):
 
 
 def format_round(record):
-    """One line for a round's record."""
     ends = record.get('u_acc') or {}
 
     def number(value, places=4):
@@ -1494,8 +1394,6 @@ def _data_version(game_version):
     from chardata.data_versions import current_data_version
     return current_data_version(game_version)
 
-
-# The run folder and the table file
 
 def cell_path(out, record_or_key):
     key = record_or_key if isinstance(record_or_key, str) else record_or_key['cell']
@@ -1559,14 +1457,12 @@ def table_header(game_version, run_sha1, solver):
 
 
 def solver_facts(time_limit):
-    """The solver settings of a run: the limit of one solve and the threads the solver was given."""
     from fashionistapulp import lpproblem
     solver = lpproblem.SOLVER
     return {'name': type(solver).__name__, 'time_limit': time_limit, 'threads': getattr(solver, 'threads', None)}
 
 
 def read_meta(run_path):
-    """The options file of a run folder, {} when it has none."""
     try:
         with open(os.path.join(run_path, 'run.json'), encoding='utf-8') as handle:
             return json.load(handle)
@@ -1575,7 +1471,6 @@ def read_meta(run_path):
 
 
 def ship_table(run_path, game_version, solver=None):
-    """The table file's content from a run folder: its cells and the header, with the solver the run was made on."""
     records = read_records(run_path)
     if solver is None:
         solver = read_meta(run_path).get('solver')
@@ -1595,7 +1490,6 @@ def ship_table(run_path, game_version, solver=None):
 
 
 def merge_table(base, shipped):
-    """The base table with the cells the shipped run tuned replaced, under the run's header."""
     cells = {}
     for char_class, by_key in (base.get('cells') or {}).items():
         tuned = shipped['cells'].get(char_class) or {}
@@ -1626,7 +1520,6 @@ def merge_table(base, shipped):
 
 
 def cell_seconds(scenario, call_seconds=CALL_SECONDS, read_seconds=READ_SECONDS, rounds=EXPECTED_ROUNDS):
-    """Seconds of one process on a cell."""
     per_round = call_seconds + read_seconds
     dev = (1 + rounds) * per_round * RESOLVE_MARGIN
     pooled = 2 * per_round * RESOLVE_MARGIN
@@ -1637,26 +1530,22 @@ def cell_seconds(scenario, call_seconds=CALL_SECONDS, read_seconds=READ_SECONDS,
 
 
 def projection(cells, processes, call_seconds=CALL_SECONDS, rounds=EXPECTED_ROUNDS):
-    """{'cells', 'process_hours', 'wall_hours'} of running the cells on `processes` processes."""
     seconds = sum(cell_seconds(cell.scenario, call_seconds, rounds=rounds) for cell in cells)
     return {'cells': len(cells), 'process_hours': seconds / 3600.0, 'wall_hours': seconds / 3600.0 / max(processes, 1)}
 
 
 def shard_stopped(records):
-    """Whether over SHARD_WEAK_LIMIT of finished cells are unjudged, blind classes aside."""
     finished = [record for record in records if record.get('reason') != 'blind']
     unjudged = [record for record in finished if record.get('reason') in UNJUDGEABLE]
     return len(finished) >= SHARD_MIN_CELLS and len(unjudged) > SHARD_WEAK_LIMIT * len(finished)
 
 
 def _cell_gained(record):
-    """Whether a cell gained on the credited score at both ends of lambda, on its dev median and on the test."""
     gains = list((record.get('u_acc_gain') or {}).values()) + list((record.get('test_gain') or {}).values())
     return len(gains) == 4 and all(gain is not None and gain > 0 for gain in gains)
 
 
 def _fold_agreements(record):
-    """One bool per distinct fold pair of a cell: whether its two folds agree."""
     agreements = {}
     for stat, entry in sorted((record.get('ratios') or {}).items()):
         first, second = entry.get('folds') or (None, None)
@@ -1668,14 +1557,12 @@ def _fold_agreements(record):
 
 
 def _ceiling_breached(record):
-    """Whether a pair of the cell, judged on both sides, put the table's set over the power ceiling."""
     pairs = list(record.get('dev') or ()) + [record.get('test')]
     return any(pair and pair['engine'].get('valid') and pair['table'].get('valid') and not _ceiling_holds(pair)
                for pair in pairs)
 
 
 def e1a_verdict(records):
-    """The E1a gate over the records of its cells, {'passed', 'checks', ...}."""
     blind = [record for record in records if record.get('reason') == 'blind']
     live = [record for record in records if record.get('reason') != 'blind']
     gained = sum(1 for record in live if _cell_gained(record))
@@ -1700,7 +1587,6 @@ def repository_root():
 
 
 def parse_cell(text):
-    """Cell of 'Class/str+int/scenario', the band being the grid's."""
     char_class, key, scenario = text.strip().split('/')[:3]
     elements = tuple(key.split('+'))
     if (char_class not in GRID_CLASSES or elements not in grid_element_sets() or scenario not in SCENARIOS):

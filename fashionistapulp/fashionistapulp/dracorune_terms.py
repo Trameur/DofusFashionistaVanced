@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The dracorune variants of an item as stat id deltas, and the safe pruning of them."""
 
 from collections import namedtuple
 
@@ -17,7 +16,7 @@ def delta_items(delta):
 
 
 def build_context(weights, lower=(), upper=(), capped=()):
-    """Weights by stat id, plus the G (lower bound), L (upper bound) and C (cap) stat ids."""
+    """G stats have a lower bound, L an upper bound, C a cap."""
     weights = dict(weights)
     for stat_id in weights:
         if not isinstance(stat_id, int) or isinstance(stat_id, bool):
@@ -27,7 +26,6 @@ def build_context(weights, lower=(), upper=(), capped=()):
 
 
 def classify(stat_id, context):
-    """The classes of a stat among 'G', 'L' and 'C', or ('F',) when it has none."""
     found = tuple(letter for letter, members in (
         ('G', context.lower), ('L', context.upper), ('C', context.capped))
         if stat_id in members)
@@ -35,7 +33,6 @@ def classify(stat_id, context):
 
 
 def condition_bounds(items):
-    """(lower, upper) stat ids the equip conditions of these items bound."""
     lower, upper = set(), set()
     for item in items:
         lower.update(stat_id for stat_id, _ in item.min_stats_to_equip)
@@ -47,19 +44,17 @@ def condition_bounds(items):
 
 
 def set_cap_stats(sets):
-    """The stat ids a set max cap bounds from above."""
     return frozenset(stat_id for item_set in sets
                      for _, stat_id, _ in item_set.max_caps)
 
 
 def item_cap_stats(items):
-    """The stat ids a worn item's max cap bounds from above."""
     return frozenset(stat_id for item in items
                      for stat_id, _ in getattr(item, 'max_caps', None) or ())
 
 
 def gain_bound(delta, context):
-    """(ub, safe): the most the delta adds to the objective, and if it keeps G and L."""
+    """(ub, safe): the most the delta adds to the objective, and whether it keeps G and L."""
     ub = 0
     safe = True
     for stat_id, change in delta_items(delta):
@@ -82,7 +77,6 @@ def gain_bound(delta, context):
 
 
 def optimistic_bound(delta, context):
-    """ub plus the weight the delta adds on G and L stats, to rank variants."""
     ub, _ = gain_bound(delta, context)
     for stat_id, change in delta_items(delta):
         if change and set(classify(stat_id, context)) & {'G', 'L'}:
@@ -108,7 +102,6 @@ def _drop_dominated_by_base(variants, context):
 
 
 def _drop_dominated_in_item(variants, context):
-    """Drop a variant that another kept one of the item beats, smaller key first."""
     kept = []
     for variant in sorted(variants, key=lambda one: one.key):
         if any(dominated(_difference(variant.delta, other.delta), context)
@@ -127,7 +120,6 @@ def _ranked(variants, context):
 
 
 def _cap(variants, context, condition_cap, item_cap):
-    """The optional size caps, off by default. Returns (variants, capped)."""
     capped = False
     if condition_cap is not None:
         useful = [one for one in variants
@@ -145,14 +137,12 @@ def _cap(variants, context, condition_cap, item_cap):
 
 
 def prune_item(variants, context, condition_cap=None, item_cap=None):
-    """(kept, capped): the variants of one item that can still beat its base and each other."""
     variants = _drop_dominated_by_base(variants, context)
     variants = _drop_dominated_in_item(variants, context)
     return _cap(variants, context, condition_cap, item_cap)
 
 
 def prune(candidates, context, condition_cap=None, item_cap=None):
-    """(kept, capped) over {item_id: [Variant]}; items left with none vanish."""
     kept = {}
     capped = False
     for item_id, variants in candidates.items():
@@ -174,7 +164,6 @@ def _key_of(structure, stat_id):
 
 
 def variant_delta(base_lines, variant_lines):
-    """Non-zero {key: variant value - base value} between two line dicts."""
     delta = {}
     for key in set(base_lines) | set(variant_lines):
         change = variant_lines.get(key, 0) - base_lines.get(key, 0)
@@ -184,7 +173,6 @@ def variant_delta(base_lines, variant_lines):
 
 
 def item_variants(item, runes, structure):
-    """The variants of one item, deltas as sorted (stat_id, change) pairs."""
     stats = [(_key_of(structure, stat_id), value)
              for stat_id, value in item.stats]
     base = {}
@@ -218,7 +206,6 @@ def is_eligible(item, structure, runes):
 
 
 def offers(item, key, structure, runes):
-    """True when the item can wear the variant key under these runes; an unreadable item or key is False."""
     if item is None or not runes or not isinstance(key, str):
         return False
     try:
@@ -230,7 +217,6 @@ def offers(item, key, structure, runes):
 
 
 def candidates(items, runes, structure):
-    """({item_id: [Variant]}, [(item_id, message)]) for the eligible items."""
     found = {}
     problems = []
     if not runes:

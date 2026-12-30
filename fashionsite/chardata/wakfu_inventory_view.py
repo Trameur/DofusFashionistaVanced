@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The owned Wakfu items and the builds kept to them; the folder actions are inventory_view's."""
-
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
@@ -49,13 +47,11 @@ def inventory(request):
 
 
 def inventory_items(request):
-    """JSON: the items a text finds."""
     return JsonResponse({'items': wakfu_items.search(request.GET.get('q'))})
 
 
 @require_POST
 def piece_source(request, char_id):
-    """Keeps the searches of a build to a folder of owned items, or to none."""
     char = get_char_or_raise(request, char_id)
     folder = None
     asked = request.POST.get('folder')

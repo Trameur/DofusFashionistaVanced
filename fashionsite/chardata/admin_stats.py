@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Stats for the admin dashboard, and the SVG charts that draw them."""
 import datetime
 import hashlib
 import json
@@ -35,7 +34,6 @@ VERSION_LABELS = dict(ACTIVE_GAME_VERSIONS, wakfu=GAME_VERSIONS['wakfu'].label)
 
 
 def counted_versions():
-    """The slugs the dashboard counts: VERSIONS and the games whose flag is on."""
     return [slug for slug, _label in switcher_versions()]
 
 
@@ -50,7 +48,6 @@ PERIODS = OrderedDict([
 ])
 DEFAULT_PERIOD = '6m'
 
-# How many rows a table holds.
 ROW_CAP = 100
 CLASS_CAP = 20
 
@@ -60,7 +57,6 @@ EARLIEST = datetime.date(2000, 1, 1)
 
 
 class Period(object):
-    """A date range, the range just before it, and the buckets to draw it in."""
 
     def __init__(self, key, start, end, custom=False):
         self.key = key
@@ -132,7 +128,7 @@ FIRST_DAY_SECONDS = 3600
 
 
 def _first_day_on_record(scan=True):
-    """Char.created_time carries no index, so this is a table scan. Without scan, None when not cached."""
+    """Char.created_time has no index: this scans the table."""
     known = cache.get(FIRST_DAY_KEY)
     if known:
         return known
@@ -156,12 +152,10 @@ def _parse_day(text):
 
 
 def last_full_day():
-    """Yesterday: a day shows once it is over, never while it runs."""
     return timezone.localdate() - datetime.timedelta(days=1)
 
 
 def resolve_period(key=None, start=None, end=None, scan=True):
-    """A custom start and end wins over the preset; bad input falls back."""
     today = last_full_day()
     first, last = _parse_day(start), _parse_day(end)
     if first or last:
@@ -194,7 +188,7 @@ def _midnight(day):
 
 
 def _days(field, start, end):
-    """field__date between start and end, as a plain range the database need not cast row by row."""
+    """A plain range, so the database need not cast row by row."""
     return Q(**{field + '__gte': _midnight(start),
                 field + '__lt': _midnight(end + datetime.timedelta(days=1))})
 
@@ -208,7 +202,7 @@ def _for_version(queryset, version, field='game_version'):
 
 
 def _by_bucket(queryset, field, period):
-    """{bucket start: count}. Grouped in Python: sqlite and mysql truncate dates differently."""
+    """Grouped in Python: sqlite and MySQL truncate dates differently."""
     buckets = Counter()
     for value in queryset.values_list(field, flat=True):
         if value is None:
@@ -237,7 +231,6 @@ COPY_RUN_TOLERANCE = datetime.timedelta(seconds=1)
 
 
 def untouched_copy_q():
-    """An untouched anonymous copy, as crawlers following copy links make."""
     from chardata.projects_view import COPY_SUFFIXES
     created = F('created_time')
     named_as_a_copy = Q()
@@ -253,7 +246,6 @@ def untouched_copy_q():
 
 
 def _builds_in_use():
-    """Alive builds, without the anonymous copies nobody touched."""
     return Char.objects.filter(deleted=False).exclude(untouched_copy_q())
 
 
@@ -410,7 +402,6 @@ def _build_counts(rows, ids):
 
 
 def _engagement(total, comments, votes):
-    """Shared builds bucketed by how many comments and votes they got."""
     if not total:
         return []
     counts = Counter(comments)
@@ -420,27 +411,25 @@ def _engagement(total, comments, votes):
             for label, low, high in ENGAGEMENT_BANDS]
 
 
-# The day pages started counting once a browser shows them; older reads include crawlers
+# Older page reads include crawlers
 REAL_BROWSERS_SINCE = datetime.date(2026, 11, 8)
 
-#: Rows of readers, and rows counted before readers and robots were told apart
+# Null on rows counted before readers and robots were told apart
 NOT_A_ROBOT = Q(human=True) | Q(human__isnull=True)
 
 
 def sorted_since(model):
-    """The first day readers and robots were counted apart in this table, or None."""
     return (model.objects.filter(human__isnull=False).order_by('day')
             .values_list('day', flat=True).first())
 
 
 def robots(queryset, counted):
-    """What robots add in this range, and their share of everything counted there."""
     n = queryset.filter(human=False).aggregate(n=Sum('count'))['n'] or 0
     return {'count': n, 'share': _percent(n, n + counted)}
 
 
 def pages(period, version):
-    # Older rows are hundreds of times larger: drawn together, today's bars vanish
+    # Older rows are far larger and would flatten today's bars
     shown = period
     if period.start < REAL_BROWSERS_SINCE:
         shown = Period('custom', REAL_BROWSERS_SINCE,
@@ -479,14 +468,12 @@ UNNAMED_SENDER = 'No source named'
 
 
 def _percent(part, whole):
-    """part of whole in percent to one decimal, halves rounded up; None when whole is 0."""
     if not whole:
         return None
     return (part * 2000 + whole) // (2 * whole) / 10.0
 
 
 def _shares(counts):
-    """Each count's percent of their sum to one decimal, adding up to exactly 100.0 (largest remainders)."""
     total = sum(counts)
     if not total:
         return [0.0] * len(counts)
@@ -498,7 +485,6 @@ def _shares(counts):
 
 
 def imports(period, version):
-    """Where pasted builds come from: each site we read, pasted text, screenshots, sites we cannot read yet."""
     from chardata.text_build_view import UNKNOWN_SITES_PER_DAY
     hits = _for_version(ImportSourceHit.objects.filter(
         day__gte=period.start, day__lte=period.end,
@@ -568,7 +554,6 @@ UNNAMED_PULLER = 'No site named'
 
 
 def exports(period, version):
-    """Where builds go: DofusBook, the JSON file, other sites through the API."""
     from chardata.text_build_view import UNKNOWN_SITES_PER_DAY
     hits = _for_version(ExportHit.objects.filter(
         day__gte=period.start, day__lte=period.end,
@@ -639,14 +624,12 @@ SPLIT_COLOURS = ('var(--ad-s1)', 'var(--ad-s2)', 'var(--ad-s3)', 'var(--ad-s4)',
 
 
 def _split(counts, choices):
-    """[{key, label, count, share}] in the order of choices, shares adding up to 100."""
     values = [counts.get(key, 0) for key, _label in choices]
     return [{'key': key, 'label': label, 'count': count, 'share': share}
             for (key, label), count, share in zip(choices, values, _shares(values))]
 
 
 def usage(period, version):
-    """Pages shown per design, theme, theme mode, screen class, language and version."""
     every_row = _for_version(UsageHit.objects.filter(day__gte=period.start, day__lte=period.end),
                              version)
     hits = every_row.filter(NOT_A_ROBOT)
@@ -707,7 +690,6 @@ def _url(period_key=None, start=None, end=None, version=None, tab=None):
 
 
 def filters(period, version, tab=None):
-    """What the toolbar needs to draw itself, links included."""
     start, end = period.start.strftime('%Y-%m-%d'), period.end.strftime('%Y-%m-%d')
     keep = (start, end) if period.custom else (None, None)
     if period.approximate:
@@ -768,9 +750,8 @@ SECTIONS = OrderedDict([
     ('usage', usage),
 ])
 
-#: Bump it whenever a section's output changes shape: snapshots of another shape are never read
+# Bump whenever a section's output changes shape
 SNAPSHOT_VERSION = 2
-#: The "data" stamp of every tab is shown in this zone
 STAMP_ZONE = ZoneInfo('Europe/Paris')
 SNAPSHOT_LOCK_SECONDS = 600
 
@@ -788,7 +769,6 @@ def _decode(value):
 
 
 def snapshot_key(name, period, version):
-    """None for a custom or approximate range: those mint a key per date pair."""
     if period.custom or period.approximate:
         return None
     return 'v%d:%s:%s:%s:%s' % (
@@ -796,7 +776,6 @@ def snapshot_key(name, period, version):
 
 
 def bounds(period):
-    """A snapshot is fresh while the live period still has these bounds, in the zone the periods use."""
     return [period.start.isoformat(), period.end.isoformat()]
 
 
@@ -817,7 +796,6 @@ def store_snapshot(key, data, period, made=None):
 
 
 def read_snapshot(key):
-    """(data, made, period bounds) of the stored snapshot, or None."""
     row = AdminSnapshot.objects.filter(key=key).values_list('payload', 'made').first()
     if row is None:
         return None
@@ -873,7 +851,7 @@ def _rebuild_snapshot(key, name, period, version, stored, force, local=False):
 
 
 def section(name, period, version, refresh=False):
-    """Return data and its stamp, or (None, None) during a first build elsewhere."""
+    """(None, None) while another worker does the first build."""
     key = snapshot_key(name, period, version)
     if key is None:
         return SECTIONS[name](period, version), stamp(timezone.now())
@@ -902,7 +880,6 @@ def snapshot_plan():
 
 
 def build_snapshots(force=False):
-    """Store every section whose snapshot is missing or stale; answers (stored, skipped)."""
     AdminSnapshot.objects.exclude(key__startswith='v%d:' % SNAPSHOT_VERSION).delete()
     stored = skipped = 0
     for period_key, version in snapshot_plan():
@@ -921,14 +898,10 @@ def build_snapshots(force=False):
     return stored, skipped
 
 
-# --- charts ---
-
-# One day of data must not fill the whole chart
 WIDEST_BAR = 40
 
 
 def bar_chart(series, width=560, height=150, colour='var(--ad-s1)'):
-    """series is [(label, value)]."""
     if not series:
         return ''
     top = max(v for _l, v in series) or 1
@@ -951,7 +924,6 @@ def bar_chart(series, width=560, height=150, colour='var(--ad-s1)'):
 
 
 def split_bar(rows, colours=None):
-    """One bar cut by share, with a legend that says each share; rows come from _split."""
     shown = [row for row in rows if row['count']]
     if not shown:
         return ''
@@ -979,7 +951,6 @@ def _legend(keys, colours, hatched):
 
 
 def stacked_chart(series_by_key, colours, width=560, height=150, hatched=(), pattern_id='est'):
-    """{key: [(label, value)]} with the same labels; keys in hatched are drawn hatched."""
     keys = [k for k in series_by_key if series_by_key[k]]
     if not keys:
         return ''

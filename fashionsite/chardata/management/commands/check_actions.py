@@ -164,7 +164,6 @@ class Command(BaseCommand):
         return char, user
 
     def _payloads(self, version, char_id):
-        """Yield (path, POST data) pairs."""
         structure = get_structure(version)
         for slot in slots_for(version):
             for order in ('true', 'false'):

@@ -33,20 +33,10 @@ logger = logging.getLogger(__name__)
 
 
 class DatabaseSyncManager:
-    """Manages synchronization between source and destination databases"""
-    
     BATCH_SIZE = 300
-    COMMIT_INTERVAL = 10  # Commit after every 10 batches (3000 rows)
+    COMMIT_INTERVAL = 10
     
     def __init__(self, source_config, dest_config, dry_run=False):
-        """
-        Initialize sync manager
-        
-        Args:
-            source_config: dict with host, port, db, user, password
-            dest_config: dict with host, port, db, user, password
-            dry_run: bool, if True don't make changes
-        """
         self.source_config = source_config
         self.dest_config = dest_config
         self.dry_run = dry_run
@@ -58,7 +48,6 @@ class DatabaseSyncManager:
         self.failed_tables = []
 
     def connect(self):
-        """Establish connections to both databases"""
         try:
             logger.info(f"Connecting to source: {self.source_config['host']}:{self.source_config['port']}")
             self.source_conn = pymysql.connect(
@@ -90,14 +79,13 @@ class DatabaseSyncManager:
             sys.exit(1)
     
     def disconnect(self):
-        """Close database connections"""
         if self.source_conn:
             self.source_conn.close()
         if self.dest_conn:
             self.dest_conn.close()
     
     def backup_destination(self):
-        """Warn that no backup is written: take one before a real run"""
+        """Writes no backup, only warns: take one before a real run"""
         if self.dry_run:
             return
         logger.warning("This script writes no backup. Every table it copies is "
@@ -105,13 +93,11 @@ class DatabaseSyncManager:
                        "a mysqldump of the destination before a real run.")
 
     def list_tables(self):
-        """Every base table of the source database"""
         with self.source_conn.cursor(pymysql.cursors.Cursor) as cursor:
             cursor.execute("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")
             return [row[0] for row in cursor.fetchall()]
 
     def get_table_columns(self, table_name):
-        """Get column names for a table"""
         try:
             with self.source_conn.cursor(pymysql.cursors.Cursor) as cursor:
                 cursor.execute(f"SHOW COLUMNS FROM `{table_name}`")
@@ -122,11 +108,9 @@ class DatabaseSyncManager:
             return None
     
     def sync_table(self, table_name):
-        """Sync a single table from source to destination"""
         try:
             logger.info(f"\nSyncing table: {table_name}")
             
-            # Get column names
             columns = self.get_table_columns(table_name)
             if not columns:
                 self.failed_tables.append(table_name)
@@ -136,12 +120,10 @@ class DatabaseSyncManager:
             placeholder_str = ", ".join(["%s"] * len(columns))
             
             if not self.dry_run:
-                # Clear destination table
                 with self.dest_conn.cursor() as cursor:
                     cursor.execute(f"DELETE FROM `{table_name}`")
                 self.dest_conn.commit()
             
-            # Count source rows
             with self.source_conn.cursor() as cursor:
                 cursor.execute(f"SELECT COUNT(*) as cnt FROM `{table_name}`")
                 total_rows = cursor.fetchone()['cnt']
@@ -153,7 +135,6 @@ class DatabaseSyncManager:
             
             logger.info(f"  Total rows: {total_rows}")
             
-            # Fetch and insert data in batches
             rows_synced = 0
             batch_count = 0
             
@@ -175,12 +156,10 @@ class DatabaseSyncManager:
                             dest_cursor.executemany(
                                 insert_sql, [tuple(row[col] for col in columns) for row in rows])
 
-                        # Commit every COMMIT_INTERVAL batches
                         if batch_count % self.COMMIT_INTERVAL == 0:
                             self.dest_conn.commit()
                             logger.info(f"  Progress: {rows_synced}/{total_rows} rows synced")
 
-            # Final commit
             if not self.dry_run:
                 self.dest_conn.commit()
             
@@ -198,7 +177,6 @@ class DatabaseSyncManager:
             return 0
     
     def verify_sync(self):
-        """Verify that source and destination have matching row counts"""
         logger.info("\n=== VERIFICATION ===")
         
         mismatches = []
@@ -240,7 +218,6 @@ class DatabaseSyncManager:
             return True
     
     def run_sync(self):
-        """Execute the full synchronization"""
         logger.info(f"\n{'='*60}")
         logger.info(f"Database Synchronization Starting")
         logger.info(f"{'='*60}")
@@ -258,14 +235,11 @@ class DatabaseSyncManager:
             if not self.dry_run:
                 self.backup_destination()
 
-            # Sync each table
             for table in self.tables:
                 self.sync_table(table)
             
-            # Verify
             verified = self.verify_sync()
 
-            # Final summary
             logger.info(f"\n{'='*60}")
             logger.info("Synchronization Complete" if verified else "Synchronization Failed")
             logger.info(f"Total rows synced: {self.total_rows_synced:,}")
@@ -282,7 +256,6 @@ class DatabaseSyncManager:
 
 
 def load_config_from_file(config_file):
-    """Load database configuration from JSON file"""
     try:
         with open(config_file, 'r') as f:
             return json.load(f)
@@ -292,7 +265,6 @@ def load_config_from_file(config_file):
 
 
 def load_windows_config():
-    """Load configuration from Windows fashionista config"""
     config_path = Path(os.environ.get('APPDATA', '')) / 'fashionista' / 'gen_config.json'
     
     if config_path.exists():
@@ -350,7 +322,6 @@ def main():
     
     args = parser.parse_args()
     
-    # Build config dicts
     source_config = {
         'host': args.source_host,
         'port': args.source_port,
@@ -374,7 +345,6 @@ def main():
         source_config.update(file_config.get('source', {}))
         dest_config.update(file_config.get('destination', {}))
 
-    # Run sync
     sync_manager = DatabaseSyncManager(source_config, dest_config, dry_run=args.dry_run)
     sync_manager.run_sync()
 

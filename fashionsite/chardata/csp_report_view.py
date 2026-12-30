@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Logs what the content security policy would have blocked."""
 
 import json
 import logging
@@ -26,7 +25,7 @@ MAX_PAR_MINUTE = 5
 MAX_LINES_PER_MINUTE = 20
 _LINES = 'csp:lines'
 
-# Length of the counting window
+# Seconds
 FENETRE = 60
 
 
@@ -34,14 +33,12 @@ _CONTROL_CHARACTERS = re.compile(r'[\x00-\x1f\x7f-\x9f\u2028\u2029]')
 
 
 def _clean_text(value, limit):
-    """The field when it is a string, without control characters, cut short."""
     if not isinstance(value, str):
         return ''
     return _CONTROL_CHARACTERS.sub('', value)[:limit]
 
 
 def _resume(rapport):
-    """(directive, blocked origin, page path), truncated."""
     directive = (_clean_text(rapport.get('effective-directive'), 60)
                  or _clean_text(rapport.get('violated-directive'), 60))
     bloquee = _clean_text(rapport.get('blocked-uri'), 200)
@@ -55,7 +52,6 @@ def _resume(rapport):
 
 
 def _without_names(page):
-    """The path as the page counts keep it, without the names and links of accounts."""
     first = strip_language_prefix(page).lstrip('/').split('/', 1)[0]
     return normalise_path(page, first if first in version_keys() else DEFAULT_VERSION)
 
@@ -78,7 +74,6 @@ def _may_be_logged(key):
 @csrf_exempt
 @require_POST
 def csp_report(request):
-    """The browser posts here what the policy would have refused."""
     corps = request.body[:MAX_CORPS + 1]
     if len(corps) > MAX_CORPS:
         return HttpResponseBadRequest('too large')
@@ -99,5 +94,4 @@ def csp_report(request):
         logger.warning('csp would have blocked %s on %s (page %s)',
                        bloquee or '(inline)', directive or '(unknown)', _without_names(page))
 
-    # 204: the browser expects nothing
     return HttpResponse(status=204)

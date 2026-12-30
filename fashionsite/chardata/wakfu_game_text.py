@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Wakfu game texts: effect lines, conditions and names, all read from the game's tables."""
-
 import collections
 import html
 import json
@@ -123,7 +121,6 @@ EFFECT_COLUMNS = ('id, action, params, display, record_order, min_level, max_lev
 
 
 def token_shape(inner):
-    """The census name of one bracketed token, digits as N, None when the parser lacks it."""
     for shape, pattern in _SHAPE_PATTERNS:
         if pattern.fullmatch(inner):
             return shape
@@ -131,12 +128,10 @@ def token_shape(inner):
 
 
 def token_shapes(text):
-    """Every bracketed token of a text as (shape or None, token)."""
     return [(token_shape(inner), '[%s]' % inner) for inner in _BRACKET.findall(text or '')]
 
 
 class TextSource:
-    """The game's texts in one language, falling back to English and recording it in `fallbacks`."""
 
     def __init__(self, conn, language, keep_elements=False, marked_at=None):
         self.conn = conn
@@ -188,7 +183,6 @@ class TextSource:
                           ' AND language = ?', action)
 
     def characteristic_text(self, action, characteristic):
-        """The words the game most often gives one of CHARACTERISTIC_ACTIONS on a characteristic."""
         marker = ('characteristic', action, characteristic)
         if marker not in self._cache:
             words = collections.Counter(
@@ -284,7 +278,6 @@ class TextSource:
 
 
 class Argument:
-    """One parameter of an effect: the whole number the game shows and the exact value."""
     __slots__ = ('whole', 'exact')
 
     def __init__(self, whole, exact):
@@ -452,7 +445,6 @@ def chance(effect, level):
 
 
 def effects_of_container(conn, container_type, container, kind=None):
-    """The effects of an item in the game's order; `kind` keeps the NORMAL or CRITICAL rows."""
     sql = 'SELECT %s FROM effects WHERE container_type = ? AND container = ?' % EFFECT_COLUMNS
     params = (container_type, container)
     if kind is not None:
@@ -463,7 +455,6 @@ def effects_of_container(conn, container_type, container, kind=None):
 
 
 def render_effect(source, effect, level, depth=0, simplified=False):
-    """The text of one effect, None when the game shows nothing."""
     if not effect.display or depth > 8 or not holds_at(effect, level):
         return None
     conn = source.conn
@@ -570,7 +561,6 @@ def _paw_word(language, before, after):
 
 
 def _said_beside(source, icon, word, before, after):
-    """Whether the text already says the word of an icon beside it; a class name says the caster."""
     if icon.startswith('rune'):
         return False
     names = {one.lower() for one in re.findall(r'\w+', word) if len(one) >= 4}
@@ -674,7 +664,6 @@ def _lines_of(text):
 
 
 def effect_lines(source, effects, level, depth=0):
-    """Effect lines in the game's order, one line per element where the game writes one."""
     lines = []
     merged = collections.OrderedDict()
     anchor = None
@@ -705,7 +694,6 @@ def effect_lines(source, effects, level, depth=0):
 
 
 def worn_effects_by_item(conn, item_ids=None):
-    """{item id: [Effect]} in the order the game lists them."""
     out = collections.defaultdict(list)
     sql = "SELECT container, %s FROM effects WHERE container_type = 'ITEM_EQUIP'" % EFFECT_COLUMNS
     params = ()
@@ -726,7 +714,6 @@ def item_lines(source, item_id, level, effects=None):
 
 
 def gives_nothing(source, effect, level):
-    """True for a bonus worth 0 at a level, such as the '0 Lock' of the Makabra items."""
     if not effect.display or effect.action == STATE_ACTION or len(effect.params) < 2 \
             or source.effect_text(effect.id):
         return False
@@ -734,7 +721,6 @@ def gives_nothing(source, effect, level):
 
 
 def use_lines(source, item_id, level, kind='NORMAL'):
-    """The lines of an item's use effects, NORMAL rows or CRITICAL rows, never both."""
     return effect_lines(source, effects_of_container(source.conn, 'ITEM_USE', item_id,
                                                      kind), level)
 
@@ -892,7 +878,6 @@ def _node_conditions(source, node, negated=False):
 
 
 def condition_lines(source, criteria):
-    """The conditions of a criterion text in the game's wording: a list of Condition."""
     if not criteria or not criteria.strip():
         return []
     return [Condition(localized(one.text, source.language), one.missing)

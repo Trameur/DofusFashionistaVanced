@@ -14,7 +14,6 @@ logger = logging.getLogger(__name__)
 
 
 def site_stats(request):
-    # Shared by every process through SiteSetting, see chardata/site_stats.py
     from chardata import site_stats as shared
     stats = cache.get(shared.CACHE_KEY)
     if stats is None:
@@ -38,12 +37,10 @@ _VERSION_PREFIXES = tuple(GAME_VERSIONS[key].prefix + '/' for key in prefixed_re
 
 
 def flagged_games():
-    """Games other than Dofus whose experiment flag is on: each one is a switcher group after Dofus."""
     return [key for key in enabled_experimental_versions() if not GAME_VERSIONS[key].dofus]
 
 
 def switcher_versions():
-    """(key, label) of the versions the header switcher lists."""
     return ACTIVE_GAME_VERSIONS + [(key, GAME_VERSIONS[key].label) for key in flagged_games()]
 
 
@@ -76,13 +73,11 @@ def band_version(gv):
 
 
 def listed_game_versions():
-    """(key, label) of the versions menus and lists name."""
     from chardata.data_versions import listed_versions
     return [(key, GAME_VERSIONS[key].label) for key in listed_versions(switcher_order())]
 
 
 def switcher_groups(current=None):
-    """The header switcher as groups: one per game, its main version first; the page's own version is always in."""
     from chardata.data_versions import listed_versions
     groups = []
     for main, members in switcher_games() + [(key, [key]) for key in flagged_games()]:
@@ -97,7 +92,6 @@ def switcher_groups(current=None):
 
 
 def caught_up_note(key):
-    """The live game that caught up with this beta, named with both stamps, or None."""
     from chardata.data_versions import current_data_version, live_caught_up_with
     from chardata.readable_versions import native_name
     live = live_caught_up_with(key)
@@ -108,7 +102,6 @@ def caught_up_note(key):
 
 
 def switcher_member(key):
-    """One version of the switcher: its pill label, its full name and its complete data stamp."""
     from chardata.data_versions import current_data_version, live_caught_up_with
     from chardata.readable_versions import native_name
     name = native_name(key) if GAME_VERSIONS[key].dofus else GAME_VERSIONS[key].label
@@ -148,7 +141,6 @@ def game_version(request):
                  or base_stripped.startswith(_LINKED_PREFIXES))):
         base_path = '/'
 
-    # URL prefix for AJAX calls.
     api_base = '' if gv == 'dofus3' else f'/{gv}'
 
     return {
@@ -165,7 +157,6 @@ def game_version(request):
         'version_switch_is_entity': bool(
             _VERSION_SWITCH_ENTITY_RE.match(base_stripped)),
         'api_base': api_base,
-        # The parent of the templates several games share, when it is not chardata/base.html
         'tool_base': 'chardata/wakfu/base.html' if gv == 'wakfu' else '',
         'has_shared_builds': partial(_has_shared_builds, gv),
     }
@@ -194,7 +185,7 @@ AD_SETTING_TTL = 30
 
 
 def ad_config():
-    """Ad settings: gen_config.json defaults, admin page on top, cached per worker."""
+    """gen_config.json defaults, admin page on top, cached per worker."""
     from django.conf import settings
     config = dict(getattr(settings, 'GEN_CONFIGS', {}).get('adsense') or {})
     stored = cache.get(AD_SETTING_KEY, False)
@@ -224,7 +215,6 @@ def ads(request):
     if not config.get('enabled', True):
         return {'ads_allowed': False, 'ads_enabled': False, 'ad_slots': {}}
     client = config.get('client', DEFAULT_AD_CLIENT)
-    # The language prefix sits in front of the version (/es/beta/guides/)
     from chardata.url_language import split_language_prefix
     _language_prefix, path = split_language_prefix(request.path_info)
     path = _without_version(path, getattr(request, 'game_version', 'dofus3'))
@@ -245,7 +235,6 @@ def ads(request):
 
 
 def build_sites(request):
-    """Which other build sites the pages may name (chardata/build_sites.py)."""
     from chardata import build_sites as sites
     return {'build_sites': {
         'dofusbook': sites.enabled(sites.DOFUSBOOK),
@@ -257,6 +246,5 @@ def build_sites(request):
 
 
 def changelog(request):
-    """The key of the newest changelog entry, for the footer mark."""
     from chardata.changelog_state import newest_entry_key
     return {'changelog_latest': newest_entry_key()}

@@ -34,7 +34,6 @@ FILES = (
     'itemProperties.json',
     'actions.json',
     'states.json',
-    # Crafting
     'recipes.json',
     'recipeResults.json',
     'recipeIngredients.json',
@@ -70,7 +69,6 @@ GEAR_POSITIONS = (
 
 
 def fetch(url, etag=None, modified=None):
-    """(body, headers) for a URL, or (None, headers) when it has not changed."""
     request = urllib.request.Request(url, headers={'User-Agent': UA})
     if etag:
         request.add_header('If-None-Match', etag)
@@ -91,7 +89,6 @@ def current_version():
 
 
 def mirror(version, out_dir):
-    """Download the build into out_dir/<version>/, skipping what is current."""
     target = Path(out_dir) / version
     target.mkdir(parents=True, exist_ok=True)
     state_path = target / '_fetch_state.json'
@@ -125,7 +122,6 @@ def load(target, name):
 
 
 def characteristic(action_id, description, params):
-    """(stat key, value) for one line, or (None, reason) when it is not a stat."""
     if action_id in IGNORED_ACTIONS:
         return None, 'empty'
     if action_id in JOB_ACTIONS:
@@ -165,7 +161,6 @@ class ClientPairingError(Exception):
 
 
 def find_client(client_dir, version):
-    """The decoded client whose game version is the first three parts of `version`."""
     wanted = '.'.join(version.split('.')[:3])
     found = []
     for path in sorted(Path(client_dir).glob('*/decoded.json')):
@@ -181,7 +176,6 @@ def find_client(client_dir, version):
 
 
 def merge_client(base, item_id, parameters, positions, client, report):
-    """(EQUIP text or None, other criteria, properties) of one item, cross checked."""
     record = (client or {}).get('items', {}).get(str(item_id))
     gear = any(position in GEAR_POSITIONS for position in positions)
     if record is None:
@@ -210,7 +204,6 @@ def merge_client(base, item_id, parameters, positions, client, report):
 
 
 def shard_of(parameters):
-    """The rune fields of a shardsParameters block, as the build gives them."""
     if not parameters:
         return None
     return {'color': parameters.get('color'),
@@ -220,10 +213,6 @@ def shard_of(parameters):
 
 
 def decode(target, client=None):
-    """The normalised equipment dump, and a report of what was in the build.
-
-    client: the decoded.json of the paired client, or None for no conditions.
-    """
     items = load(target, 'items.json')
     actions = {row['definition']['id']: row for row in load(target, 'actions.json')}
     types = {row['definition']['id']: row

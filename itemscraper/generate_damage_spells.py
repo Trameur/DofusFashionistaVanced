@@ -179,7 +179,6 @@ THE_CAST_VALUE_STAYS = False
 
 
 def _trigger_tokens(triggers):
-    """(delayed token, conditional token) for one row's trigger string."""
     codes = {code for code in str(triggers or '').split('|') if code}
     if not codes or codes == {'I'}:
         return None, None
@@ -191,7 +190,6 @@ def _trigger_tokens(triggers):
 
 
 def _rows_that_wait(normal_rows):
-    """({index: delayed token}, {index: conditional token})."""
     delayed, conditional = {}, {}
     for index, row in enumerate(normal_rows):
         late, gated = _trigger_tokens(row.get("triggers"))
@@ -244,7 +242,6 @@ DELAYED_ROWS = DELAYED_ROWS_BY_VERSION["dofus3"]
 
 
 def _stamp_delays(spell, rows, critical):
-    """Copies the delay of each damage effect onto the rows it writes; why it could not, or None."""
     problem = None
     for level_idx, level in enumerate(spell.get("levels") or []):
         seen: Dict[Tuple[Any, ...], int] = {}
@@ -295,7 +292,6 @@ def _lands_on_cast(triggers):
 
 
 def _delayed_rows(ankama_id, rows, crit_rows=()):
-    """{row index: when} for the rows DELAYED_ROWS lists for this spell, each marked on cast."""
     listed = DELAYED_ROWS.get(ankama_id) or {}
     for index in listed:
         for table in (rows, crit_rows) if crit_rows else (rows,):
@@ -308,7 +304,6 @@ def _delayed_rows(ankama_id, rows, crit_rows=()):
 
 
 def _unread_trigger(rows, conditional, delayed):
-    """Why a row waiting on a trigger would count as landing on the cast, or None."""
     for idx, row in enumerate(rows or ()):
         if (not _lands_on_cast(row.get("triggers")) and idx not in conditional
                 and idx not in delayed):
@@ -318,7 +313,6 @@ def _unread_trigger(rows, conditional, delayed):
 
 
 def _late_rows(rows, from_triggers, when, held):
-    """{index: when} for the rows landing on a later turn, by trigger else by delay."""
     late = dict(from_triggers)
     for idx, row in enumerate(rows):
         if (row.get("delay") and idx not in late and idx not in held
@@ -1299,7 +1293,6 @@ def _stack_rows_land_together(
     spell: Mapping[str, Any],
     block_rows: Sequence[Mapping[str, Any]],
 ) -> bool:
-    """True when a stack's rows all land on the cast, one per element."""
     if len(block_rows) < 2 or spell.get("ankama_id") in ONE_ELEMENT_FACES:
         return False
     situations = {row.get("situation") for row in block_rows}
@@ -1493,7 +1486,6 @@ def _self_base_damage_effect(level: Mapping[str, Any], owner_id: int) -> Optiona
 
 
 def _card_mp_damage_effect(level: Mapping[str, Any], owner_id: Any) -> Mapping[str, Any]:
-    """The one tooltip boost per MP used this turn of a listed spell, alike in its critical rows."""
     shapes = []
     for key in ("effects", "critical_effects"):
         boosts = _own_base_damage_boosts(level.get(key), owner_id)
@@ -1645,7 +1637,6 @@ def _raises_damage_taken(effect: Mapping[str, Any]) -> bool:
 
 def _damage_taken_at(level: Mapping[str, Any], carrier_id: Any,
                      critical: bool = False) -> Optional[Tuple[int, bool, Mapping[str, Any]]]:
-    """(percent, ends on the next hit, row) one level puts on the enemy, or None."""
     effects = level.get("critical_effects" if critical else "effects") or []
     rows = [effect for effect in effects if _raises_damage_taken(effect)]
     if not rows:
@@ -1666,7 +1657,6 @@ def _damage_taken_at(level: Mapping[str, Any], carrier_id: Any,
 
 def _placed_carriers(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]]
                      ) -> List[Tuple[Mapping[str, Any], Mapping[str, Any], str]]:
-    """(placed spell, its level, when its rows land) for each thing the level places."""
     out = []
     for effect in level.get("effects") or []:
         effect_id = effect.get("effect_id")
@@ -1686,7 +1676,6 @@ def _placed_carriers(level: Mapping[str, Any], spell_lookup: Mapping[int, Mappin
 
 def _cast_at_once(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]],
                   key: str = "effects") -> List[Tuple[Mapping[str, Any], Mapping[str, Any]]]:
-    """(spell, its level) for each spell the level casts on cast where it aims at enemies."""
     out = []
     for effect in level.get(key) or []:
         # A token starting with * tests the caster, not the target
@@ -1774,7 +1763,6 @@ def _cast_carriers(spell: Mapping[str, Any], level: Mapping[str, Any],
 def damage_taken_entry(spell: Mapping[str, Any],
                        spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None
                        ) -> Optional[Dict[str, Any]]:
-    """What a cast multiplies one enemy's damage taken by, per spell level, or None."""
     levels = spell.get("levels") or []
     requirements = spell.get("level_requirements") or []
     if not levels or len(levels) != len(requirements):
@@ -1830,7 +1818,6 @@ def damage_taken_entry(spell: Mapping[str, Any],
 
 def build_damage_taken_map(class_data: Mapping[str, Any],
                            all_spells: Sequence[Mapping[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
-    """{class: [damage_taken_entry]} over the class spells."""
     breed_lookup = _build_breed_lookup(class_data)
     spell_lookup = _build_spell_lookup(all_spells)
     out: Dict[str, List[Dict[str, Any]]] = {}
@@ -1849,7 +1836,6 @@ def build_damage_taken_map(class_data: Mapping[str, Any],
 def build_counter_moves_map(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
                             spells_by_class: Mapping[str, Sequence[SpellEntry]]
                             ) -> Dict[str, List[Dict[str, Any]]]:
-    """{class: [entry]} of the class spells outside DAMAGE_SPELLS that move a counter a DAMAGE_SPELLS row or cost reads."""
     breed_lookup = _build_breed_lookup(class_data)
     books = _class_books(class_data)
     spell_lookup = _build_spell_lookup(all_spells)
@@ -1890,7 +1876,7 @@ def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mappin
                       dofus2_rows: Sequence[Mapping[str, Any]] = (), needs_hold: bool = False,
                       late_runs: bool = False
                       ) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]]]:
-    """AP casts give back, uncounted AP and unsure states per class; run last, Dofus 2 rows lend zones."""
+    """Run last, the Dofus 2 rows lend zones"""
     try:
         from . import ap_given_back
     except ImportError:
@@ -1918,7 +1904,6 @@ def build_ap_back_map(class_data: Mapping[str, Any], all_spells: Sequence[Mappin
 
 def build_caster_gauges(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
                         game_version: str, known_by_class: Mapping[str, Set[Any]]) -> Dict[str, Dict[str, Any]]:
-    """{class: what it reads on its caster through a turn}, as caster_gauges.read."""
     try:
         from . import caster_gauges
     except ImportError:
@@ -1927,7 +1912,6 @@ def build_caster_gauges(class_data: Mapping[str, Any], all_spells: Sequence[Mapp
 
 
 def leave_out_the_gauge_ap(not_counted: Dict[str, List[Dict[str, Any]]], gauges: Mapping[str, Mapping[str, Any]]) -> None:
-    """Takes from not_counted the spells whose AP a gauge tells."""
     for class_name, gauge in gauges.items():
         left = [entry for entry in not_counted.pop(class_name, ()) if entry["spell_id"] not in gauge.get("gives_ap", ())]
         if left:
@@ -1936,7 +1920,6 @@ def leave_out_the_gauge_ap(not_counted: Dict[str, List[Dict[str, Any]]], gauges:
 
 def mark_the_carriers(spells_by_class: Mapping[str, Sequence[SpellEntry]], gauges: Mapping[str, Mapping[str, Any]],
                       all_spells: Sequence[Mapping[str, Any]]) -> None:
-    """Hangs on the throws of a class with a pick up the carried target they ask for and let go of."""
     try:
         from . import caster_gauges
     except ImportError:
@@ -1952,7 +1935,6 @@ def build_removal_marks(class_data: Mapping[str, Any], all_spells: Sequence[Mapp
                         game_version: str, known_by_class: Mapping[str, Set[Any]],
                         spells_by_class: Optional[Mapping[str, Sequence[SpellEntry]]] = None
                         ) -> Dict[str, Dict[str, Any]]:
-    """{class: its marks set off by a removal or a move}, as removal_marks.read."""
     try:
         from . import removal_marks
     except ImportError:
@@ -1974,7 +1956,6 @@ def build_removal_marks(class_data: Mapping[str, Any], all_spells: Sequence[Mapp
 
 def build_card_hands(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
                      game_version: str, known_by_class: Mapping[str, Set[Any]]) -> Dict[str, Dict[str, Any]]:
-    """{class: the cards its casts draw and play}, as card_hands.read."""
     try:
         from . import card_hands
     except ImportError:
@@ -1985,7 +1966,6 @@ def build_card_hands(class_data: Mapping[str, Any], all_spells: Sequence[Mapping
 def build_elemental_states(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
                            game_version: str, known_by_class: Mapping[str, Set[Any]],
                            ap_back: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """{class: the elemental states its casts put on their target}, as elemental_states.read."""
     try:
         from . import elemental_states
     except ImportError:
@@ -2004,7 +1984,6 @@ def _mask_tokens(effect: Mapping[str, Any]) -> List[str]:
 
 
 def _hp_share_on_enemies(effect: Mapping[str, Any]) -> Optional[str]:
-    """The HP share kind of a row landing on enemies, else None."""
     kind = hp_share_of(effect.get("effect_metadata"), effect.get("effect_id"))
     if not kind or "A" not in _mask_tokens(effect):
         return None
@@ -2019,7 +1998,6 @@ def _hits_enemies_with_a_hp_share(spell: Mapping[str, Any]) -> bool:
 
 
 def _hp_share_hit(effect: Mapping[str, Any], spell_id: Any) -> Optional[Tuple[Any, ...]]:
-    """(kind, element, gate, percent) of a row dealing enemies a share of a life, else None."""
     kind = _hp_share_on_enemies(effect)
     if not kind:
         return None
@@ -2047,7 +2025,6 @@ def _hp_share_hit(effect: Mapping[str, Any], spell_id: Any) -> Optional[Tuple[An
 
 
 def _hp_share_rows(spell: Mapping[str, Any], critical: bool) -> List[Dict[str, Any]]:
-    """Rows of the hits a share of a life total deals to enemies, one value per level."""
     levels = spell.get("levels") or []
     rows: List[Dict[str, Any]] = []
     by_key: Dict[Tuple[Any, ...], Dict[str, Any]] = {}
@@ -2086,7 +2063,6 @@ def _casts_now(effect: Mapping[str, Any]) -> bool:
 def _spells_reached(level: Mapping[str, Any], key: str,
                     spell_lookup: Mapping[int, Mapping[str, Any]], seen: frozenset
                     ) -> List[Tuple[Mapping[str, Any], Mapping[str, Any], bool]]:
-    """(spell, its level, cast with it) for each spell a level places or casts, then theirs."""
     out: List[Tuple[Mapping[str, Any], Mapping[str, Any], bool]] = []
     for effect in level.get(key) or []:
         effect_id = effect.get("effect_id")
@@ -2113,7 +2089,6 @@ def _spells_reached(level: Mapping[str, Any], key: str,
 
 def _hp_share_hits_at(level: Mapping[str, Any], key: str, spell_id: Any,
                       shown: bool) -> List[Tuple[Any, ...]]:
-    """Sorted share hits of a level's tooltip rows when shown, else of the rows that land."""
     hits = [_hp_share_hit(effect, spell_id) for effect in level.get(key) or []
             if _client_only(effect) == shown]
     return sorted((kind, element, gate or (), percent)
@@ -2122,7 +2097,6 @@ def _hp_share_hits_at(level: Mapping[str, Any], key: str, spell_id: Any,
 
 def _check_hp_shares_reached(spell: Mapping[str, Any],
                              spell_lookup: Mapping[int, Mapping[str, Any]]) -> None:
-    """Raise unless the shares the tooltip rows show are those the spells cast with it deal."""
     spell_id = spell.get("ankama_id")
     for level in spell.get("levels") or []:
         for key in ("effects", "critical_effects"):
@@ -2147,7 +2121,6 @@ def _check_hp_shares_reached(spell: Mapping[str, Any],
 def hp_share_entry(spell: Mapping[str, Any],
                    spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None
                    ) -> Optional[Dict[str, Any]]:
-    """The hits of a share of a life total a spell deals to enemies, or None."""
     _check_hp_shares_reached(spell, spell_lookup or {})
     normal = _hp_share_rows(spell, critical=False)
     can_crit = any(level.get("critical_effects") for level in spell.get("levels") or [])
@@ -2160,7 +2133,6 @@ def hp_share_entry(spell: Mapping[str, Any],
 
 def build_hp_share_map(class_data: Mapping[str, Any],
                        all_spells: Sequence[Mapping[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
-    """{class: [hp_share_entry]} over the class spells, then the shared ones under default."""
     breed_lookup = _build_breed_lookup(class_data)
     spell_lookup = _build_spell_lookup(all_spells)
     out: Dict[str, List[Dict[str, Any]]] = {}
@@ -2181,7 +2153,6 @@ def build_hp_share_map(class_data: Mapping[str, Any],
 
 
 def _dofus2_effect_rows(game_version: str, raw_tag: Optional[str] = None) -> List[Mapping[str, Any]]:
-    """Every effect row of the 2.73 spell levels; empty for the other versions."""
     if game_version != "dofus2":
         return []
     root = Path(__file__).resolve().parents[1]
@@ -2199,17 +2170,14 @@ def _dofus2_effect_rows(game_version: str, raw_tag: Optional[str] = None) -> Lis
 
 
 def _client_only_effects(rows: Iterable[Mapping[str, Any]]) -> frozenset:
-    """Uids of the 2.73 rows the client marks forClientOnly."""
     return frozenset(effect.get("effectUid") for effect in rows if effect.get("forClientOnly"))
 
 
 def _raw_zones(rows: Iterable[Mapping[str, Any]]) -> Dict[Any, str]:
-    """{uid: rawZone} of the 2.73 rows."""
     return {effect.get("effectUid"): effect.get("rawZone") or "" for effect in rows}
 
 
 def _bomb_spells(game_version: str, raw_tag: Optional[str] = None) -> Dict[int, int]:
-    """{bomb monster id: its explosion spell}, the archive table get_spells reads."""
     root = Path(__file__).resolve().parents[1]
     if str(root) not in sys.path:
         sys.path.insert(0, str(root))
@@ -2244,7 +2212,6 @@ def _build_breed_lookup(class_data: Mapping[str, Any]) -> Dict[int, str]:
 
 
 def _class_books(class_data: Mapping[str, Any]) -> Dict[str, Set[Any]]:
-    """{class: the spell ids its class block lists}, the book get_spells read from the breed."""
     books: Dict[str, Set[Any]] = {}
     for class_name, payload in class_data.items():
         if class_name == "default" or not isinstance(payload, Mapping):
@@ -2375,7 +2342,6 @@ def _select_named_defaults(
 
 
 def _weapon_power_grades(entry: SpellEntry, spell: Optional[Mapping[str, Any]]) -> SpellEntry:
-    """The stand-in with the weapon Power each of the client's grades gives."""
     levels = (spell or {}).get("levels") or []
 
     def power(level: Mapping[str, Any], key: str) -> str:
@@ -2398,7 +2364,6 @@ def _weapon_power_grades(entry: SpellEntry, spell: Optional[Mapping[str, Any]]) 
 
 
 def _as_the_item_says(entry: SpellEntry, effect) -> SpellEntry:
-    """Apply what the item card says over the hidden spell's shape."""
     rows = [index for index, element in enumerate(entry.elements)
             if not str(element).startswith("buff")]
     changes: Dict[str, Any] = {}
@@ -2445,7 +2410,7 @@ def _charged_grade_only(entry: SpellEntry) -> SpellEntry:
 
 
 def _first_grade_when_one_level_opens_them(entry: SpellEntry) -> SpellEntry:
-    """Keep the first grade when every grade opens at one level: the caster's level does not pick it."""
+    """The caster's level does not pick a grade when all open at one level"""
     if len(entry.level_requirements) < 2 or len(set(entry.level_requirements)) != 1:
         return entry
     return replace(
@@ -2473,7 +2438,6 @@ def _first_grade_of_the_counter(counter: Optional[Dict[str, Any]]) -> Optional[D
 
 
 def _not_a_self_buff(spell: Mapping[str, Any]) -> bool:
-    """True when this spell's characteristic rows are not the caster's."""
     try:
         ankama_id = int(spell.get("ankama_id"))
     except (TypeError, ValueError):
@@ -2496,7 +2460,6 @@ _MISSING = object()
 
 
 def _stat_buff_gates(effect: Mapping[str, Any]) -> Tuple[Tuple[str, str, str], ...]:
-    """The caster counter gates an effect's mask puts on it."""
     return tuple(CASTER_COUNTER_BRANCH.findall(str(effect.get("target_mask") or "")))
 
 
@@ -2580,7 +2543,6 @@ def _stat_buff_rows_by_gate(spell: Mapping[str, Any], level_count: int
 
 def _holds_at_the_start(spell: Mapping[str, Any], gates: Sequence[Tuple[str, str, str]],
                         spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]) -> bool:
-    """True when every counter gate holds at the value the counter starts a fight with."""
     starts = _counter_starts(spell_lookup, {gate[0] for gate in gates})
     unread = sorted({gate[0] for gate in gates} - set(starts))
     if unread:
@@ -2594,7 +2556,6 @@ def _holds_at_the_start(spell: Mapping[str, Any], gates: Sequence[Tuple[str, str
 def _buffs_from_the_summon(spell: Mapping[str, Any], level_count: int,
                            spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                            ) -> Dict[Any, Dict[str, Any]]:
-    """The rows of the listed spell the summon runs on its summoner as it appears."""
     child_id, quote = BUFFS_FROM_THE_SUMMON.get(spell.get("ankama_id")) or (None, None)
     if child_id is None or not _checked_quote(spell, {spell.get("ankama_id"): quote}):
         return {}
@@ -2609,7 +2570,6 @@ def _buffs_from_the_summon(spell: Mapping[str, Any], level_count: int,
 
 def _child_level(effect: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]]
                  ) -> Optional[Mapping[str, Any]]:
-    """The level of the spell an effect runs or places, at its grade."""
     dice = effect.get("dice") or {}
     return next((level for level in (spell_lookup.get(dice.get("min")) or {}).get("levels") or []
                  if level.get("grade") == dice.get("max")), None)
@@ -2617,7 +2577,6 @@ def _child_level(effect: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[s
 
 def _buffs_run_at_once(effects: Sequence[Mapping[str, Any]], spell_lookup: Mapping[int, Mapping[str, Any]],
                        in_an_aura: bool, depth: int = 3) -> List[Mapping[str, Any]]:
-    """The buffs no state or event gates in the spells these effects run on the caster, or place in an aura."""
     found: List[Mapping[str, Any]] = []
     for effect in effects:
         if (_client_only(effect) or effect.get("delay") or effect.get("random")
@@ -2642,7 +2601,6 @@ def _buffs_run_at_once(effects: Sequence[Mapping[str, Any]], spell_lookup: Mappi
 def _buffs_of_the_spells_run(spell: Mapping[str, Any], level_count: int,
                              spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                              ) -> Dict[Any, Dict[str, Any]]:
-    """The buff rows of the spells a cast runs on its caster, then those an aura it places gives its side."""
     rows: Dict[Any, Dict[str, Any]] = {}
     if not BUFFS_OF_THE_SPELLS_RUN or not spell_lookup:
         return rows
@@ -2696,7 +2654,6 @@ def _extract_stat_buff_rows(spell: Mapping[str, Any], level_count: int,
 def _gated_buff_rows_off_at_the_start(spell: Mapping[str, Any], level_count: int,
                                       spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                                       ) -> List[Dict[str, Any]]:
-    """The counter-gated buff rows _extract_stat_buff_rows leaves out, the start value failing them."""
     if _not_a_self_buff(spell) or not spell.get("levels") or level_count <= 0:
         return []
     out = []
@@ -2887,7 +2844,6 @@ def _extract_stack_limit(spell: Mapping[str, Any]) -> Optional[int]:
 def _stack_limit_of_a_buff_cast_on_each_hit(spell: Mapping[str, Any],
                                             spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                                             ) -> Optional[int]:
-    """The stack cap of the grade a row casts on each fighter it hits, when it stacks a buff the spell counts."""
     caps: List[int] = []
     for level in spell.get("levels") or []:
         counted = {(_stat_buff_token(effect), _format_buff_value(effect.get("dice")))
@@ -2974,7 +2930,6 @@ def _label_state_aggregates(
     rows: Sequence[Mapping[str, Any]],
     aggregates: Sequence[Tuple[str, Sequence[int]]],
 ) -> List[Tuple[str, List[int]]]:
-    """Name each alternative after the state that gates it."""
     labelled: List[Tuple[str, List[int]]] = []
     for label, indexes in aggregates:
         if not label and indexes and indexes[0] < len(rows):
@@ -2988,7 +2943,6 @@ def _collapse_identical_aggregates(
     elements: Sequence[str],
     non_crit: Sequence[Sequence[str]],
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Collapse groups printing the same line; labelled groups never collapse."""
     if not aggregates or len(aggregates) < 2:
         return aggregates
 
@@ -3065,7 +3019,6 @@ CHILD_DEPTH = 3
 
 def _counter_starts(spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
                     counter_ids: Iterable[str]) -> Dict[str, int]:
-    """{counter id: the value its first grade sets it to}, read from the counter spell."""
     starts: Dict[str, int] = {}
     for counter in counter_ids:
         levels = ((spell_lookup or {}).get(int(counter)) or {}).get("levels") or []
@@ -3079,7 +3032,6 @@ def _counter_starts(spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
 def _previewed_counter_gate(spell: Mapping[str, Any], row: Mapping[str, Any],
                             spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                             ) -> Optional[Tuple[str, str, str]]:
-    """The counter gate a preview row stands for, read on the child spell the cast runs."""
     found: Set[Tuple[str, str, str]] = set()
     for grade_index, level in enumerate(spell.get("levels") or []):
         ranges = row.get("ranges") or []
@@ -3111,7 +3063,6 @@ def _previewed_counter_gate(spell: Mapping[str, Any], row: Mapping[str, Any],
 def _row_counter_gates(spell: Mapping[str, Any], rows: Sequence[Mapping[str, Any]],
                        spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                        ) -> List[Optional[Tuple[str, str, str]]]:
-    """The caster counter each row is gated on, from its own mask or the child spell its preview stands for."""
     gates: List[Optional[Tuple[str, str, str]]] = []
     for row in rows:
         own = CASTER_COUNTER_BRANCH.findall(str(row.get("situation") or ""))
@@ -3136,7 +3087,6 @@ def _label_counter_groups(
     spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
     read_at: Optional[Mapping[str, int]] = None,
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Name each alternative group after its counter gate, the starting one first."""
     if not aggregates or not any(gates):
         return aggregates
     base = len(gates)
@@ -3182,7 +3132,6 @@ def _label_counter_groups(
 
 def _counter_from_the_card(spell: Mapping[str, Any],
                            gates: Sequence[Optional[Tuple[str, str, str]]]) -> Dict[str, int]:
-    """{counter id: the value the card says the turn's target lands on}, checked on the card and the rows."""
     ankama_id = spell.get("ankama_id")
     if ankama_id not in COUNTER_FROM_THE_CARD:
         return {}
@@ -3211,7 +3160,6 @@ def _grade(spell: Optional[Mapping[str, Any]], grade: Any) -> Optional[Mapping[s
 
 
 def _step_of(effect: Mapping[str, Any], spell_lookup, gates) -> Optional[Tuple[str, int, Tuple[Tuple[str, str, str], ...]]]:
-    """(counter, step, gates) of a row raising or lowering a counter on the cast, else None."""
     counter = (effect.get("dice") or {}).get("min")
     if (effect.get("effect_id") not in COUNTER_STEP_EFFECT_IDS or effect.get("triggers") != "I"
             or not _is_a_counter(spell_lookup, counter)):
@@ -3223,7 +3171,6 @@ def _step_of(effect: Mapping[str, Any], spell_lookup, gates) -> Optional[Tuple[s
 
 def _counter_steps(spell_id: Any, level: Optional[Mapping[str, Any]], spell_lookup, gates=(), depth=0
                    ) -> List[Tuple[str, int, Tuple[Tuple[str, str, str], ...]]]:
-    """[(counter, step, gates)] a cast of this level makes, in order, with the gates each needs."""
     out: List[Tuple[str, int, Tuple[Tuple[str, str, str], ...]]] = []
     for effect in (level or {}).get("effects") or []:
         if effect.get("triggers") != "I" or _client_only(effect):
@@ -3251,7 +3198,6 @@ _AP_STEPS_CACHE: Dict[int, Dict[Any, List[Tuple[int, Tuple[Tuple[str, str, str],
 
 
 def _ap_steps_by_spell(spell_lookup) -> Dict[Any, List[Tuple[int, Tuple[Tuple[str, str, str], ...]]]]:
-    """{spell id: [(AP, counter gates)]}, the rows changing a spell's AP cost at some counter values."""
     found = _AP_STEPS_CACHE.get(id(spell_lookup))
     if found is not None:
         return found
@@ -3280,7 +3226,6 @@ def _turn_counter(spell: Mapping[str, Any], row_gates: Sequence[Optional[Tuple[s
                   buff_rows: Sequence[Tuple[int, Mapping[str, Any]]], level_count: int,
                   spell_lookup, read_at: Mapping[str, int],
                   row_values: Sequence[Any] = ()) -> Optional[Dict[str, Any]]:
-    """{id, start, faces, buffs, ap, moves} of the caster counter the spell reads or moves, else None."""
     moves = [_counter_steps(spell.get("ankama_id"), level, spell_lookup)
              for level in (spell.get("levels") or [])[:level_count]]
     faces: Dict[Tuple[Tuple[str, str, str], ...], List[int]] = {}
@@ -3328,7 +3273,6 @@ def _turn_counter(spell: Mapping[str, Any], row_gates: Sequence[Optional[Tuple[s
 
 
 def _counter_branches(spell: Mapping[str, Any]) -> Dict[str, Set[str]]:
-    """{counter id: the values the bound scripts branch on}, read from their caster masks."""
     branches: Dict[str, Set[str]] = {}
     for script in spell.get("bound_scripts") or []:
         for counter, sign, value in CASTER_COUNTER_BRANCH.findall(
@@ -3365,7 +3309,6 @@ def _build_previewed_counter_aggregates(
     total_row_count: int,
     spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Preview rows each gated on its own value of one caster counter: the rows are its cases."""
     if len(rows) < 2:
         return None
     gates = _row_counter_gates(spell, rows, spell_lookup)
@@ -3380,7 +3323,6 @@ def _build_previewed_counter_aggregates(
 
 
 def _one_distance_from_the_centre(situation: Any) -> Optional[int]:
-    """The distance a point or a ring zone covers, None for a zone covering several."""
     _mask, _sep, zone = str(situation or "").partition("|")
     try:
         shape, size, inner = (int(part) for part in zone.split(","))
@@ -3427,7 +3369,6 @@ def _build_situation_aggregates(
 
 
 def _split_on_target_condition(situation: Optional[str], pattern: str) -> Optional[Tuple[bool, str, str]]:
-    """(target meets it, token parameter, rest of the situation), or None without the token."""
     mask, _sep, zone = str(situation or "").partition("|")
     tokens = [token.strip() for token in mask.split(",") if token.strip()]
     for position, token in enumerate(tokens):
@@ -3496,7 +3437,6 @@ def _build_summon_target_aggregates(
 
 
 def _mask_letters_and_hit(row: Mapping[str, Any]) -> Tuple[frozenset, Tuple[Any, ...]]:
-    """(target letters, what else the row shares with the other targets of its hit)."""
     mask, _sep, zone = str(row.get("situation") or "").partition("|")
     tokens = [token.strip() for token in mask.split(",") if token.strip()]
     letters = frozenset(token for token in tokens if len(token) == 1)
@@ -3509,7 +3449,6 @@ def _rows_only_on_allies(
     normal_rows: Sequence[Mapping[str, Any]],
     crit_rows: Sequence[Mapping[str, Any]],
 ) -> Dict[int, str]:
-    """{index: "on_ally"} for a hit's row on allies whose twin row lands on enemies."""
     on_enemies = set()
     for row in normal_rows:
         letters, hit = _mask_letters_and_hit(row)
@@ -3531,7 +3470,6 @@ def _rows_only_on_allies(
 
 
 def _check_hand_held_ally_rows(ankama_id, normal_rows, listed):
-    """Stop when a row held by hand as an ally row is not an ally-only row with an enemy twin of the same hit."""
     if not listed or not normal_rows or ankama_id in ALLY_ROWS_WITHOUT_AN_ENEMY_TWIN:
         return
     for idx, trigger in listed.items():
@@ -3585,7 +3523,6 @@ def _drawn_groups(
     rows: Sequence[Mapping[str, Any]],
     critical: bool,
 ) -> Optional[Dict[int, Any]]:
-    """{row index: effect group} for the rows an effect with a chance writes; None if one is ambiguous."""
     groups: Dict[int, Any] = {}
     for level_idx, level in enumerate(spell.get("levels") or []):
         for effect in level.get("critical_effects" if critical else "effects") or []:
@@ -3612,7 +3549,6 @@ def _drawn_groups(
 
 
 def _draw_odds(spell: Mapping[str, Any], critical: bool) -> List[Dict[Any, float]]:
-    """Per level, {effect group: the chances of its effects added up}."""
     odds = []
     for level in spell.get("levels") or []:
         chances: Dict[Any, float] = {}
@@ -3629,7 +3565,6 @@ def _drawn_runs(
     rows: Sequence[Mapping[str, Any]],
     crit_rows: Sequence[Mapping[str, Any]],
 ) -> Tuple[Optional[List[List[int]]], Optional[str]]:
-    """(one run per kind of row, one face per effect group a cast draws, the hits first; why not)."""
     drawn = _drawn_groups(spell, rows, critical=False)
     if drawn is None:
         return None, "an effect matches no single row"
@@ -3671,7 +3606,6 @@ def _alike_but_for_the_element(
     rows: Sequence[Mapping[str, Any]],
     crit_rows: Sequence[Mapping[str, Any]],
 ) -> bool:
-    """True when the rows differ by their element only, one row per element."""
     def shape(row):
         return (bool(row.get("heals")), bool(row.get("steals")), row.get("situation"),
                 row.get("triggers"), tuple(row.get("ranges") or ()))
@@ -3715,7 +3649,6 @@ def _pair_buffs_with_their_draw(
     buff_rows: Sequence[Mapping[str, Any]],
     base_row_count: int,
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Each buff drawn with a face joins that face, so the cast lands one hit and its own buff."""
     if not aggregates or not drawn_runs or len(drawn_runs) != 1 or not drawn:
         return aggregates
     run = drawn_runs[0]
@@ -3751,7 +3684,6 @@ def _own_base_damage_boosts(effects, ankama_id) -> List[Mapping[str, Any]]:
 
 def _boost_after_a_skipped_turn(spell: Mapping[str, Any], damage: Mapping[str, Any],
                                 level_count: int) -> Tuple[Optional[List[int]], Optional[str]]:
-    """(boost per grade of a listed spell's cast two turns later with no recast between, else None; why an unlisted one misreads)."""
     ankama_id = spell.get("ankama_id")
     levels = sorted(spell.get("levels") or [],
                     key=lambda lvl: ((lvl.get("grade") or 0), (lvl.get("level_id") or 0)))
@@ -3808,7 +3740,6 @@ def _boost_after_a_skipped_turn(spell: Mapping[str, Any], damage: Mapping[str, A
 
 
 def _boosted_copy(row: Mapping[str, Any], per_grade: Sequence[int]) -> Dict[str, Any]:
-    """The row as the boosted cast lands it, each grade's range raised by its boost."""
     raised = dict(row)
     ranges = []
     for index, literal in enumerate(row.get("ranges") or []):
@@ -3820,7 +3751,6 @@ def _boosted_copy(row: Mapping[str, Any], per_grade: Sequence[int]) -> Dict[str,
 
 def _one_boost_for_the_next_casts(spell: Mapping[str, Any], damage: MutableMapping[str, Any],
                                   level_count: int) -> Optional[str]:
-    """A listed spell's one boost of its next casts as a one-stack ladder; why an unlisted one misreads."""
     ankama_id = spell.get("ankama_id")
     levels = sorted(spell.get("levels") or [],
                     key=lambda lvl: ((lvl.get("grade") or 0), (lvl.get("level_id") or 0)))
@@ -3870,7 +3800,6 @@ def _caster_lacks(mask) -> set:
 
 def _one_stack_from_its_own_state(spell: Mapping[str, Any], damage: MutableMapping[str, Any],
                                   level_count: int) -> Optional[str]:
-    """A listed spell's damage boost, locked by the caster state it gives, as a one-stack ladder; why an unlisted one misreads."""
     ankama_id = spell.get("ankama_id")
     levels = sorted(spell.get("levels") or [],
                     key=lambda lvl: ((lvl.get("grade") or 0), (lvl.get("level_id") or 0)))
@@ -3931,7 +3860,6 @@ def _recast_caps_from_max_stack(spell: Mapping[str, Any], damage: MutableMapping
                                 level_count: int,
                                 spell_lookup: Optional[Mapping[int, Mapping[str, Any]]] = None
                                 ) -> None:
-    """A listed growing spell's template with no stack cap, capped at the max_stack of the grade that applies each grade's boost."""
     ankama_id = spell.get("ankama_id")
     template = damage.get("stackable_damage")
     if (ankama_id not in RECAST_STACKS or ankama_id in ONE_BOOST_RECASTS or not template
@@ -3951,7 +3879,6 @@ def _recast_caps_from_max_stack(spell: Mapping[str, Any], damage: MutableMapping
 
 def _boost_from_a_card_drawn(spell: Mapping[str, Any], damage: MutableMapping[str, Any], level_count: int,
                              spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]) -> None:
-    """A listed spell's boost of its later casts, given once by the card its cast draws, as a one-stack ladder."""
     ankama_id = spell.get("ankama_id")
     if ankama_id not in _MODERN_CARD_RECASTS or ankama_id not in RECAST_STACKS:
         return
@@ -3981,7 +3908,6 @@ def _boost_from_a_card_drawn(spell: Mapping[str, Any], damage: MutableMapping[st
 
 def _boosts_for_the_rest_of_the_turn(spell: Mapping[str, Any], damage: MutableMapping[str, Any],
                                      level_count: int) -> None:
-    """A listed spell's boost of its later casts this turn as a ladder of one Stack per cast."""
     ankama_id = spell.get("ankama_id")
     if ankama_id not in TURN_LONG_RECASTS or ankama_id not in RECAST_STACKS:
         return
@@ -4021,7 +3947,6 @@ def _boosts_for_the_rest_of_the_turn(spell: Mapping[str, Any], damage: MutableMa
 
 def _boosts_on_a_later_cast(spell: Mapping[str, Any], damage: Mapping[str, Any],
                             level_count: int) -> Tuple[List[Tuple[str, List[int]]], Optional[str]]:
-    """([(trigger, boost per grade)] one cast leaves on the spell's later casts, read from its delayed boosts of itself; why they misread)."""
     ankama_id = spell.get("ankama_id")
     levels = sorted(spell.get("levels") or [],
                     key=lambda lvl: ((lvl.get("grade") or 0), (lvl.get("level_id") or 0)))
@@ -4076,7 +4001,6 @@ def _boosts_on_a_later_cast(spell: Mapping[str, Any], damage: Mapping[str, Any],
 
 def _state_boost_shape(effects: Sequence[Mapping[str, Any]], ankama_id: Any,
                        spell_lookup: Mapping[int, Mapping[str, Any]]) -> Optional[int]:
-    """The boost a spell cast only on a target at a state gives these rows before their hit, if nothing else raises them."""
     own = _own_base_damage_boosts(effects, ankama_id)
     hits = [index for index, effect in enumerate(effects)
             if (effect.get("effect_metadata") or {}).get("category") == 2]
@@ -4113,7 +4037,6 @@ def _state_boost_shape(effects: Sequence[Mapping[str, Any]], ankama_id: Any,
 def _boost_from_a_target_state(spell: Mapping[str, Any], damage: Mapping[str, Any], level_count: int,
                                spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                                ) -> Optional[List[int]]:
-    """Boost per grade a listed spell's casts take once one of them lands on a target at a state."""
     ankama_id = spell.get("ankama_id")
     quote = BOOSTS_FROM_A_TARGET_STATE.get(ankama_id)
     if quote is None:
@@ -4141,14 +4064,12 @@ def _boost_from_a_target_state(spell: Mapping[str, Any], damage: Mapping[str, An
 
 
 def _recast_ladder(aggregates, conditional) -> List[Tuple[str, List[int]]]:
-    """The groups the casts of a growing spell land in turn; groups of held-back rows stay out."""
     held = set(conditional or {})
     return [(label, list(indices)) for label, indices in aggregates or []
             if not set(indices) <= held]
 
 
 def _removes_its_own_effects(spell: Mapping[str, Any]) -> bool:
-    """Whether every grade's cast removes what the spell's earlier casts left on the enemy."""
     ankama_id = spell.get("ankama_id")
     levels = spell.get("levels") or []
     return bool(levels) and all(
@@ -4168,7 +4089,6 @@ def _gate_states(mask) -> Tuple[set, set]:
 
 
 def _recast_gates_follow_the_casts(spell: Mapping[str, Any], ladder, rows, late) -> bool:
-    """Whether the groups, in order, are gated by the states the cast before leaves on the enemy."""
     masks = []
     for _label, indices in ladder:
         own = [index for index in indices if index not in late]
@@ -4191,7 +4111,6 @@ def _recast_gates_follow_the_casts(spell: Mapping[str, Any], ladder, rows, late)
 
 
 def _held_rows_apart(aggregates, held):
-    """The groups without the state that gates them, each held-back row in a group of its own."""
     ladder = [("" if label.startswith("State ") else label,
                [index for index in indices if index not in held] or list(indices))
               for label, indices in aggregates]
@@ -4200,7 +4119,6 @@ def _held_rows_apart(aggregates, held):
 
 
 def _label_the_recast_ladder(spell: Mapping[str, Any], aggregates, conditional):
-    """A listed growing spell's unlabelled cast groups named Stack 0, Stack 1, ... in cast order."""
     if spell.get("ankama_id") not in RECAST_STACKS or not aggregates:
         return aggregates
     held = set(conditional or {})
@@ -4220,7 +4138,6 @@ def _label_the_recast_ladder(spell: Mapping[str, Any], aggregates, conditional):
 
 
 def _portal_buff_values(level: Mapping[str, Any], token: str) -> Tuple[List[int], List[int]]:
-    """(values through a portal, values cast directly) of one buff token on a level."""
     through: List[int] = []
     direct: List[int] = []
     for effect in level.get("effects") or []:
@@ -4238,7 +4155,6 @@ def _portal_buff_values(level: Mapping[str, Any], token: str) -> Tuple[List[int]
 
 
 def _buffs_with_a_portal_twin(spell: Mapping[str, Any]) -> Set[str]:
-    """Buff tokens a level lists both through a portal and cast directly."""
     tokens = {_stat_buff_token(effect) for level in spell.get("levels") or []
               for effect in level.get("effects") or []} - {None}
     return {token for token in tokens
@@ -4247,7 +4163,6 @@ def _buffs_with_a_portal_twin(spell: Mapping[str, Any]) -> Set[str]:
 
 
 def _label_the_portal_buffs(spell: Mapping[str, Any], aggregates, elements, non_crit):
-    """The counted buff rows grouped under the label that says they are the portal's value."""
     ankama_id = spell.get("ankama_id")
     twins = _buffs_with_a_portal_twin(spell)
     if not twins:
@@ -4274,7 +4189,6 @@ def _label_the_portal_buffs(spell: Mapping[str, Any], aggregates, elements, non_
 
 def _stacks_on_recast(spell: Mapping[str, Any], aggregates, conditional, delayed,
                       rows=()) -> bool:
-    """Whether each cast of the turn lands the next Stack group, checked on the listed spells."""
     ankama_id = spell.get("ankama_id")
     quote = RECAST_STACKS.get(ankama_id)
     if quote is None:
@@ -4314,7 +4228,6 @@ def _states_held(effect: Mapping[str, Any]) -> frozenset:
 
 def _raises_by_hand(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]],
                     seen: Set[int]) -> Set[Tuple[frozenset, int, int]]:
-    """{(states asked, spell, base damage it gains)} of a level and of every level it runs."""
     found = set()
     for effect in _rows_the_game_runs(level):
         if effect.get("effect_id") == MP_DAMAGE_EFFECT_ID:
@@ -4327,7 +4240,6 @@ def _raises_by_hand(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping
 
 def _drawn_hits_at(level: Mapping[str, Any], key: str, spell_lookup: Mapping[int, Mapping[str, Any]],
                    label: str) -> Tuple[int, Dict[str, List[List[int]]]]:
-    """(draws, {element: [[base damage, draws landing it], ...]}) of a cast with an empty hand."""
     deck, taken, hits = None, 0, {}
     for effect in _rows_the_game_runs(level, key):
         run = _level_run(effect, spell_lookup)
@@ -4378,7 +4290,6 @@ def _drawn_hits_at(level: Mapping[str, Any], key: str, spell_lookup: Mapping[int
 def _drawn_hits(spell: Mapping[str, Any], rows: Sequence[Mapping[str, Any]],
                 crit_rows: Sequence[Mapping[str, Any]],
                 spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]) -> Optional[Dict[str, Any]]:
-    """What each row of a spell that draws cards lands, checked against the least and the most its card shows."""
     if not _checked_quote(spell, DRAWN_HANDS):
         return None
     label = "spell %s" % spell.get("ankama_id")
@@ -4403,7 +4314,6 @@ def _build_one_element_aggregates(
     total_row_count: int,
     buff_rows: Sequence[Mapping[str, Any]] = (),
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Rows alike but for their element are the faces of one hit, each with the characteristic of its element; the hits first."""
     ankama_id = spell.get("ankama_id")
     quote = ONE_ELEMENT_FACES.get(ankama_id)
     if quote is None:
@@ -4446,7 +4356,6 @@ def _build_one_element_aggregates(
 def _give_the_rows_of_the_spell_run(spell: Mapping[str, Any], rows: Sequence[Dict[str, Any]],
                                     spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
                                     critical: bool) -> None:
-    """Writes on the cast row and the pushback row what the spell the cast runs deals."""
     ankama_id = spell.get("ankama_id")
     child_id = HIT_BY_ANOTHER_SPELL.get(ankama_id)
     if child_id is None or not spell_lookup:
@@ -4462,7 +4371,6 @@ def _give_the_rows_of_the_spell_run(spell: Mapping[str, Any], rows: Sequence[Dic
                 and _lands_on_cast(effect.get("triggers")) == on_cast}
 
     def hit(effects, element):
-        """The one damage range of a grade, or of the grades it runs at once."""
         for _step in grades:
             dice = [effect["dice"] for effect in effects
                     if ELEMENT_ID_TO_TOKEN.get(effect.get("effect_element")) == element]
@@ -4488,7 +4396,6 @@ def _give_the_rows_of_the_spell_run(spell: Mapping[str, Any], rows: Sequence[Dic
 
 def _rows_run_on_a_summon(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]],
                           key: str) -> List[Dict[str, Any]]:
-    """The rows of the spell each rank runs on the summon RUN_ON_A_SUMMON names, rank by rank."""
     child_id, mask = RUN_ON_A_SUMMON.get(spell.get("ankama_id")) or (None, None)
     if child_id is None or not spell_lookup:
         return []
@@ -4509,7 +4416,6 @@ def _rows_run_on_a_summon(spell: Mapping[str, Any], spell_lookup: Optional[Mappi
 
 def _runes_triggered(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                      ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """(hit rows, caster buff rows), one of each per rune, of a cast triggering the runes of its caster."""
     if not spell_lookup or not _checked_quote(spell, RUNES_TRIGGERED):
         return [], []
     levels = spell.get("levels") or []
@@ -4565,13 +4471,11 @@ def _runes_triggered(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[in
 
 def _held_hand_entry(spell: Mapping[str, Any], level_requirements: Sequence[int],
                      spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]) -> Optional[SpellEntry]:
-    """The entry of a spell listed in HELD_HANDS: each hand a group named by its state, its best or worst element hits as faces."""
     if not _checked_quote(spell, HELD_HANDS):
         return None
     levels = spell.get("levels") or []
 
     def read(key):
-        """{state: [(element or label, [range per level])]} in the order of the file."""
         hands: Dict[int, List[Tuple[str, List[str]]]] = {}
         for position, level in enumerate(levels):
             landed: Dict[int, int] = {}
@@ -4638,7 +4542,6 @@ def _worst_element_rows(
     spell: Mapping[str, Any],
     critical: bool,
 ) -> List[Dict[str, Any]]:
-    """One row per element for the one hit each grade writes in the caster's worst element; [] otherwise."""
     per_level = []
     for level in spell.get("levels") or []:
         hits = []
@@ -4681,7 +4584,6 @@ def _with_worst_element_faces(
     worst_indexes: Sequence[int],
     total_row_count: int,
 ) -> List[Tuple[str, List[int]]]:
-    """The worst-element rows as the faces of one hit, after the groups already built."""
     worst = set(worst_indexes)
     kept = [(label, list(indexes)) for label, indexes in (aggregates or [])
             if not worst & set(indexes)]
@@ -4694,7 +4596,6 @@ def _with_worst_element_faces(
 
 def _poisons_through_a_portal(spell: Mapping[str, Any],
                               rows: Sequence[Mapping[str, Any]]) -> Dict[int, str]:
-    """{index: token} of the poison rows only a cast through a portal lays."""
     if not PORTAL_POISONS_WAIT:
         return {}
     found = {idx: PORTAL_POISONS[row["triggers"]] for idx, row in enumerate(rows)
@@ -4710,7 +4611,6 @@ def _listed_waits_drawn(
     aggregates: List[Tuple[str, List[int]]],
     listed: Optional[Mapping[int, str]],
 ) -> List[Tuple[str, List[int]]]:
-    """Listed held-back rows outside every group, each in a group of its own."""
     covered = {idx for _label, indexes in aggregates for idx in indexes}
     apart = [("", [idx]) for idx in sorted(listed or {}) if idx not in covered]
     return list(aggregates) + apart if apart else aggregates
@@ -4720,7 +4620,6 @@ def _twins_of_another_kind_drawn(
     aggregates: List[Tuple[str, List[int]]],
     rows: Sequence[Mapping[str, Any]],
 ) -> List[Tuple[str, List[int]]]:
-    """The heals and the steals left out of the groups for sharing the numbers of a hit, each in a group of its own."""
     def kind(idx):
         row = rows[idx]
         return (row.get("element"), bool(row.get("steals")), bool(row.get("heals")), tuple(row.get("ranges") or ()))
@@ -4741,7 +4640,6 @@ def _split_the_one_state_on_its_target(
     rows: Sequence[Mapping[str, Any]],
     aggregates: Sequence[Tuple[str, Sequence[int]]],
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """States landing the same hit collapsed to one; split that hit on its target like a stateless one."""
     own = [list(indexes) for _label, indexes in aggregates
            if indexes and indexes[0] < len(rows)]
     if len(own) != 1:
@@ -4798,7 +4696,6 @@ def _name_the_hit_of_a_caster_state(
     groups: Mapping[Any, Sequence[int]],
     rows: Sequence[Mapping[str, Any]],
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Heads the best-element hit a caster in a state lands in place of the plain one with that state."""
     if not aggregates or len(groups) != 2:
         return aggregates
     asked = [{tuple(CASTER_STATE_IN_MASK.findall(str(rows[idx].get("situation") or "")))
@@ -4817,7 +4714,6 @@ def _with_the_other_state_together(
     aggregates: Optional[List[Tuple[str, List[int]]]],
     rows: Sequence[Mapping[str, Any]],
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """The rows a caster in another state lands in place of its best-element hit, as one group named after that state."""
     if not aggregates:
         return aggregates
     asked = [_state_token(row.get("state_group")) for row in rows]
@@ -4835,7 +4731,6 @@ def _block_aggregates(
     non_crit: Sequence[Sequence[str]],
     elements: Sequence[str],
 ) -> Optional[List[Tuple[str, List[int]]]]:
-    """Groups of one placed thing's rows, the same cases as a spell's own rows."""
     count = len(rows)
     aggregates = _build_best_element_aggregates(
         _extract_best_element_groups(rows), count, count)
@@ -4860,7 +4755,6 @@ def _append_placed_blocks(
     aggregates: Optional[Sequence[Tuple[str, List[int]]]],
 ) -> Tuple[Optional[List[List[str]]], Optional[List[bool]], Optional[List[bool]],
            List[Tuple[str, List[int]]], Dict[int, str], Dict[int, str]]:
-    """The placed things' rows after the spell's own, each block a labelled group."""
     own_count = len(non_crit)
     groups: List[Tuple[str, List[int]]] = [
         (label, list(indexes)) for label, indexes in (aggregates or [])]
@@ -4924,7 +4818,6 @@ def _append_placed_blocks(
 
 
 def _own_ap_cost_rows(spell: Mapping[str, Any]) -> List[List[Mapping[str, Any]]]:
-    """Per level, the rows raising the spell's own AP cost."""
     return [[effect for key in ("effects", "critical_effects") for effect in level.get(key) or []
              if effect.get("effect_id") == RAISES_ITS_AP_COST_EFFECT_ID
              and (effect.get("dice") or {}).get("min") == spell.get("ankama_id")]
@@ -4932,14 +4825,12 @@ def _own_ap_cost_rows(spell: Mapping[str, Any]) -> List[List[Mapping[str, Any]]]
 
 
 def _unlisted_ap_cost_growth(spell: Mapping[str, Any]) -> Optional[str]:
-    """Why an unlisted spell whose casts raise its own AP cost misreads."""
     if spell.get("ankama_id") in AP_COST_GROWS or not any(_own_ap_cost_rows(spell)):
         return None
     return "its casts raise its own AP cost, which no table lists"
 
 
 def _ap_cost_growth(spell: Mapping[str, Any]) -> Optional[Tuple[List[int], List[int]]]:
-    """(AP each cast adds to the later casts of its turn, casts that add it) per level of a listed spell."""
     ankama_id = spell.get("ankama_id")
     levels = spell.get("levels") or []
     rows = _own_ap_cost_rows(spell)
@@ -4971,7 +4862,6 @@ def _ap_cost_growth(spell: Mapping[str, Any]) -> Optional[Tuple[List[int], List[
 
 def _caster_ap_rows(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping[str, Any]]
                     ) -> List[Tuple[Mapping[str, Any], int]]:
-    """[(AP row, casts whose gain stands at once, 0 for no limit)] a level lands on its caster on cast, through the spells it casts on the caster."""
     out = []
     for effect in level.get("effects") or []:
         if (effect.get("effect_id") not in CASTS_A_SPELL_EFFECT_IDS
@@ -4994,7 +4884,6 @@ def _caster_ap_rows(level: Mapping[str, Any], spell_lookup: Mapping[int, Mapping
 
 def _ap_gain(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
              ) -> Optional[Tuple[List[int], List[int]]]:
-    """(AP each cast gives back to its caster at once, casts whose gain stands at once) per level of a listed spell."""
     ankama_id = spell.get("ankama_id")
     quote = AP_GAIN_FROM_THE_CARD.get(ankama_id)
     if quote is None:
@@ -5051,7 +4940,6 @@ def _casting(spell: Mapping[str, Any], level_count: int,
 
 
 def _checked_quote(spell: Mapping[str, Any], listed: Mapping[int, str]) -> bool:
-    """Whether the spell is listed, its card still saying the words it was listed on."""
     quote = listed.get(spell.get("ankama_id"))
     if quote is None:
         return False
@@ -5062,7 +4950,6 @@ def _checked_quote(spell: Mapping[str, Any], listed: Mapping[int, str]) -> bool:
 
 
 def _rows_one_enemy_takes(spell: Mapping[str, Any], rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """The damage rows without the previews no hit stands behind and the copies on another zone."""
     if spell.get("ankama_id") in NO_HIT_PREVIEWS:
         kept = [row for row in rows
                 if not NO_SUCH_MONSTER_MASK.search(str(row.get("situation") or "").split("|")[0])]
@@ -5091,7 +4978,6 @@ def _rows_one_enemy_takes(spell: Mapping[str, Any], rows: List[Dict[str, Any]]) 
 
 
 def _poison_with_its_hit(rows: Sequence[Mapping[str, Any]], aggregates):
-    """The groups whose mask needs the same states as one, the first cast finding no poison."""
     merged: Dict[Any, List[int]] = {}
     for _label, indices in aggregates:
         row = rows[indices[0]] if indices[0] < len(rows) else None
@@ -5102,7 +4988,6 @@ def _poison_with_its_hit(rows: Sequence[Mapping[str, Any]], aggregates):
 
 def _planted_hit(spell: Mapping[str, Any], level_count: int, spell_lookup
                  ) -> Optional[Tuple[str, List[str], Dict[str, Any]]]:
-    """(element, range per level, counter) of the hit the cast sets off where an earlier one planted, or None."""
     for child_id, state in PLANTED_ON_THE_TARGET.items():
         if spell.get("ankama_id") == child_id:
             continue
@@ -5132,7 +5017,6 @@ def _planted_hit(spell: Mapping[str, Any], level_count: int, spell_lookup
 
 
 def _carry_states(spell: Mapping[str, Any]) -> Optional[Dict[str, List[List[int]]]]:
-    """What each level asks and moves of the fighter carried and of the drunk state."""
     try:
         from .generate_defense_spells import criterion_states
     except ImportError:
@@ -5155,7 +5039,6 @@ def _carry_states(spell: Mapping[str, Any]) -> Optional[Dict[str, List[List[int]
 
 def build_state_casts_map(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
                           known_by_class: Mapping[str, Set[Any]]) -> Dict[str, List[Dict[str, Any]]]:
-    """{class: the spells outside DAMAGE_SPELLS that pick up the fighter a throw asks for}."""
     out: Dict[str, List[Dict[str, Any]]] = {}
     for class_name, book in _class_books(class_data).items() if CARRY_READ else ():
         for spell in all_spells:
@@ -5189,7 +5072,6 @@ def _states_swapped_by(helper: Mapping[str, Any]) -> List[int]:
 def _state_swapped_in(level: Mapping[str, Any],
                       spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                       ) -> Tuple[List[int], List[int]]:
-    """(the mask state a level puts on, the ones it swaps between), both empty for a cast that puts on none."""
     effects = level.get("effects") or []
     swapped: List[int] = []
     for effect in effects:
@@ -5204,7 +5086,6 @@ def _state_swapped_in(level: Mapping[str, Any],
 def _mask_states(spell: Mapping[str, Any],
                  spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                  ) -> Optional[Dict[str, List[List[int]]]]:
-    """The mask states each level is cast in, and the one a mask puts on in place of the others."""
     try:
         from .generate_defense_spells import criterion_states
     except ImportError:
@@ -5599,7 +5480,6 @@ def _attach_special_buff_scaling(
 
 
 def _final_raises(level, spell_lookup, by_a_summon=False, seen=frozenset()):
-    """{buff_final or buff_finalheals: {whether a summon of the caster is asked: percents}} one cast lands on it at once."""
     found: Dict[str, Dict[bool, Set[int]]] = {}
     for effect in level.get("effects") or []:
         if (_client_only(effect) or not _lands_on_cast(effect.get("triggers")) or effect.get("delay")
@@ -5623,7 +5503,6 @@ def _final_raises(level, spell_lookup, by_a_summon=False, seen=frozenset()):
 
 def _sacrifice_scaling(spell: Mapping[str, Any], spell_lookup: Optional[Mapping[int, Mapping[str, Any]]]
                        ) -> Optional[Dict[str, Any]]:
-    """The final percents a cast raises for each summon point it sacrifices, nothing without a summon, None when the summon's cost changes nothing."""
     raises = _final_raises((spell.get("levels") or [{}])[-1], spell_lookup or {})
     if not any(len(by_summon.get(True) or ()) > 1 for by_summon in raises.values()):
         return None
@@ -5866,7 +5745,6 @@ def render_ap_back(name: str, by_class: Mapping[str, Any]) -> List[str]:
 
 
 def _conditional_rows(ankama_id, elements, from_data=None):
-    """{row index: trigger} this spell holds back."""
     wanted = dict(from_data or {})
     wanted.update(CONDITIONAL_ROWS.get(ankama_id) or {})
     if not wanted:
@@ -5955,7 +5833,6 @@ def update_constants_file(path: Path, block: str) -> None:
     if start == -1 or end_marker_index == -1:
         raise RuntimeError("Auto-generated markers not found in dofus_constants.py")
     end = end_marker_index + len(AUTO_END)
-    # consume trailing newline(s)
     while end < len(text) and text[end] in "\r\n":
         end += 1
     existing_block = text[start:end]
@@ -5972,7 +5849,6 @@ CONSTANTS_BY_VERSION = {version: "dofus_constants%s.py" % suffix for version, su
 
 
 def _paths_match_version(args: argparse.Namespace) -> Optional[str]:
-    """Error message when the file names are not from --game-version."""
     suffix = SUFFIX_BY_VERSION.get(args.game_version)
     if suffix is None:
         return None

@@ -1,9 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The most a set can score when an exo the build asks for has only a piece removing its stat to go on.
-
-An exo may be left out, and moving it to a worn piece without a line of its stat changes no total. Placing
-exos on maluses therefore only adds the sets where, for some of the exos asked for, each needed below the cap of
-its stat, fewer worn pieces lack a line of one of those stats than there are exos."""
+"""Bounds the sets where the exos asked for outnumber the worn pieces free of their stats."""
 import weakref
 from collections import namedtuple
 from itertools import combinations
@@ -23,7 +19,6 @@ _pieces = weakref.WeakKeyDictionary()
 
 
 def pieces_of(structure):
-    """Each piece of the version as a Piece, read once per structure."""
     if structure not in _pieces:
         found = []
         for item in structure.get_available_items_list():
@@ -37,7 +32,7 @@ def pieces_of(structure):
 
 
 def most_on_a_malus(structure, model_input, asked):
-    """An upper bound of the weights' objective on those sets, for exos of the asked stats and pieces without a rune or a changed roll; None when a negative weight on a capped stat leaves it unknown."""
+    """None when a negative weight on a capped stat leaves the bound unknown."""
     version = structure.game_version
     weights = {key: value for key, value in model_input.objective_values.items()
                if key not in NON_STAT_WEIGHT_KEYS and value}
@@ -72,7 +67,6 @@ def most_on_a_malus(structure, model_input, asked):
 
 
 def _most(types, group, key, room):
-    """The most the pieces add with fewer of them free for the exos of group than it has, one removing a stat of it, and lines of key adding up to less than room."""
     best = {(0, False, 0): 0}
     for type_name, pieces in types.items():
         choices = {}
@@ -87,7 +81,7 @@ def _most(types, group, key, room):
 
 
 def _filled(best, choices, slots, distinct, limit):
-    """best, the most by (free pieces, malus worn, total), once the slots of one type are filled or left empty, with one prysmaradite at most."""
+    """best maps (free pieces, malus worn, total) to the most; one prysmaradite at most."""
     layers = [best] + [{} for _slot in range(slots)]
 
     def put(layer, state, kind, worth):
@@ -113,7 +107,6 @@ def _filled(best, choices, slots, distinct, limit):
 
 
 def _effects(structure, model_input):
-    """{item id: what the solver adds to the objective for its effect}, 0 when it takes away."""
     found = {}
     for key, entry in (load_effect_table(structure.game_version) or {'items': {}})['items'].items():
         item = (structure.get_item_by_id(int(key[len('site:'):])) if key.startswith('site:')
@@ -124,7 +117,6 @@ def _effects(structure, model_input):
 
 
 def _points_worth(version, model_input, weights):
-    """The most the characteristic points add, each on the tier that pays best."""
     left, worth = model_input.stat_points_to_distribute, 0
     tiers = [(max(weights.get(key, 0), 0) / price, price, width)
              for key, caps in get_soft_caps_for(version, model_input.char_class).items()

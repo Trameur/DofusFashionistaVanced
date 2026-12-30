@@ -5,7 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Staff-only dashboard with moderation and site tools; a non-admin gets a plain 404."""
+"""Non-admins get a plain 404"""
 import hashlib
 from collections import defaultdict
 from datetime import timedelta
@@ -26,7 +26,6 @@ from chardata.util import shared_build_path
 
 
 def _is_admin(request):
-    """Admin = a signed-in Django superuser."""
     return request_by_super_user(request)
 
 
@@ -40,7 +39,6 @@ def _reason_label(reason):
 
 
 def _build_url(build):
-    """Public shared-build URL, or None if the build isn't shared anymore."""
     if not build or not build.link_shared or build.deleted:
         return None
     return shared_build_path(build)
@@ -52,7 +50,6 @@ TABS = (('history', 'History'), ('overview', 'Overview'),
         ('import_failures', 'Import failures'), ('solver', 'Solver'),
         ('moderation', 'Moderation'), ('ads', 'Ads'), ('supporters', 'Supporters'))
 DEFAULT_TAB = 'history'
-#: The sections each tab computes, and only those
 TAB_SECTIONS = {'overview': ('overview',), 'versions': ('versions',),
                 'community': ('community',), 'pages': ('pages',), 'usage': ('usage',),
                 'imports': ('imports', 'exports'), 'solver': ('solver',)}
@@ -64,7 +61,6 @@ def _pending_report_count():
 
 
 def _moderation(week_ago):
-    """The reported comments, the recent feed and the at-a-glance numbers."""
     pending_comment_ids = list(
         CommentReport.objects.filter(processed=False)
         .values_list('comment_id', flat=True).distinct())
@@ -120,7 +116,6 @@ def _moderation(week_ago):
 
 
 def admin_tools(request, char_id=0):
-    """The shell with the active tab in place, or with fragment=1 only that tab's panel."""
     _require_admin(request)
 
     tab = request.GET.get('tab')
@@ -199,7 +194,6 @@ def admin_tools(request, char_id=0):
 
 
 def admin_history_json(request):
-    """The merged history as JSON, for the History tab."""
     _require_admin(request)
     response = JsonResponse(admin_history.payload(
         refresh=request.GET.get('refresh') == '1'))
@@ -208,7 +202,6 @@ def admin_history_json(request):
 
 
 def admin_live_json(request):
-    """Readers and robots who reported a page in the last 5 and 30 minutes, for the Overview tab."""
     _require_admin(request)
     response = JsonResponse(active_visitors.counts())
     response['Cache-Control'] = 'private, no-store'
@@ -221,7 +214,6 @@ PREVIEW_CACHE_SECONDS = 300
 
 
 def _preview_cache(refresh=False):
-    """Live, kept a few minutes in this process: the report describes this machine's cache, which a deploy rebakes."""
     from chardata.character_assets import bundle_dir, cache_dir, cache_report
     key = '%s:%s' % (PREVIEW_CACHE_KEY, hashlib.sha1(
         ('%s|%s' % (cache_dir(), bundle_dir())).encode('utf-8')).hexdigest())
@@ -259,7 +251,6 @@ VERSION_COLOURS['retrobeta'] = 'var(--ad-s7)'
 
 ESTIMATE_COLOUR = 'var(--ad-est)'
 ESTIMATE_NAME = 'estimated or corrected'
-#: Overview metrics that have estimated months before the first record
 FILLED_CHARTS = (('accounts', 'accounts_real'), ('builds', 'builds_real'))
 
 
@@ -268,7 +259,6 @@ def _month_label(month):
 
 
 def _estimated_months(period, version):
-    """{chart: [(label, value)]} of the estimated months before the first record, when they apply."""
     if period.key != 'all' or period.custom or period.approximate or version or period.unit != 'month':
         return {}
     first_month = period.buckets[0].strftime('%Y-%m')
@@ -281,7 +271,6 @@ def _estimated_months(period, version):
 
 
 def _with_estimates(series, estimates):
-    """Pad a series with zero bars where the estimates are, and the estimates with zero bars where it is."""
     return ([(label, 0) for label, _v in estimates] + list(series),
             list(estimates) + [(label, 0) for label, _v in series])
 
@@ -374,7 +363,6 @@ AD_SLOTS = ('home_top', 'footer', 'encyclopedia_inline', 'guide_inline',
 
 @require_POST
 def admin_ads_action(request):
-    """Turn the ads on or off and set the slot ids."""
     _require_admin(request)
     import json
     from django.core.cache import cache
@@ -417,7 +405,7 @@ def _posted_id(text):
 
 
 def _donation_action(action, posted):
-    """Decide a Ko-fi donation; one in another currency needs its coffees."""
+    """A donation in another currency needs its coffee count"""
     unknown = JsonResponse({'error': 'This donation was already decided. Reload the list.'}, status=404)
     donation_id = _posted_id(posted.get('donation'))
     if donation_id is None:
@@ -457,7 +445,6 @@ def _donation_action(action, posted):
 
 @require_POST
 def admin_supporter_action(request):
-    """Note a donation: action = add, set, remove, anonymous, link or remove_entry."""
     _require_admin(request)
     action = request.POST.get('action')
     if action in ('donation_link', 'donation_anonymous', 'donation_undo'):
@@ -523,7 +510,6 @@ def admin_supporter_action(request):
 
 @require_POST
 def admin_comment_action(request):
-    """Moderate a comment. action = delete | restore | dismiss_reports."""
     _require_admin(request)
 
     try:
@@ -550,7 +536,6 @@ def admin_comment_action(request):
 
 
 def provenance(request):
-    """Where the readers of the last 7 and 30 days came from."""
     _require_admin(request)
 
     from django.db.models import Sum

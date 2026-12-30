@@ -126,8 +126,7 @@ def _is_noise(line):
     return any(re.search(pattern, low) for pattern in NOISE_PATTERNS)
 
 
-# "0 unresolved" is the good news, not a warning. A keyword that a zero counts
-# is not a notice; the same keyword anywhere else still is.
+# "0 unresolved" is good news, not a notice
 _ZERO_COUNTED = re.compile(r'\b(?:0|no)\s+$')
 
 
@@ -147,8 +146,7 @@ def _is_notice(line):
 
 def get_env():
     env = os.environ.copy()
-    # Both spellings: the package root and the repository root. Scripts here
-    # disagree about which one they import through.
+    # Scripts import through either the package root or the repository root
     env['PYTHONPATH'] = os.pathsep.join(
         [str(ROOT), str(ROOT / 'fashionistapulp')])
     env['PYTHONIOENCODING'] = 'utf-8'
@@ -178,7 +176,6 @@ SPELL_LANGUAGES = ('fr', 'en', 'es', 'pt')
 
 
 def steps_after_client(args):
-    """The labels of every step that follows data/client, in running order."""
     labels = []
     if not args.skip_mirror:
         labels.append('data/mirror')

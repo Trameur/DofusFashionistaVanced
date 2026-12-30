@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Value equipment spell modifiers by their gain in best-turn damage."""
 
 import copy
 from itertools import combinations
@@ -49,7 +48,6 @@ def _reads(castable):
 
 
 def turn_changers(game_version, char_class, level):
-    """Return [(item IDs, {spell ID: [SpellModifier]})] for spells changed by wearable items."""
     key = (game_version, char_class, level)
     if key in _CHANGERS:
         return _CHANGERS[key]
@@ -86,7 +84,6 @@ def _castables(game_version, char_class, level, weapon, modifiers=None, reach=MI
 
 
 def _raises(elements):
-    """Return [(stat keys, step)] for the damage price checks."""
     out = [(tuple(elements), CHARACTERISTIC_STEP)] if elements else []
     out += [((ELEMENT_DAMAGE[element],), ELEMENT_DAMAGE_STEP) for element in elements]
     return out + [((key,), step) for key, step in PRICE_STEPS]
@@ -94,7 +91,6 @@ def _raises(elements):
 
 def turn_prices(game_version, char_class, level, stats, elements, ap, weapon=None,
                 reach=MIXED, distance=MIN_DISTANCE):
-    """Return (best-turn damage, {stat keys: damage gained per point})."""
     spells = _castables(game_version, char_class, level, weapon, reach=reach, distance=distance,
                         range_total=range_of(stats))
     base, order = best_turn(stats, spells, ap, game_version=game_version, caster_level=level,
@@ -128,7 +124,6 @@ def _modifiers(*changers):
 
 def item_gains(game_version, char_class, level, stats, elements, ap, weapon=None,
                reach=MIXED, distance=MIN_DISTANCE):
-    """Return ({item ID: damage gain}, {(item ID, item ID): overlap loss}, gains per stat point)."""
     worn_weapon = getattr(weapon, 'weapon', None)
     key = (game_version, char_class, level, tuple(sorted(stats.items())), elements, ap,
            getattr(worn_weapon, 'id', None), getattr(worn_weapon, 'element_maged', None),
@@ -168,7 +163,6 @@ def item_gains(game_version, char_class, level, stats, elements, ap, weapon=None
 
 def modifier_values(game_version, char_class, level, weights, stats, temporix=False,
                     weapon=None, reach=MIXED, distance=MIN_DISTANCE):
-    """Return (item values, pair overlap values), each keyed by item or pair and then by AP."""
     if not char_class or not level or not stats:
         return {}, {}
     elements = played_characteristics(weights)
@@ -190,7 +184,6 @@ def modifier_values(game_version, char_class, level, weights, stats, temporix=Fa
 
 
 def credited(modifier_values, modifier_overlaps, worn, ap):
-    """What the solver credits a set wearing the item ids in worn at ap."""
     worn = set(worn)
     return (sum(per_ap.get(ap, 0) for item_id, per_ap in (modifier_values or {}).items()
                 if item_id in worn)
@@ -231,7 +224,6 @@ def true_gain(char, solution, game_version, item_ids):
 
 
 def pays_at_the_true_turn(char, priced_input, found, reference):
-    """Check whether the panel damage gain covers the solver credit."""
     from chardata.spells_view import _weapon_castable
     game_version = get_current_game_version()
     values = priced_input.modifier_values or {}

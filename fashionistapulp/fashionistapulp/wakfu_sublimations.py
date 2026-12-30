@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Rules for Wakfu sublimations, gear states and class passives."""
-
 import collections
 import math
 import re
@@ -45,7 +43,6 @@ LEVEL_TERM = 'character level'
 WEAPON = 'HasWeaponType'
 _WEAPON_KEY = 'weapons of type '
 
-# State reports give total level, cap, counted level, condition result and {stat key: value}.
 StateReport = collections.namedtuple(
     'StateReport', 'summed cap counted family condition lines')
 
@@ -64,7 +61,6 @@ _OPERATORS = {
 
 
 def load():
-    """Return the generated data module, or None if it is missing."""
     try:
         from . import wakfu_special_items
     except ImportError:
@@ -73,7 +69,6 @@ def load():
 
 
 def read_options(structure, sublimations, passives):
-    """Return (sublimation mode, passive mode), raising ValueError for invalid options."""
     if sublimations is None:
         mode = NONE
     elif sublimations in MODES:
@@ -92,7 +87,6 @@ def read_options(structure, sublimations, passives):
 
 
 def read_opt_in(opt_in):
-    """Return {family: rate} for families E to H, with rates from 0 to 1."""
     out = {}
     for family, rate in dict(opt_in or {}).items():
         if family not in OPT_IN_FAMILIES or len(family) != 1:
@@ -125,7 +119,6 @@ def pattern_fits(pattern, colours):
 
 
 def colour_needs(pattern):
-    """Return a Counter by socket colour, ignoring the wildcard 0."""
     return collections.Counter(colour for colour in (pattern or ()) if colour)
 
 
@@ -139,7 +132,6 @@ def active_slots_open(level):
 
 
 def cast_limits():
-    """Return {spell ID: casts per target per turn}, with None for no limit or missing data."""
     limits = {}
     for ident, (turn, target, cooldown) in getattr(load(), 'SPELL_CASTS', {}).items():
         limits[ident] = 1 if cooldown else min(
@@ -154,7 +146,6 @@ def passive_of_class(entry, class_id, block=None):
 
 
 def passives_of(class_id, level):
-    """Return unlocked passive spell IDs in unlock order, including shared passives."""
     block = load()
     if block is None:
         return []
@@ -164,7 +155,6 @@ def passives_of(class_id, level):
 
 
 def special_kind(item):
-    """Return the special sublimation kind for the item's rarity, or None."""
     block = load()
     rarity = getattr(item, 'rarity', None)
     if block is None or rarity is None:
@@ -203,7 +193,6 @@ def _one_condition(condition, totals, level, class_id, weapon_types, at=None):
 
 
 def _text_holds(text, totals):
-    """Read a client condition formed by stat comparisons joined by and."""
     for part in (part.strip() for part in text.split(' and ')):
         match = _STAT_COMPARE.fullmatch(part)
         if match is None:
@@ -248,7 +237,6 @@ _CHARACTER_FUNCTIONS = ('GetLevel', 'IsBreed')
 
 
 def text_clauses(text):
-    """Return [(left key, operator, other key or None, number or None)], or None."""
     found = []
     for part in (part.strip() for part in text.split(' and ')):
         match = _STAT_COMPARE.fullmatch(part)
@@ -261,7 +249,6 @@ def text_clauses(text):
 
 
 def condition_kind(condition):
-    """Return STATIC, CLAUSES or UNSUPPORTED for a condition."""
     function, key, operator, _value = condition
     if function == 'text':
         return CLAUSES if text_clauses(key) is not None else UNSUPPORTED
@@ -275,7 +262,6 @@ def condition_kind(condition):
 
 
 def condition_clauses(condition, level=0):
-    """Return [({stat key: coefficient}, operator, bound)] with >= or <= on whole stat totals."""
     function, key, operator, value = condition
     if function == WEAPON:
         worn = {weapon_key(_types(value)): 1}
@@ -319,7 +305,7 @@ def _guarded(guards, holds):
 
 
 def share_at(p0, p1, e):
-    """Return the conversion share with float32 storage rounding removed."""
+    """round() removes the float32 storage error."""
     return round(float(effect_value((p0, p1), 0, e)), 6)
 
 
@@ -328,13 +314,11 @@ def level_share(p0, p1, at, level):
 
 
 def item_shares(item, level):
-    """Return [(stat key, value)] for item bonuses based on wearer level."""
     return [(key, level_share(percent, 0, 0, level))
             for key, percent in getattr(load(), 'ITEM_SHARES', {}).get(item, ())]
 
 
 def _lines_of(entry, at, holds, totals, level, late_pass=None):
-    """Return a Counter of stat lines, level shares and conversions at the counted level."""
     out = collections.Counter()
     if at <= 0:
         return out
@@ -364,8 +348,6 @@ def _lines_of(entry, at, holds, totals, level, late_pass=None):
 
 
 def converted_lines(entry, at, totals, level):
-    """Return a Counter of the lines of a state that converts these totals, None for a state
-    that also holds a condition or a line granted on placement."""
     if (entry.get('placed') or not is_plain({**entry, 'conversions': ()})
             or any(one[5] for one in entry['conversions'])):
         return None
@@ -397,7 +379,6 @@ def is_plain(entry):
 
 
 def sources_of(choices, block=None):
-    """Return ({state: [levels]}, [passive IDs]) for the selected effects."""
     block = block or load()
     levels = collections.defaultdict(list)
     spells = []
@@ -414,7 +395,6 @@ def sources_of(choices, block=None):
 
 
 def placed_lines(entry, at):
-    """Return a Counter of the stats a source grants on placement."""
     out = collections.Counter()
     for number in entry.get('placed', ()) if at > 0 else ():
         _family, key, p0, p1, _guards = entry['lines'][number]
@@ -423,7 +403,6 @@ def placed_lines(entry, at):
 
 
 def _counted_sources(choices, level, block):
-    """Return [(report key, entry, summed level, counted level)] for selected effects."""
     levels, spells = sources_of(choices, block)
     return [(state, block.STATES[state], sum(levels[state]),
              counted_level(levels[state], block.STATES[state]['cap']))
@@ -432,7 +411,6 @@ def _counted_sources(choices, level, block):
 
 
 def start_totals(choices, sheet_totals, level):
-    """Return the sheet stats plus state lines with no trigger."""
     out = collections.Counter(sheet_totals)
     block = load()
     for _key, entry, _summed, at in _counted_sources(choices, level, block) if block else ():
@@ -441,7 +419,7 @@ def start_totals(choices, sheet_totals, level):
 
 
 def fight_lines(choices, sheet_totals, level, class_id, opt_in=None, weapon_types=()):
-    """Return ({stat key: value}, {state: StateReport}). Passive reports use (PASSIVE, spell ID) keys."""
+    """Passive reports use (PASSIVE, spell id) keys."""
     block = load()
     read_opt_in(opt_in)
     total = collections.Counter()
@@ -472,7 +450,7 @@ def fight_lines(choices, sheet_totals, level, class_id, opt_in=None, weapon_type
 
 
 def most_added(key, level=None):
-    """Return the maximum fixed bonus from states and passives, excluding conversions."""
+    """Conversions are excluded."""
     block = load()
     if block is None:
         return 0

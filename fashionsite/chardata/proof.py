@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Whether a finished search says anything about the score the build shows today."""
 import copy
 import hashlib
 import logging
@@ -42,7 +41,6 @@ def _ordered(value):
 
 
 def _own_points(char):
-    """The characteristics the player set: the scrolls alone when the solver spends the points."""
     from chardata.models import CharBaseStats
     column = 'scrolled_value' if char.allow_points_distribution else 'total_value'
     rows = getattr(char, '_solution_base_stats', None)
@@ -53,7 +51,7 @@ def _own_points(char):
 
 
 def settings_key(char, copies=True):
-    """The build's settings a search answers, as one short key; copies off gives the key of a search that ignored how many copies of a ring the player owns."""
+    """copies=False gives the key of a search that ignored how many copies of a ring are owned."""
     from chardata.inventory_solver import (apply_inventory_restriction, get_effective_stat_overrides,
                                            get_inventory_solver_settings, rings_by_copies)
     from chardata.lock_forbid import get_all_exclusions_ids, get_inclusions_dict
@@ -104,14 +102,13 @@ def _since_the_search(char, minimal, weigh):
 
 
 def counts_more_than_the_weights(char):
-    """Whether a search of the build adds to its weights prices read on a first set."""
     from chardata.fashion_action import prices_spell_modifiers, solves_per_search
     from chardata.presets import counts_damage
     return solves_per_search(char) > 1 or (prices_spell_modifiers() and counts_damage(char))
 
 
 def proof_scope(char, minimal, weigh=True):
-    """HOLDS, ABOVE_ZERO, or why the finished search behind a stored set is no proof on the build's score; None for a search that did not finish. weigh=False leaves out the bound of malus_exos, too slow for each card of a list: UNKNOWN where only it could tell."""
+    """weigh=False skips the bound of malus_exos, too slow for each card of a list."""
     from chardata.solver_rules import _may_go_below_zero_resist, rules_of
     swapped = getattr(minimal, 'swapped', False)
     if getattr(minimal, 'proven', None) is not True and not swapped:
@@ -136,14 +133,12 @@ def proof_scope(char, minimal, weigh=True):
 
 
 def scope_if_finished(char, minimal, weigh=True):
-    """What proof_scope would say of a search stopped early: how far its bound or its tolerance reaches."""
     finished = copy.copy(minimal)
     finished.proven = True
     return proof_scope(char, finished, weigh)
 
 
 def stated_proof(char, minimal, reach=None, weigh=True):
-    """(proven, tolerance, above_zero) a view may state on the score shown, None for what does not hold on it; above_zero when it leaves out the sets with a % resistance below 0."""
     proven, tolerance = getattr(minimal, 'proven', None), getattr(minimal, 'tolerance', None)
     if proven is not True and not (proven is False and tolerance):
         return proven, None, False
@@ -155,5 +150,4 @@ def stated_proof(char, minimal, reach=None, weigh=True):
 
 
 def shown_proof(char, minimal):
-    """The (proven, tolerance) of stated_proof."""
     return stated_proof(char, minimal)[:2]

@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Smithmagic (forgemagie) rune data per game version."""
-
 import math
 
 from fashionistapulp.game_versions import main_game
@@ -238,7 +236,6 @@ _STATS_BY_VERSION['touchbeta'] = _TOUCHBETA_STATS
 
 
 def get_fm_stats(game_version):
-    """Stat key -> {density, rune, tiers, approx} for this game version."""
     return (_STATS_BY_VERSION.get(game_version)
             or _STATS_BY_RULESET[get_ruleset(game_version)])
 
@@ -248,7 +245,7 @@ def get_fm_stat(game_version, stat_key):
 
 
 def get_malus_weight(game_version, stat_key):
-    """The weight of one malus point, but for the last one, from -1 to 0, which weighs a full point."""
+    """The last malus point, from -1 to 0, weighs a full point."""
     full = get_fm_stat(game_version, stat_key)['density']
     if stat_key in FULL_WEIGHT_MALUSES:
         return full
@@ -256,7 +253,6 @@ def get_malus_weight(game_version, stat_key):
 
 
 def get_malus_ceiling(game_version, stat_key, best_roll):
-    """The highest value smithmagic gives a malus line."""
     full = get_fm_stat(game_version, stat_key)['density']
     point = get_malus_weight(game_version, stat_key)
     if (-best_roll - 1) * point + full <= OVER_WEIGHT_CAP + 0.001:
@@ -265,5 +261,4 @@ def get_malus_ceiling(game_version, stat_key, best_roll):
 
 
 def get_no_stat_runes(game_version):
-    """[{key, weight}] for the runes of this version that raise no stat."""
     return _NO_STAT_RUNES[get_ruleset(game_version)]

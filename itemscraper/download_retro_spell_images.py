@@ -76,7 +76,6 @@ GLYPH_MAX = 50
 
 
 def load_targets(spells_path):
-    """icon stem -> spell id for every spell the app displays."""
     by_class = json.loads(Path(spells_path).read_text(encoding='utf-8'))
     ids_by_name = {}
     for spells in by_class.values():
@@ -101,7 +100,6 @@ def _icon_path(name, dest=DEST):
 
 
 def release_paths(release=retro_release.MAIN):
-    """(icon folder, spells lang file, stencil cache, spell reference) of a release."""
     if not retro_release.is_beta(release):
         return DEST, LANG_SPELLS, STENCIL_CACHE, SPELL_REFERENCE
     raw = retro_release.raw_dir(release)
@@ -116,7 +114,6 @@ def _recipe(lang, sid):
 
 
 def recipes_that_changed(targets, lang, main_lang, files, main_files):
-    """The spells whose icon recipe or stencil clip is not main's."""
     from download_retro_monster_artworks import clip_differs
 
     changed = {}
@@ -131,7 +128,6 @@ def recipes_that_changed(targets, lang, main_lang, files, main_files):
 
 
 def fetch_from_mirror(sid):
-    """The mirror's 128px render as a 96x96 RGBA image, or None if it has none."""
     from PIL import Image
 
     req = urllib.request.Request(
@@ -149,7 +145,6 @@ def fetch_from_mirror(sid):
 
 
 def download_from_mirror(missing):
-    """Write what the mirror serves; returns the spells it did not have."""
     left = {}
     written = 0
     for name, sid in sorted(missing.items()):

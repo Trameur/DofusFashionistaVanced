@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""What the Wakfu result page shows of a stored set, read with one connection to the database."""
-
 import collections
 import contextlib
 import functools
@@ -103,14 +101,12 @@ SEARCH_SENTENCES = {
     EDITED: gettext_lazy('Some pieces were picked by hand: a new search may find a better set.'),
     IMPORTED: gettext_lazy('This set was imported: a search here may find a better one.'),
 }
-# The fan sources of the damage formula, named in wakfu_value_rules
 FORMULA_CREDITS = (('MethodWakfu', wakfu_value_rules.METHODWAKFU.rsplit(', ', 1)[1]),
                    ('WakForge', wakfu_value_rules.WAKFORGE.rsplit(', ', 1)[1]),
                    ('wakautosolver', wakfu_value_rules.WAKAUTOSOLVER.rsplit(', ', 1)[1]))
 
 
 def text_language(language):
-    """The language tag of game texts shown in another language than the page's, else ''."""
     return GAME_TEXT_LANGUAGE if language in ENGLISH_ONLY_LANGUAGES else ''
 
 
@@ -121,7 +117,6 @@ def _labels(_stamp, language):
 
 
 def stat_label(key, language):
-    """(label, whether it is a game text)."""
     if key in OTHER_LABELS:
         return str(OTHER_LABELS[key]), False
     return _labels(data._stamp(), language).get(key, key), True
@@ -148,7 +143,6 @@ Piece = collections.namedtuple('Piece', 'id name level type rarity gfx criteria'
 
 
 def read_pieces(conn, source, idents):
-    """{item id: Piece} of the ids the database still holds, removed items left out."""
     rows = _rows(conn, 'SELECT i.id, i.level, i.type, r.rarity, p.gfx, c.criteria'
                  ' FROM items i LEFT JOIN item_rarity r ON r.item = i.id'
                  ' LEFT JOIN item_picture p ON p.item = i.id'
@@ -159,7 +153,6 @@ def read_pieces(conn, source, idents):
 
 
 def piece_card(source, piece):
-    """The part of a piece a picker and a slot share."""
     image_url, is_placeholder = _picture(piece.name, piece.gfx)
     return {
         'id': piece.id, 'name': piece.name, 'level': piece.level,
@@ -173,7 +166,7 @@ def piece_card(source, piece):
 
 
 class Lines:
-    """Lines of items, states and spells for wanted [(container type, id)]; wearer is the character level."""
+    """wearer is the character level."""
 
     def __init__(self, source, wanted, wearer=0):
         self.source = source
@@ -254,7 +247,6 @@ class _Page:
         }
 
     def text(self, table, column, ident):
-        """A name of the client in the page's language, English when it has none."""
         if table not in self.names:
             self.names[table] = self.source.name_rows(table, column, self.ids[column])
         rows = self.names[table]
@@ -276,14 +268,12 @@ class _Page:
         return self.lines.of(container, ident, level)
 
     def not_fully_counted(self, kind, ident, lines):
-        """Whether the solver leaves out part of a sublimation or a passive."""
         if self.block is None:
             return True
         entries = self.block.PASSIVES if kind == 'passive' else self.block.STATES
         return wakfu_counted.counted(entries.get(ident), lines) != wakfu_counted.FULL
 
     def counted_for_the_first_turn(self, kind, ident):
-        """Whether what the table counts of a sublimation or a passive changes after the first turn."""
         entries = self.block.PASSIVES if kind == 'passive' else self.block.STATES
         return bool(entries.get(ident, {}).get('first_turn'))
 
@@ -349,7 +339,6 @@ class _Page:
         return out
 
     def states(self):
-        """Each sublimation once, with the level the pieces add up to."""
         self.source.prefetch_names('state', 'state_texts', 'state', self.ids['state'])
         out = []
         for (kind, ident), report in self.state_reports.items():
@@ -395,7 +384,6 @@ class _Page:
         return out
 
     def lowered(self):
-        """What takes a stat away at the start of the fight and what reads that stat then."""
         held = {}
         for ident, name, entries in (
                 [(ident, self.source.state_name(ident), 'STATES')
@@ -433,7 +421,6 @@ class _Page:
         return rows
 
     def headline(self):
-        """The main totals of a fight, each with its sheet value when it differs."""
         rows = []
         for key in MAIN:
             sheet, fight = self.number(key, False), self.number(key, True)
@@ -455,7 +442,6 @@ class _Page:
         return rows
 
     def resistance_range(self):
-        """The least and the greatest resistance percent of a fight, as one text."""
         shares = [row['fight_percent'] for row in self.resistances()]
         least, most = min(shares), max(shares)
         if least == most:
@@ -463,7 +449,7 @@ class _Page:
         return ('%d-%d%%' if least >= 0 else '%d / %d%%') % (least, most)
 
     def stats(self):
-        """The stats in groups; a one-element resistance or mastery holds the shared element part."""
+        """A one-element resistance or mastery holds the shared element part."""
         shown = set(MAIN) | set(MASTERIES) | set(RESISTANCES) | {
             'dmg_in_percent', 'res_in_percent', 'hp_percent'}
         keys = (set(self.solution.totals) | set(self.solution.sheet_totals)
@@ -488,7 +474,6 @@ class _Page:
         }
 
     def summons(self):
-        """The names of creatures no figure counts, and of those only the spells' texts count."""
         spells, creatures = self.summoned
         return {
             'summons': [self.spell(ident)['name'] for ident in spells],
@@ -497,7 +482,6 @@ class _Page:
         }
 
     def battleground_bonuses(self):
-        """Sets whose bonus the worn pieces reach but only a battleground gives, when not counted."""
         if self.solution.battleground:
             return []
         table = wakfu_aptitudes.table(self.structure, self.solution.level, True)
@@ -521,14 +505,12 @@ class _Page:
 
 
 def limited_kind(structure, ident):
-    """'relic' or 'epic' for a piece that counts toward the limit of one, else None."""
     item = structure.get_item_by_id(ident)
     flags = (item.flags or ()) if item is not None else ()
     return next((kind for kind in EXCLUSIVE_PROPERTIES.values() if kind in flags), None)
 
 
 def unlimited_kind(structure, piece):
-    """'relic' or 'epic' for a piece of that rarity the game's data does not limit, else None."""
     kind = RARITIES.get(piece.rarity)
     if kind in EXCLUSIVE_PROPERTIES.values() and limited_kind(structure, piece.id) != kind:
         return kind
@@ -536,7 +518,6 @@ def unlimited_kind(structure, piece):
 
 
 def past_limit(structure, pieces):
-    """[{kind, names}] of relics then epics worn beside another, not counting toward the limit."""
     out = []
     for kind in EXCLUSIVE_PROPERTIES.values():
         free = [one.name for one in pieces if unlimited_kind(structure, one) == kind]
@@ -547,7 +528,6 @@ def past_limit(structure, pieces):
 
 
 def named(idents, language):
-    """[{id, name}] of items, the ones removed from the game included."""
     if not idents:
         return []
     with contextlib.closing(data.connect()) as conn:
@@ -557,7 +537,7 @@ def named(idents, language):
 
 
 def candidates(conn, language, position, level):
-    """[Piece] wearable in a slot at that level, highest first; pets and mounts have no level."""
+    """Pets and mounts have no level."""
     names = {}
     for held in (game_text.FALLBACK_LANGUAGE, language):
         names.update(conn.execute(
@@ -581,14 +561,12 @@ def _whole(number):
 
 
 def search_state(solution):
-    """A key of SEARCH_SENTENCES."""
     if solution.origin in (EDITED, CLOSEST, IMPORTED):
         return solution.origin
     return 'finished' if is_finished(solution) else 'open'
 
 
 def can_go_on(solution):
-    """Whether a longer search from the set may still find a better one."""
     return search_state(solution) == 'open'
 
 

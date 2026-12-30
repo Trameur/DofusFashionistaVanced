@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The name a build shows when its author gave none."""
 
 import re
 
@@ -9,7 +8,6 @@ from django.utils.translation import gettext
 
 _VIDE = re.compile(r'^\s*$')
 
-# What a duplicate adds to the name, in the player's language
 COPY_SUFFIXES = {'en': ' copy', 'fr': ' copie', 'es': ' copia', 'pt': ' cópia', 'de': ' Kopie'}
 
 # What the page writes with no character name: spaces, the level, one suffix per duplicate
@@ -21,7 +19,6 @@ _DEFAUT_DU_SERVEUR = 'NoName'
 
 
 def is_placeholder(name):
-    """Whether the page or the server made this name up."""
     name = name or ''
     return bool(_VIDE.match(name)
                 or name.strip() == _DEFAUT_DU_SERVEUR
@@ -29,7 +26,6 @@ def is_placeholder(name):
 
 
 def fallback_name(char_class, level):
-    """Class and level, in the reader's language."""
     from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
     classe = LOCALIZED_CHARACTER_CLASSES.get(char_class, char_class or '')
     niveau = '' if level is None else str(level)
@@ -37,7 +33,6 @@ def fallback_name(char_class, level):
 
 
 def named_by_the_site(char):
-    """Whether the name is one the site proposed for this class and level, so a new level may replace it."""
     from chardata.projects_view import COPY_SUFFIXES
     name = (char.name or '').strip()
     for suffix in COPY_SUFFIXES.values():
@@ -61,7 +56,6 @@ def quick_start_name(char_class, level):
 
 
 def display_name(char):
-    """The build name to show, never empty."""
     if char is None:
         return ''
     if getattr(char, 'game_version', None) == 'wakfu':
@@ -75,7 +69,6 @@ def display_name(char):
 
 
 def cleaned_at_creation(name, char_class, level):
-    """The name to store for a new build."""
     if is_placeholder(name):
         return fallback_name(char_class, level)
     return name

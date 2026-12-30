@@ -57,7 +57,7 @@ logger = logging.getLogger(__name__)
 WAKFU = 'wakfu'
 
 
-# login.js posts SHA256('dofusfashionista' + password), so what is stored is a hash of that hash.
+# login.js posts SHA256('dofusfashionista' + password), so what is stored hashes that hash.
 # The reset form posts the raw password.
 def _prehash_password(raw_password):
     return hashlib.sha256(('dofusfashionista' + raw_password).encode('utf-8')).hexdigest()
@@ -151,7 +151,6 @@ def login_page(request, char_id=0):
     return _login_page_generic(request, False, None, char_id, False)
 
 def _wakfu_page_before(request):
-    """The path of the Wakfu page the reader comes from, on this site only, else an empty text."""
     from chardata.served_versions import enabled_experimental_versions
     if WAKFU not in enabled_experimental_versions():
         return ''
@@ -169,7 +168,6 @@ def _wakfu_page_before(request):
 
 
 def _speak_the_language_of(request, before):
-    """Serves the page in the language the address of the page left names, when it names one."""
     language = translation.get_language_from_path(before)
     if language:
         translation.activate(language)
@@ -181,7 +179,6 @@ def _with_way_back(address, before):
 
 
 def _wakfu_frame(request):
-    """The banner, menu and footer of Wakfu around a page whose address has no game."""
     from chardata.context_processors import game_version
     from chardata.data_versions import current_data_version
     as_wakfu = copy.copy(request)
@@ -214,14 +211,12 @@ def _login_page_generic(request, from_confirmation, prefilled_user, char_id, alr
                          'user': request.user,
                          'char_id': char_id,
                          'next_page': before or _page_to_open_next(request),
-                         # Same form under every version
                          'canonical_path': version_free_canonical(
                              'login_page'),
                          'from_confirmation': from_confirmation,
                          'prefilled_user': prefilled_user,
                          'already_confirmed': already_confirmed == 'yes',
                          'min_password_length': MIN_PASSWORD_LENGTH,
-                         # Back from a failed Google login: the middleware adds this marker
                          'social_failed': (request.GET.get(SOCIAL_FAILED_PARAM)
                                            == SOCIAL_FAILED_VALUE)})
 
@@ -316,7 +311,6 @@ def confirm_email(request, username, confirmation_token):
         return HttpResponseText('invalid token')
 
     user = users[0]
-    # Constant-time comparison, like the reset token
     if not constant_time_compare(confirmation_token,
                                  _generate_token_for_user(user)) or _is_closed(user):
         return HttpResponseText('invalid token')
@@ -470,8 +464,7 @@ def _recover_password_page(request, email, from_register):
         return _recovery_page(request, before, 'recover_password.html', {
             'email': email, 'from_register': from_register, 'email_send_failed': False})
 
-    # The stored address, never the submitted one: the collation also matches other spellings,
-    # which would receive the link to this account
+    # Use the stored address: the collation also matches other spellings, which would get the link
     stored_address = non_social_users[0].email
 
     if reset_mail_is_throttled(request, stored_address):
@@ -574,7 +567,6 @@ def _password_reset_hmac(username, password, email):
 
 
 def _generate_token_for_password_reset(username, password, email):
-    """A reset token that expires after PASSWORD_RESET_TIMEOUT, and with the address it went to."""
     value = _password_reset_hmac(username, password, email)
     return TimestampSigner(salt=PASSWORD_RESET_SALT).sign('%s.%s' % (value, time.time()))
 
@@ -589,7 +581,6 @@ def _password_reset_token_is_valid(username, password, email, token):
 
 
 def _reset_link_still_holds(user, token):
-    """Whether the link is recent, for the present password and address, and mailed after the last address change."""
     from chardata.manage_account_view import _changed_since
     if _is_closed(user) or not _password_reset_token_is_valid(user.username, user.password, user.email, token):
         return False

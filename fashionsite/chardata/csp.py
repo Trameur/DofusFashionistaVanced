@@ -1,9 +1,7 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Content-Security-Policy in report-only mode, blocks nothing."""
 
 from django.conf import settings
 
-# Browser reports land here
 REPORT_PATH = '/csp-report/'
 
 # 'unsafe-inline' scripts: templates use onclick attributes, a nonce doesn't cover them
@@ -65,7 +63,6 @@ _ORDRE = ('default-src', 'script-src', 'style-src', 'img-src', 'font-src',
 
 
 def build_policy(report_path=REPORT_PATH):
-    """The policy as one header line."""
     morceaux = ['%s %s' % (directive, ' '.join(_SOURCES[directive]))
                 for directive in _ORDRE]
     morceaux.append('report-uri %s' % report_path)
@@ -73,13 +70,10 @@ def build_policy(report_path=REPORT_PATH):
 
 
 def policy_is_enabled():
-    """On unless CSP_REPORT_ONLY_ENABLED is False."""
     return getattr(settings, 'CSP_REPORT_ONLY_ENABLED', True)
 
 
 class ContentSecurityPolicyReportOnlyMiddleware:
-    """Sets the header on HTML pages only."""
-
     def __init__(self, get_response):
         self.get_response = get_response
         self.policy = build_policy()

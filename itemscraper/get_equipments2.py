@@ -216,7 +216,6 @@ def effect_row(eff):
 
 
 def parse_conditions(tree):
-    """One list of AND conditions per branch of the condition tree."""
     def traverse(node):
         # Dofus 2 atomic condition: {operator, int_value, element} with no tree wrapper
         if isinstance(node, dict) and 'operator' in node and 'is_operand' not in node and 'relation' not in node:
@@ -226,18 +225,15 @@ def parse_conditions(tree):
         if node.get('is_operand', False):
             return [[node['condition']]]
 
-        # Otherwise, it's a composite node with children
         relation = node['relation']
         children_results = [traverse(child) for child in node['children']]
 
         if relation == 'and':
-            # Flatten all children results with AND logic
             combined = [[]]
             for child_conditions in children_results:
                 combined = [x + y for x in combined for y in child_conditions]
             return combined
         elif relation == 'or':
-            # Combine all children results with OR logic
             return [item for sublist in children_results for item in sublist]
         else:
             raise ValueError(f"Unsupported relation: {relation}")
@@ -249,7 +245,6 @@ def parse_conditions(tree):
     return traverse(tree)
 
 def convert_to_and_conditions(data):
-    """A list of conditions as one AND tree."""
     if isinstance(data, list):
         data = {'is_operand': False, 'relation': 'and', 'children': data}
 
@@ -427,7 +422,6 @@ for item in equipment_data['en']['items']:
         else:
             transformed_item["conditions"] = [gate(cond) for cond in flattened_or_conditions[0]]
     else:
-        # Ensure "conditions" key exists with an empty list
         transformed_item["conditions"] = []     
     # dofusdude drops the criteria it has no name for (class, unusable) and the Dofus 2 OR parts
     if raw_criteria is not None and item.get('ankama_id') in raw_criteria:
@@ -485,13 +479,13 @@ missing_translation = []
 for item in new_data:
     if "stats" in item:
         for stat in item["stats"]:
-            original_stat_name = stat[-1]  # The original name is the last element in the stat list
-            translated_stat_name = STAT_TRANSLATE.get(original_stat_name, original_stat_name)  # Translate or keep as-is
+            original_stat_name = stat[-1]
+            translated_stat_name = STAT_TRANSLATE.get(original_stat_name, original_stat_name)
             if original_stat_name not in STAT_TRANSLATE:
                 if original_stat_name not in missing_translation:
                     missing_translation.append(original_stat_name)
                     print(f"Missing translation for: '{original_stat_name}'")
-            stat[-1] = translated_stat_name  # Update the name in the stat list
+            stat[-1] = translated_stat_name
 
 with open(f'{current_directory}/transformed_equipment.json', 'w', encoding='utf-8') as f:
     json.dump(new_data, f, ensure_ascii=False, indent=4)
@@ -518,7 +512,6 @@ sets_by_ankama_id = {lang: {s['ankama_id']: s for s in set_data[lang]['sets'] if
 
 
 def _set_special_spells(set_id, effect_key):
-    """{language: text} of the special spells a set grants at this number of pieces."""
     special = {}
     for lang in LANGUAGES:
         lang_set = sets_by_ankama_id[lang].get(set_id)
@@ -542,10 +535,10 @@ for item in set_data['en']["sets"]:
         item["effects"] = _normalize_set_effects(item["effects"])
 
     if "effects" in item:
-        for effect_key, effect_group in item["effects"].items():  # Iterate over key-value pairs
+        for effect_key, effect_group in item["effects"].items():
             if effect_group is None:
-                continue  # Skip if the value is null
-            for effect in effect_group:  # Iterate over each effect in the group
+                continue
+            for effect in effect_group:
                 if "type" in effect and "name" in effect["type"]:
                     original_type_name = effect["type"]["name"]
                     translated_type_name = STAT_TRANSLATE.get(original_type_name, original_type_name)
@@ -553,7 +546,7 @@ for item in set_data['en']["sets"]:
                         if original_type_name not in missing_translation:
                             missing_translation.append(original_type_name)
                             print(f"Missing translation for: '{original_type_name}'")
-                    effect["type"]["name"] = translated_type_name  # Update the name
+                    effect["type"]["name"] = translated_type_name
 
     transformed_item = {}
     if "ankama_id" in item:

@@ -88,7 +88,6 @@ def sha1_of_file(path):
 
 
 def decode(folder, client_version, hashes):
-    """The decoded.json payload of the files in a folder."""
     items = wakfu_client.read_items(folder / ITEMS_JAR.rsplit('/', 1)[1])
     breeds = wakfu_client.read_breeds(folder / BREEDS_JAR.rsplit('/', 1)[1])
     labels, nations = {}, {}
@@ -116,7 +115,7 @@ def decode(folder, client_version, hashes):
 
 
 def sidekick_rows(monsters, items, code):
-    """The sidekicks: the monsters holding the sidekick property, with the items that give each."""
+    """Sidekicks are the monsters holding the sidekick property."""
     givers = collections.defaultdict(list)
     for ident, item in items.items():
         for action, first, _second in item['action_rows']:
@@ -132,7 +131,6 @@ def sidekick_rows(monsters, items, code):
 
 
 def decode_tables(folder, client_version, items, code):
-    """The tables.json payload: effect, group, set, spell, monster, sidekick and other tables."""
     def path(number):
         return folder / TABLE_JARS[number].rsplit('/', 1)[1]
 
@@ -168,7 +166,6 @@ def decode_tables(folder, client_version, items, code):
 
 
 def decode_texts(folder, client_version, sidekicks=()):
-    """The texts.json payload: {family: {language: {id: text}}}, item texts only for sidekick items."""
     items = {ident for one in sidekicks for ident in one['items']}
     texts = {family: {} for family in wakfu_client.ALL_TEXT_FAMILIES}
     for language, path in LABEL_JARS.items():
@@ -185,7 +182,6 @@ def decode_texts(folder, client_version, sidekicks=()):
 
 
 def decode_code(folder, client_version):
-    """The client_code.json payload: the constants read out of the client's code."""
     payload = wakfu_client_code.read_constants(folder / CODE_JAR.rsplit('/', 1)[1])
     payload['client_version'] = client_version
     payload['game_version'] = game_version_of(client_version)
@@ -193,7 +189,6 @@ def decode_code(folder, client_version):
 
 
 def is_current(folder, wanted):
-    """True when the decoded files and a full texts.json are there, made from these sha1s."""
     path = folder / 'decoded.json'
     if not path.exists() or not (folder / 'tables.json').exists() \
             or not (folder / 'texts.json').exists() \
@@ -216,7 +211,7 @@ def is_current(folder, wanted):
 
 
 def version_key(name):
-    """A folder name as a sortable tuple: 1.100.0 comes after 1.93.0."""
+    """1.100.0 comes after 1.93.0."""
     return tuple((0, int(part), '') if part.isascii() and part.isdigit() else (1, 0, part)
                  for part in re.split(r'[.\-_]', name))
 
@@ -249,7 +244,6 @@ def link_or_copy(source, target):
 
 
 def reuse(folder, target, entry):
-    """True when the file is already in the folder, or was linked from another version folder."""
     if matches(target, entry):
         return True
     for other in sorted(Path(folder).parent.iterdir()):
@@ -261,7 +255,6 @@ def reuse(folder, target, entry):
 
 
 def from_install(args, entry, path, target):
-    """Copy one file of the launcher install, checked against both manifests."""
     install = Path(args.from_install)
     own = json.loads((install / 'manifest.json').read_text(encoding='utf-8'))
     source = install / path
@@ -288,7 +281,6 @@ def from_cytrus(entry, target):
 
 
 def place_files(args, folder, manifest_bytes):
-    """Put every file of FILES in the folder; {path: (size, sha1)}."""
     hashes = {}
     for path in FILES:
         entry = cytrus_cdn.find_file(manifest_bytes, path)

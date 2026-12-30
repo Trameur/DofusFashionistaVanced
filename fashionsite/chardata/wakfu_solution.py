@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The Wakfu set a build stores, and the memory that keeps one per set of choices."""
-
 import copy
 import functools
 import hashlib
@@ -54,7 +52,7 @@ class WakfuSolution:
     # Times the Standard search the set was looked for, or withstood
     scale = 1
     key = data_version = origin = None
-    # The sets the pieces were swapped from, None outside of a swap; see with_earlier
+    # None outside of a swap
     earlier = None
     # The off-hand a two-handed weapon took the place of
     pushed_out = None
@@ -67,12 +65,11 @@ class WakfuSolution:
 
     @property
     def proven(self):
-        """What get_solver_facts reads: a proof covers the last round alone, not the set."""
+        """A proof covers the last round alone, not the set."""
         return False if self.status else None
 
 
 def _left_out(structure, level, choices, result):
-    """What the figures do not count: spell ids, aptitude ids and whole systems."""
     turn = result.turn
     rows = turn.dropped if turn else ()
     mechanics = turn.unmodelled if turn else ()
@@ -98,13 +95,11 @@ def _left_out(structure, level, choices, result):
 
 
 def unpriced(aptitudes, priced):
-    """The aptitudes that hold points the search gave no worth to."""
     return sorted(ident for ident in wakfu_solve.UNVALUED_APTITUDES
                   if ident in aptitudes and ident not in priced)
 
 
 def player_total(structure, level, class_id, totals, key):
-    """A total as the player reads it, the class's base value included."""
     if key == 'hp':
         return wakfu_defense.life(level, totals)
     base = (0 if key in BASE_COUNTED else
@@ -113,7 +108,6 @@ def player_total(structure, level, class_id, totals, key):
 
 
 def missed_minimums(structure, level, choices, totals):
-    """[(stat key, asked, reached)] of the minimums the totals do not keep."""
     found = []
     for key, asked in sorted(choices.minimums.items()):
         reached = player_total(structure, level, choices.class_id, totals, key)
@@ -142,7 +136,6 @@ def plain_states(states):
 
 
 def from_result(structure, level, choices, key, result, damage=None, origin=SEARCH):
-    """The WakfuSolution of a wakfu_solve.WakfuResult that holds a set."""
     worn, turn, model = result.worn, result.turn, result.model
     return WakfuSolution(
         item_per_slot={position: item.id for position, item in worn.items()},
@@ -181,7 +174,6 @@ def from_result(structure, level, choices, key, result, damage=None, origin=SEAR
 
 
 def beats(new, old):
-    """Whether a set of the same choices is worth more; damage values compare only within the floor."""
     if old is None:
         return True
     if new.value is None or old.value is None:
@@ -197,7 +189,6 @@ def beats(new, old):
 
 
 def with_top_of(kept, other):
-    """The set kept, a copy taking the higher damage top the other search saw."""
     if (other.damage_top or 0) <= (kept.damage_top or 0):
         return kept
     raised = copy.copy(kept)
@@ -210,7 +201,7 @@ def _pieces(worn):
 
 
 def with_earlier(solution, changes=None):
-    """The earlier sets once solution is replaced: the first ever stays, the oldest others go."""
+    """The first set ever stays, the oldest others go."""
     bare = copy.copy(solution)
     bare.earlier = None
     pieces = _pieces(solution.item_per_slot)
@@ -222,7 +213,6 @@ def with_earlier(solution, changes=None):
 
 
 def earlier_set(solution, worn):
-    """(set of those pieces, the player's changes to it), or (None, None) if never worn."""
     pieces = _pieces(worn)
     if _pieces(solution.item_per_slot) == pieces:
         return solution, None
@@ -231,7 +221,6 @@ def earlier_set(solution, worn):
 
 
 def read(char):
-    """The build's WakfuSolution, None when it holds none or it does not read back."""
     found = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     return found if isinstance(found, WakfuSolution) else None
 

@@ -63,7 +63,6 @@ load_items_db_from_dump(strict=False)
 
 
 def _with_crit_bonus(hit, crit_bonus):
-    """Add the critical bonus to damage rolls, leaving cell and point effects alone."""
     if hit.element in NON_ELEMENTAL_HIT_TYPES:
         return DamageDigest(hit.min_dam, hit.max_dam, hit.element,
                             hit.steals, hit.heals)
@@ -96,7 +95,6 @@ def _the_name_without_ankamas_number(name):
 
 
 def level_to_wear(item):
-    """Return the highest of the item level and any required spell rank levels."""
     return max([item.level or 0] + [min_level for _spell, _rank, min_level
                                     in getattr(item, 'spell_conditions', ())])
 
@@ -115,7 +113,7 @@ def fits_the_level(item, char_level):
 
 
 def name_fits(char_name, wanted):
-    """Compare names without case for the PN~ condition."""
+    """PN~ condition: names compare without case"""
     return (char_name or '').strip().lower() == wanted.lower()
 
 
@@ -131,7 +129,6 @@ def fits_the_wearer(item, gender=None, char_name=None):
 
 
 def _what_makes_two_rows_one_item(item):
-    """Return the fields used to match duplicate rows, omitting Ankama's name suffix."""
     return (_the_name_without_ankamas_number(item.name),
             item.dofus_touch, item.level, item.type, item.set,
             item.ankama_type, item.is_one_handed,
@@ -427,7 +424,6 @@ class Structure:
                 ' position' % ITEM_TYPE_POSITION_TABLE)]
 
     def get_type_positions(self):
-        """Return [(type ID, position)] for Wakfu, or an empty list."""
         return getattr(self, 'type_positions', [])
 
     def read_item_rarity_table(self):
@@ -884,11 +880,9 @@ class Structure:
             pending = fresh
 
     def get_breed_names(self):
-        """Return {breed ID: name}, empty without the breed table."""
         return dict(getattr(self, 'breed_names', {}))
 
     def get_breed_base_values(self):
-        """Return {breed ID: {stat key: value}}, empty without the breed table."""
         return {breed: dict(values) for breed, values
                 in getattr(self, 'breed_base_values', {}).items()}
 
@@ -897,11 +891,9 @@ class Structure:
                              in getattr(self, 'nation_names', {})}))
 
     def get_nation_names(self):
-        """Return {(nation ID, language): name}."""
         return dict(getattr(self, 'nation_names', {}))
 
     def get_criteria_labels(self):
-        """Return {(label key, language): text}."""
         return dict(getattr(self, 'criteria_labels', {}))
 
     def read_forgeable_items_table(self):
@@ -951,12 +943,10 @@ class Structure:
             key=lambda item: item.id)
 
     def barred_to_the_wearer(self, gender=None, char_name=None):
-        """Return item IDs barred by sex or character name."""
         return [item.id for item in getattr(self, 'wearer_restricted_items', ())
                 if not fits_the_wearer(item, gender, char_name)]
 
     def name_a_piece_asks_for(self, char_name):
-        """Return the condition's spelling of char_name, or an empty string."""
         return next((name for item in getattr(self, 'wearer_restricted_items', ())
                      for name in getattr(item, 'names', ())
                      if name_fits(char_name, name)), '')
@@ -995,7 +985,6 @@ class Structure:
             item.localized_extras[language] = lines
     
     def read_spell_tooltips_table(self):
-        """Read named spell details from the optional spell tooltips table."""
         c = self.conn.cursor()
         try:
             rows = c.execute(
@@ -1022,7 +1011,7 @@ class Structure:
             pass  # Older databases may omit item_flags.
 
     def _weapon_key(self, item_id, is_dofus_touch, item_name):
-        """Return a weapon key shared by equip branches and distinct for same-name Retro items."""
+        """Shared by the equip branches of a weapon, distinct for same-name Retro items"""
         items = self.dt_items_dict if is_dofus_touch else self.items_dict
         item = items.get(item_id)
         ankama_id = getattr(item, 'ankama_id', None) if item is not None else None
@@ -1393,7 +1382,6 @@ class Structure:
                     self._dt_unique_items_ids_with_type[item.id] = t
         
     def _or_sibling_local_name(self, item, language):
-        """Look up the name of a branch that has no item_names row."""
         if item.or_name == item.name:
             return None
         group = (self.dt_or_items if item.dofus_touch else self.or_items)
@@ -1489,7 +1477,6 @@ class Structure:
                 self._rows_of_the_same_item[item_id] = group
 
     def get_rows_of_the_same_item(self, item_id):
-        """Return all IDs of the same item, or () for a single row."""
         return self._rows_of_the_same_item.get(item_id, ())
 
     def post_process_set_names(self):
@@ -1525,7 +1512,6 @@ class Structure:
             return self._unique_items_names_with_ids[language]
     
     def get_all_unique_items_ids_by_name(self, language, dofus_touch=False):
-        """Return {localised name: list of item IDs}."""
         if dofus_touch:
             return self._dt_unique_items_ids_by_name[language]
         return self._unique_items_ids_by_name[language]
@@ -1540,10 +1526,8 @@ class Structure:
                 if not self.get_item_by_id(item_id).removed]
 
     def is_hidden_set(self, item_set):
-        """Return whether a nonempty set has only hidden pieces."""
         return bool(item_set.items) and not self.get_available_set_items(item_set)
 
-    # TODO: This is bizarre. Also, it seems Turtle Set does not like this.
     def get_number_of_items_in_set_by_id(self, set_id):
         item_names = set()
         for item_id in self.get_set_by_id(set_id).items:

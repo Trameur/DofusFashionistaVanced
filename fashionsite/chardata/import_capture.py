@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What an import attempt keeps so the reader can be fixed: the input when it fails or leaves something out, never who sent it."""
+"""Never stores who sent the input."""
 
 import datetime
 import io
@@ -41,7 +41,6 @@ EXAMPLE_HOSTS = frozenset(('example.org', 'example.com', 'example.net'))
 SESSION_KEY = 'import_builds'
 SESSION_BUILDS = 20
 
-# A query parameter whose name holds one of these is never stored
 SECRET_WORDS = ('token', 'key', 'sig', 'auth', 'session', 'password', 'secret', 'code')
 
 _URL = re.compile(
@@ -75,7 +74,6 @@ def _scrubbed_url(match):
 
 
 def scrub(text):
-    """The text with every link's #fragment and secret-looking query parameters removed."""
     return _URL.sub(_scrubbed_url, text or '')
 
 
@@ -98,14 +96,13 @@ def _capped(unread):
 
 
 def recent(paste_hash, seconds):
-    """The latest attempt of that visitor with that paste, within the last seconds."""
     since = timezone.now() - datetime.timedelta(seconds=seconds)
     return (ImportAttempt.objects.filter(paste_hash=paste_hash, created__gte=since)
             .order_by('-created').first())
 
 
 def _drop_the_expired():
-    """Deletes a few rows past their retention: each new import pays for its share. Never raises."""
+    """Never raises."""
     plan = purge_plan()
     # An attempt takes its screenshots with it: those still waiting for their turn keep it
     plan['attempts'] = plan['attempts'].filter(images__isnull=True)
@@ -122,7 +119,6 @@ def _drop_the_expired():
 
 def start(request, paste_hash, source, page_version, build_version, text='',
           link='', ocr_language=''):
-    """A new attempt row, with its nonce."""
     from fashionistapulp.translation import get_supported_language
     contenu = keeps_content()
     user = getattr(request, 'user', None)
@@ -148,7 +144,7 @@ def _status(value):
 
 def note(attempt_id, outcome, reason='', http_status=None, unread=None,
          summary=None):
-    """Write what the attempt ended on; never raises."""
+    """Never raises."""
     if not attempt_id:
         return
     fields = {'outcome': outcome, 'reason': (reason or '')[:30],
@@ -163,7 +159,7 @@ def note(attempt_id, outcome, reason='', http_status=None, unread=None,
 
 
 def confirm(nonce):
-    """True for the first confirm of that preview, whichever worker sees it."""
+    """True for the first confirm of a preview only, across workers."""
     if ImportAttempt.objects.filter(nonce=nonce, confirmed_at__isnull=True).update(
             confirmed_at=timezone.now()) != 1:
         return False
@@ -179,7 +175,6 @@ def confirm(nonce):
 
 
 def remember_build(request, nonce, char_id):
-    """The build a confirm made, in the visitor's own session."""
     builds = dict(request.session.get(SESSION_KEY) or {})
     builds[nonce] = char_id
     while len(builds) > SESSION_BUILDS:
@@ -188,7 +183,6 @@ def remember_build(request, nonce, char_id):
 
 
 def build_already_made(request, nonce, char_class, level, game_version):
-    """The visitor's build a first confirm of that preview made with that class, level and version, or None."""
     from chardata.models import Char
     from chardata.util import char_belongs_to_user
     char_id = (request.session.get(SESSION_KEY) or {}).get(nonce)
@@ -234,7 +228,6 @@ def _png(upload):
 
 
 def _day_so_far():
-    """(images, bytes) stored site-wide over the last 24 hours."""
     since = timezone.now() - datetime.timedelta(hours=24)
     totals = ImportAttemptImage.objects.filter(created__gte=since).aggregate(
         images=Count('id'), size=Sum('size'))
@@ -242,7 +235,6 @@ def _day_so_far():
 
 
 def store_images(attempt_id, uploads):
-    """(how many sent screenshots the attempt kept, True when the site's daily share stopped them)."""
     if not attempt_id or ImportAttemptImage.objects.filter(attempt_id=attempt_id).exists():
         return 0, False
     # Its build is made: nothing would take a screenshot away before its retention
@@ -274,7 +266,6 @@ def store_images(attempt_id, uploads):
 
 
 def purge_plan(now=None, content_days=CONTENT_DAYS, image_days=IMAGE_DAYS):
-    """{name: queryset} of what the retention rules remove or blank."""
     now = now or timezone.now()
     days = datetime.timedelta
     return {

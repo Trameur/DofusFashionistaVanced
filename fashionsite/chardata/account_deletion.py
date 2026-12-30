@@ -5,7 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Removing an account for good: the account first, in one short transaction that detaches and flags its builds, then the builds in small batches."""
 import logging
 import time
 from collections import namedtuple
@@ -32,7 +31,6 @@ DeletedAccount = namedtuple('DeletedAccount', 'username alias address build_ids'
 
 
 def may_be_deleted(user):
-    """Read on a fresh row: an administrator is never deleted from the site."""
     if user is None or user.pk is None:
         return False
     flags = User.objects.filter(pk=user.pk).values('is_superuser', 'is_staff').first()
@@ -40,7 +38,6 @@ def may_be_deleted(user):
 
 
 def destroy_account(user_pk, check=None):
-    """Removes the account and detaches its builds; None when there is nothing to remove."""
     with transaction.atomic():
         user = User.objects.select_for_update().filter(pk=user_pk).first()
         if user is None:
@@ -77,7 +74,6 @@ def destroy_account(user_pk, check=None):
 
 
 def forget_the_names(username, alias, address):
-    """Drops what still holds the account's names once the account is gone."""
     from chardata.login_view import _username_key
     clear_hits(_username_key(username))
     if address:
@@ -101,12 +97,10 @@ def forget_the_names(username, alias, address):
 
 
 def detached_builds():
-    """Builds that belong to nobody and are flagged deleted."""
     return Char.objects.filter(owner=None, deleted=True)
 
 
 def blanked_builds():
-    """Detached builds whose names were blanked, as an account deletion leaves them."""
     return detached_builds().filter(name='', char_name='')
 
 
@@ -117,7 +111,6 @@ def _delete_detached(build_ids):
 
 def purge_detached_builds(build_ids, batch_size=PURGE_BATCH_SIZE,
                           budget=PURGE_BUDGET_SECONDS, clock=time.monotonic):
-    """Deletes these builds while still detached and flagged; answers how many were deleted."""
     started = clock()
     ids = list(build_ids)
     removed = 0

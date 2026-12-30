@@ -48,7 +48,6 @@ def _logger(out):
 
 
 def _work(job):
-    """The records of one group of cells, or None when its scenario has been stopped."""
     game_version, cells, max_rounds, time_limit, out = job
     if os.path.exists(os.path.join(out, STOP_FILE % cells[0].scenario)):
         return None
@@ -73,13 +72,12 @@ def _close_runner():
 
 
 def _init_worker():
-    """Sets Django up in a spawned worker, whose runner imports models before it sets anything up itself."""
+    """The runner imports models before it sets Django up, so a spawned worker does it here."""
     import django
     django.setup()
 
 
 def _pool_map(function, jobs, processes):
-    """Results of the jobs as they finish, on this process alone or on a pool of spawned ones."""
     if processes <= 1:
         try:
             for job in jobs:

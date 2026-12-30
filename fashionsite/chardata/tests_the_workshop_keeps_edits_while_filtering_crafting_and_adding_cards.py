@@ -64,6 +64,37 @@ return [hidden, stockUpdatesFor(['4:r'])[0].owned];
 """)
         self.assertEqual([[False, False, False, True], 25], result)
 
+    def test_a_card_left_by_pressing_its_own_button_waits_for_the_release(self):
+        result = self.exercise("""
+var input = {}, card = element(), pointer = {};
+document.addEventListener = (name, work) => { pointer[name] = work; };
+card.dataset = {itemId: '5'};
+card.querySelector = () => null;
+card.contains = node => node === input;
+document.querySelectorAll = () => [card];
+cardRows[5] = [{ankama_id: 4, subtype: 'r', quantity: 25}];
+currentFilter = 'notstarted';
+buildCards();
+trackPointer();
+var hidden = [];
+for (var end of ['pointerup', 'pointercancel']) {
+    document.activeElement = input;
+    setStockValue('4:r', '2');
+    clearTimeout(saveTimer);
+    pointer.pointerdown();
+    document.activeElement = null;
+    card.focusout({relatedTarget: null});
+    await new Promise(resolve => setTimeout(resolve, 0));
+    hidden.push(card.hidden);
+    pointer[end]();
+    hidden.push(card.hidden);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    hidden.push(card.hidden);
+}
+return hidden;
+""")
+        self.assertEqual([False, False, True] * 2, result)
+
     def test_crafting_locks_the_quantity_until_success_failure_or_a_dropped_save(self):
         result = self.exercise("""
 var button = element(), input = {value: '3', disabled: false}, finish;

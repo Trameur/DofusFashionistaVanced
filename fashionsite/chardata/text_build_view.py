@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Import page: a build from pasted names, tooltips, build links or screenshots."""
 
 import contextlib
 import datetime
@@ -77,7 +76,6 @@ _HOTES_CONNUS = (set(dofusbook_import.HOSTS) | set(dofusbook_import.SHORT_HOSTS)
 
 
 def _ligne_est_un_lien(candidat):
-    """A scheme, a host a reader knows, or any host followed by a path."""
     if _LIEN_AVEC_SCHEME.match(candidat):
         return True
     trouve = _FORME_HOTE_NU.match(candidat)
@@ -101,7 +99,6 @@ def _version(request):
 
 
 def _url_pour_version(cle):
-    """This page under another version's prefix, with the reader's language prefix."""
     from django.urls import reverse, NoReverseMatch
     try:
         return reverse('text_build_import' if cle == 'dofus3'
@@ -112,7 +109,7 @@ def _url_pour_version(cle):
 
 
 def _raisons_du_lien():
-    """One message per reason a link can be refused, naming no site."""
+    """Names no site"""
     return {
         'not_a_link': _('We cannot read links from that site yet. Paste the '
                         'item names instead.'),
@@ -136,7 +133,6 @@ def _raisons_du_lien():
 
 
 def separe_les_liens(texte, positions=None):
-    """(text without its link lines, [links we read], [links we do not read])."""
     reste, lisibles, illisibles = [], [], []
     for ligne in texte.splitlines():
         candidat = ligne.strip()
@@ -169,7 +165,7 @@ def _se_lit(lien):
 
 
 def lien_dans_le_lien(lien):
-    """The first readable link wrapped, percent-encoded or not, in another site's link, or None; nothing is fetched."""
+    """Nothing is fetched"""
     texte = lien
     for _passe in range(_DECODAGES_MAX + 1):
         for trouve in _LIEN_DEDANS.finditer(texte, 1):
@@ -232,7 +228,6 @@ _TOKEN_SALT = 'chardata.text_build_view.import_count'
 
 
 def _host_of_link(link):
-    """The link's lowercase ASCII host without www., or ''."""
     if not dofusbook_import._SCHEME.match(link):
         link = 'http://' + link
     try:
@@ -244,7 +239,6 @@ def _host_of_link(link):
 
 
 def _site_name(link):
-    """The site of a link we cannot read, subdomains dropped, or '' when it has no public name."""
     host = _host_of_link(link)
     if len(host) > _DNS_MAX_LENGTH or not _DOMAIN.match(host):
         return ''
@@ -262,7 +256,6 @@ def _site_name(link):
 
 
 def _import_source(lisibles, illisibles, link_failed, from_screenshot):
-    """(source, host) of a paste: its first readable link, else its first unknown site, else its text."""
     if lisibles:
         return ('link_failed' if link_failed else 'link',
                 (fashionista_link_import.SITE
@@ -291,7 +284,6 @@ def _add_one(day, version, source, host, field):
 
 
 def _count_import(day, version, source, field):
-    """Adds one to `field`, attempts or imported, for (source, host); False when the database refused, never raises."""
     # A savepoint only inside a transaction: in autocommit a lost insert race frees its lock at once
     garde = (transaction.atomic() if transaction.get_connection().in_atomic_block
              else contextlib.nullcontext())
@@ -305,7 +297,7 @@ def _count_import(day, version, source, field):
 
 
 def _paste_key(request, page_version, texte):
-    """Visitor, page and paste, hashed; blanked once an hour old."""
+    """Hashed, and blanked once an hour old"""
     visiteur = (request.COOKIES.get(settings.CSRF_COOKIE_NAME)
                 or request.session.session_key)
     if not visiteur:
@@ -318,7 +310,6 @@ def _paste_key(request, page_version, texte):
 
 
 def _count_attempt(request, page_version, texte, version, source, capture=None):
-    """Counts the paste unless this visitor sent it lately: (confirm token or '', attempt id or None, new)."""
     cle = _paste_key(request, page_version, texte)
     try:
         tentative = import_capture.recent(cle, ATTEMPT_SECONDS)
@@ -344,7 +335,6 @@ def _count_attempt(request, page_version, texte, version, source, capture=None):
 
 
 def _jeton_lu(jeton):
-    """(nonce, day, version, (source, host)) the token carries, or None."""
     try:
         lu = signing.loads(jeton, salt=_TOKEN_SALT, max_age=TOKEN_SECONDS)
         return (lu['n'], datetime.date.fromisoformat(lu['d']), lu['v'],
@@ -354,7 +344,6 @@ def _jeton_lu(jeton):
 
 
 def _count_confirmed(jeton):
-    """Counts one import, on the preview's day, whichever worker confirms it first."""
     lu = _jeton_lu(jeton)
     if lu is None:
         return
@@ -373,7 +362,6 @@ def _count_confirmed(jeton):
 
 
 def _build_deja_fait(request, jeton, formulaire):
-    """The build a first confirm of that preview already made for this visitor at that class and level, or None."""
     lu = _jeton_lu(jeton) if jeton else None
     if lu is None:
         return None
@@ -393,7 +381,6 @@ def _retiens_le_build(request, jeton, char):
 
 
 def _caracteristiques_pour_apercu(lu):
-    """[{name, points, scrolled}] for the preview."""
     lignes = []
     for nom, _cle in STATS_NAMES:
         points = lu['base_points'].get(nom, 0)
@@ -405,7 +392,6 @@ def _caracteristiques_pour_apercu(lu):
 
 
 def _parchos_non_dits(parchos, complet):
-    """What the source leaves out of the scrolls: {'all'} or {'names'}, None when it states the six."""
     absents = [] if complet else [nom for nom, _cle in STATS_NAMES if nom not in parchos]
     if not absents:
         return None
@@ -414,7 +400,6 @@ def _parchos_non_dits(parchos, complet):
 
 
 def _ecrit_les_caracteristiques(char, points, parchos, complet=False):
-    """Writes spent points and scrolls; a scroll the source does not state stays as create_build set it."""
     if not points and not parchos and not complet:
         return
     plafond = max_scroll_for_version(char.game_version, char.level)
@@ -439,7 +424,6 @@ def _langue_ocr(formulaire):
 
 
 def _reponse(request, params, formulaire=None):
-    """The page, with what every state of it shares."""
     formulaire = request.POST if formulaire is None else formulaire
     params.setdefault('ocr_languages',
                       language_options(get_supported_language()))
@@ -472,7 +456,6 @@ def _warnings_to_show(build):
 
 
 def _pieces_du_lien(build, structure, version):
-    """([pieces], {item id: {stat id: value}}, [refused rolls]) for a link's items."""
     jets_par_piece = build.get('rolls') or {}
     pieces, overrides, refuses = [], {}, []
     for index, piece in enumerate(_preview(build)):
@@ -502,7 +485,6 @@ def _with_its_limit(structure, roll):
 
 
 def _nom_de_leur_code(structure, code, count=0):
-    """Their stat code in the reader's language, or the code itself when unknown."""
     from chardata.dofusbook_import import FM_CODES
     stat = structure.get_stat_by_key(FM_CODES.get(code) or '')
     if stat is None:
@@ -514,7 +496,6 @@ _EXOS = (('ap_exo', 'AP'), ('mp_exo', 'MP'), ('range_exo', 'Range'))
 
 
 def _exos_du_lien(build):
-    """Build-wide exo options the link sets, in the reader's language, with the piece count past one."""
     portees = build.get('exo_options') or {}
     exos = []
     for option, mot in _EXOS:
@@ -525,7 +506,7 @@ def _exos_du_lien(build):
 
 
 def _pose_les_exos(char, build):
-    """Set the link's exo options; call before _place_items, which reads them."""
+    """Call before _place_items, which reads them"""
     portees = build.get('exo_options')
     if portees is None:
         return
@@ -543,12 +524,11 @@ def _pose_les_exos(char, build):
 
 
 def _exos_du_texte(lus):
-    """The Exos line's options, worded as _exos_du_lien words a link's."""
     return _exos_du_lien({'exo_options': lus}) if lus else []
 
 
 def _pose_les_exos_du_texte(char, lus):
-    """Set the options the Exos line names, after the link's; call before _place_items."""
+    """Call after the link's exos and before _place_items"""
     if not lus:
         return
     options = get_options(char)
@@ -559,7 +539,6 @@ def _pose_les_exos_du_texte(char, lus):
 
 
 def _pieces_left_out(build, structure):
-    """The link's pieces left out because the game lets no one, or not this class, wear them."""
     language = get_supported_language()
     pieces = []
     for item_id in build.get('not_wearable') or []:
@@ -575,7 +554,6 @@ def _pieces_left_out(build, structure):
 
 
 def _forgemagie_laissee(build, structure, langue):
-    """Link forgemagie no piece here can take: (build-wide lines, lines with no key)."""
     global_ = []
     for code, valeur in sorted((build.get('fm_global') or {}).items()):
         if not isinstance(valeur, int) or isinstance(valeur, bool):
@@ -592,7 +570,6 @@ def _forgemagie_laissee(build, structure, langue):
 
 @sensitive_post_parameters('text')
 def text_build(request):
-    """GET shows the form, POST reads it, confirm creates the build."""
     texte = (request.POST.get('text') or '')[:MAX_CARACTERES]
     version_page = _version(request)
 
@@ -617,7 +594,6 @@ def text_build(request):
 
 
 def _garde_les_captures(request, tentative):
-    """Keeps on the attempt the screenshots sent with this post, when the reader ticked the box."""
     envoyees = request.FILES.getlist('shot')
     if (not tentative or not envoyees or request.POST.get('shot_consent') != '1'
             or not import_capture.keeps_content()):
@@ -670,7 +646,6 @@ def sent_build_limited(request):
 
 
 def sent_build(request, texte):
-    """The preview of a build another site sent; its forms post to the import page, nothing is created here."""
     version_page = _version(request)
     return _lis(request, texte, version_page, {},
                 action=_url_pour_version(version_page))
@@ -681,7 +656,6 @@ def _envoi_illisible():
 
 
 def sent_build_refused(request, code, contenu=''):
-    """The import page with the reason a sent build could not be decoded."""
     version_page = _version(request)
     if request.method != 'HEAD' and not looks_like_a_robot(request):
         _jeton, tentative, nouvelle = _count_attempt(
@@ -700,14 +674,13 @@ def sent_build_refused(request, code, contenu=''):
 
 
 def _lis_le_lien(request, url):
-    """The build behind a readable link, ours or a partner site's; raises ImportError_."""
     if fashionista_link_import.is_build_link(url):
         return fashionista_link_import.read(url, request, get_supported_language())
     return read_build(url)
 
 
 def _second_rings(from_text, item_ids, version):
-    """Rings the text gives twice and the build once, placed last so none takes the slot of another ring."""
+    """Placed last so none takes the slot of another ring"""
     structure = get_structure(version)
     second = []
     for item_id in dict.fromkeys(from_text):
@@ -720,7 +693,6 @@ def _second_rings(from_text, item_ids, version):
 
 
 def _resume(lu, item_ids, laissees, build, lien_a_nous_laisse):
-    """What the reader made of a paste, in counts, for the failures page."""
     resume = {
         'items': len(item_ids),
         'from_link': len(build['item_ids']) if build else 0,
@@ -740,7 +712,6 @@ def _resume(lu, item_ids, laissees, build, lien_a_nous_laisse):
 
 
 def _autre_jeu(request, texte, source, ici, action, formulaire):
-    """The refusal of a build another version's page reads, with the way there."""
     return _reponse(request, {
         'text': texte,
         'version_label': get_game_version(ici).label,
@@ -768,7 +739,6 @@ def _no_wearable_piece(request, text, version, action, form, names):
 
 
 def _lis(request, texte, version_page, formulaire, action=None):
-    """Reads a paste; formulaire holds the confirm step's fields, empty for a preview only."""
     from_screenshot = formulaire.get('used_screenshot') == '1'
     counted = request.method != 'HEAD' and not looks_like_a_robot(request)
 
@@ -859,7 +829,6 @@ def _lis(request, texte, version_page, formulaire, action=None):
         build = link_build_in(build, version_page, get_supported_language())
     version = build['game_version'] if build else version_page
 
-    # The text, in the link's version or else the page's
     if lu is None or version != version_page:
         lu = read_items(reste, version, get_supported_language())
     annoncee = lu['stated_version']
@@ -869,7 +838,6 @@ def _lis(request, texte, version_page, formulaire, action=None):
                             summary={'stated_version': annoncee})
         return _autre_jeu(request, texte, annoncee, version, action, formulaire)
 
-    # Link items first, then text items, no duplicates
     ids_du_lien = list(build['item_ids']) if build else []
     item_ids = list(ids_du_lien)
     for item_id in lu['item_ids']:
@@ -881,7 +849,6 @@ def _lis(request, texte, version_page, formulaire, action=None):
         request.sent_attempt = 'read'
 
     if not item_ids:
-        # Only an unreadable link pasted: say so, not "no item"
         if illisibles and not lu['ignored']:
             raison = 'not_a_link'
             erreur = _raisons_du_lien()['not_a_link']
@@ -908,7 +875,6 @@ def _lis(request, texte, version_page, formulaire, action=None):
             'login_problem': is_anon_cant_create(request),
         }, formulaire)
 
-    # Class and level from the text when it has them (our export's header)
     offered = [key for key, _name in _classes_for(version)]
     char_class = formulaire.get('char_class') or ''
     if not char_class and lu['char_class'] in offered:
@@ -918,7 +884,6 @@ def _lis(request, texte, version_page, formulaire, action=None):
     niveau_lu = lu['char_level'] or (build['level'] if build else None)
     niveau = safe_int(formulaire.get('level'), niveau_lu or NIVEAU_PAR_DEFAUT)
 
-    # The link's base stats first, the text's on top
     points = dict(build.get('base_points') or {}) if build else {}
     parchos = dict(build.get('base_scrolled') or {}) if build else {}
     complet = bool(build and build.get('base_stats_complete'))
@@ -983,7 +948,6 @@ def _lis(request, texte, version_page, formulaire, action=None):
                 lien['dracorunes_unread'] = dracorune_import.item_names(
                     illisibles_runes, version, langue)
 
-    # The link's rolls first, the text's on top for the same piece
     overrides = {}
     for source in (overrides_du_lien, lu['overrides']):
         for item_id, par_piece in source.items():

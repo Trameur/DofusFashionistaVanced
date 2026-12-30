@@ -321,6 +321,8 @@
     var reloadAfterAdd = false;
     var removedIds = {};
     var currentFilter = 'all';
+    var pointerHeld = false;
+    var afterRelease = [];
     var currentSort = 'added';
     var undoClearTimer = null;
     var SORT_STORAGE_KEY = 'wsSort';
@@ -1428,13 +1430,35 @@
         });
     }
 
+    function onceReleased(work) {
+        if (!pointerHeld) {
+            setTimeout(work, 0);
+            return;
+        }
+        afterRelease.push(work);
+    }
+
+    function trackPointer() {
+        document.addEventListener('pointerdown', function () {
+            pointerHeld = true;
+        }, true);
+        ['pointerup', 'pointercancel'].forEach(function (name) {
+            document.addEventListener(name, function () {
+                pointerHeld = false;
+                afterRelease.splice(0).forEach(function (work) {
+                    setTimeout(work, 0);
+                });
+            }, true);
+        });
+    }
+
     function buildCards() {
         document.querySelectorAll('.ws-card').forEach(function (card) {
             var itemId = card.dataset.itemId;
             cardsById[itemId] = card;
             card.addEventListener('focusout', function (event) {
                 if (currentFilter !== 'all' && !card.contains(event.relatedTarget)) {
-                    setTimeout(refreshSummary, 0);
+                    onceReleased(refreshSummary);
                 }
             });
             var qtyInput = card.querySelector('.ws-qty-input');
@@ -2066,12 +2090,13 @@
                 applyHideGathered(toggle.checked);
             });
         }
+        trackPointer();
         var shoppingList = document.getElementById('ws-shopping-list');
         if (shoppingList) {
             shoppingList.addEventListener('focusout', function () {
-                setTimeout(function () {
+                onceReleased(function () {
                     applyHideGathered(hideGathered);
-                }, 0);
+                });
             });
         }
 

@@ -95,7 +95,6 @@ def _is_int(value):
 
 
 def _placed_child(effect):
-    """(effect id, placed spell id, rank) of a placing row, else None."""
     if (not isinstance(effect, list) or len(effect) < 3
             or effect[-1] not in PLACED_BY_EFFECT):
         return None
@@ -106,7 +105,6 @@ def _placed_child(effect):
 
 
 def _screen_placed_rows(child, child_id, ranks):
-    """Stop if a placed thing's damage row is drawn at a chance."""
     for rank in sorted({rank for rank in ranks if rank}):
         level = child.get('l%d' % rank)
         if not isinstance(level, list) or len(level) < 2:
@@ -124,7 +122,6 @@ def _screen_placed_rows(child, child_id, ranks):
 
 
 def decode_placed(spell, spells_root):
-    """One block per placed thing: the child's rows at the rank each level places."""
     if not spells_root:
         return []
     levels = [lv for lv in LEVELS if lv in spell]
@@ -171,7 +168,6 @@ def decode_placed(spell, spells_root):
 
 
 def _own_groups(elements):
-    """The spell's own rows as one group, buff rows one each."""
     hits = [index for index, token in enumerate(elements)
             if not str(token).startswith('buff_')]
     groups = [('', hits)] if hits else []
@@ -181,7 +177,6 @@ def _own_groups(elements):
 
 
 def _screen_random_element(spell, spell_id):
-    """Stop if the text or the draw no longer says one random element."""
     quote = ONE_ELEMENT_AT_RANDOM.get(spell_id)
     if quote is None:
         return
@@ -211,7 +206,6 @@ def _screen_random_element(spell, spell_id):
 
 
 def emit_aggregates(spell_id, elements):
-    """One group per row when the rows are one roll, else None."""
     if spell_id not in ONE_ELEMENT_AT_RANDOM:
         return None
     if len(elements) < 2 or any(str(t).startswith('buff_') for t in elements):
@@ -253,7 +247,6 @@ BUFFS_THE_CASTER_TOO = {
 
 
 def _not_a_self_buff(spell, spell_id):
-    """True when this spell's buff rows are not the caster's."""
     quote = NOT_A_SELF_BUFF.get(spell_id)
     if quote is None:
         return False
@@ -266,7 +259,6 @@ def _not_a_self_buff(spell, spell_id):
 
 
 def _screen_kept_buff(spell, spell_id):
-    """Stop if a kept buff's description names someone else."""
     text = str(spell.get('d') or '')
     lowered = text.lower()
     named = [word for word in SOMEBODY_ELSE if word in lowered]
@@ -319,7 +311,6 @@ def _collect(effect_list):
 
 
 def decode_level(level_arr):
-    """Spell level array -> {element: (normal_range, crit_range)}."""
     if not isinstance(level_arr, list) or len(level_arr) < 2:
         return {}
     critical, normal = _collect(level_arr[-2]), _collect(level_arr[-1])
@@ -336,7 +327,6 @@ def decode_level(level_arr):
 
 
 def _rows(level_arr, effects):
-    """Every effect row of a level, normal and critical, of these effect ids."""
     if not isinstance(level_arr, list) or len(level_arr) < 2:
         return []
     return [e for effect_list in level_arr[-2:] for e in effect_list or []
@@ -344,13 +334,11 @@ def _rows(level_arr, effects):
 
 
 def _drawn_buffs(levels):
-    """The FLAT_BUFF_EFFECTS tokens some rank or hit draws at a chance."""
     return {FLAT_BUFF_EFFECTS[e[-1]] for level in levels
             for e in _rows(level, FLAT_BUFF_EFFECTS) if e[CHANCE_SLOT] or not dice_range(e[0])}
 
 
 def _over_turns(levels, spell_id):
-    """The elements whose damage rows last turns, so never land with the cast."""
     lasting, at_once = set(), set()
     for level in levels:
         for e in _rows(level, DAMAGE_EFFECTS):
@@ -381,7 +369,6 @@ def _cast_on_the_caster_alone(level_arr):
 
 
 def _moved_states(level_arr, effect_id):
-    """The states every hit of a rank cast on the caster alone puts on it, or takes off it."""
     if not _cast_on_the_caster_alone(level_arr):
         return set()
     hits = [{e[STATE_SLOT] for e in effects if e[-1] == effect_id and not e[STATE_CHANCE_SLOT]}
@@ -390,7 +377,6 @@ def _moved_states(level_arr, effect_id):
 
 
 def add_caster_states(entries, spells):
-    """Gives each entry, per rank, the caster states it needs, forbids, gives and takes, among those its class puts on."""
     ranks_of = _ranks_of(spells)
     tracked = _tracked_states(ranks_of)
     for entry in entries:
@@ -404,7 +390,6 @@ def add_caster_states(entries, spells):
 
 
 def state_casts(entries, spells):
-    """The spells outside entries that only put a tracked state on their caster, or take it off."""
     ranks_of = _ranks_of(spells)
     tracked = _tracked_states(ranks_of)
     known = {entry['id'] for entry in entries}
@@ -426,7 +411,6 @@ def _ranks_of(spells):
 
 
 def _tracked_states(ranks_of):
-    """The states a spell of these puts on its caster and another needs."""
     given = {state for ranks in ranks_of.values() for rank in ranks for state in _moved_states(rank, GIVES_STATE)}
     asked = {state for ranks in ranks_of.values() for rank in ranks
              for state in rank[NEEDED_STATES_SLOT] or []}
@@ -443,7 +427,6 @@ def _caster_states(ranks, tracked):
 
 
 def decode_casting(level_arr):
-    """The cast cost and limits of one spell level."""
     out = {}
     if not isinstance(level_arr, list):
         return out
@@ -456,13 +439,12 @@ def decode_casting(level_arr):
 
 
 def _casting_of(casting_levels):
-    """{key: one value per rank}, without the keys at zero on every rank, which mean no limit."""
+    """A key at zero on every rank is left out: it means no limit"""
     casting = {key: [level.get(key, 0) for level in casting_levels] for key in CASTING_SLOTS}
     return {key: values for key, values in casting.items() if any(values)}
 
 
 def _heal_of(rows):
-    """((min, max), whether it lasts turns) of the one heal of an effect list, None when there is none or it is drawn."""
     heals = [row for row in rows or [] if isinstance(row, list) and row and row[-1] == HEAL_EFFECT]
     if len(heals) != 1 or heals[0][CHANCE_SLOT]:
         return None
@@ -470,7 +452,7 @@ def _heal_of(rows):
 
 
 def heals_of(levels, spell_id=None):
-    """({rank index: (normal, critical)}, lasts turns) of a spell's heal; none with two heals, as no lang says who gets which."""
+    """No heal when a spell has two: no lang says who gets which"""
     if any(sum(1 for row in rows or [] if isinstance(row, list) and row and row[-1] == HEAL_EFFECT) > 1
            for level in levels for rows in level[-2:]):
         return {}, False
@@ -487,7 +469,6 @@ def heals_of(levels, spell_id=None):
 
 
 def life_steals(elements, levels):
-    """The elements every rank of a spell steals life in, and never only hits in."""
     behind = {}
     for level in levels:
         for row in _rows(level, DAMAGE_EFFECTS):
@@ -496,7 +477,6 @@ def life_steals(elements, levels):
 
 
 def _ranges(elements, per_level):
-    """Per element, the normal and critical range strings per level."""
     non_crit_ranges, crit_ranges = [], []
     for elem in elements:
         nc, cr = [], []
@@ -510,7 +490,6 @@ def _ranges(elements, per_level):
 
 
 def decode_spell(spell, spell_id=None, spells_root=None):
-    """Retro spell record -> damage-spell dict, or None if it carries no row."""
     drop_buffs = _not_a_self_buff(spell, spell_id)
     _screen_random_element(spell, spell_id)
     per_level = []
@@ -609,7 +588,6 @@ ELEMENT_TOKEN_TO_CONST.update(
 
 
 def _level_req(level_reqs, name=''):
-    """Character level per spell rank."""
     read = [value for value in level_reqs if value is not None]
     if len(read) != len(level_reqs) or not read:
         raise ValueError('no level requirement for %s: %s'
@@ -624,7 +602,6 @@ def _level_req(level_reqs, name=''):
 
 
 def emit_module(by_class, spell_names, path, casts_of_a_state=None):
-    """Write the RETRO_DAMAGE_SPELLS, RETRO_STATE_CASTS and RETRO_SPELL_NAMES module."""
     lines = [
         "# AUTO-GENERATED by itemscraper/get_spells_retro.py -- do not edit by hand.",
         "# Dofus Retro (1.29) damage spells per class, decoded from the spell lang.",
@@ -683,7 +660,6 @@ def emit_module(by_class, spell_names, path, casts_of_a_state=None):
 
 
 def class_state_casts(by_class, spells_root, classes_root):
-    """{class: state_casts of its spells}, without the classes that have none."""
     out = {CLASS_ID_TO_NAME[cid]: state_casts(by_class[CLASS_ID_TO_NAME[cid]],
                                               _class_spells(classes_root[str(cid)], spells_root))
            for cid in CLASS_ID_TO_NAME if CLASS_ID_TO_NAME[cid] in by_class}
@@ -700,7 +676,6 @@ def _mastery_ranks(spell):
 
 
 def weapon_mastery_ids(spells_root):
-    """The spells any class learns that do nothing but raise one weapon type's damage."""
     return sorted(int(key) for key, spell in spells_root.items()
                   if isinstance(spell, dict) and spell.get('c') == WEAPON_MASTERY_CATEGORY
                   and _mastery_ranks(spell)
@@ -709,7 +684,6 @@ def weapon_mastery_ids(spells_root):
 
 
 def weapon_masteries(spells_root):
-    """One shared entry per weapon mastery: percent, turns, cost and cooldown per rank, and its weapon type."""
     out = []
     for spell_id in weapon_mastery_ids(spells_root):
         spell = spells_root[str(spell_id)]
@@ -732,7 +706,6 @@ def weapon_masteries(spells_root):
 
 
 def taught_spells(spells_root, items_root, stats_root):
-    """{spell id: the use condition of the item teaching it}."""
     spell_of = {spell[key][0]: int(spell_id) for spell_id, spell in spells_root.items() if isinstance(spell, dict)
                 for key in LEVELS if isinstance(spell.get(key), list)}
     out = {}
@@ -746,13 +719,11 @@ def taught_spells(spells_root, items_root, stats_root):
 
 
 def common_spell_ids(spells_root, taught):
-    """The spells an item teaches any class, without the weapon masteries."""
     return sorted({spell_id for spell_id, criterion in taught.items() if CLASS_CRITERION not in criterion}
                   - set(weapon_mastery_ids(spells_root)))
 
 
 def with_special_spells(classes_root, taught):
-    """The class records with, after their own spells, the ones a scroll teaches that class alone."""
     out = dict(classes_root)
     for spell_id, criterion in sorted(taught.items()):
         class_id = criterion.partition(CLASS_CRITERION)[2]
@@ -762,7 +733,6 @@ def with_special_spells(classes_root, taught):
 
 
 def common_spells(spells_root, taught):
-    """One shared entry per common spell with a row the site reads."""
     out = []
     for spell_id in common_spell_ids(spells_root, taught):
         decoded = decode_spell(spells_root[str(spell_id)], spell_id, spells_root)
@@ -772,7 +742,6 @@ def common_spells(spells_root, taught):
 
 
 def read_taught_spells(spells_root, raw_dir):
-    """taught_spells from the item files of a lang folder."""
     items, stats = (json.loads((Path(raw_dir) / name).read_text(encoding='utf-8'))[key]
                     for name, key in (('items_fr.json', 'I'), ('itemstats_fr.json', 'ISTA')))
     return taught_spells(spells_root, items, stats)
@@ -805,7 +774,6 @@ def build(spells_root, classes_root):
 
 
 def build_spell_names(by_class, names_by_lang):
-    """{french_name: {lang: localized_name}}; Spell.name is the French name."""
     out = {}
     for spells in by_class.values():
         for s in spells:
@@ -820,8 +788,8 @@ def build_spell_names(by_class, names_by_lang):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    _here = Path(__file__).resolve().parent  # itemscraper/
-    _root = _here.parent                     # repo root
+    _here = Path(__file__).resolve().parent
+    _root = _here.parent
     p.add_argument('--raw-dir', default=str(_here / 'retro_raw'))
     p.add_argument('--out', default=str(_here / 'retro' / 'retro_damage_spells.json'))
     p.add_argument('--module-out',

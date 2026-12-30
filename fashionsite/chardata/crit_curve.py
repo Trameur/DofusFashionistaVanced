@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Price critical chance and critical damage in the best turn."""
-
 import copy
 import logging
 import math
@@ -47,7 +45,6 @@ CritReading = namedtuple('CritReading', 'ch hinges cridam')
 
 
 def crit_breakpoints(castables):
-    """Return zero and the critical chance each throw needs to reach certainty."""
     points = {0}
     for castable in castables:
         rate = getattr(castable, 'crit_rate', 0) or 0
@@ -57,7 +54,6 @@ def crit_breakpoints(castables):
 
 
 def concave_hull(points):
-    """Return the upper concave envelope up to its first peak."""
     out = []
     for point in sorted(points):
         while len(out) >= 2:
@@ -79,7 +75,6 @@ def slopes_of(points):
 
 
 class SetView(object):
-    """The best turn for one set at each critical chance."""
 
     def __init__(self, reader, worn, stats):
         self.reader = reader
@@ -103,7 +98,6 @@ class SetView(object):
 
 
 class EnvelopeView(object):
-    """The best turn across several sets at each critical chance."""
 
     def __init__(self, views):
         self.views = list(views)
@@ -138,7 +132,6 @@ def _scale_is_sound(entry):
 
 
 def class_reading(char_class, aspects, game_version='dofus3'):
-    """Return the matching anchor and scale, or an empty dict."""
     by_class = RACE_PROFILE_OVERRIDES_BY_VERSION.get(game_version, {}).get(char_class) or {}
     elements = sorted(get_elements(aspects))
     keys = ([elements[0]] if len(elements) == 1 else ['/'.join(elements)]) if elements else []
@@ -167,7 +160,6 @@ def _cridam_gain(view, crit, cridam):
 
 
 def read_curve(view, weights, first=None, price_break=None, priced=True, scale=1.0, per_point=None):
-    """Return the first critical chance slope, its hinges and the critical damage weight."""
     played = played_characteristics(weights)
     if not played:
         return None
@@ -193,7 +185,6 @@ def read_curve(view, weights, first=None, price_break=None, priced=True, scale=1
 
 
 def _engine_weighs(char, aspects):
-    """Return flags for critical chance and critical damage, in that order."""
     if aspects & {'crit', 'noncrit'}:
         return False, False
     stored = get_stats_weights(char, persist=False)
@@ -281,7 +272,6 @@ def envelope_view(char, result, first, terms, model_input, target=None):
 
 
 def crit_hinges(char, result, model_input, terms=None, per_point=None, target=None):
-    """Return the critical chance curve and the critical damage weight."""
     if result is None or getattr(char, 'game_version', None) not in VERSIONS or char.level < SCOPE_LEVEL:
         return None
     aspects = get_char_aspects(char)

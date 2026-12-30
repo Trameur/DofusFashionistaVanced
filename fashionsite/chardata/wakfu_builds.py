@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""What the lists and the public pages show of a Wakfu build: class, role, picture, gallery card."""
-
 import contextlib
 import functools
 import re
@@ -52,12 +50,11 @@ def _breed_names(_stamp, language):
 
 
 def class_names(language=None):
-    """{breed id: name}, English in a language the client has no text for."""
     return _breed_names(data._stamp(), language or get_supported_language())
 
 
 def class_id(char_class):
-    """The breed id of Char.char_class, the English name of the client."""
+    """Char.char_class is the client's English class name."""
     return next((breed for breed, name in class_names('en').items() if name == char_class), None)
 
 
@@ -81,7 +78,6 @@ def _every_class_label(stamp):
 
 
 def shown_level(char):
-    """The level its set was made for, as the result page says it, else the one asked for."""
     if hasattr(char, '_gallery_level'):
         return char._gallery_level
     stored = wakfu_solution.read(char)
@@ -95,7 +91,6 @@ def _class_and_level():
 
 
 def _copies_in_made_up(name):
-    """The copy words after a class and a level, None for a name the site did not make up."""
     from chardata.build_name import is_placeholder
     if is_placeholder(name):
         return ''
@@ -106,13 +101,11 @@ def _copies_in_made_up(name):
 
 
 def renamed(name, char_class, level):
-    """The name for a build of that class and level: one the site made up follows them."""
     copies = _copies_in_made_up(name)
     return name if copies is None else '%s %s%s' % (class_label(char_class), level, copies)
 
 
 def display_name(char):
-    """The name of the build; one the site made up is its class and level, in the page's language."""
     name = getattr(char, 'name', '') or ''
     copies = _copies_in_made_up(name)
     if copies is None:
@@ -122,7 +115,6 @@ def display_name(char):
 
 
 def role(char):
-    """The key of the role its set was made for, else of the one asked for, else None."""
     if hasattr(char, '_gallery_role'):
         return char._gallery_role
     stored = wakfu_solution.read(char)
@@ -139,13 +131,12 @@ def role_label(char):
 
 
 def shared_page(char, page='solution_linked'):
-    """The address of a shared build in the language being read, not its canonical one."""
+    """In the language being read, not the canonical one."""
     from chardata.solution_view import _shared_build_slug
     return reverse('wakfu:' + page, args=(_shared_build_slug(char), encode_char_id(char.pk)))
 
 
 def worn_ids(char):
-    """The ids of the pieces worn, slot by slot, those the database lost left out."""
     stored = wakfu_solution.read(char)
     if stored is None:
         return []
@@ -155,7 +146,6 @@ def worn_ids(char):
 
 
 def filter_facts(char):
-    """The two fields of gallery_facts the gallery filters on, without building the card."""
     stored = wakfu_solution.read(char)
     if stored is None:
         return {'is_invalid': False}
@@ -167,7 +157,6 @@ def filter_facts(char):
 
 
 def gallery_facts(char):
-    """The fields of the gallery card a Wakfu build has; None when its page cannot open."""
     from chardata import wakfu_solution_page as page
     from chardata.wakfu_enchant import edited_solution
     from chardata.wakfu_encyclopedia_view import _picture

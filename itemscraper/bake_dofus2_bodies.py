@@ -65,7 +65,7 @@ def times(a, b):
 
 
 def place_of(matrix):
-    """A Flash matrix, whose y goes down, the way the preview writes a place."""
+    """Flash's y axis goes down."""
     a, b, c, d, x, y = matrix
     return [round(value, 4) + 0.0 for value in (a, -c, x, -b, d, -y)]
 
@@ -81,7 +81,6 @@ def _matrix(node):
 
 
 def _colour(node):
-    """(factors, additions) over red, green, blue and alpha, or None."""
     if node is None:
         return None
     times_, plus = node.get('hasMultTerms') == 'true', node.get('hasAddTerms') == 'true'
@@ -91,7 +90,6 @@ def _colour(node):
 
 
 def first_frame(sprite):
-    """What a sprite shows first, from the back to the front."""
     held = {}
     for tag in sprite.find('subTags'):
         kind, depth = tag.get('type'), int(tag.get('depth', 0))
@@ -110,8 +108,6 @@ def first_frame(sprite):
 
 
 class Flash(object):
-    """The drawings of one Flash file, from the tables and pictures ffdec writes of it."""
-
     def __init__(self, tables, exported):
         self.sprites, self.bounds, self.names = {}, {}, {}
         for tag in ElementTree.parse(tables).getroot().find('tags'):
@@ -136,7 +132,6 @@ class Flash(object):
         return self.kinds.get(self.name_of.get(number, '').rsplit('.', 1)[-1])
 
     def paint_list(self, number, matrix=ONE, slot=None, colours=(), masks=(), blend=None):
-        """What a drawing shows, from the back: leaves, and (name, matrix) of the parts another skin may draw."""
         if number not in self.sprites:
             if number in self.bounds:
                 yield Leaf(number, matrix, slot, colours, masks, blend)
@@ -162,7 +157,6 @@ class Flash(object):
                     (BLENDS[item.blend], id(item)) if item.blend in BLENDS else blend)
 
     def layers(self, number):
-        """The paint list, with the neighbours of one slot and one blend together."""
         out, last = [], None
         for row in self.paint_list(number):
             key = (row.slot, row.blend) if isinstance(row, Leaf) else None
@@ -184,7 +178,6 @@ class Flash(object):
 
 
 def recoloured(vector, colours):
-    """The vector with its paints through each (factors, additions), the nearest first."""
     for factors, additions in colours:
         def paint(found):
             read = [int(found.group(2)[at:at + 2], 16) for at in (0, 2, 4)]
@@ -227,7 +220,6 @@ class Sheet(object):
         return text
 
     def add(self, flash, leaves):
-        """The number of the drawing, or None when it has no size."""
         boxes = [flash.box(leaf) for leaf in leaves]
         left, top = (math.floor(min(box[side] for box in boxes)) - 1 for side in (0, 1))
         right, bottom = (math.ceil(max(box[side] for box in boxes)) + 1 for side in (2, 3))
@@ -239,7 +231,6 @@ class Sheet(object):
         return len(self.cells) - 1
 
     def pictures(self, folder):
-        """(image, bounds) of each drawing, None for one that shows nothing."""
         x = y = row = 0
         spots, scale = [], PIXELS_PER_UNIT
         for left, top, across, down, _ in self.cells:
@@ -276,7 +267,6 @@ class Sheet(object):
 
 
 def bake(flash, parts, resvg, folder):
-    """Images by (part, layer) and the manifest of `parts`, a paint list by name."""
     sheet, plan = Sheet(resvg), {}
     for name, rows in parts.items():
         plan[name] = [{'node': row[0], 'm': place_of(row[1])} if isinstance(row, tuple)
@@ -312,7 +302,6 @@ def save_manifest(manifest, folder):
 
 
 def standing_pose(bones, body):
-    """(pose by direction, the drawings that are in the pose itself) of one body."""
     directions, drawings = {}, {}
     for direction in DIRECTIONS:
         number = bones.names.get('AnimStatique%s_%s' % (body, direction))
@@ -331,7 +320,6 @@ def standing_pose(bones, body):
 
 
 def held_parts(flash, wanted=None):
-    """The paint list of each wanted part, or of every drawn direction, and of the parts they hold: one side often mirrors another."""
     kept, left = {}, sorted(filter(PART.match, flash.names) if wanted is None else wanted, reverse=True)
     while left:
         name = left.pop()
@@ -345,7 +333,6 @@ def held_parts(flash, wanted=None):
 
 
 def class_looks(breeds, heads):
-    """{'<breed>-<gender>': body, first head, scale and own colours} of the client."""
     looks = {}
     for breed in breeds:
         for gender, sex in enumerate(('male', 'female')):
@@ -360,7 +347,6 @@ def class_looks(breeds, heads):
 
 
 def fits_of(record, wearers):
-    """Part -> {skin that wears it: its place, and the node it goes to when not its own}."""
     fits = {}
     for part, skin, change in zip(record['clip'], record['skin'], record['transformation']):
         if skin and skin not in wearers:
@@ -376,7 +362,6 @@ def fits_of(record, wearers):
 
 
 def opened(args, sources, folder):
-    """Number -> Flash, for the packed files of `sources`."""
     files, exported = Path(folder, 'flash'), Path(folder, 'exported')
     files.mkdir()
     for name, content in sources.items():

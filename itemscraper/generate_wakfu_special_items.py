@@ -203,8 +203,6 @@ class GeneratorError(ValueError):
 
 
 class Leaf:
-    """One effect of a walk that names a characteristic or a non stat action."""
-
     def __init__(self, effect, action, key, p0, p1, triggers, criteria, source, levels,
                  shaped=False):
         self.effect = effect
@@ -248,8 +246,6 @@ def lower_key(name):
 
 
 class Naming:
-    """Names the characteristic of an effect with the aptitude walker's own rules."""
-
     def __init__(self, action_texts, characteristics):
         self.texts = {int(action): text for action, text in action_texts.items()}
         self.by_id = {ident: name for name, ident in characteristics.items()}
@@ -259,7 +255,6 @@ class Naming:
         return None if name is None else alias(name)
 
     def leaf_key(self, effect):
-        """(key, sign) for an effect that names a characteristic, else (None, reason)."""
         action = effect['action_id']
         sign = wakfu_aptitudes.CHARACTERISTIC_IN_PARAM.get(action)
         if sign is not None:
@@ -284,8 +279,6 @@ def trigger_pairs(effect):
 
 
 class Analysis:
-    """What a conjunction of criteria says: the calls, whether it has an `or`, and its comparisons."""
-
     def __init__(self):
         self.names = set()
         self.has_or = False
@@ -354,7 +347,6 @@ def _stat_atoms(text, breeds):
 
 
 def on_some_hits(key, criteria):
-    """(key, criteria left) of a FINAL_SHARE value."""
     tests = [re.split(r'\s+and\s+', text.strip()) if not re.search(r'\sor\s', text) else [text]
              for text in criteria]
     named = [one for one in {part for parts in tests for part in parts}
@@ -371,7 +363,6 @@ def share_text(base, per_level):
 
 
 def highest_mastery(criteria):
-    """The element the criteria ask to be the highest elemental mastery, or None."""
     text = ' '.join(criteria)
     pairs = HIGHEST_MASTERY.findall(text)
     left = HIGHEST_MASTERY.sub('', text).replace(SECOND_APPLICATION, '')
@@ -466,7 +457,6 @@ def on_first_turn(leaf, analysis):
 
 
 def is_usual(leaf, analysis):
-    """True for a penalty behind the one test of USUAL_TESTS that a turn meets as a rule."""
     return (is_penalty(leaf) and len(analysis.atoms) == 1 and len(analysis.names) == 1
             and analysis.atoms[0][2] in USUAL_TESTS.get(analysis.atoms[0][0], ()))
 
@@ -504,7 +494,6 @@ def keyed_family(key, triggers, analysis, convert, late=False):
 
 
 def share_family(leaf, analysis):
-    """(family, reason) of a share of a stat added to another, the source kept."""
     others = {pair for pair in leaf.triggers
               if pair not in (START_OF_COMBAT, RECOMPUTE_TRIGGER)}
     if others or analysis.has_or or not analysis.names <= BUILD_CALLS:
@@ -513,7 +502,6 @@ def share_family(leaf, analysis):
 
 
 def shape_of(effect):
-    """((base, per level) offset, (base, per level) factor) of a conversion, or None."""
     values = [round(value, 6) for value in effect['params'][SHAPE_PARAM:]]
     if len(values) == 2:
         # A short list with no factor moves the whole stat ("reduces Dodge to 0")
@@ -524,7 +512,6 @@ def shape_of(effect):
 
 
 def reads_shape(leaf, state, cap):
-    """Whether the block can carry what a leaf under a conversion gives."""
     if leaf.shape is None:
         return False
     offset, factor = leaf.shape
@@ -538,7 +525,6 @@ def reads_shape(leaf, state, cap):
 
 
 def point_lines(leaves, cap):
-    """{(level, points): value} of the leaves of conversions with an offset, added together."""
     out = {}
     for level in range(1, cap + 1):
         before = 0
@@ -558,13 +544,11 @@ def point_lines(leaves, cap):
 
 
 def ranged_family(leaf, levels):
-    """(family, reason) of a counted leaf that holds for some effect levels only."""
     reason = 'the effect holds for levels %s to %s only' % levels
     return ('H' if (leaf.key or '').upper() in ACTION_POINT_KEYS else 'E'), reason
 
 
 def action_family(action, triggers, analysis):
-    """(family, reason) of a leaf that names no characteristic."""
     if action in wakfu_aptitudes.SUBTREE_DROPPED:
         return 'E', 'the client recomputes the subtree in the fight'
     if action in HEAL_ACTIONS:
@@ -577,8 +561,6 @@ def action_family(action, triggers, analysis):
 
 
 class Tables:
-    """The decoded client tables a walk reads."""
-
     def __init__(self, tables, texts, code):
         self.effects = {record['id']: record for record in tables['effects']}
         self.groups = {record['id']: record['effect_ids'] for record in tables['groups']}
@@ -623,7 +605,6 @@ class Tables:
         return found
 
     def level_shares(self, effect):
-        """([(key, base, per level)], rest) of a level-share effect, else None."""
         params = effect['params']
         if len(params) <= LEVEL_SHARE_PER_PARAM:
             return None
@@ -656,7 +637,6 @@ class Tables:
         return (found, bool(waiting)) if found else None
 
     def final_shares(self, effect, event, triggers, criteria, convert, levels, shaped):
-        """[Leaf] of a FINAL_SHARE effect, one per kind of value it changes, else one saying why not."""
         effect_id, params = effect['id'], effect['params']
         carrier, armed, asked = event or (None, triggers, criteria)
         pairs = trigger_pairs(carrier) if carrier else ()
@@ -687,7 +667,6 @@ class Tables:
         return found
 
     def walk(self, roots, seen):
-        """[Leaf] under the effect ids `roots`, in walk order."""
         leaves = []
         worn = frozenset(seen)
 
@@ -803,7 +782,6 @@ class Tables:
         return leaves
 
     def apply_level(self, effect, criteria, leaves):
-        """The leaves of a round-start state at the level the effect gives it."""
         inner, params = self.states[int(effect['params'][0])], effect['params']
         first_only = any(FIRST_ROUND.search(text) for text in criteria)
         base, per = params[2:4] if len(params) > 3 else (0, 1)
@@ -813,7 +791,6 @@ class Tables:
 
     def classify(self, leaf, own=None, ended=frozenset(), given=frozenset(), cap=None,
                  lost=frozenset()):
-        """Sets the family, the reason and the comparisons of a leaf."""
         analysis = analyse(leaf.criteria, self.breeds, own)
         leaf.atoms = analysis.atoms
         if leaf.added:
@@ -937,7 +914,6 @@ def keep_the_lower_figure(entries):
 
 
 def guard_indexes(conditions, analysis):
-    """Indexes into the state's condition list of the comparisons a leaf needs."""
     found = []
     for atom in analysis.atoms:
         if atom not in conditions:
@@ -947,7 +923,6 @@ def guard_indexes(conditions, analysis):
 
 
 def find_client(client_dir, game_version=None):
-    """The folder of the newest decoded client (or that of `game_version`)."""
     found = []
     for path in sorted(Path(client_dir).glob('*/client_code.json')):
         payload = json.loads(path.read_text(encoding='utf-8'))
@@ -959,7 +934,6 @@ def find_client(client_dir, game_version=None):
 
 
 def find_raw(raw_dir, game_version):
-    """The newest build's data folder whose version starts with `game_version`."""
     found = [path for path in Path(raw_dir).iterdir()
              if path.is_dir() and path.name.startswith(game_version + '.')
              and path.name[len(game_version) + 1:].isdigit()
@@ -989,7 +963,6 @@ def load_inputs(client_dir, raw_dir):
 
 
 def item_state_lines(items, positions):
-    """[(item, kind, state, level, title)]: sublimations (normal, relic, epic) and gear."""
     lines = []
     for record in items:
         definition = record['definition']
@@ -1034,7 +1007,6 @@ def item_shares(items, positions, tables):
 
 
 def read_caps(items, state_of_item):
-    """{state: {source: lowest cap read}} from the sublimation item descriptions."""
     caps = collections.defaultdict(dict)
     for record in items:
         item = record['definition']['item']
@@ -1050,7 +1022,6 @@ def read_caps(items, state_of_item):
 
 
 def activations(tables, state, level):
-    """How many times the counter test of a state's tree passes at `level`, or None."""
     for effect in tables.effects.values():
         found = ACTIVATION_TEST.search(effect.get('criterion') or '')
         if found and int(found.group(1)) == state:
@@ -1060,7 +1031,6 @@ def activations(tables, state, level):
 
 
 def changed_by_notes(data, tables, sublimations):
-    """{state: (note, status, source)} for the sublimations the patch notes change."""
     by_title = collections.defaultdict(set)
     for item, (state, _level, _kind, _pattern) in sublimations.items():
         by_title[data['titles'][item]].add(state)
@@ -1097,7 +1067,6 @@ def spell_casts(tables, breeds):
 
 
 def spell_costs(records, characteristics):
-    """{spell id: ((class resource, least, most),)} taken by a cast."""
     names = {number: name for name, number in characteristics.items()}
     costs = {}
     for record in records:
@@ -1116,7 +1085,6 @@ def spell_costs(records, characteristics):
 
 
 def _leaves_below(tables, roots, path=()):
-    """(effect, criteria and triggers of the groups above it and its own) of every leaf."""
     for root in roots:
         effect = tables.effects.get(root)
         if effect is None:
@@ -1137,7 +1105,6 @@ def _only(found, what):
 
 
 def _runes(tables, state):
-    """{rune state: element} of the class state that makes a rune of the element of a cast."""
     runes = {}
     for effect, above in _leaves_below(tables, tables.states[state]['effect_ids']):
         if effect['action_id'] != APPLY_STATE:
@@ -1184,7 +1151,6 @@ def _acts_in(tables, spell):
 
 
 def class_gauges(tables, characteristics):
-    """{class resource: what fills it}, read from the state its class always holds."""
     gauges = {}
     for resource, (breed, state) in GAUGE_STATES.items():
         ident = characteristics[resource.upper()]
@@ -1223,7 +1189,6 @@ def class_gauges(tables, characteristics):
 
 
 def build(inputs):
-    """The whole block as a dict of constants."""
     tables = Tables(inputs['tables'], inputs['texts'], inputs['code'])
     code = inputs['code']
     lines = item_state_lines(inputs['items'], inputs['positions'])
@@ -1338,7 +1303,6 @@ def next_definition(inputs, item):
 
 
 def family_counts(states, passives):
-    """{kind: {'states': n, family: n, 'with_counted_leaf': n}} as the --counts table."""
     counts = {kind: collections.Counter() for kind in KINDS}
     for entry in list(states.values()) + list(passives.values()):
         kind = entry.get('kind', 'passives')
@@ -1391,7 +1355,6 @@ BLOCK_NAMES = ('GAME_VERSION', 'CLIENT_VERSION', 'DATA_VERSION', 'RARITY_RELIC',
 
 
 def render(constants):
-    """The text of the block."""
     out = [HEADER.format(client=constants['CLIENT_VERSION'], data=constants['DATA_VERSION'])]
     for name in BLOCK_NAMES:
         text = pprint.pformat(constants[name], width=98, sort_dicts=False)
@@ -1414,7 +1377,6 @@ def write_block(constants, path):
 
 
 def counts_report(constants, tables, states, inputs):
-    """The lines --counts prints."""
     lines = ['%-9s %6s %s  with a counted leaf' % (
         'kind', 'states', ' '.join('%4s' % family for family in FAMILIES))]
     for kind in KINDS:
@@ -1430,7 +1392,6 @@ def counts_report(constants, tables, states, inputs):
 
 
 def audit_report(constants, tables, states, leaves_of):
-    """The lines --audit prints: cap conflicts, epic B and C, or criteria, stats keys."""
     out = []
     for state, entry in sorted(states.items()):
         if entry['kind'] == 'normal' and len(set(entry['caps'].values())) > 1:
@@ -1495,7 +1456,6 @@ def tree_lines(tables, effect_id, indent, path=()):
 
 
 def show(constants, tables, ident, passive):
-    """The lines --show prints for one state or passive."""
     table = constants['PASSIVES'] if passive else constants['STATES']
     if ident not in table:
         raise GeneratorError('%d is not a %s of the block' % (ident, 'passive' if passive

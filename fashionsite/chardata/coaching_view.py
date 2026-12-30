@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Create a build from a class, level and play style."""
-
 import pickle
 
 from django.http import HttpResponseRedirect
@@ -42,7 +40,6 @@ DEFAULT_LEVELS = [20, 50, 100, 150, 180, MAX_LEVEL]
 
 
 def _locale_class_options(game_version):
-    """Return localized (key, name) pairs sorted by name."""
     items = [(key, str(name)) for key, name in LOCALIZED_CHARACTER_CLASSES.items()
              if key in CHARACTER_CLASSES]
     allowed = set(filter_classes_for_version([k for k, _ in items], game_version))
@@ -52,7 +49,6 @@ def _locale_class_options(game_version):
 
 
 def included_item_for(game_version, value, language=None):
-    """Return item details and the first matching slot for an internal ID from an encyclopedia link."""
     from django.utils import translation
     from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE
     from fashionistapulp.structure import get_structure, level_to_wear
@@ -82,7 +78,6 @@ def included_item_for(game_version, value, language=None):
 
 
 def included_set_for(game_version, value, language=None):
-    """Return set details and slotted pieces for an internal ID, with the highest piece level."""
     from django.utils import translation
     from fashionistapulp.dofus_constants import SLOT_NAME_TO_TYPE
     from fashionistapulp.structure import get_structure, level_to_wear
@@ -139,7 +134,6 @@ def _fits(piece, char):
 
 
 def level_options_for(included_level, highest_level=None):
-    """Return (offered levels, selected level)."""
     if included_level is None:
         return DEFAULT_LEVELS, MAX_LEVEL
     levels = [lvl for lvl in DEFAULT_LEVELS if lvl >= included_level
@@ -214,7 +208,7 @@ def _posted_level(form, level_options, selected_level):
 
 def create_build(request, char_class, char_level, aspects, game_version, name=None,
                  gender=0, private=False):
-    """Use smart_build keys for aspects."""
+    """aspects are smart_build keys"""
     char_class = version_class(char_class, game_version)
 
     char_level = max(1, min(int(char_level), MAX_LEVEL))
@@ -232,7 +226,6 @@ def create_build(request, char_class, char_level, aspects, game_version, name=No
     char.stats_weight = pickle.dumps({})
     char.options = pickle.dumps({})
     char.link_shared = False
-    # Quick start and build import use the account's publication setting.
     char.auto_publish = not private and wants_to_publish(request)
     char.game_version = game_version
 

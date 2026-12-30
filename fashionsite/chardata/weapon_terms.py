@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Price a weapon's contribution to the best turn in characteristic points."""
-
 import logging
 import pickle
 
@@ -33,7 +31,6 @@ SEARCHED = 3
 
 
 def weapon_swing(item, stats, forge_choice=None):
-    """Return a weapon cast or None, choosing only unspecified conversions by stats."""
     from chardata.spell_combo import WeaponCastable
     from fashionistapulp.modelresult import ModelResultItem
     piece = ModelResultItem(item)
@@ -51,8 +48,6 @@ def candidate_weapons(structure, level, forbidden):
 
 
 class TurnReader(object):
-    """Read a best turn for fixed stats and spells, with spell-only turns cached by AP."""
-
     def __init__(self, stats, spells, ap, game_version, level, reach=MIXED,
                  distance=MIN_DISTANCE, target=None):
         from chardata.spell_combo import ap_primer, ap_within_reach, best_turn
@@ -80,7 +75,6 @@ class TurnReader(object):
                               reach=self.reach, distance=self.distance)
 
     def cast(self, weapon=None, deltas=None, ap=None):
-        """Return (best turn, cast order) for spells and the optional weapon."""
         castables = self.spells + ([weapon] if weapon is not None else [])
         return self._cast(castables, self.ap if ap is None else ap, deltas=deltas)
 
@@ -88,7 +82,6 @@ class TurnReader(object):
         return self.cast(weapon, deltas)[0]
 
     def spells_only(self, ap):
-        """Return (best spell-only turn, stats after its buffs) for the AP budget."""
         if ap <= 0:
             return 0.0, self.stats
         if ap not in self._spells_only:
@@ -114,7 +107,6 @@ class TurnReader(object):
         return add_elements(stats, self.spells, elements_by_cast(self.spells, order), -1)
 
     def spells_beside(self, spent):
-        """Return (best remaining spell turn, buffed stats), or None without enough AP."""
         if spent not in self._beside:
             found = [self.spells_only(self.ap - spent)] if spent <= self.ap else []
             if self.primed and spent <= self.primed[2]:
@@ -172,7 +164,6 @@ def turn_per_point(reader, worn, played):
 
 def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searched=SEARCHED,
                    per_point=None):
-    """Return {item ID: objective term} for one set of stats."""
     played = played_characteristics(weights)
     if not played:
         return {}
@@ -196,7 +187,6 @@ def terms_on_stats(reader, weights, worn, weapons_by_id, line_values=None, searc
 
 def weapon_hit_terms(char, result, model_input, range_total=None, worn_only=False, per_point=None,
                      target=None):
-    """Return {weapon item ID: objective term}, or an empty dict when weapon hits do not apply."""
     game_version = getattr(char, 'game_version', None)
     if result is None or game_version not in VERSIONS:
         return {}
@@ -238,7 +228,6 @@ def worn_weapon_hits(char, solution, weights):
 
 
 def _terms_on_set(char, solution, stats, weights, candidates, per_point=None, target=None):
-    """Return {weapon item ID: objective term} for the candidates using the set's spells."""
     from chardata.spell_combo import castable_spells, combat_ap
     from chardata.spell_modifiers import worn_spell_modifiers
     from chardata.spells_view import _weapon_castable

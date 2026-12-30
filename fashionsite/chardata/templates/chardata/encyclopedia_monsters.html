@@ -114,7 +114,7 @@ html.fm-dark .encyclopedia-monster-card a.encyclopedia-monsters-weakness { color
 
     {% if monsters_page.object_list %}
     {% ad_unit 'content_top' %}
-    <div class="encyclopedia-monsters-meta">{{ monsters_count|floatformat:"0g" }} {{ mt.monsters_label|lower }}</div>
+    <div class="encyclopedia-monsters-meta">{{ monsters_count|floatformat:"0g" }} {% if LANGUAGE_CODE == 'de' %}{{ mt.monsters_label }}{% else %}{{ mt.monsters_label|lower }}{% endif %}</div>
     <div class="encyclopedia-monsters-grid">
         {% for monster in monsters_page.object_list %}
         <div class="encyclopedia-monster-card">

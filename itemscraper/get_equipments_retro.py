@@ -255,7 +255,6 @@ def _hex(x):
 
 
 def decode_spell_lines(ista_string, spell_names_by_lang):
-    """ISTA string -> {language: [read lines]} for the spell modifiers."""
     lines = {}
     for part in (ista_string or '').split(','):
         if not part:
@@ -281,7 +280,6 @@ def decode_spell_lines(ista_string, spell_names_by_lang):
 
 
 def load_spell_names(raw_dir):
-    """language -> {spell id: name}, from the game's own per-language lang."""
     by_lang = {}
     for lang in ('fr', 'en', 'es', 'pt', 'de'):
         path = raw_dir / f'spells_{lang}.json'
@@ -361,7 +359,6 @@ def decode_stats(ista_string, is_weapon=False):
 
 
 def decode_weapon_e(e):
-    """Retro weapon 'e' array -> {ap, crit_chance, crit_bonus, range}."""
     # e = [twoHanded, _, crit_chance, crit_failure, maxRange, minRange, ap, crit_bonus]
     out = {}
     if isinstance(e, list) and len(e) >= 8:
@@ -394,13 +391,11 @@ def min_player_level(c_string):
 
 
 def mage_item_types(skills_root):
-    """Item type ids a smithmagic skill works on, as strings."""
     return {str(skill['f']) for skill in skills_root.values()
             if isinstance(skill, dict) and 'f' in skill}
 
 
 def worn_pieces(equipment_ids, items):
-    """Members of a set that a lang file carries as a piece the site models."""
     return [i for i in equipment_ids if isinstance(items.get(str(i)), dict)
             and str(items[str(i)].get('t')) in TYPE_MAP]
 
@@ -498,7 +493,6 @@ def build(items_root, sets_root, names_by_lang=None, set_bonuses=None,
 
 
 def write_sets(out, sets, data_version):
-    """Write transformed_sets.json and record the sets it no longer has."""
     path = out / 'transformed_sets.json'
     previous = json.loads(path.read_text(encoding='utf-8')) if path.exists() else []
     recorded = record_retired_sets.record_retired_sets(
@@ -525,7 +519,6 @@ def main(argv=None):
     sets_root = sets_doc['IS']
     skills_root = json.loads((raw / f'skills_{args.lang}.json').read_text(encoding='utf-8'))['SK']
 
-    # Attach the stat strings onto each item under 'istats' for decode_stats.
     for iid, it in items_root['u'].items():
         if isinstance(it, dict) and iid in ista:
             it['istats'] = ista[iid]
@@ -569,7 +562,6 @@ def main(argv=None):
                 if stats_by_lang[other][iid] != it['istats']:
                     print(f'Warning: Retro item {iid} has conflicting stats in itemstats_{other}.json')
 
-    # Localized item names from the per-language lang files.
     names_by_lang = {}
     for lang in ('en', 'es', 'pt', 'de'):
         path = raw / f'items_{lang}.json'
@@ -578,7 +570,6 @@ def main(argv=None):
             names_by_lang[lang] = {k: v.get('n') for k, v in lang_items.items()
                                    if isinstance(v, dict)}
 
-    # Localized set names from the per-language itemsets lang files.
     set_names_by_lang = {}
     for lang in ('en', 'fr', 'es', 'pt', 'de'):
         path = raw / f'itemsets_{lang}.json'

@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The pages of a queued search: start it, wait for it, read where it landed."""
 from django.http import HttpResponseRedirect, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
 
@@ -47,7 +46,6 @@ def _numbered(url, number):
 
 
 def _followed(request, char):
-    """(the build's search whose number the address carries, that number), else (its latest one, None)."""
     number = request.GET.get('search', '')
     if number.isdecimal():
         job = LongSearch.objects.filter(char=char, pk=number).first()
@@ -62,7 +60,6 @@ def _to_wait(request, char, number=None):
 
 
 def _queued(request, char, level, scale, kind, args, in_request):
-    """The wait page of the search the queue answers with, held by the response as search; in_request() when the queue is closed, 429 when it refuses."""
     from chardata.solver_slots import refused_response
     job, refused = queue(request, char, level, scale, kind, args)
     if job is not None:
@@ -76,7 +73,6 @@ def _queued(request, char, level, scale, kind, args, in_request):
 
 
 def queued_or(request, char, kind, args, in_request):
-    """A Standard search of kind queued for the build, or in_request() without a queue."""
     return _queued(request, char, DEFAULT_EFFORT, 1, kind, args, in_request)
 
 
@@ -91,7 +87,6 @@ def _long_start(request, char, level):
 
 
 def changed_page(request, char):
-    """What a solve in the request answers when the build changed during it."""
     return _page(request, char, 'long_search_wait.html',
                  {'request': request, 'user': request.user, 'char_id': char.id, 'noindex': True,
                   'state': LongSearch.CHANGED, 'level': DEFAULT_EFFORT,
@@ -100,7 +95,6 @@ def changed_page(request, char):
 
 
 def _solve_at(request, char, level, scale, spells=False, seed=None):
-    """A remembered answer at once, else the wait page of a queued search; the solve runs in the request without a queue."""
     from chardata.fashion_action import SearchNeeded, _fashion, memory_only, solve_now
 
     def in_request():
@@ -122,7 +116,6 @@ def _solve_at(request, char, level, scale, spells=False, seed=None):
 
 
 def search_for(request, char, spells=False, seed=None):
-    """What a solve of the build answers: the start page of a High or Max search, a remembered answer, or a queued search."""
     from chardata.fashion_action import solve_now
     again = seed is not None and char.game_version == WAKFU
     level = chosen_level(request) if not spells and (seed is None or again) else DEFAULT_EFFORT
@@ -137,7 +130,6 @@ def search_for(request, char, spells=False, seed=None):
 
 
 def _says_shorter(char, response):
-    """The redirect of a Wakfu search, told to say on its page that a Standard search answered."""
     where = response.get('Location', '')
     if char.game_version == WAKFU and where and '?' not in where:
         response['Location'] = where + '?' + SHORTER

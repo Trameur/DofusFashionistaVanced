@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Counts a page once a browser reports having shown it to someone."""
 import logging
 from datetime import timedelta
 from urllib.parse import urlsplit
@@ -42,7 +41,6 @@ def _from_our_own_page(request):
 
 
 def is_human(request):
-    """A reader made a real gesture on a page that shows no sign of automation."""
     return request.POST.get('g') == '1' and request.POST.get('a') != '1'
 
 
@@ -63,7 +61,6 @@ def _count_the_arrival(request, claim, human):
 
 
 def _count_the_usage(request, claim, human):
-    """One more page shown in this look; a value off the lists drops the whole line."""
     key = {'day': timezone.localdate(), 'game_version': claim['v'],
            'language': claim['l'] if claim['l'] in LANGUAGES else '', 'human': human}
     for field, column, allowed in USAGE_FIELDS:

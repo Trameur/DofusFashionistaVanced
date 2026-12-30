@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The gallery filters that open each stored set: every answer is kept for the whole host, and a request adds a bounded number of them."""
 import os
 from contextlib import nullcontext
 
@@ -29,7 +28,6 @@ def _mark(modified_time, gender, owner_id, forge, changes):
 
 
 def _builds_to_list(page_number, page_size, everything):
-    """How many builds have to be listed before this page and the link to the next one are right."""
     try:
         page = int(page_number)
     except (TypeError, ValueError):
@@ -38,8 +36,6 @@ def _builds_to_list(page_number, page_size, everything):
 
 
 class _Walk(object):
-    """The builds of a gallery in its order, up to the first one no request has checked yet."""
-
     def __init__(self, rows, known, keeps):
         self.rows = rows
         self.known = known
@@ -66,7 +62,6 @@ class _Walk(object):
 
 
 def _forget_changed(known, changes):
-    """Drop older answers before the inventory change itself expires."""
     for pk, (mark, facts) in list(known.items()):
         _modified, _gender, owner_id, _forge, inventory_time = mark
         if facts is None or inventory_time != changes.get(owner_id):
@@ -95,10 +90,6 @@ def _check(walk, enough, check, begun, changes, visible):
 
 
 def kept_ids(builds, game_version, keeps, check, page_number, page_size, changes, visible, revision=None):
-    """Return the matching ids in order up to the first unchecked build, and whether the list is complete.
-
-    check(char) returns the language-independent facts for keeps, regardless of the filters in use.
-    """
     wakfu = game_version == 'wakfu'
     if wakfu:
         visible = visible.only('game_version', 'modified_time', 'gender', 'owner_id',

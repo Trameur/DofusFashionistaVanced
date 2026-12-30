@@ -48,7 +48,6 @@ from fashionistapulp.game_versions import version_keys
 
 
 def _builds_on_unlisted_versions(request, game_version):
-    """[{'name', 'url'}] of the versions no menu lists where this visitor has builds."""
     unlisted = [key for key in version_keys() if key != game_version and not is_listed(key)]
     if not unlisted:
         return []
@@ -62,7 +61,6 @@ def _builds_on_unlisted_versions(request, game_version):
 
 
 def _running_searches(request, chars):
-    """{build id: the page of its search} of the Wakfu builds a search runs for."""
     if getattr(request, 'game_version', None) != 'wakfu':
         return {}
     active = LongSearch.objects.filter(
@@ -78,7 +76,6 @@ def load_projects(request, char_id=0):
     return load_projects_error(request, error=None)
 
 def load_projects_error(request, error):
-    """The signed-in visitor's own projects (noindex: empty for anonymous visitors)."""
     game_version = getattr(request, 'game_version', 'dofus3')
     chars = []
     if request.user is not None and not request.user.is_anonymous:
@@ -170,7 +167,6 @@ def forbidden(request, exception=None, char_id=0):
     return response
                          
 def not_understood(request, exception=None, reason='', status=400):
-    """A request the site could not take: a 400, or a 405 for an address that only answers a form."""
     if called_by_other_programs(request):
         return defaults.bad_request(request, exception)
     too_large = isinstance(exception, (RequestDataTooBig, TooManyFieldsSent, TooManyFilesSent))
@@ -329,7 +325,6 @@ def donate(request, index='0'):
 
 
 def set_language_and_remember(request):
-    """Django's set_language, plus the choice stored on the user's profile."""
     from django.utils.translation import check_for_language
     from django.views.i18n import set_language as django_set_language
     response = django_set_language(request)

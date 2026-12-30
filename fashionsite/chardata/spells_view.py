@@ -189,7 +189,6 @@ def _spells(request, char, is_guest, char_id, encoded_char_id=None):
 
 
 def _turns_of_the_page(request, char, solution, game_version):
-    """Return both panels, with a waiting marker for a turn the page requests separately."""
     from chardata.middleware import looks_like_a_robot
     from chardata.turn_limits import PAGE_CPU_SECONDS, SearchStopped, at_most
     from chardata.turn_requests import quick_searches
@@ -212,7 +211,6 @@ def _turns_of_the_page(request, char, solution, game_version):
 
 
 def _variant_partner_names(spells, game_version, entries=()):
-    """{spell id: localized name of its variant partner}"""
     langue = get_supported_language()
     noms = {}
     for spell in spells:
@@ -275,7 +273,6 @@ def _modified_ranks(digest, modifiers):
 
 
 def _item_notes(modifiers, game_version):
-    """Return one formatted note per worn item that modifies the spell."""
     phrases = {}
     for modifier in modifiers or ():
         phrase = _modifier_phrase(modifier, game_version)
@@ -353,7 +350,7 @@ def _icon_language(game_version):
 
 
 def _shared_icon_name_keepers(game_version):
-    """Return {name: lowest ID} for shared names. Other spells use '<name> (<id>)'."""
+    """Names two spells share go to the lowest ID, the others use "<name> (<id>)"."""
     if game_version not in _shared_icon_names:
         langue = _icon_language(game_version)
         ids_by_name = {}
@@ -438,7 +435,6 @@ _spell_reference_by_id_cache = {}
 
 
 def _spell_reference_by_id(game_version):
-    """{spell id: entry} across every class of the version's spell reference."""
     if game_version not in _spell_reference_by_id_cache:
         by_id = {}
         for entries in get_spell_reference(game_version).values():
@@ -538,7 +534,6 @@ WEAPON_REACH = object()
 
 
 def _reach_percents(char, solution, game_version, modifiers, char_class=None):
-    """Return reach damage stat keys by spell and rank, or an empty dict for mixed reach."""
     from chardata.spell_combo import castable_spells
     reach, distance = turn_reach(char), turn_distance(char)
     stats = at_reach(dict(solution.get_stats_total()), reach, game_version)
@@ -565,7 +560,6 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                 pushback=False, note_without_buffs=True, target=None, target_states=None,
                 boosts=None, per_spell=False, same_casts_on=(), count_turns=False,
                 count_reach=True, start=None, search=True):
-    """Return the best cast order and damage breakdown, or a waiting panel when search is off."""
     from chardata.spell_combo import (ap_back_by_cast, best_turn, buffs_in_force, cast_cost,
                                       castable_spells, combat_ap,
                                       conditional_extras, counter_views_by_cast,
@@ -863,7 +857,6 @@ def _turns_to_take(stats, spells, ap, shown, shown_total, standing, game_version
 
 def _per_spell_damage(stats, spells, standing, game_version, pushback, caster_level, target,
                       marked, reach, distance):
-    """Return raw and target damage by spell, with delayed damage in separate fields."""
     from chardata.spell_combo import one_cast_damage
     found = {}
     for castable in spells:
@@ -890,7 +883,6 @@ def _heal_rounding(game_version):
 
 
 def _defensive_turn(stats, char_class, char_level, game_version, ap, modifiers, search=True):
-    """Return a cached or computed defensive turn, {}, or None if search is deferred."""
     import hashlib
     from django.core.cache import caches
     from chardata import defense_turn
@@ -924,7 +916,6 @@ def _defense_section(row):
     return 'conditional'
 
 
-# Retro has its own protection labels.
 _PROTECTION_VALUES = {
     'hit_reduction': _lazy('-%(value)s per hit'),
     'hit_reflected': _lazy('%(value)s returned per hit'),
@@ -945,7 +936,6 @@ WAITING_CASTS = 7
 
 
 def _best_defense(char, solution, game_version, search=True):
-    """Return the defensive panel, a waiting panel, or None for unsupported versions."""
     from chardata import defense_turn
     from chardata.spell_combo import combat_ap
     from chardata.temporix_mode import solution_uses_temporix
@@ -1021,7 +1011,6 @@ def _best_defense(char, solution, game_version, search=True):
 
 
 def _target_fields(target, total, raw_total, reach_counted=False):
-    """Return the target, raw total and notes on modifiers included in the total."""
     from chardata.targets import ELEMENTS
     from fashionistapulp.combat.rules import load_rules
     rules = load_rules(target.version)
@@ -1101,7 +1090,6 @@ def _build_uncounted(target, reach_counted=False):
 
 
 def _limit_notes(spells, order, times_cast, ap):
-    """{cast index: (mark, sentence)} where a spell's limit cut the turn."""
     from chardata.spell_combo import ap_back_by_cast, cast_cost
     par_nom = {}
     for castable in spells:
@@ -1206,7 +1194,6 @@ def _protection_amount(kind, amount, level, stats, game_version):
 
 
 def _protections_by_turn(solution, level, stats, game_version):
-    """Return worn protections by turn and names of fight-dependent protections."""
     from chardata.item_protections import decided_by_the_fight, protection_turns, worn_protection_spells
     turns, by_fight = protection_turns(game_version), decided_by_the_fight(game_version)
     items, others = [], []
@@ -1258,7 +1245,6 @@ def _item_effects_note(solutions, game_version):
 
 
 def _set_effects_left_out(worn, sets, final_by_id):
-    """Return (set name, affects final damage) pairs for effects unique to the worn sets."""
     if not worn or not sets or not final_by_id:
         return []
     from chardata.own_value import _given_passives
@@ -1393,7 +1379,6 @@ def _asked_start(values):
 
 
 def _start_choice(game_version, char_class, start, language):
-    """Return a label and {value, label, selected} options, or None without a starting state."""
     from chardata.spell_combo import caster_gauge, starting_values
     values = starting_values(game_version, char_class)
     if not values:
@@ -1447,7 +1432,6 @@ def _with_first_turn_note(note, castable, made):
 
 
 def _begun_by_cast(spells, order, standing):
-    """Map cast positions to spells that supply a missing starting state."""
     from chardata.spell_combo import held_states_by_cast
     by_name = {spell.name: spell for spell in spells}
     given = set().union(*(getattr(spell, 'gives_states', ()) for spell in spells
@@ -1558,7 +1542,6 @@ def _burst_total(stats, spells, order, standing, game_version, target=None, more
 
 def _same_casts_on(others, stats, spells, order, ap, standing, game_version, pushback, caster_level,
                    target, target_states):
-    """Return damage totals per target, or None if the shown casts cannot be replayed."""
     from chardata.spell_combo import same_turn
     from chardata.wearing import let_through
 
@@ -1608,7 +1591,6 @@ def _without_buffs_note(stats, spells, order, ap, standing, game_version,
 
 
 def _reach(level_req, char_level):
-    """Return availability and highest rank. None for the level allows all ranks."""
     from chardata.spell_buffs import _decide_spell_level
     levels = list(level_req or [1])
     if char_level is None:
@@ -1620,7 +1602,6 @@ def _reach(level_req, char_level):
 
 
 def _always_land_by_rank(spell, digest):
-    """{'non_crit': {rank: [indices]}, 'crit': {...}}, or None."""
     from chardata.spell_combo import rows_that_always_land
     attente = getattr(spell, 'conditional', None) or {}
     sortie = {}
@@ -1638,7 +1619,6 @@ def _always_land_by_rank(spell, digest):
 
 
 def _scored_faces_by_rank(spell, digest):
-    """{'non_crit': {rank: [[indices], ...]}, 'crit': {...}, 'draw': bool}, or None."""
     if getattr(spell, 'held_hand', False):
         return {'non_crit': {}, 'crit': {}, 'draw': False}
     if not digest.aggregates and not getattr(spell, 'conditional', None):
@@ -1716,7 +1696,6 @@ def _hp_share_text(row, rank, language):
 
 
 def _hp_share_digest(entry, ranks, language):
-    """Return normal rows by rank and optional critical rows."""
     if not entry:
         return None
     from chardata.spell_combo import HP_SHARE_ELEMENTS, HpShare, counted_at_full_hp
@@ -1747,7 +1726,6 @@ def _hp_share_digest(entry, ranks, language):
 
 
 def _damage_taken_digest(entry, level_req, language):
-    """Return damage taken text by rank under normal, critical and waits."""
     if not entry:
         return None
     from chardata.spell_combo import DamageTaken, damage_taken_rank
@@ -1783,7 +1761,6 @@ def _hp_share_rows_at_full_hp(castable, face='normal'):
 
 
 def _hp_share_lines(castable, language, odds=0):
-    """Return two lists, counted and uncounted HP-based damage lines."""
     from chardata.spell_combo import counted_at_full_hp
     rank = getattr(castable, 'hp_share_level', 0)
     counted, uncounted = [], []
@@ -1908,7 +1885,6 @@ def _best_defense_answer(request, char):
 
 
 def _best_defense_response(request, char):
-    """Return JSON with the rendered panel as html."""
     from django.http import JsonResponse
     from django.template.loader import render_to_string
     solution = _readable_solution(char)
@@ -1935,14 +1911,12 @@ _BOOST_NAMES = {'str': 'Strength', 'int': 'Intelligence', 'cha': 'Chance', 'agi'
 
 
 def custom_target_rows():
-    """Return {key, name, icon} rows in target token order."""
     from chardata.targets import ELEMENTS
     return [{'key': element, 'name': _CUSTOM_ELEMENT_NAMES[element],
              'icon': _CUSTOM_ELEMENT_ICONS.get(element, '')} for element in ELEMENTS]
 
 
 def boost_fields(game_version):
-    """Return {stat, label, min, max} rows for ally boosts."""
     from chardata.spell_combo import BOOST_FLOOR, BOOST_LIMIT, boostable_stats
     from chardata.translation_util import localized_stat_name
     stats = sorted(boostable_stats(game_version),
@@ -2385,7 +2359,6 @@ _RANK_NOTES = {
     'picked': _lazy('Spells at the levels picked above.'),
 }
 
-# Some spells end the turn on critical failure. The model omits that effect.
 UNFINISHED_NOTE = _lazy('The search stopped at its time limit: a better turn may exist.')
 _CRIT_FAILURE_NOTE = _lazy('Critical failure is not counted; it only exists in Dofus Retro.')
 

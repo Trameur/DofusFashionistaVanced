@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu equipment slot rules."""
-
 # Character sheet order comes from equipmentItemTypes.json.
 SLOTS = (
     'HEAD',
@@ -99,7 +97,6 @@ def blocks_the_off_hand(disabled_positions):
 
 
 def exclusivity_of(properties):
-    """Return 'relic', 'epic' or None for the item's property list."""
     for number, group in EXCLUSIVE_PROPERTIES.items():
         if number in (properties or ()):
             return group

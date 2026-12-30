@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu rune effects by socket and item level."""
-
 import collections
 
 from .wakfu_db import level_value
@@ -45,7 +43,6 @@ def shards_at(rune, tier):
 
 
 def value(rune, tier, doubled):
-    """Return the integer stat bonus, doubled when requested."""
     if rune.stat is None:
         return 0
     if not 1 <= tier <= len(rune.costs):
@@ -63,12 +60,11 @@ def socket_tier(rune, item, cap=None):
 
 
 def valued(structure):
-    """Return {rune ID: Rune} for runes that grant a stat."""
     return {ident: rune for ident, rune in structure.shards.items() if rune.stat is not None}
 
 
 def read_options(structure, runes, rune_tier):
-    """Return (mode, tier cap), raising ValueError for invalid options. Tier 0 disables runes."""
+    """Tier 0 disables runes."""
     if runes is None:
         mode = NONE
     elif runes in MODES:
@@ -91,7 +87,6 @@ def sockets_of(item):
 
 
 def entries(sockets):
-    """Return filled sockets as [(colour, rune ID, tier)] from Socket records or triples."""
     out = []
     for socket in sockets or ():
         if isinstance(socket, Socket):
@@ -103,7 +98,6 @@ def entries(sockets):
 
 
 def position_lines(structure, worn, sockets):
-    """Return {position: Counter of stats from valid sockets on worn items}."""
     out = {}
     for position, held in (sockets or {}).items():
         if position not in worn:
@@ -122,7 +116,6 @@ def position_lines(structure, worn, sockets):
 
 
 def lines(structure, worn, sockets):
-    """Return a Counter of rune stats across the set."""
     total = collections.Counter()
     for one in position_lines(structure, worn, sockets).values():
         total.update(one)
@@ -130,7 +123,6 @@ def lines(structure, worn, sockets):
 
 
 def colours(sockets):
-    """Return a Counter keyed by (position, colour) for filled sockets."""
     count = collections.Counter()
     for position, held in (sockets or {}).items():
         for colour, _ident, _tier in entries(held):

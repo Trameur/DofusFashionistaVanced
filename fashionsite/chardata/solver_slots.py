@@ -5,7 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Ceilings on the solves a host runs at once and on those one client starts."""
 import contextlib
 import errno
 import logging
@@ -83,7 +82,6 @@ def _unlock(descriptor):
 
 
 def _take_slot(slots, kind='solver', first=0):
-    """The descriptor of a slot now held, from the number first on, None when every one is taken."""
     directory = _slot_directory()
     os.makedirs(directory, exist_ok=True)
     for number in range(first, slots):
@@ -146,7 +144,7 @@ def over_solve_limit(ceilings):
 
 
 def solver_turn(request, char):
-    """Holds a solver slot for the length of the block; blocks must not nest."""
+    """Blocks must not nest."""
     slots = slot_count()
     # A Wakfu solve needs over a gigabyte: only the last slot takes one, so two never run together
     return _turn(slots, 'solver', solve_ceilings(request, char),
@@ -158,14 +156,13 @@ def _fight_ceilings(request, address_shares=1):
 
 
 def fights_left(request, address_shares=1):
-    """Whether the client may still search turns: it has not had its CPU of the last minutes, nor its address that many times it."""
+    """An address gets address_shares times the CPU allowance of one client."""
     from chardata.rate_limit import hits
     return not slot_count() or all(hits(key, CLIENT_WINDOW) < ceiling
                                     for key, ceiling in _fight_ceilings(request, address_shares))
 
 
 def count_fight(request, seconds):
-    """Adds this CPU to what the client's turn searches took."""
     from chardata.rate_limit import note_hit
     if seconds > 0 and slot_count():
         for key, _ceiling in _fight_ceilings(request):
@@ -177,17 +174,16 @@ def _fight_place(ceilings):
 
 
 def fight_turn(request):
-    """solver_turn for page turn searches: one at a time per host, each client limited by CPU used."""
     return _fight_place(_fight_ceilings(request))
 
 
 def card_fight_turn():
-    """fight_turn for the share cards, which a few addresses ask for: one count for all of them."""
+    """A few addresses ask for the share cards: one count for all of them."""
     return _fight_place([('fight-ms-cards', CARDS_FIGHT_CPU_MS)])
 
 
 def gallery_turn():
-    """solver_turn for the checks of the gallery filters: one request at a time on the host, never counted."""
+    """One gallery check at a time on the host, never counted."""
     return _turn(min(slot_count(), 1), 'gallery', [])
 
 
@@ -225,7 +221,6 @@ def _turn(slots, kind, ceilings, count_cpu=False, first=0):
 
 
 def refused_response(request, char, reason):
-    """The 429 page: a GET route refreshes itself, a POST route points back at the build."""
     from chardata.util import set_response, version_reverse
     again_by_itself = request.method == 'GET' and reason == BUSY
     if request.method == 'GET':

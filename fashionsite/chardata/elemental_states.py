@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Huppermage elemental states, combinations and stat steals."""
 
 import copy
 
@@ -17,7 +16,6 @@ START = (0, frozenset(), 0, NO_STEAL)
 
 
 def read_elements(castable, table, level_index):
-    """Attach the spell's state changes and effects to its cast data."""
     spell_id = castable.spell_id
     moves, reads = (table[key].get(spell_id) for key in ('moves', 'reads'))
     moves, reads = moves and moves[level_index], reads and reads[level_index]
@@ -30,7 +28,6 @@ def read_elements(castable, table, level_index):
 
 
 def changes_element(castable):
-    """Whether the cast changes an existing target state."""
     moves = (getattr(castable, 'elements', None) or {}).get('moves')
     return bool(moves) and moves[0] is None
 
@@ -41,7 +38,6 @@ def reads_element(castable):
 
 
 def can_be_made(castable, now):
-    """A cast that changes the target's state needs a known state."""
     return not changes_element(castable) or now[0] > 0
 
 
@@ -67,7 +63,7 @@ def combined_by(castable, now):
 
 
 def lift_at(combinations, now):
-    """Return (Power, target damage multiplier, stat stolen). Each combination counts once."""
+    """Each combination counts once."""
     taken = 1.0
     for one in sorted(now[1]):
         taken *= combinations[one][1] / 100.0
@@ -75,7 +71,6 @@ def lift_at(combinations, now):
 
 
 def lift_stats(lift):
-    """Return {stat: value} for the state bonuses."""
     power, _taken, (stat, value) = lift
     stats = {'pow': power}
     if stat:
@@ -84,7 +79,6 @@ def lift_stats(lift):
 
 
 def face_at(castable, now):
-    """Return ('state', target state), ('raise', damage bonus) or None."""
     elements = getattr(castable, 'elements', None) or {}
     if elements.get('reads'):
         return ('state', max(now[0], 0))
@@ -99,7 +93,6 @@ def raise_at(castable, combinations):
 
 
 def as_face(castable, face):
-    """Apply the target state or state bonus to a cast."""
     kind, value = face
     if kind == 'raise':
         kept = with_hand_raise(castable, value)
@@ -122,14 +115,12 @@ def as_face(castable, face):
 
 
 def faces_to_land(castable):
-    """Return the possible ('state', state) pairs for a cast, or one ('raise', 0) pair."""
     if castable.elements['reads']:
         return [('state', place + 1) for place in range(len(castable.elements['reads']['hits']))]
     return [('raise', 0)]
 
 
 def most_lift(combinations, spells):
-    """Maximum stat gain from combinations and a steal."""
     steals = [amount for spell in spells if reads_element(spell)
               for _stat, amount in (spell.elements['reads'] or {}).get('steals') or ()]
     return sum(power for power, _taken in combinations) + max(steals, default=0)
@@ -140,7 +131,6 @@ def combinations_of(spells):
 
 
 def elements_by_cast(spells, order):
-    """Return target states before each cast and at turn end, or None for a class without them."""
     if combinations_of(spells) is None:
         return None
     by_name = {spell.name: spell for spell in spells}
@@ -158,8 +148,7 @@ def add_elements(buffed, spells, found, place):
 
 
 class ElementCeilings(object):
-    """Damage bounds for casts with elemental states.
-    Each worth entry gives base damage, damage per stat point and the maximum state bonus."""
+    """Each worth entry: base damage, damage per stat point, maximum state bonus."""
 
     def __init__(self, spells, costs, limits, caps, copies, tracked, blockers, waits, held_back, worth, room):
         self.spells, self.costs, self.limits, self.caps, self.copies = spells, costs, limits, caps, copies
@@ -171,7 +160,6 @@ class ElementCeilings(object):
         self.hurting = [one for one, (_power, taken) in enumerate(self.combinations) if taken != 100]
         self.hurts = self.combinations[self.hurting[0]][1] / 100.0 if self.hurting else 1.0
         self.moves = [(getattr(spell, 'elements', None) or {}).get('moves') for spell in spells]
-        # Map a state-applying cast to whether combinations leave a state or raise damage taken.
         self.movers = {index: (any(made and left for left, made in moves),
                                any(one in self.hurting for _left, made in moves for one in made))
                        for index, moves in enumerate(self.moves)
@@ -186,7 +174,6 @@ class ElementCeilings(object):
 
     @staticmethod
     def _characteristics(spell):
-        """Return the stats used by the hits, or None if unknown."""
         if not getattr(spell, 'is_spell', True) or (getattr(spell, 'elements', None) or {}).get('reads'):
             return None
         return {DAMAGE_TYPE_TO_MAIN_STAT.get(row.element) for alternative in spell.alternatives for row in alternative}
@@ -257,7 +244,6 @@ class ElementCeilings(object):
         return base + point * points + raise_worth * raised
 
     def _steps(self, combo, made, stolen):
-        """Return damage bounds by cast and by (AP, leaves state, raises damage taken, tracked position)."""
         key = ('steps', combo, made, stolen)
         found = self.kept.get(key)
         if found is None:
@@ -274,7 +260,6 @@ class ElementCeilings(object):
         return found
 
     def _others(self, combo, made, stolen, raising):
-        """Return the damage bound for casts that change no state, indexed by AP."""
         share = min(raising, max(self.raised.values(), default=0))
         key = ('others', combo, made, stolen, share)
         bound = self.kept.get(key)

@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu build presets and weights by class."""
-
 import collections
 import functools
 import os
@@ -96,7 +94,7 @@ SPECIALTY = {
     'Versatility': Specialty('Versatility', 'Polyvalence', ('damage',), None),
 }
 
-#: MethodWakfu lists 16 brackets of 15 levels [Fan]: the epic item levels agree with it
+# 16 level brackets of 15 levels come from a fan source; the epic item levels agree with it
 BRACKET_CREDIT = 'MethodWakfu, General information: 16 level brackets of 15 levels'
 EPIC = next(number for number, name in wakfu_slots.RARITIES.items() if name == 'epic')
 FIRST_BRACKET_LOW = 1
@@ -126,7 +124,6 @@ def _stamp(path):
 
 
 def brackets(conn):
-    """Return [(low, high)] level ranges ending at epic item levels."""
     tops = [level for (level,) in conn.execute(
         'SELECT DISTINCT items.level FROM items JOIN item_rarity ON item_rarity.item = items.id '
         'WHERE item_rarity.rarity = ? AND COALESCE(items.removed, 0) = 0 ORDER BY items.level',
@@ -137,7 +134,6 @@ def brackets(conn):
 
 
 def class_roles(conn):
-    """Return {breed ID: tuple of ClientRole} from the breed texts."""
     found = collections.defaultdict(list)
     for key, in conn.execute(
             "SELECT key FROM client_breed_texts WHERE language = 'en' "
@@ -148,7 +144,6 @@ def class_roles(conn):
 
 
 def guessed_roles(conn, known):
-    """Return {breed ID: tuple of ClientRole} for missing breeds, using None as the role key."""
     try:
         breeds = {breed for breed, in conn.execute('SELECT id FROM breeds')}
     except sqlite3.OperationalError:
@@ -159,7 +154,6 @@ def guessed_roles(conn, known):
 
 
 def specialty_word(conn, breed, language='en'):
-    """Return the first word of the class specialty text, or None."""
     row = conn.execute('SELECT text FROM client_breed_texts WHERE key = ? AND language = ?',
                        ('breed.role.desc.%d.0' % breed, language)).fetchone()
     if row is None:
@@ -186,7 +180,6 @@ def _read(path=None):
 
 
 def bracket_of(level, path=None):
-    """Return the (low, high) range, using the last range for higher levels."""
     found = _read(path)[0]
     for low, high in found:
         if level <= high:
@@ -206,7 +199,6 @@ def _spec(class_id, path=None):
 
 
 def official_roles(class_id, path=None):
-    """Return the site role names in client order without duplicates."""
     entries, specialty = _spec(class_id, path)
     found = []
     for entry in entries:
@@ -233,7 +225,6 @@ def _summons(path, stamp, class_id):
 
 
 def summons(class_id, path=None):
-    """Return (uncounted summon spells, creatures placed by class spells)."""
     path = _path(path)
     return _summons(path, _stamp(path), class_id)
 
@@ -266,7 +257,6 @@ def summon_notes(class_id, path=None):
 
 
 def class_reach(class_id, path=None):
-    """Return melee or distance when stated in the specialty, otherwise mixed."""
     specialty = _spec(class_id, path)[1]
     return (specialty.reach if specialty is not None else None) or 'mixed'
 
@@ -294,7 +284,6 @@ def _readable(path, stamp, class_id, family, level):
 
 
 def reads(class_id, family, bracket, path=None):
-    """Check for a usable family turn at the bracket's lowest level with capped AP, MP and WP."""
     if family not in wakfu_family.FAMILIES:
         raise ValueError('family is one of %s, got %r' % (wakfu_family.FAMILIES, family))
     path = _path(path)
@@ -302,7 +291,6 @@ def reads(class_id, family, bracket, path=None):
 
 
 def _unreadable(class_id, preset, table, bracket, path):
-    """Return unreadable family shares, raising ValueError if every defining family is unreadable."""
     found = [family for family in wakfu_family.FAMILIES
              if family in table and not reads(class_id, family, bracket, path)]
     if set(DEFINING.get(preset, ())) and set(DEFINING[preset]) <= set(found):
@@ -312,7 +300,6 @@ def _unreadable(class_id, preset, table, bracket, path):
 
 
 def offered(class_id, bracket, path=None):
-    """Return presets in display order, with the default first."""
     default = default_preset(class_id, path)
     official = []
     for name in official_roles(class_id, path):
@@ -335,7 +322,6 @@ def _check_preset(preset, content):
 
 
 def shares(class_id, preset, elements, content, bracket, path=None):
-    """Return {component: share}, omitting families with no readable turn."""
     _check_preset(preset, content)
     _spec(class_id, path)
     if preset != 'mule' and not tuple(elements):
@@ -384,7 +370,6 @@ def _scales(path, stamp, top):
 
 
 def scales(level, path=None):
-    """Return {stat key: scale} for lock, dodge and initiative in the level bracket."""
     path = _path(path)
     return dict(_scales(path, _stamp(path), bracket_of(level, path)[1]))
 
@@ -396,7 +381,7 @@ def build_turns(book, class_id, level, built, path=None):
 
 
 def standard_weights(class_id, level, preset, elements, content='pvm', path=None):
-    """Return {stat key: percent of value per point} for a character without gear."""
+    """Percent of value per point, for a character without gear."""
     from . import wakfu_criteria, wakfu_turn
 
     path = _path(path)
@@ -412,6 +397,5 @@ def standard_weights(class_id, level, preset, elements, content='pvm', path=None
 
 
 def site_entry():
-    """Return the site's Wakfu preset entry with its presets in display order."""
     return {'styles': (), 'option_boxes': (), 'modes': ('general',), 'box_modes': {},
             'recipes': (), 'wakfu_presets': tuple(PRESETS)}

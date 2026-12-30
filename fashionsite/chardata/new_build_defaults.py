@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What an account's new builds start with: the /setup/ "More options" groups it set apart from the site's, per version."""
 from types import SimpleNamespace
 
 from django.http import QueryDict
@@ -31,12 +30,10 @@ def _same(wanted, found):
 
 
 def settings_table(game_version):
-    """The section as the Settings page draws it: at the highest level, without the item source."""
     return more_options_for(Char(level=MAX_LEVEL, game_version=game_version), game_version, [])
 
 
 def kept_entry(table, entry):
-    """The stored entry cut to the fields the version still offers and that differ from the site's; None when nothing is left."""
     if not entry:
         return None
     offered = dict((group, names) for group, names in table['groups'])
@@ -53,7 +50,6 @@ def account_entry(user, game_version, table):
 
 
 def fields_at(table, entry, level):
-    """Every field of the stored groups for a build of this level: the stored ones, the others at the level's defaults, none above the level."""
     defaults = defaults_at(table, level)
     offered = dict((group, names) for group, names in table['groups'])
     fields = {name: defaults.get(name) for group in entry['groups'] for name in offered[group]}
@@ -65,7 +61,6 @@ def fields_at(table, entry, level):
 
 
 def _posted_values(post, more):
-    """The value of every field of the section, read from a post and clamped as a build stores it."""
     available = get_available_options()
     options = parse_options_post(SimpleNamespace(POST=post), None)
     values = {}
@@ -90,7 +85,6 @@ def _posted_values(post, more):
 
 
 def posted_entry(post, game_version):
-    """The groups a post of the Settings page sets apart from the site's defaults, with the fields that differ; None when it keeps them all."""
     more = settings_table(game_version)
     table = more['table']
     values = _posted_values(post, more)
@@ -105,7 +99,6 @@ def posted_entry(post, game_version):
 
 
 def settings_context(user, game_version):
-    """The section of the Settings page, drawn with the account's values over the site's."""
     more = settings_table(game_version)
     table = more['table']
     entry = account_entry(user, game_version, table)
@@ -116,7 +109,6 @@ def settings_context(user, game_version):
 
 
 def with_account_defaults(user, game_version, more):
-    """The /setup/ section with the account's values over the level's defaults, listed in table.profile so the page keeps them when the level moves."""
     entry = account_entry(user, game_version, more['table']) if user.is_authenticated else None
     if entry:
         more['defaults'] = dict(more['defaults'], **entry['fields'])
@@ -126,7 +118,6 @@ def with_account_defaults(user, game_version, more):
 
 
 def apply_build_defaults(request, char):
-    """Replays the owner's stored groups on a build Quick Start just created, as /setup/ stores a group the player changed."""
     user = request.user
     if not user.is_authenticated:
         return

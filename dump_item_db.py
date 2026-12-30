@@ -22,10 +22,7 @@ import subprocess
 import sqlite3
 import sys
 
-# Both spellings, the way load_item_db.py already does it: which one resolves
-# depends on whether PYTHONPATH names the repository root, the package root, or
-# as the test suite does, both. This script used to work under only one of them
-# while its own sibling worked under all three.
+# PYTHONPATH may name the repository root, the package root or both
 import importlib
 
 try:
@@ -43,9 +40,6 @@ version_keys = _versions.version_keys
 
 def main():
     parser = argparse.ArgumentParser(description="Dump an items db to its SQL dump file")
-    # From the registry, so a version added there needs no edit here. The list
-    # used to be written out by hand and had gone stale: Wakfu was refused by a
-    # script that dumps whatever tables it is given.
     parser.add_argument("--game-version", default="dofus3",
                         choices=version_keys(include_experimental=True),
                         help="Which version's db/dump pair to use (default dofus3; "
@@ -55,11 +49,7 @@ def main():
     items_db_path = get_items_db_path(args.game_version)
     dump_path = get_items_dump_path(args.game_version)
 
-    # The dump is the tracked source of truth: load_item_db.py rebuilds every
-    # version's database from it. Writing straight into it meant a failure
-    # halfway through left a truncated dump on disk, and on Linux the shell
-    # redirect emptied the file before sqlite3 even ran. Build a private temp
-    # file and move it into place, the way load_item_db.py already does.
+    # The tracked dump must never be left truncated: write aside, then os.replace
     tmp_dump_path = '%s.tmp.%d' % (dump_path, os.getpid())
     if os.path.exists(tmp_dump_path):
         os.remove(tmp_dump_path)
@@ -79,13 +69,6 @@ def main():
 
 
 def _iterdump_to(items_db_path, target_path):
-    """The dump sqlite3 itself would write, from the standard library.
-
-    This replaced a hand-rolled serializer that wrote no index at all and
-    pushed blobs through str(), so its dump could not be read back. The rest
-    of the project already dumps through iterdump (store_item_obtainment), and
-    it handles both.
-    """
     conn = sqlite3.connect(items_db_path)
     try:
         with open(target_path, 'w', encoding='utf-8') as out_file:
@@ -97,13 +80,9 @@ def _iterdump_to(items_db_path, target_path):
 
 
 def _write_dump(items_db_path, target_path):
-    """Write the SQL dump of items_db_path into target_path."""
     print(f"Dumping database from {items_db_path} to {target_path}")
 
-    # The command line tool when it is there, the standard library when it is
-    # not. Only Windows had the fallback, and the machine the pipelines run on
-    # is the one with no sqlite3 on its PATH: there the dump raised
-    # FileNotFoundError and the whole update stopped.
+    # sqlite3 may be missing from PATH
     try:
         with open(target_path, 'w', encoding='utf-8') as f:
             subprocess.run(['sqlite3', items_db_path, '.dump'],

@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Shareable PNG cards of a link-shared build, drawn once per build change and kept on disk."""
 
 import hashlib
 import io
@@ -34,7 +33,7 @@ BROKEN_SECONDS = 600
 
 ELEMENTS = ('str', 'int', 'cha', 'agi')
 
-# Atelier dark palette, modern-core.css
+# Dark palette of modern-core.css
 INK = {
     'bg': (22, 17, 10),
     'surface': (35, 27, 16),
@@ -101,7 +100,6 @@ def _covers(name, ch):
 
 
 def _runs(text, face):
-    """The text cut into (font file, piece) runs, each glyph from the first file that has it."""
     names = _FACES[face]
     pieces = []
     for ch in text:
@@ -123,7 +121,6 @@ def _runs(text, face):
 
 
 def drawable(text, face='regular'):
-    """The text as the card will spell it: missing glyphs transliterated or dropped."""
     return ''.join(piece for _, piece in _runs(text or '', face))
 
 
@@ -132,7 +129,6 @@ def text_width(text, face, size):
 
 
 def fit(text, face, size, width):
-    """The text, shortened with an ellipsis when it is wider than width."""
     most = int(width / (size * 0.1)) + 2
     source = text or ''
     whole = drawable(source[:2 * most], face).strip()
@@ -151,7 +147,6 @@ def fit(text, face, size, width):
 
 
 def draw_text(draw, x, baseline, text, face, size, fill, anchor='left'):
-    """Draw on a baseline; returns the x after the text."""
     width = text_width(text, face, size)
     if anchor == 'right':
         x -= width
@@ -166,7 +161,6 @@ def draw_text(draw, x, baseline, text, face, size, fill, anchor='left'):
 
 @lru_cache(maxsize=512)
 def _picture(path, size):
-    """A static picture fitted in a size x size square, or None."""
     full = _static_file(path)
     if not full:
         return None
@@ -190,14 +184,10 @@ def _paste(card, path, x, y, size):
 
 
 def number(value):
-    """Digits grouped as the pages group them, in the active language."""
     return number_format(int(round(value or 0)), 0, force_grouping=True)
 
 
-# Facts
-
 def build_elements(char_build):
-    """The elements the build names, in its own order."""
     from chardata.smart_build import ASPECT_TO_SHORT_NAME
     keys = {short.lower(): key for key, short in ASPECT_TO_SHORT_NAME.items()}
     found = []
@@ -223,7 +213,6 @@ def _item_picture(item, game_version):
 
 
 def _slots(solution, game_version):
-    """Two rows of item pictures: the gear, then the Dofus and emblems."""
     items = getattr(solution, 'items', None) or {}
 
     def worn(slot):
@@ -265,7 +254,6 @@ def _shown_author(alias):
 
 
 def card_facts(char, solution, game_version, best_turn=None, author='', supporter=False, at_least=False):
-    """Everything a card shows, in the active language."""
     from django.utils.translation import gettext as _
     from chardata.build_name import display_name
     from chardata.presets import ELEMENT_DAMAGE
@@ -310,8 +298,6 @@ def card_facts(char, solution, game_version, best_turn=None, author='', supporte
     }
 
 
-# Drawing
-
 def _frame(card, width, height, radius):
     draw = ImageDraw.Draw(card)
     top, bottom = INK['surface'], INK['bg']
@@ -325,7 +311,6 @@ def _frame(card, width, height, radius):
 
 
 def _chip(draw, x, baseline, text, color, size):
-    """An element pill; returns the x after it."""
     width = text_width(text, 'semibold', size)
     pad = size * 0.55
     height = size * 1.45
@@ -424,7 +409,6 @@ def _supporter_pill(draw, x, baseline, facts, size):
 
 
 def mini_rows(count):
-    """Items per row on the mini: two rows as even as they go, the first never the shorter."""
     first = (count + 1) // 2
     return [first, count - first] if count > 1 else [count]
 
@@ -446,7 +430,6 @@ def _mini_items(card, draw, paths, x, y, width, row_gap):
 
 
 def _mini_stats(card, draw, stats, x, y, width, height, gap):
-    """One strip of icon and number tiles, each as wide as its number needs, the spare shared out."""
     icon, pad, value_size = 14, 5, 15
     values = [number(stat['value']) for stat in stats]
     while value_size > 14 and (sum(text_width(v, 'num', value_size) for v in values)
@@ -563,8 +546,6 @@ def render(facts, size):
     return out.getvalue()
 
 
-# Disk cache
-
 def card_dir():
     configured = getattr(settings, 'BUILD_CARD_DIR', None)
     if configured:
@@ -581,12 +562,11 @@ def _canonical(value):
     return str(value)
 
 
-# The code and every table it ships beside it: a figure read from a table changes when the table does
+# Tables included: a figure read from one changes when it does
 CODE_AND_TABLES = ('.py', '.json')
 
 
 def stamp_files(digest, roots):
-    """Feeds digest the name and content of the files under each (root, suffixes), tests left out."""
     for root, suffixes in roots:
         for folder, folders, names in os.walk(root):
             folders[:] = sorted(name for name in folders
@@ -599,7 +579,6 @@ def stamp_files(digest, roots):
 
 
 def stamped_roots():
-    """[(folder, suffixes)] the code stamp reads."""
     here = os.path.dirname(os.path.abspath(__file__))
     from fashionistapulp import structure
     return [(here, CODE_AND_TABLES), (os.path.dirname(os.path.abspath(structure.__file__)), CODE_AND_TABLES),
@@ -608,7 +587,6 @@ def stamped_roots():
 
 @lru_cache(maxsize=1)
 def code_stamp():
-    """A digest of the deployed code, its tables, translations and static manifest."""
     digest = hashlib.sha1()
     stamp_files(digest, stamped_roots())
     manifest = os.path.join(getattr(settings, 'STATIC_ROOT', None) or '', 'staticfiles.json')
@@ -624,7 +602,6 @@ def _roll_overrides(char):
 
 
 def card_token(char, author='', supporter=False):
-    """Changes whenever anything the card shows may have changed."""
     from chardata.data_versions import current_data_version
     stamp = char.modified_time.timestamp() if char.modified_time else 0
     data_version = current_data_version(char.game_version or 'dofus3')
@@ -664,7 +641,6 @@ def _prune_siblings(path, token):
 
 
 def store(path, data, token):
-    """Write the card file; False when the disk refused it."""
     temporary = '%s.%d.%d.tmp' % (path, os.getpid(), threading.get_ident())
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -687,7 +663,6 @@ def store(path, data, token):
 
 
 def mark_read(path, now=None):
-    """Move the file's time forward, at most once a day."""
     now = now if now is not None else time.time()
     try:
         if os.stat(path).st_mtime < now - 86400:
@@ -697,7 +672,6 @@ def mark_read(path, now=None):
 
 
 def _card_files(root):
-    """(path, size, last read) of every card file in the build folders under root."""
     found = []
     with os.scandir(root) as folders:
         for folder in folders:
@@ -720,7 +694,7 @@ def _card_root():
 
 
 def stale_cards(days=UNREAD_DAYS, now=None):
-    """Card files neither read nor written for `days`: only card names, only in build folders of card_dir()."""
+    """Only card names inside the build folders of card_dir()."""
     root = _card_root()
     if root is None:
         return []
@@ -748,7 +722,6 @@ def enforce_cap(limit=None, *, if_due=False):
 
 
 def _trim_cards(root, limit):
-    """Delete the longest unread cards until the folder is back under 90% of its cap."""
     limit = limit if limit is not None else getattr(settings, 'BUILD_CARD_MAX_BYTES', MAX_BYTES)
     files = _card_files(root)
     total = sum(size for _, size, _ in files)
@@ -764,7 +737,6 @@ def _trim_cards(root, limit):
 
 
 def remove_cards(paths):
-    """Delete these card files, then their build folders left empty; returns how many files went."""
     root = os.path.realpath(card_dir())
     removed = 0
     folders = set()
@@ -825,7 +797,6 @@ def _spend_budget():
 
 
 def render_bounded(make_facts, size, language):
-    """Render under the concurrency cap and the per-minute budget, or raise Busy."""
     if not _slots_free.acquire(timeout=RENDER_WAIT_SECONDS):
         raise Busy()
     try:

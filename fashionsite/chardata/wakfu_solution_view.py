@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The Wakfu result page and the actions on it."""
-
 import contextlib
 import dataclasses
 import logging
@@ -123,7 +121,6 @@ CLOSEST_NOTES = {
 
 
 def _to(name, char, note=None, slot=None, pair=None):
-    """slot: the note is about this piece, so the page opens on it."""
     query = '?done=' + note if note else ''
     if pair:
         query += '&piece=%d&other=%d' % pair
@@ -133,7 +130,6 @@ def _to(name, char, note=None, slot=None, pair=None):
 
 
 def _page_url(name, char):
-    """The address of another Wakfu page of the build, None while the site lacks it."""
     try:
         return reverse('wakfu:' + name, args=(char.id,))
     except NoReverseMatch:
@@ -154,7 +150,6 @@ def _forget_failure(request, char):
 
 
 def _failure(request, char, key):
-    """The cause of the last search without a set, while the choices are the same."""
     held = (request.session.get(FAILURES) or {}).get(str(char.id))
     if held and held['key'] == key:
         return held['cause']
@@ -168,15 +163,12 @@ def _failure(request, char, key):
 
 
 def _keep(char, found, store, key, replacing=None, answer=None):
-    """Stores a set, through the search queue's own store when it runs the solve, with the
-    redirect that will say so."""
     if store is not None:
         return store(char, None, found, replacing, answer)
     return wakfu_search.keep(char, found, replacing, key=key)
 
 
 def solve(request, char, deadline, fresh=False, scale=1, store=None):
-    """The Wakfu branch of /fashion/, inside its solver turn: solves, stores and redirects."""
     key = None
     try:
         asked = wakfu_search.Search(char)
@@ -201,7 +193,6 @@ def solve(request, char, deadline, fresh=False, scale=1, store=None):
 
 
 def _within_reach(choices, held):
-    """The choices with each minimum the closest set misses moved to what it reaches."""
     reached = {key: math.floor(total) for key, _asked, total in held.shortfalls}
     minimums = {key: reached.get(key, asked) for key, asked in choices.minimums.items()
                 if reached.get(key, 1) > 0}
@@ -211,7 +202,6 @@ def _within_reach(choices, held):
 
 @locks_the_build
 def _lower_the_minimums(request, char_id):
-    """Whether the minimums the closest set misses were moved to what it reaches."""
     char = get_char_or_raise(request, char_id)
     held = _closest_held(char, wakfu_search.key_now(char))
     if held is None or not held.shortfalls:
@@ -293,12 +283,10 @@ RUNS = {CONTINUE: _continue, CLOSEST: _closest, CHANGE: _change}
 
 
 def run_queued(kind, char, args, store):
-    """What a search of the queue other than /fashion/ answers, run by its worker."""
     return RUNS[kind](char, args, deadline_in(GUARD_BUDGET_SECONDS), store)
 
 
 def _queued(request, char, kind, args=None):
-    """The wait page of the search, or its answer when there is no queue."""
     def in_request():
         deadline = deadline_in(GUARD_BUDGET_SECONDS)
         try:
@@ -349,7 +337,6 @@ def keep_closest_set(request, char_id):
 
 
 def infeasible(request, char_id):
-    """Why the last search gave no set, with the closest one when it was found."""
     char = get_char_or_raise(request, char_id)
     key = wakfu_search.key_now(char)
     cause = _failure(request, char, key)
@@ -421,7 +408,6 @@ def _context(request, char):
 
 
 def _card(char, context):
-    """The three cards of a build, their links and what they are a picture of."""
     from chardata.solution_view import _build_card_params
     level = '%s %d' % (gettext('lvl'), context['level'])
     return dict(
@@ -438,7 +424,6 @@ def _main_action(origin, can_go_on, moved):
 
 
 def _hand_changes(char, stored):
-    """What the last search did of the player's own enchantment, in a sentence, or None."""
     found = wakfu_enchant.after_search(char, stored)
     if found is None:
         return None
@@ -456,7 +441,6 @@ def _hand_changes(char, stored):
 
 
 def _other_deck(char, stored):
-    """Whether the deck saved on the spells page has other passives than the set."""
     deck = wakfu_deck.read(char)
     return deck != wakfu_deck.Deck() and set(deck.passives) != set(stored.passives)
 
@@ -567,7 +551,7 @@ def _posted_item(request):
 
 
 def _posted_id(request, held):
-    """The posted item id: one the build already holds, even lost by the game, else a live one."""
+    """A piece the build holds is accepted even when the game has since lost it"""
     ident = safe_int(request.POST.get('item_id'), None)
     return ident if ident in held else _posted_item(request).id
 
@@ -586,7 +570,6 @@ def _worn_at(char, item_id):
 
 
 def _clashes(char, before, after):
-    """Whether the locks of after are refused together while those of before were not."""
     structure = get_structure(data.GAME_VERSION)
     return bool(wakfu_build_options.lock_clash(structure, char.level, after)
                 and not wakfu_build_options.lock_clash(structure, char.level, before))
@@ -651,7 +634,6 @@ def _check_fits(item, position):
 
 
 def _shut_by(stored, position, item_id):
-    """('relic' or 'epic', id) of the worn piece that keeps this one out, else None."""
     structure = get_structure(data.GAME_VERSION)
     kind = wakfu_solution_page.limited_kind(structure, item_id)
     if stored is None or kind is None:
@@ -701,7 +683,6 @@ def remove(request, char_id):
 
 
 def item_exchange(request, char_id):
-    """The pieces a slot takes, to swap one in or to fill an empty slot."""
     char = get_char_or_raise(request, char_id)
     stored = wakfu_solution.read(char)
     if stored is None:

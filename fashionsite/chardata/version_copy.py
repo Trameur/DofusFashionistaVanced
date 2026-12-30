@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Copy a build to another version of its family, piece by piece, by Ankama id."""
 import contextlib
 import copy
 import pickle
@@ -34,7 +33,6 @@ _OPTIONS_OF_THE_SOURCE = ('inventory_folder', 'inventory_mode', 'dracorune_locks
 
 
 def crosses_games(source_version, target_version):
-    """Whether a copy would go from Dofus to a game that is not Dofus, or back."""
     served = served_versions()
     return (source_version in served and target_version in served
             and GAME_VERSIONS[source_version].dofus != GAME_VERSIONS[target_version].dofus)
@@ -42,7 +40,6 @@ def crosses_games(source_version, target_version):
 
 @contextlib.contextmanager
 def in_version(game_version):
-    """Run with the thread's catalogue set to this version, then put it back."""
     before = get_current_game_version()
     set_current_game_version(game_version)
     try:
@@ -77,7 +74,6 @@ def _index(structure):
 
 
 class PieceMap:
-    """Which piece of the target catalogue a piece of the source catalogue is."""
 
     def __init__(self, source, target):
         self.source = source
@@ -96,7 +92,6 @@ class PieceMap:
             return None
 
     def counterpart(self, item):
-        """The same piece in the target, or None when the target lacks it or retired it."""
         found = self._same_piece(item)
         if found is None or getattr(found, 'removed', False):
             return None
@@ -129,7 +124,6 @@ class PieceMap:
         return rows[min(rank, len(rows) - 1)]
 
     def item_id(self, item_id, slot=None):
-        """The target's id for a stored source id, or None."""
         found = self.counterpart(self.source_item(item_id, slot))
         return found.id if found is not None else None
 
@@ -146,7 +140,6 @@ def pieces_between(source_version, target_version):
 
 
 def translated_slots(pieces, item_per_slot, target_slots):
-    """({slot: target id or None} over the target's slots, [(slot, source id)] left out)."""
     kept = {slot: None for slot in target_slots}
     missing = []
     for slot, item_id in (item_per_slot or {}).items():
@@ -161,7 +154,6 @@ def translated_slots(pieces, item_per_slot, target_slots):
 
 
 def translated_inclusions(pieces, inclusions, target_slots):
-    """Locked pieces: ({slot: target id}, [(slot, source id)] left out)."""
     kept, missing = {}, []
     if not isinstance(inclusions, dict):
         return kept, missing
@@ -186,7 +178,6 @@ def translated_exclusions(pieces, exclusions):
 
 
 def translated_overrides(pieces, overrides):
-    """{item id: {stat id: value}} in the target's ids, rolls on unknown stats dropped."""
     kept = {}
     for item_id, rolls in (overrides if isinstance(overrides, dict) else {}).items():
         found = pieces.item_id(item_id)
@@ -200,7 +191,7 @@ def translated_overrides(pieces, overrides):
 
 
 def rolls_to_carry(char):
-    """The rolls stored on a build, with those its inventory folder gives the worn pieces: a copy may not read that folder."""
+    """A copy may not read the inventory folder that gives some rolls."""
     from chardata.inventory_solver import get_effective_stat_overrides
     from chardata.legacy_ids import repair_minimal_solution
     from chardata.lock_forbid import get_stat_overrides
@@ -225,7 +216,6 @@ def _without_source_options(options):
 
 
 def translated_options(pieces, options, inclusions, target_version):
-    """The options with the locks and bars of runes and exos the target can read."""
     if not isinstance(options, dict):
         return options
     kept = _without_source_options(options)
@@ -243,7 +233,6 @@ def translated_options(pieces, options, inclusions, target_version):
 
 
 def _on_the_same_piece(pieces, placed, item_per_slot):
-    """{slot: (target id, value)} of what the source set puts on a piece the copy still wears there."""
     kept = {}
     for slot, entry in (placed if isinstance(placed, dict) else {}).items():
         found = pieces.item_id(entry[0], slot)
@@ -253,7 +242,6 @@ def _on_the_same_piece(pieces, placed, item_per_slot):
 
 
 def _carry_additions(pieces, minimal, fresh):
-    """Puts the runes and exos of the source set on the pieces the copy wears."""
     for field in ('dracorunes', 'transcendences'):
         kept = _on_the_same_piece(pieces, getattr(minimal, field, None), fresh.item_per_slot)
         if kept:
@@ -266,7 +254,6 @@ def _carry_additions(pieces, minimal, fresh):
 
 
 def runes_left_out(minimal, options, target_version):
-    """[(slot, rune id)] of the transcendence runes the target does not have."""
     known = {rune['id'] for rune in readable_transcendence_runes(target_version)}
     held = [(slot, entry[1]) for slot, entry
             in (getattr(minimal, 'transcendences', None) or {}).items()]
@@ -283,7 +270,6 @@ def _default_exclusion_ankama_ids(game_version):
 
 
 def _defaults_only_the_target_has(pieces, source_version, target_version):
-    """The target's default exclusions a build made on the source could not get."""
     seeded_on_source = _default_exclusion_ankama_ids(source_version)
     ids = []
     for ankama_id in sorted(_default_exclusion_ankama_ids(target_version)):
@@ -327,10 +313,6 @@ def copy_source(request, pk, game_version):
 
 
 def copy_build(request, source, target_version):
-    """(the new build, [(slot, source item id)] the target lacks); (None, []) when refused.
-
-    Refused at the cap, and for a guest who already holds a build on the target.
-    """
     from chardata.create_project_view import project_cap_reached
     from chardata.lock_forbid import _every_row_of
     if target_version not in sibling_versions(source.game_version):
@@ -429,7 +411,6 @@ def _save_the_copy(request, stored, stats, target_version, inclusions, exclusion
 
 
 def _store_the_set(char, minimal, item_per_slot, pieces, inclusions):
-    """The set read again from the target's catalogue and stored as an equip stores it."""
     from chardata.solution import get_solution_from_minimal, set_solution
     entry = copy.deepcopy(getattr(minimal, 'input', None) or {})
     if isinstance(entry, dict) and 'options' in entry:
@@ -459,7 +440,6 @@ def _remember_report(request, char, source_version, missing):
 
 
 def take_report(request, char):
-    """The copy report of this build, once: {'from', 'missing': [(type, name)]}, or None."""
     session = getattr(request, 'session', None)
     if session is None or char is None or getattr(char, 'pk', None) is None:
         return None
@@ -476,7 +456,6 @@ def take_report(request, char):
 
 
 def missing_labels(source_version, missing, language=None):
-    """[(slot type in the reader's language, piece name in the reader's language)]."""
     from django.utils.translation import gettext
     from fashionistapulp.translation import get_supported_language
     language = language or get_supported_language()
@@ -502,7 +481,6 @@ def missing_labels(source_version, missing, language=None):
 
 
 def version_path(game_version, url_name, *args):
-    """A route under a version's own prefix, with the reader's language prefix."""
     name = url_name if game_version == DEFAULT_VERSION else '%s:%s' % (game_version, url_name)
     try:
         return reverse(name, args=args)
@@ -511,13 +489,11 @@ def version_path(game_version, url_name, *args):
 
 
 def copy_targets(game_version):
-    """[{'key', 'name'}] of the versions a build of this version can be copied to."""
     return [{'key': key, 'name': get_game_version(key).game_name}
             for key in listed_versions(sibling_versions(game_version))]
 
 
 def link_build_in(build, target_version, language=None):
-    """A link reader's build moved to a sibling version; pieces it lacks join 'missing'."""
     from fashionistapulp.translation import get_supported_language
     language = language or get_supported_language()
     pieces = pieces_between(build['game_version'], target_version)
@@ -568,7 +544,6 @@ def link_build_in(build, target_version, language=None):
 
 
 def import_offers(text, game_version, language, link_build=None):
-    """The siblings that know pieces of a paste this version lacks: [{'key', 'name', 'url', 'count', 'names'}]."""
     from chardata.text_build_import import read_items
     offers = []
     for key in listed_versions(sibling_versions(game_version)):

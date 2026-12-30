@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Export builds as DofusBook links."""
-
 import base64
 import json
 import urllib.error
@@ -74,7 +72,6 @@ BASE_INDEXES = (0, 6, 7, 9, 11, 23)
 
 
 def index_by_stat_key():
-    """Map each stat key to its position in fm."""
     from chardata.dofusbook_import import FM_CODES
     positions = {code: index for index, code in enumerate(VE[:FM_LENGTH])}
     table = {}
@@ -85,7 +82,6 @@ def index_by_stat_key():
 
 
 def carriable_forge(forge, scrolls=None, level=None):
-    """Return ({position: encodable total}, [unsupported positions])."""
     scrolls = scrolls or {}
     garde, refuses = {}, []
     for position, total in sorted(forge.items()):
@@ -129,7 +125,6 @@ TIMEOUT = 20
 
 
 class ExportError(Exception):
-    """Failed export with a reason key for the caller to translate."""
 
     def __init__(self, reason):
         super().__init__(reason)
@@ -159,7 +154,6 @@ def language_for(code):
 
 
 def _pack(value):
-    """Pack the integers and arrays used by this payload as MessagePack."""
     if isinstance(value, bool):
         raise TypeError('the payload carries no booleans')
     if isinstance(value, int):
@@ -198,7 +192,7 @@ MAX_ARRAY_LENGTH = 256
 
 
 def _unpack(data, at=0, depth=0):
-    """Return (value, next offset), including support for Dofus-Stuffer maps."""
+    """Also reads Dofus-Stuffer maps."""
     if at >= len(data):
         raise ValueError('the payload ends too early')
     head = data[at]
@@ -256,7 +250,6 @@ def _map_key(data, at):
 
 
 def _table(valeur):
-    """Convert an array or map into {index: value} as Nc expects."""
     if isinstance(valeur, list):
         return dict(enumerate(valeur))
     if isinstance(valeur, dict):
@@ -319,7 +312,6 @@ def read_payload(stuff):
 
 
 def global_forge(lu):
-    """Return nonzero forgemagie totals keyed by position in VE."""
     base = character_base(int(lu['level']))
     forge = {}
     for index, total in enumerate(lu['fm']):
@@ -332,7 +324,6 @@ def global_forge(lu):
 
 
 def group_ankama_ids(items_by_slot):
-    """Return [[Ankama IDs], ...] in DofusBook slot group order."""
     grouped = []
     for slot, codes in GROUPS:
         pris = [i for i in (items_by_slot.get(slot) or []) if i][:len(codes)]
@@ -412,7 +403,6 @@ def ids_of(entries):
 
 
 def their_line_values(entries):
-    """Return {Ankama ID: {DofusBook stat code: value}}."""
     par_objet = {}
     for entree in entries:
         if not isinstance(entree, dict) or entree.get('official') is None:

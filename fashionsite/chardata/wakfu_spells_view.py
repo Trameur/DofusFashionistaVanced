@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu spell pages: each class's spells and a build's deck and best turn."""
-
 import collections
 import types
 
@@ -44,7 +42,7 @@ ELEMENTS = collections.OrderedDict((
 DAMAGE_NAMES = {
     'fire': _('Fire damage'), 'water': _('Water damage'), 'earth': _('Earth damage'),
     'air': _('Air damage'), 'light': _('Light damage')}
-#: The totals the page lets the reader change, in the order it shows them
+# The totals the reader can change, in page order
 SHEET_KEYS = (
     'ap', 'mp', 'wp', 'ferocity', wakfu_value.ELEMENTAL_MASTERY,
     'dmg_fire_percent', 'dmg_water_percent', 'dmg_earth_percent', 'dmg_air_percent',
@@ -165,7 +163,6 @@ def _condition_name(key, heading, idx):
 
 
 def _marks(row, idx):
-    """What a row needs to land, in words; nothing for a row that always lands."""
     heading = getattr(row, 'heading', '')
     marks = [_condition_name(key, heading, idx)
              for key in sorted(row.conditions - wakfu_turn.DEFAULT_CONDITIONS)]
@@ -174,8 +171,6 @@ def _marks(row, idx):
 
 
 class Sheet:
-    """What the figures of a page are read with: totals, reach, side and Berserk."""
-
     def __init__(self, totals=NO_TOTALS, reach=None, orientation='front', berserk=False,
                  aura=None):
         self.totals = totals
@@ -191,7 +186,7 @@ class Sheet:
         return frozenset(found | set(wakfu_page_turn.aura_condition(self.aura, reach)))
 
     def damage(self, spell, row):
-        """(normal hit, critical hit) of one damage row, one hit on one target."""
+        """(normal hit, critical hit), one hit on one target"""
         reach = wakfu_turn.natural_reach(spell, self.reach)
         accepted = self.accepted(row, reach)
         inflicted = wakfu_turn.inflicted_on(NO_ROLE, self.totals, accepted, self.aura)
@@ -210,7 +205,6 @@ class Sheet:
             one, spell, self.totals, reach, accepted, chance, performed)) for chance in (0, 1))
 
     def armor(self, row):
-        """[(name, (normal, critical))] of one armor row, one entry a side when they differ."""
         sides = set(row.recipients or ())
         shown = [(side, tuple(_whole(one * wakfu_defense.armor_gain(self.totals, side))
                               for one in (row.base, row.critical)))
@@ -234,7 +228,6 @@ def _row_context(row, name, element, figures, marks):
 
 
 def _plain_rows(class_id, family, idx):
-    """{spell id: ids of the heal or armor rows on a plain target whose figure is in the spell's text}."""
     plain = {}
     for spell in getattr(data.figures(class_id, data.TOP_LEVEL), family):
         text = data.figures_of_the_text(idx.spells[spell.id])
@@ -245,7 +238,6 @@ def _plain_rows(class_id, family, idx):
 
 
 def _shown_rows(rows, plain, idx, marks_of=lambda row: []):
-    """[(row, marks)] of a spell's heal or armor rows, without switched-off and repeated ones."""
     unnamed, read = [str(UNNAMED_CONDITION)], []
     for row in rows:
         if wakfu_family.never_lands(row):
@@ -270,7 +262,6 @@ def _shown_rows(rows, plain, idx, marks_of=lambda row: []):
 
 
 def _left_out(class_id, family, idx):
-    """The ids of the active spells whose text gives a heal or armor no row shows."""
     figures = {spell.id: spell for spell in getattr(data.figures(class_id, data.TOP_LEVEL), family)}
     plain, texts = _plain_rows(class_id, family, idx), data.english_lines(class_id)
     if family == 'armor':
@@ -289,7 +280,6 @@ def _left_out(class_id, family, idx):
 
 
 def _rows_by_spell(class_id, level, sheet, idx):
-    """{spell id: (rows, notes)} of the damage, the heals and the armor of a class."""
     figures = data.figures(class_id, level)
     plain = {family: _plain_rows(class_id, family, idx) for family in ('heal', 'armor')}
     rows, notes = collections.defaultdict(list), collections.defaultdict(list)
@@ -321,7 +311,6 @@ def _rows_by_spell(class_id, level, sheet, idx):
 
 
 def _cast_limits(casts):
-    """The uses per turn, per target and the cooldown of a spell, in words."""
     turn, target, cooldown = casts or (0, 0, 0)
     words = []
     if turn:
@@ -356,7 +345,6 @@ def _spell_context(spell, level, idx, found=((), ())):
 
 
 def _sections(class_id, level, sheet, idx):
-    """The spells of a class then those every class can take, one group per branch."""
     found = _rows_by_spell(class_id, level, sheet, idx)
 
     def group(key, name, spells):
@@ -390,7 +378,6 @@ def _class_context(breed, name):
 
 
 def _urls(path_in):
-    """{language: absolute url}; path_in(language) runs under that language."""
     urls = {}
     for language in SUPPORTED_LANGUAGES:
         with translation.override(language):
@@ -459,7 +446,6 @@ def class_spells(request, class_id, slug=None):
 
 
 def set_of(char, class_id):
-    """The WakfuSolution the result page shows, None without a set of the build's class."""
     stored = wakfu_solution.read(char)
     if stored is None or stored.class_id != class_id:
         return None
@@ -467,7 +453,6 @@ def set_of(char, class_id):
 
 
 def sheet_totals(worn, class_id):
-    """{stat key: total} of a set, without one of a character with no equipment; passives excluded."""
     if worn is None:
         return wakfu_value.bare_totals(
             wakfu_criteria.base_values(get_structure('wakfu'), class_id))
@@ -483,7 +468,6 @@ def _lines_of_states(worn):
 
 
 def _state_lines(worn):
-    """{stat key: value} the states of a set gave with the passives of the search."""
     found = collections.Counter()
     for lines in _lines_of_states(worn).values():
         found.update(lines)
@@ -491,7 +475,6 @@ def _state_lines(worn):
 
 
 def _fight_reports(passives, totals, level, class_id, worn):
-    """The reports of the passives and, with a set, of its states, read on totals."""
     choices = [(wakfu_sublimations.PASSIVE, ident) for ident in passives]
     block = wakfu_sublimations.load()
     if worn is None or block is None:
@@ -521,7 +504,6 @@ def _stat_text(key, value, idx):
 
 
 def passive_effects(passives, totals, level, class_id, idx, worn=None):
-    """({stat key: value} the passives add, [context of each passive])."""
     reports = _fight_reports(passives, totals, level, class_id, worn)
     added = collections.Counter()
     for report in reports.values():
@@ -551,7 +533,6 @@ def passive_effects(passives, totals, level, class_id, idx, worn=None):
 
 
 def state_changes(passives, totals, level, class_id, idx, worn):
-    """[context of each state of a set whose lines the passives or the totals change]"""
     if worn is None or wakfu_sublimations.load() is None:
         return []
     held = _lines_of_states(worn)
@@ -573,7 +554,6 @@ def state_changes(passives, totals, level, class_id, idx, worn):
 
 
 def _asked(query, totals, made_for, class_id, has_deck):
-    """The reader's turn settings; unasked ones come from made_for."""
     sheet, beside = collections.Counter(totals), beside_the_totals()
     for key in SHEET_KEYS:
         value = safe_int(query.get('s_' + key), None)
@@ -605,7 +585,6 @@ def _spell_names(idents, idx):
 
 
 def _conditional_groups(entries, idx):
-    """[{condition, spells}] of the conditional rows a turn counted or left out."""
     groups = collections.OrderedDict()
     for ident, _position, keys, heading in entries:
         keys = [key for key in keys if key not in wakfu_turn.DEFAULT_CONDITIONS]
@@ -659,7 +638,6 @@ def _turn_context(found, asked, level, idx, limits):
 
 
 def _slots(level, chosen, idx, levels):
-    """One entry per slot of the game: open or not, the level it opens at, the spell in it."""
     filled = [ident for ident in chosen if ident in idx.spells]
     slots = []
     for need in levels:
@@ -690,13 +668,11 @@ def _deck_context(deck, class_id, level, idx, errors):
 
 
 def _without_a_deck(worn, class_id, level, unlocks):
-    """The passives of the set, the deck of a build that saved none."""
     return wakfu_deck.playable(wakfu_deck.Deck((), worn.passives if worn else ()),
                                class_id, level, unlocks)
 
 
 def _turn_of_the_set(worn, found, asked, usual):
-    """The build page's turn figure when this page differs with no setting changed, else None."""
     if worn is None or found is None or not wakfu_page_turn.shows_figure(worn.preset):
         return None
     if any(getattr(asked, name) != getattr(usual, name)

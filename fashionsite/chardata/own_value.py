@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What a set is worth on its own readings: the weights, and the weapon hits, crit and range read on that very set, the turns of compared sets at one price."""
 
 import copy
 import pickle
@@ -22,12 +21,11 @@ from fashionistapulp.structure import get_current_game_version, get_structure
 TOLERANCE = 1e-6
 HITS, CRIT, RANGE = 'hits', 'crit', 'range'
 
-#: weights is the solver's objective for the weights alone; hits, crit and range are what each adds to it; turn is the best turn of the set, 0 when compared sets have none to read
+# weights is the objective of the weights alone, hits, crit and range what each adds
 OwnValue = namedtuple('OwnValue', 'weights hits crit range turn', defaults=(0,))
 
 
 def priced_input(model_input, terms=None, reading=None, reach_hinges=()):
-    """model_input with the weapon terms, the crit reading and the range hinges a solve adds to the weights."""
     priced = copy.copy(model_input)
     if terms:
         priced.item_terms = terms
@@ -45,7 +43,6 @@ def priced_input(model_input, terms=None, reading=None, reach_hinges=()):
 
 
 def without_prices(solve_input, weights):
-    """solve_input back to weights alone, without what priced_input added."""
     plain = copy.copy(solve_input)
     plain.objective_values = weights
     plain.item_terms, plain.crit_hinges, plain.range_hinges = {}, (), ()
@@ -53,7 +50,6 @@ def without_prices(solve_input, weights):
 
 
 def weights_input(char, solution):
-    """The weights, maximums and level of char now, with the points, scrolls and options kept on the set of solution: what objective_of reads, without a request or a write."""
     kept = solution.input
     base = {name: kept['base_stats_by_attr'].get(name, 0) for name, _key in STATS_NAMES}
     base.update(character_own_stats(char.level, char.char_class, get_current_game_version()))
@@ -62,7 +58,7 @@ def weights_input(char, solution):
 
 
 def solver_stats(solution, model_input):
-    """{stat key: value} as the solver counts each stat: base, points and gear within the caps, no stat derived from another."""
+    """As the solver counts it: no stat is derived from another."""
     structure = get_structure()
     version = get_current_game_version()
     gear, points = solution.get_stats_gear(), solution.get_stats() or {}
@@ -82,7 +78,6 @@ def solver_stats(solution, model_input):
 
 
 def _scored(stats, model_input):
-    """stats with each one cut at the maximum above which the build stops scoring it."""
     structure = get_structure()
     scored = dict(stats)
     for name, (value, mode) in (getattr(model_input, 'maximum_stats', None) or {}).items():
@@ -94,7 +89,6 @@ def _scored(stats, model_input):
 
 
 def _given_passives(worn, sets):
-    """The spell ids of the passives the worn item ids and the sets give."""
     pieces = {one.id: one.number_of_items for one in sets}
     return {spell_id for spell_id, passive in get_structure().passive_sources.items()
             if worn & set(passive.items)
@@ -105,7 +99,6 @@ _effect_rows = weakref.WeakKeyDictionary()
 
 
 def _rows_of(structure, table):
-    """[(item id, entry, the one passive its lines name or None)] of the effect table, read once per structure."""
     read = _effect_rows.get(structure)
     if read is None or read[0] is not table:
         rows = []
@@ -122,7 +115,7 @@ def _rows_of(structure, table):
 
 
 def _effects_value(worn, sets, weights, level):
-    """What the solver adds for the effects of the worn pieces, a passive several sources give counting once."""
+    """A passive several sources give counts once."""
     table = load_effect_table(get_current_game_version())
     if table is None or not any(weights.get(key, 0) for key in EFFECT_WEIGHT_KEYS):
         return 0
@@ -137,7 +130,6 @@ def _effects_value(worn, sets, weights, level):
 
 
 def objective_of(solution, model_input):
-    """The solver's objective for model_input at the set of solution, without a solve."""
     weights = model_input.objective_values
     stats = solver_stats(solution, model_input)
     scored = _scored(stats, model_input)
@@ -156,7 +148,7 @@ def objective_of(solution, model_input):
 
 
 def swap_values(solution, slot, model_input, stat_overrides=None, set_bonuses=True):
-    """A function giving objective_of at the set of solution with an item, draconized or not, worn in slot; solution keeps the last one on."""
+    """solution keeps the last swapped item on."""
     built = {}
 
     def value(item, dracorune=None):
@@ -175,12 +167,11 @@ def _solution_of(char, result):
 
 
 def weights_value(char, result, model_input):
-    """The solver's objective for model_input at the set `result`."""
     return objective_of(_solution_of(char, result), model_input)
 
 
 def _turns(char, solutions, model_input):
-    """(the best turn of each set, the most turn a point of the played characteristics adds on one of them): the lowest price of the turn, so that added damage has to pay for lost weights on either set; zeros when nothing is read."""
+    """The lowest price of the turn, so added damage has to pay for lost weights."""
     played = played_characteristics(model_input.objective_values)
     if not played or getattr(char, 'game_version', None) not in VERSIONS:
         return [0] * len(solutions), 0
@@ -190,7 +181,7 @@ def _turns(char, solutions, model_input):
 
 
 def _crit_readings(char, results, model_input, per_point):
-    """The crit reading of each set, a price one of them lacks left out of all so that they stay comparable."""
+    """A price one set lacks is left out of all, to keep them comparable."""
     readings = [crit_hinges(char, result, model_input, per_point=per_point) for result in results]
     if any(reading is None for reading in readings):
         return [None] * len(readings)
@@ -202,7 +193,6 @@ def _crit_readings(char, results, model_input, per_point):
 
 
 def own_values(char, results, model_input):
-    """The OwnValue of each set of results, its hits, crit and range read on that very set; several sets share one price of the turn."""
     values = []
     solutions = [_solution_of(char, result) for result in results]
     turns, per_point = _turns(char, solutions, model_input) if len(results) > 1 else ([0], None)
@@ -225,7 +215,6 @@ def same_set(one, other):
 
 
 def below(score, other):
-    """Whether score is under other beyond float noise."""
     return score < other - TOLERANCE * max(1.0, abs(other))
 
 
@@ -234,14 +223,13 @@ def _ahead_twice(value, other):
 
 
 def beats(value, other):
-    """Whether the OwnValue value is worth more than other; a set lower on both the weights and the best turn never is."""
+    """A set lower on both the weights and the best turn is never worth more."""
     if _ahead_twice(value, other) or _ahead_twice(other, value):
         return value.weights > other.weights
     return below(sum(other[:-1]), sum(value[:-1]))
 
 
 def counted_beyond_the_weights(kept, other):
-    """{'counted': what made kept worth more, 'weights': the weights objective of other} when kept scores lower than other on the weights alone, else None."""
     if not below(kept.weights, other.weights):
         return None
     gains = {part: getattr(kept, part) - getattr(other, part) for part in (HITS, CRIT, RANGE)}

@@ -85,14 +85,12 @@ CONFIG_KEYS = sorted({row[2] for row in TARGETS} | {row[5] for row in TARGETS})
 
 
 def newest_client(root):
-    """The newest client folder that holds a picture archive, or None."""
     folders = [path for path in Path(root).iterdir() if (path / 'gui.jar').is_file()] \
         if Path(root).is_dir() else []
     return max(folders, key=lambda path: get_wakfu_client.version_key(path.name), default=None)
 
 
 def read_members(folder):
-    """{config key: template of the archive member}, read from the client's config.properties."""
     properties = wakfu_client.read_properties(folder / 'config.properties')
     members = {}
     for key in CONFIG_KEYS:
@@ -108,7 +106,6 @@ def member_of(template, picture):
 
 
 def wanted(conn, name, family):
-    """{file stem: first id} of the pictures a target stores."""
     if name == 'class portraits':
         rows = [(breed, '%d%d' % (breed, sex)) for (breed,) in conn.execute(
             "SELECT id FROM client_pictures WHERE family = 'class' ORDER BY id")
@@ -128,7 +125,6 @@ def wanted(conn, name, family):
 
 
 def convert(blob, edge, path):
-    """Write one picture as webp at its own size, or at `edge` when it is larger."""
     from PIL import Image
     with Image.open(io.BytesIO(blob)) as picture:
         picture.load()
@@ -147,7 +143,6 @@ def convert(blob, edge, path):
 
 
 def extract(archive, names, member, edge, path, force):
-    """'kept', 'written' or 'missing'; the size written is returned beside it."""
     if path.exists() and not force:
         return 'kept', 0
     if member not in names:
@@ -157,7 +152,6 @@ def extract(archive, names, member, edge, path, force):
 
 
 def rarity_borders(folder, names):
-    """{rarity id: archive member} of the borders the client's rarity enum names."""
     code = json.loads((folder / 'client_code.json').read_text(encoding='utf-8'))
     out = {}
     for enum, rarity in sorted(code['rarities'].items(), key=lambda one: one[1]):
@@ -173,7 +167,6 @@ def rarity_borders(folder, names):
 
 
 def element_icons(folder, names):
-    """{element id: archive member} of the element icons the archive holds."""
     code = json.loads((folder / 'client_code.json').read_text(encoding='utf-8'))
     found = {ident: ELEMENT_MEMBER % name for name, ident in code.get('elements', {}).items()
              if SAFE_STEM.fullmatch(name)}

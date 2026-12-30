@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Find duplicate item pages across game versions."""
-
 import hashlib
 import sqlite3
 import time
@@ -29,7 +27,6 @@ _CACHE = {}
 
 
 def _rows_by(cursor, key, left_out=()):
-    """id -> every row of every table that has a `key` column, but the tables of left_out."""
     rows = {}
     tables = [name for (name,) in cursor.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").fetchall()]
@@ -48,7 +45,6 @@ def _digest(*parts):
 
 
 def _signatures(version):
-    """Map (Ankama type, Ankama ID) to a digest of the page data."""
     conn = sqlite3.connect(get_items_db_path(version))
     try:
         cursor = conn.cursor()
@@ -140,7 +136,6 @@ def _cached_page_digests(version, page):
 
 
 def canonical_page_version(game_version, page, page_id):
-    """The main of a beta whose set, resource or monster page repeats it, else game_version."""
     try:
         if not is_beta(game_version):
             return game_version
@@ -165,7 +160,6 @@ def _cached_signatures(version):
 
 
 def _compared_with(game_version):
-    """Compare a beta with its main version and other versions with Dofus 3."""
     try:
         if is_beta(game_version):
             return main_of(game_version)
@@ -175,7 +169,6 @@ def _compared_with(game_version):
 
 
 def repeats_the_live_version(game_version, ankama_type, ankama_id):
-    """Tell whether the page repeats the version it is compared with."""
     if not game_version or game_version == DEFAULT_VERSION:
         return False
 
@@ -200,7 +193,6 @@ def repeats_the_live_version(game_version, ankama_type, ankama_id):
 
 
 def canonical_version(game_version, ankama_type, ankama_id):
-    """Follow a beta to its main version when choosing the canonical page."""
     if repeats_the_live_version(game_version, ankama_type, ankama_id):
         return canonical_version(_compared_with(game_version),
                                  ankama_type, ankama_id)

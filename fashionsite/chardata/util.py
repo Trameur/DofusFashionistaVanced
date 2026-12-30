@@ -32,7 +32,6 @@ import requests as http_requests
 
 
 def version_reverse(request, url_name, *args, **kwargs):
-    """Like reverse() but auto-prefixes with the current game version namespace."""
     game_version = getattr(request, 'game_version', 'dofus3')
     if game_version != 'dofus3':
         try:
@@ -46,7 +45,6 @@ def build_section_url(request, char_id, section=''):
     return url + '#' + section if section else url
 
 def redirect_to_build_section(request, char_id, section=''):
-    """302 to a section of the build details page, after the access check."""
     from django.http import HttpResponseRedirect
     char = get_char_or_raise(request, char_id)
     response = HttpResponseRedirect(build_section_url(request, char.id, section))
@@ -54,7 +52,6 @@ def redirect_to_build_section(request, char_id, section=''):
     return response
 
 def version_free_canonical(url_name):
-    """Canonical without the version prefix, for pages identical under every version."""
     return reverse(url_name)
 
 
@@ -104,7 +101,6 @@ def get_base_stats_by_attr(request, char_id):
 
 
 def character_own_stats(level, char_class=None, game_version=None):
-    """Base AP, MP, prospecting, pods and summons, from the level and class."""
     return starting_stats(level, char_class, game_version)
 
 
@@ -117,7 +113,6 @@ def base_stat_rows(char):
 
 
 def base_stats_by_attr_for(char, rows=None):
-    """Base stats of the character, before any gear."""
     base_stats_by_attr = dict(character_own_stats(
         char.level, char.char_class, getattr(char, 'game_version', None)))
 
@@ -133,7 +128,6 @@ def read_solution_stats(chars):
 
 
 def get_stats_and_scrolled(char):
-    """(spent points, scrolled values), in one query."""
     spent = {element_name: 0 for element_name, _ in STATS_NAMES}
     scrolled = {element_name: 0 for element_name, _ in STATS_NAMES}
     rows = getattr(char, '_solution_base_stats', None)
@@ -174,7 +168,6 @@ def safe_float(val, default=None):
         return default
      
 def posted_gender(value):
-    """The sex a posted 'gender' stands for: 1 female, anything else 0 male."""
     return 1 if value == '1' else 0
 
 def on_off_to_bool(val):
@@ -306,7 +299,6 @@ def get_char_possibly_encoded_or_raise(request, char_id_possibly_encoded):
     else:
         return get_char_or_raise(request, char_id_possibly_encoded)
 
-# Returns (char_id, was_encoded) or (None, None) if encoding was wrong.
 def get_char_id_possibly_encoded(char_id_possibly_encoded):
     if char_id_possibly_encoded.startswith('s'):
         encoded_char_id = char_id_possibly_encoded[1:]
@@ -335,7 +327,7 @@ def _char_cache_epoch_key(char_id):
 
 def get_picker_cache_key(char, item_type, search_term, order_by_stats,
                          stat_filters, dracorunes=False, set_bonuses=False, worn_in=None):
-    """Cache key of a project's ordered item list for one slot, its Dracorune copies listed or not, set bonuses counted or not; worn_in is (slot, stat overrides) when it is ordered on the build's set: the two ring slots replace different pieces."""
+    """worn_in is (slot, stat overrides) for a list ordered on the build's set: the two ring slots replace different pieces"""
     char_id = getattr(char, 'id', char)
     # The epoch lives in local memory (per worker), modified_time is shared
     stamp = getattr(char, 'modified_time', None)
@@ -360,7 +352,6 @@ def get_char_cache_epoch(char_id):
 
 
 def remove_cache_for_char(char_id):
-    """Move the project to its next cache generation."""
     key = _char_cache_epoch_key(char_id)
     try:
         cache.incr(key)
@@ -375,7 +366,7 @@ def set_theme(request):
     theme_files = get_css_static_for_theme(theme, request)
     theme_files_json = jsonpickle.encode(theme_files)
     response = HttpResponseJson(theme_files_json)
-    max_age_theme = 365 * 24 * 60 * 60  #one year
+    max_age_theme = 365 * 24 * 60 * 60
     response.set_cookie("theme", theme, max_age=max_age_theme)
     return response
 
@@ -385,6 +376,6 @@ def set_current_auto(request):
     current = _sanitize_cookie_choice(current, ALLOWED_CURRENT_AUTO, 'darktheme')
     response_string = jsonpickle.encode('abc')
     response = HttpResponseJson(response_string)
-    max_age_current_auto = 12 * 60 * 60  #twelve hours
+    max_age_current_auto = 12 * 60 * 60
     response.set_cookie("current_auto", current, max_age=max_age_current_auto)
     return response

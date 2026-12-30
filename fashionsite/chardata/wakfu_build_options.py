@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""What a player asked of a Wakfu build, kept on its Char and handed to the solver."""
-
 import dataclasses
 import hashlib
 import json
@@ -97,12 +95,10 @@ class WakfuChoices:
 
     @property
     def role(self):
-        """'damage' or a key of wakfu_presets.ROLE_PRESETS, None before a choice."""
         return 'damage' if self.preset in wakfu_presets.DAMAGE_PRESETS else self.preset
 
     @property
     def reach(self):
-        """The range a damage role was given, None for the roles that take the class's."""
         return wakfu_presets.PRESETS[self.preset]['reach'] if self.preset else None
 
     @property
@@ -131,7 +127,6 @@ def _same_container(value, start):
 
 
 def as_stored(choices):
-    """The plain dict store writes."""
     return {name: getattr(choices, name) for name in _FIELDS}
 
 
@@ -205,7 +200,6 @@ def preset_of(role, reach=None, target='single'):
 
 
 def refused_roles(class_id, level):
-    """The roles the solver refuses to this class at this level, whatever the elements."""
     top = wakfu_presets.bracket_of(level)[1]
     found = []
     for role in wakfu_presets.DEFINING:
@@ -217,27 +211,23 @@ def refused_roles(class_id, level):
 
 
 def starting_minimums(level, preset=None):
-    """{stat key: value} the setup page writes for a new build of that level, none for a mule."""
     known = [low for low in STARTING_MINIMUMS if low <= (level or 0)]
     return dict(STARTING_MINIMUMS[max(known)]) if known and preset != 'mule' else {}
 
 
 def with_proposed(level, choices):
-    """The choices of a new build, told which minimums are still the page's own."""
     return dataclasses.replace(choices, proposed=tuple(
         key for key, value in sorted(starting_minimums(level, choices.preset).items())
         if choices.minimums.get(key) == value))
 
 
 def followed_minimums(level, choices):
-    """The keys whose minimum follows the level."""
     page = starting_minimums(level, choices.preset)
     return tuple(key for key in PROPOSED_STATS if key in choices.proposed
                  or key not in choices.minimums and key not in page)
 
 
 def at_level(level, choices, old_level, old, shown_level=None):
-    """choices with the followed minimums moved to a new level; shown_level is the level the form showed."""
     if level == old_level:
         return choices
     page = starting_minimums(level, choices.preset)
@@ -252,7 +242,6 @@ def at_level(level, choices, old_level, old, shown_level=None):
 
 
 def top_level(structure):
-    """The highest level a character can be, the one of the highest pieces."""
     return max(item.level for item in structure.get_available_items_list())
 
 
@@ -261,7 +250,6 @@ def top_rune_tier(structure):
 
 
 def budget_rune_tier(structure, budget):
-    """The rune tier a budget stops at, None when it has none."""
     step = BUDGET_RUNE_STEP.get(budget)
     costs = next((rune.costs for rune in structure.shards.values()), ())
     if step is None or not costs:
@@ -273,35 +261,31 @@ def budget_rune_tier(structure, budget):
 
 
 def rune_tier(structure, choices):
-    """The tier cap the solve runs with: the player's or the budget's, the lower one."""
     caps = [cap for cap in (choices.rune_tier, budget_rune_tier(structure, choices.budget))
             if cap is not None]
     return min(caps, default=None)
 
 
 def rarities_out(choices):
-    """Rarity numbers left out by the player and by the budget."""
     named = BUDGET_RARITIES_OUT.get(choices.budget, ())
     return set(choices.rarities_out) | {number for number, name in RARITIES.items()
                                         if name in named}
 
 
 def locked_items(structure, choices):
-    """Ids of the locked pieces and of the ones the game wants worn with them."""
     locked = {ident for ident, _position in choices.locked}
     return locked.union(*(getattr(structure.get_item_by_id(ident), 'worn_with', ())
                           for ident in locked))
 
 
 def locks_missing_a_forbidden(structure, choices):
-    """[(locked id, forbidden id)] of the locks only worn with a piece the player forbids."""
     items = (structure.get_item_by_id(ident) for ident, _position in choices.locked)
     return [(item.id, other) for item in items if item is not None and not item.removed
             for other in getattr(item, 'worn_with', ()) if other in choices.forbidden]
 
 
 def forbidden_items(structure, choices):
-    """Item ids the solver may not pick; a lock outranks a rarity or a level, never the player's forbid."""
+    """A lock outranks a rarity or a level, never the player's forbid."""
     out = rarities_out(choices) - {LEGACY_RARITY}
     # A relic by property may carry another rarity
     flags = {RARITIES[number] for number in out} & set(EXCLUSIVE_PROPERTIES.values())
@@ -315,7 +299,7 @@ def forbidden_items(structure, choices):
 
 
 def model_minimums(structure, level, choices):
-    """The minimums as the model counts them: it adds no life for the level."""
+    """The model adds no life for the level."""
     found = dict(choices.minimums)
     if 'hp' in found:
         base = wakfu_criteria.base_values(structure, choices.class_id).get('hp', (0, 0))[0]
@@ -324,7 +308,6 @@ def model_minimums(structure, level, choices):
 
 
 def player_state(structure, choices):
-    """The wakfu_criteria.PlayerState of the choices, the game's start values elsewhere."""
     return wakfu_criteria.player_state(structure, **choices.state)
 
 
@@ -363,7 +346,6 @@ def solve_key(arguments):
 
 
 def problems(structure, level, choices):
-    """Every WakfuChoiceError of the choices, in the order the form asks for them."""
     found = []
     if choices.class_id not in structure.get_breed_names():
         found.append(WakfuChoiceError(CLASS, choices.class_id))
@@ -391,7 +373,6 @@ def problems(structure, level, choices):
 
 
 def lock_clash(structure, level, choices):
-    """The ids of the fewest locked pieces the solver refuses on this character, () when it takes all."""
     def refused(locks):
         try:
             WakfuBuild(structure, level, {}, choices.forbidden, locked=locks,

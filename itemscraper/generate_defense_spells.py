@@ -188,7 +188,6 @@ ABSENT_CLASSES = {"dofus2": frozenset(("Bellaphone",))}
 
 
 def plain_wording(text: Optional[str]) -> str:
-    """The English label without sprites and plural marks, ranges spelled out."""
     text = _SPRITE.sub("", text or "")
     text = _RANGE.sub(r" \1", text)
     text = _PLURAL.sub("", text)
@@ -232,7 +231,6 @@ def _unread_reason(effect: Mapping[str, Any], wording: str, spells: Mapping[int,
 
 def classify(effect: Mapping[str, Any], kinds: Mapping[str, str], spells: Mapping[int, Any]
              ) -> Tuple[str, str]:
-    """(damage, defensive or unclassified; the kind, or why nothing reads it) of one effect row."""
     wording = wording_of(effect)
     kind = kinds.get(wording)
     if kind:
@@ -248,7 +246,6 @@ def classify(effect: Mapping[str, Any], kinds: Mapping[str, str], spells: Mappin
 
 
 def raised_stat(effect: Mapping[str, Any], kind: Optional[str]) -> Optional[str]:
-    """The stat a row raises on the fighter it lands on, as the damage tables name it."""
     if kind == "heals":
         return "heals"
     token = gds._stat_buff_token(dict(effect, target_mask="C"))
@@ -273,8 +270,6 @@ def spells_run(spells: Mapping[int, Any], first: Sequence[Mapping[str, Any]]) ->
 
 
 class Sources(object):
-    """Which spells of a class give each state, which shields and boosts effect 406 can take off, and whose base heals are raised."""
-
     def __init__(self, spells, kinds, first):
         self.givers: Dict[int, Set[int]] = {}
         removed: Set[int] = set()
@@ -299,12 +294,10 @@ class Sources(object):
         self.strippable = removed & lasting
 
     def states_of(self, number):
-        """The states only this spell gives."""
         return {state for state, givers in self.givers.items() if givers == {number}}
 
 
 def check_wordings(game_version: str, wordings_seen: Set[str]) -> None:
-    """Stops when a wording the kinds rest on is gone from the client."""
     gone = sorted(set(kinds_by_wording(game_version)) - wordings_seen)
     if gone:
         raise SystemExit("%s no longer words an effect as: %s" % (game_version, "; ".join(gone)))
@@ -328,7 +321,6 @@ Blocked = FrozenSet[Tuple[str, int]]
 
 def _test_fails(token: str, fighter: str, held: Mapping[str, Set[int]], blocked: Set[Tuple[str, int]]
                 ) -> Optional[str]:
-    """Why one test of a target mask fails on the fighter it reads, None when it holds."""
     about = "self" if token.startswith("*") else fighter
     body = token.lstrip("*")
     letter, number = body[:1], body[1:]
@@ -360,7 +352,6 @@ def _shape_of(zone: Mapping[str, Any]) -> str:
 
 def lands(effect: Mapping[str, Any], target: str, held: Mapping[str, Set[int]], sure: bool
           ) -> Dict[str, Tuple[Optional[str], Blocked]]:
-    """{fighter: (why the row does not land on it, or None, the states that stop it)} for a cast aimed at target."""
     tokens = _tokens(effect.get("target_mask"))
     sides = {token for token in tokens if len(token) == 1 and token in SIDE_LETTERS}
     tests = [token for token in tokens if token not in sides]
@@ -398,7 +389,6 @@ def lands(effect: Mapping[str, Any], target: str, held: Mapping[str, Set[int]], 
 
 
 def _may_reach_the_caster(effect: Mapping[str, Any]) -> bool:
-    """Whether a zone put on somebody else can take in a caster its letters name."""
     zone = effect.get("zone") or {}
     return bool(set(_tokens(effect.get("target_mask"))) & CASTER_IN_THE_ZONE
                 and _shape_of(zone) != "P" and (zone.get("param1") or 0) > 0)
@@ -424,7 +414,7 @@ _WORST_FIRST = ("later", "random", "trigger", "condition", "counter", "life", "s
 
 
 def while_hurt(effect: Mapping[str, Any], kind: Optional[str]) -> Mapping[str, Any]:
-    """A heal's row without the test that HP is under 100%, which holds whenever there is HP to restore."""
+    """The test that HP is under 100% holds whenever there is HP to restore."""
     if kind not in ("heal", "heal_percent_max_hp"):
         return effect
     tokens = _tokens(effect.get("target_mask"))
@@ -434,7 +424,7 @@ def while_hurt(effect: Mapping[str, Any], kind: Optional[str]) -> Mapping[str, A
 
 
 def gone_at_the_next_hit(level, key, number, target, sure) -> bool:
-    """Whether a row of this level takes the caster's shield off at the first hit: 2945, or 406 naming its own spell, on D alone."""
+    """2945, or 406 naming its own spell, on D alone."""
     for effect in level.get(key) or []:
         codes = set(str(effect.get("triggers") or "").split("|"))
         if ("D" in codes and "I" not in codes and not gds._client_only(effect)
@@ -448,7 +438,6 @@ def gone_at_the_next_hit(level, key, number, target, sure) -> bool:
 
 
 def row_of(effect, kind, wording, level) -> Dict[str, Any]:
-    """The generated row of one heal, shield, steal or lasting defence."""
     dice = effect.get("dice") or {}
     low = dice.get("min") or 0
     row = {"kind": kind, "effect_id": effect.get("effect_id"), "min": low,
@@ -473,12 +462,10 @@ def row_of(effect, kind, wording, level) -> Dict[str, Any]:
 
 
 def base_heals_of(number) -> str:
-    """The stat that raises the rolls of this spell's heals alone."""
     return "base_heals_%s" % number
 
 
 def boost_of(effect, stat, level, source) -> Dict[str, Any]:
-    """The generated boost of a row raising the AP, or a stat a heal, a steal or a critical reads."""
     dice = effect.get("dice") or {}
     low = dice.get("min") or 0
     boost = {"stat": stat, "min": low, "max": dice.get("max") or low, "by": source}
@@ -490,7 +477,6 @@ def boost_of(effect, stat, level, source) -> Dict[str, Any]:
 
 
 def child_of(effect, wording, spells, seen, missing=None):
-    """([(level, spell id)] a row runs, why their rows wait)."""
     effect_id = effect.get("effect_id")
     placed = effect_id in gds.PLACED_BY_EFFECT
     if not placed and wording != "#1" or effect_id == gds.BOMB_EFFECT_ID:
@@ -509,20 +495,16 @@ def child_of(effect, wording, spells, seen, missing=None):
 
 
 def _keeps_the_caster(effect, target, fighter):
-    """Whether the C of the spell this row runs is still the caster of the first one."""
     return (fighter == "self" or "enemy" not in (target, fighter)
             or effect.get("keeps_the_caster") or effect.get("effect_id") in KEEPS_THE_CASTER)
 
 
 def _names_a_summon(effect) -> bool:
-    """Whether a mask names the summons it lands on, which no character is, and not the caster beside them."""
     tokens = _tokens(effect.get("target_mask"))
     return "C" not in tokens and any(SUMMON_TEST.match(token) for token in tokens)
 
 
 class Walk(object):
-    """One cast of a spell level followed through every spell it runs, for one aim and the states held."""
-
     def __init__(self, spells, kinds, spell, level, aim, states=(), marks=(), breed=None, sources=None):
         self.spells = spells
         self.kinds = kinds
@@ -557,7 +539,6 @@ class Walk(object):
         return self
 
     def _land_what_the_card_shows(self, amount, times):
-        """Lands the one heal or shield the card shows without condition, when only caster states hold back rows the card has."""
         rows = [row for row in self.rows if (row["effect_id"], row["min"]) == amount]
         times -= sum(1 for row in rows if row.get("apart") in (None, "ally"))
         if any(row.get("apart") == "state" and row["kind"] in TURN_KINDS
@@ -575,12 +556,10 @@ class Walk(object):
         return effect.get("effect_id"), (effect.get("dice") or {}).get("min") or 0
 
     def _of_another_breed(self, effect):
-        """Whether a row asks of the caster a breed it never is: the card shows it, no cast lands it."""
         asked = BREED_TEST.findall(effect.get("target_mask") or "")
         return bool(self.breed and asked) and str(self.breed) not in asked
 
     def _cards(self, level, key) -> Counter:
-        """How often the client's own card shows each heal or shield landing on the caster at once."""
         cards: Counter = Counter()
         for effect in level.get(key) or []:
             if (self.kinds.get(wording_of(effect)) in TURN_KINDS and _timing(effect) is None
@@ -629,7 +608,7 @@ class Walk(object):
                              on_a_summon if effect.get("effect_id") in CAST_BY_THE_TARGET else by_a_summon)
 
     def _strip(self, number, fighter):
-        """Effect 406: the states and shields that spell put on the fighter go."""
+        """Effect 406 removes the states and shields that spell put on the fighter."""
         self.held[fighter] -= self.sources.states_of(number)
         if fighter == "self" and number in self.sources.strippable:
             self.rows = [row for row in self.rows
@@ -666,7 +645,6 @@ class Walk(object):
 
 
 def _merged(rows: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:
-    """Counted rows as they land, the others once each with how often they come."""
     out: List[Dict[str, Any]] = []
     apart: Dict[str, Dict[str, Any]] = {}
     for row in rows:
@@ -696,7 +674,6 @@ def _both(left, right):
 
 
 def criterion_states(criterion: Any) -> Optional[List[Tuple[FrozenSet[int], FrozenSet[int]]]]:
-    """[(needed states, forbidden states)], any one of which opens the level; None when a part is no state test."""
     tokens = CRITERION_TOKENS.findall(str(criterion or "").replace(" ", ""))
     if not tokens:
         return [(frozenset(), frozenset())]
@@ -738,8 +715,6 @@ def criterion_states(criterion: Any) -> Optional[List[Tuple[FrozenSet[int], Froz
 
 
 class Cast(object):
-    """What one spell level lands at one aim, whatever the states standing."""
-
     def __init__(self, spells, kinds, spell, level, aim, breed=None, sources=None):
         self.start = (spells, kinds, spell, level, aim)
         self.breed = breed
@@ -749,7 +724,6 @@ class Cast(object):
         self.walks: Dict[Any, Any] = {}
 
     def at(self, states=frozenset(), marks=frozenset()):
-        """{face: (rows, walk)} with these states on the caster and these marks on the enemy."""
         key = (frozenset(states), frozenset(marks))
         if key not in self.walks:
             faces = self.walks[key] = {}
@@ -783,7 +757,6 @@ def stats_read(casts: Sequence[Cast]) -> Set[str]:
 
 
 def _none_holds(groups: Sequence[Sequence[int]]) -> List[FrozenSet[int]]:
-    """The signed states of which one set stands exactly when no group of states stands whole."""
     ways: List[FrozenSet[int]] = [frozenset()]
     for group in groups:
         ways = [way | set(group[:place]) | {-state} for way in ways for place, state in enumerate(group)
@@ -795,8 +768,6 @@ ROW, RAISE, AP, STRIP, GIVE, TAKE, RUN, LOCK = "row", "raise", "ap", "strip", "g
 
 
 class Scripts(object):
-    """What the casts of a class land and move, each row with the states it asks of the caster and of the enemy."""
-
     def __init__(self, spells, kinds, sources, stats):
         self.spells = spells
         self.kinds = kinds
@@ -805,7 +776,6 @@ class Scripts(object):
         self.parts: List[List[Tuple[FrozenSet[int], FrozenSet[int], str, Any]]] = []
 
     def of(self, cast, face):
-        """The part a cast starts with, for its normal or its critical rows."""
         _spells, _kinds, spell, level, aim = cast.start
         rows, walk = cast.at()[face]
         cast_id = (spell.get("ankama_id"), level.get("grade"))
@@ -914,7 +884,6 @@ class Scripts(object):
                                 number))
 
     def one_at_a_time(self) -> List[List[int]]:
-        """The groups of caster states of which at most one ever stands."""
         def own_moves(part, group):
             return [found for found in self.parts[part] if found[2] in (GIVE, TAKE) and found[3][0] == "self"
                     and group & set((found[3][1],) if found[2] == GIVE else found[3][1])]
@@ -943,7 +912,6 @@ class Scripts(object):
                       and all(alone(part, group) for part in range(len(self.parts))))
 
     def moved(self, kind):
-        """{(fighter, state)} some part gives, or takes."""
         return {(arg[0], state) for part in self.parts for _mine, _theirs, op, arg in part if op == kind
                 for state in ((arg[1],) if op == GIVE else arg[1])}
 
@@ -954,7 +922,6 @@ class Scripts(object):
                 yield from self._ops_run(found[3])
 
     def drop_whole_hands(self, first: Sequence[int]) -> Set[int]:
-        """Leaves out the runs that can put more than MOST_STATES_PUT read states, and returns the first parts of such casts."""
         rows = {state for part in first for path, _row in self._rows_asking(part) for state in path}
         dropped, left_out = set(), set()
         for part in first:
@@ -969,7 +936,6 @@ class Scripts(object):
         return dropped
 
     def _rows_asking(self, part, path=frozenset()):
-        """(the caster states asked on the way, row) of each row this part leads to."""
         for mine, _theirs, op, arg in self.parts[part]:
             asked = path | {state for state in mine if state > 0}
             if op == ROW:
@@ -978,7 +944,6 @@ class Scripts(object):
                 yield from self._rows_asking(arg, asked)
 
     def _reached(self, casts, stands, most=None):
-        """({(fighter, state)} put, {id(op)} landed) by so many of these casts from these states, no state ever in the way."""
         landed: Set[int] = set()
 
         def opened(opens):
@@ -1010,7 +975,6 @@ class Scripts(object):
         return stands, landed
 
     def begun_in(self, casts) -> Set[int]:
-        """The caster states a cast needs and no cast puts from nothing: the fight itself gives them."""
         stands, _landed = self._reached(casts, set())
         return {state for opens, _parts in casts for needs, _forbids in opens or ()
                 for state in needs if ("self", state) not in stands}
@@ -1021,7 +985,6 @@ class Scripts(object):
                 if found[2] == RAISE and id(found) in landed}
 
     def drop_late_steps(self, casts: Sequence[Tuple[Optional[List[Any]], List[int]]]) -> Set[int]:
-        """Leaves out the steps no turn reaches within MOST_CASTS_FOLLOWED casts, and returns the first parts of the casts cut."""
         begun = {("self", state) for state in self.begun_in(casts)}
         _stands, landed = self._reached(casts, begun, MOST_CASTS_FOLLOWED)
         late = self._reached(casts, begun)[1] - landed
@@ -1031,7 +994,6 @@ class Scripts(object):
         return short
 
     def trim(self, assumable: Set[int], always: Set[int]):
-        """Drops what asks for a state nothing can give, then every move of a state no counted row hangs on."""
         while True:
             stands = self.moved(GIVE) | {("self", state) for state in assumable}
             before = sum(map(len, self.parts))
@@ -1068,11 +1030,9 @@ class Scripts(object):
         return matter
 
     def boosts_kept(self, first: Sequence[int]) -> Set[int]:
-        """The spells whose boosts these parts still lead to."""
         return {arg["by"] for part in first for _mine, _theirs, op, arg in self._ops_run(part) if op == RAISE}
 
     def rows_of(self, part):
-        """Every row this part can land, whatever stands."""
         for _mine, _theirs, op, arg in self.parts[part]:
             if op == ROW:
                 yield arg
@@ -1080,7 +1040,6 @@ class Scripts(object):
                 yield from self.rows_of(arg)
 
     def written(self, first: Sequence[int]):
-        """({part: its place}, the parts these lead to as the files keep them, equal ones written once)."""
         places: Dict[int, int] = {}
         found: Dict[str, int] = {}
         out: List[List[Any]] = []
@@ -1102,7 +1061,6 @@ class Scripts(object):
 
 
 def left_aside(spells, kinds, sources, stats, cast) -> Tuple[Set[Any], Set[Any]]:
-    """What a cast can land or move by a random draw, then on a test no state answers: ROW, RAISE, AP or a state."""
     _spells, _kinds, spell, level, _aim = cast.start
     by_chance: Set[Any] = set()
     on_condition: Set[Any] = set()
@@ -1150,7 +1108,7 @@ def left_aside(spells, kinds, sources, stats, cast) -> Tuple[Set[Any], Set[Any]]
 
 def first_grade_when_one_level_opens_them(levels: Sequence[Mapping[str, Any]]
                                           ) -> Sequence[Mapping[str, Any]]:
-    """The grades a build can pick, as the damage tables keep them: grades one level opens together are the fight's."""
+    """When one level opens every grade, the others are chosen in the fight: a build gets the first."""
     return levels[:1] if len({level.get("min_player_level") for level in levels}) == 1 else levels
 
 
@@ -1159,7 +1117,6 @@ def counted(rows: Sequence[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
 
 
 def shown_on_the_caster(level: Mapping[str, Any], kinds: Mapping[str, str]) -> bool:
-    """Whether the client's card shows a heal or shield landing on the caster at once, with no test."""
     reach = level.get("range") or {}
     for effect in level.get("effects") or []:
         tokens = set(_tokens(effect.get("target_mask")))
@@ -1171,7 +1128,7 @@ def shown_on_the_caster(level: Mapping[str, Any], kinds: Mapping[str, str]) -> b
 
 
 def named_states(names: Mapping[int, str], states: Set[int]) -> Dict[str, str]:
-    """The states a page can name: the client marks its internal ones [!]."""
+    """The client marks its internal states [!]."""
     return {str(state): names[state] for state in sorted(states)
             if state in names and not INTERNAL_NAME.match(names[state])}
 
@@ -1179,7 +1136,6 @@ def named_states(names: Mapping[int, str], states: Set[int]) -> Dict[str, str]:
 def build(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]],
           game_version: str, tag: str, incurable: FrozenSet[int],
           state_names: Mapping[int, str]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """(generated rows, report) of one version."""
     if not state_names:
         raise SystemExit("%s: no state has a name" % tag)
     empty = [name for name in class_data if name in gds.CHARACTER_CLASSES and (
@@ -1349,7 +1305,6 @@ def _tag_of(game_version: str) -> str:
 
 
 def incurable_states(data: Path, tag: str) -> FrozenSet[int]:
-    """The states the client flags as stopping heals."""
     states = gds._load_datacenter_table(data / "raw" / tag / "spell_states.json")
     found = frozenset(state for state, record in states.items() if record.get("incurable"))
     if not found:
@@ -1358,7 +1313,6 @@ def incurable_states(data: Path, tag: str) -> FrozenSet[int]:
 
 
 def state_names(data: Path, tag: str) -> Dict[int, str]:
-    """{state: its English name} of this version, the client's links and markup stripped."""
     texts = gds.load_json(data / "raw" / tag / "en.json")
     texts = texts.get("entries") or texts.get("texts") or texts
     out = {}
@@ -1370,7 +1324,7 @@ def state_names(data: Path, tag: str) -> Dict[int, str]:
 
 
 def _mark_client_only(all_spells, raw_levels) -> None:
-    """Marks the 2.73 rows the client only shows, and the zones its spells.json leaves out."""
+    """2.73: marks the rows the client only shows and the zones spells.json leaves out."""
     rows = [effect for level in raw_levels for key in ("effects", "criticalEffect")
             for effect in level.get(key) or []]
     gds.CLIENT_ONLY_EFFECTS = gds._client_only_effects(rows)

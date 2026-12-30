@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""DofusBook export page: the link, and what does not travel."""
-
 import logging
 
 from django.utils.translation import gettext as _
@@ -54,7 +52,6 @@ def _solution(char):
 
 
 def _worn_items(solution):
-    """{slot: [ModelResultItem]} of worn items"""
     if solution is None:
         return {}
     porte = {}
@@ -115,7 +112,6 @@ def _points_and_scrolls(char):
 
 
 def _exos(char, solution=None):
-    """The exo bits of the options, or of the exos the solve placed on the pieces worn."""
     if getattr(solution, 'exos_are_placed', False):
         drapeaux = 0
         for item in solution.item_list:
@@ -140,7 +136,6 @@ _EXO_BIT_BY_KEY = {'ap': dofusbook_export.EXO_AP, 'mp': dofusbook_export.EXO_MP,
 
 
 def _exos_per_piece(char, solution, pieces):
-    """(exo bits, stat keys with more exos than their one bit carries), counting each piece's own exo."""
     from chardata.options import get_options
     assumed = getattr(solution, 'exo_assumed', None)
     if assumed is None and not getattr(solution, 'exo_option_tops_owned', True):
@@ -173,7 +168,6 @@ def _partial_scrolls(char, scrolls):
 
 
 def _forgemagie(overrides, structure, item_by_ankama, their_values):
-    """({position in their `fm`: total}, [stat keys with no position], exo bits, {exo stat key: pieces})"""
     positions = dofusbook_export.index_by_stat_key()
     totaux, sans_place = {}, []
     drapeaux = 0
@@ -206,7 +200,7 @@ def _forgemagie(overrides, structure, item_by_ankama, their_values):
 
 
 def _pet_bonus_forge(structure, item_by_ankama, their_values, overrides, game_version):
-    """({position in their `fm`: total}, [stat keys with no position]) of what a fed pet gives beyond the pet of their catalogue."""
+    """What a fed pet gives beyond the pet in their catalogue"""
     base = PET_VARIANT_ID_BASE.get(game_version)
     positions = dofusbook_export.index_by_stat_key()
     totals, unplaced = {}, []
@@ -232,7 +226,6 @@ def _pet_bonus_forge(structure, item_by_ankama, their_values, overrides, game_ve
 
 
 def _shiny_forge(structure, item_by_ankama, their_values, overrides):
-    """Shiny bonus sent as forgemagie, like _forgemagie minus the exo bits."""
     shiny_by_id = temporix.shiny_items_by_id(structure)
     positions = dofusbook_export.index_by_stat_key()
     totaux, sans_place = {}, []
@@ -260,7 +253,6 @@ def _shiny_forge(structure, item_by_ankama, their_values, overrides):
 
 
 def _rune_positions(item, positions, structure, theirs, overrides):
-    """{position in their `fm`: change} a rune adds to the totals already sent, None when a line has no usable position."""
     stats = getattr(item, 'stats', None) or {}
     delta = dracorune_terms.variant_delta(getattr(item, 'undraconized_stats', None) or {}, stats)
     found = {}
@@ -278,7 +270,6 @@ def _rune_positions(item, positions, structure, theirs, overrides):
 
 
 def _worn_runes(retenus, connus, positions, structure, their_values, overrides):
-    """[(rune and piece name, {position: change} or None)] of the draconized pieces that travel."""
     runes = []
     for _slot, paires in sorted(retenus.items()):
         for ankama, item in paires:
@@ -295,7 +286,6 @@ def _worn_runes(retenus, connus, positions, structure, their_values, overrides):
 
 
 def _transcendence_positions(item, positions):
-    """({position in their `fm`: bonus} or None when the stat has no position, exo bit) of a transcended piece's rune."""
     rune = getattr(item, 'transcendence_rune', None)
     position = positions.get(rune['stat_key'])
     if position is None:
@@ -308,7 +298,6 @@ def _transcendence_positions(item, positions):
 
 
 def _worn_transcendences(retenus, connus, positions, pris=0):
-    """([((kind, rune and piece name), {position: bonus} or None)], exo bits) of the transcended pieces that travel, an exo bit already taken keeping its rune home."""
     runes = []
     drapeaux = 0
     for _slot, paires in sorted(retenus.items()):
@@ -366,7 +355,6 @@ def _keys_of_positions(positions, wanted):
 
 
 def _norm_slots(porte, game_version):
-    """([(ankama id, worn item) or None per norm slot], names with no slot)."""
     slots = [None] * roxx_norm.SLOT_COUNT
     gelanos = _gelanos(get_structure(game_version))
     staying = []
@@ -385,7 +373,6 @@ def _norm_slots(porte, game_version):
 
 
 def _exo_wanted(char, solution):
-    """Exos actually placed, or the options on builds without placement."""
     placed = getattr(solution, 'placed_exos', None)
     if placed is not None:
         return {key: 1 for _item_id, key in placed.values()}
@@ -401,7 +388,6 @@ def _exo_wanted(char, solution):
 
 
 def _norm_lines(char, solution, slots, structure):
-    """({slot: {stat id: our final value}}, {exo stat key: count no piece carries}, whether a shiny piece travels)."""
     overrides = get_effective_stat_overrides(char) or {}
     if solution is not None:
         overrides = solution.shown_overrides(overrides)
@@ -434,7 +420,6 @@ def _norm_lines(char, solution, slots, structure):
 
 
 def _norm_pieces(slots, lines, structure):
-    """([[(stat index, change)] per slot], stat keys their link has no index for)."""
     indexes = roxx_norm.stat_index_by_key()
     pieces = [[] for _ in range(roxx_norm.SLOT_COUNT)]
     staying = []
@@ -458,7 +443,6 @@ def _norm_pieces(slots, lines, structure):
 
 
 def _norm_characteristics(char):
-    """(capital per norm characteristic, scrolls, names that do not fit)."""
     from fashionistapulp.dofus_constants import get_soft_caps_for
     spent, scrolled = get_stats_and_scrolled(char)
     names = {key: name for name, key in STATS_NAMES}
@@ -477,7 +461,6 @@ def _norm_characteristics(char):
 
 
 def _norm_weapon(solution, game_version):
-    """(norm element, potion bit) of the weapon's element, (0, 1) when it does not fit."""
     for item in _worn_items(solution).get('Weapon', []):
         conversions = getattr(item, 'conversions', None)
         if not conversions or not getattr(item, 'forge_explicit', False):
@@ -497,7 +480,6 @@ def _norm_weapon(solution, game_version):
 
 
 def _rune_names(slots):
-    """(Dracorune names, transcendence rune names) of the pieces that travel."""
     dracorunes, transcendences = [], []
     for entry in slots:
         if entry is None:
@@ -516,7 +498,6 @@ def _rune_names(slots):
 
 
 def norm_token(char, solution):
-    """(token, details for the page) of a build in the RoxxSolver norm."""
     structure = get_structure(char.game_version)
     slots, staying = _norm_slots(_worn_items(solution), char.game_version)
     lines, unplaced, shiny_used = _norm_lines(char, solution, slots, structure)

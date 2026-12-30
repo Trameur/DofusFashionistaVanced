@@ -93,7 +93,6 @@ def _posted_id(value):
 
 
 def _lock_notes(char, structure, stored, posted=None):
-    """{slot: {text, locked}} for a stored lock the build cannot wear or the game removed, and a posted one left out."""
     notes = {}
     locked = {slot: item_id for slot, item_id in stored.items() if item_id != ''}
     wanted = {slot: _posted_id(value) for slot, value in (posted or {}).items()}
@@ -120,7 +119,6 @@ def _lock_notes(char, structure, stored, posted=None):
 
 
 def unlocked_notes(char, unlocked):
-    """The notes of the slots a new level or class emptied, for {slot: item}."""
     structure = get_structure()
     stored = get_inclusions_dict(char)
     return {slot: {'text': unlocked_text(_piece(structure, item)['name'],
@@ -130,7 +128,6 @@ def unlocked_notes(char, unlocked):
 
 
 def store_locks(char, wanted):
-    """Locks the posted {slot: value} over the stored locks; the stored locks, the notes and the forbids it lifted."""
     slots = slots_for(char.game_version)
     structure = get_structure()
     stored = get_inclusions_dict(char)
@@ -171,7 +168,7 @@ def inclusions_post(request, char_id):
 
 
 def store_stat_override(char, item_id, stat_id, value):
-    """Sets or ('' or None) removes one customized stat of a piece. None once stored, else why it is refused, '' for an input that cannot be read."""
+    """None once stored, else why it is refused ('' for unreadable input). An empty value removes the stat"""
     if item_id is None or stat_id is None:
         return ''
     try:
@@ -219,7 +216,6 @@ OVERRIDE_FIELD = 'setup_locks_override'
 
 
 def apply_edit_lock_group(char, post):
-    """The build details page's Lock items section: only the slots and the customized stats it marked."""
     groups = set(post.getlist(LOCK_GROUP_FIELD))
     answer = None
     if 'slots' in groups:
@@ -252,7 +248,7 @@ def _lock_value(value):
 
 
 def _lock_runes(char, posted, before):
-    """Locks the posted rune on each slot now locked on its piece; only a plain copy picked as such ("<id>|") drops the rune of the piece locked before."""
+    """Only a plain copy picked as such ("<id>|") drops the rune of the piece locked before"""
     stored = get_inclusions_dict(char)
     for slot, (value, key) in sorted(posted.items()):
         item_id = _posted_id(value)
@@ -289,7 +285,6 @@ def _slot_images(slots):
 
 
 def lock_section_state(char):
-    """The locked pieces, customized stats, notes and summary the build details page replays on Discard and after a save."""
     structure = get_structure()
     slots = slots_for(char.game_version)
     stored = get_inclusions_dict(char)
@@ -321,7 +316,6 @@ def lock_section_state(char):
 
 
 def lock_section(request, char):
-    """The Lock items section of the build details page: no catalogue, only the build's own pieces."""
     slots = slots_for(char.game_version)
     state = lock_section_state(char)
     return {'summary': state['summary'],

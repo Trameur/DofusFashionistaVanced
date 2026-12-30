@@ -31,7 +31,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 def contact(request):
-    # The template shows separate fields when the account has no address.
     known_email = ''
     if request.user.is_authenticated:
         known_email = (request.user.email or '').strip()

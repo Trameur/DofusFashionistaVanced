@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The searches of a Wakfu build: a first one, a longer one, the closest set, a changed piece."""
-
 import collections
 import logging
 import time
@@ -42,21 +40,19 @@ GAME_VERSION = 'wakfu'
 SEARCH_SECONDS = 85
 OVERRUN_SECONDS = wakfu_value.rule('damage_floor_seconds') + 2
 LEAST_SECONDS = 10
-# A longer search goes on from its best set while this much of its time is left
 GO_ON_SECONDS = 30
 CHANGE_SECONDS = 30
 NEAREST_SECONDS = 30
-# A closest set costs a search for the totals and one for the set
+# A closest set costs two searches, the totals then the set
 CLOSEST_LEAST_SECONDS = 45
 
 INFEASIBLE, TIME, CHOICES, CRASH = 'infeasible', 'time', 'choices', 'crash'
 CAUSES = (INFEASIBLE, TIME, CHOICES, CRASH)
-# Any other word of the solver proves nothing
+# Any other solver status proves nothing
 CAUSE_OF = {wakfu_model.TIME_LIMIT: TIME, wakfu_model.INFEASIBLE: INFEASIBLE}
 
 
 class NoSet(Exception):
-    """A search that gives no set; cause is one of CAUSES."""
 
     def __init__(self, cause, seconds=0):
         super().__init__(cause)
@@ -65,7 +61,6 @@ class NoSet(Exception):
 
 
 class Search:
-    """What a build asks, read once: its choices, the solver's arguments and their key."""
 
     def __init__(self, char):
         self.char = char
@@ -87,7 +82,6 @@ class Search:
         self.key = wakfu_build_options.solve_key(self.arguments)
 
     def run(self, deadline, longest=SEARCH_SECONDS, origin=SEARCH, **changes):
-        """The WakfuSolution of one solve that ends by the monotonic deadline; NoSet otherwise."""
         fashion_action._no_solver_here()
         seconds = min(longest, deadline - time.monotonic() - OVERRUN_SECONDS)
         if seconds < LEAST_SECONDS:
@@ -110,7 +104,6 @@ class Search:
                                           result, self._damage(result), origin)
 
     def _damage(self, result):
-        """The damage the solver's floor compares, None for a role without a floor."""
         if result.model.damage_floor is None:
             return None
         choices = self.choices
@@ -123,7 +116,6 @@ class Search:
 
 
 def key_now(char):
-    """The key of the build's choices as they stand, None when they cannot be searched."""
     try:
         return Search(char).key
     except NoSet:
@@ -131,7 +123,6 @@ def key_now(char):
 
 
 def closest_key(key, choices):
-    """The key of a build's closest set, which also follows the minimums the page proposed."""
     return ' '.join((key, *sorted(choices.proposed)))
 
 
@@ -141,18 +132,15 @@ def is_finished(solution):
 
 
 def answers(held, scale):
-    """Whether a remembered set answers a search of scale times the Standard one."""
     return held is not None and (held.scale >= scale or is_finished(held))
 
 
 def answered(char, scale):
-    """Whether the build needs no new search of that scale: choices refused, or remembered."""
     key = key_now(char)
     return key is None or answers(MEMORY.get(key), scale)
 
 
 def _first_set(asked, deadline, ends, longest=SEARCH_SECONDS):
-    """The set of the Standard search, or of one on all the time left when that one times out."""
     try:
         return asked.run(deadline, longest=longest)
     except NoSet as none:
@@ -163,12 +151,10 @@ def _first_set(asked, deadline, ends, longest=SEARCH_SECONDS):
 
 
 def _from_set(solution):
-    """What a continued search starts with: the set's totals and the most damage seen."""
     return {'point': collections.Counter(solution.totals), 'damage_top': solution.damage_top}
 
 
 def _go_on(asked, deadline, scale, held):
-    """The best set of a search `scale` times the Standard one, never lesser than a shorter one's."""
     ends = time.monotonic() + SEARCH_SECONDS * scale
     best = first = held if held is not None else _first_set(asked, deadline, ends)
     while not is_finished(best) and ends - time.monotonic() >= GO_ON_SECONDS:
@@ -188,7 +174,6 @@ def _go_on(asked, deadline, scale, held):
 
 
 def search(asked, deadline, fresh=False, scale=1):
-    """The remembered set if searched as long, else the better of it and a new solve."""
     held = MEMORY.get(asked.key)
     if not fresh and answers(held, scale):
         return held
@@ -213,7 +198,6 @@ def search(asked, deadline, fresh=False, scale=1):
 
 
 def search_on(asked, stored, deadline):
-    """(the better of the stored set and one searched from its totals, whether it is new)."""
     found = asked.run(deadline, **_from_set(stored))
     found.scale = stored.scale
     if not wakfu_solution.beats(found, stored):
@@ -228,7 +212,7 @@ def search_on(asked, stored, deadline):
 
 
 def _reachable(asked, deadline, **changes):
-    """(minimums a set can keep, reason): the ones the setup page proposed give way first."""
+    """The minimums the setup page proposed give way first."""
     minimums = asked.arguments['minimums']
     typed = tuple(sorted(set(minimums) - set(asked.choices.proposed)))
     reachable, reason = None, wakfu_model.INFEASIBLE
@@ -241,7 +225,6 @@ def _reachable(asked, deadline, **changes):
 
 
 def closest(asked, deadline):
-    """The set missing the minimums by least; NoSet when the minimums are not the cause or on time."""
     key = closest_key(asked.key, asked.choices)
     held = MEMORY.get(key, CLOSEST)
     if held is not None:
@@ -269,7 +252,6 @@ def _flags(structure, item_id):
 
 
 def _off_hand_back(structure, stored, worn):
-    """The off-hand a two-handed weapon pushed out, once it can be worn again beside the rest."""
     flags = _flags(structure, stored.pushed_out)
     if flags is None or BLOCKED_BY_TWO_HANDED in worn:
         return None
@@ -280,7 +262,6 @@ def _off_hand_back(structure, stored, worn):
 
 
 def with_piece(structure, stored, position, item_id):
-    """{slot: item id} of the stored pieces still in the game, with one put in or taken off."""
     worn = {place: ident for place, ident in stored.item_per_slot.items()
             if not getattr(structure.get_item_by_id(ident), 'removed', True)}
     worn.pop(position, None)
@@ -296,7 +277,6 @@ def with_piece(structure, stored, position, item_id):
 
 
 def _levels_kept(asked, stored, worn):
-    """{item id: level} of the pieces still worn whose level the setup page leaves blank."""
     found = {}
     for ident in worn.values():
         item = asked.structure.get_item_by_id(ident)
@@ -308,7 +288,6 @@ def _levels_kept(asked, stored, worn):
 
 
 def _around(asked, stored, worn, deadline):
-    """The set of those pieces that keeps the minimums, else misses them by the least."""
     kept = set(worn.values())
     pieces = {
         'allow_legacy': True,
@@ -329,7 +308,6 @@ def _around(asked, stored, worn, deadline):
 
 
 def worn_before(asked, stored, worn):
-    """The set the build had with those pieces, None when it had none or it no longer holds."""
     found = wakfu_solution.earlier_set(stored, worn)[0]
     if found is not None and (found.level, found.class_id, found.data_version) == (
             asked.level, asked.choices.class_id, current_data_version(GAME_VERSION)):
@@ -338,7 +316,6 @@ def worn_before(asked, stored, worn):
 
 
 def change_piece(asked, stored, position, item_id, deadline):
-    """The stored set with one piece put in or taken off; the rest is solved again around it."""
     worn = with_piece(asked.structure, stored, position, item_id)
     found = worn_before(asked, stored, worn)
     if found is None:
@@ -372,13 +349,11 @@ def write(char, solution):
 
 
 def still_asked(char, key):
-    """Whether a failed search still answers this build, as checked for a set in keep()."""
     current = Char.objects.filter(pk=char.pk, owner_id=char.owner_id, deleted=False).first()
     return current is not None and key_now(current) == key
 
 
 def keep(char, solution, replacing=None, key=None):
-    """Stores a set while the owner, requested search key and any set being replaced still match."""
     with transaction.atomic():
         current = Char.objects.select_for_update().filter(pk=char.pk, deleted=False).first()
         if (current is None or current.owner_id != char.owner_id

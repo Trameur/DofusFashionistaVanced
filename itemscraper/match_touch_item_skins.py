@@ -80,7 +80,7 @@ def icon_image(assets_url, cache, icon_id):
 
 
 def skin_frames(path, limit=FRAMES_PER_SKIN):
-    """The fullest cells of the atlas: the emptier ones show a sliver of art."""
+    """The emptier atlas cells show only a sliver of art."""
     image = Image.open(path).convert('RGBA')
     width, height = image.size
     cells = []

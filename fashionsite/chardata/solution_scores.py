@@ -162,8 +162,7 @@ def _weapon_hits_key(char, solution, weights, game_version):
 
 
 def _weapon_hits(char, solution, weights, game_version, cached_only=False, stored_only=False):
-    """Return weapon hit points as an integer, 0 when damage is ignored or None if unavailable.
-    stored_only uses saved hits across data versions. cached_only skips recalculation."""
+    """Weapon hit points: 0 when damage is ignored, None when unavailable."""
     if game_version not in WEAPON_HIT_VERSIONS:
         return 0
     previous_game_version = get_current_game_version()
@@ -212,7 +211,6 @@ def store_weapon_hits(char, minimal):
 
 
 def _weights_objective(char, solution, game_version):
-    """Return the rounded solver objective, or None if all stat weights are zero."""
     previous_game_version = get_current_game_version()
     set_current_game_version(game_version)
     try:
@@ -227,8 +225,6 @@ def _weights_objective(char, solution, game_version):
 
 
 def project_build_score(char, solution, cached_only=False, stored_only=False):
-    """Return BuildScore with the solver objective and any available weapon hit points.
-    The cache-only and stored-only modes skip recalculation."""
     if solution is None or not char.stats_weight:
         return None
     try:
@@ -254,7 +250,6 @@ def _named(wearing):
 
 
 def _objective_lines(solution, model_input):
-    """Return (label, kind, value) rows that sum to the unrounded objective."""
     structure = get_structure()
     everything = model_input.objective_values
     stats = solver_stats(solution, model_input)
@@ -316,7 +311,6 @@ def _objective_lines(solution, model_input):
 
 
 def _rounded(values, target):
-    """Round values to integers that sum to target, giving remainders to the largest fractions."""
     floors = [math.floor(value) for value in values]
     left = target - sum(floors)
     order = sorted(range(len(values)), key=lambda index: floors[index] - values[index])
@@ -329,8 +323,6 @@ def _rounded(values, target):
 
 
 def score_breakdown(char, solution, cached_only=False, stored_only=False, score=None):
-    """Return {label, value, kind} rows in whole points that add up to the build score.
-    Return None if the score or weapon hit points are missing."""
     if score is None:
         score = project_build_score(char, solution, cached_only, stored_only)
     if score is None or score.weapon_hits is None:
@@ -361,7 +353,6 @@ def calculate_project_build_score(char, solution):
 
 
 def score_difference(score, other):
-    """Return the score difference, or None if either score lacks weapon hit points."""
     if score is None or other is None or None in (score.weapon_hits, other.weapon_hits):
         return None
     return score.total - other.total

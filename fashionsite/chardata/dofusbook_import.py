@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Read a public DofusBook build from its link."""
-
 import functools
 import json
 import re
@@ -100,7 +98,6 @@ def _urlopen_no_redirect(requete, timeout=None):
 
 
 def _open_allowlisted(requete, hosts, opener=None, timeout=TIMEOUT):
-    """The answer's bytes; redirects stay on https and on hosts, BodyTooLarge past MAX_BODY."""
     ouvreur = opener or functools.partial(_urlopen_allowlisted, hosts=hosts)
     with ouvreur(requete, timeout=timeout) as reponse:
         corps = reponse.read(MAX_BODY + 1)
@@ -132,7 +129,6 @@ def _host_and_path(url):
 
 
 def parse_link(url):
-    """(host, build id) for a DofusBook link, or None."""
     host, chemin = _host_and_path(url)
     if host not in HOSTS:
         return None
@@ -149,7 +145,6 @@ def is_short_link(url):
 
 
 def resolve_short_link(url, opener=None):
-    """The full link a short link redirects to, kept only on HOSTS over https; raises ImportError_."""
     host, chemin = _host_and_path(url)
     if host not in SHORT_HOSTS:
         raise ImportError_('short_link')
@@ -186,7 +181,6 @@ def resolve_short_link(url, opener=None):
 
 
 def parse_stuffer_link(url):
-    """(host, stuff parameter) for a stuffer link, or None."""
     import urllib.parse
     host, chemin = _host_and_path(url)
     if host not in HOSTS and host not in STUFFER_HOSTS:
@@ -199,7 +193,6 @@ def parse_stuffer_link(url):
 
 
 def is_stuffer_path(url):
-    """Whether the link points at their stuffer page, even with a damaged parameter."""
     from chardata import roxx_norm
     host, chemin = _host_and_path(url)
     chemin = chemin.partition('?')[0].partition('#')[0]
@@ -209,7 +202,6 @@ def is_stuffer_path(url):
 
 
 def parse_norm_link(url):
-    """(host, token) for a link whose token is in the RoxxSolver norm, or None."""
     from chardata import dofusbook_export, roxx_norm
     host, chemin = _host_and_path(url)
     game_version = HOSTS.get(host) or ROXX_HOSTS.get(host)
@@ -225,7 +217,6 @@ def parse_norm_link(url):
 
 
 def fetch_build(host, build_id, opener=None):
-    """Their payload for one public build."""
     # Their API ignores the segment between stuffs and public
     url = 'https://%s/api/stuffs/x/public/%s' % (host, build_id)
     requete = urllib.request.Request(url, headers={
@@ -258,13 +249,11 @@ def _payload_items(payload, game_version):
 
 
 def unplaced_ankama_ids(payload, game_version):
-    """The Ankama ids behind map_items' names we could not place, in the same order."""
     return [entry.get('official') for entry, item in _payload_items(payload, game_version)
             if item is None]
 
 
 def map_items(payload, game_version):
-    """([our item ids], [names we could not place])."""
     trouves = []
     manquants = []
     for entree, item in _payload_items(payload, game_version):
@@ -280,7 +269,6 @@ THEIR_BASE_KEYS = ('vi', 'sa', 'fo', 'in', 'ch', 'ag')
 
 
 def base_stats(stuff):
-    """({our stat: points spent}, {our stat: scrolled}) from stuff.stuffCarac."""
     from fashionistapulp.dofus_constants import STATS_NAMES
     carac = stuff.get('stuffCarac') or {}
     if not isinstance(carac, dict):
@@ -363,7 +351,6 @@ def read_weapon_forge(build, game_version):
 
 
 def _slot_items(payload, game_version):
-    """[(their slot code, item, {stat code: value})] for the pieces whose fmItems hold lines."""
     from chardata import roxx_norm
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
@@ -391,7 +378,7 @@ def _slot_items(payload, game_version):
 
 
 def rune_variant_of_lines(item, lines, structure, runes):
-    """(variant key, None) when the sheet's lines, laid over the item's own, equal one rune variant and not the base, (None, True) when two variants fit, else (None, None)."""
+    """(variant key, None) on one match, (None, True) when two variants fit, else (None, None)"""
     from fashionistapulp import dracorune_terms
     if not dracorune_terms.is_eligible(item, structure, runes):
         return None, None
@@ -422,7 +409,6 @@ def rune_variant_of_lines(item, lines, structure, runes):
 
 
 def read_dracorunes(payload, game_version):
-    """({their slot code: (item id, variant key)}, [item ids whose rune is ambiguous], [their slot codes]): empty on a version without a runes file."""
     from fashionistapulp.model import readable_runes
     from fashionistapulp.structure import get_structure
     runes = readable_runes(game_version)
@@ -444,7 +430,6 @@ def read_dracorunes(payload, game_version):
 
 
 def item_rolls(payload, game_version, skip_slots=(), only_slots=None):
-    """({item id: [{'key', 'value'}]}, [(item id, code, value) we have no key for])."""
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
     # fmItems: {their slot code: {stat code: final value of the line}}
@@ -464,7 +449,7 @@ def item_rolls(payload, game_version, skip_slots=(), only_slots=None):
 
 
 def read_class(stuff, game_version):
-    """Our class key from their allowed_classes, Ankama breed ids; None for no class, several, or one this game lacks."""
+    """allowed_classes holds Ankama breed ids"""
     from chardata.character_look import CLASS_TO_BREED
     from chardata.version_compat import class_exists_in_version
     classes = stuff.get('allowed_classes')
@@ -478,7 +463,6 @@ def read_class(stuff, game_version):
 
 
 def is_exo(item, stat, value):
-    """True when a line's final value passes the top of the piece's own line."""
     from chardata import roxx_norm
     catalogue = roxx_norm.catalogue_rolls(item)
     ranges = getattr(item, 'stat_ranges', None) or {}
@@ -486,7 +470,6 @@ def is_exo(item, stat, value):
 
 
 def read_exos(rolls, fm_global, game_version):
-    """({exo option: flag, or piece count where each piece takes its own exo}, build-wide lines that are not an exo)."""
     from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
@@ -519,7 +502,6 @@ def read_exos(rolls, fm_global, game_version):
 
 
 def read_build(url, opener=None):
-    """Everything the caller needs to offer the player a build, or raise."""
     if is_short_link(url):
         cible = resolve_short_link(url, opener=opener)
         try:
@@ -599,7 +581,6 @@ def read_build(url, opener=None):
 
 
 def read_stuffer_link(host, stuff):
-    """Same shape as `read_build`, from a link that carries the whole build."""
     from chardata import dofusbook_export, roxx_norm
     from fashionistapulp.dofus_constants import STATS_NAMES
     from fashionistapulp.exo_options import exo_per_item
@@ -668,7 +649,6 @@ def read_stuffer_link(host, stuff):
 
 
 def _norm_items(norm, structure):
-    """([(norm slot, item)], [missing ankama ids as text], [missing ankama ids])."""
     from chardata import roxx_norm
     trouves, manquants, inconnus = [], [], []
     for slot, ankama in enumerate(norm['ids']):
@@ -729,7 +709,6 @@ def _norm_rolls(norm, trouves, structure):
 
 
 def _norm_weapon_codes(norm, trouves, structure):
-    """{build key: weapon code} for the element the token puts on the weapon."""
     from chardata import roxx_norm
     from fashionistapulp import weapon_forge
     if not 1 <= norm['element'] <= roxx_norm.ELEMENT_COUNT:
@@ -745,7 +724,7 @@ def _norm_weapon_codes(norm, trouves, structure):
 
 
 def read_norm_link(host, token):
-    """Same shape as `read_build`, from a token in the RoxxSolver norm; never fetches."""
+    """Never fetches"""
     from chardata import roxx_norm
     from chardata.version_compat import class_exists_in_version
     from fashionistapulp.dofus_constants import STATS_NAMES, get_soft_caps_for

@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What the failure page shows: why no set was found, and the set closest to the build's minimums."""
 import hashlib
 import json
 import logging
@@ -30,7 +29,6 @@ def _failure_key(key):
 
 
 def remember_failure(request, char, key, entry):
-    """Keeps the failure of the build's solve, with key its input's cache key, for this visitor's failure page."""
     session = getattr(request, 'session', None)
     if session is None:
         return
@@ -53,7 +51,6 @@ def forget_failure(request, char):
 
 
 def current_input(request, char):
-    """The solver input of the build's settings now, None when no weight is set."""
     from chardata.fashion_action import _model_input
     from chardata.stats_weights import get_stats_weights
     if not char.stats_weight:
@@ -69,7 +66,6 @@ def current_input(request, char):
 
 
 def read_failure(request, char, model_input=None):
-    """The build's last failure, while its settings and the item data are the ones it was solved on."""
     session = getattr(request, 'session', None)
     entry = (session.get(SESSION_KEY) or {}).get(str(char.id)) if session is not None else None
     if not isinstance(entry, dict) or entry.get('expires', 0) <= time.time():
@@ -85,13 +81,11 @@ def read_failure(request, char, model_input=None):
 
 
 def input_mark(char, model_input):
-    """[settings key, item data version, solver rules] of the build, as its failure remembers them."""
     return [_failure_key(model_input.cache_key()), current_data_version(char.game_version),
             SOLVER_RULES_REVISION]
 
 
 def closest_minimal(entry, model_input):
-    """The closest set of a failure, shaped like a solve's result."""
     minimal = ModelResultMinimal.from_item_id_list(
         list(entry['items']), model_input.get_old_input(), dict(entry['stats']))
     minimal.proven = None
@@ -114,7 +108,6 @@ def closest_minimal(entry, model_input):
 
 
 def _placed_on_their_slots(item_per_slot, placed):
-    """{slot: (item id, key)} of the [item id, key, slot] exos or runes, each on its own slot holding its item."""
     found = {}
     for row in placed:
         if not isinstance(row, list) or len(row) not in (2, 3):
@@ -140,7 +133,7 @@ def _row(stat_name, name, asked, total, advanced=False):
 
 
 def minimum_rows(char, solution):
-    """[{stat, holds, name, asked, reached, missing, percent, met, advanced}] for each minimum the build asks, read on solution; holds is the highest whole minimum it meets."""
+    """holds is the highest whole minimum the set meets."""
     minimums = get_min_stats_digested(char)
     totals = solution.get_stats_total()
     structure = get_structure()
@@ -168,7 +161,7 @@ def minimum_rows(char, solution):
 
 
 def maximum_rows(char, solution):
-    """[{stat, holds, name, asked, reached, missing, percent, met, advanced, maximum}] for each absolute maximum, missing being what goes over and holds the lowest whole maximum it keeps."""
+    """missing is what goes over, holds the lowest whole maximum the set keeps."""
     totals = solution.get_stats_total()
     rows = []
     for name, entry in sorted(get_max_stats(char).items()):
@@ -191,7 +184,6 @@ def _is_broken(row):
 
 
 def end_of_the_only_missed_limit(rows, proven):
-    """The row of the one limit a proven closest set breaks, its holds being as far as that limit can go with every other one kept, None otherwise."""
     missed = [row for row in rows if _is_broken(row) or not row['met']]
     if not proven or len(missed) != 1 or missed[0]['met'] or missed[0]['holds'] <= 0:
         return None
@@ -199,7 +191,6 @@ def end_of_the_only_missed_limit(rows, proven):
 
 
 def limits_within_reach(char, rows):
-    """The build's stored minimums and maximums with each one the rows break moved to what they hold, None when they break none or cannot read one."""
     stored = dict(get_min_stats(char))
     advanced = dict(stored.get('adv_mins') or {})
     if any(isinstance(value, float) for value in (*stored.values(), *advanced.values())):
@@ -225,12 +216,10 @@ def limits_within_reach(char, rows):
 
 
 def limits_mark(limits):
-    """What the failure page's button posts, so that it saves only the limits that page was drawn with."""
     return hashlib.sha256(json.dumps(limits, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def move_limits_to_the_closest_set(request, char):
-    """Saves limits_within_reach of the closest set the failure page shows; the failure, None when nothing was saved."""
     from chardata.solution import get_solution_from_minimal
     model_input = current_input(request, char)
     entry = read_failure(request, char, model_input) if model_input is not None else None
@@ -255,7 +244,6 @@ def _locked_item(structure, value, slot):
 
 
 def locked_piece_notes(char):
-    """[{name, image_url, reasons, conditions}] for each locked piece in slot order, reasons and conditions as text."""
     from chardata.encyclopedia_view import _format_condition_groups
     from chardata.image_store import get_image_url
     from static_s3.templatetags.static_s3 import static
@@ -290,7 +278,6 @@ def locked_piece_notes(char):
 
 
 def failure_context(request, char):
-    """The failure page's facts about the build's last solve; empty when they are gone."""
     from chardata.fashion_action import GUARD_BUDGET_SECONDS, solve_budget_seconds
     from chardata.shared_builds_view import _get_preview_items
     from chardata.solution import get_solution_from_minimal
@@ -345,7 +332,6 @@ def failure_context(request, char):
 
 
 def closest_set_facts(char, minimal, solution):
-    """{'advanced_missed': rows, 'missed': bool, 'proven': bool, 'maximum_count': int} when the stored set is a closest set, else None."""
     closest = getattr(minimal, 'closest', None)
     if not isinstance(closest, dict) or solution is None:
         return None

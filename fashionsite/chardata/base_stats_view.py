@@ -51,7 +51,6 @@ POINT_CAP_FIELD = 'point_cap_%s'
 
 
 def _bounded(value, ceiling):
-    """Clamp to 0..ceiling."""
     return max(0, min(value, ceiling))
 
 
@@ -87,7 +86,7 @@ def _whole(raw):
 
 
 def section_whole(raw):
-    """A typed number rounded as the section script rounds it (Math.round); anything else is 0."""
+    """Rounds like Math.round in the section script"""
     text = str(raw).strip()
     if not NUMBER.fullmatch(text):
         return 0
@@ -95,7 +94,6 @@ def section_whole(raw):
 
 
 def store_base_stats(char, post, rows=None, whole=_whole, fields=None):
-    """Stores the posted scrolls and points, clamped to what the game allows at the build's level; rows limits it to those stats."""
     max_scroll = max_scroll_for_version(char.game_version, char.level)
 
     for element_name, abr in STATS_NAMES:
@@ -126,7 +124,6 @@ def posted_base_groups(post):
 
 
 def apply_edit_base_stats_group(char, post):
-    """Stores the rows and the distribution box only when the build details page marks them as changed."""
     groups = posted_base_groups(post)
     fields = set(post.getlist('setup_base_field'))
     if fields:
@@ -148,18 +145,15 @@ def apply_edit_base_stats_group(char, post):
 
 
 def typed_at_creation(char, post):
-    """Whether a new build takes the typed table: only when the player places the points."""
     return TABLE_GROUP in posted_base_groups(post) and not char.allow_points_distribution
 
 
 def posted_distribution(post):
-    """Whether the posted form asks for the points to be distributed; an unchecked box posts nothing."""
     raw = post.get(DISTRIBUTION_FIELD)
     return (raw is not None and
             str(raw).strip().lower() not in ('false', '0', 'no', 'off'))
 
 def posted_point_caps(post, fields=None, current=None):
-    """{stat key: cap} of the posted caps; an empty or unreadable one is no cap."""
     caps = dict(current or {})
     for _name, abr in STATS_NAMES:
         if fields is not None and POINT_CAP_FIELD % abr not in fields:
@@ -172,7 +166,6 @@ def posted_point_caps(post, fields=None, current=None):
 
 
 def point_caps(char):
-    """{stat key: cap} the build stores, only the readable ones."""
     options = read_char_blob(char.options, {}, 'options', char)
     stored = options.get(POINT_CAPS_OPTION) if isinstance(options, dict) else None
     if not isinstance(stored, dict):
@@ -183,7 +176,6 @@ def point_caps(char):
 
 
 def solver_point_caps(char):
-    """The caps the solver applies: none when the player places the points."""
     return point_caps(char) if char.allow_points_distribution else {}
 
 
@@ -193,7 +185,6 @@ def store_point_caps(char, caps):
 
 
 def _clamped_to_what_the_game_allows(stats, max_scroll):
-    """Bring a scroll above the game's cap back down, without touching distributed points."""
     ajuste = dict(stats)
     for cle in [c for c in stats if c.startswith('scrolled_')]:
         parchemin = stats[cle]
@@ -217,7 +208,6 @@ def _get_stats(char, rows=None):
 
 
 def section_values(char, rows=None):
-    """What the Base characteristics section shows: a scroll above the cap lowered to it, points as total minus scrolls."""
     max_scroll = max_scroll_for_version(char.game_version, char.level)
     stats = _clamped_to_what_the_game_allows(_get_stats(char, rows), max_scroll)
     values = {}
@@ -245,7 +235,6 @@ def _creation_values(game_version, level):
 
 
 def section_summary(values):
-    """What the folded section says: the scrolls, then who places the points."""
     scrolls = [values['scrolled_%s' % abr] for _name, abr in STATS_NAMES]
     if len(set(scrolls)) == 1:
         scrolled = gettext('%(n)s scrolled') % {'n': scrolls[0]}
@@ -280,13 +269,11 @@ def _scroll_caps(game_version):
 
 
 def section_state(char, rows=None):
-    """The section values and summary the build details page replays on Discard and after a save."""
     values = section_values(char, rows)
     return {'values': values, 'summary': section_summary(values)}
 
 
 def base_stats_section(char, game_version, edit, state=None):
-    """The Base characteristics section: the stored table when editing, the creation scrolls otherwise."""
     from chardata.wizard_view import HUNDRED
     if edit and state is None:
         state = section_state(char)

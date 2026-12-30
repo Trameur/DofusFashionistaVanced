@@ -5,14 +5,12 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Fields parsed from Wakfu build text before validation."""
-
 import dataclasses
 
 
 @dataclasses.dataclass
 class Piece:
-    # Candidate item IDs may span rarities with the same name.
+    # Candidate item ids may span rarities with the same name
     idents: tuple
     # Original player text shown beside the parsed item.
     source: str = ''
@@ -21,7 +19,7 @@ class Piece:
     elements: tuple = ()
     # [(socket colour or None, rune id, tier or None)]
     runes: list = dataclasses.field(default_factory=list)
-    # Candidate sublimation IDs may span levels with the same name.
+    # Candidate sublimation ids may span levels with the same name
     sublimations: tuple = ()
 
 
@@ -32,14 +30,14 @@ class Draft:
     level: int = None
     elements: tuple = ()
     pieces: list = dataclasses.field(default_factory=list)
-    # Relic and epic sublimation IDs go on items of the matching rarity.
+    # Relic and epic sublimations go on items of the matching rarity
     specials: list = dataclasses.field(default_factory=list)
     aptitudes: dict = dataclasses.field(default_factory=dict)
-    # Pairs of candidate spell IDs and original player text.
+    # (candidate spell ids, original text) pairs
     spells: list = dataclasses.field(default_factory=list)
-    # Pairs of skipped text and the reason it was skipped.
+    # (skipped text, reason) pairs
     left: list = dataclasses.field(default_factory=list)
-    # Build names and the index of the selected build in a multi-build file.
+    # (build names, index of the selected build) of a multi-build file
     builds: tuple = ()
     build: int = 0
 

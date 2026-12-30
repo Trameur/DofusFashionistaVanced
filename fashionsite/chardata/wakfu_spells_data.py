@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu class spells: texts in the reader's language and figures at one level."""
-
 import collections
 import contextlib
 import functools
@@ -35,7 +33,6 @@ _TWO_MINUSES = re.compile(r'--(?=\d)')
 _FIRST_NUMBER = re.compile(r'-?\d+(?!\s?%)')
 _NUMBER = re.compile(r'\d+')
 _GROUPING = re.compile(r'(?<=\d)[\s,.\u00a0\u202f](?=\d{3}(?!\d))')
-# What a line of the English text gives, and the lines that only speak of it
 _GIVES = {
     'heal': (re.compile(r'\bheal(?:s|ing|ed)?\b|\bhealth st(?:eal|olen)|\brevives\b'
                         r'|\bback to life\b', re.I),
@@ -59,12 +56,11 @@ _figures = collections.OrderedDict()
 
 
 def clean(text):
-    """A client text without its markup, on one line."""
     return _SPACES.sub(' ', html.unescape(_TAG.sub('', text or ''))).strip()
 
 
 def text_lines(text):
-    """The lines of a stored effect text; one kept on one line has ' - ' before each sub-effect."""
+    """An effect text kept on one line has ' - ' before each sub-effect."""
     return tuple(_TWO_MINUSES.sub('-', one.strip()) for line in (text or '').split('\n')
                  for one in _LINE_MARK.split(' ' + clean(line)) if one.strip())
 
@@ -87,7 +83,6 @@ def _client_lines(conn, source, spell, kind):
 
 
 def _with_units(lines, client):
-    """The lines of the game's site, a characteristic line's unit taken from the client."""
     units = {found.group(1): line for line in client
              for found in [re.match(r'(-?\d+)\s?%', line)] if found}
     return tuple(units.get(found.group(), line) if found else line
@@ -95,7 +90,6 @@ def _with_units(lines, client):
 
 
 def _branch_names(conn):
-    """{client element id: fire, water, earth or air}, by the spells both sources hold."""
     return {number: name.lower() for number, name in conn.execute(
         'SELECT DISTINCT c.element, s.element FROM client_spells c JOIN spells s'
         ' ON s.id = c.id WHERE s.element IS NOT NULL')}
@@ -154,7 +148,6 @@ def _build_index(conn, language):
 
 
 def index(language):
-    """The spell texts of one language, rebuilt when the database file changes."""
     stamp = data._stamp()
     with _lock:
         for held in [one for one in _indexes if one[0] != stamp]:
@@ -167,7 +160,6 @@ def index(language):
 
 
 def figures(class_id, level):
-    """The damage, heal and armor rows of a class at one level, and its aura."""
     key = (data._stamp(), class_id, level)
     with _lock:
         if key in _figures:
@@ -190,13 +182,13 @@ def figures(class_id, level):
 
 
 def figures_of_the_text(spell):
-    """Every whole number of a spell's effect text, adjacent figures also read as one grouped number."""
+    """Adjacent figures are also read as one grouped number."""
     return {int(one) for line in spell.lines for text in (line, _GROUPING.sub('', line))
             for one in _NUMBER.findall(text)}
 
 
 def english_lines(class_id):
-    """{spell id: lines of the English text} of a class, the language _GIVES reads."""
+    """English is the only language _GIVES reads."""
     return _english_lines(data._stamp(), class_id)
 
 
@@ -215,13 +207,12 @@ def _english_lines(_stamp, class_id):
 
 
 def lines_that_give(lines, family):
-    """The lines of a spell's English text that give a heal or armor."""
     gives, speaks_of = _GIVES[family]
     return [line for line in lines if gives.search(line) and not speaks_of.search(line)]
 
 
 def heals_left_out(lines, bases):
-    """Whether a text heals by more than the figures of bases, each good for one line."""
+    """Each base accounts for one line."""
     held = collections.Counter(bases)
     for line in lines_that_give(lines, 'heal'):
         figure = next((int(one) for one in _NUMBER.findall(_GROUPING.sub('', line))
@@ -233,14 +224,12 @@ def heals_left_out(lines, bases):
 
 
 def spell_icon(spell):
-    """(static path, whether it is the placeholder) of a spell's icon."""
     if spell.picture is None:
         return RETRO_PLACEHOLDER, True
     return SPELL_ICON % spell.picture, False
 
 
 def state_looks(idents, language):
-    """{state id: (name, static path of its picture, whether that is the placeholder)}"""
     looks = {}
     with contextlib.closing(data.connect()) as conn:
         source = wakfu_game_text.TextSource(conn, language)
@@ -253,20 +242,17 @@ def state_looks(idents, language):
 
 
 def cast_limits(idx):
-    """{spell id: casts per turn on one target, None for no limit}, or None without the block."""
     known = wakfu_sublimations.cast_limits() or {}
     return {ident: known[ident] for ident in idx.spells if ident in known} or None
 
 
 def active_unlocks(idx, class_id):
-    """{active spell id: unlock level} of a class, the spells of every class included."""
     return {ident: idx.spells[ident].unlock
             for breed in (class_id, EVERY_CLASS) for ident in idx.by_breed.get(breed, ())
             if not idx.spells[ident].passive}
 
 
 def class_of_name(name):
-    """The class id a stored class name stands for in any language, or None."""
     wanted = data._normalized(name)
     if not wanted:
         return None

@@ -64,7 +64,6 @@ DUPLICATE_ID_OFFSET = 100000000
 ankama_id_counter = {}
 
 def get_item_id(item):
-    """Database ID of an item, offset for mounts and duplicates."""
     ankama_id = item['ankama_id']
     
     if ankama_id not in ankama_id_counter:
@@ -312,7 +311,7 @@ with checked_dump(dump_path, previous_counts) as f:
         
         for set_item in original_sets:
             if item['ankama_type'] != 'mounts' and item['ankama_id'] in set_item['equipment_ids']:
-                set_id = set_item['ankama_id']  # Using the set's ankama_id
+                set_id = set_item['ankama_id']
                 break
 
         set_id_or_null = 'NULL' if set_id is None else set_id
@@ -351,11 +350,11 @@ with checked_dump(dump_path, previous_counts) as f:
         set_id = set_data['ankama_id']
         if 'stats_list' in set_data:
             for effect_data in set_data['stats_list']:
-                effect_key = int(effect_data['effect_key'])  # Number of pieces used
+                effect_key = int(effect_data['effect_key'])
                 for bonus in effect_data['effects']:
                     if bonus[2] not in STAT_NAME_TO_KEY_LOCAL:
                         if bonus[2] not in skipped_stats:
-                            print(f"Skipping {bonus[2]}") # Skip unknown stats, Title, Emote or Pet mostly
+                            print(f"Skipping {bonus[2]}")
                             skipped_stats.append(bonus[2])
                         continue
                     f.write(f"INSERT INTO set_bonus VALUES({set_id},{effect_key},{list(STAT_NAME_TO_KEY_LOCAL).index(bonus[2]) + 1},{bonus[0]});\n")
@@ -408,14 +407,14 @@ with checked_dump(dump_path, previous_counts) as f:
         item_id = item_to_id[id(item)]
         if 'conditions' in item:
             for condition_string in item['conditions']:
-                parts = condition_string.split(' ')  # Split the string by spaces
-                if len(parts) > 3:  # Some stat names have multiple words like "Alignment Level > 20"
+                parts = condition_string.split(' ')
+                if len(parts) > 3:
                     joined_name = " ".join(parts[:-2])
                     parts = [joined_name, parts[-2], parts[-1]]
                 if len(parts) == 3 and parts[0] in STAT_NAME_TO_KEY_LOCAL:
-                    stat_name = parts[0]  # The stat name, e.g., "Strength"
-                    operator = parts[1]  # The operator, e.g., ">"
-                    stat_value = parts[2]  # The value, e.g., "34"
+                    stat_name = parts[0]
+                    operator = parts[1]
+                    stat_value = parts[2]
                     stat_index = list(STAT_NAME_TO_KEY_LOCAL).index(stat_name) + 1
                     if operator == '>':
                         f.write(f"INSERT INTO min_stat_to_equip VALUES({item_id},{stat_index},{int(stat_value)+1});\n")
@@ -431,11 +430,11 @@ with checked_dump(dump_path, previous_counts) as f:
         item_id = item_to_id[id(item)]
         if 'conditions' in item:
             for condition_string in item['conditions']:
-                parts = condition_string.split(' ')  # Split the string by spaces
+                parts = condition_string.split(' ')
                 if len(parts) == 3 and parts[0] in STAT_NAME_TO_KEY_LOCAL:
-                    stat_name = parts[0]  # The stat name, e.g., "Strength"
+                    stat_name = parts[0]
                     operator = parts[1]
-                    stat_value = parts[2]  # The value, e.g., "34"
+                    stat_value = parts[2]
                     stat_index = list(STAT_NAME_TO_KEY_LOCAL).index(stat_name) + 1
                     if operator == '<':
                         f.write(f"INSERT INTO max_stat_to_equip VALUES({item_id},{stat_index},{int(stat_value)-1});\n")
@@ -685,7 +684,6 @@ with checked_dump(dump_path, previous_counts) as f:
             item_id = item_to_id[id(item)]
             f.write(f"INSERT INTO item_flags VALUES({item_id}, 'Trophy');\n")
 
-    # Classes allowed to wear a restricted piece
     if any(item.get('classes') for item in original_data):
         f.write("""CREATE TABLE item_class_conditions (item INTEGER, class text, FOREIGN KEY(item) REFERENCES items(id));\n""")
         for item in original_data:
@@ -693,7 +691,6 @@ with checked_dump(dump_path, previous_counts) as f:
             for char_class in item.get('classes') or ():
                 f.write(f"INSERT INTO item_class_conditions VALUES({item_id}, '{escape_single_quotes(char_class)}');\n")
 
-    # The game's equip criteria and what the solver reads from them
     f.write("""CREATE TABLE item_criteria (item INTEGER, criteria text, FOREIGN KEY(item) REFERENCES items(id));\n""")
     f.write("""CREATE TABLE max_level_to_equip (item INTEGER, value INTEGER, FOREIGN KEY(item) REFERENCES items(id));\n""")
     f.write("""CREATE TABLE unusable_items (item INTEGER, FOREIGN KEY(item) REFERENCES items(id));\n""")
@@ -720,7 +717,6 @@ with checked_dump(dump_path, previous_counts) as f:
         for name in item.get('names') or ():
             f.write(f"INSERT INTO item_name_conditions VALUES({item_id}, '{escape_single_quotes(name)}');\n")
 
-    # Pieces a smithmagic rune can go on
     if any('forgeable' in item for item in original_data):
         f.write("""CREATE TABLE forgeable_items (item INTEGER, FOREIGN KEY(item) REFERENCES items(id));\n""")
         for item in original_data:

@@ -32,7 +32,6 @@ SYSTEMS_NOT_COUNTED = (
     'sublimations', 'states',
 )
 
-#: Aptitudes whose lines the value model does not price, and why
 UNVALUED_APTITUDES = {
     6: 'armor given is counted in the totals, this role gives no armor the model prices',
     17: 'barrier gives nothing a build can count, its effect needs a fight',
@@ -45,13 +44,11 @@ UNVALUED_APTITUDES = {
     39: 'its indirect damage is characteristic 101, which the client tables do '
         'not name, so only its elemental mastery counts',
 }
-#: {aptitude: turns that price it}: a role with one of them does price the aptitude
+# A role with one of these turns does price the aptitude
 PRICED_BY = {6: ('armor',), 38: ('heal',)}
 
 
 class WakfuIllegalSet(Exception):
-    """The solver returned a set that breaks a rule; `violations` lists them."""
-
     def __init__(self, violations):
         # In args, so the exception pickles as cls(*args)
         super().__init__(violations)
@@ -110,7 +107,6 @@ ELEMENT_NAMES = wakfu_value.ELEMENTS
 
 
 def make_role(elements, reach, defense=None, movement=None):
-    """A wakfu_value.DamageDealer; elements and reach are required, no default."""
     if isinstance(elements, str):
         elements = [name for name in elements.split(',') if name.strip()]
     if not elements:
@@ -126,7 +122,6 @@ def make_role(elements, reach, defense=None, movement=None):
 
 
 def class_spells(level, class_id):
-    """(damage spells, class mechanics, {spell id: name})."""
     from . import wakfu_turn
 
     book = wakfu_turn.SpellBook()
@@ -138,7 +133,6 @@ def class_spells(level, class_id):
 
 
 def turn_notes(turn, names):
-    """Plain sentences for what a class turn leaves out of its damage."""
     from . import wakfu_turn
 
     notes = []
@@ -168,7 +162,6 @@ def _set_up(structure, forbidden, locked, allow_legacy):
 
 
 def _unlocks(structure, level, class_id, forbidden, state):
-    """The pieces a build of this class and level could wear but for its state."""
     name = structure.get_breed_names().get(class_id)
     pool = [item for item in structure.get_available_items_list()
             if item.level <= level and item.id not in forbidden
@@ -188,7 +181,6 @@ def _checked(structure, level, worn, forbidden, locked, minimums, class_id=None,
 
 
 def _aptitude_mode(structure, level, aptitudes):
-    """'solve', 'fixed' or None; ValueError when a fixed vector breaks a rule."""
     if aptitudes is None:
         return None
     if isinstance(aptitudes, str):
@@ -206,7 +198,6 @@ def _aptitude_mode(structure, level, aptitudes):
 
 
 def _rune_notes(structure, mode):
-    """What not_counted says about the runes: nothing when they are solved."""
     if mode == wakfu_runes.NONE:
         return ['runes (left out by the mode)']
     if not wakfu_runes.valued(structure):
@@ -215,7 +206,6 @@ def _rune_notes(structure, mode):
 
 
 def _system_notes(sublimations, passives):
-    """What not_counted says about the sublimations and the passives."""
     if wakfu_sublimations.load() is None or (sublimations is None and passives is None):
         return list(SYSTEMS_NOT_COUNTED)
     notes = []
@@ -229,7 +219,6 @@ def _system_notes(sublimations, passives):
 
 
 def _leaf_notes(worn):
-    """One entry per state or passive leaf of the set the model could not count."""
     block = wakfu_sublimations.load()
     if block is None:
         return []
@@ -248,7 +237,6 @@ def _leaf_notes(worn):
 
 
 def priced_aptitudes(turn):
-    """The aptitudes of UNVALUED_APTITUDES the turns of a role price all the same."""
     models = getattr(turn, 'models', None) or {}
     caps = {name.lower(): cap for name, cap in OUT_OF_COMBAT_CAPS.items()}
     return {ident for ident, families in PRICED_BY.items()
@@ -256,7 +244,6 @@ def priced_aptitudes(turn):
 
 
 def aptitude_notes(structure, level, battleground, priced=()):
-    """One sentence per aptitude the value model does not price."""
     abilities = wakfu_aptitudes.table(structure, level, battleground).abilities
     return ['%s (aptitude %d): %s' % (
         structure.aptitude_ability_names.get((ident, 'en'), ident), ident, reason)
@@ -265,13 +252,11 @@ def aptitude_notes(structure, level, battleground, priced=()):
 
 
 def _summon_notes(class_id):
-    """What not_counted says about the creatures the class summons."""
     from . import wakfu_presets
     return wakfu_presets.summon_notes(class_id) if class_id else []
 
 
 def unspent_points(structure, level, aptitudes):
-    """{category: budget points not spent}, empty with no aptitudes."""
     if aptitudes is None:
         return {}
     left = dict(wakfu_aptitudes.budgets(structure, level))
@@ -293,7 +278,6 @@ def preset_turns(structure, level, class_id, role):
 
 
 def preset_class_turn(spells, turns, totals, mechanics):
-    """wakfu_turn.set_turn of the RoleTurns of a role, None for one with no damage share."""
     from . import wakfu_turn
 
     if 'damage' not in turns.role.shares:
@@ -303,7 +287,6 @@ def preset_class_turn(spells, turns, totals, mechanics):
 
 
 def damage_floor_of(preset, content):
-    """The floor share of a damage preset, None for any other preset or none."""
     from . import wakfu_presets
     if preset not in wakfu_presets.DAMAGE_PRESETS:
         return None
@@ -318,7 +301,6 @@ def solve_build(structure, *, level, elements, reach, class_id=None,
                 rune_tier=None, sublimations=wakfu_sublimations.OPTIMISTIC,
                 passives=wakfu_sublimations.SOLVE, opt_in=None, preset=None,
                 content='pvm', minimums=None, point=None, damage_top=None):
-    """Best legal set for a role within `seconds`; without a preset, elements and reach are required."""
     started = time.monotonic()
     deadline = started + seconds
     wakfu_sublimations.read_options(structure, sublimations, passives)
@@ -477,7 +459,6 @@ def solve_weights(structure, *, level, weights, forbidden=(), locked=(),
                   aptitudes=SOLVE, battleground=False, pet_level=None,
                   mount_level=None, item_levels=None, runes=wakfu_runes.OPTIMISTIC,
                   rune_tier=None):
-    """Best legal set for hand-written weights, within `seconds`."""
     started = time.monotonic()
     rune_mode, rune_tier = wakfu_runes.read_options(structure, runes, rune_tier)
     levels = wakfu_companions.read_levels(structure, pet_level, mount_level,

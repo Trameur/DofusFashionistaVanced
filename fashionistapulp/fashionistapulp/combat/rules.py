@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The combat rules record of one game version, loaded and checked."""
 
 import json
 import os
@@ -47,7 +46,6 @@ class RecordError(ValueError):
 
 
 def record_version(game_version):
-    """The version whose record this version reads: its own, except the Touch and Retro betas."""
     if game_version in SHARES_ITS_MAIN_RECORD:
         return main_game(game_version)
     return game_version
@@ -58,8 +56,6 @@ def record_path(game_version):
 
 
 class RuleSet(object):
-    """One version's checked record, read only."""
-
     __slots__ = ('_record',)
 
     def __init__(self, record):
@@ -95,22 +91,19 @@ class RuleSet(object):
         return self._record['rounding'].get(stage, UNKNOWN)
 
     def key(self):
-        """(version, revision): what a cache key needs of the record."""
         return (self._record['version'], self._record['revision'])
 
     def rounds(self):
-        """Whether an enabled stage rounds, so a hit's mean needs every roll."""
         return any(self.rounding_of(stage) in ('floor', 'floor_float32', 'round')
                    for stage in self._record['enabled_stages'])
 
     def unrounded(self):
-        """This record without its roundings, under which no hit lands less; None when one rounds up."""
+        """Without its roundings no hit lands less, which is untrue when one rounds up."""
         if 'round' in self._record['rounding'].values():
             return None
         return RuleSet(dict(self._record, rounding=dict.fromkeys(self._record['rounding'], UNKNOWN)))
 
     def applied_order(self):
-        """The enabled stages in the record's order."""
         order = self._record['order']
         if not isinstance(order, list):
             return self.enabled_stages
@@ -122,20 +115,17 @@ class RuleSet(object):
         return 'X' if place == UNKNOWN else place
 
     def melee_ranged_received(self):
-        """Where the target's received % melee or ranged sits in stage R, the dealt one following the spell or weapon %; None when the version counts neither."""
         return self._record.get('melee_ranged_received')
 
     def weapon_received(self):
-        """Where the target's received % weapon sits in stage R, ahead of its melee or ranged one; None when the version does not count it."""
+        """The received % weapon applies ahead of the received % melee or ranged."""
         return self._record.get('weapon_received')
 
     def percent_cap(self, is_player):
-        """The record's cap on the % resistance a hit meets, None when the record sets none."""
         cap = (self._record.get('percent_cap') or {}).get('player' if is_player else 'non_player')
         return None if cap in (None, UNKNOWN) else cap
 
     def counts_pvp_lines(self):
-        """Whether a player's PvP resistances add to its own before the cap."""
         return self._record['pvp_lines'] == 'additive_before_cap'
 
 
@@ -158,7 +148,6 @@ def _is_unknown(value):
 
 
 def check_record(record):
-    """Raises RecordError unless the record follows the format and every known field has a source."""
     if not isinstance(record, dict):
         raise RecordError('a record is an object')
     missing = [field for field in FIELDS if field not in record]
@@ -262,7 +251,6 @@ def read_record(path):
 
 
 def load_rules(game_version):
-    """The RuleSet of this version, None when it has no record."""
     own = record_version(game_version)
     if own not in _LOADED:
         path = record_path(game_version)

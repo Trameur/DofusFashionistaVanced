@@ -44,7 +44,7 @@ def _json(data, status=200):
 
 
 def _api_endpoint(view):
-    """GET and OPTIONS with CORS on every answer; keep it above cache_page."""
+    """Keep above cache_page: every answer needs the CORS headers"""
     @wraps(view)
     def enveloppe(request, *args, **kwargs):
         if request.method == 'OPTIONS':
@@ -88,13 +88,11 @@ def _kept_while_public(view):
 
 
 def _absent(quoi):
-    """JSON 404 with CORS headers."""
     return _json({'error': 'not found', 'resource': quoi}, status=404)
 
 
 def _build_payload(char, names, tags_by_char=None, include_tags=True,
                    has_solution=None):
-    """One shared build, as all three endpoints render it."""
     encoded = encode_char_id(int(char.id))
     patches = build_patch_info(char, has_solution=has_solution)
     level = char.level
@@ -272,7 +270,7 @@ def api_tier_list(request):
     if char_class:
         qs = qs.filter(char_class=char_class)
 
-    # Load only the top few per class, a Char row carries pickled columns
+    # Only the top few per class: a Char row carries pickled columns
     counts = {row['char_class'] or 'Unknown': row['n']
               for row in qs.values('char_class').annotate(n=Count('id', distinct=True))}
     ranked = (qs

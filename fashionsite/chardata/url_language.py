@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Resolve page language from URL slugs and prefixes."""
-
 import re
 from urllib.parse import urlsplit
 
@@ -145,7 +143,6 @@ def language_of_the_page_left(request):
 
 
 def reader_language(request, negotiated):
-    """For a shared slug, check the referring page, account and negotiated language in order."""
     return language_of_the_page_left(request) or explicit_user_language(request) or negotiated
 
 
@@ -191,7 +188,6 @@ def site_relative(url):
 
 
 def split_language_prefix(path):
-    """(prefix, rest): ('/es', '/guides/') for '/es/guides/', ('', path) if none."""
     parts = path.lstrip('/').split('/', 1)
     codes = {code for code, _name in settings.LANGUAGES}
     if parts and parts[0] in codes:
@@ -214,7 +210,6 @@ def strip_language_prefix(path):
 
 
 def prefixed_page_alternates(request):
-    """Return {language: absolute URL} for a prefixed page, or an empty dict."""
     match = getattr(request, 'resolver_match', None)
     if match is None or match.url_name not in prefixed_page_names():
         return {}
@@ -262,7 +257,6 @@ def page_language_from_header(request):
 
 
 def negotiated_language(request):
-    """For an unprefixed URL, check the calling page first, then cookie and Accept-Language."""
     language = page_language_from_header(request)
     if language is not None:
         return language
@@ -277,7 +271,7 @@ def activate_negotiated_language(request):
 
 
 class PrefixOptionalLocaleMiddleware(LocaleMiddleware):
-    """Negotiate language for unprefixed URLs, where Django uses LANGUAGE_CODE."""
+    """Django would use LANGUAGE_CODE for unprefixed URLs."""
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         # i18n_patterns needs the default language active while resolving an unprefixed path.

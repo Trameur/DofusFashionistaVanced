@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""One hit on a target through the stages its version's record enables."""
 
 import functools
 import math
@@ -13,7 +12,7 @@ _SINGLE = struct.Struct('<f')
 
 
 def percent_resisted(value, is_player, game_version):
-    """The % resistance a hit meets: a player's stops at the version's cap, anyone else's only where the record caps it."""
+    """A player's % resistance stops at the version's cap, anyone else's only where the record caps it."""
     if value is None:
         return None
     from fashionistapulp.combat.rules import load_rules
@@ -29,7 +28,7 @@ def is_immune(percent):
 
 
 def float32(value):
-    """value rounded to the nearest single-precision float, as a C# float holds it."""
+    """As a C# float holds it."""
     return _SINGLE.unpack(_SINGLE.pack(value))[0]
 
 
@@ -48,7 +47,7 @@ def _rounded(value, rounding):
 
 
 def percent_stage(value, percent, rules):
-    """value after a % resistance: 100 or more stops it, below 0 raises it; an unknown one lets it through."""
+    """100 or more stops the hit, below 0 raises it, an unknown one lets it through."""
     if percent is None:
         return value
     if is_immune(percent):
@@ -60,7 +59,7 @@ def percent_stage(value, percent, rules):
 
 
 def dealt_step(value, factor, rules):
-    """value times one % factor of stage R, 100 being neutral, rounded as the record says."""
+    """factor is a percent, 100 being neutral."""
     rounding = rules.rounding_of('R')
     if rounding == 'floor_float32':
         return float(math.floor(float32(value * max(factor, 0) * ONE_PERCENT)))
@@ -68,7 +67,7 @@ def dealt_step(value, factor, rules):
 
 
 def mitigated(value, percent, rules, flat=0, dealt=(), after=(), order=None):
-    """One hit of value on the target through the enabled stages in the record's order; dealt and after are percent factors, 100 being neutral."""
+    """dealt and after are percent factors, 100 being neutral."""
     if value <= 0:
         return value
     for stage in rules.applied_order() if order is None else order:
@@ -89,7 +88,6 @@ def mitigated(value, percent, rules, flat=0, dealt=(), after=(), order=None):
 
 
 def expected_hit(rolls, percent, rules, flat=0, dealt=(), after=()):
-    """Mean of one hit on the target over its rolls: the two ends unless a stage rounds, then every roll."""
     rolls = list(rolls)
     order = rules.applied_order()
     return sum(mitigated(value, percent, rules, flat, dealt, after, order)

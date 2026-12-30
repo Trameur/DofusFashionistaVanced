@@ -368,7 +368,6 @@ class Reader:
 
 
 def read_container(buf, type_id):
-    """Return ([(ID, offset, size, seed)], indexes, record reader)."""
     if len(buf) < 4:
         raise TableError('the table is shorter than its header')
     seed = struct.unpack_from('<i', buf, 0)[0] + SEED_OFFSET
@@ -456,7 +455,6 @@ def _read_item(reader):
 
 
 def read_items(jar_path):
-    """Return {item ID: ItemRecord} from 35.jar."""
     buf = _table(jar_path, '%d.bin' % ITEM_TABLE)
     entries, _indexes, reader = read_container(buf, ITEM_TABLE)
     out = {}
@@ -513,7 +511,6 @@ def _read_layout(reader, layout):
 
 
 def _read_records(jar_path, table_id, read_one, label):
-    """Return records in entry order. Each must match its declared size."""
     buf = _table(jar_path, '%d.bin' % table_id)
     entries, _indexes, reader = read_container(buf, table_id)
     out = []
@@ -687,7 +684,6 @@ def read_spells(jar_path):
 
 
 def read_spell_costs(jar_path):
-    """Return only spells with class resource costs, as SpellCostRecord entries."""
     return [record for record in _read_records(
         jar_path, SPELL_TABLE, _read_spell_cost, 'spell') if record.base or any(record.cases)]
 
@@ -735,7 +731,6 @@ def _decode_escapes(text):
 
 
 def _properties(jar_path, language):
-    """Return {key: text} from texts_<language>.properties in the jar."""
     name = 'texts_%s.properties' % language
     try:
         with zipfile.ZipFile(jar_path) as jar:
@@ -756,7 +751,6 @@ def read_properties(path):
 
 
 def parse_properties(body):
-    """Return {key: text} from Java .properties text."""
     blank = ' \t\f'
     lines = re.split(r'\r\n|\r|\n', body)
     out = {}
@@ -811,7 +805,6 @@ FIGHTER_WORDS = frozenset((
 
 
 def read_labels(jar_path, language):
-    """Return ({label key: text}, {nation ID: name}) for a language jar."""
     labels, nations = {}, {}
     for key, text in _properties(jar_path, language).items():
         if key.startswith('critere.') or key in LABEL_KEYS or key in FIGHTER_WORDS:

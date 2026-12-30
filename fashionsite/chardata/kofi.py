@@ -5,7 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Link Ko-fi webhook donations to site accounts."""
 import datetime
 import decimal
 import hashlib
@@ -83,7 +82,6 @@ class CapReached(ValueError):
 
 
 def _text(value):
-    """Return printable text on one line, or an empty string."""
     if not isinstance(value, str):
         return ''
     words = value[:LONGEST_TEXT].split()
@@ -106,7 +104,6 @@ def _without_addresses(text):
 
 
 def coffee_price():
-    """Return the price per coffee, or None without a positive price."""
     try:
         price = decimal.Decimal(str(settings.KOFI_COFFEE_PRICE).strip().replace(',', '.'))
     except decimal.InvalidOperation:
@@ -119,7 +116,6 @@ def currency():
 
 
 def _coffees(amount, paid_in):
-    """Return a capped coffee count, or None without a price in the payment currency."""
     amount = decimal.Decimal(str(amount).strip())
     if not amount.is_finite() or not 0 < amount < 10 ** 9:
         raise ValueError('amount')
@@ -148,7 +144,6 @@ def _name(value):
 
 
 def read_payment(payload):
-    """Return a Payment, or None for a payment type that does not count."""
     if payload.get('type') not in COUNTED_TYPES:
         return None
     transaction_id = payload.get('kofi_transaction_id')
@@ -190,13 +185,12 @@ def remember(typed, user):
 
 
 def accounts():
-    """Return accounts as (ID, public name, folded name) records, excluding email addresses."""
+    """Never includes email addresses."""
     return [Account(user_id, name, folded_name(name))
             for user_id, name in supporters.every_public_name() if not looks_like_an_address(name)]
 
 
 def _mentions(message, everyone):
-    """Return matched accounts with explicit-name flags, plus a flag for unresolved mentions."""
     text = ' '.join(folded_name(unquote(message)).split())
     shown = {place.end(): place.lastgroup for place in _SHOWN.finditer(text)}
     found, whole = [], set()
@@ -245,7 +239,6 @@ def _undecided(name):
 
 
 def sure_account(name, message, private=False):
-    """Return a single matching account ID, or None when the match is uncertain."""
     generic = is_generic(name)
     if generic and not message:
         return None
@@ -279,7 +272,6 @@ def _spellings(name):
 
 
 def builds_named(names):
-    """Return {folded name: {owner ID: builds}} for admin suggestions."""
     keys = {'kofi:builds:' + name_key(name): folded_name(name) for name in names if not is_generic(name)}
     known = cache.get_many(keys)
     missing = {folded: {} for key, folded in keys.items() if key not in known}
@@ -296,7 +288,6 @@ def builds_named(names):
 
 
 def candidates(donation, everyone, named=None):
-    """Return (user ID, public name, reason) matches in order of likelihood."""
     generic = is_generic(donation.kofi_name)
     mentioned = {one.user_id: one.told for one in _mentions(donation.message, everyone)[0]}
     owner = _remembered(donation.kofi_name)
@@ -325,7 +316,6 @@ def candidates(donation, everyone, named=None):
 
 
 def record(payment):
-    """Return the recorded donation, or None for a duplicate transaction."""
     if KofiDonation.objects.filter(transaction_id=payment.transaction_id).exists():
         return None
     user_id = None
@@ -385,7 +375,6 @@ def _count(donation, coffees):
 
 
 def link(donation_id, user, coffees=None, only_waiting=False):
-    """Return the credited account row, or None if no donation can be linked."""
     linkable = Q(state=KofiDonation.WAITING)
     if not only_waiting:
         linkable |= Q(entry__isnull=False)
@@ -402,7 +391,6 @@ def link(donation_id, user, coffees=None, only_waiting=False):
 
 
 def keep_anonymous(donation_id, coffees=None):
-    """Return the anonymous donation, or None if none is waiting."""
     with transaction.atomic():
         donation = (KofiDonation.objects.select_for_update()
                     .filter(pk=donation_id, state=KofiDonation.WAITING).first())
@@ -417,7 +405,6 @@ def keep_anonymous(donation_id, coffees=None):
 
 
 def undo(donation_id, state=KofiDonation.WAITING, recipient=None):
-    """Return (donation, account) after unlinking, or None if there is no link."""
     with transaction.atomic():
         donation = (KofiDonation.objects.select_for_update()
                     .filter(pk=donation_id, user__isnull=False).first())
@@ -468,7 +455,6 @@ def waiting_count():
 
 
 def panel():
-    """Return the webhook status, waiting donations and recent links."""
     forget_old_texts()
     waiting = list(KofiDonation.objects.filter(state=KofiDonation.WAITING)
                    .order_by('day', 'pk')[:WAITING_SHOWN])

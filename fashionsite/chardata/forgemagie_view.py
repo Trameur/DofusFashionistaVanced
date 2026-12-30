@@ -880,7 +880,6 @@ def _rune_full_name(rune, tier):
 
 
 def _rune_shown_name(game_version, rune, tier, language):
-    """Rune name in the reader's language."""
     return rune_display_name(game_version,
                              _rune_full_name(rune, tier), language)
 
@@ -893,7 +892,7 @@ def _ordered_fm_stat_keys(structure, fm_stats):
 
 
 def _one_percent_stat_names(structure, game_version, language):
-    """The lines this version grants only on a critical, from its densities."""
+    """Lines granted only on a critical"""
     threshold = get_one_percent_over_weight(game_version)
     names = []
     for stat_key, fm_stat in get_fm_stats(game_version).items():
@@ -906,7 +905,6 @@ def _one_percent_stat_names(structure, game_version, language):
 
 
 def _build_stat_payload(structure, game_version, language):
-    """JSON-friendly stat map consumed by the workbench JS."""
     fm_stats = get_fm_stats(game_version)
     payload = {}
     for stat_key, fm_stat in fm_stats.items():
@@ -969,7 +967,6 @@ def _build_reference_rows(structure, game_version, language, t):
 
 
 def _build_no_stat_rune_rows(game_version, t):
-    """The runes of this version that change the item without raising a stat."""
     rows = []
     for rune in get_no_stat_runes(game_version):
         rows.append({
@@ -982,7 +979,6 @@ def _build_no_stat_rune_rows(game_version, t):
 
 
 def _throwable_no_stat_runes(game_version, t):
-    """No-stat runes the simulator can throw: mageable, with a known weight."""
     return [{'key': rune['key'],
              'name': t['rune_%s' % rune['key']],
              'weight': rune['weight']}
@@ -991,7 +987,6 @@ def _throwable_no_stat_runes(game_version, t):
 
 
 def _build_transcendence_rows(structure, game_version, language, trans_t):
-    """One row per stat a transcendence rune can raise, in reference order."""
     by_stat = get_transcendence_by_stat(game_version, language, structure)
     if not by_stat:
         return []
@@ -1289,7 +1284,6 @@ def _rune_of_kind(runes, kind):
 
 
 def _dracorune_text(language, runes, structure):
-    """The Dracorune strings of the language with the game's rune names filled in."""
     texts = DRACORUNE_UI.get(language, DRACORUNE_UI['en'])
     ivory = _rune_of_kind(runes, 'resistance')
     ebony = _rune_of_kind(runes, 'power')
@@ -1470,7 +1464,6 @@ def _normalized_text(value):
 
 
 def name_with_its_branch(structure, item, language):
-    """The item's name, with its stats when its branches share the name and not the stats."""
     name = structure.get_item_name_in_language(item, language)
     branches = structure.get_items_by_or_name(item.or_name or item.name, item.dofus_touch) or []
     if not item.stats or not any(
@@ -1485,7 +1478,6 @@ def name_with_its_branch(structure, item, language):
 
 
 def _item_payload(structure, item, language, display_name=None):
-    """The JSON shape the workbench expects for a selectable item."""
     type_name = structure.get_type_name_by_id(item.type)
     stats = {}
     stat_ranges = getattr(item, 'stat_ranges', {}) or {}
@@ -1524,7 +1516,6 @@ def _item_payload(structure, item, language, display_name=None):
 
 
 def _catalogue_preload(request, structure, language, runes=None, game_version=None):
-    """Workbench preload for /forgemagie/?item=<item id>, no saved rolls."""
     item_id = safe_int(request.GET.get('item'), None)
     if item_id is None:
         return None
@@ -1551,7 +1542,6 @@ def _catalogue_preload(request, structure, language, runes=None, game_version=No
 
 
 def _inventory_preload(request, structure, language, game_version):
-    """Workbench preload for /forgemagie/?inv=<inventory item id>."""
     inv_id = safe_int(request.GET.get('inv'), None)
     if inv_id is None or not request.user.is_authenticated:
         return None
@@ -1580,7 +1570,6 @@ _NAME_MIN_QUERY = 5
 
 
 def _bounded_edit_distance(first, second, ceiling):
-    """Levenshtein, abandoned as soon as it cannot come in under ceiling."""
     if abs(len(first) - len(second)) > ceiling:
         return ceiling + 1
     if first == second:
@@ -1602,7 +1591,6 @@ def _bounded_edit_distance(first, second, ceiling):
 
 
 def _closest_pool_entry(query, pool):
-    """The entry the query is a misreading of, or None if unsure."""
     ceiling = max(1, min(_NAME_MAX_EDITS, len(query) // 6))
     # Search wider than the ceiling, or the runner-up is clamped to the winner
     span = ceiling + _NAME_MIN_GAP - 1
@@ -1627,19 +1615,16 @@ def _closest_pool_entry(query, pool):
 
 
 def _search_level(structure):
-    """The version's level cap, Wakfu goes to 245."""
     return max(structure.types)
 
 
 def _search_types(structure, all_types):
-    """Mageable types for the workbench, every type for the inventory."""
     if not all_types:
         return MAGEABLE_TYPES
     return sorted(structure.types[_search_level(structure)])
 
 
 def forgemagie_items(request):
-    """Item autocomplete; inventory=1 searches the user's inventory."""
     structure = get_structure()
     language = get_supported_language()
     query = _normalized_text(request.GET.get('q') or '')
@@ -1744,7 +1729,6 @@ def forgemagie_items(request):
 
 
 def _posted_lines(request, structure):
-    """{line key: value} of the repeated line=<key>:<value> parameters that are known and whole."""
     lines = {}
     for entry in request.GET.getlist('line')[:_MAX_DRACORUNE_LINES]:
         key, _, value = entry.partition(':')
@@ -1756,7 +1740,6 @@ def _posted_lines(request, structure):
 
 
 def forgemagie_dracorunes(request):
-    """The Dracorune versions of an item's lines, as the solver applies them, no side effect."""
     structure = get_structure()
     language = get_supported_language()
     game_version = getattr(request, 'game_version', 'dofus3')

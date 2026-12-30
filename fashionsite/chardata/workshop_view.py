@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Workshop: a craft list per game version, with its ingredient shopping list."""
-
 import json
 import logging
 import math
@@ -57,7 +55,6 @@ UNDO_WINDOW_SECONDS = 20
 
 
 def _localized_type(type_name, language):
-    """An item type in the given language."""
     if not type_name:
         return ''
     with translation.override(language):
@@ -80,7 +77,6 @@ def _items_for_user(user, game_version):
     for row in rows:
         item = structure.get_item_by_id(row.item_id)
         if item is None:
-            # Item disappeared (renamed / version drift): show a placeholder
             items.append({
                 'id': row.id,
                 'item_id': row.item_id,
@@ -145,7 +141,7 @@ def _items_for_user(user, game_version):
 
 
 def _ingredients_payload(recipe, language):
-    """What both endpoints return; the plural is built here, the JS catalog lacks it."""
+    """The plural is built here: the JS catalog lacks it"""
     kinds = len(recipe['ingredients'])
     total = sum(i['quantity'] for i in recipe['ingredients'])
     with translation.override(language):
@@ -163,7 +159,6 @@ def _ingredients_payload(recipe, language):
 
 
 def _ingredients_for_workshop(user, game_version):
-    """Recipe ingredients for the user's workshop, times each item's quantity."""
     rows = WorkshopItem.objects.filter(user=user, game_version=game_version)
     return aggregate_ingredients(
         ((row.item_id, row.quantity) for row in rows),
@@ -172,7 +167,6 @@ def _ingredients_for_workshop(user, game_version):
 
 
 def _breakdown_for_user(user, game_version):
-    """Per-item recipe rows and per-resource totals for the item cards."""
     rows = WorkshopItem.objects.filter(user=user, game_version=game_version)
     return workshop_breakdown(
         ((row.item_id, row.quantity) for row in rows),
@@ -185,7 +179,6 @@ def _stock_key(ankama_id, subtype):
 
 
 def _stock_map(user, game_version):
-    """Owned counts by resource, keyed '<ankama_id>:<subtype>' for JS lookups."""
     return {
         _stock_key(row.ingredient_ankama_id, row.ingredient_subtype): row.owned
         for row in WorkshopStock.objects.filter(user=user, game_version=game_version)
@@ -206,7 +199,6 @@ def _workshop_full_response():
 
 
 def _stock_rows_for_keys(user, game_version, keys, for_update=False):
-    """WorkshopStock rows matching exactly these (ankama_id, subtype) keys."""
     keys = list(keys)
     if not keys:
         return WorkshopStock.objects.none()
@@ -220,7 +212,6 @@ def _stock_rows_for_keys(user, game_version, keys, for_update=False):
 
 
 def _stock_row_get_or_create(user, game_version, ankama_id, subtype):
-    """The WorkshopStock row for this resource, locked, created at owned=0 if absent."""
     return WorkshopStock.objects.select_for_update().get_or_create(
         user=user, game_version=game_version,
         ingredient_ankama_id=ankama_id, ingredient_subtype=subtype,
@@ -228,7 +219,6 @@ def _stock_row_get_or_create(user, game_version, ankama_id, subtype):
 
 
 def _per_unit_recipe_needs(item_id, game_version):
-    """{(ankama_id, subtype): quantity} for one unit of a WorkshopItem.item_id, retired ids included."""
     breakdown = workshop_breakdown([(item_id, 1)], get_supported_language(), game_version)
     needs = {}
     for row in breakdown['items'].get(item_id, []):
@@ -238,13 +228,12 @@ def _per_unit_recipe_needs(item_id, game_version):
 
 
 def craftable_items(request):
-    """JSON: the Wakfu items with a recipe a text finds, in the shape workshop.js reads."""
+    """In the shape workshop.js reads"""
     from chardata.wakfu_items import search
     return JsonResponse({'items': search(request.GET.get('q'), craftable_only=True)})
 
 
 def _meta_forms():
-    """The header line for 0, 1 and several cards, with its two numbers left to fill in."""
     return [ngettext('%(counter)s item · %(workshop_total_units)s total',
                      '%(counter)s items · %(workshop_total_units)s total', count)
             % {'counter': '{count}', 'workshop_total_units': '{units}'} for count in (0, 1, 2)]
@@ -267,7 +256,6 @@ def workshop(request):
                              sum(it['quantity'] for it in items), force_grouping=True),
                          'workshop_meta_forms': _meta_forms(),
                          'workshop_job_summary': job_summary,
-                         # For the template to hand to workshop.js through json_script
                          'workshop_card_rows': breakdown['items'],
                          'workshop_resource_totals': breakdown['resources'],
                          'workshop_stock': _stock_map(request.user, game_version),
@@ -279,7 +267,6 @@ def workshop(request):
 
 @login_required
 def workshop_ingredients(request):
-    """JSON ingredient list, to refresh the page after a quantity change."""
     game_version = getattr(request, 'game_version', 'dofus3')
     recipe = _ingredients_for_workshop(request.user, game_version)
     return JsonResponse(_ingredients_payload(recipe, get_supported_language()))
@@ -289,7 +276,6 @@ MAX_SOURCE_ID = 2 ** 31 - 1
 
 
 def _parse_source_keys(raw):
-    """[(ankama_id, subtype), ...] from "id:subtype,id:subtype"; malformed entries are dropped."""
     keys = []
     for chunk in (raw or '').split(','):
         chunk = chunk.strip()
@@ -308,7 +294,6 @@ def _parse_source_keys(raw):
 
 @login_required
 def workshop_sources(request):
-    """JSON source info (top monsters, crafted flag) for ?keys=<ankama_id>:<subtype>,..."""
     game_version = getattr(request, 'game_version', 'dofus3')
     raw_keys = request.GET.get('keys', '')
     if len(raw_keys.split(',')) > MAX_SOURCE_KEYS_PER_REQUEST:
@@ -325,7 +310,6 @@ def workshop_sources(request):
 
 @login_required
 def workshop_subrecipe(request):
-    """JSON one recipe level for ?keys=<ankama_id>:<subtype>,...&depth=<n>&path=<ancestor keys>."""
     game_version = getattr(request, 'game_version', 'dofus3')
     raw_keys = request.GET.get('keys', '')
     if len(raw_keys.split(',')) > MAX_SUBRECIPE_KEYS_PER_REQUEST:
@@ -382,7 +366,6 @@ def _increment_worn_quantity(card, worn):
 
 
 def _get_or_make_card(user, item_id, game_version, quantity):
-    """(card, whether it is new); tried again when another request's card goes before it is read, or on a deadlock."""
     for tries_left in reversed(range(CARD_TRIES)):
         try:
             return WorkshopItem.objects.get_or_create(
@@ -397,7 +380,6 @@ def _get_or_make_card(user, item_id, game_version, quantity):
 
 
 def _add_card(user, item_id, game_version, quantity):
-    """(copies added, copies held, whether the card is new); a card crafted away or removed meanwhile is made again."""
     for _attempt in range(CARD_TRIES):
         card, created = _get_or_make_card(user, item_id, game_version, quantity)
         if created:
@@ -522,7 +504,6 @@ def _stock_conflicts(user, game_version, expected):
 @require_POST
 @transaction.atomic
 def workshop_set_stock(request):
-    """Batch-set owned resource counts from a JSON POST; writing 0 deletes the row."""
     game_version = getattr(request, 'game_version', 'dofus3')
     try:
         payload = json.loads(request.body.decode('utf-8') or '{}',
@@ -624,7 +605,6 @@ def workshop_set_stock(request):
 
 
 def _solution_item_counts(char):
-    """How many copies of each item a solved Char wears, or None when it has no solution yet."""
     if not is_dofus(char.game_version):
         from chardata.wakfu_builds import worn_ids
         return Counter(worn_ids(char)) or None
@@ -638,7 +618,6 @@ def _solution_item_counts(char):
 
 
 def _readable_char(request, char_id):
-    """The build if the caller owns it or it is link shared, else None."""
     from chardata.models import Char
     from chardata.util import char_belongs_to_user
     try:
@@ -655,7 +634,6 @@ def _readable_char(request, char_id):
 @login_required
 @require_POST
 def add_solution_to_workshop(request, char_id):
-    """Add every equipped item of a solved Char to the workshop; mode is increment or missing."""
     char = _readable_char(request, char_id)
     if char is None:
         return JsonResponse({'error': _('Build not found')}, status=404)
@@ -701,7 +679,6 @@ def add_solution_to_workshop(request, char_id):
 @login_required
 @require_POST
 def workshop_add_set(request, set_id):
-    """Add each craftable item of a set once: quantity 1 when absent, unchanged when present."""
     game_version = getattr(request, 'game_version', 'dofus3')
     structure = get_structure(game_version)
     set_id = safe_int(set_id, None)
@@ -753,7 +730,6 @@ def workshop_add_set(request, set_id):
 @login_required
 @require_POST
 def craft_workshop_item(request, workshop_item_id):
-    """Craft one unit: consumes the recipe from stock and lowers the multiplier by 1."""
     game_version = getattr(request, 'game_version', 'dofus3')
     with transaction.atomic():
         _lock_stock_owner(request.user)
@@ -834,7 +810,6 @@ def craft_workshop_item(request, workshop_item_id):
 @login_required
 @require_POST
 def uncraft_workshop_item(request, workshop_item_id):
-    """Undo the last craft on this card by adding back what it subtracted; locks in craft's order."""
     game_version = getattr(request, 'game_version', 'dofus3')
     stock_result = {}
     with transaction.atomic():
@@ -864,7 +839,6 @@ def uncraft_workshop_item(request, workshop_item_id):
             return JsonResponse({'error': _('Nothing to undo')}, status=404)
 
         if wi is None:
-            # The card was crafted away and not re-added: recreate it at quantity 1
             wi = WorkshopItem.objects.create(
                 user=request.user, item_id=token.item_id,
                 game_version=game_version, quantity=1)
@@ -891,7 +865,6 @@ def uncraft_workshop_item(request, workshop_item_id):
 @require_POST
 @transaction.atomic
 def workshop_reset_stock(request):
-    """Clear every owned count for this version; never touches WorkshopItem cards."""
     game_version = getattr(request, 'game_version', 'dofus3')
     _lock_stock_owner(request.user)
     deleted, _details = WorkshopStock.objects.filter(
@@ -901,7 +874,6 @@ def workshop_reset_stock(request):
 
 @login_required
 def solution_ingredients(request, char_id):
-    """JSON ingredient list for every piece a build wears."""
     char = _readable_char(request, char_id)
     if char is None:
         return JsonResponse({'error': _('Build not found')}, status=404)

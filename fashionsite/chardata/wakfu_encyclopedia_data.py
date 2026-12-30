@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Read Wakfu encyclopedia items, sets, recipes and conditions from SQLite."""
-
 import collections
 import contextlib
 import os
@@ -56,7 +54,6 @@ def _stamp():
 
 
 def connect():
-    """Open the database read-only. Missing files raise sqlite3.OperationalError."""
     uri = Path(database_path()).resolve().as_uri() + '?mode=ro'
     return sqlite3.connect(uri, uri=True)
 
@@ -139,7 +136,6 @@ def _usable_label_text(text):
 
 
 def stat_labels(conn, language):
-    """Map stat keys to action labels, falling back to effects tagged [#charac KEY]."""
     source = wakfu_game_text.TextSource(conn, language)
     keys = dict(conn.execute('SELECT id, key FROM stats').fetchall())
     candidates = collections.defaultdict(list)
@@ -184,7 +180,6 @@ def index(language):
 
 
 def filter_items(idx, criteria):
-    """Filter by text, type, rarity, level and stat minimums, then apply the requested sort."""
     needle = _normalized(criteria.get('q') or '')
     item_type = criteria.get('type')
     rarity = criteria.get('rarity')
@@ -236,7 +231,6 @@ def _cached_lines(stamp, item_id, language, build, kind='worn'):
 
 
 def card_lines(item_ids, language):
-    """Return {item ID: worn stat lines} using the item page cache when available."""
     idx = index(language)
     stamp = _stamp()
     lines = {}
@@ -293,7 +287,6 @@ def _recipe(conn, source, item_id, by_id):
 
 
 def display_levels(conn):
-    """Return {item ID: display level}, using the higher cap for pets, mounts and Makabra items."""
     caps = dict(wakfu_db.OFFICIAL_LEVEL_CAPS)
     for item, cap in conn.execute('SELECT item, cap FROM item_level_caps'):
         caps[item] = max(caps.get(item, 0), cap or 0)
@@ -377,7 +370,6 @@ def set_detail(set_id, language):
 
 
 def reached_effects(conn):
-    """Return (root effect IDs, reachable effect IDs) after expanding groups."""
     roots = [row[0] for row in conn.execute(
         "SELECT e.id FROM effects e JOIN items i ON i.id = e.container"
         " WHERE e.container_type = 'ITEM_EQUIP' AND i.removed = 0")]
@@ -391,7 +383,6 @@ def reached_effects(conn):
 
 
 def census(conn):
-    """Return action effect counts, reachable effect IDs and token shapes by (kind, ID)."""
     _roots, reached = reached_effects(conn)
     actions = collections.Counter()
     for effect_id, action in conn.execute('SELECT id, action FROM effects'):
@@ -411,7 +402,6 @@ def census(conn):
 
 
 def unsettled_tokens(conn):
-    """Return (kind, ID, token shape) triples for unrecognized tokens."""
     found = []
     for (kind, ident), shapes in sorted(census(conn)['shapes'].items()):
         found.extend((kind, ident, shape) for shape in sorted(

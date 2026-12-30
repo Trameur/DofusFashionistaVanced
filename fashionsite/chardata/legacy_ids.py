@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Read-time repair of Dofus 3 item ids saved before the switch to Ankama ids."""
 
 import json
 import os
@@ -34,7 +33,6 @@ def _renumerotes():
 
 
 def renumbered_item_id(game_version, item_id):
-    """Current id of a renumbered mount, or None."""
     table = _renumerotes().get(game_version or '')
     if not table or not isinstance(item_id, int):
         return None
@@ -47,7 +45,6 @@ def renumbered_item_id(game_version, item_id):
 
 
 def ankama_id_of_legacy(game_version, item_id):
-    """Ankama id this old number stood for, or None."""
     table = _tables().get(game_version or '')
     if not table:
         return None
@@ -63,7 +60,6 @@ def _fits(structure, slot, item):
 
 
 def repaired_slots(structure, game_version, item_per_slot):
-    """{slot: item id} with misfit slots repaired, or None when nothing changes."""
     from fashionistapulp.modelresult import get_item_in_slot
     if not item_per_slot:
         return None
@@ -80,7 +76,6 @@ def repaired_slots(structure, game_version, item_per_slot):
         if ankama is not None:
             autre = structure.items_dict_ankama.get(ankama)
         if not _fits(structure, slot, autre):
-            # Then a renumbered mount
             neuf = renumbered_item_id(game_version, item_id)
             autre = structure.get_item_by_id(neuf) if neuf is not None else None
         if not _fits(structure, slot, autre):
@@ -91,7 +86,6 @@ def repaired_slots(structure, game_version, item_per_slot):
 
 
 def _reslot_mismatched(structure, par_slot):
-    """Move misfit items to a free slot of their type, never over another item."""
     from chardata.shared_builds_view import _get_valid_slots_for_type
     from fashionistapulp.modelresult import get_item_in_slot
     occupes = {slot for slot, iid in par_slot.items() if iid is not None}
@@ -121,7 +115,6 @@ def _reslot_mismatched(structure, par_slot):
 
 def _repair_transcendences(minimal_solution, par_slot, renumbered, corrige,
                            attribute='transcendences'):
-    """Gives each saved transcendence rune, or placed exo, the new id and the new slot of its item."""
     saved = getattr(minimal_solution, attribute, None)
     if not saved or not isinstance(saved, dict):
         return
@@ -144,7 +137,7 @@ def _repair_transcendences(minimal_solution, par_slot, renumbered, corrige,
 
 
 def repair_minimal_solution(char, minimal_solution):
-    """Repair a stored solution, in memory only."""
+    """Repairs in memory only."""
     par_slot = getattr(minimal_solution, 'item_per_slot', None)
     if not par_slot:
         return False
@@ -158,7 +151,6 @@ def repair_minimal_solution(char, minimal_solution):
     change = corrige is not None
     corrige = dict(corrige if change else par_slot)
     renumbered = dict(corrige)
-    # Then items still in a slot of another type
     if _reslot_mismatched(structure, corrige):
         change = True
     if not change:

@@ -129,8 +129,6 @@ _NUMBERS = {0xcc: '>B', 0xcd: '>H', 0xce: '>I', 0xcf: '>Q',
 
 
 class _Unpacker:
-    """Read the integers, strings, nulls and lists a WakForge code uses."""
-
     def __init__(self, data):
         self.data = data
         self.at = 0
@@ -209,7 +207,6 @@ def _slot(given):
 
 
 def read(code):
-    """Return a Sheet, or raise CodeError for an invalid build code."""
     if len(code) > MAX_CODE:
         raise CodeError('too long')
     values = _Unpacker(_inflate(_to_bytes(code))).read()
@@ -236,7 +233,6 @@ def _padded(values, count):
 
 
 def write(sheet):
-    """Raise ValueError for a class WakForge does not support."""
     values = [VERSION, BREEDS.index(sheet.breed), sheet.level]
     values += [sheet.aptitudes.get(ident, 0) for ident in APTITUDES]
     for name in SLOTS:

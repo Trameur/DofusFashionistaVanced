@@ -65,7 +65,6 @@ MARGIN = 0.06
 
 
 def _with_background(swf_bytes, rgb):
-    """The SWF re-written uncompressed with its SetBackgroundColor patched."""
     data = swf_bytes
     if data[:3] == b'CWS':
         data = data[:8] + zlib.decompress(data[8:])
@@ -93,7 +92,6 @@ def _with_background(swf_bytes, rgb):
 
 
 def render_icon(swf_path, java, ffdec_jar):
-    """60x60 straight-alpha PNG bytes from an item icon clip, or None."""
     import numpy as np
 
     swf_bytes = Path(swf_path).read_bytes()
@@ -138,7 +136,6 @@ def render_icon(swf_path, java, ffdec_jar):
 
 
 def lang_items(raw, primary):
-    """The items of a raw folder, gaps filled from the other languages, and their English names."""
     items = json.loads((raw / f'items_{primary}.json').read_text(encoding='utf-8'))['I']['u']
     # No lang file is complete and French is the thinnest, so the gaps come from
     # the other four, in the order get_equipments_retro uses.
@@ -161,7 +158,6 @@ def lang_items(raw, primary):
 
 
 def icon_clips(items, names_en, release=retro_release.MAIN):
-    """(item id, destination, (type, gfx)) for every item that has an icon."""
     for iid, it in items.items():
         if not isinstance(it, dict):
             continue
@@ -175,8 +171,7 @@ def icon_clips(items, names_en, release=retro_release.MAIN):
         if not name:
             continue
         type_dir = 'pets' if TYPE_MAP[type_id][0] == 'Pet' else 'items'
-        # safe_icon_name mirrors image_store's lookup ("Wand Else?" is stored
-        # without the '?', which Windows cannot put in a filename).
+        # safe_icon_name mirrors image_store's lookup: Windows cannot put '?' in a filename.
         dest = (STATIC / type_dir / retro_release.version_key(release) / '60x60'
                 / ('%s-60-60.png' % safe_icon_name(normalize_name(name))))
         yield iid, dest, (type_id, str(gfx))
@@ -221,7 +216,6 @@ def main(argv=None):
         files, chunk_map = load_fragment(manifest, 'classic')
         main_files, _main_chunks = load_fragment(download_manifest(), 'classic')
 
-    # (type, gfx) -> destinations that need a render.
     todo = {}
     skipped = bad_name = 0
     for iid, dest, clip in icon_clips(items, names_en, args.release):

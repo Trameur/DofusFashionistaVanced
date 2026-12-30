@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Damage marks triggered by removal, movement or other traps."""
 
 import copy
 
@@ -8,7 +7,6 @@ MARK = 'mark'
 
 
 def trap_rows(spell):
-    """Return the indexes of the rows a trap deals, the ones the trap bonuses raise."""
     rows = {index for index, trigger in (getattr(spell, 'conditional', None) or {}).items()
             if trigger in ('trap', 'trap_then_later_turn')}
     for label, indexes in spell.get_effects_digest().aggregates or ():
@@ -36,7 +34,6 @@ def read_marks(castable, marks, level_index):
 
 
 def under_a_higher_face(conditions):
-    """Return indexes of below-threshold HP conditions with matching upper conditions."""
     from chardata.spells_view import _HP_AT_LEAST_LABEL, _HP_UNDER_LABEL
     held = {(key, found.group(1)) for key, condition in conditions
             for found in [_HP_AT_LEAST_LABEL.match(condition or '')] if found}
@@ -90,7 +87,6 @@ def fed_counters(castables):
 
 
 def counters_fed_by(castables, landed):
-    """Return [(counter, steps)] with one entry per hit that feeds it."""
     by_name = {castable.name: castable for castable in castables}
     return [(counter, steps) for name, times in landed for counter, steps in
             sorted((by_name[name].mark.get('steps') or {}).items()) for _hit in range(times)]
@@ -103,8 +99,7 @@ def without_idle_removals(castables):
 
 
 def set_off(castable, marked, by_name, again):
-    """Return [(spell name, hits triggered)] for this cast.
-    A move can trigger one trap. A linked mark triggers once per trap hit up to its hit limit."""
+    """A move can trigger one trap. A linked mark triggers once per trap hit, up to its limit."""
     removes = getattr(castable, 'removes', None)
     if not removes:
         return []
@@ -131,8 +126,7 @@ def set_off(castable, marked, by_name, again):
 
 
 def marked_next(castable, marked, landed):
-    """Return ((spell name, hits left), ...) after the cast.
-    Recasting a trap adds hits. Recasting another mark resets its hits."""
+    """Recasting a trap adds hits. Recasting another mark resets its hits."""
     used = dict(landed)
     mark = getattr(castable, 'mark', None)
     left = {name: hits - used.get(name, 0) for name, hits in marked
@@ -143,7 +137,6 @@ def marked_next(castable, marked, landed):
 
 
 def set_off_by_cast(spells, order):
-    """Return [[(spell name, hits triggered)], ...] in cast order."""
     by_name = {spell.name: spell for spell in spells}
     marked, made, out = (), set(), []
     for name, _damage in order or []:

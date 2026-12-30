@@ -67,7 +67,6 @@ TYPE_COLUMNS = [
 
 
 def _type_columns(game_version):
-    """TYPE_COLUMNS, the version's extra slot types at the end of the last column."""
     extra = [{'id': type_name, 'name': gettext_lazy(type_name)}
              for type_name in type_names_for(game_version)
              if type_name not in TYPE_NAMES]
@@ -82,7 +81,6 @@ def _localized(label, language):
 
 
 def _stats_text(structure, item, language):
-    """What the piece gives, short: the last thing that tells two namesakes apart."""
     parts = []
     with translation.override(language):
         for stat_id, value in (item.stats or ())[:3]:
@@ -96,7 +94,6 @@ def _stats_text(structure, item, language):
 
 
 def _what_could_tell_them_apart(structure, item, language):
-    """The marks a label can add, in the order a reader would look for them."""
     type_name = _localized(structure.get_type_name_by_id(item.type), language)
     marks = ['%s | %s %s'
              % (type_name, _localized('Lvl.', language), item.level)]
@@ -110,9 +107,7 @@ def _what_could_tell_them_apart(structure, item, language):
 
 
 def _one_door_per_piece(structure, language, forbiddable_id):
-    """{what the reader types: every piece id it forbids}, namesakes told apart by their labels."""
     def door(item_ids):
-        # One number when the door closes one piece, a list when it closes several
         return item_ids[0] if len(item_ids) == 1 else item_ids
 
     # Alternative-condition rows and repeated catalogue rows give one piece several ids
@@ -157,7 +152,7 @@ def _one_door_per_piece(structure, language, forbiddable_id):
 
 
 class _ForbiddableId:
-    """Maps a piece id to the row of its or_name the page draws, itself when none; picklable with its structure."""
+    """Picklable with its structure"""
 
     def __init__(self, structure, all_items):
         self.structure = structure
@@ -178,12 +173,11 @@ class _ForbiddableId:
 
 
 def _forbiddable_id_of(structure, all_items):
-    """The function mapping a piece id to the row of its or_name the page draws, itself when none."""
     return _ForbiddableId(structure, all_items)
 
 
 def _forbiddable_id_for(structure):
-    """Cached on the structure itself, so it goes when invalidate_structure drops it."""
+    """Cached on the structure itself, so it goes when invalidate_structure drops it"""
     cached = vars(structure).get('_forbiddable_id_cache')
     if cached is None:
         cached = _forbiddable_id_of(structure, structure.get_all_unique_items_ids_with_type())
@@ -192,7 +186,6 @@ def _forbiddable_id_for(structure):
 
 
 def _exclusions_the_page_draws(char, language, forbiddable_id, all_items):
-    """The stored exclusions named, each on the row the page can draw, in stored order, once."""
     entries, seen = [], set()
     for entry in get_all_exclusions_with_names(char, language):
         item_id = forbiddable_id(int(entry['id']))
@@ -214,7 +207,6 @@ def _total_text(total):
 
 
 def _page_state(char, structure, language, forbiddable_id):
-    """{items, resources, total_text}: what the page draws and what a save answers."""
     resources, total = resource_ban.ban_state(char, structure, language)
     all_items = structure.get_all_unique_items_ids_with_type()
     return {'items': _exclusions_the_page_draws(char, language, forbiddable_id, all_items),
@@ -231,7 +223,6 @@ def _catalogue_bodies(structure):
 
 
 def _catalogue_body(structure, language, data_version):
-    """The forbid catalogue as JSON bytes, kept on the structure by language and data version."""
     bodies = _catalogue_bodies(structure)
     key = (language, data_version)
     body = bodies.get(key)
@@ -243,12 +234,11 @@ def _catalogue_body(structure, language, data_version):
 
 
 def _build_catalogue_body(structure, language):
-    """It depends on the version, the language and the data, never on a build."""
+    """Depends on the version, the language and the data, never on a build"""
     all_items = structure.get_all_unique_items_ids_with_type()
     forbiddable_id = _forbiddable_id_for(structure)
 
     doors = _one_door_per_piece(structure, language, forbiddable_id)
-    # Only the plain set names that are no longer a door
     ids_by_plain_name = {
         name: [forbiddable_id(item_id) for item_id in item_ids]
         for name, item_ids
@@ -332,7 +322,6 @@ def exclusions_post(request, char_id):
 @require_POST
 @locks_the_build
 def exclusions_reset(request, char_id):
-    """Sets the build's forbidden items back to the list a new build of its version gets; resources stay."""
     char = get_char_or_raise(request, char_id)
     locks_before = get_inclusions_dict(char)
     with transaction.atomic():
@@ -346,7 +335,7 @@ def exclusions_reset(request, char_id):
 
 
 def _posted_resources(request):
-    """None when the field is absent, False when unreadable, else the keys the version knows."""
+    """None when the field is absent, False when unreadable, else the keys the version knows"""
     raw = request.POST.get('resources', None)
     if raw is None:
         return None
@@ -368,7 +357,6 @@ def _posted_item_id(value):
 
 
 def store_forbid_differences(char, added, removed):
-    """Forbids the added pieces and allows the removed ones, every other stored forbid kept; True when an added id is no piece of the version."""
     structure = get_structure()
     all_items = structure.get_all_unique_items_ids_with_type()
     forbiddable_id = _forbiddable_id_for(structure)
@@ -396,7 +384,6 @@ def store_forbid_differences(char, added, removed):
 
 
 def store_resource_differences(char, added, removed):
-    """Bans the added resources up to the cap and lifts the removed ones; (unknown keys posted, cap reached)."""
     removed = {key for key in removed if resource_ban.is_resource_key(key)}
     well_formed = [key for key in added if resource_ban.is_resource_key(key)]
     known = resource_ban.known_keys(well_formed, get_structure().game_version)
@@ -418,7 +405,6 @@ def store_resource_differences(char, added, removed):
 
 
 def apply_edit_forbid_group(char, post):
-    """The build details page's Forbid items section: only the pieces and resources it marked; the notes of what it refused."""
     groups = set(post.getlist(FORBID_GROUP_FIELD))
     notes = []
     if 'items' in groups and store_forbid_differences(
@@ -447,7 +433,6 @@ def _forbid_summary(items, resources):
 
 
 def forbid_section_state(char):
-    """The forbidden pieces, resources and summary the build details page replays on Discard and after a save."""
     structure = get_structure()
     state = _page_state(char, structure, get_supported_language(), _forbiddable_id_for(structure))
     state['summary'] = _forbid_summary(sum(1 for entry in state['items'] if entry['type']),
@@ -457,7 +442,6 @@ def forbid_section_state(char):
 
 
 def _dofus_boxes(structure, language):
-    """{Options box key: the piece the Forbid items section draws for it}."""
     all_items = structure.get_all_unique_items_ids_with_type()
     forbiddable_id = _forbiddable_id_for(structure)
     boxes = {}
@@ -473,7 +457,6 @@ def _dofus_boxes(structure, language):
 
 
 def forbid_section(char, state):
-    """The Forbid items section of the build details page; its forbids start from the page state, the catalogue is fetched on the first search."""
     structure = get_structure()
     return {'summary': state['summary'],
             'type_columns': _type_columns(char.game_version),

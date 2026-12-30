@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The best turn of a Wakfu build, shared by the result and spell pages."""
-
 import collections
 import itertools
 import types
@@ -28,7 +26,7 @@ GOALS = collections.OrderedDict((
     (SELF_ARMOR, _('Armor for the caster')),
     (ALLY_ARMOR, _('Armor for allies')),
 ))
-#: What a support gives to its allies; the greatest figure tells what its set does
+# What a support gives its allies; the greatest figure tells what its set does
 HELP = (ALLY_ARMOR, HEAL)
 RECIPIENT = {SELF_ARMOR: 'caster', ALLY_ARMOR: 'allies'}
 GOAL_OF_PRESET = {'heal': HEAL, 'tank': SELF_ARMOR, 'support': ALLY_ARMOR}
@@ -45,7 +43,6 @@ def aura_condition(aura, reach):
 
 
 def reach_of(preset, class_id):
-    """The range a preset plays at: its own, else the one of the class."""
     asked = wakfu_presets.PRESETS[preset]['reach'] if preset in wakfu_presets.PRESETS else None
     return asked or wakfu_presets.class_reach(class_id)
 
@@ -55,27 +52,23 @@ def target_of(preset):
 
 
 def shows_damage(preset):
-    """Whether the result page gives the damage of the turn of a set made for that preset."""
     return preset in wakfu_presets.DAMAGE_PRESETS
 
 
 def shows_figure(preset):
-    """Whether the result page gives a figure for the turn of a set made for that preset."""
     return shows_damage(preset) or preset in GOAL_OF_PRESET
 
 
 def comes_first(preset):
-    """Whether that figure is the first of a page or a card: a tank reads its HP first."""
+    """A tank reads its HP first."""
     return shows_figure(preset) and preset != 'tank'
 
 
 def whole(found):
-    """The damage, heal or armor of a turn as the pages write it."""
     return int(round(found.turn.damage))
 
 
 def in_a_row(casts):
-    """[(spell id, casts in a row)] of a turn, in the order its class resource asks for."""
     return [(ident, len(list(same))) for ident, same in itertools.groupby(casts)]
 
 
@@ -85,7 +78,6 @@ def resource_name(key, most):
 
 
 def gauge(found):
-    """What a turn takes of the resource of its class, as the pages write it, None for nothing."""
     spent = found and found.turn.settings.get('gauge')
     if not spent:
         return None
@@ -95,7 +87,6 @@ def gauge(found):
 
 def damage_turn(class_id, level, elements, reach, totals, target='single', movement=None,
                 orientation='front', berserk=False, only=None):
-    """The best damage Found, None without an element or range; only limits to a deck's spell ids."""
     if not elements or reach is None:
         return None
     level = min(level, data.TOP_LEVEL)
@@ -124,7 +115,7 @@ def damage_turn(class_id, level, elements, reach, totals, target='single', movem
 
 
 def best_turn(asked, totals, class_id, level, deck, limits=None):
-    """The Found of the settings, None without an element or reach; limits is {spell id: casts}."""
+    """limits is {spell id: casts}."""
     if asked.reach is None:
         return None
     if asked.goal == DAMAGE:
@@ -164,7 +155,6 @@ def best_turn(asked, totals, class_id, level, deck, limits=None):
 
 
 def with_an_answer(asked, totals, class_id, level, deck, limits=None):
-    """The settings on their own goal when it gives a figure, else another goal, else damage."""
     for goals in (HELP if asked.goal == ALLY_ARMOR else (asked.goal,), HELP,
                   (SELF_ARMOR,), (DAMAGE,)):
         answers = []
@@ -182,7 +172,6 @@ def with_an_answer(asked, totals, class_id, level, deck, limits=None):
 
 
 def turn_of_set(solution):
-    """The Found of a WakfuSolution at its own totals, passives included, None for a mule."""
     if solution.preset not in wakfu_presets.PRESETS or solution.preset == MULE:
         return None
     level = min(solution.level, data.TOP_LEVEL)

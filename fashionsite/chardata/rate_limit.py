@@ -5,7 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Site-wide rate limit counters, kept in the database so every worker shares them."""
 import contextlib
 import datetime
 
@@ -14,7 +13,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.utils import timezone
 
-# Rows nobody has touched for a day are dead weight, whatever their window was.
+# A counter whose window began longer ago than this is pruned
 STALE_AFTER = datetime.timedelta(days=1)
 PRUNED_AT_ONCE = 1000
 # The last address change of an account ends the reset links mailed before it
@@ -26,7 +25,6 @@ def _fresh(row, window):
 
 
 def hits(key, window):
-    """How many times this key was noted inside its window."""
     from chardata.models import RateCounter
     row = RateCounter.objects.filter(key=key[:190]).first()
     if row is None or not _fresh(row, window):
@@ -35,13 +33,11 @@ def hits(key, window):
 
 
 def window_start(key):
-    """When the count of this key began, None without a count."""
     from chardata.models import RateCounter
     return RateCounter.objects.filter(key=key[:190]).values_list('window_start', flat=True).first()
 
 
 def note_hit(key, window, amount=1):
-    """Count one more, or amount more, and answer the count including it."""
     from chardata.models import RateCounter
     key = key[:190]
     now = timezone.now()
@@ -53,8 +49,7 @@ def note_hit(key, window, amount=1):
             _prune_once_committed()
             return amount
         except IntegrityError:
-            # Another worker created the same key between the read and the
-            # write; fall through and increment what it created.
+            # Another worker created the key first: increment that row.
             row = RateCounter.objects.filter(key=key).first()
             if row is None:
                 return amount
@@ -66,7 +61,7 @@ def note_hit(key, window, amount=1):
 
 
 def take_hit(key, window, ceiling):
-    """Count one more unless ceiling is reached, and tell whether it was counted: of two requests at once, one gets the last place."""
+    """Of two requests at once, only one gets the last place."""
     from chardata.models import RateCounter
     key = key[:190]
     now = timezone.now()
@@ -82,7 +77,6 @@ def take_hit(key, window, ceiling):
 
 @contextlib.contextmanager
 def one_at_a_time(key):
-    """Runs the block in a transaction, after any other block of the same key has ended."""
     from chardata.models import RateCounter
     note_hit(key, 0)
     with transaction.atomic():
@@ -101,7 +95,6 @@ def _prune_once_committed():
 
 
 def _prune():
-    """Drop rows no window can still cover, when a key first appears."""
     from chardata.models import RateCounter
     now = timezone.now()
     reset_links = datetime.timedelta(seconds=settings.PASSWORD_RESET_TIMEOUT)

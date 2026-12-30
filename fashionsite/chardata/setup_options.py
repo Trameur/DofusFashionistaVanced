@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The option groups of /setup/ and of the build details page, stored only for the groups the player changed."""
 from types import SimpleNamespace
 
 from django.utils.translation import gettext, ngettext
@@ -94,7 +93,6 @@ def _store_groups(request, char, groups, option_keys=_option_keys):
 
 
 def _within_level(request, char):
-    """The request without the required passives whose every source is above the build's level."""
     too_high = [PASSIVE_FIELD % spell_id for spell_id, level, _items, _sets in offered_passives()
                 if level > char.level]
     if not any(name in request.POST for name in too_high):
@@ -106,7 +104,7 @@ def _within_level(request, char):
 
 
 def apply_option_groups(request, char):
-    """Stores each group the player changed as the wizard stores it; a group left alone keeps the new build's defaults."""
+    """A group left alone keeps the new build's defaults."""
     groups = posted_groups(request.POST)
     if not groups:
         return
@@ -119,7 +117,6 @@ def apply_option_groups(request, char):
 
 
 def apply_edit_option_groups(request, char):
-    """Stores the options of each group the build details page marks as changed, as /optionspost/ stores them."""
     groups = posted_groups(request.POST, EDIT_GROUPS)
     _store_groups(request, char, [group for group in EDIT_GROUPS if group in groups],
                   _edit_option_keys)
@@ -136,7 +133,6 @@ def _posted_dofus_ids(post, field):
 
 
 def apply_edit_dofus_group(request, char):
-    """Forbids the Dofus the page unchecked and allows the ones it checked, leaving every other Dofus as stored."""
     if 'dofus' not in posted_groups(request.POST, EDIT_GROUPS):
         return
     forbid = _posted_dofus_ids(request.POST, DOFUS_ADD_FIELD)
@@ -147,7 +143,6 @@ def apply_edit_dofus_group(request, char):
 
 
 def creation_scroll(post, full):
-    """What every characteristic is scrolled to at creation: fully, unless the player picked less."""
     if 'scrolls' not in posted_groups(post):
         return full
     choice = post.get(SCROLL_FIELD)
@@ -186,7 +181,7 @@ def _ladder(game_version, available):
 
 
 def defaults_at(table, level):
-    """What the untouched groups post at this level; a Dofus above it is greyed out and posts nothing."""
+    """A Dofus above the level is greyed out and posts nothing."""
     values = dict(table['base'])
     for start, row in table['ladder']:
         if start > level:
@@ -212,12 +207,10 @@ def _levels(dofuses, passives):
 
 
 def more_options_context(request, char, game_version):
-    """The /setup/ "More options" section, drawn with the defaults of the page's level."""
     return more_options_for(char, game_version, _folders(request, game_version))
 
 
 def more_options_for(char, game_version, folders):
-    """The "More options" section of a build of this version and level, offering the item source of `folders`."""
     available = get_available_options()
     structure = get_structure()
     excluded = set(get_default_exclusions(char))
@@ -285,7 +278,6 @@ def _policy_value(policy, available):
 
 
 def shown_state(char):
-    """options_state, with the value the solver uses for a key the build does not store."""
     state = options_state(char)
     stored = read_char_blob(char.options, {}, 'options', char) if char.options else {}
     for key, value in SOLVER_DEFAULTS.items():
@@ -295,7 +287,6 @@ def shown_state(char):
 
 
 def edit_values(char, available=None, state=None):
-    """The fields of the build details Options section, as the solver reads the build."""
     available = available or get_available_options()
     state = shown_state(char) if state is None else state
     values = {name: _exo_value(state.get(name, False), available['exo_per_item'])
@@ -325,7 +316,6 @@ def edit_values(char, available=None, state=None):
 
 
 def exo_placement_value(options):
-    """Where the build's exos go, on a piece unless it chose global."""
     value = (options or {}).get(EXO_PLACEMENT_FIELD)
     return value if value in EXO_PLACEMENTS else EXO_ON_A_PIECE
 
@@ -357,7 +347,6 @@ SOURCE_LABELS = {'mixed': 'Encyclopedia items + my inventory',
 
 
 def options_summary(char, available=None, state=None):
-    """What the folded Options section says the build is set to."""
     available = available or get_available_options()
     state = shown_state(char) if state is None else state
     parts = []
@@ -400,7 +389,6 @@ def options_summary(char, available=None, state=None):
 
 
 def edit_options_state(char):
-    """The Options section values and summary the page replays on Discard and after a save."""
     available = get_available_options()
     state = shown_state(char)
     return {'values': edit_values(char, available, state),
@@ -409,7 +397,6 @@ def edit_options_state(char):
 
 
 def edit_options_context(request, char):
-    """The Options section of the build details page, drawn with the build's stored values."""
     available = get_available_options()
     state = shown_state(char)
     values = edit_values(char, available, state)

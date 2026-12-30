@@ -82,7 +82,7 @@ def wizard_post(request, char_id):
         forbidden = request.POST.get(red) is None
         dofus = s.get_item_by_name(item)
         if dofus is None:
-            continue  # dofus not in this version (Retro/Dofus 2)
+            continue  # not in this version (Retro, Dofus 2)
         set_excluded(char, dofus.id, forbidden)
 
     base = default_build_weights(char) if request.POST.get('weights_reset') == '1' else None

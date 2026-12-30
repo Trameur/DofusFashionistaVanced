@@ -814,6 +814,10 @@ html.fm-modern .profile-builds-title{ margin:6px 0 0; color:var(--fm-head); }
 @media (max-width:760px){
   html.fm-modern label.best-combo-pushback:not([hidden]){ display:flex; align-items:center; min-height:44px; }
 }
+html.fm-modern .compare-page .solution-stat-summary-value-cell{ font-family:var(--fm-font-body); font-weight:400; }
+html.fm-modern .compare-page .compare-spell-best, html.fm-modern .compare-page .solution-stat-summary-value-cell > b,
+html.fm-modern .compare-page .solution-stat-summary-value-cell > .spell-tip > b{ font-weight:700; color:var(--fm-accent-text) !important; }
+html.fm-modern .compare-page .compare-spell-icon{ width:20px; height:20px; }
 html.fm-modern .compare-page .solution-stat-summary-value-cell > .spell-tip:focus-visible{
   outline:2px solid var(--fm-accent-text); outline-offset:2px; border-radius:3px;
 }

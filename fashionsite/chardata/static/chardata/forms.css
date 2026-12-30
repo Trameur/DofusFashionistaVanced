@@ -861,3 +861,9 @@ body:has(input[name="exo_placement"][value="global"]:checked) .exo-placed-note {
         margin-left: 0;
     }
 }
+
+.setup-sex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}

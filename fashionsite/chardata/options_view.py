@@ -37,7 +37,7 @@ from chardata.views import forbidden
 
 
 def _inventory_folders_for(request, char):
-    """Folders the project owner can restrict the solver to (own chars only)."""
+    """Only the build's owner gets folders"""
     if not request.user.is_authenticated or char.owner_id != request.user.pk:
         return []
     from chardata.inventory_view import _counted_folders, _folder_payload
@@ -45,7 +45,6 @@ def _inventory_folders_for(request, char):
 
 
 def parse_inventory_options(request, char, options):
-    """Read the posted item-source choice into `options`; no-op when absent."""
     if ('inventory_mode' not in request.POST
             and 'inventory_folder' not in request.POST):
         return
@@ -75,7 +74,6 @@ def inventory_source_context(request, char):
 
 
 def options_state(char):
-    """The options the page replays, with the item source as the solver reads it."""
     state = get_options(char)
     saved = read_char_blob(char.options, {}, 'options', char)
     state['inventory_mode'], folder = get_inventory_solver_settings(char)
@@ -101,14 +99,12 @@ def options_post(request, char_id):
 
 
 def posted_options(request, char):
-    """The options a post of the options form stands for, the item source included."""
     options = parse_options_post(request, char)
     parse_inventory_options(request, char, options)
     return options
 
 
 def store_posted_options(request, char, keys=None):
-    """Stores the posted options, only `keys` when given, and returns what was stored."""
     options = posted_options(request, char)
     if keys is not None:
         options = {key: options[key] for key in keys if key in options}
@@ -118,7 +114,7 @@ def store_posted_options(request, char, keys=None):
 
 
 def apply_posted_dofus(request, char, level=None):
-    """Forbids each Dofus whose box was not posted and allows the others, leaving those above the level alone."""
+    """A Dofus above the level is left alone"""
     too_high = get_dofus_not_for_char(char, level)
     forbidden_dofus = []
     allowed_dofus = []
@@ -128,7 +124,7 @@ def apply_posted_dofus(request, char, level=None):
             forbidden = request.POST.get(red) is None
             dofus = structure.get_item_by_name(item)
             if dofus is None:
-                continue  # dofus not in this version (Retro/Dofus 2)
+                continue  # not in this version (Retro, Dofus 2)
             if forbidden:
                 forbidden_dofus.append(int(dofus.id))
             else:
@@ -197,7 +193,6 @@ def parse_options_post(request, char=None):
 
 
 def posted_turn_choice(post, char):
-    """The Best turn reach keys a posted form stores, for the options page and the setup page."""
     choice = {}
     reach = _posted_turn_reach(post, char)
     if reach is not None:
@@ -209,7 +204,6 @@ def posted_turn_choice(post, char):
 
 
 def turn_reach_choice(char, game_version):
-    """What the Best turn reach control shows, None where the version does not offer it."""
     if not reach_offered(game_version):
         return None
     saved = read_char_blob(char.options, {}, 'options', char) if char.options else {}
@@ -221,7 +215,6 @@ def turn_reach_choice(char, game_version):
 
 
 def _posted_turn_reach(post, char):
-    """The posted mode, None when nothing is to be stored, as Mixed on a build that never chose one."""
     reach = post.get(TURN_REACH)
     if reach not in REACHES or not reach_offered(getattr(char, 'game_version', None)):
         return None
@@ -232,7 +225,6 @@ def _posted_turn_reach(post, char):
 
 
 def _posted_turn_distance(post, char):
-    """The posted distance, None when nothing is to be stored, as the default on a build that never chose one."""
     version = getattr(char, 'game_version', None)
     if post.get(TURN_REACH) != RANGED or not distance_offered(version):
         return None
@@ -246,7 +238,6 @@ def _posted_turn_distance(post, char):
 
 
 def _posted_exo_placement(post, available, char):
-    """Where the build's exos go, None when nothing is to be stored, as on a piece for a build that never chose."""
     value = post.get(EXO_PLACEMENT_OPTION)
     if not available.get('exo_placed') or value not in EXO_PLACEMENTS:
         return None
@@ -257,7 +248,7 @@ def _posted_exo_placement(post, available, char):
 
 
 def _posted_dracorunes(post, slots, char):
-    """The runes the build allows, None to leave a build that never set the option as it is."""
+    """None leaves a build that never set the option as it is"""
     if not slots or 'dracorunes' not in post:
         return None
     count = min(max(safe_int(post.get('dracorunes'), 0), 0), slots)
@@ -268,7 +259,6 @@ def _posted_dracorunes(post, slots, char):
 
 
 def _posted_transcendence(post, slots, char):
-    """The transcendence runes the build allows, None to leave a build that never set the option as it is."""
     if not slots or TRANSCENDENCE_OPTION not in post:
         return None
     count = min(max(safe_int(post.get(TRANSCENDENCE_OPTION), 0), 0), slots)
@@ -279,7 +269,6 @@ def _posted_transcendence(post, slots, char):
 
 
 def _posted_exo_count(value, slots):
-    """How many pieces carry the exo, between 0 and the forgeable slots."""
     if value == 'yes':
         return 1
     try:

@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The HTML minifier, printing what django-htmlmin did in a fraction of its time."""
 import re
 from html.parser import HTMLParser
 
@@ -137,8 +136,6 @@ class _TreeBuilder(HTMLParser):
         self.mode = 'before_head'
         self.drop_newline = False
 
-    # Tree helpers
-
     @property
     def current(self):
         return self.stack[-1]
@@ -229,8 +226,6 @@ class _TreeBuilder(HTMLParser):
 
     def _foreign(self):
         return self.current.foreign and self.current.name != 'foreignObject'
-
-    # Parser events
 
     def handle_decl(self, decl):
         if decl[:7].lower() == 'doctype':
@@ -401,7 +396,7 @@ def _minify_text(text, before, after, raw):
 
 
 def _serialize_raw(element, out):
-    """An excluded element's content, as BeautifulSoup prints it without minifying."""
+    """As BeautifulSoup prints it without minifying."""
     for child in element.children:
         kind = type(child)
         if kind is _Element:
@@ -438,7 +433,7 @@ class MarkRequestMiddleware:
 
 
 class HtmlMinifyMiddleware:
-    """Minifies the HTML responses as htmlmin.middleware did: not under DEBUG, not where a view sets minify_response False."""
+    """A view opts out with minify_response = False."""
 
     def __init__(self, get_response):
         self.get_response = get_response

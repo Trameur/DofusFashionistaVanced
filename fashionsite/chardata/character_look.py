@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Body, head and gear skins the preview needs to draw a build."""
 import json
 import os
 import re
@@ -12,7 +11,7 @@ from fashionistapulp.structure import get_structure
 
 from chardata.character_assets import has_bone, has_pose, has_skin, look_files
 
-# Ankama breed ids. 19 is unused, Forgelance is 20, Bellaphone 21.
+# Ankama breed ids, 19 is unused
 CLASS_TO_BREED = {
     'Feca': 1, 'Osamodas': 2, 'Enutrof': 3, 'Sram': 4, 'Xelor': 5,
     'Ecaflip': 6, 'Eniripsa': 7, 'Iop': 8, 'Cra': 9, 'Sadida': 10,
@@ -34,10 +33,8 @@ def player_bones(breed):
 
 
 def stance_art(breed):
-    """What the class holds or leaves on the ground while it stands."""
     return 'stance-%d' % breed
 
-# Slot -> skeleton node.
 SLOT_TO_NODE = {
     'hat': 'Chapeau',
     'cloak': 'Cape',
@@ -67,15 +64,13 @@ OWN_ART_OF = {'dofus3': None, 'beta': None, 'dofus2': 'dofus2', 'touch': 'dofus2
 
 LOOKS_OF = {None: 'breed_looks.json', 'dofus2': 'breed_looks_dofus2.json'}
 
-# The ColorGray slots the art exposes.
+# ColorGray slots in the art
 COLOR_SLOTS = 6
 COLOR_SLOTS_OF = {None: COLOR_SLOTS, 'dofus2': 5}
-# Fallback for a breed whose client look carries none
 DEFAULT_COLORS = ['c49a7a', '4a5c84', 'd6c4a0', '605046', '968c82', '968c82']
 
 
 def breed_colors(breed, gender, family=None):
-    """The colours of the class in the game that draws its body, None for Dofus 3."""
     entry = _breed_looks(family).get('%d-%d' % (breed, gender)) or {}
     colors = [c for c in (entry.get('colors') or []) if c]
     slots = COLOR_SLOTS_OF[family]
@@ -83,27 +78,23 @@ def breed_colors(breed, gender, family=None):
 
 
 def read_colors(raw):
-    """The hex triplets a build stores, or nothing when no game has that many."""
     parts = [p.strip().lstrip('#').lower() for p in (raw or '').split(',')]
     parts = [p for p in parts if len(p) == 6 and all(c in '0123456789abcdef' for c in p)]
     return parts if len(parts) in COLOR_SLOTS_OF.values() else []
 
 
 def parse_colors(raw, defaults=None):
-    """The hex triplets a build stores, or the game's own colours."""
     defaults = list(defaults or DEFAULT_COLORS)
     parts = read_colors(raw)
     return parts if len(parts) == len(defaults) else defaults
 
 
 def colors_as_rgb(raw, defaults=None):
-    """Slot number -> [r, g, b], the shape the preview draws with."""
     return {index + 1: [int(value[i:i + 2], 16) for i in (0, 2, 4)]
             for index, value in enumerate(parse_colors(raw, defaults))}
 
 
 def parse_hidden(raw):
-    """The slots a build leaves off the preview, in a stable order."""
     wanted = {p.strip().lower() for p in (raw or '').split(',')}
     known = sorted(SLOT_TO_NODE) + [MOUNT_SLOT]
     return [slot for slot in known if slot in wanted]
@@ -119,7 +110,6 @@ PREVIEW_SIZES = tuple(sorted(PREVIEW_BOXES))
 
 
 def preview_box(percent):
-    """Canvas, css size and draw scale for a preview size in percent."""
     if percent not in PREVIEW_BOXES:
         percent = 100
     box = PREVIEW_BOXES[percent]
@@ -140,14 +130,12 @@ def preview_box_for(user):
 
 
 def art_of(skin, game_version, stamps=None):
-    """The drawing a version has for a skin number, the Dofus 3 one when it has none."""
     family = OWN_ART_OF.get(game_version)
     own = '%s-%s' % (family, skin)
     return own if family and has_skin(own, stamps) else skin
 
 
 def own_look(breed, gender, game_version, stamps=None):
-    """The class as the version's own game draws it, or None when its art is not here."""
     family = OWN_ART_OF.get(game_version)
     entry = _breed_looks(family).get('%d-%d' % (breed, gender)) if family else None
     if entry is None:
@@ -169,7 +157,7 @@ _mount_looks = {}
 
 
 def mount_look(item_id, game_version='dofus3'):
-    """Skeleton, colours and scale, or None: not every variant is listed."""
+    """None as well for a variant that is not listed."""
     looks = _mount_looks.get(game_version)
     if looks is None:
         from fashionistapulp.fashionista_config import get_items_db_path
@@ -200,7 +188,6 @@ def _breed_looks(family=None):
 
 
 def covered_nodes(skins, breed, gender):
-    """The nodes the worn pieces hide on this class, hair under a hat for one."""
     global _covers
     if _covers is None:
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -220,13 +207,11 @@ def covered_nodes(skins, breed, gender):
 
 
 def preview_is_on():
-    """The one switch for the drawn character. Off ships the class avatar."""
     from django.conf import settings
     return bool(getattr(settings, 'CHARACTER_PREVIEW', False))
 
 
 def get_character_look(char, solution, game_version='dofus3'):
-    """None if the preview is off, the version has no art, or the class is unknown."""
     if not preview_is_on():
         return None
     if game_version not in VERSIONS_WITH_ART:

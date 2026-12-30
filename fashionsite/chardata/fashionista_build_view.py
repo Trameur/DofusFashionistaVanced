@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Builds other sites send here, the page that tells them how, and ours written in the same format."""
 
 import ipaddress
 import json
@@ -52,13 +51,13 @@ def _body_too_large(request):
 
 
 def _from_another_site(request):
-    """A POST another site sent, which carries none of the reader's SameSite=Lax cookies."""
+    """A POST from another site carries none of the reader's SameSite=Lax cookies"""
     return (request.POST.get('hop') != '1'
             and request.META.get('HTTP_SEC_FETCH_SITE') != 'same-origin')
 
 
 def _hop(request, text, refused):
-    """A bare page that posts the build again from our own origin, where the reader's cookies go along."""
+    """Posts the build again from our own origin, where the reader's cookies go along"""
     response = HttpResponse(render_to_string('chardata/send_a_build_hop.html', {
         'action': request.path, 'data': text, 'refused': refused,
         'language': get_language() or 'en',
@@ -90,7 +89,6 @@ def _is_limited_door(request):
 
 
 def _import_build(request, page):
-    """A build sent by link (?data=) or form (data): our import page shows it, the player confirms there."""
     if request.method not in ('GET', 'HEAD', 'POST'):
         return HttpResponseNotAllowed(['GET', 'HEAD', 'POST'])
     page_version = text_build_view._version(request)
@@ -160,7 +158,6 @@ def _classes():
 
 
 def send_a_build(request):
-    """The developer page: the format, the two ways in, the codes and a checker."""
     from chardata.url_language import SITE_URL
     page_version = text_build_view._version(request)
     examples = []
@@ -217,7 +214,6 @@ def send_a_build(request):
 
 
 def export_fashionista(request, char_id):
-    """The build as fashionista-build JSON, for its owner."""
     char = get_char_or_raise(request, char_id)
     payload = fashionista_build.export_build(char)
     if payload is None:
@@ -261,7 +257,7 @@ def _reported_addresses(request):
 
 
 def _caller(request):
-    """The caller's address as our proxies saw it, an IPv6 one as its /64."""
+    """An IPv6 address is cut to its /64"""
     for reported in _reported_addresses(request):
         try:
             address = ipaddress.ip_address((reported or '').strip())
@@ -274,7 +270,6 @@ def _caller(request):
 
 
 def _over_the_limit(request):
-    """Per address, then a ceiling on new addresses and on every check, all per window."""
     from chardata.rate_limit import hits, note_hit
     key = 'build-validate:%s' % _caller(request)
     seen = hits(key, VALIDATE_WINDOW)
@@ -305,7 +300,7 @@ def _usage():
 
 @csrf_exempt
 def api_validate(request):
-    """POST a fashionista-build as the JSON body: what we read, with stable error and warning codes. GET says how."""
+    """Error and warning codes are part of the API and stay stable"""
     if request.method == 'OPTIONS':
         return _cors(HttpResponse(status=204))
     language = _language(request)
@@ -352,7 +347,7 @@ def api_schema(request, version):
 
 
 def _counted_pull(view):
-    """Counts every answered pull, cached answers included."""
+    """Counts cached answers too"""
     @wraps(view)
     def wrapper(request, encoded_id):
         response = view(request, encoded_id)

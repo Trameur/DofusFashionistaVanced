@@ -53,7 +53,7 @@
             {% for ver in other_versions %}<a href="{{ ver.url }}">{{ ver.label }}</a>{% if not forloop.last %} | {% endif %}{% endfor %}
         </div>
         {% endif %}
-                <div class="encyclopedia-item-meta">ID: {{ item.ankama_id }} ({{ item.ankama_type }})</div>
+                <div class="encyclopedia-item-meta">ID: {{ item.ankama_id }} ({{ item.id_kind }})</div>
                 {% if item_set_name %}
                 <div class="encyclopedia-item-meta">{{ t.set_label }}: {% if item_set_url %}<a href="{{ item_set_url }}">{{ item_set_name }}</a>{% else %}{{ item_set_name }}{% endif %}</div>
                 {% endif %}

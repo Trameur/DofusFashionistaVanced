@@ -117,7 +117,7 @@
                           placeholder="{{ t.text_placeholder }}"></textarea>
                 <div class="inv-ocr-controls inv-ocr-controls-spaced">
                     <button type="button" class="button-generic" id="inv-text-read">{{ t.text_read }}</button>
-                    <span class="small-explain" id="inv-text-status"></span>
+                    <span class="small-explain" id="inv-text-status" role="status"></span>
                 </div>
             </div>
 
@@ -740,6 +740,7 @@
         var ocrAddBtn = document.getElementById('inv-ocr-add');
         var ocrFeedback = document.getElementById('inv-ocr-feedback');
         var ocrOutOfRange = '{{ t.ocr_out_of_range|escapejs }}';
+        var adding = false;
         var ocrStatInputs = {};
         var ocrStatWarnings = {};
         // The candidates the search returned, by id, so the roll range of the
@@ -1048,6 +1049,7 @@
         function renderOcrResult(parsed, matches) {
             ocrResult.style.display = 'block';
             reading = matches.length ? parsed : null;
+            ocrAddBtn.disabled = adding || !matches.length;
             ocrLang.value = parsed.lang;
             ocrItemSelect.innerHTML = '';
             if (!matches.length) {
@@ -1148,7 +1150,8 @@
         // editor and its range warnings) never cared where the text came from.
         function processText(text) {
             if (!text.trim()) {
-                textStatus.textContent = '';
+                textStatus.textContent = '{{ t.text_empty|escapejs }}';
+                textInput.focus();
                 ocrResult.style.display = 'none';
                 reading = null;
                 reloadOnceSaved();
@@ -1231,12 +1234,15 @@
                     }
                 });
                 var added = reading;
+                adding = true;
                 whileDisabled(ocrAddBtn, save({
                     name: ocrCandidates[itemId].name,
                     url: addUrl,
                     data: {folder_id: folderId, item_id: itemId, stats: JSON.stringify(stats)},
                     stored: function() { reading = reading === added ? null : reading; }
                 })).then(function(saved) {
+                    adding = false;
+                    ocrAddBtn.disabled = !ocrItemSelect.value;
                     ocrFeedback.style.display = saved ? 'inline' : 'none';
                 });
             });

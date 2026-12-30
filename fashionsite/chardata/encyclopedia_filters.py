@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Item list filters and sort orders shared by each game."""
 import json
 
 from chardata.util import safe_int
@@ -31,7 +30,6 @@ def is_filter_key(key, extra_keys=()):
 
 
 def parse_stat_rows(query, is_valid_stat_key):
-    """Return (form rows, [(stat key, minimum)])."""
     stat_rows = []
     stat_filters = []
 
@@ -66,7 +64,6 @@ def parse_stat_rows(query, is_valid_stat_key):
 
 
 def parse_order_rows(query, is_valid_stat_key):
-    """Return (form rows, [(stat key, direction)])."""
     order_rows = []
     stat_orders = []
 

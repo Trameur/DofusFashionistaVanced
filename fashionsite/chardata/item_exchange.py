@@ -59,7 +59,7 @@ from django.utils.translation import gettext as _
 
 
 def _picker_temporix(char):
-    """The stored solve, not the switch: a swapped piece wears the options of the solve."""
+    """From the stored solve, not the current switch"""
     cached = getattr(char, '_picker_temporix', None)
     if cached is None:
         cached = solution_uses_temporix(get_solution(char), char.game_version)
@@ -68,7 +68,6 @@ def _picker_temporix(char):
 
 
 def _worn_in_picker(char, structure, item, overrides):
-    """The candidate as this build would wear it: shiny on a TemporiX build."""
     if not version_has_temporix(char.game_version) or not _picker_temporix(char):
         return item
     overridden = bool(overrides) and item is not None and item.id in overrides
@@ -76,7 +75,6 @@ def _worn_in_picker(char, structure, item, overrides):
 
 
 def _wearable_by_the_build(char, items, gender=None):
-    """Only what the build's class, level, sex (or the sex the page shows) and name can wear."""
     gender = (char.gender or 0) if gender is None else gender
     char_name = char.char_name or ''
     return [item for item in items if fits_the_class(item, char.char_class)
@@ -85,7 +83,6 @@ def _wearable_by_the_build(char, items, gender=None):
 
 
 def _worn_or_locked_elsewhere(char, structure, slot):
-    """Ids of the pieces the build wears or locks outside this slot."""
     minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     locked = get_inclusions_dict(char)
     pieces = list((getattr(minimal, 'item_per_slot', None) or {}).items())
@@ -95,7 +92,6 @@ def _worn_or_locked_elsewhere(char, structure, slot):
 
 
 def _clear_of_the_other_pieces(char, structure, slot, items):
-    """Without the pieces the game refuses beside one worn or locked in another slot."""
     if not any(getattr(item, 'not_worn_with', ()) for item in items):
         return items
     elsewhere = _worn_or_locked_elsewhere(char, structure, slot)
@@ -104,7 +100,6 @@ def _clear_of_the_other_pieces(char, structure, slot, items):
 
 
 def _unusable_last(char, slot, items):
-    """The same order, then the items the build excludes, then the pieces the game refuses beside the worn ones."""
     excluded = get_every_excluded_row(char)
     result = get_solution(char)
     refused = result.refused_in(slot) if result is not None else lambda item: False
@@ -112,7 +107,6 @@ def _unusable_last(char, slot, items):
 
 
 def _without_temporix_only(char, structure, items):
-    """Classic builds are not offered TemporiX-only pieces."""
     if _picker_temporix(char):
         return items
     banned = temporix_only_item_ids(structure)
@@ -153,13 +147,12 @@ def _parse_stat_filters(request):
 
 
 def _pieces(structure, items):
-    """The items with each either/or entry replaced by the pieces it stands for."""
     return [piece for item in items
             for piece in structure.get_or_item_by_name(item.name) or (item,)]
 
 
 def _shown_lines(char, structure, item, overrides, dracorune=None, delta=()):
-    """{stat key: value} on the item's card, None when its rolls leave no room for the Dracorune, whose changes are delta."""
+    """None when the item's rolls leave no room for the Dracorune"""
     worn = _worn_in_picker(char, structure, item, overrides)
     if not (overrides and item.id in overrides):
         lines = {}
@@ -178,13 +171,12 @@ def _meets_filters(lines, stat_filters):
     return all(lines.get(wanted['key'], 0) >= wanted['min'] for wanted in stat_filters)
 
 
-#: Past this many items only the best ones on their own stats are ordered on the set
+# Past this many items only the best ones on their own stats are ordered on the set
 MOST_ORDERED_ON_THE_SET = 1000
 
 
 def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
                  set_context=None, set_value=None, overrides=None):
-    """The items by score, counting set bonuses (set_context) and the set's worth (set_value)."""
     structure = get_structure()
     items = structure.get_unique_items_by_type_and_level(item_type, char.level)
     search_term = strip_accents((search_term or '').lower())
@@ -227,7 +219,6 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
 
 
 def _set_value(char, slot, set_bonuses, stat_overrides):
-    """A function giving the build's weights objective with an item worn in slot, None without a solution."""
     result = get_solution(char)
     if result is None:
         return None
@@ -235,8 +226,6 @@ def _set_value(char, slot, set_bonuses, stat_overrides):
 
 
 class DracoruneCopy:
-    """A swap list row: the item worn with the Dracorune variant key."""
-
     def __init__(self, item, key):
         self.item = item
         self.dracorune_key = key
@@ -251,7 +240,7 @@ PICKER_LIST_SECONDS = 300
 
 
 def _keep_list(cache_key, items):
-    """Keeps an ordered item list as ids: the items themselves weigh hundreds of KB a list."""
+    """Ids only: the items themselves are too large to cache"""
     grouped = get_structure().or_items
     cache.set(cache_key, [(item.id, item.name if item.name in grouped else None,
                            item.dracorune_key if isinstance(item, DracoruneCopy) else None)
@@ -259,14 +248,12 @@ def _keep_list(cache_key, items):
 
 
 def _group_of(structure, item, name):
-    """The entry the lists hold for the pieces that share this name, one of which is item."""
     entries = structure.get_unique_items_by_type_and_level(
         structure.get_type_name_by_id(item.type), max(structure.types))
     return next((entry for entry in entries if entry.name == name), None)
 
 
 def _kept_list(cache_key, structure):
-    """The list _keep_list kept, None without one."""
     rows = cache.get(cache_key)
     if rows is None:
         return None
@@ -285,7 +272,6 @@ _ITEM_VARIANTS = {}
 
 
 def _item_variants(structure, item, runes, signature):
-    """The item's Dracorune variants, kept per version, runes file and item."""
     key = (structure.game_version, signature, item.id)
     found = _ITEM_VARIANTS.get(key)
     if found is None:
@@ -299,7 +285,6 @@ def _item_variants(structure, item, runes, signature):
 
 
 def _best_variant(structure, item, weights, runes, signature):
-    """(variant key, score gain, delta) of the variant adding the most to the item's score, None when none adds anything."""
     if item.name in structure.or_items:
         item = structure.get_or_item_by_name(item.name)[0]
     best = None
@@ -316,7 +301,6 @@ def _best_variant(structure, item, weights, runes, signature):
 
 
 def _copy_passes(char, structure, item, best, runes, stat_filters, overrides):
-    """Whether the lines of the item with its best Dracorune still meet every stat filter."""
     if not stat_filters:
         return True
     lines = _shown_lines(char, structure, item, overrides, (best[0], runes), best[2])
@@ -324,12 +308,10 @@ def _copy_passes(char, structure, item, best, runes, stat_filters, overrides):
 
 
 def _swap_dracorunes(request):
-    """Whether the player asked the list for the Dracorune copies too."""
     return request.POST.get('dracorune_variants', request.GET.get('dracorune_variants')) == 'true'
 
 
 def _swap_runes(char, slot, order_by_stats):
-    """The runes data when the slot's list can hold Dracorune copies, else None."""
     if slot == 'weapon' and order_by_stats == 'false':
         return None
     runes = readable_runes(char.game_version)
@@ -339,12 +321,10 @@ def _swap_runes(char, slot, order_by_stats):
 
 
 def _swap_set_bonuses(request):
-    """Whether the list counts the set bonuses: unless the player unticked the box."""
     return request.POST.get('set_bonuses', request.GET.get('set_bonuses')) != 'false'
 
 
 def _counts_set_bonuses(request, char, slot, order_by_stats):
-    """Whether the list counts the set bonuses: not unticked, on a solved build, not by hits."""
     if slot == 'weapon' and order_by_stats == 'false':
         return False
     return _swap_set_bonuses(request) and bool(char.minimal_solution)
@@ -368,7 +348,6 @@ def _set_context(char, slot):
 
 
 def _set_bonus_score(structure, set_id, count, weights):
-    """The weighted bonus of count pieces of the set."""
     if not set_id or count < 1:
         return 0
     item_set = structure.get_set_by_id(set_id)
@@ -379,7 +358,6 @@ def _set_bonus_score(structure, set_id, count, weights):
 
 
 def _set_bonus_gain(structure, item, weights, set_context):
-    """The weighted set bonuses gained (or lost, below zero) by wearing item in place of the slot's piece."""
     counts, removed = set_context
     if item.name in structure.or_items:
         item = structure.get_or_item_by_name(item.name)[0]
@@ -487,7 +465,6 @@ def _rate(structure, item, weights):
     return rating
     
 def _kept_additions(char, result, item, slot, stat_overrides, dracorune):
-    """(transcendence rune, exo) the piece worn in slot keeps when the same item is chosen again."""
     same = next((worn for worn in result.item_list
                  if worn.item_added and worn.id == item.id and worn.slot == slot), None)
     exo = same.assumed_exo if same is not None and result.exos_are_placed else None
@@ -508,7 +485,6 @@ def _kept_additions(char, result, item, slot, stat_overrides, dracorune):
 
 
 def _switch(result, item, slot, stat_overrides, dracorune, char=None):
-    """result.switch_item, given the Dracorune only when there is one; with char, the same item keeps its rune or exo."""
     rune, exo = (_kept_additions(char, result, item, slot, stat_overrides, dracorune)
                  if char is not None else (None, None))
     additions = {'dracorune': dracorune, 'transcendence': rune}
@@ -752,7 +728,6 @@ def get_items_to_exchange(request, char_id):
     return HttpResponseJson(json_response)
 
 def _dracorune_rows(char, structure, entry, runes, owned_ids, inventory_only, overrides):
-    """[(row key, piece, draconized ModelResultItem)] of a copy row, one per piece of its OR group that wears the rune."""
     key = entry.dracorune_key
     if entry.name in structure.or_items:
         pieces = structure.get_or_item_by_name(entry.name)
@@ -794,9 +769,7 @@ def switch_item(request, char_id):
     if item.id in temporix_only_item_ids(structure) and not _picker_temporix(char):
         return HttpResponseBadRequest()
     if structure.get_type_name_by_id(item.type) != SLOT_NAME_TO_TYPE[slot]:
-        # The picker only offers items of the slot's own type, and the solver
-        # only ever fills a slot with that type. Anything else builds gear the
-        # game cannot wear, and shared builds are public pages.
+        # A forged post must not put gear the game refuses on a public shared build
         return HttpResponseBadRequest()
     if not the_build_can_wear(char, item,
                               _worn_or_locked_elsewhere(char, structure, slot)):

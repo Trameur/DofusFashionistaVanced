@@ -29,7 +29,6 @@ from chardata.legacy_ids import repair_minimal_solution
 
 
 def _repair_character_base(char, minimal_solution):
-    """Fill in the level-based base stats a solution lacks, without rewriting it."""
     from chardata.util import character_own_stats
     entree = getattr(minimal_solution, 'input', None)
     if not isinstance(entree, dict):
@@ -48,7 +47,6 @@ def _repair_character_base(char, minimal_solution):
 def get_solution_from_minimal(char, minimal_solution, refresh_base_stats=True):
     if minimal_solution:
         _repair_character_base(char, minimal_solution)
-        # Pieces left under pre-migration ids, repaired on read
         repair_minimal_solution(char, minimal_solution)
         if refresh_base_stats or not getattr(minimal_solution, 'stats', None):
             spent, scrolled = get_stats_and_scrolled(char)
@@ -80,7 +78,7 @@ def working_copy(minimal):
 
 
 def get_solution(char, minimal=None):
-    """The set of a Dofus build; None without one, and for Wakfu, read by wakfu_solution.read."""
+    """None for Wakfu, read by wakfu_solution.read."""
     if char.minimal_solution and char.game_version != 'wakfu':
         if minimal:
             return get_solution_from_minimal(char, working_copy(minimal))
@@ -89,14 +87,12 @@ def get_solution(char, minimal=None):
 
 
 def gap_percent(gap):
-    """A relative gap as the percent the page writes, whole when it is."""
     percent = round(gap * 100, 6)
     # number_format cuts the digits it does not show
     return number_format('%.1f' % percent, 1) if percent != int(percent) else number_format(percent, 0)
 
 
 def get_solver_facts(minimal_solution_blob):
-    """(proven, seconds, candidate pool), each None when the solution predates it."""
     if not minimal_solution_blob:
         return None, None, None
     try:
@@ -116,17 +112,15 @@ def set_solution(char, solution):
     set_minimal_solution(char, ModelResultMinimal.from_model_result(solution))
 
 def wears_something(solution):
-    """Whether a solution dresses the character: the gate on publishing."""
     par_emplacement = getattr(solution, 'item_per_slot', None) or {}
     return any(par_emplacement.values())
 
 
-#: What set_minimal_solution writes when told the other fields its caller changed
 SOLUTION_FIELDS = ('minimal_solution', 'stuff_time', 'modified_time')
 
 
 def set_minimal_solution(char, solution, also=None):
-    """Stores solution on char; with also, writes only the solution's fields and those, never the rest of a stale char."""
+    """With also, never writes the other fields of a stale char."""
     char.minimal_solution = pickle.dumps(solution)
     char.stuff_time = timezone.now()
     if also is not None:

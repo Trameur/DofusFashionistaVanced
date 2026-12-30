@@ -163,7 +163,7 @@ def extract_notices(lines: list[str]) -> list[str]:
 
 
 def refetch_if_cut_short(raw_dir: Path) -> list[str]:
-    """--no-skip-existing when a cached file does not close its JSON: a download cut short."""
+    """A cached file that does not close its JSON is a download cut short."""
     for name in ("items.json", "breeds.json", "en.json"):
         path = raw_dir / name
         if not path.exists():
@@ -372,7 +372,7 @@ def main() -> None:
         ], cwd=ITEMSCRAPER)
         step("mount-looks", [PY, "store_mount_looks.py", "--game-version", "beta", "--tag", version],
              cwd=ITEMSCRAPER)
-        # Replayed from the repo; --names catches items beta renumbered
+        # Replayed from the repo; --names catches items the beta renumbered
         step("item-skins", [PY, "store_item_skins.py", "--game-version", "beta",
                             "--input", "item_skins.json",
                             "--names", "item_skins_by_name.json"], cwd=ITEMSCRAPER)
@@ -446,7 +446,7 @@ def main() -> None:
             PY, "itemscraper/store_transcendence_runes.py", str(raw_dir),
             "--game-version", "beta", "--tag", version,
         ])
-        # Names of the states a damage row is gated on; needs the transform
+        # Needs the transform
         step("spells/states", [
             PY, "itemscraper/store_spell_states.py",
             "--game-version", "beta", "--tag", version,
@@ -478,7 +478,7 @@ def main() -> None:
             PY, "-m", "itemscraper.store_summon_damage",
             "--game-version", "beta", "--tag", version, "--raw-dir", str(raw_dir),
         ])
-        # Tooltips for spells named by items; needs the spells and the item db
+        # Needs the spells and the item db
         step("spells/tooltips", [
             PY, "-m", "itemscraper.store_spell_tooltips",
             "--game-version", "beta", "--tag", version, "--raw-dir", str(raw_dir),
@@ -487,7 +487,6 @@ def main() -> None:
             PY, "-m", "itemscraper.store_spell_modifiers",
             "--game-version", "beta", "--tag", version,
         ])
-        # Monster drops -> item_drops / monster_names in items_beta.db (encyclopedia "Dropped by").
         step("drops/transform", [
             PY, "get_monsters.py",
             "--dataset-dir", f"raw/{version}",
@@ -498,7 +497,7 @@ def main() -> None:
             "--drops", "transformed_drops_beta.json",
             "--game-version", "beta",
         ], cwd=ITEMSCRAPER)
-        # Need monster_names, which drops/store creates
+        # Needs monster_names, which drops/store creates
         step("monster-grades", [PY, "store_monster_grades.py",
                                 "--game-version", "beta", "--tag", version],
              cwd=ITEMSCRAPER)
@@ -508,7 +507,6 @@ def main() -> None:
         step("monster-spells", [PY, "store_monster_spells.py",
                                 "--game-version", "beta", "--tag", version],
              cwd=ITEMSCRAPER)
-        # Craft professions -> item_craft_jobs / job_names ("Crafted by ...").
         step("craftjobs/transform", [
             PY, "get_craft_jobs.py",
             "--dataset-dir", f"raw/{version}",
@@ -523,16 +521,15 @@ def main() -> None:
             step("items/keep-restore", [PY, "keep_db_tables.py", "--game-version", "beta",
                                         "--restore", str(snapshot)], cwd=ITEMSCRAPER)
 
-    # Manual fixes last, so they survive whatever the stores rebuilt.
+    # Manual fixes last, so they survive whatever the stores rebuilt
     step("items/corrections", [
         PY, "store_item_corrections.py", "--game-version", "beta",
     ], cwd=ITEMSCRAPER)
 
-    # Refresh runtime-translated strings (item types, stats...) for makemessages
     step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER)
 
     if do_images:
-        # Read from monster_names, which the drops and monster steps above write
+        # Reads monster_names, written by the drops and monster steps above
         if args.from_client or not local_raw:
             client_dir = ["--client-dir", str(local_raw)] if args.from_client else []
             step("monster-images", [PY, "download_monster_images.py", *client_dir], cwd=ITEMSCRAPER)
@@ -575,7 +572,6 @@ def main() -> None:
                   f"{GOLDEN_FLAG}=1 manage.py test {GOLDEN_TESTS}")
 
 
-    # Tables that lost rows, item ids that moved
     step("verify/rebuild", [PY, "check_rebuild.py", "--only", "beta"],
          cwd=ITEMSCRAPER)
 

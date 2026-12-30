@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Score and solve builds against a specific monster grade."""
 
 import math
 from collections import namedtuple
@@ -57,7 +56,7 @@ def _aim_at(version, token):
 
 
 def read_aim(char):
-    """Return (Aim or None, refusal code), with an empty code when no target is set."""
+    """The refusal code is empty when no target is set."""
     asked = read_char_blob(char.options, {}, 'options', char).get(AIM_OPTION)
     if not asked:
         return None, ''
@@ -86,7 +85,6 @@ def _taken(aim, build, reach=MIXED):
 
 
 def read_fight(char, solution, aim):
-    """Return Fight with damage dealt and taken, HP, effective HP and range."""
     from chardata.spells_view import _best_combo
 
     def turn(count_reach):
@@ -121,7 +119,6 @@ def harmless_turn(fights):
 
 
 def fight_score(fight, trade, harmless):
-    """Return the log score for damage, HP and resistance, or None without a turn."""
     if fight.dealt <= 0 or fight.hp <= 0:
         return None
     taken = max(fight.taken, harmless) or fight.hp / fight.effective_hp
@@ -136,7 +133,6 @@ def _typed_by_hand(char, weights):
 
 
 def _attack_ratios(plain, aimed, keys):
-    """Return {stat key: ratio of its damage gain with and without the target}."""
     turns = [(view, view.reader.full(view.worn)) for view in (plain, aimed)]
     if min(turn for _view, turn in turns) <= 0:
         return {}
@@ -156,7 +152,6 @@ def _raised(build, field, index, points):
 
 
 def _shares_saved(aim, build):
-    """Return (percent by element, flat by element, critical) damage shares saved per point."""
     whole = _taken(aim, build)
     if whole <= 0:
         return None
@@ -213,7 +208,6 @@ def aimed_input(char, model_input, result, aim):
 
 
 def best_fight(char, weights, tried, aim, finished):
-    """Return (status, stats, result) for the winning solve."""
     solutions = [_solution_of(char, result) for _status, _stats, result in tried]
     trade = own_trade(char, weights, solutions[0])
     fights = [read_fight(char, solution, aim) for solution in solutions]

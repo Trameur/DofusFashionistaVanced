@@ -39,7 +39,6 @@ RANGE_CAN_BE_BOOSTED = 64
 
 
 def _shared_block(entries):
-    """The default block, without a cast line for spells the player never casts."""
     out = []
     for entry in entries:
         if entry.get('id') in NEVER_CAST_BY_THE_PLAYER:
@@ -82,7 +81,6 @@ def _clean_map(values):
 
 
 def _rank_values(levels, key, transform=None):
-    """One value per rank, or None if never set."""
     out = []
     for level in levels:
         value = level.get(key)
@@ -119,7 +117,6 @@ PUSHBACK_RESIST_REMOVED = 417
 
 
 def _target_pushback_resist_per_rank(levels):
-    """Pushback resistance the target loses, per rank, or None."""
     out = []
     for level in levels:
         worst = 0
@@ -246,7 +243,6 @@ def _on_cast_at_an_enemy(effect):
 
 
 def _push_by_target_state_per_rank(levels):
-    """[{'state': id, 'with': cells, 'without': cells}] per rank, or None."""
     out = []
     for level in levels:
         found = []
@@ -288,7 +284,6 @@ SWAPPED_BY_A_TELEPORT = 'T'
 
 
 def _damage_by_target_state_per_rank(spell_id, levels, levels_of, card='', listed=None):
-    """[{'state': id}] per rank when a cast on each enemy in that state raises the spell's own base damage, or None."""
     quote = (listed or {}).get(spell_id)
     if quote is None:
         return None
@@ -320,7 +315,6 @@ def _damage_by_target_state_per_rank(spell_id, levels, levels_of, card='', liste
 
 
 def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
-    """(given, taken, lasting) gate states of these effects and of the spells they cast."""
     given, taken, lasting = set(), set(), set()
     for effect in effects:
         if (not _on_cast_at_an_enemy(effect)
@@ -348,7 +342,6 @@ def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
 
 
 def _add_target_states(out, levels_of, state_names=None, grows=None):
-    """Adds the target-state pushes, and the casts that move those states, to every class entry."""
     entries = [entry for class_name, block in out.items() if class_name != 'default'
                for entry in block]
     gates = set()
@@ -397,7 +390,6 @@ def _monsters_by_id(raw_dir):
 
 
 def _monsters_in(data):
-    """{monster id: entry} from a monster table of any shape."""
     found = {}
 
     def walk(node):
@@ -425,7 +417,6 @@ def _spell_ids_of(monster):
 
 
 def _summon_push_per_rank(levels, monsters, pushes_by_spell):
-    """{'least': n, 'most': n} cells the summon can push, per rank."""
     out = []
     for level in levels:
         least = most = 0
@@ -446,7 +437,6 @@ def _summon_push_per_rank(levels, monsters, pushes_by_spell):
 
 
 def _pushes_by_spell(spells):
-    """{spell id: (least, most)} cells of damaging push"""
     out = {}
     for spell in spells:
         cells = []
@@ -463,7 +453,6 @@ def _pushes_by_spell(spells):
 
 
 def _push_keys(levels, monsters, pushes_by_spell):
-    """The push, stripped pushback resistance and summon push of a spell's levels."""
     return {
         'push': _push_per_rank(levels),
         'strips_pushback_resist': _target_pushback_resist_per_rank(levels),
@@ -472,7 +461,6 @@ def _push_keys(levels, monsters, pushes_by_spell):
 
 
 def _d2o_levels(ranks):
-    """Dofus 2 and Touch spell levels in the transform's effect shape."""
     return [{'grade': rank.get('grade'),
              'effects': [{'effect_id': effect.get('effectId'),
                           'dice': {'min': effect.get('diceNum'),
@@ -488,7 +476,6 @@ def _d2o_levels(ranks):
 
 
 def _d2o_pushes_by_spell(spells, levels):
-    """{spell id: (least, most)} cells of damaging push, from d2o spell rows."""
     return _pushes_by_spell([
         {'ankama_id': spell.get('id'),
          'levels': _d2o_levels([levels.get(str(level_id)) or {}
@@ -497,7 +484,6 @@ def _d2o_pushes_by_spell(spells, levels):
 
 
 def read_modern(path, tag=None, dump_name='transformed_spells.json'):
-    """dofus3 and beta, from the transformed class-spell dump."""
     with open(path, encoding='utf-8') as handle:
         classes = json.load(handle)
     # A summon's push is on the summon's own spell
@@ -666,7 +652,6 @@ def _default_spell_ids(class_map_path):
 
 
 def read_retro(raw_dir):
-    """The 1.29 lang files, one per language."""
     def load(name):
         with open(os.path.join(raw_dir, name), encoding='utf-8') as handle:
             return json.load(handle)

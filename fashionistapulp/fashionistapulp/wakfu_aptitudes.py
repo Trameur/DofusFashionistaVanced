@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Stat lines from Wakfu aptitudes and set bonuses."""
-
 import collections
 import re
 
@@ -70,13 +68,11 @@ _OPS = {'==': lambda a, b: a == b, '!=': lambda a, b: a != b,
 
 
 def budgets(structure, level):
-    """Return {category: points unlocked at this level}."""
     return {category: sum(1 for unlock in unlocks if unlock <= level)
             for category, unlocks in structure.aptitude_categories.items()}
 
 
 def caps(structure, level):
-    """Return {ability ID: point cap}, using the category budget by default."""
     budget = budgets(structure, level)
     return {ident: min(ddl, budget[category]) if ddl else budget[category]
             for ident, (category, ddl) in structure.aptitude_abilities.items()
@@ -141,7 +137,6 @@ def _evaluate(node, level, battleground, hp):
 
 
 def criterion_holds(text, level, battleground, hp_bound):
-    """Return True, False or FIGHT for a combat-only condition."""
     text = (text or '').strip()
     if not text:
         return True
@@ -159,7 +154,6 @@ def criterion_holds(text, level, battleground, hp_bound):
 
 
 def _characteristic(structure, effect):
-    """Return (stat key, sign), or (None, reason)."""
     action = effect.action
     sign = CHARACTERISTIC_IN_PARAM.get(action)
     if sign is not None:
@@ -191,7 +185,6 @@ def _ability_roots(structure, ability):
 
 
 def walk(structure, roots, points_or_level, level, battleground, *, criteria=True):
-    """Return (stat lines, notes) in effect tree order."""
     lines = []
     notes = []
     bound = hp_bound(structure, level) if criteria else 0
@@ -300,7 +293,6 @@ def _per_point(structure, walked, ident):
 
 
 def titles(structure, set_id):
-    """Return member ID lists grouped by item title, with all rarities together."""
     from .wakfu_model import same_item
     groups = collections.OrderedDict()
     for item_id in structure.aptitude_set_members.get(set_id, ()):
@@ -319,7 +311,6 @@ def table(structure, level, battleground):
 
 
 def tiers_reached(table, item_ids):
-    """Return [(set ID, piece count)] for the bonus tiers reached."""
     worn = set(item_ids)
     return [(item_set, pieces) for item_set, pieces in sorted(table.tiers)
             if sum(1 for title in table.members[item_set] if worn.intersection(title))
@@ -327,7 +318,6 @@ def tiers_reached(table, item_ids):
 
 
 def tier_notes(structure, level, battleground, reached):
-    """Return one note per uncounted effect in the reached set tiers."""
     if not reached:
         return []
     return ['set %d, %d pieces: %s' % (item_set, pieces, note)

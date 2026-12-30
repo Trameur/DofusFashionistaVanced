@@ -45,14 +45,13 @@ NOISE_PATTERNS = [
 
 
 def registered_versions() -> set:
-    """The game versions the registry knows, staged ones included."""
+    """Staged versions included."""
     sys.path.insert(0, str(ROOT / "fashionistapulp"))
     from fashionistapulp.game_versions import version_keys
     return set(version_keys(include_experimental=True))
 
 
 def with_channel(cmd: list, channel: str) -> list:
-    """The command, asked to read a channel other than the default one."""
     if channel == touch_channels.DEFAULT_CHANNEL:
         return cmd
     return cmd + ["--channel", channel]
@@ -191,7 +190,6 @@ def main() -> None:
         step("items/special-spells", with_channel([PY, "store_touch_special_spells.py", *counts], channel),
              cwd=ITEMSCRAPER)
 
-        # What those spells do, for their tooltip
         step("spells/tooltips", [
             PY, "-m", "itemscraper.store_spell_tooltips", "--game-version", key,
         ])
@@ -206,7 +204,6 @@ def main() -> None:
         step("pets/store-bonuses", with_channel([PY, "store_touch_pet_bonuses.py", *counts], channel),
              cwd=ITEMSCRAPER)
 
-    # Monster drops -> item_drops / monster_names
     drops_file = "transformed_drops_%s.json" % key
     step("drops/transform", [
         PY, "get_monsters_touch.py",
@@ -220,7 +217,6 @@ def main() -> None:
         PY, "store_touch_monster_grades.py", "--raw-dir", raw_dir,
     ], channel), cwd=ITEMSCRAPER)
 
-    # Monster locations from the SubAreas table
     step("monsters/subareas", [
         PY, "store_touch_monster_subareas.py", "--download",
     ] + (["--channel", channel] if early else []), cwd=ITEMSCRAPER)
@@ -248,11 +244,10 @@ def main() -> None:
         PY, "store_item_corrections.py", "--game-version", key,
     ], cwd=ITEMSCRAPER)
 
-    # Runtime-translated strings (item types, stats...) for makemessages
     step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER,
          aware=False)
 
-    # Damage spells per class -> dofus_constants_touch_spells.py (independent of items).
+    # Independent of items
     step("spells/build", with_channel([PY, "get_spells_touch.py"], channel), cwd=ITEMSCRAPER)
     step("spells/reference", [
         PY, "itemscraper/store_spell_reference.py",
@@ -278,7 +273,6 @@ def main() -> None:
     step("elements/defaults", [PY, "manage.py", "store_default_elements", "--game-version", key,
                                *settings], cwd=ROOT / "fashionsite")
 
-    # Tables that lost rows, items whose row id moved
     step("verify/rebuild", [PY, "check_rebuild.py", "--only", key], cwd=ITEMSCRAPER)
 
     elapsed = time.time() - t_total

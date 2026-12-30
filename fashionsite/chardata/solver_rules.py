@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What a set searched before the solver's rules last changed is still worth under them."""
 import weakref
 from collections import Counter
 
@@ -14,7 +13,7 @@ from fashionistapulp.structure import get_structure
 
 
 def rules_of(minimal):
-    """The revision of the rules the set was searched under, 0 before they were counted."""
+    """0 before the rules were counted."""
     return getattr(minimal, 'rules', None) or 0
 
 
@@ -23,7 +22,6 @@ def rules_are_current(minimal):
 
 
 def set_may_be_refused(char, minimal):
-    """Whether the set may break a rule its search did not have, or was scored on points it does not have."""
     worn = [item_id for item_id in minimal.item_per_slot.values() if item_id is not None]
     rules = rules_of(minimal)
     return ((rules < 1 and _breaks_the_first_rules(char, worn))
@@ -32,7 +30,6 @@ def set_may_be_refused(char, minimal):
 
 
 def _breaks_the_first_rules(char, worn):
-    """A ring worn more than it is owned, a piece refused above some AP, MP or range beside an exo point the search could leave out."""
     from chardata.inventory_solver import get_inventory_solver_settings, rings_by_copies
     mode, folder = get_inventory_solver_settings(char)
     if mode == 'only':
@@ -54,7 +51,6 @@ def _breaks_the_first_rules(char, worn):
 
 
 def _counts_a_second_mp_exo(char, worn):
-    """The exo Gelano beside a piece recorded with an MP exo."""
     if exo_per_item(char.game_version):
         return False
     structure = get_structure(char.game_version)
@@ -64,7 +60,6 @@ def _counts_a_second_mp_exo(char, worn):
 
 
 def _was_paid_for_lost_points(char, worn):
-    """A negative weight on a stat the worn set or a worn piece caps."""
     from chardata.stats_weights import get_stats_weights
     structure = get_structure(char.game_version)
     items = [item for item in map(structure.get_item_by_id, worn) if item is not None]
@@ -80,7 +75,6 @@ def _was_paid_for_lost_points(char, worn):
 
 
 def _lost_the_lock_of_a_copy(char, minimal):
-    """Two copies of a ring locked with their own exo or transcendence rune, one of which the set does not hold."""
     from chardata.lock_forbid import get_inclusions_dict
     from chardata.piece_additions import model_options
     inclusions = get_inclusions_dict(char)
@@ -100,7 +94,6 @@ def _lost_the_lock_of_a_copy(char, minimal):
 
 
 def _exo_points_shown(char, worn):
-    """The keys of the exo points the sheet counts without the solver placing them on a piece."""
     version = char.game_version
     if exo_per_item(version):
         return set()
@@ -112,7 +105,6 @@ def _exo_points_shown(char, worn):
 
 
 def _recorded_exos(char, worn):
-    """The keys of the exo points the player recorded on worn pieces."""
     from chardata.inventory_solver import get_effective_stat_overrides
     shown = set()
     structure = get_structure(char.game_version)
@@ -129,7 +121,7 @@ def _recorded_exos(char, worn):
 
 
 def rules_widened(char, rules=0, bound=None):
-    """Whether today's rules may allow or score higher a set that a search under those rules could not; bound is what that search proved no set beats."""
+    """bound is what that search proved no set beats."""
     return ((rules < 1 and _widened_by_the_first_rules(char))
             or (rules < 2 and _may_go_below_zero_resist(char))
             or (rules < 3 and _may_cancel_a_malus(char)
@@ -137,12 +129,10 @@ def rules_widened(char, rules=0, bound=None):
 
 
 def awaits_the_bound(char, minimal):
-    """Whether the set was searched before an exo could go on a malus the build may wear."""
     return rules_of(minimal) < 3 and _may_cancel_a_malus(char)
 
 
 def beaten_on_a_malus(char, minimal):
-    """Whether an exo placed on a piece removing its stat may give a set worth more than this one."""
     if not awaits_the_bound(char, minimal):
         return False
     from chardata.own_value import weights_input, weights_value
@@ -153,7 +143,6 @@ def beaten_on_a_malus(char, minimal):
 
 
 def _may_cancel_a_malus(char):
-    """Whether an exo the build asks for could go on a piece it may wear that removes a point of its stat."""
     from chardata.piece_additions import exos_placed
     version = char.game_version
     options = read_char_blob(char.options, {}, 'options', char)
@@ -168,7 +157,6 @@ def _may_cancel_a_malus(char):
 
 
 def _may_beat_on_a_malus(char, worth):
-    """Whether a set the exos on a malus allow may be worth more on the weights; yes when runes, locked additions, changed rolls, TemporiX or prices read on a set leave it unknown."""
     from chardata.inventory_solver import get_effective_stat_overrides
     from chardata.proof import counts_more_than_the_weights
     from chardata.stats_weights import get_stats_weights
@@ -187,7 +175,6 @@ def _may_beat_on_a_malus(char, worth):
 
 
 def _never_worn(char):
-    """The items the build's search leaves out: excluded, or outside the only inventory it may use."""
     from chardata.inventory_solver import apply_inventory_restriction, get_inventory_solver_settings
     from chardata.lock_forbid import get_every_excluded_row
     excluded = set(get_every_excluded_row(char))
@@ -198,7 +185,6 @@ def _never_worn(char):
 
 
 def _may_go_below_zero_resist(char):
-    """Whether a piece or a set the build may wear lowers a % resist it asks no minimum of 0 or more on."""
     from chardata.min_stats import get_min_stats
     structure = get_structure(char.game_version)
     minimums = get_min_stats(char)
@@ -226,7 +212,6 @@ _losses = weakref.WeakKeyDictionary()
 
 
 def _resist_losses(structure):
-    """[(% resist stat id, pieces worn, [(item id, level)])] of each piece and set bonus that lowers one, read once per structure."""
     if structure not in _losses:
         resists = {stat.id for stat in _percent_resists(structure)}
         found = []
@@ -243,7 +228,6 @@ def _resist_losses(structure):
 
 
 def _widened_by_the_first_rules(char):
-    """A maximum on a stat a tenth of a characteristic adds to, runes beside a global exo, a roll on a stat its piece lists twice."""
     from chardata.inventory_solver import get_effective_stat_overrides
     from chardata.min_stats import solver_maximums
     version = char.game_version

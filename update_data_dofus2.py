@@ -132,7 +132,7 @@ def extract_notices(lines: list[str]) -> list[str]:
 
 
 def refetch_if_cut_short(raw_dir: Path) -> list[str]:
-    """--no-skip-existing when a cached file does not close its JSON: a download cut short."""
+    """A cached file that does not close its JSON is a download cut short."""
     for name in ("items.json", "breeds.json", "en.json"):
         path = raw_dir / name
         if not path.exists():
@@ -278,7 +278,7 @@ def main() -> None:
                                  "--game-version", "dofus2"], cwd=ITEMSCRAPER)
         step("items/dump", [PY, "get_equipments3.py", "--input-dir", DOFUS2_WORK_DIR, "--dump-output", DOFUS2_DUMP], cwd=ITEMSCRAPER)
         step("items/load-db", [PY, "load_item_db.py", "--game-version", "dofus2"])
-        # Descriptions, recipes, and the ingredient table drops/store reads
+        # drops/store reads the ingredient table this writes
         step("items/obtainment", [
             PY, "store_item_obtainment.py",
             "--game-version", "dofus2",
@@ -343,7 +343,6 @@ def main() -> None:
             PY, "itemscraper/store_spell_reference.py",
             "--game-version", "dofus2", "--tag", version,
         ])
-        # Tooltip for the spells an item names; reads the spell text, no spell level needed
         step("spells/tooltips", [
             PY, "-m", "itemscraper.store_spell_tooltips",
             "--game-version", "dofus2", "--tag", version,
@@ -364,7 +363,6 @@ def main() -> None:
             PY, "itemscraper/store_transcendence_runes.py",
             "--game-version", "dofus2", "--tag", version,
         ])
-        # Monster drops -> item_drops / monster_names in items_dofus2.db (encyclopedia "Dropped by").
         step("drops/transform", [
             PY, "get_monsters.py",
             "--dataset-dir", f"raw/{version}",
@@ -375,7 +373,6 @@ def main() -> None:
             "--drops", "transformed_drops_dofus2.json",
             "--game-version", "dofus2",
         ], cwd=ITEMSCRAPER)
-        # Monster stats per grade -> monster_grades (level range in the encyclopedia)
         step("monsters/grades", [
             PY, "store_dofus2_monster_grades.py",
             "--raw-dir", f"raw/{version}",
@@ -384,7 +381,6 @@ def main() -> None:
             PY, "store_monster_spells.py",
             "--game-version", "dofus2", "--tag", version,
         ], cwd=ITEMSCRAPER)
-        # Craft professions -> item_craft_jobs / job_names ("Crafted by ").
         jobs_file = []
         if not args.from_client:
             # No jobs.json in the release: job ids are stable since 2.44, borrow dofus3's table
@@ -418,7 +414,7 @@ def main() -> None:
         PY, "store_item_corrections.py", "--game-version", "dofus2",
     ], cwd=ITEMSCRAPER)
 
-    # Refresh the runtime-translated strings so makemessages keeps them
+    # So makemessages keeps the runtime-translated strings
     step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER)
 
     if do_images:
@@ -433,7 +429,6 @@ def main() -> None:
         step("resize", [PY, "resize_images.py"])
 
 
-    # Tables that lost rows, items whose row id moved
     step("verify/rebuild", [PY, "check_rebuild.py", "--only", "dofus2"],
          cwd=ITEMSCRAPER)
 

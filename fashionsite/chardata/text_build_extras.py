@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The lines a copied build carries beside its pieces and rolls: sex, TemporiX, weapon element, runes, placed exos."""
 
 import re
 import weakref
@@ -31,7 +30,6 @@ _SHARED_NAMES = weakref.WeakKeyDictionary()
 
 
 def _shared_names(structure, language):
-    """Levels of pieces sharing both a translated name and a slot in this catalogue."""
     from chardata.forgemagie_view import _normalized_text, _search_level, _search_types
     known = _SHARED_NAMES.setdefault(structure, {})
     if language in known:
@@ -58,7 +56,7 @@ def piece_name(structure, language, kind, item):
 
 
 def sex_line(char):
-    """"Sex: Female", None for a male build, which a pasted text is by default."""
+    """A pasted text is a male build by default."""
     return '%s: %s' % (_('Sex'), _('Female')) if char.gender == 1 else None
 
 
@@ -72,7 +70,6 @@ def temporix_line(char, options=None):
 
 
 def weapon_lines(char):
-    """One line per neutral weapon line whose element the build keeps by choice."""
     found = []
     for kind, choice in weapon_forge.read_choice(char.weapon_forge).items():
         found.append(_neutral_line(kind) if choice is None
@@ -81,7 +78,6 @@ def weapon_lines(char):
 
 
 def piece_lines(result_item, exos_are_placed):
-    """The rune and the placed exo of a worn piece, a line each."""
     from chardata.solution_result import dracorune_label, transcendence_label
     found = [transcendence_label(result_item), dracorune_label(result_item)]
     exo = getattr(result_item, 'assumed_exo', None) if exos_are_placed else None
@@ -105,7 +101,6 @@ def _words(line):
 
 @lru_cache(maxsize=None)
 def _lines_of(version):
-    """{normalised line: (what, value)} of the lines a version can write, in the five languages."""
     found = {}
 
     def add(line, what, value):
@@ -132,14 +127,12 @@ def _lines_of(version):
 
 
 def _rune_words(name):
-    """(the words of a rune name less "Rune", True when it holds that word)."""
     words = _ocr_normalize(name).replace('-', ' ').split()
     return ' '.join(word for word in words if word not in ('rune', 'runa')), 'rune' in words or 'runa' in words
 
 
 @lru_cache(maxsize=None)
 def _transcendence_names(version):
-    """{rune name less "Rune": [runes]}, in the five languages."""
     found = {}
     for rune in readable_transcendence_runes(version):
         for name in {_rune_words(name)[0] for name in rune['names'].values()}:
@@ -148,7 +141,6 @@ def _transcendence_names(version):
 
 
 def transcendence_of(text, version):
-    """('transcendence', rune id or None) for a rune named by its value, "TRA +4 Water Damage", or its name; else None."""
     if not readable_transcendence_runes(version):
         return None
     line = _ocr_normalize(text)
@@ -177,7 +169,6 @@ def _stat_words(version):
 
 
 def _rolls_of(text, version):
-    """The {(stat key, value)} a roll line can say, by language."""
     from chardata.text_build_import import _lit_ligne_de_stat
     rolls = [_lit_ligne_de_stat(line, words) for words in _stat_words(version)
              for line in (text, text.replace(' de ', ' '))]
@@ -192,7 +183,6 @@ def _dracorune_names(version):
 
 @lru_cache(maxsize=256)
 def _variants_of(version, item_id):
-    """({words of a variant's line: its key}, {rune name: [keys]}) of a piece, in the five languages."""
     from chardata.solution_result import dracorune_change_label
     runes = readable_runes(version)
     structure = get_structure(version)
@@ -219,7 +209,6 @@ def _variants_of(version, item_id):
 
 
 def _dracorune(line, item, version):
-    """The variant of the piece whose rune and moved lines the text names, else None."""
     by_line, by_name = _variants_of(version, item.id)
     key = by_line.get(_words(line))
     of_the_rune = by_name.get(_ocr_normalize(line.partition(':')[0]), ())
@@ -229,7 +218,7 @@ def _dracorune(line, item, version):
 
 
 def read(line, version, item, under_our_header):
-    """(what, value) of such a line, value None when its piece cannot be told, or None for any other line."""
+    """A value of None means the piece of the line cannot be told."""
     name = _ocr_normalize(line.partition(':')[0])
     if name in _dracorune_names(version) and ':' in line:
         return 'dracorune', _dracorune(line, item, version) if item is not None else None

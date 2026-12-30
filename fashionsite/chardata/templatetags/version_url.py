@@ -9,7 +9,6 @@ register = template.Library()
 
 
 def _hub_or_home(prefix, version_prefix, hub):
-    """The hub when that version serves it, else that version's home."""
     candidate = prefix + version_prefix + hub
     if hub == '/' or is_routed(candidate):
         return candidate
@@ -18,7 +17,6 @@ def _hub_or_home(prefix, version_prefix, hub):
 
 @register.simple_tag(takes_context=True)
 def game_url(context, url_name, *args, **kwargs):
-    """{% url %} prefixed with the current version namespace, with a global URL fallback."""
     game_version = context.get('current_game_version', 'dofus3')
     if ':' not in url_name and game_version != 'dofus3':
         try:
@@ -42,7 +40,6 @@ def shared_spells_slug(char):
 
 @register.simple_tag(takes_context=True)
 def profile_url(context, name):
-    """game_url of a public profile, empty for a stored name the route cannot carry."""
     try:
         return game_url(context, 'user_profile', name)
     except NoReverseMatch:
@@ -51,7 +48,6 @@ def profile_url(context, name):
 
 @register.simple_tag(takes_context=True)
 def guide_url(context, key):
-    """game_url of a guide under its slug in the current language."""
     from django.utils.translation import get_language
     from chardata.guides_content import slug_for
     return game_url(context, 'guide', slug_for(key, get_language()))
@@ -59,7 +55,6 @@ def guide_url(context, key):
 
 @register.simple_tag(takes_context=True)
 def version_switch_href(context, version_key):
-    """The header switcher's link to `version_key` for the current page."""
     prefix = context.get('version_switch_language_prefix', '') or ''
     version_prefix = '' if version_key == 'dofus3' else '/' + version_key
     base_path = context.get('version_switch_base_path', '/') or '/'

@@ -7,8 +7,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Player inventory: folders of owned items, per user and game version."""
-
 import json
 
 from django.contrib import messages
@@ -28,7 +26,6 @@ from chardata.image_store import get_image_url
 from chardata.inventory_changes import note_change
 from chardata.models import InventoryFolder, InventoryItem
 from chardata.roll_limits import encyclopedia_ranges, rolls_out_of_reach
-# Screenshot reader languages with their Tesseract model names, shared with the text import
 from chardata.screenshot_reader import OCR_LANGUAGES, language_options
 from chardata.stat_icons import get_stat_icon_path
 from chardata.translation_util import localized_stat_name, value_with_label
@@ -88,6 +85,7 @@ LOCALIZED_UI = {
         'text_button': 'Add from text',
         'text_hint': 'Paste the item name and its stats, one per line, or type them. Nothing is downloaded; the item name is sent to this site so we can find it in our catalogue.',
         'text_read': 'Read this text',
+        'text_empty': 'Paste or type the text first.',
         'text_placeholder': 'Item name\n201 Vitality\n15 Strength',
         'ocr_out_of_range': 'Outside the encyclopedia range ({min} to {max}). Check this value.',
         'rolls_out_of_reach': 'Not accepted here: {limits}.',
@@ -137,6 +135,7 @@ LOCALIZED_UI = {
         'text_button': 'Ajouter depuis du texte',
         'text_hint': 'Colle le nom de l’objet et ses stats, une par ligne, ou tape-les. Rien n’est téléchargé ; le nom de l’objet est envoyé à ce site pour le retrouver dans notre catalogue.',
         'text_read': 'Lire ce texte',
+        'text_empty': 'Colle ou tape d’abord le texte.',
         'text_placeholder': 'Nom de l’objet\n201 Vitalité\n15 Force',
         'ocr_out_of_range': 'Hors de la fourchette d’encyclopédie ({min} à {max}). Vérifie cette valeur.',
         'rolls_out_of_reach': 'Non accepté ici : {limits}.',
@@ -186,6 +185,7 @@ LOCALIZED_UI = {
         'text_button': 'Añadir desde texto',
         'text_hint': 'Pega el nombre del objeto y sus características, una por línea, o escríbelas. No se descarga nada; el nombre del objeto se envía a este sitio para localizarlo en nuestro catálogo.',
         'text_read': 'Leer este texto',
+        'text_empty': 'Pega o escribe primero el texto.',
         'text_placeholder': 'Nombre del objeto\n201 Vitalidad\n15 Fuerza',
         'ocr_out_of_range': 'Fuera del rango de la enciclopedia ({min} a {max}). Comprueba este valor.',
         'rolls_out_of_reach': 'No se acepta aquí: {limits}.',
@@ -235,6 +235,7 @@ LOCALIZED_UI = {
         'text_button': 'Adicionar a partir de texto',
         'text_hint': 'Cole o nome do item e os seus atributos, um por linha, ou escreva-os. Nada é baixado; o nome do item é enviado a este site para o encontrarmos no nosso catálogo.',
         'text_read': 'Ler este texto',
+        'text_empty': 'Cole ou escreva primeiro o texto.',
         'text_placeholder': 'Nome do item\n201 Vitalidade\n15 Força',
         'ocr_out_of_range': 'Fora do intervalo da enciclopédia ({min} a {max}). Verifique este valor.',
         'rolls_out_of_reach': 'Não aceito aqui: {limits}.',
@@ -284,6 +285,7 @@ LOCALIZED_UI = {
         'text_button': 'Aus Text hinzufügen',
         'text_hint': 'Füge den Namen des Gegenstands und seine Werte ein, einen pro Zeile, oder tippe sie ab. Es wird nichts heruntergeladen; der Name des Gegenstands wird an diese Seite geschickt, damit wir ihn in unserem Katalog finden.',
         'text_read': 'Diesen Text lesen',
+        'text_empty': 'Füge zuerst den Text ein oder tippe ihn ab.',
         'text_placeholder': 'Name des Gegenstands\n201 Vitalität\n15 Stärke',
         'ocr_out_of_range': 'Außerhalb der Enzyklopädie-Spanne ({min} bis {max}). Bitte prüfen.',
         'rolls_out_of_reach': 'Hier nicht angenommen: {limits}.',
@@ -322,7 +324,6 @@ def get_user_folders(user, game_version):
 
 
 def parse_custom_stats(raw, structure, require_object=False):
-    """Validate a {stat_key: value} JSON map; unknown keys / junk dropped."""
     try:
         data = json.loads(raw) if raw else None
     except (TypeError, ValueError, RecursionError):
@@ -342,7 +343,6 @@ def parse_custom_stats(raw, structure, require_object=False):
 
 
 def _custom_stat_lines(structure, item, custom_stats, language):
-    """Display lines for saved rolls, colored against the encyclopedia value."""
     base = {}
     if item is not None:
         for stat_id, stat_value in item.stats:
@@ -366,7 +366,6 @@ def _custom_stat_lines(structure, item, custom_stats, language):
 
 
 def _editor_rows(structure, item, custom_stats, language):
-    """Editable lines: the item's encyclopedia stats plus any saved extra keys (exos)."""
     base = {}
     for stat_id, stat_value in item.stats:
         stat = structure.get_stat_by_id(stat_id)
@@ -408,7 +407,7 @@ _OCR_MANUAL_ALIASES = {
     'en': {'critical': 'ch', 'heal': 'heals'},
     'es': {'critico': 'ch', 'curacion': 'heals'},
     'pt': {'critico': 'ch', 'cura': 'heals',
-           # Names our copied texts used to carry
+           # Older copied texts carry these names
            '% danos corpo a corpo': 'permedam', '% danos distancia': 'perrandam',
            '% danos feiticos': 'perspedam', '% danos armas': 'perweadam'},
     'de': {'kritisch': 'ch', 'heilung': 'heals'},
@@ -416,7 +415,7 @@ _OCR_MANUAL_ALIASES = {
 
 
 def _ocr_normalize(value):
-    """Server twin of the page's JS normalizer."""
+    """Must match the page's JS normalizer"""
     value = strip_accents(value).lower()
     for char in ".'’":
         value = value.replace(char, ' ')
@@ -427,7 +426,6 @@ def _ocr_name_variants(normalized, lang):
     variants = {normalized}
     for old, new in _OCR_ABBREVIATIONS.get(lang, []):
         variants.update(v.replace(old, new) for v in list(variants) if old in v)
-    # Singular forms ("invocations" -> "invocation").
     for variant in list(variants):
         singular = ' '.join(word[:-1] if len(word) > 3 and word.endswith('s')
                             else word for word in variant.split(' '))
@@ -436,7 +434,6 @@ def _ocr_name_variants(normalized, lang):
 
 
 def _ocr_stat_lexicon(structure):
-    """{lang: {normalized stat name: stat key}}, to map OCR'd lines and guess the screenshot's language."""
     lexicon = {}
     for lang, _tess in OCR_LANGUAGES:
         names = []
@@ -487,7 +484,6 @@ def refused_rolls_text(structure, limits):
 
 
 def refused_roll_template():
-    """refused_rolls_text of one roll, its {name} and {max} left for the page to fill."""
     t = _ui_text()
     return t['rolls_out_of_reach'].format(limits=t['roll_limit'])
 
@@ -585,7 +581,6 @@ def inventory(request):
 
 @login_required
 def inventory_folders(request):
-    """JSON folder list for the current game version."""
     game_version = getattr(request, 'game_version', 'dofus3')
     folders = _counted_folders(request.user, game_version)
     return JsonResponse({'folders': _folder_payload(folders)})
@@ -665,7 +660,6 @@ def inventory_folder_delete(request):
 @login_required
 @require_POST
 def inventory_add(request):
-    """Add one owned item to a folder, with optional stats JSON of its real rolls."""
     game_version = getattr(request, 'game_version', 'dofus3')
     structure = get_structure(game_version)
 
@@ -709,7 +703,6 @@ def inventory_add(request):
 @login_required
 @require_POST
 def inventory_update(request):
-    """Replace an owned item's saved rolls with the posted snapshot."""
     inv_id = safe_int(request.POST.get('id'), None)
     row = (InventoryItem.objects
            .filter(id=inv_id, folder__user=request.user,

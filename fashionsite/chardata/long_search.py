@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Every solver search: queued in the database, run by the long_search_worker command, one process per lane."""
 import collections
 import ctypes
 import gc
@@ -27,9 +26,7 @@ from chardata.served_versions import closed_versions
 logger = logging.getLogger(__name__)
 
 BEAT_SECONDS = 10
-#: A running search or a worker lease without a beat for this long is dead
 DEAD_SECONDS = 90
-#: A queued search no page asked about for this long is dropped
 UNSEEN_SECONDS = 600
 KEPT_DAYS = 2
 # High and Max searches per visitor and address per day; one queued or running at a time
@@ -45,16 +42,12 @@ WAKFU_PART = 2
 CHANGE_PLACES = 3
 # A running Wakfu search lets another game's search pass if it came up to this long after
 PASS_SECONDS = 600
-#: Searches of one visitor waiting or running at once
 ACTIVE_PER_VISITOR = 3
-#: Runs a search gets when its worker dies under it, then it fails
 MAX_TRIES = 2
-#: Seconds a search may run past its budget before the worker fails it and exits
 CAP_MARGIN_SECONDS = 60
 EXIT_OVERRUN = 3
 #: The last full Wakfu searches the announced wait is read from, and the fewest that tell one
 PACE_SEARCHES, PACE_LEAST = 20, 3
-#: Seconds a Standard search and a piece change take when the searches ahead are counted
 USUAL_SECONDS, USUAL_CHANGE_SECONDS = 60, 5
 # At 0.4 the solver skips its first stages
 SHARED_SCALE = 0.6
@@ -75,7 +68,6 @@ CHANGE = 'change'
 
 WAKFU = 'wakfu'
 
-#: A lane that runs every search, and one kept for Standard searches
 ANY = 'any'
 STANDARD = 'standard'
 DEFAULT_LANES = 'any,standard'
@@ -96,7 +88,6 @@ def lane_kinds():
 
 
 def lanes_for(scale):
-    """The lanes that run a search of this scale."""
     return [lane for lane, kind in enumerate(lane_kinds()) if kind == ANY or scale <= 1]
 
 
@@ -117,7 +108,6 @@ def _alive_lanes(now=None):
 
 
 def worker_alive(now=None, scale=None):
-    """Whether a lane that runs a search of scale beats; any lane when scale is None."""
     lanes = range(len(lane_kinds())) if scale is None else lanes_for(scale)
     return bool(_alive_lanes(now) & set(lanes))
 
@@ -132,7 +122,6 @@ def visitor_of(request):
 
 
 def answered_at_once(request, char, scale):
-    """Whether a solve of the build's settings now needs no long search: nothing to solve, or remembered as well as scale asks."""
     from chardata.closest_set import current_input
     from chardata.fashion_action import MEMORY, remembered_in_full, settles
     if char.game_version == WAKFU:
@@ -147,7 +136,6 @@ def answered_at_once(request, char, scale):
 
 
 def queue_open(request, now=None):
-    """Whether a search of this visitor can go to the queue: a visitor key and a live lane."""
     return visitor_of(request) is not None and worker_alive(now, 1)
 
 
@@ -158,7 +146,6 @@ def _open_searches():
 
 
 def _room_for(char, active, cap, kept=0):
-    """Whether one more search of the build's game fits among the active ones under a cap, with kept Wakfu places left free."""
     if active.count() >= cap:
         return False
     return (char.game_version != WAKFU
@@ -166,7 +153,6 @@ def _room_for(char, active, cap, kept=0):
 
 
 def _long_allowed(char, visitor, address, now):
-    """Whether the visitor may start a High or Max search of the build now."""
     longs = _open_searches().filter(scale__gt=1)
     if longs.filter(visitor=visitor, state__in=ACTIVE).exists():
         return False
@@ -191,7 +177,6 @@ def active_search(char):
 
 
 def queue(request, char, level, scale, kind=SOLVE, args=None):
-    """(job, None) with the build's active or new search, or (None, why); args say shorter if downgraded."""
     from chardata.fashionista_build_view import _caller
     from chardata.middleware import looks_like_a_robot
     from chardata.search_effort import DEFAULT_EFFORT
@@ -254,7 +239,6 @@ def latest(char):
 
 
 def touch(job, now=None):
-    """Notes that a page still waits for an active search, so it does not expire as unseen."""
     now = now or timezone.now()
     if job.state in ACTIVE and now - job.seen > timedelta(seconds=BEAT_SECONDS):
         LongSearch.objects.filter(pk=job.pk).update(seen=now)
@@ -262,12 +246,10 @@ def touch(job, now=None):
 
 # MySQL deadlock and lock wait timeout
 SWEEP_LOCK_ERRORS = (1213, 1205)
-#: Times the set and the end of a search are written before such an error stops them
 FINISH_TRIES = 3
 
 
 def _swept(update):
-    """Runs one sweep update, skipped when another sweep holds the rows."""
     try:
         with transaction.atomic():
             update()
@@ -282,7 +264,6 @@ def _fail(searches, now):
 
 
 def _stopped(running, now):
-    """Ends running searches whose worker stopped: found at their last beat when their set is on the build, else failed."""
     stored = Q(args__contains=STORED)
     running.update(
         state=Case(When(stored, then=Value(LongSearch.FOUND)), default=Value(LongSearch.FAILED)),
@@ -290,7 +271,6 @@ def _stopped(running, now):
 
 
 def _retry_or_fail(running, now, holder=None, lane=0):
-    """Puts running searches whose worker died back in the queue at their place, failing those past MAX_TRIES runs; none when holder lost the lane."""
     if not running.exists():
         return
 
@@ -304,7 +284,6 @@ def _retry_or_fail(running, now, holder=None, lane=0):
 
 
 def expire(now=None):
-    """Retries searches whose worker stopped beating and fails queued ones nobody will run."""
     now = now or timezone.now()
     _retry_or_fail(LongSearch.objects.filter(state=LongSearch.RUNNING, beat__lt=now - timedelta(
         seconds=DEAD_SECONDS)), now)
@@ -319,7 +298,6 @@ def expire(now=None):
 
 
 def _queued_before(job, grace=0):
-    """The searches queued before this one, or up to grace seconds after it."""
     until = job.created + timedelta(seconds=grace)
     return Q(created__lt=until) | Q(created=until, id__lt=job.id)
 
@@ -332,7 +310,6 @@ def _one_player(row, other):
 
 
 def _kept_apart(row, other):
-    """Whether two Wakfu searches never run at once: two full ones, two piece changes, two of one player."""
     return (row.kind == CHANGE) == (other.kind == CHANGE) or _one_player(row, other)
 
 
@@ -341,7 +318,6 @@ def _row_before(row, other, grace=0):
 
 
 def _next_row(lane, queued, running, now, ran_wakfu=None, ran_change=None):
-    """The queued row the lane starts now by the rules of startable() and _start(); None when there is none."""
     fitting = [row for row in queued if row.scale <= 1 or lane_kinds()[lane] == ANY]
     others = [row for row in fitting if row.game != WAKFU]
     beside = [row for row in running if row.game == WAKFU]
@@ -366,7 +342,6 @@ def _next_row(lane, queued, running, now, ran_wakfu=None, ran_change=None):
 
 
 def _in_starting_order(rows, lanes, now):
-    """The queued rows in the order the lanes start them, when none joins them and each lasts its usual time."""
     def usual(row):
         return USUAL_CHANGE_SECONDS if row.kind == CHANGE else USUAL_SECONDS * row.scale
 
@@ -434,7 +409,6 @@ def ahead_of(job):
 
 
 def wakfu_wait(job, now):
-    """About how many seconds a full Wakfu search still waits, at the pace of the last ones; None when nothing tells."""
     if WAKFU in closed_versions():
         return None
     fulls = LongSearch.objects.filter(char__game_version=WAKFU).exclude(kind=CHANGE)
@@ -454,7 +428,7 @@ def wakfu_wait(job, now):
 
 
 def state_of(job, budget):
-    """What the waiting page polls: nothing but the search's progress."""
+    """Progress only"""
     from chardata.search_extension import EXTENSION_SECONDS
     now = timezone.now()
     expire(now)
@@ -476,7 +450,6 @@ def state_of(job, budget):
 
 
 def hold_lease(holder, lane=0):
-    """Takes or keeps the lane's lease; False while another worker holds it and beats."""
     now = timezone.now()
     taken = (LongSearchLease.objects.filter(pk=_lease_id(lane))
              .filter(Q(holder=holder) | Q(holder='')
@@ -503,19 +476,17 @@ def _wakfu_running():
 
 
 def _same_sort(job):
-    """Piece changes for a piece change, full searches for a full one."""
     return Q(kind=CHANGE) if job.kind == CHANGE else ~Q(kind=CHANGE)
 
 
 def _of_the_players(searches):
-    """The searches of the players of these ones, whether queued before or after they signed in."""
     players = list(searches.values_list('visitor', 'char__owner'))
     return (Q(visitor__in=[visitor for visitor, _owner in players])
             | Q(char__owner__in=[owner for _visitor, owner in players if owner is not None]))
 
 
 def _wakfu_in_the_way(job):
-    """The running Wakfu searches this one waits for: one full search and one piece change run at once, of two players."""
+    """One full Wakfu search and one piece change run at once, of two players"""
     return _wakfu_running().filter(
         _same_sort(job) | _of_the_players(LongSearch.objects.filter(pk=job.pk)))
 
@@ -529,13 +500,11 @@ def _ran_wakfu_last(lane):
 
 
 def _ran_change_last(lane):
-    """Whether the lane's last Wakfu search was a piece change."""
     return _ran_last(lane).filter(char__game_version=WAKFU).values_list(
         'kind', flat=True).first() == CHANGE
 
 
 def _wakfu_in_turn(waiting, lane):
-    """The Wakfu searches the lane may start: piece changes and full searches alternate."""
     queued = (LongSearch.objects.filter(state=LongSearch.QUEUED, char__game_version=WAKFU)
               .order_by('created', 'id'))
     full = queued.exclude(kind=CHANGE).first()
@@ -555,7 +524,6 @@ def _waiting(lane):
 
 
 def startable(lane):
-    """The queued searches the lane may start now, in order."""
     waiting = _waiting(lane)
     turns = list(waiting.exclude(char__game_version=WAKFU).order_by('created', 'id')[:10])
     if WAKFU in closed_versions():
@@ -570,7 +538,6 @@ def startable(lane):
 
 
 def _start(job, lane, now, holder=None):
-    """Whether the queued search is now the lane's, job then holding this run of it; a Wakfu search never starts beside one in its way, nor beside any before the other games had their turn."""
     is_wakfu = Char.objects.filter(pk=job.char_id, game_version=WAKFU).exists()
     taken = {'state': LongSearch.RUNNING, 'lane': lane, 'started': now, 'beat': now,
              'tries': job.tries + 1}
@@ -596,7 +563,6 @@ def _start(job, lane, now, holder=None):
 
 
 def claim_next(lane=0, holder=None):
-    """The next queued search the lane runs, now running there; None when there is none, or when holder lost the lane."""
     now = timezone.now()
     expire(now)
     left = Q(lane=lane) | Q(lane__isnull=True) if lane == 0 else Q(lane=lane)
@@ -617,7 +583,6 @@ def prune(now=None):
 
 
 def release(holder, job_id=None, lane=0, tries=None):
-    """Hands the lane to the next worker, failing the search this one leaves unfinished."""
     now = timezone.now()
     if job_id is not None:
         running = LongSearch.objects.filter(pk=job_id, state=LongSearch.RUNNING)
@@ -628,7 +593,7 @@ def release(holder, job_id=None, lane=0, tries=None):
 
 
 def boot():
-    """At container start no worker runs yet: frees the leases, queues again what was running and drops old rows."""
+    """Run when the container starts, while no worker runs yet"""
     now = timezone.now()
     _retry_or_fail(LongSearch.objects.filter(state=LongSearch.RUNNING), now)
     closed = LongSearch.objects.filter(char__game_version__in=closed_versions())
@@ -643,7 +608,7 @@ class _Session(dict):
 
 
 def _stand_in(char):
-    """A request for the worker's solve: the build's owner, no cookie, no address."""
+    """Carries the build's owner, no cookie and no address"""
     request = HttpRequest()
     request.game_version = char.game_version
     request.session = _Session()
@@ -657,17 +622,14 @@ def _stand_in(char):
 
 
 def this_run(job):
-    """The job's row while the run this worker started lasts, nothing once another worker has it."""
     return LongSearch.objects.filter(pk=job.pk, state=LongSearch.RUNNING, tries=job.tries)
 
 
 def mark_stored(job):
-    """Whether this run of the search still lasts, then marked in the transaction that writes its set."""
     return this_run(job).update(args=json.dumps(dict(job_args(job), stored=True), sort_keys=True))
 
 
 def _written(write):
-    """What a short write answers, tried again when MySQL ends it on a deadlock or a lock wait."""
     for left in range(FINISH_TRIES - 1, -1, -1):
         try:
             return write()
@@ -682,7 +644,6 @@ def _finish(job, state, failure=''):
 
 
 def _with_note(args, answer):
-    """The args of a search, with what the redirect that ends it says after the address."""
     note = (getattr(answer, 'url', None) or '').partition('?')[2]
     return json.dumps(dict(args, note=note) if note else args, sort_keys=True)
 
@@ -700,7 +661,6 @@ def _input_key(char):
 
 
 def _unchanged(job, char, key, current):
-    """Whether the build is still the one the job started on: there, same owner, same solve input, best turn, safeguard and forge, job still in this run."""
     if current is None or current.deleted or current.owner_id != char.owner_id:
         return False
     if not this_run(job).exists():
@@ -709,7 +669,6 @@ def _unchanged(job, char, key, current):
 
 
 def _scale_now(job, char):
-    """The scale the job's solve runs at: less than Standard for a Wakfu one others wait behind."""
     if (char.game_version == WAKFU and job.scale <= 1 and LongSearch.objects.filter(
             state=LongSearch.QUEUED, char__game_version=WAKFU).exclude(kind=CHANGE).exists()):
         return SHARED_SCALE
@@ -717,7 +676,6 @@ def _scale_now(job, char):
 
 
 def _solve(job, request, char, args, store, fresh):
-    """The job's solve, by kind, answered like the request that ran it before: a redirect."""
     from chardata import fashion_action
     from chardata.closest_set import current_input, input_mark
     if char.game_version == WAKFU and job.kind != SOLVE:
@@ -747,7 +705,6 @@ def _solve(job, request, char, args, store, fresh):
 
 
 def _failures_key(char):
-    """The session entry the failure page of the build's game reads."""
     if char.game_version == WAKFU:
         from chardata.wakfu_solution_view import FAILURES
         return FAILURES
@@ -756,7 +713,6 @@ def _failures_key(char):
 
 
 def free_other_versions(version):
-    """Drops the pooled models and item structures of every version but this one and the default."""
     from fashionistapulp.game_versions import DEFAULT_VERSION
     from fashionistapulp.model_pool import drop_models_except
     from fashionistapulp.structure import drop_structures_except
@@ -780,7 +736,6 @@ def _give_back_freed_memory():
 
 
 def run(job, free_versions=False):
-    """Solves the job's build with its scale, then stores the outcome on the job, unless the build changed meanwhile."""
     from chardata.fashion_action import _store_set
     from chardata.search_extension import extend
     from chardata.util import version_reverse
@@ -863,13 +818,11 @@ def run(job, free_versions=False):
 
 
 def without_set(char):
-    """The build's last search when it gave no set; one for the closest set decides nothing."""
     job = LongSearch.objects.filter(char=char).exclude(kind=CLOSEST).order_by('-id').first()
     return job if job is not None and job.state == LongSearch.NO_SET else None
 
 
 def hand_failure_to(request, char, job):
-    """Puts the job's failure on this visitor's session, where the failure page reads it."""
     from chardata.closest_set import KEPT_SECONDS
     try:
         entry = json.loads(job.failure) if job.failure else None
@@ -924,8 +877,6 @@ def stop_solver():
 
 
 class _Beat(threading.Thread):
-    """Keeps the job and the lease alive while the search runs, and ends a search that overruns its cap."""
-
     def __init__(self, holder, job, clock=time.monotonic):
         super().__init__(daemon=True)
         self.holder = holder
@@ -946,7 +897,6 @@ class _Beat(threading.Thread):
             connection.close()
 
     def tick(self):
-        """One beat; False once the search overran its cap, which fails it, stops the solver and ends the process."""
         if self.clock() > self.ends:
             self.overrun()
             return False
@@ -976,7 +926,6 @@ class _Beat(threading.Thread):
 
 
 def _record_threads(job, granted):
-    """Stores on job the most CBC threads one of its solves was given."""
     if not granted:
         return
     try:
@@ -990,7 +939,6 @@ class PlannedStop(SystemExit):
 
 
 def work_once(holder, lane=0, free_versions=False):
-    """Runs the lane's next queued search if this worker holds the lane's lease; True when one ran."""
     close_old_connections()
     if lane >= len(lane_kinds()) or not hold_lease(holder, lane):
         return False

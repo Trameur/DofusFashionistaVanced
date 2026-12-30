@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The runes, sublimations and aptitudes a player sets by hand on a solved Wakfu build."""
-
 import collections
 import copy
 import hashlib
@@ -45,7 +43,6 @@ _AT_POSITION = re.compile(r' in ([A-Z_0-9]+) fails ')
 
 
 def snapshot(result, level, class_id=None, battleground=False):
-    """The plain dict of a WakfuResult this module reads back."""
     worn = result.worn
     landing = collections.defaultdict(dict)
     landed = {}
@@ -79,7 +76,6 @@ def _spread_indexes(structure, item):
 
 
 def from_solution(structure, solution):
-    """The snapshot of a chardata.wakfu_solution.WakfuSolution, which holds the same facts."""
     landing = collections.defaultdict(dict)
     landed = collections.defaultdict(list)
     for position, _item, _key, _value, names in solution.spread:
@@ -109,12 +105,11 @@ def from_solution(structure, solution):
 
 
 def store_result(char, result):
-    """Put a snapshot in the column of the build's result, without saving the row."""
+    """Does not save the row."""
     char.minimal_solution = pickle.dumps(result)
 
 
 def stored_result(char):
-    """The snapshot of a build's result, or None. The one place that knows where it is kept."""
     found = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     if isinstance(found, dict):
         whole = found.get('version') == RESULT_VERSION and RESULT_FIELDS <= set(found)
@@ -135,13 +130,11 @@ def stored_result(char):
 
 
 def fingerprint(snap):
-    """Names the pieces, the level and the class the choices were made for."""
     text = json.dumps([snap['level'], snap['class_id'], sorted(snap['worn'].items())])
     return hashlib.sha256(text.encode('ascii')).hexdigest()[:16]
 
 
 def revision(snap, char=None):
-    """The result the workshop displayed, including choices that can change on the same pieces."""
     if char is not None and (held := _held(char)):
         snap = dict(snap, manual=held)
     return hashlib.sha256(json.dumps(snap, sort_keys=True).encode('ascii')).hexdigest()
@@ -160,7 +153,6 @@ def _held(char):
 
 
 def _saved(char, snap):
-    """The player's Choices for this result, None when none are kept or they do not read back."""
     held = _held(char)
     if held.get('result') != fingerprint(snap):
         return None
@@ -178,7 +170,6 @@ def is_edited(char, snap):
 
 
 def choices_of(char, snap):
-    """The player's choices, or the solver's when none are saved for this result."""
     return _saved(char, snap) or solver_choices(snap)
 
 
@@ -204,7 +195,6 @@ def _plain(snap, choices):
 
 
 def _still(char, snap):
-    """Check the set and the hand edits again on the locked row."""
     expected = revision(snap, char)
 
     def check(row):
@@ -251,7 +241,6 @@ def _sockets(mine, solved, found, cap):
 
 
 def _with_enchantment(choices, position, enchantment, solved, solves, cap):
-    """Leave the new search's choices where the player changed nothing."""
     parts = [dict(part) for part in choices[:3]]
     if solves[0]:
         enchantment[0] = _sockets(enchantment[0], solved[0], parts[0].get(position), cap)
@@ -265,14 +254,12 @@ def _with_enchantment(choices, position, enchantment, solved, solves, cap):
 
 
 def _place_of(worn, position, ident):
-    """The slot that holds a piece, its own first: a ring may have changed hands."""
     if worn.get(position) == ident:
         return position
     return next((place for place, held in worn.items() if held == ident), None)
 
 
 def _carried(structure, before, held, after, solves, points_fit, cap):
-    """(Choices, what was kept, whether something was lost): the player's changes moved to another set."""
     solved, choices = solver_choices(before), solver_choices(after)
     kept, lost = [], False
 
@@ -303,7 +290,6 @@ def _carried(structure, before, held, after, solves, points_fit, cap):
 
 
 def _asks_otherwise(before, saved, asked, cap):
-    """What setup now overrides. For older edits only the search tells us what was off."""
     off = saved.get('off')
     if off is None:
         off = {name for name in ('runes', 'sublimations', APTITUDES) if not before[name]}
@@ -319,7 +305,6 @@ def _asks_otherwise(before, saved, asked, cap):
 
 
 def drop_the_story(char):
-    """For a copy of a build the caller saves: keeps the set-making changes, drops older sets."""
     solution = wakfu_solution.read(char)
     if solution is not None and (solution.earlier or solution.pushed_out):
         solution.earlier = solution.pushed_out = None
@@ -337,7 +322,7 @@ def drop_the_story(char):
 
 
 def carry(char, solution):
-    """Moves the player's changes to the replacing set, in char.options alone; the caller saves."""
+    """Changes char.options only; the caller saves."""
     before = stored_result(char)
     held = _saved(char, before) if before else None
     if held is None:
@@ -372,7 +357,7 @@ def carry(char, solution):
 
 
 def swap(char, solution):
-    """Files the set among earlier ones and returns the changes to the new one, in char.options alone."""
+    """Changes char.options only; the caller saves."""
     before = wakfu_solution.read(char)
     if before is None or before.item_per_slot == solution.item_per_slot:
         return
@@ -391,19 +376,16 @@ def swap(char, solution):
 
 
 def after_search(char, solution):
-    """(what a search kept of the player's changes, whether some were left out), or None."""
     held = _held(char)
     snap = stored_result(char)
     if not held or snap is None:
         return None
     if held.get('result') == fingerprint(snap):
         return (tuple(held['kept']), bool(held.get('lost'))) if held.get('kept') else None
-    # An exchange says by itself that it chooses everything again
     return None if solution.origin == wakfu_solution.EDITED else ((), True)
 
 
 def worn_items(structure, snap):
-    """{position: item} of the pieces the catalogue still has."""
     found = {position: structure.get_item_by_id(ident)
              for position, ident in snap['worn'].items()}
     return {position: item for position, item in found.items() if item is not None}
@@ -420,7 +402,6 @@ def _mapping(given):
 
 
 def parse(structure, snap, payload):
-    """The Choices of a request body; ValueError when its shape is not one the editor sends."""
     worn = worn_items(structure, snap)
     payload = _mapping(payload)
     runes = {}
@@ -455,7 +436,6 @@ def parse(structure, snap, payload):
 
 
 def _kept(given, check):
-    """({key: value} that breaks no rule, [(key, rule)]) adding one choice at a time."""
     kept = {}
     broken = []
     for key, value in sorted(given.items()):
@@ -468,7 +448,6 @@ def _kept(given, check):
 
 
 def judge(structure, snap, choices):
-    """(Choices that break no rule of their own, [Problem] of the ones left out)."""
     worn = worn_items(structure, snap)
     held = {position: [item] for position, item in worn.items()}
     problems = []
@@ -543,7 +522,6 @@ def _build(structure, snap, choices):
 
 
 def _set_problems(structure, snap, worn, build, landing):
-    """{(rule, text)} of what the whole set breaks with these choices."""
     worn.spread_landing = build.where_the_spread_lands(worn, landing)
     return wakfu_legality.violations(
         structure, snap['level'], worn, class_id=snap['class_id'], aptitudes=worn.aptitudes,
@@ -551,7 +529,6 @@ def _set_problems(structure, snap, worn, build, landing):
 
 
 def read(structure, snap, choices):
-    """The Reading of a set of choices; a choice breaking a rule counts for nothing."""
     kept, problems = judge(structure, snap, choices)
     build = _build(structure, snap, kept)
     worn = _worn_set(structure, snap, kept)
@@ -573,7 +550,6 @@ def read(structure, snap, choices):
 
 
 def edited_solution(structure, char, solution):
-    """The build's WakfuSolution with the player's enchantment in place of the solver's."""
     snap = stored_result(char)
     if snap is None:
         return solution
@@ -621,7 +597,6 @@ def edited_solution(structure, char, solution):
 
 
 def fitting_patterns(sockets):
-    """The patterns of the normal sublimations that these sockets hold, in their order."""
     block = wakfu_sublimations.load()
     if block is None:
         return []

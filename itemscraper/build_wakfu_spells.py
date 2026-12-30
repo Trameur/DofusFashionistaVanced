@@ -24,10 +24,10 @@ except ImportError:
 
 HERE = Path(__file__).resolve().parent.parent
 
-# French decides which spells exist and what they do; see the docstring.
+# French decides which spells exist and what they do
 AUTHORITY = 'fr'
 
-# The same vocabulary the harvester uses to tell a damage row from a heal.
+# Same damage words as get_spells_wakfu.py
 DAMAGE_WORDS = frozenset((
     'dommage', 'dommages', 'damage', 'damages',
     'dano', 'danos', 'daño', 'daños'))
@@ -37,8 +37,7 @@ HEAL_WORDS = frozenset((
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 FALLBACK = {'de': 'en'}
 
-# The level whose text is kept. 708 of 715 spells say the same thing at every
-# level, so any would do; the top one is the one a finished character reads.
+# Level whose text is kept, the one a finished character reads
 SHOWN_AT = '245'
 
 # What the patch notes changed where the French page agrees; 'lands': some damage lands on every cast
@@ -181,7 +180,6 @@ def build(db_path, raw_dir):
 
 
 def noted_for(build):
-    """{spell id: what the tables must hold} from the patch notes of `build`."""
     for version, spells in NOTED.items():
         if build == version or build.startswith(version + '.'):
             return version, spells
@@ -189,7 +187,6 @@ def noted_for(build):
 
 
 def noted_mismatches(conn, build):
-    """One line per figure the tables hold against the patch notes of `build`."""
     version, spells = noted_for(build)
     out = []
     for spell_id, noted in sorted(spells.items()):

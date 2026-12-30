@@ -83,7 +83,6 @@ def committed_bytes(path, rev='HEAD'):
 
 
 def _items_columns(text):
-    """Column names of the items table, in order, from the dump's own schema."""
     start = text.find('CREATE TABLE "items" (')
     if start < 0:
         return []
@@ -105,7 +104,7 @@ def _unquote(value):
 
 
 def _sql_values(payload):
-    """Split an INSERT payload on top-level commas; item names hold commas and doubled quotes."""
+    """Item names hold commas and doubled quotes."""
     values, buffer, quoted, i = [], [], False, 0
     while i < len(payload):
         char = payload[i]
@@ -133,7 +132,6 @@ def _sql_values(payload):
 
 
 def read_committed(version, rev='HEAD'):
-    """{table: row count}, {(ankama_id, name): id} and the removed ids as that revision has them."""
     raw = committed_bytes(COMMITTED[version], rev)
     if raw is None:
         return None, None, None
@@ -187,7 +185,6 @@ def read_db(path):
 
 
 def read_legacy_ids(path):
-    """{old id: item} the database resolves retired ids through."""
     connection = sqlite3.connect('file:%s?mode=ro' % path, uri=True)
     try:
         if connection.execute(
@@ -201,7 +198,6 @@ def read_legacy_ids(path):
 
 
 def weapon_row_counts(path):
-    """(weapon_ap rows, weapon_range rows) of a database; a missing table counts 0."""
     connection = sqlite3.connect('file:%s?mode=ro' % path, uri=True)
     try:
         counts = []
@@ -219,7 +215,6 @@ def weapon_row_counts(path):
 
 
 def newly_hidden(was_items, was_removed, now_items, now_removed, legacy):
-    """Names of the pieces shown before that the database now hides or lacks."""
     shown = set(now_items.values()) - now_removed
     return sorted(key[1] for key, before in was_items.items()
                   if before not in was_removed

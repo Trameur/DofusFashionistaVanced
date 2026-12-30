@@ -44,7 +44,6 @@ logger = logging.getLogger(__name__)
 
 
 def exo_points_shown(options, worn_exos):
-    """The stat keys the page adds one exo point to on a version without exos per piece."""
     shown = set()
     if options.get('ap_exo') or 'ap' in worn_exos:
         shown.add('ap')
@@ -56,12 +55,10 @@ def exo_points_shown(options, worn_exos):
 
 
 def sets_equipped_text(cap):
-    """"Number of sets equipped < 2" for a cap of 1."""
     return _('Number of sets equipped < %(limit)s') % {'limit': cap + 1}
 
 
 def or_conditions_text(branches):
-    """"AP < 12 or MP < 6": a branch holds when all its gates do, a piece needs one branch."""
     structure = get_structure()
 
     def gate_text(stat_key, is_max, value):
@@ -74,12 +71,10 @@ def or_conditions_text(branches):
 
 
 def wisdom_per_ap_mp_dodge_point(game_version):
-    """Wisdom behind one point of AP/MP dodge and of AP/MP reduction."""
     return 4 if main_game(game_version) == 'retro' else 10
 
 
 def characteristic_passives(game_version):
-    """(stat, characteristic, points per step, gain) for Dodge, Lock, Prospecting, Pods."""
     if main_game(game_version) == 'touch':
         return (('dodge', 'cha', 10, 1), ('lock', 'agi', 10, 1))
     return (('dodge', 'agi', 10, 1), ('lock', 'agi', 10, 1),
@@ -87,20 +82,16 @@ def characteristic_passives(game_version):
 
 
 def level_prospecting(game_version, level):
-    """Prospecting from the level alone, a third of it on Touch."""
     return level // 3 if main_game(game_version) == 'touch' else 0
 
 
 class ModelResultMinimal():
 
-    # {stat key: exos to forge}, from a Retro solve; older pickles lack it
+    # Class defaults: stored pickles can lack these attributes
     exo_assumed = None
-    # Older pickles lack it: their option counted the owned exos worn
     exo_option_tops_owned = False
-    # {slot: (item id, variant key)} of the draconized pieces; older pickles lack it
     dracorunes = None
     transcendences = None
-    # {slot: (item id, stat key)} of the exos a solve placed; None where the options give the points
     placed_exos = None
 
     def __init__(self, item_per_slot, input_, stats):
@@ -133,7 +124,6 @@ class ModelResultMinimal():
                 continue
             item_type = structure.get_type_name_by_id(item.type)
         
-            # Define slot
             slot = None
             for open_slot in open_slots:
                 if locked_slots.get(open_slot, None) == item.id:
@@ -177,7 +167,6 @@ class ModelResultMinimal():
         return minimal
 
     def place_additions(self, dracorunes, picks, exos, locks):
-        """Places what place_dracorunes and place_transcendences take, a lock of {option: {slot: value}} on its own slot when the others still fit."""
         pinned = {name: found if isinstance(found, dict) else {} for name, found in locks.items()}
         pins, last_first = {}, False
         if any(pinned.values()):
@@ -191,7 +180,6 @@ class ModelResultMinimal():
             self.place_transcendences(picks, exos, pins)
 
     def place_dracorunes(self, runes, locked=None, last_first=False):
-        """runes is [(item id, variant key)] per copy: each takes the slot locked {slot: key} gives, else the next of its item, the last with last_first."""
         placed = {}
         slots = slots_for(get_current_game_version())
         left = sorted(runes, key=repr)
@@ -213,7 +201,6 @@ class ModelResultMinimal():
         self.dracorunes = placed or None
 
     def place_transcendences(self, picks, exos=None, locks=None):
-        """picks [(worn ids that fit, rune id, stat key)] and exos [(ids, stat key)] each take their own slot; returns those left unplaced."""
         owner, entries, unplaced, _kept = self._matched(picks, exos, locks or {})
         for pick in unplaced:
             logger.error('No worn piece can take the %s on %s',
@@ -226,7 +213,6 @@ class ModelResultMinimal():
         return unplaced
 
     def _matched(self, picks, exos, locks):
-        """({slot: index of its entry}, the picks then the exos, those left out, how many locks hold)."""
         ordered = sorted(picks, key=lambda pick: (pick[1], sorted(pick[0])))
         exo_picks = sorted(exos or (), key=lambda pick: (pick[1], sorted(pick[0])))
         slots = slots_for(get_current_game_version())
@@ -284,7 +270,6 @@ class ModelResultMinimal():
                    None)
     
     def update_base_stats(self, stats, scrolled):
-        #if self.input.get('origin', None) == 'from_scratch':
         self.stats = {}
         for stat in stats:
             self.stats[STAT_NAME_TO_KEY[stat]] = stats[stat]
@@ -297,7 +282,6 @@ MOUNT_ID_OFFSET = 1000000
 
 
 def get_item_in_slot(structure, item_id, slot):
-    """The item a stored build meant for this slot, or None."""
     item = structure.get_item_by_id(item_id)
     if item is not None:
         return item
@@ -321,7 +305,6 @@ def _readable_runes():
 
 
 def _dracorune_in_slot(slot, item, wanted, runes):
-    """(variant key, runes) when the slot still holds the item its saved rune was on, else None."""
     if wanted is None:
         return None
     try:
@@ -339,7 +322,6 @@ def _dracorune_in_slot(slot, item, wanted, runes):
 
 
 def _readable_transcendence_runes():
-    """{id: rune} of the current version's transcendence runes, None when its file cannot be read."""
     version = get_current_game_version()
     try:
         return {rune['id']: rune for rune in load_transcendence_runes(version)}
@@ -349,7 +331,6 @@ def _readable_transcendence_runes():
 
 
 def _transcendence_in_slot(slot, item, wanted, runes, dracorune_key):
-    """The saved rune when its slot holds the item, the version has the rune and the slot's Dracorune leaves its stat alone, else None."""
     if wanted is None:
         return None
     try:
@@ -432,7 +413,6 @@ def model_result_from_minimal(minimal, stat_overrides=None, forge_choice=None):
 
 
 def _place_saved_exos(result, saved):
-    """Puts each saved exo back on its piece when its slot still holds it and the piece still has no line of its stat."""
     for result_item in result.item_list:
         entry = saved.get(result_item.slot) if result_item.item_added else None
         if entry is None:
@@ -453,12 +433,9 @@ class ModelResult():
 
     exo_assumed = None
     exo_option_tops_owned = True
-    # True when each exo point is the one a worn piece carries, see placed_exos
     exos_are_placed = False
     forge_choice = None
-    # {stat key: its cap and what the total loses to it}, set by get_stats_total
     stat_caps = None
-    # {stat key: exo points worn}, on exo_per_item versions
     exo_points = None
     # The character wearing it; None leaves level, class, sex and name unchecked
     wearer = None
@@ -482,24 +459,20 @@ class ModelResult():
         self.stats_total = None
 
     def _worn(self, item, stat_overrides):
-        """The piece as this build wears it: shiny on a TemporiX build."""
         options = (self.input or {}).get('options') if isinstance(
             self.input, dict) else None
-        # stat_overrides is the whole build's {item id: rolls}
         overridden = (item is not None and bool(stat_overrides)
                       and item.id in stat_overrides)
         return as_worn(item, get_structure(), options, overridden=overridden)
 
     def add_item_at_slot(self, item, slot, stat_overrides=None, dracorune=None,
                          transcendence=None):
-        """dracorune is (variant key, runes data) for a draconized piece, transcendence the rune dict of a transcended one."""
         self._add_result_item_at_slot(
             slot, ModelResultItem(self._worn(item, stat_overrides),
                                   stat_overrides, dracorune, transcendence))
 
     @property
     def dracorunes(self):
-        """{slot: (item id, variant key)} of the draconized pieces worn, or None."""
         runes = {result_item.slot: (result_item.id, result_item.dracorune['key'])
                  for result_item in self.item_list
                  if result_item.item_added and result_item.dracorune}
@@ -507,7 +480,6 @@ class ModelResult():
         
     @property
     def transcendences(self):
-        """{slot: (item id, rune id)} of the transcended pieces worn, or None."""
         runes = {result_item.slot: (result_item.id, result_item.transcendence_rune['id'])
                  for result_item in self.item_list
                  if result_item.item_added and result_item.transcendence_rune}
@@ -515,7 +487,6 @@ class ModelResult():
 
     @property
     def placed_exos(self):
-        """{slot: (item id, stat key)} of the exos placed on the pieces worn, None where the exo options give the points."""
         if not self.exos_are_placed:
             return None
         return {result_item.slot: (result_item.id, result_item.assumed_exo)
@@ -543,7 +514,6 @@ class ModelResult():
         self.sets.append(ModelResultSet(item_set, number_of_items))
         
     def add_all_sets(self, built=None):
-        """Reads the sets worn; built keeps the ones already read, by set and number of pieces."""
         self.sets = []
         self.one_piece_sets = []
         structure = get_structure()
@@ -600,7 +570,6 @@ class ModelResult():
         return self.stats_gear
 
     def exo_keys_counted(self):
-        """The stats given one exo point for the whole build, by an option or a worn piece."""
         worn_exos = set()
         for result_item in self.item_list:
             if result_item.item_added:
@@ -612,7 +581,6 @@ class ModelResult():
         return shown - ({'mp'} if self.wears_the_exo_gelano() else set())
 
     def exo_holders(self):
-        """{stat key: the worn piece holding its one exo point}: the exo Gelano, a placed exo, then a piece without a malus first."""
         ranked = {}
         for result_item in self.item_list:
             if not result_item.item_added:
@@ -630,7 +598,6 @@ class ModelResult():
         return holders
 
     def typed_exos(self, result_item):
-        """The exo points typed on a worn piece, without those another piece or an option keeps from its malus."""
         typed = getattr(result_item, 'exo_overrides', None) or {}
         if not typed or exo_per_item(get_current_game_version()):
             return typed
@@ -641,7 +608,6 @@ class ModelResult():
                 or (key not in by_option and holders[key] is result_item)}
 
     def shown_overrides(self, stat_overrides):
-        """stat_overrides without the exo points typed_exos leaves out or a placed exo gives, the others one point above the piece's own value."""
         shown = {item_id: dict(rolls) for item_id, rolls in stat_overrides.items()}
         kept = {(result_item.id, key) for result_item in self.item_list if result_item.item_added
                 for key in self.typed_exos(result_item)
@@ -658,7 +624,6 @@ class ModelResult():
         return shown
 
     def wears_the_exo_gelano(self):
-        """Whether the build takes its one MP exo from Gelano (#1) and wears it."""
         if (self.input.get('options') or {}).get('mp_exo') != 'gelano':
             return False
         gelano = get_structure().get_item_by_name('Gelano (#1)')
@@ -666,7 +631,6 @@ class ModelResult():
                                           for item in self.item_list)
 
     def _count_exos_per_piece(self):
-        """One point per exo a worn piece holds, owned or assumed."""
         self.place_assumed_exos()
         self.exo_points = {key: 0 for key, _option in EXO_OPTIONS}
         for result_item in self.item_list:
@@ -679,7 +643,6 @@ class ModelResult():
         return self.exo_points
 
     def place_assumed_exos(self):
-        """Puts each exo to forge on a free forgeable piece, AP first, in slot order."""
         options = self.input['options']
         if self.exo_assumed is not None:
             targets = [(key, self.exo_assumed.get(key, 0)) for key, _option in EXO_OPTIONS]
@@ -737,12 +700,11 @@ class ModelResult():
                                          + self.stats_total['agi'])
             self.stats_total['hp'] = self.stats_total['vit'] + self.input['char_level'] * 5 + 50 + self.stats_total['hp']
             caps = {}
-            # Raw caps, Retro has no AP/MP/Range cap; the game's % resist cap is in model.py
+            # Retro has no AP, MP or Range cap; the % resist cap is in model.py
             for stat_name, cap in get_stat_maximum(
                     version, temporix=temporix_is_on(
                         self.input.get('options'), version)).items():
                 caps[STAT_NAME_TO_KEY.get(stat_name)] = cap
-            # Apply active set caps (e.g. 6-piece Cire Momore caps MP/Summon/Range)
             for result_set in self.sets:
                 for stat_key, _stat_name, max_cap in result_set.get_max_caps():
                     caps[stat_key] = min(caps.get(stat_key, max_cap), max_cap)
@@ -760,7 +722,7 @@ class ModelResult():
         return self.stats_total
         
     def place_item(self, item, slot, stat_overrides=None, dracorune=None, transcendence=None):
-        """Wears item in slot and leaves the sets and the stats as they were, see switch_item."""
+        """Leaves the sets and the stats as they were, see switch_item."""
         result_item = ModelResultItem(self._worn(item, stat_overrides),
                                       stat_overrides, dracorune, transcendence)
         result_item.set_slot(slot)
@@ -776,7 +738,6 @@ class ModelResult():
         return result_item
 
     def switch_item(self, item, slot, stat_overrides=None, dracorune=None, transcendence=None):
-        """Wears item in slot with the chosen additions."""
         result_item = self.place_item(item, slot, stat_overrides, dracorune, transcendence)
         s = get_structure()
         type_name = SLOT_NAME_TO_TYPE.get(slot)
@@ -840,7 +801,6 @@ class ModelResult():
                     or type_name == 'Ring' and not get_game_version(s.game_version).rings_can_double)
 
     def _same_pieces(self, item_type_id):
-        """[(name, pieces)] of the pieces of a type worn more than once, the branches of an OR item together."""
         s = get_structure()
         by_name = {}
         for item in self.items.get(s.get_type_name_by_id(item_type_id), ()):
@@ -863,7 +823,6 @@ class ModelResult():
         return violations
 
     def refused_in(self, slot):
-        """A function telling whether the pieces worn in the other slots make the game refuse an item in this one."""
         s = get_structure()
         others = [worn for worn in self.item_list if worn.item_added and worn.slot != slot]
         taken = {s.get_or_item_name(worn.name) for worn in others
@@ -973,11 +932,9 @@ class ModelResult():
         return sum(item_set.number_of_items - 1 for item_set in self.sets) <= cap
     
     def check_sets_equipped(self, cap):
-        """Whether at most cap sets have two pieces or more worn."""
         return len(self.sets) <= cap
 
     def _or_conditions_violation(self, item):
-        """The piece's OR conditions when no branch holds, else None."""
         branches = getattr(item, 'or_conditions', None)
         if not branches:
             return None
@@ -995,7 +952,6 @@ class ModelResult():
         return violation
 
     def not_on_its_servers(self, item):
-        """Whether a TemporiX-only piece is worn outside TemporiX mode."""
         structure = get_structure()
         return (item.id in temporix_only_item_ids(structure)
                 and not temporix_is_on(self.input.get('options'), structure.game_version))
@@ -1023,7 +979,6 @@ class ModelResult():
                 + self._get_min_violations(min_stats)
                 + self._get_weird_violations()
                 + self._get_removed_item_violations())
-#                + self._get_shield_violation())
     
     def get_violations_on_item(self, item):
         violations = []
@@ -1122,7 +1077,6 @@ class ModelResultItem():
                 self.removed = any_or_item.removed
             else:
                 self.removed = item.removed
-#            self.is_one_handed = item.is_one_handed
             self.slot = None
             if get_supported_language() in item.localized_names:
                 self.localized_name = item.localized_names[get_supported_language()]
@@ -1146,7 +1100,6 @@ class ModelResultItem():
             self.own_not_worn_with = tuple(getattr(item, 'own_not_worn_with', ()))
             self.sexes = tuple(getattr(item, 'sexes', ()))
             self.names = tuple(getattr(item, 'names', ()))
-            # Shiny TemporiX copy: same name, golden slot in game
             self.shiny = bool(getattr(item, 'shiny', False))
     
             self.stats = {}
@@ -1203,7 +1156,6 @@ class ModelResultItem():
             translated_flags = flag_lines(getattr(item, 'flags', []))
             localized_extras, folded = fold_spell_blocks(localized_extras)
             self.extras = translated_flags + [(line, None) for line in localized_extras]
-            # An extra line names a spell without saying what it does.
             self.spell_tooltips = dict(
                 getattr(item, 'spell_tooltips', {}).get(get_supported_language()) or {},
                 **folded)
@@ -1235,7 +1187,6 @@ class ModelResultItem():
             self.file = None
             
     def _transcend(self, rune, weapon_key):
-        """Adds the rune's bonus to its line, or returns False when this worn piece cannot take it."""
         stat_key = rune['stat_key']
         if (not copy_takes_rune(self.type, weapon_key, overed=self.holds_an_over(),
                                 exo_carrier=bool(self.exo_overrides))
@@ -1260,7 +1211,6 @@ class ModelResultItem():
         return True
 
     def _draconize(self, key, runes):
-        """Wears the rune's variant key on the lines, or keeps the base item when the lines no longer give it."""
         try:
             worn = dict(dracorune_variants(list(self.stats.items()), runes)).get(key)
             base = dict(dracorune_variants(list(self.base_stats.items()), runes)).get(key)
@@ -1288,11 +1238,9 @@ class ModelResultItem():
                           'name': dracorune_name(rune, get_supported_language())}
 
     def get_max_caps(self):
-        """[(stat key, stat name, max value)] the game caps while this piece is worn."""
         return getattr(self, 'max_caps', None) or ()
 
     def holds_an_over(self):
-        """A recorded roll above the catalogue on a stat other than AP, MP or Range."""
         exo_keys = {key for key, _option in EXO_OPTIONS}
         base = getattr(self, 'base_stats', {})
         return any(value > base.get(key, 0)
@@ -1350,7 +1298,6 @@ class ModelResultSet():
         return self.bonus_per_num_items.get(self.number_of_items, {})
 
     def get_extras(self):
-        """(lines, {spell name: what it does}) of the special spells this many pieces grant."""
         by_language = (getattr(self, 'localized_extras', None) or {}).get(self.number_of_items) or {}
         lines = by_language.get(get_supported_language())
         if lines is None:

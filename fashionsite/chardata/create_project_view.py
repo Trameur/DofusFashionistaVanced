@@ -100,7 +100,6 @@ def _guest_create_limits():
 
 
 def guest_create_refused(request):
-    """The redirect for a guest past the creation ceilings, else None."""
     if (request.user.is_anonymous
             and visitor_throttle.reached(request, *_guest_create_limits())):
         return HttpResponseRedirect(version_reverse(request, 'load_projects_error',
@@ -114,7 +113,6 @@ def note_guest_create(request):
 
 
 def project_cap_reached(user, game_version):
-    """Whether a signed-in account holds as many builds of this version as it may."""
     if user is None or user.is_anonymous or user.email in TESTER_USERS:
         return False
     held = (Char.objects.filter(owner=user, game_version=game_version)
@@ -125,7 +123,6 @@ def project_cap_reached(user, game_version):
 
 
 def project_cap_refused(request, game_version):
-    """The redirect for an account at its cap of builds on this version, else None."""
     from chardata.version_copy import version_path
     if project_cap_reached(request.user, game_version):
         return HttpResponseRedirect(version_path(game_version, 'load_projects_error', 'too_many'))
@@ -161,7 +158,6 @@ def setup(request, char_id=0):
     from chardata.home_view import quick_start_classes
     from chardata.shared_builds_view import class_galleries
 
-    # Item from an encyclopedia page to build around, checked against the catalogue
     lock_item = _wanted_item(request, game_version)
     if is_new_char:
         preview_panel = panel_context(game_version) if can_create else {}
@@ -223,7 +219,6 @@ def setup(request, char_id=0):
 
 
 def _free_versions_for_anon(request):
-    """The versions a signed-out visitor can still start a project on."""
     if request.user is None or not request.user.is_anonymous:
         return []
     taken = set(get_anon_char_ids(request))
@@ -237,7 +232,7 @@ def _free_versions_for_anon(request):
 
 
 def is_anon_cant_create(request):
-    # One project per version.
+    # Anonymous visitors get one project per version
     if not request.user.is_anonymous:
         return False
     game_version = getattr(request, 'game_version', 'dofus3')
@@ -341,7 +336,6 @@ def save_project(request, char_id=0):
     return JsonResponse(state)
 
 def _checked_item(brut, game_version):
-    """Ankama id of the item to build around, checked against the catalogue, or None."""
     brut = (brut or '').strip()
     if not brut:
         return None
@@ -366,7 +360,6 @@ def _wanted_item(request, game_version):
 
 
 def wants_to_publish(request):
-    """Whether a new build is published once dressed: as the page's box or the account's settings say, anonymous never."""
     if request.user.is_anonymous:
         return False
     # An unticked box sends nothing; the hidden publish_choice says the box was there
@@ -478,7 +471,6 @@ def _store_turn_choice(request, char):
         set_options(char, choice)
 
 def live_checks(request, char, lock_notes, base_rows=None):
-    """What the build details page flags without a solve: minimums above their cap, maximums under their minimum, locks the build cannot wear, settings changed since the set."""
     weights = []
     over = minimums_above_their_cap(char)
     if over:
@@ -498,7 +490,6 @@ def live_checks(request, char, lock_notes, base_rows=None):
             'locks': sorted(lock_notes),
             'changed': settings_changed_since_the_set(request, char, base_rows) is True}
 
-# TODO: This state should be a class.
 def _get_state_from_char(char, request=None):
     aspect_list = get_char_aspects(char)
     aspects_checklist = _get_aspect_checklist(aspect_list)
@@ -546,7 +537,7 @@ def _get_state_from_post(request, game_version):
             aspects_set.add(aspect)
     return {'proj_name': request.POST.get('project', 'NoName'),
             'char_name': request.POST.get('charname', 'NoName'),
-            # Clamped like coaching_view.create_build: it goes to an IntegerField
+            # Clamped: it goes to an IntegerField
             'char_level': max(1, min(safe_int(request.POST.get('level'), MAX_LEVEL), MAX_LEVEL)),
             'char_class': request.POST.get('class', 'NoName'),
             'char_build_aspects_set': aspects_set,

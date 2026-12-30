@@ -45,7 +45,7 @@ def _resources(subdir, language):
 
 
 def _touch(language, folder="touch_raw"):
-    """Return rune names by ID. The French table supplies the item types."""
+    """The item types come from the French table."""
     data = _load(os.path.join(SCRAPER, folder, "Items_%s.json" % language))
     french = _load(os.path.join(SCRAPER, folder, "Items_fr.json"))
     if data is None or french is None:
@@ -78,7 +78,6 @@ READERS = (
 
 
 def names_for(reader):
-    """Map French names to names by language, or return None if a table is missing."""
     tables = {}
     for language in LANGUAGES:
         table = reader(language)

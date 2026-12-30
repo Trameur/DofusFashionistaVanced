@@ -136,7 +136,7 @@ def duplicate_project(request):
         return HttpResponseText('too_many')
 
 def _list_url(request, char, name, *args):
-    """The build list a copy lands on; the list of one game shows no build of the other."""
+    """Each game lists only its own builds"""
     if crosses_games(char.game_version, getattr(request, 'game_version', DEFAULT_VERSION)):
         return version_path(char.game_version, name, *args)
     return version_reverse(request, name, *args)

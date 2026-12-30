@@ -75,7 +75,6 @@ MIDDLE_OF_CASTER_HP_EFFECT_ID = 672
 
 def hp_share_of(metadata: Optional[Mapping[str, Any]],
                 effect_id: Optional[int] = None) -> Optional[str]:
-    """caster_hp, caster_missing_hp, target_eroded_hp... for a hit of a share of a life, else None."""
     if not metadata or metadata.get("category") != 2:
         return None
     text = _SPRITE_TAG.sub("", (metadata.get("description") or {}).get("en") or "")
@@ -135,7 +134,7 @@ _ELEMENT_EFFECT_IDS = frozenset(range(91, 101))
 
 
 def _collapse_element_variants(levels: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Merge grades that are one element each at the same level (Ebony Dofus) into one."""
+    """Merges grades that are one element each at the same level (Ebony Dofus) into one."""
     if len(levels) < 2:
         return levels
     if len({level.get("min_player_level") for level in levels}) != 1:
@@ -588,7 +587,7 @@ class SpellTransformer:
     @staticmethod
     def _merge_rows_ankama_renumbered(
             rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Merge a hit split in two rows because Ankama renumbers `order` between grades."""
+        """Merges a hit split in two rows because Ankama renumbers `order` between grades."""
         merged: List[Dict[str, Any]] = []
         seen: List[tuple] = []
         for row in rows:
@@ -635,7 +634,6 @@ class SpellTransformer:
         return None
 
     def _placed_child(self, effect: Mapping[str, Any]) -> Optional[Tuple[int, int]]:
-        """(spell id, grade) of the thing a placing effect puts down, or None."""
         if effect.get("effect_id") not in PLACED_BY_EFFECT:
             return None
         dice = effect.get("dice") or {}
@@ -647,7 +645,6 @@ class SpellTransformer:
         return int(target), int(grade or 0)
 
     def _instant_bomb_hit(self, effect: Mapping[str, Any]) -> Optional[Tuple[int, int]]:
-        """(spell id, grade) a bomb cast straight on an enemy lands in place of the bomb, or None."""
         if effect.get("effect_id") != BOMB_EFFECT_ID:
             return None
         letters = {token for token in str(effect.get("target_mask") or "").split(",")
@@ -662,7 +659,6 @@ class SpellTransformer:
 
     def _instant_bomb_rows(self, levels: Sequence[Mapping[str, Any]]
                            ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-        """Rows of the hit each level lands when the bomb is cast on an enemy, normal then critical."""
         synthetic = []
         for level in levels:
             effects: List[Mapping[str, Any]] = []
@@ -682,7 +678,6 @@ class SpellTransformer:
                 self._collect_damage_rows(synthetic, critical=True))
 
     def _previewed_spell(self, effect: Mapping[str, Any]) -> Optional[Tuple[int, int]]:
-        """(spell id, grade) a preview mark shows, or None."""
         if effect.get("effect_id") != PREVIEW_MARK_EFFECT_ID:
             return None
         dice = effect.get("dice") or {}
@@ -700,7 +695,6 @@ class SpellTransformer:
 
     def _cast_grades(self, level: Mapping[str, Any],
                      spell_id: Any = None) -> List[Tuple[Mapping[str, Any], int]]:
-        """(grade, delay) of each cast the level makes, of spell_id or of any spell."""
         out: List[Tuple[Mapping[str, Any], int]] = []
         for effect in level.get("effects") or []:
             dice = effect.get("dice") or {}
@@ -716,7 +710,6 @@ class SpellTransformer:
 
     def _hits_cast_by(self, levels: Sequence[Mapping[str, Any]], spell_id: Any,
                       key: str) -> frozenset:
-        """What the grades of spell_id these levels cast land, which a tooltip copy repeats."""
         return frozenset(
             _hit_signature(hit)
             for level in levels
@@ -727,7 +720,6 @@ class SpellTransformer:
     def _previewed_late_rows(
         self, levels: Sequence[Mapping[str, Any]],
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-        """Rows of what a cast with a delay lands, when a client-only copy previews it."""
         synthetic = [{"effects": [], "critical_effects": []} for _level in levels]
         delay = 0
         for level_idx, level in enumerate(levels):
@@ -755,7 +747,6 @@ class SpellTransformer:
         return normal, critical
 
     def _placed_blocks(self, levels: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:
-        """One block per placed thing, its rows read at the grade each parent level places."""
         placements: Dict[Tuple[int, int], List[Optional[int]]] = {}
         gated: Dict[Tuple[int, int], set] = {}
         for level_idx, level in enumerate(levels):
@@ -1043,7 +1034,7 @@ class SpellTransformer:
                     self._breed_books[breed_id].update(link.spell_ids)
 
     def _adopted_variant_groups(self) -> Dict[int, int]:
-        """{variant id: breed id} for groups filed under no real breed whose spell type names one breed in every language."""
+        """Variant groups filed under no real breed whose spell type names one breed in every language."""
         assert self._breed_names is not None
         owners: Dict[int, int] = {}
         links = {link.variant_id: link for link in self.variant_lookup.values()}
@@ -1067,13 +1058,12 @@ class SpellTransformer:
         return owners
 
     def _variant_owner(self, link: "VariantLink") -> int:
-        """The breed a variant group belongs to, reading the spell type when its own breed id is a placeholder."""
         if self._breeds is None and (self.dataset_dir / "breeds.json").exists():
             self._ensure_breeds()
         return self._variant_owners.get(link.variant_id, link.breed_id)
 
     def _in_breed_book(self, breed_id: int, spell_id: Any) -> bool:
-        """Whether the breed's spell book holds the spell; a breed without a book takes every spell naming it."""
+        """A breed without a spell book takes every spell naming it."""
         book = self._breed_books.get(breed_id)
         return not book or int(spell_id or 0) in book
 
@@ -1179,7 +1169,6 @@ class SpellTransformer:
 def select_default_spells(
     payload: Sequence[Mapping[str, Any]],
 ) -> List[Tuple[DefaultSpellSpec, Optional[Mapping[str, Any]]]]:
-    """[(spec, the client's spell or None)], the id first, then the best named one."""
     lookup: Dict[str, List[Mapping[str, Any]]] = {}
     by_ankama_id: Dict[int, Mapping[str, Any]] = {}
     for spell in payload:

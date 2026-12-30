@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Read a public DofusDB build from its link; only the fields in FIELDS are asked for."""
 
 import json
 import re
@@ -13,14 +12,13 @@ from chardata.dofusbook_import import (
     BodyTooLarge, ImportError_, TIMEOUT, _host_and_path, _open_allowlisted,
     read_class, read_exos)
 
-# Their host to our game version
 HOSTS = {
     'dofusdb.fr': 'dofus3',
     'www.dofusdb.fr': 'dofus3',
     'beta.dofusdb.fr': 'beta',
 }
 
-# Each side keeps its own builds
+# Live and beta each keep their own builds
 API_HOSTS = {'dofus3': 'api.dofusdb.fr', 'beta': 'api.beta.dofusdb.fr'}
 VERSIONS_WITHOUT_A_SITE = frozenset({'dofus2', 'retro', 'retrobeta', 'touch', 'touchbeta'})
 
@@ -56,7 +54,6 @@ EXO_CODES = {
 
 
 def _build_page(url):
-    """What follows /tools/stuff/ in a link on their site, or None when it is another page."""
     host, path = _host_and_path(url)
     if host not in HOSTS:
         return None
@@ -69,7 +66,6 @@ def is_build_page(url):
 
 
 def parse_link(url):
-    """The 24-character build id of a DofusDB link, lowercase, or None."""
     build_id = _build_page(url)
     if build_id is None or not _BUILD_ID.fullmatch(build_id):
         return None
@@ -77,14 +73,12 @@ def parse_link(url):
 
 
 def _whole(value):
-    """value as an int, or None when it is not a whole number."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     return int(value) if value == value // 1 else None
 
 
 def _stats(theirs):
-    """{our stat: value} with every stat they state, zeros included."""
     if not isinstance(theirs, dict):
         return {}
     read = {ours: _whole(theirs.get(key)) for key, ours in STATS}
@@ -93,7 +87,7 @@ def _stats(theirs):
 
 
 def _pieces(items):
-    """[(slot, item id, {language: name})] over their slots, rings and dofus being lists."""
+    """Rings and dofus come as lists."""
     pieces = []
     for slot, held in (items.items() if isinstance(items, dict) else ()):
         for item in (held if isinstance(held, list) else [held]):
@@ -111,7 +105,6 @@ def _pieces(items):
 
 
 def _exo_lines(exo):
-    """{characteristic id: total} over their build-wide exo lines."""
     lines = {}
     for line in (exo if isinstance(exo, list) else ()):
         if not isinstance(line, dict):
@@ -123,7 +116,6 @@ def _exo_lines(exo):
 
 
 def _kept(answer):
-    """The parts of their answer an import uses, and nothing else."""
     name, breed = answer.get('name'), answer.get('breed')
     return {
         'name': name.strip()[:50] if isinstance(name, str) else '',
@@ -146,7 +138,6 @@ def _json_object(body):
 
 
 def fetch_build(build_id, opener=None, game_version='dofus3'):
-    """What we keep of one build, from the cache when it was read moments ago."""
     if not _BUILD_ID.fullmatch(build_id):
         raise ImportError_('bad_link')
     api_host = API_HOSTS[game_version]
@@ -177,7 +168,7 @@ def fetch_build(build_id, opener=None, game_version='dofus3'):
 
 
 def read_build(url, opener=None):
-    """The same shape as dofusbook_import.read_build; their builds state no sex and no roll."""
+    """Their builds state no sex and no roll."""
     from fashionistapulp.exo_options import exo_per_item
     from fashionistapulp.structure import get_structure
     from fashionistapulp.translation import get_supported_language
@@ -210,7 +201,7 @@ def read_build(url, opener=None):
                   for stat, value in kept['exos'].items()}
     exo_options, left_over = read_exos({}, build_wide, game_version)
     if not exo_per_item(game_version):
-        # An exo option is worth one point: the rest is said, not dropped
+        # An exo option is worth one point: more is reported, not dropped
         for code in ('pa', 'pm', 'po'):
             if build_wide.get(code, 0) > 1:
                 left_over[code] = build_wide[code] - 1

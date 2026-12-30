@@ -1,19 +1,17 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Why a published build does not show in the gallery."""
 
-# Reason order when several apply, the most concrete first
+# When several reasons apply, the most concrete comes first
 _ORDRE = ('missing_items', 'outdated_slots', 'conditions')
 
 
 def refusal_reason(char, changes=None, page=None):
-    """The key of the reason the gallery hides this build, or None (also when unpublished)."""
     if not getattr(char, 'link_shared', False) or getattr(char, 'deleted', False):
         return None
     if not getattr(char, 'minimal_solution', None):
         # Already out of the gallery and sitemap, and /s/ answers 404
         return 'no_solution'
     if getattr(char, 'game_version', None) == 'wakfu':
-        # The card costs 20 ms, too much for a list of hundreds of builds
+        # The card is too costly for a list of hundreds of builds
         from chardata.wakfu_builds import filter_facts
         facts = filter_facts(char)
         if 'role' not in facts:
@@ -35,7 +33,6 @@ def refusal_reason(char, changes=None, page=None):
 
 
 def missing_piece_names(char, minimal=None):
-    """Names of this build's missing pieces, in the reader's language."""
     if getattr(char, 'game_version', None) == 'wakfu':
         # The database keeps no name of an item it lost
         return []
@@ -51,7 +48,6 @@ def missing_piece_names(char, minimal=None):
 
 
 def refusal_sentence(reason, names=None):
-    """The translated sentence to show, or an empty string."""
     from django.utils.translation import gettext as _
     if reason == 'missing_items':
         if names:
@@ -72,7 +68,6 @@ def refusal_sentence(reason, names=None):
 
 
 def sentence_for(char, changes=None, page=None):
-    """The sentence for the author, shared by the project list and the build page."""
     reason = refusal_reason(char, changes, page)
     if reason is None:
         return ''

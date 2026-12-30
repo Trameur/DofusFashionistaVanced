@@ -75,7 +75,6 @@ class _Reader:
 
 
 def _read_type(reader):
-    """One link of a field's type chain: (kind, inner kind or None)."""
     kind = reader.int32()
     if kind == VECTOR:
         reader.utf()  # the AS3 name of the vector, which nothing here needs
@@ -126,7 +125,6 @@ def _read_record(reader, classes):
 
 
 def load(path):
-    """Read a .d2o file. Returns ({record id: record}, {class id: class})."""
     with open(path, 'rb') as handle:
         buf = handle.read()
     if buf[:3] != b'D2O':
@@ -151,7 +149,7 @@ def load(path):
 
 
 def load_rows(path):
-    """The records as a plain list, which is how the Dofus 2 dump stores them."""
+    """A plain list, which is how the Dofus 2 dump stores records."""
     records, _ = load(path)
     return [records[key] for key in sorted(records)]
 

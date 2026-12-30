@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu formulas for life, resistance, block, armor and their solver weights."""
-
 import math
 
 from .wakfu_stats import ELEMENTS as ELEMENT_NAMES
@@ -38,13 +36,12 @@ def rule(name):
 
 
 def resistance_percent(raw):
-    """Return capped resistance in whole percent, rounded toward zero."""
+    """Whole percent, rounded toward zero, then capped."""
     percent = 100 * (1 - rule('resistance_base') ** (raw / 100))
     return min(math.trunc(round(percent, 9)), rule('resistance_cap_percent'))
 
 
 def share_taken(raw):
-    """Return the unrounded share of a hit that gets through resistance."""
     floor = 1 - rule('resistance_cap_percent') / 100
     return max(rule('resistance_base') ** (raw / 100), floor)
 
@@ -60,7 +57,6 @@ def life(level, totals):
 
 
 def counted_life(level, total, percent, base):
-    """Return the HP total for a minimum, including the bonus from percent life."""
     return total + raw_life(level, {'hp': total - base}) * percent // 100
 
 
@@ -76,7 +72,6 @@ def block_factor(totals):
 
 
 def hit_mix(content='pvm'):
-    """Return [(critical, rear, share, multiplier)] for incoming hits. Shares sum to 1."""
     if content not in CONTENTS:
         raise KeyError(content)
     critical = rule('received_critical_share')[content]
@@ -108,7 +103,7 @@ def _raw(totals, element, critical, rear):
 
 
 def taken(totals, content='pvm'):
-    """Average the hit share after critical and rear resistances are added to the raw value."""
+    """Critical and rear resistances are added to the raw value."""
     mix = hit_mix(content)
     return sum(_mean_over_mix(mix, [share_taken(_raw(totals, element, critical, rear))
                                     for critical, rear, _, _ in mix])
@@ -122,13 +117,12 @@ def armor_gain(totals, recipient):
 
 
 def armor(level, totals, armor_turn=0):
-    """Armor is measured in health points and capped at a share of life."""
+    """Armor is in health points, capped at a share of life."""
     held = armor_turn * rule('armor_turns_held') * armor_gain(totals, 'caster')
     return min(held, rule('armor_cap_share_of_life') * life(level, totals))
 
 
 def class_armor_turn(turn):
-    """Return (armor per turn, notes), with 0 when no self-armor row is usable."""
     if turn is None or turn.damage <= 0:
         return 0.0, (NO_SELF_ARMOR,)
     return float(turn.damage), ()
@@ -140,7 +134,6 @@ def effective_life(level, totals, content='pvm', armor_turn=0):
 
 
 def defense_weights(defense, level, totals, content='pvm', armor_turn=0):
-    """Return {stat key: percent of defensive value per point} at the given totals."""
     mix = hit_mix(content)
     through = taken(totals, content)
     held = armor(level, totals, armor_turn)

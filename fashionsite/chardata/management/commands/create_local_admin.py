@@ -21,7 +21,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 
 def _site_login_password(raw_password):
-    """Hash the password with the same prefix as login.js before storing it."""
+    """Same prefix as login.js puts before hashing."""
     prehashed = hashlib.sha256(('dofusfashionista' + raw_password).encode('utf-8')).hexdigest()
     return make_password(prehashed)
 

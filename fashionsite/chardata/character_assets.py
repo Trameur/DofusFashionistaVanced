@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Serve character preview art, baked from CHARACTER_BUNDLE_DIR into CHARACTER_CACHE_DIR."""
 import hashlib
 import json
 import math
@@ -38,7 +37,7 @@ FLAG_BITS = 0x3F
 FLAG_ADDED_COLOUR = 0x08
 FLAG_MASK = 0x40
 HEADER = 12
-# A pose keeps one frame in two, fifteen a second.
+# One frame in two is kept, fifteen a second
 FRAME_STEP = 2
 
 PLAIN = (127,) * 4, (0,) * 4
@@ -103,14 +102,13 @@ class Skin(object):
         self.emptied = tree['emptyCustomisations']
 
     def drawn_names(self):
-        """The parts something asks for by name."""
         inner = {self.symbols[entry['symbolId']] for part in self.parts.values()
                  for entry in part['DisplayListEntry'] if entry['symbolId'] != -1}
         return [name for name in self.parts
                 if name not in inner or not INNER_PIECE.match(name)]
 
     def paint_list(self, name):
-        """What the part paints, in order: (colour slot, triangles) or (node, matrix)."""
+        """(colour slot, triangles) or (node, matrix), in paint order."""
         part, out = self.parts[name], []
         chunks, after = iter(part['skinChunks']), 0
         for at, entry in enumerate(part['DisplayListEntry']):
@@ -222,7 +220,6 @@ def _premultiplied(texture):
 
 
 def _texels(texture, u, v):
-    """Bilinear."""
     import numpy as np
     height, width = texture.shape[:2]
     x, y = np.clip(u * width - 0.5, 0, width - 1), np.clip(v * height - 0.5, 0, height - 1)
@@ -234,7 +231,6 @@ def _texels(texture, u, v):
 
 
 def bake_layer(faces, textures, ppu=PIXELS_PER_UNIT):
-    """One picture of a run of triangles, painted in their order."""
     import numpy as np
     from PIL import Image
     corners = np.array([[(vertex['pos']['x'], vertex['pos']['y'],
@@ -277,7 +273,6 @@ def bake_layer(faces, textures, ppu=PIXELS_PER_UNIT):
 
 
 def bake_skin(skin, names=None, ppu=PIXELS_PER_UNIT):
-    """The pictures of a skin by (part, layer), and each part's layers in paint order."""
     textures = [_premultiplied(texture) for texture in skin.textures]
     images, manifest = {}, {}
     for name in skin.drawn_names() if names is None else names:
@@ -301,7 +296,6 @@ def bake_skin(skin, names=None, ppu=PIXELS_PER_UNIT):
 
 
 class _Geometry(object):
-    """One mesh of a bundle, in the shape bake_part reads."""
 
     def __init__(self, tree, textures):
         self.parts = {}
@@ -320,7 +314,7 @@ def _recoloured(times, plus):
 
 
 def _animations(tree, env):
-    """The bytes of each animation, held in the bone or in a text file beside it."""
+    """An animation is held in the bone or in a text file beside it."""
     files = {obj.path_id: obj for obj in env.objects}
     out = {}
     for animation in tree['animations']:
@@ -368,7 +362,7 @@ class Bone(object):
         return raw, offsets[index], end
 
     def frames(self, animation):
-        """Every frame as (node, drawing or None, rows covered, place), in paint order; records are deltas."""
+        """Records are deltas."""
         raw = self.animations[animation]
         count, slots, labels = struct.unpack_from('<3H', raw, 0)
         at = 8
@@ -426,7 +420,6 @@ class Mount(Bone):
                          for path_id, mesh in meshes.items()}
 
     def part(self, index):
-        """The geometry holder and part name behind a graphics index, or None."""
         if index is None or not 0 <= index < len(self.graphics):
             return None
         entry = self.graphics[index]
@@ -438,7 +431,7 @@ class Mount(Bone):
         return holder, part['name']
 
     def key_frame(self, animation):
-        """The mount's pieces in paint order; only records with the symbol bit carry art."""
+        """Only records with the symbol bit carry art."""
         raw, start, end = self._bounds(animation, 0)
         out, pos, named = [], start, ''
         while pos + HEADER <= end:
@@ -465,7 +458,7 @@ class Mount(Bone):
         return out
 
 
-# A bone or skin id as it may appear in a file name, ASCII only
+# Ids come from URLs and end up in file names: ASCII only
 SAFE_ID = re.compile(r'\A[A-Za-z0-9_-]{1,64}\Z')
 STANCE = re.compile(r'\Astance-([0-9]{1,2})\Z')
 OWN_ART = re.compile(r'\A[a-z0-9]{1,16}-[0-9]{1,9}\Z')
@@ -476,7 +469,7 @@ class UnsafeAssetId(ValueError):
 
 
 def _safe_id(value):
-    """The id, once proven a single harmless path component; ids come from URLs."""
+    """Ids come from URLs: one harmless path component only."""
     token = str(value)
     if not SAFE_ID.match(token):
         raise UnsafeAssetId(token)
@@ -484,7 +477,7 @@ def _safe_id(value):
 
 
 def _under(root, *parts):
-    """A path built under root, normalized, and proven to still start there."""
+    """Refuses a path that leaves root."""
     base = os.path.realpath(root)
     path = os.path.normpath(os.path.join(base, *parts))
     if not path.startswith(base + os.sep):
@@ -497,7 +490,6 @@ def _in_cache(*parts):
 
 
 def _bundle(name):
-    """The bundle a name would be baked from, None when there is no set."""
     source = bundle_dir()
     return _under(source, name) if source else None
 
@@ -529,7 +521,6 @@ def _stamp(path, stamps=None):
 
 
 def has_bone(bone_id, stamps=None, mount=False):
-    """Drawable: already baked, or a bundle to bake from."""
     try:
         bone_id = _safe_id(bone_id)
     except UnsafeAssetId:
@@ -552,7 +543,6 @@ def _read_manifest(path):
 
 
 def ensure_mount(bone_id):
-    """Bake a mount's pieces and its standing pose. None if there is no bundle."""
     try:
         bone_id = _safe_id(bone_id)
     except UnsafeAssetId:
@@ -601,7 +591,6 @@ def ensure_mount(bone_id):
 
 
 def _skin_token(skin_id):
-    """A Dofus 3 skin number, or the name of the art one version draws itself."""
     if OWN_ART.match(str(skin_id)):
         return skin_id
     return _safe_id(int(skin_id))
@@ -612,7 +601,6 @@ def _skin_cache(skin_id):
 
 
 def pack_atlas(pieces, gap=1):
-    """(atlas image, {name: (x, y)}) of the pieces laid out in rows, tallest first."""
     from PIL import Image
     order = sorted(pieces, key=lambda name: -pieces[name].height)
     total = sum(pieces[name].width * pieces[name].height for name in order)
@@ -656,7 +644,6 @@ def _valid_texture(path, stamp):
 
 
 def has_skin(skin_id, stamps=None):
-    """Already baked."""
     try:
         skin = _skin_token(skin_id)
         path = _manifest_path(skin)
@@ -671,7 +658,6 @@ def has_skin(skin_id, stamps=None):
 
 
 def standing(bone):
-    """The frames of the standing animation by orientation."""
     for pattern in ANIMATIONS:
         found = {match.group(1): bone.frames(match.group(0))[::FRAME_STEP]
                  for match in map(pattern.match, sorted(bone.animations))
@@ -682,14 +668,12 @@ def standing(bone):
 
 
 def stance_drawings(bundle):
-    """What a class holds or leaves on the ground while it stands."""
     bone = Bone(bundle)
     return sorted({row[0] for frames in standing(bone).values() for frame in frames
                    for row in frame}.intersection(bone.drawings))
 
 
 def ensure_skin(skin_id):
-    """Bake once, then read from the cache. None if the bundle is missing."""
     try:
         skin_id = _skin_token(skin_id)
     except (TypeError, ValueError):
@@ -722,7 +706,7 @@ def ensure_skin(skin_id):
         return manifest
 
 
-# In the cache file name; nothing expires it, so a decoder change needs a bump
+# In the cache file name and nothing expires it: bump on any decoder change
 POSE_FORMAT = 6
 MOUNT_FORMAT = 5
 SKIN_FORMAT = 7
@@ -733,7 +717,6 @@ def _pose_path(bone_id):
 
 
 def pose_of(frames):
-    """Nodes with the rows they cover, matrices and per frame (node, matrix) pairs in paint order."""
     nodes, places, out = {}, {}, []
     for frame in frames:
         named = [bool(name and matrix) and not name.startswith('carried_')
@@ -799,19 +782,18 @@ FOREVER = 'public, max-age=31536000, immutable'
 
 
 def asset_token():
-    """Cache buster: the pieces are id-addressed and kept for a year."""
+    """The pieces are id-addressed and kept for a year."""
     from fashionista_version import FASHIONISTA_VERSION
     return '%s-%d-%d-%d' % (FASHIONISTA_VERSION, POSE_FORMAT, MOUNT_FORMAT,
                             SKIN_FORMAT)
 
 
 def asset_formats():
-    """The format numbers of the cache file names, which nginx serves from disk."""
+    """nginx serves the cache files from disk by these names."""
     return {'pose': POSE_FORMAT, 'mount': MOUNT_FORMAT, 'skin': SKIN_FORMAT}
 
 
 def expected_skins():
-    """Every class body, head and item skin the site can ask for."""
     from chardata.character_look import VERSIONS_WITH_ART, _breed_looks
     from fashionistapulp.structure import get_structure
     wanted = set()
@@ -827,7 +809,7 @@ def expected_skins():
 
 
 def cache_report():
-    """What the preview finds here; production ships no bundles and bakes nothing."""
+    """Production ships no bundles and bakes nothing."""
     root = os.path.join(cache_dir(), 'parts')
     baked = set()
     try:
@@ -916,7 +898,7 @@ def look_files(look, stamps=None):
 
 
 def preload_links(look):
-    """The urls the preview asks for, which must match the client's names."""
+    """Must match the names the client asks for."""
     if not look:
         return []
     base = '/character'
@@ -953,7 +935,6 @@ def _versioned(request, fingerprint, response):
 
 
 def _same_format(fmt, current):
-    """The format in the url names the file on disk; another one is a stale client."""
     return fmt is None or fmt == str(current)
 
 
@@ -971,7 +952,7 @@ def parts_manifest_view(request, skin_id, fmt=None):
 
 
 def _served(path):
-    """The file to hand back, once proven to sit inside the cache."""
+    """Only serves a file proven to sit inside the cache."""
     root = os.path.realpath(cache_dir())
     resolved = os.path.realpath(path)
     if not resolved.startswith(root + os.sep):

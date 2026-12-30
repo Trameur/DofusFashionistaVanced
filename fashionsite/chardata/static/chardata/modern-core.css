@@ -287,6 +287,8 @@ html.fm-modern .fm-frame, html.fm-modern .main-div .home-pic-holder{
 }
 html.fm-modern .button-generic:focus-visible, html.fm-modern input:focus-visible, html.fm-modern select:focus-visible,
 html.fm-modern button:focus-visible, html.fm-modern a:focus-visible{ outline:none; box-shadow:var(--fm-ring); }
+html.fm-modern input:is([type="checkbox"], [type="radio"]):focus-visible{ outline:2px solid var(--fm-accent-text); outline-offset:2px; box-shadow:none; }
+html.fm-modern ::placeholder{ color:var(--fm-muted); opacity:1; }
 html.fm-modern .button-thin, html.fm-modern .button-thin-foreground, html.fm-modern .button-thin-chardata{ white-space:nowrap;
   background:var(--fm-surface) !important; color:var(--fm-accent-text) !important;
   border:1px solid var(--fm-btnline) !important; border-radius:999px !important; font-weight:700; cursor:pointer;

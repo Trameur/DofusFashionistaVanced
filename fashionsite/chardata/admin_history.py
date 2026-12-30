@@ -5,7 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The site history shown to staff: a stored snapshot plus the live figures counted after it."""
 import copy
 import datetime
 import json
@@ -45,7 +44,7 @@ LIVE_METRICS = (
     + ('accounts_raw', 'accounts_real', 'solver', 'shared', 'votes', 'comments',
        'tags', 'inventory', 'folders', 'workshop', 'support', 'imports',
        'imports_ok', 'exports', 'exports_counted', 'pages_real'))
-#: Months of visits per page read, taken from the last complete months of the snapshot
+# Complete snapshot months that give the visits per page read
 RATIO_MONTHS = 3
 RANGE_SPREAD = 0.4
 
@@ -153,7 +152,6 @@ def _check_list(snapshot, name, bad):
 
 
 def validate(snapshot):
-    """The problems found in a snapshot, empty when it is usable."""
     problems = []
 
     def bad(text):
@@ -189,7 +187,7 @@ def _decode(text):
 
 
 def load(refresh=False):
-    """The stored snapshot, or None when absent, unreadable or invalid. Never raises."""
+    """Never raises."""
     try:
         if not refresh:
             cached = cache.get(SNAPSHOT_KEY)
@@ -206,7 +204,6 @@ def load(refresh=False):
 
 
 def is_loaded():
-    """Cheap check that a snapshot row exists, without reading it."""
     try:
         return SiteSetting.objects.filter(key=KEY).exclude(value='').exists()
     except Exception:
@@ -224,7 +221,6 @@ def _month(value):
 
 
 def _months_between(first, last):
-    """Every 'YYYY-MM' from first to last, both included."""
     year, month = int(first[:4]), int(first[5:7])
     months = []
     while '%04d-%02d' % (year, month) <= last:
@@ -284,7 +280,6 @@ def _builds_counts(counts, start, floor):
 
 
 def _live_counts(since, floor=None):
-    """{metric: {'YYYY-MM': n}} for everything dated after the day since."""
     start = timezone.make_aware(
         datetime.datetime.combine(since + datetime.timedelta(days=1), datetime.time.min))
     counts = {metric: Counter() for metric in LIVE_METRICS}
@@ -317,7 +312,7 @@ def _live_counts(since, floor=None):
 
 
 def live_counts(snapshot):
-    """Per metric and month, everything strictly after the snapshot's as_of day."""
+    """Counts only what is dated after the as_of day of the snapshot."""
     since = datetime.datetime.strptime(snapshot['as_of'], '%Y-%m-%d').date()
     return _live_counts(since, snapshot.get('char_id_floor'))
 
@@ -331,7 +326,6 @@ def _shift(row, delta, spread=None):
 
 
 def _visits_per_page(series, as_of):
-    """Visits per page read over the last complete months of the snapshot, or None."""
     complete_through = _month(as_of)
     if (as_of + datetime.timedelta(days=1)).month == as_of.month:
         complete_through = _months_before(complete_through)
@@ -351,7 +345,6 @@ def _months_before(month):
 
 
 def merged(snapshot, now=None):
-    """The series of the snapshot with the live figures added after its as_of."""
     now = now or timezone.now()
     now_month = _month(now)
     series = {metric: [list(row) for row in rows]
@@ -401,14 +394,12 @@ def _apply(rows, counts, as_month, later, status='M', spread=None, whole=False, 
 
 
 def _shown_metrics():
-    """The live metrics, without those of a game whose flag is off."""
     off = {'v_' + slug for slug in GAMES_BEHIND_A_FLAG} - {
         'v_' + slug for slug in admin_stats.counted_versions()}
     return [metric for metric in LIVE_METRICS if metric not in off]
 
 
 def payload(refresh=False):
-    """What the history page draws from; only a complete answer is cached."""
     shown = _shown_metrics()
     if not refresh:
         cached = cache.get(PAYLOAD_KEY)

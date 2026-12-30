@@ -5,7 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Track supporter coffees, badges and public thanks."""
 import datetime
 import re
 
@@ -27,7 +26,6 @@ def _active():
 
 
 def supporter_ids(user_ids):
-    """Return IDs of the given users who show the badge."""
     wanted = {user_id for user_id in user_ids if user_id}
     if not wanted:
         return set()
@@ -59,18 +57,17 @@ def own_row(user):
 
 
 def _public_names(users):
-    """Return public names by user ID. Replace email-like names with player handles."""
+    """Email-like names are replaced with player handles."""
     return {user_id: public_handle(user_id) if looks_like_an_address(name) else name
             for user_id, name in shown_names(users).items()}
 
 
 def public_name(user):
-    """Use a player handle in place of a private username."""
     return _public_names([user])[user.pk]
 
 
 def find_account(text):
-    """Find an account by public name or #<user ID>, None when another account shows that #<user ID> as its name."""
+    """None when another account shows that #<user ID> as its name."""
     from django.contrib.auth.models import User
     from chardata.profile_view import _resolve_user
     text = (text or '').strip()
@@ -101,7 +98,6 @@ EARLIEST_DAY = datetime.date(2015, 1, 1)
 
 
 def coffee_count(text):
-    """Accept coffee counts from 1 to MAX_COFFEES."""
     count = int(str(text).strip())
     if not 1 <= count <= MAX_COFFEES:
         raise ValueError(text)
@@ -109,7 +105,6 @@ def coffee_count(text):
 
 
 def donation_day(text):
-    """Accept a date from EARLIEST_DAY through today, or None for a blank value."""
     text = (text or '').strip()
     if not text:
         return None
@@ -128,7 +123,6 @@ def _renewed_by_hand(user):
 
 
 def credit(coffees, on=None, user=None, entry=None, by_hand=True):
-    """Return (row, created). row.capped marks the cap and row.ended holds the previous end date."""
     on = on or timezone.localdate()
     with transaction.atomic():
         if user is not None:
@@ -151,7 +145,6 @@ def credit(coffees, on=None, user=None, entry=None, by_hand=True):
 
 
 def set_coffees(user, coffees, since=None):
-    """Return (row, created) for the account's total, keeping the earliest day."""
     since = since or timezone.localdate()
     with transaction.atomic():
         row, created = (Supporter.objects.select_for_update()
@@ -183,7 +176,6 @@ def add_anonymous(coffees, since=None):
 
 
 def link_entry(entry, user):
-    """Return the account row after moving the coffees, or None if the entry cannot be linked."""
     donation = KofiDonation.objects.filter(entry=entry).values_list('pk', flat=True).first()
     if donation is not None:
         from chardata import kofi
@@ -198,7 +190,6 @@ def link_entry(entry, user):
 
 
 def remove_anonymous(row_id):
-    """Return True if an anonymous entry was removed."""
     with transaction.atomic():
         KofiDonation.objects.filter(entry=row_id).update(state=KofiDonation.ANONYMOUS, message='')
         deleted, _rows = Supporter.objects.filter(pk=row_id, user__isnull=True).delete()
@@ -206,7 +197,6 @@ def remove_anonymous(row_id):
 
 
 def unflag(user):
-    """Return True if a flag was removed. Its Ko-fi donations become anonymous."""
     from chardata import kofi
     with transaction.atomic():
         flagged = Supporter.objects.filter(user=user, coffees__gt=0).exists()
@@ -246,7 +236,6 @@ def take_back(user, donation):
 
 
 def every_public_name():
-    """Yield (user ID, public name) pairs."""
     from django.contrib.auth.models import User
     named = {user_id: alias for user_id, alias in
              UserAlias.objects.values_list('user_id', 'alias') if alias}
@@ -260,14 +249,12 @@ _LIST_ORDER = ('-coffees', 'since', 'pk')
 
 
 def listing():
-    """Return (user ID, public name, row) by descending coffee count. Anonymous IDs and names are None."""
     rows = list(Supporter.objects.filter(coffees__gt=0).select_related('user').order_by(*_LIST_ORDER))
     names = _public_names([row.user for row in rows if row.user_id])
     return [(row.user_id, names.get(row.user_id), row) for row in rows]
 
 
 def _with_a_profile(users, names):
-    """Return the IDs whose public name resolves to their own profile."""
     if not users:
         return set()
     shown = [names[user.pk] for user in users]
@@ -289,7 +276,6 @@ def _with_a_profile(users, names):
 
 
 def thanks_list():
-    """Return {name, coffees, linked} rows in coffee order. Anonymous names are None."""
     rows = list(_active().select_related('user').order_by(*_LIST_ORDER))
     users = [row.user for row in rows if row.user_id and row.show_on_list]
     names = _public_names(users)

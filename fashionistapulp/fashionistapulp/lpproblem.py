@@ -96,8 +96,9 @@ else:
 
 #: The Windows CBC binary hangs with -threads.
 _THREADS_SUPPORTED = platform.system() == 'Linux' and isinstance(SOLVER, pulp.PULP_CBC_CMD)
-#: Minimum seconds remaining for a one-thread retry.
 MIN_RERUN_SECONDS = 5
+#: Each CBC thread holds a copy of the problem: one with more coefficients runs on one thread.
+THREADED_COEFFICIENTS = 400000
 #: With these cuts CBC 2.10 can call optimal a set that is not.
 _SOUND_PROOF = ('knapsackCuts off', 'probingCuts off')
 
@@ -116,7 +117,6 @@ _GAP_EXIT = re.compile(r'Exiting as integer gap of (\S+)')
 
 
 def read_best_bound(log_text, objective):
-    """Return CBC's best bound, or None if the log has no usable bound."""
     pairs = _PARTIAL_SEARCH.findall(log_text)[-1:]
     summary_objective = _SUMMARY_OBJECTIVE.search(log_text)
     summary_bound = _SUMMARY_BOUND.search(log_text)
@@ -151,12 +151,10 @@ def first_set_by(moment):
 
 
 def first_set_is_awaited():
-    """Whether the solve runs within first_set_by."""
     return _first_set_moment is not None
 
 
 def seconds_for_a_first_set(seconds):
-    """seconds cut to what first_set_by leaves, MIN_RERUN_SECONDS at least."""
     if _first_set_moment is None:
         return seconds
     left = max(_first_set_moment - time.monotonic(), MIN_RERUN_SECONDS)
@@ -165,7 +163,6 @@ def seconds_for_a_first_set(seconds):
 
 @contextlib.contextmanager
 def threads_for(wanted, taker):
-    """Yield the list of CBC thread counts granted within the block."""
     global _threads_wanted, _threads_taker, _threads_failed, _threads_granted
     previous = (_threads_wanted, _threads_taker, _threads_failed, _threads_granted)
     granted = []
@@ -190,6 +187,10 @@ def _threads_taken(wanted=None):
     with _threads_taker(1 if _threads_failed else wanted or _threads_wanted) as threads:
         _note_granted(threads)
         yield threads
+
+
+def _light_enough_for_threads(lp):
+    return sum(len(row) for row in lp.constraints.values()) <= THREADED_COEFFICIENTS
 
 
 def _note_granted(threads):
@@ -235,11 +236,11 @@ def _read_and_remove(path):
 
 
 def _solve(lp, warm_start, seed=None, gap=0, time_limit=None, whole=True, options=()):
-    """Return the CBC log, retrying on one thread after a threaded crash; whole False drops the whole-number rule, options are CBC's own."""
+    """whole=False drops the whole-number rule; options are CBC's own"""
     solver = crashed = None
     log_text = ''
     try:
-        with _threads_taken(None if whole else 1) as threads:
+        with _threads_taken(None if whole and _light_enough_for_threads(lp) else 1) as threads:
             solver = _solver_for_run(warm_start, seed, gap, time_limit, threads, options)
             solver.mip = whole
             limit = solver.timeLimit
@@ -342,7 +343,7 @@ class LpProblem2:
         except: logger.debug('could not remove file %s', tmpSol)
 
     def relaxation(self, time_limit=None):
-        """{variable name: (value, reduced cost)} of the best solution without the whole-number rule, None when none came or time cut it short; forgets the last solution."""
+        """None when no solution came or time cut it short; forgets the last solution"""
         try:
             _solve(self.pulp_lp, False, time_limit=time_limit, whole=False)
             if self.pulp_lp.status != LpStatusOptimal or not self.search_finished():
@@ -353,7 +354,6 @@ class LpProblem2:
             self.forget_solution()
 
     def forget_solution(self):
-        """Back to no solution, after a solve that answered less than the whole problem."""
         self.objective_value = self.best_bound = None
         self.pulp_lp.status = LpStatusNotSolved
         self.pulp_lp.sol_status = LpSolutionNoSolutionFound
@@ -399,19 +399,15 @@ class LpProblem2:
         return LpStatus[self.pulp_lp.status]
 
     def get_solution_status(self):
-        """Return PuLP's solution status, which distinguishes an incumbent from a completed search."""
         return LpSolution[self.pulp_lp.sol_status]
 
     def solution_is_proven(self):
-        """Return whether CBC closed the gap without a gap tolerance."""
         return self.search_finished() and not getattr(self, 'gap', 0)
 
     def search_finished(self):
-        """Return whether CBC stopped with a proof or within the requested gap."""
         return self.pulp_lp.sol_status == LpSolutionOptimal
 
     def get_search_state(self):
-        """Return the objective, best bound or None, start objective, start acceptance and nonzero values."""
         return {'objective': self.objective_value,
                 'bound': self.best_bound,
                 'start_objective': self.start_objective,

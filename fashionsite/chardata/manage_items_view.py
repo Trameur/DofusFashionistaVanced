@@ -246,7 +246,6 @@ def choose_item(request):
     return HttpResponseJson(json.dumps(result))        
 
 def reference_parts(reference, pieces):
-    """Split the item manager reference, then pad missing fields with None."""
     parts = (reference or '').split(' ', pieces - 1)
     return parts + [None] * (pieces - len(parts))
 

@@ -457,7 +457,6 @@ def has_display_name(names):
 
 
 def _normalized_slug(value):
-    """Slug of a name, same function as the one building the urls."""
     from chardata.official_site import _slugify_name
     return _slugify_name(value, '')
 
@@ -523,7 +522,6 @@ def _find_weapon_for_variants(structure, variant_items):
             names_to_try.append(item.or_name)
         touch_flags.append(bool(item.dofus_touch))
 
-    # Deduplicate while preserving order.
     seen_names = set()
     ordered_names = []
     for name in names_to_try:
@@ -578,7 +576,6 @@ def _get_weapon_detail_lines(structure, variant_items, language):
 
 def _get_pet_feedable_bonuses(structure, grouped_variants, language,
                               variant_id_base=PET_VARIANT_ID_BASE):
-    """Maxed stats a pet can be fed toward, one per variant."""
     bonuses = []
     for variant in sorted(grouped_variants, key=lambda current: current.id):
         if variant.id < variant_id_base:
@@ -598,7 +595,6 @@ def _get_pet_feedable_bonuses(structure, grouped_variants, language,
 
 
 def _item_cap_lines(structure, item, language):
-    """The "Max." lines the game caps a stat with while this item is worn."""
     lines = []
     for stat_id, max_value in getattr(item, 'max_caps', None) or ():
         stat = structure.get_stat_by_id(stat_id)
@@ -610,7 +606,6 @@ def _item_cap_lines(structure, item, language):
 
 
 def _get_set_bonuses(structure, item_set, language):
-    """Set bonuses grouped by number of pieces worn."""
     if item_set is None or not (getattr(item_set, 'bonus', None)
                                 or getattr(item_set, 'max_caps', None)
                                 or getattr(item_set, 'localized_extras', None)):
@@ -629,7 +624,6 @@ def _get_set_bonuses(structure, item_set, language):
                 'icon_url': _get_stat_icon_url(stat.key),
             },
         ))
-    # Some sets cap a stat, e.g. Cire Momore's Curse: 2 MP max at six pieces
     caps_by_pieces = {}
     for num_items, stat_id, max_value in getattr(item_set, 'max_caps', None) or []:
         stat = structure.get_stat_by_id(stat_id)
@@ -664,7 +658,6 @@ def _get_set_bonuses(structure, item_set, language):
 
 
 def _items_with_recipe(game_version, item_ids):
-    """The subset of internal item ids that carry their own item_recipes rows."""
     item_ids = sorted({item_id for item_id in item_ids if item_id is not None})
     if not item_ids:
         return set()
@@ -686,7 +679,6 @@ def _items_with_recipe(game_version, item_ids):
 
 
 def _get_set_items(structure, item_set, language, game_version):
-    """Item cards for the set page."""
     cards = []
     seen = set()
     matched_items = []
@@ -724,7 +716,6 @@ def json_for_ld(data):
 
 
 def _breadcrumb_jsonld(crumbs):
-    """schema.org BreadcrumbList as JSON. crumbs: [(name, absolute_url)]."""
     return json_for_ld({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
@@ -736,7 +727,6 @@ def _breadcrumb_jsonld(crumbs):
 
 
 def _absolute_versioned_url(path, game_version='dofus3', language=None):
-    """Absolute url of a hub page, prefixed with the language being served."""
     if not path.startswith('/'):
         path = '/%s' % path
     if game_version and game_version != 'dofus3':
@@ -750,7 +740,6 @@ def _absolute_versioned_url(path, game_version='dofus3', language=None):
 
 
 def _paginated_canonical(request, path, game_version, page_obj, filtered):
-    """Canonical of a list page, in the url's language; filtered views point at the plain list."""
     from chardata.url_language import split_language_prefix
     prefix, _rest = split_language_prefix(request.path_info)
     url = _absolute_versioned_url(path, game_version,
@@ -762,7 +751,6 @@ def _paginated_canonical(request, path, game_version, page_obj, filtered):
 
 
 def _stat_amount_text(item, stat_id, best_value):
-    """"7 to 10" when the roll varies, "10" when it is fixed."""
     stat_range = get_stat_range(item, stat_id)
     if stat_range is None:
         return '%d' % best_value
@@ -770,7 +758,7 @@ def _stat_amount_text(item, stat_id, best_value):
 
 
 def _stat_count(item, stat_id, stat_value):
-    """The count a stat label agrees with: the value, or 0 for a rolled range."""
+    """The count a stat label's plural agrees with, 0 for a rolled range."""
     if get_stat_range(item, stat_id) is not None:
         return 0
     return int(round(stat_value))
@@ -905,7 +893,6 @@ def _description_budget(game_version):
 
 
 def _set_seo_description(set_name, set_items, set_bonuses, budget=DESCRIPTION_BUDGET):
-    """Meta description of a set page: pieces, levels and full set bonus."""
     morceaux = []
     niveaux = [i.get('level') for i in (set_items or []) if i.get('level')]
     if set_items and niveaux:
@@ -919,7 +906,6 @@ def _set_seo_description(set_name, set_items, set_bonuses, budget=DESCRIPTION_BU
                     'name': set_name, 'count': len(set_items),
                     'low': bas, 'high': haut})
 
-    # Full set bonus
     complet = None
     for bonus in (set_bonuses or []):
         if not complet or (bonus.get('num_pieces') or 0) > (complet.get('num_pieces') or 0):
@@ -942,13 +928,15 @@ def _set_seo_description(set_name, set_items, set_bonuses, budget=DESCRIPTION_BU
 
 
 def _resource_seo_description(resource_name, kind_label, used_in):
-    """Meta description of a resource page: how many recipes use it."""
     if not used_in:
         return ''
+    kind = kind_label or 'resource'
+    if get_supported_language() != 'de':
+        kind = kind.lower()
     return ngettext('%(name)s: a Dofus %(kind)s used in %(count)s crafting recipe.',
                     '%(name)s: a Dofus %(kind)s used in %(count)s crafting recipes.',
                     len(used_in)) % {
-        'name': resource_name, 'kind': (kind_label or '').lower() or 'resource',
+        'name': resource_name, 'kind': kind,
         'count': len(used_in)}
 
 
@@ -957,7 +945,6 @@ MONSTER_DESCRIPTION_BUDGET = 142
 
 
 def _monster_seo_description(name, grades, weakness, drops, spells):
-    """Meta description of a monster page: level, weakness, then the drops and the rest that fit."""
     span = _grade_level_span(grades)
     text = (_('%(name)s: Dofus monster, level %(level)s.') % {'name': name, 'level': span} if span
             else _('%(name)s: Dofus monster.') % {'name': name})
@@ -980,7 +967,6 @@ def _monster_seo_description(name, grades, weakness, drops, spells):
 
 def _item_seo_description(item, item_set_name, stat_lines, popularity,
                           budget=DESCRIPTION_BUDGET):
-    """Meta description of an item page: type, level, set, top stats, usage."""
     morceaux = []
     if item.get('type_name') and item.get('level'):
         if item_set_name:
@@ -1006,7 +992,6 @@ def _item_seo_description(item, item_set_name, stat_lines, popularity,
         usage = _('Worn in %(share)s of the builds that can equip it.') % {
             'share': popularity['share']}
 
-    # Over budget: drop stats one by one, keep the usage sentence
     while True:
         assemble = list(morceaux)
         if fortes:
@@ -1027,7 +1012,6 @@ def _written_share(part):
 
 
 def _get_popularity(ankama_id, game_version):
-    """Builds wearing this item and share of those that could, or None."""
     from chardata.models import ItemPopularity
     try:
         ligne = ItemPopularity.objects.filter(
@@ -1044,7 +1028,6 @@ def _get_popularity(ankama_id, game_version):
 
 
 def _get_builds_using(ankama_id, game_version, limit=6):
-    """Shared builds wearing this item, most viewed first, from the reindex_builds_by_item index."""
     from chardata.models import CHAR_BLOBS, ItemInSharedBuild
     try:
         lignes = list(ItemInSharedBuild.objects
@@ -1074,7 +1057,6 @@ SET_PIECES_WORN = 2
 
 
 def _get_builds_using_set(ankama_ids, game_version, limit=6):
-    """Shared builds wearing at least two pieces of a set, most pieces first, then most viewed."""
     from chardata.models import CHAR_BLOBS, Char, ItemInSharedBuild
     try:
         ranked = list(ItemInSharedBuild.objects
@@ -1093,22 +1075,18 @@ def _get_builds_using_set(ankama_ids, game_version, limit=6):
     return [_build_link(builds[char_id]) for char_id in ranked if char_id in builds]
 
 
-# Stats a build is built around: similar items must grant them too
 RARE_STATS = {4: 'ap', 5: 'mp', 19: 'range', 18: 'summon'}
 
-# Level gap past which two items no longer compare
 LEVEL_WINDOW = 10
 
 
 def _stat_ids(item, positive_only=False):
-    """Stat ids an item carries, or only the positive ones."""
     lignes = getattr(item, 'stats', None) or []
     return {stat_id for stat_id, value in lignes
             if not positive_only or (value or 0) > 0}
 
 
 def _get_similar_items(structure, language, game_version, item, limit=None):
-    """Same-slot items granting the same rare stats, ranked by shared stats and level."""
     limit = limit or SIMILAR_ITEMS_SHOWN
     from chardata.lock_forbid import get_default_exclusions
     hidden = set(get_default_exclusions(None))
@@ -1133,14 +1111,12 @@ def _get_similar_items(structure, language, game_version, item, limit=None):
             continue
 
         distance = abs((entry['level'] or 0) - level)
-        # A shared stat outweighs a close level
         proximity = max(0.0, 1.0 - distance / float(LEVEL_WINDOW))
         score = len(mine & _stat_ids(other)) + proximity * 2
         (dedans if distance <= LEVEL_WINDOW else dehors).append(
             (-score, distance, entry['name'] or '', entry))
 
     dedans.sort(key=lambda row: row[:3])
-    # Rare stat only: fill up from outside the level window
     if rare and len(dedans) < limit:
         dehors.sort(key=lambda row: (row[1], row[2]))
         dedans.extend(dehors[:limit - len(dedans)])
@@ -1169,7 +1145,6 @@ def _get_item_group_key(item):
 
 
 def _get_group_representative(items):
-    # Prefer active entries, then lower item id for deterministic behavior.
     sorted_items = sorted(items, key=lambda current: (current.removed, current.id))
     return sorted_items[0]
 
@@ -1216,7 +1191,6 @@ def _get_display_name_for_group(structure, variant_items, language):
 
 
 def _condition_text(structure, stat_id, value, is_max, language):
-    """Equip condition as "Stat > n" or "Stat < n"."""
     stat = structure.get_stat_by_id(stat_id)
     if stat is None:
         return None
@@ -1240,7 +1214,6 @@ def _build_wide_condition_texts(item):
 
 
 def _format_condition_groups(structure, variant_items, language):
-    """Condition groups: all gates in a group hold, a build needs one group."""
     groups = []
     for variant in variant_items:
         def order(pair):
@@ -1393,7 +1366,6 @@ def _resolve_missing_resource_name(subtype, ankama_id, slug, language,
 
 
 def _agreeing_candidates(candidates, slug):
-    """(game_version, english_name, payload) candidates naming the same entity."""
     if not candidates:
         return []
     premier = candidates[0][1]
@@ -1409,7 +1381,6 @@ def _agreeing_candidates(candidates, slug):
 def _versions_carrying(kind, current_version, language, slug=None,
                        ankama_type=None, ankama_id=None, monster_id=None,
                        subtype=None, set_id=None):
-    """[{label, name, url}] for every other version carrying the entity."""
     candidates = []
     try:
         for game_version, label in listed_game_versions():
@@ -1476,7 +1447,6 @@ def _versions_carrying(kind, current_version, language, slug=None,
 
 def _encyclopedia_missing_response(request, kind, requested_name,
                                    elsewhere=None, status=404, sets_url=None):
-    """The page for an entity this version lacks, 404 or 410 for a set the game removed; elsewhere lists the versions that carry it."""
     t = _ui_text()
     game_version = getattr(request, 'game_version', 'dofus3')
     version_label = _version_label(game_version)
@@ -1533,7 +1503,6 @@ _ingredient_icon_ids_cache = {}
 
 
 def _ingredient_icon_ids(game_version):
-    """Ids with a local ingredient icon, listed once per process."""
     subdir = _INGREDIENT_ICON_DIRS.get(game_version)
     if subdir is None:
         return frozenset()
@@ -1551,7 +1520,6 @@ RECIPE_LOCAL_TYPES = ('equipment', 'mount', 'pet')
 
 
 def _recipe_lookups(cursor, recipe_rows, language, has_recipe_names_table):
-    """Ingredient names and the items they point at, in two queries."""
     pairs = [(row[1], row[2]) for row in recipe_rows]
     names = {}
     if pairs and has_recipe_names_table:
@@ -1604,7 +1572,6 @@ _monster_image_ids_cache = {}
 
 
 def _monster_image_ids(game_version):
-    """Ids with local monster artwork, listed once per process."""
     subdir = _MONSTER_IMAGE_DIRS.get(game_version)
     if subdir is None:
         return frozenset()
@@ -1656,7 +1623,7 @@ def _get_resource_search_index(game_version):
 
     entries = []
     for (ankama_id, subtype), names in names_by_key.items():
-        normalized_names = [_normalized_text(name) for name in names.values() if name]
+        normalized_names = {lang: _normalized_text(name) for lang, name in names.items()}
         if not normalized_names:
             continue
         entries.append({
@@ -1664,7 +1631,7 @@ def _get_resource_search_index(game_version):
             'subtype': subtype,
             'names': names,
             'normalized_names': normalized_names,
-            'search_blob': ' '.join(normalized_names),
+            'search_blob': ' '.join(normalized_names.values()),
         })
     _resource_search_index_cache[game_version] = entries
     return entries
@@ -1674,7 +1641,6 @@ _version_item_keys_cache = {}
 
 
 def _version_item_keys(game_version):
-    """(ankama_type, ankama_id) -> name for everything in a version's pool."""
     cached = _version_item_keys_cache.get(game_version)
     if cached is not None:
         return cached
@@ -1706,7 +1672,6 @@ def forget_structure_caches():
 
 
 def _item_groups(structure):
-    """Rows of each item by group key, grouped as the item page groups them."""
     key = id(structure)
     groups = _item_groups_cache.get(key)
     if groups is None:
@@ -1718,7 +1683,6 @@ def _item_groups(structure):
 
 
 def _item_page_link(game_version, ankama_type, ankama_id, name, language):
-    """Address of an item page as that page names itself in `language`, None for a removed item."""
     if not ankama_type or not ankama_id:
         return None
     structure = get_structure(game_version)
@@ -1735,11 +1699,10 @@ def _item_page_link(game_version, ankama_type, ankama_id, name, language):
 
 def _other_versions_with_item(current_version, ankama_type, ankama_id, name,
                               language=None):
-    """Cross-version item links; only Dofus 3 and Beta share ids, so names must match."""
+    """Only Dofus 3 and Beta share item ids, so names must match."""
     if not ankama_type or not ankama_id:
         return []
     links = []
-    # Compare on the english name both pools store
     here = _version_item_keys(current_version).get((ankama_type, ankama_id))
     for game_version, label in listed_game_versions():
         if game_version == current_version:
@@ -1760,7 +1723,6 @@ _version_resource_keys_cache = {}
 
 
 def _version_resource_keys(game_version):
-    """(subtype, ankama_id) -> english name, for ingredients used in a recipe."""
     cached = _version_resource_keys_cache.get(game_version)
     if cached is not None:
         return cached
@@ -1793,7 +1755,6 @@ _resource_names_by_key_cache = {}
 
 
 def _resource_names_by_key(game_version):
-    """(ankama_id, subtype) -> {language: name} for a version's ingredients."""
     cached = _resource_names_by_key_cache.get(game_version)
     if cached is None:
         cached = {(entry['ankama_id'], entry['subtype']): entry['names']
@@ -1804,7 +1765,7 @@ def _resource_names_by_key(game_version):
 
 def _other_versions_with_resource(current_version, subtype, ankama_id, name,
                                   language=None):
-    """Cross-version resource links; ingredient ids collide, so names must match."""
+    """Ingredient ids collide between versions, so names must match."""
     links = []
     here = _version_resource_keys(current_version).get((subtype, ankama_id))
     for game_version, label in listed_game_versions():
@@ -1826,7 +1787,6 @@ def _other_versions_with_resource(current_version, subtype, ankama_id, name,
 
 
 def _set_item_ankama_ids(structure, item_set):
-    """Ankama ids of a set's items."""
     ids = set()
     for item_id in structure.get_available_set_items(item_set):
         item = structure.get_item_by_id(item_id)
@@ -1837,7 +1797,7 @@ def _set_item_ankama_ids(structure, item_set):
 
 
 def _other_versions_with_set(current_version, set_id, language):
-    """Cross-version set links; set ids collide (11 is Cawwot on dofus3, Wabbit on Retro)."""
+    """Set ids collide between versions, so names must match."""
     current_structure = get_structure(current_version)
     current_set = current_structure.sets_dict.get(set_id)
     if current_set is None or not getattr(current_set, 'items', None):
@@ -1873,8 +1833,17 @@ def _other_versions_with_set(current_version, set_id, language):
     return links
 
 
+def _name_rank(shown, aliases, normalized_search):
+    if shown == normalized_search:
+        return 0
+    if shown.startswith(normalized_search):
+        return 1
+    if any(name.startswith(normalized_search) for name in aliases):
+        return 2
+    return 3
+
+
 def _search_resources(game_version, normalized_search, language, limit=48):
-    """Ingredients matching the search: (entries capped at limit, total)."""
     if not normalized_search:
         return [], 0
 
@@ -1886,12 +1855,11 @@ def _search_resources(game_version, normalized_search, language, limit=48):
         display = names.get(language) or names.get('en') or next(iter(names.values()))
         hits.append({
             'name': display,
-            'starts': any(name.startswith(normalized_search)
-                          for name in entry['normalized_names']),
+            'rank': _name_rank(_normalized_text(display), entry['normalized_names'].values(), normalized_search),
             'subtype': entry['subtype'],
             'ankama_id': entry['ankama_id'],
         })
-    hits.sort(key=lambda h: (not h['starts'], (h['name'] or '').lower()))
+    hits.sort(key=lambda h: (h['rank'], (h['name'] or '').lower()))
     return [{
         'name': h['name'],
         'url': get_resource_link(h['subtype'], h['ankama_id'], h['name'], game_version),
@@ -1900,7 +1868,6 @@ def _search_resources(game_version, normalized_search, language, limit=48):
 
 
 def _search_monsters(game_version, normalized_search, language, limit=48):
-    """Monsters matching the search: (entries capped at limit, total)."""
     if not normalized_search:
         return [], 0
     hits = []
@@ -1909,15 +1876,14 @@ def _search_monsters(game_version, normalized_search, language, limit=48):
             continue
         hits.append({
             'name': monster['name'],
-            'starts': any(alias.startswith(normalized_search)
-                          for alias in monster['name_aliases']),
+            'rank': _name_rank(_normalized_text(monster['name']), monster['name_aliases'], normalized_search),
             'url': monster['url'],
             'id': monster.get('id'),
         })
-    hits.sort(key=lambda h: (not h['starts'], (h['name'] or '').lower()))
+    hits.sort(key=lambda h: (h['rank'], (h['name'] or '').lower()))
     entries = hits[:limit]
     for h in entries:
-        del h['starts']
+        del h['rank']
         monster_id = h.pop('id')
         h['image_url'] = (_monster_image_url(game_version, monster_id)
                           if monster_id is not None else None)
@@ -2024,7 +1990,6 @@ def _get_item_extra_info(representative_item, language, t, game_version='dofus3'
                         local_name = local_item[3]
                         local_item_url = get_item_link(local_item[1], local_item[0], local_name, game_version)
 
-                # Not an item we carry: link its resource page
                 resource_url = None
                 if local_item_url is None and resolved_ingredient:
                     resource_url = get_resource_link(
@@ -2236,7 +2201,6 @@ def encyclopedia(request):
     except EmptyPage:
         page_obj = paginator.page(paginator.num_pages)
 
-    # Full cards for the current page only
     cards = []
     for entry in page_obj.object_list:
         item = entry['item']
@@ -2348,7 +2312,6 @@ def encyclopedia_set(request, set_id, slug=None):
     t = _ui_text()
 
     set_id = safe_int(set_id, None)
-    # sets_dict holds the bonus-bearing set.
     item_set = None
     if set_id is not None:
         item_set = structure.sets_dict.get(set_id) or structure.dt_sets_dict.get(set_id)
@@ -2366,7 +2329,6 @@ def encyclopedia_set(request, set_id, slug=None):
 
     game_version = getattr(request, 'game_version', 'dofus3')
 
-    # The slug names the language
     url_language = language_from_stale_slug(slug, _normalized_slug,
                                             item_set.localized_names,
                                             preferred=reader_language(request, language))
@@ -2439,7 +2401,6 @@ MOST_USED_PER_SLOT = 10
 
 
 def _popularity_computed_on():
-    """Day the counts were last rebuilt, or None."""
     try:
         from chardata.models import SiteSetting
         ligne = SiteSetting.objects.filter(
@@ -2450,7 +2411,6 @@ def _popularity_computed_on():
 
 
 def encyclopedia_most_used(request):
-    """Most worn items per slot; the share is of builds at or above the item level."""
     game_version = getattr(request, 'game_version', 'dofus3')
     structure = get_structure(game_version)
     language = get_supported_language()
@@ -2489,7 +2449,6 @@ def encyclopedia_most_used(request):
             'builds': ligne.builds,
         })
 
-    # Headline: highest share across all slots
     tete = None
     slots = []
     for type_name in type_names_for(game_version):
@@ -2594,7 +2553,6 @@ def encyclopedia_sets(request):
     def set_sort_key(entry):
         name_key = (_normalized_text(entry['name']),)
         if sort_key == 'level':
-            # Top item level is the tier, sets without levels go last
             return (entry['level_max'] is None, entry['level_max'] or 0,
                     entry['level_min'] or 0) + name_key
         return name_key
@@ -2674,7 +2632,6 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
     matched_item = None
     target_types = _get_ankama_type_aliases(ankama_type)
 
-    # First pass: match on both type (with aliases) and ankama id.
     for item in structure.get_concatenated_items_lists():
         item_type = (item.ankama_type or '').strip().lower()
         if item.ankama_id == target_ankama_id and item_type in target_types:
@@ -2682,7 +2639,6 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
             if not item.removed:
                 break
 
-    # Fallback: if type label differs from URL but id exists, still resolve item.
     if matched_item is None:
         for item in structure.get_concatenated_items_lists():
             if item.ankama_id == target_ankama_id:
@@ -2690,7 +2646,7 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
                 if not item.removed:
                     break
 
-    # Final fallback: support outdated IDs by matching slug + type aliases.
+    # Links can hold outdated ids: match by slug and type aliases
     ambiguous_slug = False
     if matched_item is None:
         target_slug = _normalized_slug(slug)
@@ -2748,7 +2704,6 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         preferred=reader_language(request, language))
     guessed_language = url_language is None
     if url_language is None:
-        # Unknown slug: keep the negotiated language
         url_language = language
     elif url_language != language:
         translation.activate(url_language)
@@ -2807,13 +2762,11 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
     extras = representative_item.localized_extras.get(language)
     if extras is None:
         extras = representative_item.localized_extras.get('en', [])
-    # Special spell: name on one line, its rules under it
     extras, folded = fold_spell_blocks(extras)
     with translation.override(language):
         extras = [label for label, _icon
                   in flag_lines(getattr(representative_item, 'flags', []))] + extras
         extras = _item_cap_lines(structure, representative_item, language) + extras
-    # Tooltips for extra lines naming a spell
     spell_tooltips = dict(
         getattr(representative_item, 'spell_tooltips', {}).get(language) or {},
         **folded)
@@ -2859,7 +2812,6 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
     owns_its_id = (getattr(structure.get_item_by_ankama_id(representative_item.ankama_id),
                            'ankama_type', None) == representative_item.ankama_type)
     _item_contexte = {
-        # Internal id, passed to the quick start by "build around this item"
         'id': representative_item.id,
         'name': localized_name,
         'or_name': representative_item.or_name,
@@ -2867,6 +2819,8 @@ def encyclopedia_item(request, ankama_type, ankama_id, slug=None):
         'type_name': localized_type_name,
         'ankama_id': representative_item.ankama_id,
         'ankama_type': representative_item.ankama_type,
+        'id_kind': _localized_label(
+            'Mounts' if representative_item.ankama_type == 'mounts' else 'Equipment', language),
         'image_url': static(get_image_url(
             type_name, representative_item.name, game_version)),
         # The link carries the bare id, which means the equipment when a mount shares it
@@ -3235,7 +3189,6 @@ _monster_core_cache = {}
 
 
 def _my_newest_build_path(request, game_version):
-    """Spells page of the viewer's most recently modified build of this version, or an empty string."""
     from chardata.models import Char
     from chardata.targets import TARGET_VERSIONS
     user = getattr(request, 'user', None)
@@ -3284,14 +3237,12 @@ _SUMMONER_SHARE_LABELS = (
 
 
 def _optional_grade_columns(cursor):
-    """[(grade key, column or NULL)]: only dofus3 and beta store these."""
     present = {row[1] for row in cursor.execute('PRAGMA table_info(monster_grades)')}
     return [(key, column if column in present else 'NULL')
             for key, column in _OPTIONAL_GRADE_COLUMNS]
 
 
 def _summoner_share_labels(cursor, language):
-    """{client field: the game's name for it}, from the version's own effect texts."""
     if not _db_table_exists(cursor, 'monster_share_labels'):
         return {}
     labels = dict(cursor.execute(
@@ -3302,7 +3253,6 @@ def _summoner_share_labels(cursor, language):
 
 
 def _summoner_share_lines(grades, mt, share_labels=None):
-    """[{'text', 'grades'}] of shown stats a summon also takes; no grades when all agree."""
     share_labels = share_labels or {}
     lines = []
     for grade in grades:
@@ -3325,7 +3275,6 @@ def _summoner_share_lines(grades, mt, share_labels=None):
 
 
 def _monster_level_spans(cursor, monster_ids):
-    """{monster_ankama_id: (min_level, max_level)}, empty without monster_grades."""
     spans = {}
     monster_ids = [mid for mid in set(monster_ids) if mid is not None]
     if not monster_ids or not _db_table_exists(cursor, 'monster_grades'):
@@ -3342,7 +3291,6 @@ def _monster_level_spans(cursor, monster_ids):
 
 
 def _drop_level_text(level_span, level_label):
-    """"Level 8" or "Level 8-14" from a (min, max) span, or None if unknown."""
     if not level_span:
         return None
     level_min, level_max = level_span
@@ -3354,7 +3302,6 @@ def _drop_level_text(level_span, level_label):
 
 
 def _drop_conditions_text(conditions, ui):
-    """"player level > 19, < 61" for PL-only criteria, else None."""
     if not conditions or not re.fullmatch(r'PL[<>]\d+(&PL[<>]\d+)*', conditions):
         return None
     parts = ['%s %s' % (m.group(1), m.group(2))
@@ -3363,7 +3310,6 @@ def _drop_conditions_text(conditions, ui):
 
 
 def _get_monster_names_by_language(cursor, monster_id):
-    """{language: name} of a monster."""
     cursor.execute(
         "SELECT language, name FROM monster_names WHERE monster_ankama_id = ?",
         (monster_id,))
@@ -3371,7 +3317,6 @@ def _get_monster_names_by_language(cursor, monster_id):
 
 
 def _get_resource_names_by_language(cursor, ankama_id, subtype):
-    """{language: name} of a crafting ingredient."""
     cursor.execute(
         "SELECT language, name FROM item_recipe_ingredient_names "
         "WHERE ingredient_ankama_id = ? AND ingredient_subtype = ?",
@@ -3511,7 +3456,6 @@ def _get_monster_drop_previews(cursor, monster_ids, language, game_version, limi
 
 
 def _build_monster_core(game_version):
-    """Language-neutral monster index: drop counts, names, search blob."""
     monsters = []
     conn = None
     try:
@@ -3699,7 +3643,6 @@ def _get_monster_index(game_version, language):
 
 
 def warm_caches():
-    """Build the encyclopedia caches, run in a thread at wsgi startup."""
     for game_version, _label in listed_game_versions():
         structure = get_structure(game_version)
         _get_light_core(structure)
@@ -3716,7 +3659,7 @@ def warm_caches():
 
 
 def _get_monster_version_links(monster_id, current_game_version, language):
-    """Cross-version monster links; ids are not shared, so english names must match."""
+    """Monster ids are not shared between versions, so English names must match."""
     links = []
     here = _get_monster_core_by_id(current_game_version).get(monster_id) or {}
     here_en = (here.get('names') or {}).get('en')
@@ -3927,7 +3870,6 @@ def _resource_not_found_response(request, subtype, ankama_id, slug=None, current
 
 
 def _grade_level_span(grades):
-    """'22-30' or '22' from the grades."""
     levels = [g['level'] for g in grades if g.get('level') is not None]
     if not levels:
         return None
@@ -3939,7 +3881,6 @@ _GRADE_ELEMENTS = ('earth', 'fire', 'water', 'air', 'neutral')
 
 
 def _weakest_elements(grade):
-    """Lowest-resistance elements of a grade, empty if missing or all equal."""
     present = {key: grade.get(key) for key in _GRADE_ELEMENTS
                if grade.get(key) is not None}
     if len(present) < 2:
@@ -3951,7 +3892,6 @@ def _weakest_elements(grade):
 
 
 def _consistent_weakest(grades):
-    """Element every grade is weakest to, or None."""
     weak_sets = [grade.get('weakest') or set() for grade in grades]
     if not weak_sets or any(len(weak) != 1 for weak in weak_sets):
         return None
@@ -3960,7 +3900,6 @@ def _consistent_weakest(grades):
 
 
 def _spell_description_lines(spell_grades, monster_grades, describe, fallback):
-    """[{'text', 'grades'}] at the monster grades casting each; no grades if one covers all."""
     lines = []
     for grade in monster_grades:
         spell_grade = spell_grades[grade - 1] if 0 < grade <= len(spell_grades) else None
@@ -3981,7 +3920,6 @@ def _spell_description_lines(spell_grades, monster_grades, describe, fallback):
 
 def _monster_spells(cursor, monster_ankama_id, language, monster_grades=None,
                     grade_texts=False):
-    """Monster spells in order, with cost and range at the first grade casting each, and texts."""
     rows = cursor.execute(
         """
         SELECT ms.spell_ankama_id, ms.grade_mapping,
@@ -4101,12 +4039,10 @@ def encyclopedia_monster(request, monster_id, slug=None):
         if not _db_table_exists(cursor, 'monster_names'):
             return _monster_not_found_response(request, target_monster_id, slug)
         monster_name = _get_monster_display_name(cursor, target_monster_id, language)
-        # No real name in any language
         if (monster_name == '#%s' % target_monster_id
                 or not has_display_name({language: monster_name})):
             return _monster_not_found_response(request, target_monster_id, slug)
 
-        # The slug names the language
         monster_names_by_language = _get_monster_names_by_language(
             cursor, target_monster_id)
         url_language = language_from_stale_slug(slug, _normalized_slug,
@@ -4123,7 +4059,6 @@ def encyclopedia_monster(request, monster_id, slug=None):
             monster_name = _get_monster_display_name(
                 cursor, target_monster_id, language)
 
-        # Per-grade stats
         if _db_table_exists(cursor, 'monster_grades'):
             optional = _optional_grade_columns(cursor)
             share_labels = _summoner_share_labels(cursor, language)
@@ -4152,7 +4087,6 @@ def encyclopedia_monster(request, monster_id, slug=None):
                         grade[key] += wisdom // wisdom_per_ap_mp_dodge_point(game_version)
                 grade['weakest'] = _weakest_elements(grade)
                 grades.append(grade)
-        # Subareas, French as fallback
         subareas = []
         if _db_table_exists(cursor, 'monster_subareas'):
             rows = cursor.execute(
@@ -4351,7 +4285,6 @@ def encyclopedia_monster(request, monster_id, slug=None):
 
 
 def encyclopedia_resource(request, subtype, ankama_id, slug=None):
-    """Resource page: items it crafts and monsters that drop it."""
     language = get_supported_language()
     t = _ui_text()
     game_version = getattr(request, 'game_version', 'dofus3')
@@ -4388,7 +4321,6 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
             if row is not None:
                 resource_name = row[0]
 
-            # The slug names the language
             resource_names_by_language = _get_resource_names_by_language(
                 cursor, target_ankama_id, subtype)
             slug_language = language_from_stale_slug(
@@ -4442,7 +4374,6 @@ def encyclopedia_resource(request, subtype, ankama_id, slug=None):
                         item_type_name, item_name, game_version)),
                 })
 
-        # Resources are also dropped by monsters.
         cursor.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'resource_drops'")
         if resource_name is not None and cursor.fetchone() is not None:

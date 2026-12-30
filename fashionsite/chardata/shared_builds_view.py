@@ -74,7 +74,6 @@ from static_s3.templatetags.static_s3 import static
 
 logger = logging.getLogger(__name__)
 
-# Create reverse mapping from short names to keys
 SHORT_NAME_TO_KEY = {v: k for k, v in ASPECT_TO_SHORT_NAME.items()}
 SHARED_BUILDS_PAGE_SIZE = 24
 SHARED_BUILD_META_CACHE_TIMEOUT = 6 * 60 * 60
@@ -162,7 +161,6 @@ def _get_compact_stats(solution, structure):
 
 
 def _tolerance_shown(build_meta):
-    """The percent of the best a quick search stopped within, in the reader's language; None for any other verdict."""
     tolerance = build_meta.get('solver_tolerance')
     return gap_percent(tolerance) if tolerance and build_meta.get('solver_proven') is False else None
 
@@ -182,7 +180,6 @@ def _get_shared_build_meta(char, changes=None, page=None, revision=None):
 
 
 def _invalid_and_temporix(char, changes, revision):
-    """What the gallery filters ask of a build, without what only its card shows."""
     meta = cache.get(_get_shared_build_meta_cache_key(char, changes, revision)) or _open_build(char, card=False)
     return meta['is_invalid'], meta.get('temporix', False)
 
@@ -193,7 +190,6 @@ def _open_build(char, card=True, page=None):
         'has_condition_issues': False,
         'has_missing_items': False,
         'is_invalid': False,
-        # The build page itself can't exist, don't link it
         'cannot_render': False,
         'public_score': 0,
         # True proven optimum, False not proven, None unknown
@@ -222,7 +218,6 @@ def _open_build(char, card=True, page=None):
         try:
             saved = pickle.loads(char.minimal_solution) if page is None else page[0]
             minimal_solution = copy.copy(saved)
-            # Same repair as the build page
             repaired = repair_minimal_solution(char, minimal_solution)
         except Exception:
             meta['has_outdated_slots'] = True
@@ -302,7 +297,6 @@ _TEMPORIX_FILTER_VALUES = frozenset({'only', 'hide'})
 
 
 def _canonical_url(request, page_obj):
-    """Canonical url with the page number, the plain list for a filtered view."""
     filtered = any(
         (key in _FILTER_PARAMS or key.startswith(_ASPECT_PREFIX))
         and any((value or '').strip() for value in values)
@@ -341,7 +335,6 @@ _RANGE_BY_LABEL = {range_label(level_range): level_range
 
 
 def _class_level_counts(game_version):
-    """{char_class: (shared builds, {level range: shared builds})}."""
     if not is_served(game_version):
         return {}
     key = 'shared-builds-class-levels-v1-%s-%s' % (game_version, public_counts.mark(game_version))
@@ -374,13 +367,11 @@ def has_shared_builds(game_version):
 
 
 def class_build_counts(game_version):
-    """{char_class: shared builds} for the classes this version has."""
     return {char_class: total for char_class, (total, _by_range)
             in _class_level_counts(game_version).items()}
 
 
 def level_range_counts(game_version, char_class):
-    """[(level range, shared builds)] for the ranges that have their own page."""
     if game_version == 'wakfu':
         return []
     total, by_range = _class_level_counts(game_version).get(char_class, (0, {}))
@@ -390,7 +381,6 @@ def level_range_counts(game_version, char_class):
 
 
 def indexable_level_pages(game_version):
-    """[(class slug, range label)] of the level pages of this version."""
     return sorted((slug_for_class(char_class), range_label(level_range))
                   for char_class in class_build_counts(game_version)
                   if char_class in LOCALIZED_CHARACTER_CLASSES
@@ -398,7 +388,6 @@ def indexable_level_pages(game_version):
 
 
 def count_votes(chars):
-    """Set like_count and favorite_count on each of these builds."""
     counts = {}
     if chars:
         for row in (BuildVote.objects.filter(build_id__in=[char.id for char in chars])
@@ -413,7 +402,6 @@ _VOTE_ORDERS = {'likes': 'like', 'favorites': 'favorite'}
 
 
 def _most_voted_rows(rows, order_by):
-    """Rows led by the id of a build, most voted first when the order asks for it."""
     if order_by not in _VOTE_ORDERS:
         return rows
     votes = dict(BuildVote.objects.filter(vote_type=_VOTE_ORDERS[order_by])
@@ -422,8 +410,6 @@ def _most_voted_rows(rows, order_by):
 
 
 class MostVotedFirst:
-    """Build ids for a paginator, most voted first, then the others in their own order."""
-
     def __init__(self, builds, vote_type):
         self._builds = builds
         votes = BuildVote.objects.filter(vote_type=vote_type)
@@ -451,7 +437,6 @@ def slug_for_class(char_class):
 
 
 def indexable_class_slugs(game_version):
-    """Slugs of the class pages of this version that ask to be indexed."""
     return sorted(slug_for_class(char_class)
                   for char_class, count in class_build_counts(game_version).items()
                   if char_class in LOCALIZED_CHARACTER_CLASSES
@@ -459,7 +444,6 @@ def indexable_class_slugs(game_version):
 
 
 def class_galleries(game_version):
-    """The class pages worth a link, in the page language: [{slug, label, title}]."""
     links = []
     for char_class, count in class_build_counts(game_version).items():
         if char_class in LOCALIZED_CHARACTER_CLASSES and count >= CLASS_PAGE_MIN_BUILDS:
@@ -472,7 +456,6 @@ def class_galleries(game_version):
 
 
 def level_galleries(game_version):
-    """The class pages of each level range, in the page language: [{label, classes: [{slug, label}]}]."""
     by_label = {}
     for slug, label in indexable_level_pages(game_version):
         char_class = _class_for_slug(slug)[0]
@@ -483,7 +466,6 @@ def level_galleries(game_version):
 
 
 def class_gallery(game_version, char_class):
-    """The link to one class's page, None while that page is not indexed."""
     slug = slug_for_class(char_class or '')
     return next((link for link in class_galleries(game_version)
                  if link['slug'] == slug), None)
@@ -493,7 +475,6 @@ NEXT_GUIDES = ('which-element-for-my-class', 'what-to-wear-at-each-level')
 
 
 def _next_guides(game_version):
-    """The guides a reader of a class page opens next: its element, then its gear by level."""
     from chardata.guides_content import list_guides
     guides = {guide['key']: guide for guide in list_guides(translation.get_language(), game_version)}
     return [guides[key] for key in NEXT_GUIDES if key in guides]
@@ -503,7 +484,6 @@ _classes_by_slug = None
 
 
 def _class_for_slug(slug):
-    """(class, canonical slug) for a canonical or localized slug, else None."""
     global _classes_by_slug
     if _classes_by_slug is None:
         found = {slug_for_class(char_class): char_class
@@ -522,7 +502,6 @@ def _class_for_slug(slug):
 
 
 def _gallery_path(request):
-    """The version's gallery, prefixes kept: /fr/touch/sharedbuilds/."""
     return request.path.rsplit('/sharedbuilds/', 1)[0] + '/sharedbuilds/'
 
 
@@ -595,27 +574,24 @@ def _page_cards(page_ids, game_version, changes, revision):
 
 
 def shared_builds(request):
-    """Display a page with all shared builds, with search and filter options."""
     return _gallery(request)
 
 
 def _gallery(request, forced_class=None, forced_levels=None):
-    # Get filter parameters from GET request
     char_class = forced_class or request.GET.get('char_class', '')
     min_level = request.GET.get('min_level', '')
     max_level = request.GET.get('max_level', '')
     if forced_levels:
         min_level, max_level = forced_levels
-    order_by = request.GET.get('order_by', 'created')  # views, modified, created, likes, favorites
+    order_by = request.GET.get('order_by', 'created')
     search_query = request.GET.get('search', '')
     user_search = request.GET.get('user_search', '')
-    show_liked = request.GET.get('show_liked', '')  # Show only liked builds by current user
-    show_favorited = request.GET.get('show_favorited', '')  # Show only favorited builds by current user
+    show_liked = request.GET.get('show_liked', '')
+    show_favorited = request.GET.get('show_favorited', '')
     hide_invalid = request.GET.get('hide_invalid', '')
     tag_filter = (request.GET.get('tag') or '').strip().lower()
     page_number = request.GET.get('page', 1)
 
-    # Dofus Touch only, ignored on other versions
     game_version = getattr(request, 'game_version', 'dofus3')
     temporix_filter = request.GET.get('temporix', '')
     if main_game(game_version) != 'touch' or temporix_filter not in _TEMPORIX_FILTER_VALUES:
@@ -628,7 +604,6 @@ def _gallery(request, forced_class=None, forced_levels=None):
         if role_filter not in PRESETS:
             role_filter = ''
 
-    # Get selected build aspects from checkboxes
     selected_aspects = []
     for aspect in ['str', 'int', 'cha', 'agi', 'omni', 'vit', 'res', 'wis', 
                    'glasscannon', 'dam', 'crit', 'noncrit', 'heal', 'aprape', 'mprape',
@@ -638,7 +613,6 @@ def _gallery(request, forced_class=None, forced_levels=None):
     
     builds = _shared_chars(game_version)
 
-    # Apply filters
     if char_class:
         builds = builds.filter(char_class=char_class)
     
@@ -648,31 +622,24 @@ def _gallery(request, forced_class=None, forced_levels=None):
     if 'crit' in asked_aspects:
         builds = builds.exclude(char_build__icontains=ASPECT_TO_SHORT_NAME['noncrit'])
 
-    # Filter by selected build aspects (if any)
     if selected_aspects:
         # Balanced builds store no focus aspect
         if 'balanced' in selected_aspects:
-            # Get all the focus aspects that should NOT be in the build
             focus_aspects = ['vit', 'glasscannon', 'dam', 'heal', 'aprape', 'mprape', 
                            'crit', 'res', 'wis', 'pp', 'pods', 'trap', 'summon', 
                            'pushback', 'noncrit']
             
-            # Remove balanced from the list and filter for other aspects normally
             aspects_to_filter = [aspect for aspect in asked_aspects if aspect != 'balanced']
             
-            # Match builds that contain the selected non-balanced aspects
             for aspect in aspects_to_filter:
                 aspect_short = ASPECT_TO_SHORT_NAME.get(aspect, aspect)
                 builds = builds.filter(char_build__icontains=aspect_short)
             
-            # Exclude builds that contain any focus aspect (these are not balanced)
             for focus_aspect in focus_aspects:
                 focus_short = ASPECT_TO_SHORT_NAME.get(focus_aspect, focus_aspect)
                 builds = builds.exclude(char_build__icontains=focus_short)
         else:
-            # Match builds that contain ALL selected aspects
             for aspect in asked_aspects:
-                # Map aspect keys to their short names for matching
                 aspect_short = ASPECT_TO_SHORT_NAME.get(aspect, aspect)
                 builds = builds.filter(char_build__icontains=aspect_short)
     
@@ -694,19 +661,16 @@ def _gallery(request, forced_class=None, forced_levels=None):
     if tag_filter:
         builds = builds.filter(tags__name=tag_filter)
     
-    # Filter by user
     if user_search:
         # The public name only: a username can hold an address
         builds = builds.filter(owner__useralias__alias__icontains=user_search)
     
-    # Filter by liked/favorited (only for logged-in users)
     if request.user.is_authenticated:
         if show_liked:
             builds = builds.filter(buildvote__user=request.user, buildvote__vote_type='like')
         if show_favorited:
             builds = builds.filter(buildvote__user=request.user, buildvote__vote_type='favorite')
     
-    # Order results
     if order_by == 'views':
         builds = builds.order_by('-view_count', '-modified_time')
     elif order_by == 'modified':
@@ -786,7 +750,6 @@ def _gallery(request, forced_class=None, forced_levels=None):
     names = shown_names({char.owner for char in page_chars if char.owner})
     supporter_owner_ids = supporter_ids(owner_ids)
 
-    # Bulk-fetch tags for the page items.
     tags_by_char = {}
     comment_counts = {}
     if page_chars:
@@ -802,7 +765,6 @@ def _gallery(request, forced_class=None, forced_levels=None):
 
     from chardata.solution_view import _shared_build_slug
     for char in page_chars:
-        # Unreadable stored solution, no page to link to
         if meta_by_id.get(char.id, {}).get('cannot_render'):
             continue
         encoded_id = encode_char_id(int(char.id))
@@ -846,7 +808,6 @@ def _gallery(request, forced_class=None, forced_levels=None):
             'comment_count': comment_counts.get(char.id, 0),
         })
 
-    # Get user's votes if logged in.
     if request.user.is_authenticated and builds_data:
         build_ids = [build['char'].id for build in builds_data]
         user_likes = set(BuildVote.objects.filter(
@@ -920,7 +881,6 @@ def _gallery(request, forced_class=None, forced_levels=None):
             for level_range, count in level_range_counts(game_version, forced_class)]
         noindex = class_counts.get(forced_class, 0) < CLASS_PAGE_MIN_BUILDS
 
-    # Prepare aspect names and layout for checkboxes (same as projdetails.html)
     aspect_to_name = {k: str(v) for k, v in ASPECT_TO_NAME.items()}
     aspect_to_name.update({k: str(v) for k, v in option_box_labels(game_version).items()})
     aspect_layout = setup_columns(game_version)
@@ -928,7 +888,6 @@ def _gallery(request, forced_class=None, forced_levels=None):
     params = {
         'builds': builds_data,
         'page_obj': builds_page,
-        # Every tenth page plus neighbours, so any page is a few clicks away
         'page_links': pagination_items(builds_page) if builds_page.object_list else [],
         'complete': complete,
         'nobody_shared': not builds_data and not _shared_chars(game_version).exists(),
@@ -991,13 +950,12 @@ def _gallery(request, forced_class=None, forced_levels=None):
 @login_required
 @require_POST
 def vote_build(request, build_id):
-    """API endpoint to add/remove a vote (like or favorite) on a build"""
     try:
         build = Char.objects.get(id=build_id, link_shared=True, deleted=False)
         if not is_served(build.game_version):
             return JsonResponse({'error': _('Build not found')}, status=404)
-        vote_type = request.POST.get('vote_type')  # 'like' or 'favorite'
-        action = request.POST.get('action')  # 'add' or 'remove'
+        vote_type = request.POST.get('vote_type')
+        action = request.POST.get('action')
         
         if vote_type not in ['like', 'favorite']:
             return JsonResponse({'error': _('Invalid vote type')}, status=400)
@@ -1011,7 +969,6 @@ def vote_build(request, build_id):
         else:
             return JsonResponse({'error': _('Invalid action')}, status=400)
         
-        # Get updated counts
         like_count = BuildVote.objects.filter(build=build, vote_type='like').count()
         favorite_count = BuildVote.objects.filter(build=build, vote_type='favorite').count()
         

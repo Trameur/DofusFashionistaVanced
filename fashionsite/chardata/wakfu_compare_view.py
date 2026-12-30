@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Two to four Wakfu builds side by side, with the totals their result pages show."""
-
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
 
@@ -52,7 +50,6 @@ def _build(request, asked, language):
 
 
 def _difference(cells, column):
-    """The second build minus the first, None unless two are compared."""
     if len(cells) != 2:
         return None
     first, second = (one[column] if one else 0 for one in cells)

@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Comments on shared builds: posting, deletion, reporting."""
-
 import datetime
 import logging
 
@@ -67,7 +65,6 @@ def _serialize_comment(comment, request_user, supporter=False):
 
 
 def get_comments_for_build(build, request_user):
-    """Return active comments (oldest first) ready for the template."""
     comments = (BuildComment.objects
                 .filter(build=build, deleted=False)
                 .select_related('user', 'user__useralias')
@@ -83,7 +80,6 @@ def _build_share_url(request, build):
 
 
 def _author_language(owner):
-    """Best-effort language of the build owner. Falls back to LANGUAGE_CODE."""
     chosen = user_preferences.email_language(owner)
     if chosen:
         return chosen
@@ -96,14 +92,12 @@ def _author_language(owner):
 
 
 def _notify_build_owner(request, build, comment):
-    """Email the build owner when someone else comments on their build."""
     owner = build.owner
     if owner is None or not owner.email:
         return
     if owner.id == comment.user_id:
-        return  # don't notify self-comments
+        return
 
-    # Opt-out check
     try:
         if owner.useralias and not owner.useralias.notify_comments:
             return
@@ -236,8 +230,7 @@ def report_comment(request, comment_id):
     except IntegrityError:
         return JsonResponse({'error': _('You already reported this comment')}, status=400)
 
-    # Notify admins: logger.error routes to the django.request mail_admins
-    # handler, whose rate-limit filter dedupes by log location.
+    # logger.error mails the admins, and their rate limit dedupes by log location
     logger.error(
         'Comment %s reported by user %s (reason=%s, build=%s, author=%s): %r',
         comment.id, request.user.id, reason, comment.build_id, comment.user_id,

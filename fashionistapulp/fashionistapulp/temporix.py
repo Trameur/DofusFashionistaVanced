@@ -106,7 +106,6 @@ def shiny_item(item):
 
 
 def shiny_items_by_id(structure):
-    """Return {item ID: shiny copy}, cached on the structure."""
     cached = getattr(structure, '_temporix_shiny_items', None)
     if cached is None:
         # Gelano (#1) is the MP exo one, and a shiny piece cannot be forgemaged
@@ -131,7 +130,6 @@ def temporix_only_item_ids(structure):
 
 
 def as_worn(item, structure, options, overridden=False):
-    """Keep recorded rolls when applying shiny stats."""
     if (item is None or overridden
             or not is_on(options, structure.game_version)):
         return item

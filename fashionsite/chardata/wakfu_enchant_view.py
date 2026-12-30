@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The enchantment workshop and characteristics editor of a solved Wakfu build."""
-
 import collections
 import contextlib
 import functools
@@ -41,7 +39,6 @@ Texts = collections.namedtuple('Texts', 'labels sublimations characteristics')
 
 
 def _rule_text(rule):
-    """The sentence of a broken rule, its placeholders filled by the caller."""
     return {
         wakfu_legality.RUNE_COLOUR:
             gettext('%(item)s, socket %(number)s: the socket colour does not match this rune.'),
@@ -79,13 +76,12 @@ def _game_language():
 
 
 def _game_text_lang():
-    """The lang attribute of game texts, '' when they are in the language of the page."""
     return GAME_TEXT_LANGUAGE if get_supported_language() in ENGLISH_ONLY_LANGUAGES else ''
 
 
 @functools.lru_cache(maxsize=16)
 def _texts(stamp, language):
-    """The game's names in one language; the stamp drops them when the database changes."""
+    """The stamp drops the cached texts when the database changes"""
     structure = get_structure(data.GAME_VERSION)
     block = wakfu_sublimations.load()
     with contextlib.closing(data.connect()) as conn:
@@ -117,7 +113,6 @@ def _sublimation_lines(stamp, language, ident):
 
 
 def _label(texts, key):
-    """The game's label of a stat, or ours for the few the item texts never name."""
     return texts.labels.get(key) or {
         'armor': gettext('Armor'),
         'indirect_dmg': gettext('% Indirect damage'),
@@ -127,8 +122,6 @@ def _label(texts, key):
 
 
 def _shown_totals(structure, snap, totals):
-    """The totals as the player reads them: the class's base values, the health points, and
-    the part every element gets inside each of the four."""
     shown = collections.Counter(totals)
     counted = {name.lower() for name in OUT_OF_COMBAT_CAPS} | {'hp'}
     for key, (low, _high) in wakfu_criteria.base_values(structure, snap['class_id']).items():
@@ -171,7 +164,6 @@ def _problem(problem, texts, names, structure, language):
 
 
 def _note(state, reading, lines):
-    """Why a chosen sublimation adds nothing, or not all of its level, to the totals."""
     report = reading.states.get(state)
     if report is None:
         return ''
@@ -187,7 +179,6 @@ def _note(state, reading, lines):
 
 
 def _reading(structure, snap, choices, names):
-    """What the page shows for a set of choices, as JSON-ready data."""
     language = _game_language()
     stamp = data._stamp()
     texts = _texts(stamp, language)
@@ -276,7 +267,6 @@ def _scrolls_of_the_game(stamp):
 
 
 def _offered(block, snap, choices):
-    """The sublimations to pick from: the chosen ones, then one scroll the game has per effect."""
     chosen = {ident for one in (choices, wakfu_enchant.solver_choices(snap))
               for ident in (*one.sublimations.values(), *one.specials.values())}
     known = _scrolls_of_the_game(data._stamp())
@@ -359,7 +349,6 @@ def _editor_choices(structure, snap, choices):
 
 
 def editor_context(char):
-    """The `editor` of chardata/wakfu/enchant_editor.html, None for a build with no result."""
     snap = wakfu_enchant.stored_result(char)
     if snap is None:
         return None
@@ -392,7 +381,6 @@ def _answer(status, **payload):
 
 
 def _read_request(request, char_id, parse=wakfu_enchant.parse):
-    """(char, snapshot, structure, Choices or None, error response or None)."""
     char = get_char_or_raise(request, char_id)
     snap = wakfu_enchant.stored_result(char)
     if snap is None:

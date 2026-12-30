@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The PNG card of a Wakfu build: its facts and its three drawings, on the frame of the Dofus one."""
 
 import contextlib
 import logging
@@ -22,8 +21,6 @@ ELEMENT_INK = {'fire': base.ELEMENT_INK['int'], 'water': base.ELEMENT_INK['cha']
 ELEMENT_PICTURES = {'fire': 1, 'water': 2, 'earth': 3, 'air': 4}
 
 
-# Facts
-
 def _element_picture(element):
     return 'chardata/elements/wakfu/%d.webp' % ELEMENT_PICTURES[element]
 
@@ -35,7 +32,7 @@ def _item(piece):
 
 
 def _items(page):
-    """One entry per slot, None for an empty one; the hand a two-handed weapon takes is left out."""
+    """The hand a two-handed weapon takes is left out."""
     from fashionistapulp.wakfu_slots import (BLOCKED_BY_TWO_HANDED, SOLVED_SLOTS, TWO_HANDED_FLAG)
     worn = page.solution.item_per_slot
     weapon = page.structure.get_item_by_id(worn.get('FIRST_WEAPON'))
@@ -49,7 +46,6 @@ def _element_of(key):
 
 
 def _masteries(page):
-    """The best element mastery of the build, then its other masteries, the highest first."""
     from chardata.wakfu_solution_page import ELEMENT_MASTERIES, MASTERIES
 
     def stat(key):
@@ -64,7 +60,6 @@ def _masteries(page):
 
 
 def _turn(solution):
-    """(what the figure tells, in one word, the figure) of the turn the page of the build shows."""
     from django.utils.translation import gettext as _
     found = page_turn.turn_of_set(solution)
     if (found is None or not found.turn.casts
@@ -80,7 +75,6 @@ def _turn(solution):
 
 
 def card_facts(char, stored, author='', supporter=False):
-    """Everything a card shows, in the active language."""
     from django.utils.translation import gettext as _
     from chardata.wakfu_builds import class_id, display_name
     from chardata.wakfu_enchant import edited_solution
@@ -120,11 +114,8 @@ def card_facts(char, stored, author='', supporter=False):
         }
 
 
-# Drawing
-
 @lru_cache(maxsize=512)
 def _scaled(path, size):
-    """A static picture brought to size x size, larger or smaller than it is, or None."""
     full = base._static_file(path)
     if not full:
         return None
@@ -144,7 +135,6 @@ def _paste(card, path, x, y, size):
 
 @lru_cache(maxsize=16)
 def rarity_ink(rarity):
-    """The colour of the frame the game draws around an item of that rarity."""
     path = 'chardata/rarity/wakfu/%s.webp' % rarity
     full = base._static_file(path) if rarity is not None else None
     if not full:
@@ -195,8 +185,7 @@ def _shrunk(text, face, size, least, room):
 
 
 def _tiles(card, draw, stats, x, y, width, height, gap, value_size, label_size, narrow=None):
-    """A value over its name in each tile, the element picture before the value. narrow: the
-    width of the tiles of the first characteristics, the masteries sharing the rest."""
+    """narrow: tile width of the first characteristics, the masteries sharing the rest."""
     even = (width - gap * (len(stats) - 1)) / max(1, len(stats))
     masteries = max(1, sum(one['key'] not in CORE for one in stats))
     wide_tile = even + (even - narrow) * (len(stats) - masteries) / masteries if narrow else even
@@ -222,7 +211,6 @@ def _tiles(card, draw, stats, x, y, width, height, gap, value_size, label_size, 
 
 
 def _resists(card, draw, facts, x, y, width, height, gap, value_size, label_size):
-    """Two by two: the element, the share of damage it stops and the figure behind it."""
     tile, tall = (width - gap) / 2, (height - gap) / 2
     for index, stat in enumerate(facts['resists']):
         left, top = x + (index % 2) * (tile + gap), y + (index // 2) * (tall + gap)
@@ -239,7 +227,6 @@ def _resists(card, draw, facts, x, y, width, height, gap, value_size, label_size
 
 
 def _elements(card, draw, facts, x, baseline, size, right):
-    """The elements as named pills when they all fit, else as their pictures."""
     elements = facts['elements']
     room = sum(base.text_width(one['label'], 'semibold', size) + size * 1.5 for one in elements)
     for one in elements:
@@ -253,7 +240,6 @@ def _elements(card, draw, facts, x, baseline, size, right):
 
 
 def _strip(card, draw, stats, x, y, width, height, gap):
-    """One line of small tiles, a short name or an element picture and the figure in each."""
     label_size, value_size, pad, icon = 11, 15, 5, 14
     while True:
         rooms = [2 * pad + 4 + base.text_width(base.number(one['value']), 'num', value_size)

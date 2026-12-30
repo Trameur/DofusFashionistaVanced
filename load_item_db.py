@@ -51,7 +51,6 @@ def _sanitize_dump_sql(sql_script):
     return '\n'.join(sanitized_lines)
 
 def _build_db_file(target_path, dumped_db_path):
-    """Create a fresh SQLite DB at target_path from the SQL dump."""
     if platform.system() == 'Windows':
         # Executescript handles semicolons in SQL strings correctly.
         with open(dumped_db_path, 'r', encoding='utf-8') as f:
@@ -76,8 +75,6 @@ def _replace_db_file(source, destination, timeout=60):
 
 def main():
     parser = argparse.ArgumentParser(description="Load item dump into SQLite database")
-    # From the registry rather than a hand-written list that had already gone
-    # stale twice: it named neither dofus2 nor wakfu.
     parser.add_argument("--game-version", default="dofus3",
                         choices=version_keys(include_experimental=True),
                         help="Which version's db/dump pair to build")
@@ -88,14 +85,7 @@ def main():
     items_db_path = get_items_db_path(args.game_version)
     dumped_db_path = get_items_dump_path(args.game_version)
 
-    # structure.py runs this on import, so every process pays it. That is a
-    # second per run on its own, but under `manage.py test --parallel` it is
-    # worse than slow: four workers each build a temp copy and each call
-    # os.replace onto the same file, and Windows refuses the rename while
-    # another process holds the target open ("[WinError 5]"). A database
-    # already newer than its dump has nothing to gain from being rebuilt from
-    # it, and rebuilding risks discarding one a scraper just wrote. Say so
-    # rather than skipping in silence.
+    # structure.py runs this on import: rebuilding a current database could discard a scraper's write
     if not args.force and os.path.exists(items_db_path):
         try:
             if os.path.getmtime(items_db_path) >= os.path.getmtime(dumped_db_path):
@@ -105,20 +95,12 @@ def main():
         except OSError:
             pass
 
-    # Build into a private temp file, then atomically move it into place.
-    # structure.py rebuilds this DB on import, so every Gunicorn worker rebuilds
-    # it on startup. The old "rm then sqlite3 < dump" deleted the live file
-    # mid-write, so one worker could wipe another's half-written DB -> SQLite
-    # "disk I/O error" and a corrupt items DB (empty/garbage builds). A unique
-    # temp + os.replace makes each rebuild atomic: readers and concurrent
-    # rebuilders always see a complete database.
+    # Gunicorn workers can rebuild at once: build aside, then os.replace, so none reads half a database
     tmp_db_path = '%s.tmp.%d' % (items_db_path, os.getpid())
     if os.path.exists(tmp_db_path):
         os.remove(tmp_db_path)
 
-    # Sweep temp files left behind by interrupted rebuilds (killed test
-    # runs, stopped dev servers). Only old ones: a concurrent process may
-    # legitimately be building its own right now.
+    # Only old temp files: a concurrent rebuild may own a recent one
     import glob
     import time
     for stale in glob.glob('%s.tmp.*' % items_db_path):
@@ -140,12 +122,9 @@ def main():
                 os.remove(tmp_db_path)
             except OSError:
                 pass
-        # Every caller runs this as a subprocess and reads the exit code. It
-        # used to return 0 here, so a failed import left the old database in
-        # place and the pipeline printed the step as done.
+        # Callers read the exit code
         sys.exit(1)
 
-    # Ensure the file is writable (equivalent of chmod 666 on Windows).
     try:
         if platform.system() == 'Windows':
             import stat

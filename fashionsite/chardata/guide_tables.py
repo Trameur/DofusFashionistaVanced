@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The tables and figures of the element and level guides, read from default_elements/<version>.json and the version's catalogue."""
 import pathlib
 import re
 import sqlite3
@@ -61,7 +60,7 @@ def percent(value, language):
 
 
 def table_html(caption, heads, rows):
-    """A guide table; the first cell of a row names it, every cell is already HTML."""
+    """Every cell is already HTML, nothing is escaped here."""
     head = ''.join('<th scope="col">%s</th>' % text for text in heads)
     body = ''.join('<tr><th scope="row">%s</th>%s</tr>' % (
         row[0], ''.join('<td>%s</td>' % cell for cell in row[1:])) for row in rows)
@@ -71,7 +70,6 @@ def table_html(caption, heads, rows):
 
 
 def ranked_elements(turns):
-    """(first element, second, percent the second is behind), None when no element deals damage."""
     first, second = sorted(turns, key=lambda element: (-turns[element], element))[:2]
     if turns[first] <= 0:
         return None
@@ -79,7 +77,6 @@ def ranked_elements(turns):
 
 
 def _class_ranks(table):
-    """{class: {level: ranked elements}} at the levels the guide shows."""
     return {char_class: {level: ranked_elements(by_level[str(level)]['turns'])
                          for level in SHOWN_LEVELS if str(level) in by_level}
             for char_class, by_level in (table.get('classes') or {}).items()}
@@ -104,7 +101,6 @@ def _element_table(ranks, language):
 
 
 def element_figures(game_version, language):
-    """{'table', 'close', 'changes', 'classes'} of one version's stored turns."""
     table = default_elements_table(game_version)
     cached = _ELEMENT_CACHE.get((game_version, language))
     if cached is not None and cached[0] is table:
@@ -138,7 +134,6 @@ def _range_of(level):
 
 
 def _kept_items(structure):
-    """The catalogue without the pieces a new build leaves out by default."""
     from chardata.lock_forbid import DEFAULT_EXCLUSION_ANKAMA_IDS, DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION
     left_out = {*DEFAULT_EXCLUSION_ANKAMA_IDS,
                 *DEFAULT_EXCLUSION_ANKAMA_IDS_BY_VERSION.get(structure.game_version, ())}
@@ -152,7 +147,7 @@ def _piece(item):
 
 
 def _count_levels(structure):
-    """{kind: {range start: pieces or sets}}; a set stands at the level of its highest piece."""
+    """A set stands at the level of its highest piece."""
     points = {structure.get_stat_by_key(key).id: key for key in ('ap', 'mp')}
     craftable = _craftable_items(structure.game_version)
     found = {kind: {low: set() for low, _high in LEVEL_RANGES}
@@ -185,7 +180,6 @@ def _count_levels(structure):
 
 
 def level_figures(game_version):
-    """The counts of one version's catalogue, made once for each loaded catalogue."""
     structure = get_structure(game_version)
     if structure not in _LEVEL_FIGURES:
         _LEVEL_FIGURES[structure] = _count_levels(structure)

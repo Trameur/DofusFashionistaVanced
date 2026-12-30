@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Dracorune transformations of an item's stat lines, read from per-version JSON."""
 
 import json
 import os
@@ -26,7 +25,6 @@ _ROUNDINGS = {'floor': ROUND_FLOOR, 'ceil': ROUND_CEILING,
 
 
 def load_runes(version, folder=None):
-    """The version's rune data as a dict, or None when it has no file."""
     path = os.path.join(folder or DEFAULT_FOLDER, '%s.json' % version)
     if not os.path.isfile(path):
         return None
@@ -44,7 +42,6 @@ def eligible(item_type, runes):
 
 
 def slot_count(version, runes):
-    """How many of the version's slots a rune can go on, 0 without a runes file."""
     if not runes:
         return 0
     return sum(1 for slot in slots_for(version)
@@ -74,7 +71,6 @@ def _lines(stats):
 
 
 def _moved(lines, moves):
-    """Lines with each (source, target) key move applied, targets adding up."""
     result = {}
     for key, value in lines.items():
         result[moves.get(key, key)] = result.get(moves.get(key, key), 0) + value
@@ -147,7 +143,6 @@ def _power_variant(lines, rune, runes):
 
 
 def variants(stats, runes):
-    """Every legal draconized version of the lines, as (variant_key, new_stats)."""
     if not runes:
         return []
     lines = _lines(stats)
@@ -186,7 +181,6 @@ def _effective(lines):
 
 
 def rune_of(key, runes):
-    """The rune record a variant key comes from, or None."""
     kind, _, move = (key or '').partition(':')
     target = move.partition('>')[2]
     for rune in (runes or {}).get('runes', ()):
@@ -197,19 +191,16 @@ def rune_of(key, runes):
 
 
 def rune_name(rune, language):
-    """The game's name of the rune in the language, English when it has none."""
     names = (rune or {}).get('names') or {}
     return names.get(language) or names.get('en')
 
 
 def rune_description(rune, language):
-    """The game's text of the rune in the language, English when it has none."""
     texts = (rune or {}).get('descriptions') or {}
     return texts.get(language) or texts.get('en')
 
 
 def moves(key):
-    """{source line key: target line key} of a variant that moves lines as they are."""
     kind, _, move = (key or '').partition(':')
     source, _, target = move.partition('>')
     if kind == 'element' and source in STAT_TO_DAMAGE and target in STAT_TO_DAMAGE:

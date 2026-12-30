@@ -43,7 +43,7 @@ import requests
 
 try:
     from retro_swf_parser import parse_lang_swf
-except ImportError:  # when run as a module
+except ImportError:
     from itemscraper.retro_swf_parser import parse_lang_swf
 
 try:
@@ -86,7 +86,6 @@ def lang_root_from_config(config) -> str:
 
 
 def client_config(release: str = 'retro', manifest: bytes | None = None) -> bytes:
-    """config.xml of the Retro client build cytrus serves for this release."""
     if manifest is None:
         manifest = cytrus_cdn.download_manifest(release)
     entry = cytrus_cdn.find_file(manifest, CLIENT_CONFIG)
@@ -96,12 +95,10 @@ def client_config(release: str = 'retro', manifest: bytes | None = None) -> byte
 
 
 def lang_root_env(release: str = 'retro') -> str:
-    """The variable a pipeline hands its resolved lang root through: RETRO_LANG_ROOT for main."""
     return LANG_ROOT_ENV if release == 'retro' else '%s_LANG_ROOT' % release.upper()
 
 
 def lang_root(release: str = 'retro', manifest: bytes | None = None) -> str:
-    """The lang root the Retro client of this release reads, or the one its pipeline already resolved."""
     if manifest is None:
         override = os.environ.get(lang_root_env(release), '').strip()
         if override:
@@ -114,7 +111,6 @@ def lang_root(release: str = 'retro', manifest: bytes | None = None) -> str:
 
 
 def parse_manifest(body: str) -> dict:
-    """{category: version} from the body of versions_<lang>.txt."""
     body = body.split('=', 1)[-1]
     versions = {}
     for entry in body.split('|'):
@@ -126,7 +122,6 @@ def parse_manifest(body: str) -> dict:
 
 
 def fetch_manifest(lang: str, root: str | None = None) -> dict:
-    """Return {category: version} parsed from versions_<lang>.txt."""
     url = f"{root or lang_root()}/versions_{lang}.txt"
     resp = requests.get(url, timeout=60)
     resp.raise_for_status()
@@ -147,7 +142,6 @@ def download_swf(category: str, lang: str, version: str, dest_dir: Path,
         raw = data[8:]
     dest_dir.mkdir(parents=True, exist_ok=True)
     (dest_dir / f"{category}_{lang}.swfdata").write_bytes(raw)
-    # Parse the AS2 data into structured JSON (the real payload).
     globals_ = parse_lang_swf(data)
     (dest_dir / f"{category}_{lang}.json").write_text(
         json.dumps(globals_, ensure_ascii=False), encoding='utf-8')

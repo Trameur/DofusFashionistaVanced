@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Read per-version class spell descriptions, ranks and cast rules."""
 import json
 import os
 
@@ -10,7 +9,6 @@ _STATE_CACHE = {}
 
 
 def get_spell_reference(game_version):
-    """{class name: [spell entry, ...]} for one version, empty when unknown."""
     if game_version not in _CACHE:
         path = os.path.normpath(os.path.join(_DIRECTORY, '%s.json' % game_version))
         try:
@@ -24,7 +22,6 @@ def get_spell_reference(game_version):
 
 
 def reference_by_spell_id(game_version, char_class):
-    """{spell id: entry} for one class, in the order the game lists them."""
     classes = get_spell_reference(game_version)
     return {entry['id']: entry
             for entry in classes.get(char_class) or []
@@ -35,7 +32,7 @@ _PUSHING_CACHE = {}
 
 
 def pushing_spell_ids(game_version):
-    """Effect 5 deals collision damage and 1103 does not. Retro falls back to descriptions."""
+    """Effect 5 deals collision damage and 1103 does not."""
     if game_version in _PUSHING_CACHE:
         return _PUSHING_CACHE[game_version]
     found = set()
@@ -78,7 +75,7 @@ def _pushing_from_descriptions(game_version):
 
 
 def push_info(game_version, spell_id, rank_index=-1):
-    """Return {cells, damaging, needs?} for the rank. needs holds {state, present}."""
+    """needs is {state, present}."""
     for entries in (get_spell_reference(game_version) or {}).values():
         for entry in entries or []:
             if entry.get('id') != spell_id:
@@ -92,7 +89,6 @@ def push_info(game_version, spell_id, rank_index=-1):
 
 
 def summon_push(game_version, spell_id, rank_index=-1):
-    """Return {least, most} push cells for the summon on its own turn, or None."""
     for entries in (get_spell_reference(game_version) or {}).values():
         for entry in entries or []:
             if entry.get('id') != spell_id:
@@ -151,7 +147,6 @@ def _entry_of(game_version, spell_id):
 
 
 def target_state_push(game_version, spell_id, rank_index=-1):
-    """{'state': id, 'with': cells, 'without': cells} when the push hangs on a target state, else None."""
     return _rank_of(_entry_of(game_version, spell_id) or {}, 'push_by_target_state', rank_index)
 
 
@@ -161,7 +156,6 @@ def target_state_face(game_version, spell_id, rank_index=-1):
 
 
 def target_state_moves(game_version, spell_id, rank_index=-1):
-    """Return two frozensets, states given and states removed."""
     moved = _rank_of(_entry_of(game_version, spell_id) or {}, 'target_states', rank_index) or {}
     return frozenset(moved.get('gives') or ()), frozenset(moved.get('takes') or ())
 
@@ -187,7 +181,6 @@ def target_state_name(game_version, state_id, language):
 
 
 def get_spell_states(game_version):
-    """Return {state ID: {language: name}}, or an empty dict without a state table."""
     if game_version not in _STATE_CACHE:
         path = os.path.normpath(os.path.join(_STATES_DIRECTORY, '%s.json' % game_version))
         try:
@@ -208,7 +201,6 @@ def state_name(game_version, state_id, language):
 
 
 def localized(entry, key, language):
-    """One localized field of an entry, falling back to English then French."""
     values = entry.get(key) or {}
     for candidate in (language, (language or '').split('-')[0], 'en', 'fr'):
         if values.get(candidate):

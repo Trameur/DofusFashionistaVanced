@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The row table the Wakfu model is written in, run on lpproblem's solver."""
-
 from collections import namedtuple
 import logging
 import math
@@ -42,13 +40,12 @@ _SITE_STATUS = {LpStatusOptimal: 'Optimal',
 
 
 def read_outcome(status, sol_status):
-    """The status string and whether the solver ended the search itself, not on its time limit."""
     return SolveOutcome(_SITE_STATUS.get(status, 'Undefined'),
                         status == LpStatusOptimal and sol_status == LpSolutionOptimal)
 
 
 class RowHandle:
-    """A row the site owns: terms as (coefficient, variable name), a sense and a right-hand side."""
+    """Terms are (coefficient, variable name) pairs."""
 
     __slots__ = ('_problem', 'name', 'terms', 'sense', 'rhs', 'auto', '_constraint')
 
@@ -67,7 +64,6 @@ class RowHandle:
         return -self.rhs
 
     def changeRHS(self, value):
-        """Sets the right-hand side; nothing happens when it already is value."""
         if value == self.rhs:
             return
         self.rhs = value
@@ -81,8 +77,6 @@ _SENSES = ('<=', '>=', '==')
 
 
 class RowTableProblem:
-    """Variables by name, rows as handles and one objective, turned into the library's problem on use."""
-
     WRITE_THROUGH = True
 
     def __init__(self):
@@ -105,7 +99,7 @@ class RowTableProblem:
         self.handed_over = False
 
     def hand_over(self):
-        """Builds the library's problem for the last run, dropping the rows' terms as it goes."""
+        """For the last run: the rows' terms are dropped."""
         self.handed_over = True
         self._sync()
         for row in self._rows.values():
@@ -119,16 +113,14 @@ class RowTableProblem:
 
     @property
     def pulp_lp(self):
-        """The library's problem, up to date with the rows and the objective."""
         self._sync()
         return self._lp
 
     def new_variable(self, name, min_bound, max_bound, integer=True):
-        """A column of the library's problem, the one place its variable is built."""
         return LpVariable(name, min_bound, max_bound, LpInteger if integer else LpContinuous)
 
     def declare_variable(self, name, min_bound, max_bound, integer=True):
-        """Registers a column by name; it is built when a row or the objective first names it."""
+        """The column is built when a row or the objective first names it."""
         spec = (min_bound, max_bound, bool(integer))
         if self._built_specs.get(name, spec) != spec:
             self._force_rebuild = True
@@ -138,20 +130,16 @@ class RowTableProblem:
         return list(self._specs)
 
     def variable_spec(self, name):
-        """(lowest, highest, integer) of a registered column, KeyError when none is."""
         return self._specs[name]
 
     def column_names(self):
-        """The columns the solver is given: those a row or the objective names."""
         return [column.name for column in self.pulp_lp.variables()]
 
     def variable(self, name):
-        """The column of the current library problem named name, KeyError when none is registered."""
         self._sync()
         return self._column(name)
 
     def value(self, name):
-        """The value the last solve gave the column, None when it has none."""
         column = self._built.get(name)
         return None if column is None else column.varValue
 
@@ -241,7 +229,7 @@ class RowTableProblem:
         return '_C%d' % self._last_unused
 
     def add_row(self, terms, sense, rhs, name=None):
-        """Adds terms (sense) rhs as a row and returns its handle; unnamed rows are _C1, _C2."""
+        """Unnamed rows are _C1, _C2."""
         if sense not in _SENSES:
             raise ValueError('a row is <=, >= or ==, not %r' % (sense,))
         terms = tuple((coefficient, variable) for coefficient, variable in terms)
@@ -276,12 +264,12 @@ class RowTableProblem:
         return list(self._objective_terms)
 
     def set_objective(self, terms):
-        """The objective to maximise, [(coefficient, variable name)]."""
+        """The objective is maximised."""
         self._objective_terms = tuple((coefficient, variable) for coefficient, variable in terms)
         self._objective_changed = True
 
     def run(self, warm_start=None, seed=None, gap=0):
-        """Solve; warm_start is {variable name: value} of a set to start from, zero elsewhere, seed a positive int for another search path, and gap the relative distance from the best bound CBC may stop at."""
+        """gap is the relative distance from the best bound CBC may stop at."""
         problem_name = '/tmp/problem_%s' % str(uuid.uuid4())
         lp = self.pulp_lp
         lp.name = problem_name
@@ -369,11 +357,10 @@ class RowTableProblem:
         return self.search_finished() and not getattr(self, 'gap', 0)
 
     def search_finished(self):
-        """True when CBC ended the search itself, on a proof or within the gap, not on its time limit."""
+        """True when CBC ended the search itself, not on its time limit."""
         return self._outcome().finished
 
     def get_search_state(self):
-        """The last run's objective, best bound (None once proven or unread), start objective, whether CBC took the start, and non-zero values."""
         return {'objective': self.objective_value,
                 'bound': self.best_bound,
                 'start_objective': self.start_objective,

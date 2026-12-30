@@ -56,8 +56,6 @@ _ANEWARRAY, _AASTORE = 0xbd, 0x53
 
 
 class ClassInfo:
-    """One parsed class file: constant pool, fields and methods with their Code bytes."""
-
     def __init__(self, name, pool, fields, methods):
         self.name = name
         self.pool = pool
@@ -71,7 +69,6 @@ class ClassInfo:
         return {self.utf8(entry[1]) for entry in self.pool if entry and entry[0] == 'string'}
 
     def member_ref(self, index):
-        """(owner class, member name, descriptor) of a field or method reference."""
         _kind, owner, name_and_type = self.pool[index]
         _tag, name_index, descriptor_index = self.pool[name_and_type]
         return (self.utf8(self.pool[owner][1]), self.utf8(name_index),
@@ -85,7 +82,6 @@ class ClassInfo:
 
 
 def parse_class(blob):
-    """The ClassInfo of one class file."""
     if blob[:4] != b'\xca\xfe\xba\xbe':
         raise ClientCodeError('not a class file')
     position = 8
@@ -152,13 +148,11 @@ def parse_class(blob):
 
 
 def _bytecode(code):
-    """The instruction bytes of a Code attribute."""
     length = struct.unpack_from('>I', code, 4)[0]
     return code[8:8 + length]
 
 
 def _instructions(code):
-    """(offset, opcode, operand bytes) over a Code attribute's bytecode."""
     bytecode = _bytecode(code)
     position = 0
     while position < len(bytecode):
@@ -187,7 +181,6 @@ def _instructions(code):
 
 
 def _pushed_int(info, opcode, operand):
-    """The int an instruction pushes, else None."""
     if opcode in _ICONST:
         return _ICONST[opcode]
     if opcode == _BIPUSH:
@@ -211,7 +204,6 @@ def _pushed_string(info, opcode, operand):
 
 
 def classes_with_strings(jar, strings):
-    """[ClassInfo] of the jar's classes that load every one of `strings`."""
     wanted = tuple(text.encode('utf-8') for text in strings)
     archive = jar if isinstance(jar, zipfile.ZipFile) else zipfile.ZipFile(jar)
     found = []
@@ -227,7 +219,6 @@ def classes_with_strings(jar, strings):
 
 
 def enum_arguments(info):
-    """[(name, [ordinal, ints])] of an enum's constants, in <clinit> order."""
     code = info.method('<clinit>')
     if code is None:
         raise ClientCodeError('%s has no static initializer' % info.name)
@@ -252,7 +243,6 @@ def enum_arguments(info):
 
 
 def enum_constants(info):
-    """[(name, ordinal, first int argument)] of an enum's constants, in <clinit> order."""
     constants = []
     for name, pushed in enum_arguments(info):
         if len(pushed) >= 2:
@@ -263,7 +253,6 @@ def enum_constants(info):
 
 
 def enum_last_strings(info):
-    """{name: last text pushed} of an enum's constants that push one."""
     code = info.method('<clinit>')
     if code is None:
         raise ClientCodeError('%s has no static initializer' % info.name)
@@ -290,14 +279,12 @@ CHARACTERISTIC_DEFAULT_AT = 6
 
 
 def characteristic_defaults(info):
-    """{characteristic name: default value} of the characteristic enum's constants."""
     return {name: pushed[CHARACTERISTIC_DEFAULT_AT]
             for name, pushed in enum_arguments(info)
             if len(pushed) > CHARACTERISTIC_DEFAULT_AT}
 
 
 def static_int_array(info, field):
-    """The values of the `int[]` static field `field`, built in <clinit>."""
     code = info.method('<clinit>')
     if code is None:
         raise ClientCodeError('%s has no static initializer' % info.name)
@@ -326,7 +313,6 @@ def static_int_array(info, field):
 
 
 def static_int_arrays(info):
-    """{field: values} of every literal `int[]` static the class's <clinit> stores."""
     names = []
     for _start, opcode, operand in _instructions(info.method('<clinit>') or b''):
         if opcode == _PUTSTATIC:
@@ -343,7 +329,6 @@ def static_int_arrays(info):
 
 
 def enum_fields(info):
-    """{static field: constant name} of an enum class."""
     found, name, previous = {}, None, None
     for _start, opcode, operand in _instructions(info.method('<clinit>') or b''):
         text = _pushed_string(info, opcode, operand)
@@ -357,7 +342,6 @@ def enum_fields(info):
 
 
 def static_enum_array(info, field):
-    """The fields of an enum the class's <clinit> stores in its static array `field`."""
     held = []
     for _start, opcode, operand in _instructions(info.method('<clinit>') or b''):
         if opcode == _ANEWARRAY:
@@ -372,7 +356,6 @@ def static_enum_array(info, field):
 
 
 def equipment_slots(info):
-    """{constant name: (slot id, item type or None, label key or '')} of the slot enum."""
     code = info.method('<clinit>')
     texts, name, previous = {}, None, None
     for _start, opcode, operand in _instructions(code or b''):
@@ -390,7 +373,6 @@ def equipment_slots(info):
 
 
 def sidekick_slots(jar):
-    """([[slot id, item type, label key]] a sidekick can wear, the field they come from)."""
     enum = _only(jar, EQUIPMENT_SLOT_ANCHOR, 'equipment slots')
     wanted = '[L%s;' % enum.name
     readers = set()
@@ -417,7 +399,6 @@ def sidekick_slots(jar):
 
 
 def getstatic_fields(info, text):
-    """[(owner, field, descriptor)] read by getstatic in each method that loads `text`."""
     found = []
     for _name, _descriptor, code in info.methods:
         if code is None:
@@ -443,7 +424,6 @@ def _only(jar, strings, what):
 
 
 def read_constants(jar_path):
-    """The constants of the client code, and the class each was read from."""
     with zipfile.ZipFile(jar_path) as jar:
         characteristics = _only(jar, CHARACTERISTIC_ANCHOR, 'characteristics')
         rarities = _only(jar, RARITY_ANCHOR, 'rarities')

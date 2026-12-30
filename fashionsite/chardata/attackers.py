@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The strongest turn of a monster grade on a build, from the game's own dice, characteristics and limits."""
 
 import re
 from collections import namedtuple
@@ -38,7 +37,6 @@ Turn = namedtuple('Turn', 'ap casts needs_state uncounted stats ready', defaults
 
 
 def when_it_lands(triggers, delay):
-    """None for a hit on cast, else what it waits for."""
     codes = set((triggers or 'I').split('|'))
     if 'I' in codes or codes <= set(OWN_TURN):
         if delay:
@@ -59,7 +57,6 @@ def repeating(cast):
 
 
 def distances(zone):
-    """(nearest, farthest) cell from the aimed one a zone holds."""
     shape, size, inner = _ZONE.match(zone or 'P').groups()
     size, inner = int(size or 0), int(inner or 0)
     if shape in 'aA':
@@ -74,13 +71,11 @@ def distances(zone):
 
 
 def cells_between(zone, range_min, range_max):
-    """(fewest, most) cells between the caster and a fighter the zone holds, the spell aimed anywhere in its range."""
     nearest, farthest = distances(zone)
     return max(range_min - farthest, nearest - range_max, 0), range_max + farthest
 
 
 def lands_at(row, reach):
-    """Whether the hit can be made at this reach, False when its cells are not known."""
     if row.cells is None:
         return False
     return row.cells[0] <= MELEE_REACH if reach == MELEE else row.cells[1] >= MIN_DISTANCE
@@ -91,7 +86,6 @@ def _any_way(text):
 
 
 def meets(criterion, states):
-    """Whether a fighter holding these states may cast under this criterion."""
     if not criterion:
         return True
     text = _STATE_TEST.sub(
@@ -102,7 +96,6 @@ def meets(criterion, states):
 
 
 def read_spells(cursor, game_version, monster_id, grade, stats, language):
-    """[Spell] the grade casts, and the states it holds all fight."""
     limits = _table_columns(cursor, 'monster_spell_levels')
     held = ()
     if _table_columns(cursor, 'monster_starting_states'):
@@ -160,7 +153,6 @@ def read_spells(cursor, game_version, monster_id, grade, stats, language):
 
 
 def mean_hit(stats, row, critical, target, rules):
-    """One row's mean damage on the target, through the stages its version's record applies."""
     element = TARGET_ELEMENTS[struck_element(stats, row.element)]
     bonus = stats['critical_damage_bonus'] if critical and row.kind != 'fixed' else 0
     rolls = (range(row.low, row.high + 1) if needs_every_roll(rules) else (row.low, row.high))
@@ -174,7 +166,6 @@ def mean_hit(stats, row, critical, target, rules):
 
 
 def _faces(spell):
-    """[(odds, critical, rows)] of a cast, normal then critical."""
     hits = [row for row in spell.rows if row.kind != 'other' and row.misses is None]
     faces = [(1 - spell.crit, False, [row for row in hits if row.critical != CRITICAL_ONLY])]
     if spell.crit:
@@ -186,7 +177,6 @@ def _faces(spell):
 
 
 def one_cast(spell, stats, target, rules, cell=None):
-    """The Cast of a spell from this cell, else from where its rows hit the target hardest, all on one cell."""
     means = [(weight * mean_hit(stats, row, critical, target, rules), row)
              for weight, critical, rows in _faces(spell) for row in rows]
     best = (0.0, 0.0, {}, cell)
@@ -213,8 +203,7 @@ def one_cast(spell, stats, target, rules, cell=None):
 
 
 def fill_turn(options, ap):
-    """{option index: casts} worth the most within the AP; options are (cost, limit or None, worth),
-    worth any tuple of whole numbers added and compared in order. A free option is cast to its limit."""
+    """options are (cost, limit or None, worth), worth a tuple added and compared in order."""
     width = len(options[0][2]) if options else 0
     best = [((0,) * width, ())] * (ap + 1)
     for index, (cost, limit, worth) in enumerate(options):
@@ -253,7 +242,6 @@ def _uncounted(spells):
 
 
 def _played(ready, ap):
-    """[(Cast, times)] worth the most at once, then the most later, within the AP."""
     options = [(cast.spell.cost, cast.spell.limit,
                 (round(cast.now * 1000000), round(sum(cast.apart.values()) * 1000000)))
                for cast in ready]
@@ -263,7 +251,6 @@ def _played(ready, ap):
 
 
 def strongest_turn(spells, held, stats, target, rules):
-    """The Turn that deals the most at once to the target, then the most later."""
     ap = max(stats['action_points'], 0)
     within = [spell for spell in spells if spell.cost <= ap]
     castable = [spell for spell in within if meets(spell.criterion, held)]
@@ -275,7 +262,6 @@ def strongest_turn(spells, held, stats, target, rules):
 
 
 def shown_total(casts, more=0.0):
-    """The panel's total of these casts, plus more."""
     running = more
     for cast, times in casts:
         for _cast in range(times):
@@ -284,7 +270,6 @@ def shown_total(casts, more=0.0):
 
 
 def turns_to_take(hp, turn):
-    """The turns a grade needs to take hp, each the strongest its cooldowns allow, as fight_turns.count_turns."""
     ready_at = {id(cast): cast.spell.cooldown + 1 for cast in turn.ready}
 
     def play(number):
@@ -301,7 +286,6 @@ def turns_to_take(hp, turn):
 
 
 def reached_hits(turn):
-    """(whether a hit of the turn can be made at the reach it is read at, the names of the spells played with one that cannot)."""
     reach = turn.stats.get(HIT_REACH)
     landing = [(cast.spell.name, lands_at(row, reach)) for cast, _times in turn.casts
                for _odds, _critical, rows in _faces(cast.spell) for row in rows
@@ -311,13 +295,11 @@ def reached_hits(turn):
 
 
 def same_turn(turn, target, rules):
-    """The casts of a Turn on another target: as many of each, from the same cells."""
     return [(one_cast(cast.spell, turn.stats, target, rules, cast.cell), times)
             for cast, times in turn.casts]
 
 
 def outcomes_of(turn, rules):
-    """The hits at once of each cast of a Turn, as wearing.let_through reads them, None when a cast draws its hits more than once."""
     def damage(row, critical):
         return lambda target: mean_hit(turn.stats, row._replace(chance=1), critical, target, rules)
 
@@ -342,7 +324,6 @@ def outcomes_of(turn, rules):
 
 
 def knows_monster_spells(game_version):
-    """Whether this version's database holds the hits of its monsters."""
     conn = _connect(game_version)
     if conn is None:
         return False
@@ -353,7 +334,6 @@ def knows_monster_spells(game_version):
 
 
 def read_attacker(game_version, monster_id, grade, language='en'):
-    """(spells, held states, stats) of a monster grade, None when the game files leave out a term."""
     conn = _connect(game_version)
     if conn is None:
         return None
@@ -368,7 +348,6 @@ def read_attacker(game_version, monster_id, grade, language='en'):
 
 
 def monster_turn(game_version, monster_id, grade, target, language='en', reach=MIXED):
-    """The Turn of a monster grade on a build target fought at this reach, None when the game files leave out a term."""
     attacker = read_attacker(game_version, monster_id, grade, language)
     if attacker is None:
         return None

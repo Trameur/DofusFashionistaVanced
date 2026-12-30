@@ -5,9 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""A Wakfu build written in words, as a WakForge code or as a deck code of the game.
-
-Every word ends in the Draft: read, or left out with the reason the page shows."""
+"""Every word of a text ends in the Draft: read, or left out with the reason shown."""
 
 import json
 import re
@@ -41,13 +39,11 @@ _JOINED_LEVEL = re.compile(r'^(lvl|lv|level|niv|niveau|nivel|nv|n)(\d{1,3})$')
 _TIMES = re.compile(r'^(?:x([1-4])|([1-4])x)$')
 _ORDER = (names.ITEM, names.SUBLIMATION, names.RUNE, names.SPELL, names.CLASS, names.RARITY,
           names.ELEMENT, names.LEVEL, names.HEADING, names.LABEL)
-# The words that say nothing by themselves about the line around them
 _AROUND = {names.RARITY, names.ELEMENT, names.LEVEL, names.LABEL, names.HEADING, names.CLASS}
 _LEADING = {names.LEVEL, names.LABEL, names.HEADING}
 
 
 class _Line:
-    """One line, read from its first word to its last."""
 
     def __init__(self, reader, text):
         self.reader, self.text, self.draft = reader, text, reader.draft
@@ -62,7 +58,6 @@ class _Line:
         self.lead = None
 
     def names_at(self, at):
-        """(number of words, {kind: ids}) of the longest name that starts there."""
         book = self.reader.book
         most = min(book.longest.get(self.words[at][0], 0), len(self.words) - at)
         for size in range(most, 0, -1):
@@ -77,7 +72,6 @@ class _Line:
             _BREAK.search(self.text[self.words[at][2]:following]))
 
     def stands_alone(self, at, size, rune=False):
-        """Whether nothing but levels, rarities and small words shares its part of the line."""
         first, last = at, at + size - 1
         while first and not _BREAK.search(
                 self.text[self.words[first - 1][2]:self.words[first][1]]):
@@ -95,7 +89,6 @@ class _Line:
         return True
 
     def kind_of(self, at, size, kinds):
-        """The kind a name is read as here, None for a word that only looks like one."""
         order = _ORDER
         if self.reader.section in kinds:
             order = (self.reader.section, *_ORDER)
@@ -147,7 +140,6 @@ class _Line:
         self.report()
 
     def rune_after(self, at):
-        """Whether a rune is named next, behind nothing but its colour and small words."""
         for place in range(at, min(at + 5, len(self.words))):
             kinds = self.names_at(place)[1]
             if names.RUNE in kinds:
@@ -159,7 +151,6 @@ class _Line:
         return False
 
     def rune_words(self, at, word):
-        """How many words are a colour, or the x of a count, around the name of a rune."""
         colour, after_rune = names.COLOURS.get(word), self.last == names.RUNE
         if after_rune and word.isdigit() and self.breaks_after(at - 1) \
                 and at + 1 < len(self.words) and self.words[at + 1][0] in names.COLOURS \
@@ -351,7 +342,6 @@ class _Reader:
         return self.structure.get_item_by_id(ident)
 
     def room(self, text, words, item=False):
-        """Whether a build may still hold that; else says once that the reading stops there."""
         if self.stopped:
             return False
         self.spent += words
@@ -388,7 +378,6 @@ class _Reader:
                 % {'count': MAX_LINES}))
 
     def codes(self, line):
-        """The line without its links and its codes, each read or left out by name."""
         for find, take in ((_LINK, self.link), (_POINTS, self.points), (_DECK, self.deck)):
             for found in find.findall(line):
                 if not self.room(line, 1 + found.count('-')):
@@ -436,7 +425,6 @@ class _Reader:
                     'The game has no spell with this number.')))
 
     def sheet(self, sheet):
-        """A build WakForge wrote."""
         draft = self.draft
         draft.class_id, draft.level = sheet.breed, sheet.level
         draft.aptitudes = dict(sheet.aptitudes)
@@ -460,12 +448,11 @@ class _Reader:
 
 
 def writable(text):
-    """The text with a mark in place of each lone surrogate, which no page or database can hold."""
+    """A lone surrogate can be held by no page or database."""
     return text.encode('utf-8', 'replace').decode('utf-8')
 
 
 def _characters(text):
-    """[(name, code)] of the file WakForge downloads, None for another text."""
     text = json_text(text)
     if not text.startswith('{'):
         return None
@@ -484,12 +471,10 @@ def is_empty_forge_file(text):
 
 
 def is_file(text):
-    """Whether a text is a file of ours, or meant to be one."""
     return json_text(text).startswith('{') and not _characters(text)
 
 
 def read(text, build=0):
-    """The Draft of a text; CodeError for a WakForge code that does not read back."""
     reader = _Reader()
     builds = _characters(text)
     if builds:

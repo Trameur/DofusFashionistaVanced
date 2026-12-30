@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu client spell effects for healing, armor, placement and resource removal."""
-
 import collections
 import operator
 import re
@@ -78,12 +76,12 @@ class FamilyRow(collections.namedtuple(
                      'unless mode hits reach cost percent area recipients',
         defaults=((), frozenset(), frozenset(), 'hit', 1, None, NO_COST, False, False,
                   None))):
-    """A spell effect at one level, with parsed conditions and optional armor recipients."""
+    """A spell effect at one level."""
 
 
 class FamilySpell(collections.namedtuple(
         'FamilySpell', 'id name breed branch ap wp mp low high unlock level rows skipped')):
-    """A castable spell with one effect family and skipped (row ID, reason, functions) entries."""
+    """skipped holds (row id, reason, functions) entries."""
 
 
 #: areas holds the effect area IDs on the target's cell.
@@ -96,7 +94,6 @@ def rule(name):
 
 
 def prepare(criterion):
-    """Return (parsed tree or None, unsupported function names)."""
     text = TEAM_COMPARISON.sub(
         lambda found: SAME_TEAM + '()' if found.group(1) == '==' else OTHER_TEAM + '()',
         criterion.replace('<>', '!='))
@@ -157,7 +154,6 @@ def never_lands(row):
 
 
 def passives_asked(row):
-    """Return passive IDs the row requires."""
     asked, left = [], list(row.trees)
     while left:
         node = left.pop()
@@ -174,7 +170,6 @@ def row_holds(row, spell, context):
 
 
 def distance(spell, reach):
-    """Return caster-to-target distance in cells for the role's reach."""
     if not spell.high:
         return 0
     return max(spell.low, 1) if reach == 'melee' else spell.high

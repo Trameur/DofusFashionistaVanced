@@ -100,7 +100,6 @@ SLOTS = _slots_of(TYPE_NAMES)
 
 
 def type_names_for(game_version):
-    """The item types a version wears, TYPE_NAMES plus its extra ones."""
     from .game_versions import get_game_version
     extra = get_game_version(game_version or 'dofus3').extra_slot_types
     return TYPE_NAMES + [type_name for type_name in ALL_TYPE_NAMES
@@ -108,7 +107,6 @@ def type_names_for(game_version):
 
 
 def slots_for(game_version):
-    """The slots a version's character has, SLOTS first."""
     return _slots_of(type_names_for(game_version))
 
 
@@ -258,7 +256,7 @@ STAT_ORDER = {
 }
 
 def percent_resist_cap(game_version):
-    """The game's cap on a player's % resistance per element; Touch lowered it to 35 in 1.59."""
+    """The game's cap on a player's % resistance per element."""
     return 35 if main_game(game_version) == 'touch' else 50
 
 
@@ -285,32 +283,9 @@ def get_stat_maximum(game_version, temporix=False):
 
 STAT_KEY_TO_NAME = {v: k for k, v in STAT_NAME_TO_KEY.items()}
 
-# Stats still in projects (weights, minimums) but not used anymore.
-# Adding them here prevents crashes with legacy projects that still have them.
-# If a migration is done to remove them from all projects, they can be cleaned
-# up from DEPRECATED_STATS.
+# Unused stats kept so that old projects holding them do not crash
 DEPRECATED_STATS = {
-    'besteldam': None,  # accidentally added during dev, not a real stat
-#     'Neutral Resist in PVP': 'pvpneutres',
-#     'Water Resist in PVP': 'pvpwaterres',
-#     'Air Resist in PVP': 'pvpairres',
-#     'Fire Resist in PVP': 'pvpfireres',
-#     'Earth Resist in PVP': 'pvpearthres',
-#     '% Neutral Resist in PVP': 'pvpneutresper',
-#     '% Air Resist in PVP': 'pvpairresper',
-#     '% Fire Resist in PVP': 'pvpfireresper',
-#     '% Water Resist in PVP': 'pvpwaterresper',
-#     '% Earth Resist in PVP': 'pvpearthresper',
-#    'pvpneutres',
-#    'pvpearthres',
-#    'pvpfireres',
-#    'pvpwaterres',
-#    'pvpairres',
-#    'pvpneutresper',
-#    'pvpearthresper',
-#    'pvpfireresper',
-#    'pvpwaterresper',
-#    'pvpairresper',
+    'besteldam': None,
 }
 
 NON_STAT_WEIGHT_KEYS = ('meleeness', 'ap_before_floor', 'ch_before_floor')
@@ -373,11 +348,10 @@ class Spell:
         self.spell_id = spell_id
         # {'ap': [...], 'per_turn': [...], ...}, one value per spell level.
         self.casting = casting
-        # {row index: trigger}, rows that land only if something happens (Noa: pushback)
+        # {row index: trigger}, rows that land only if something happens, like a pushback
         self.conditional = conditional or {}
         # {row index: turn_begin/turn_end}, certain but late, still counted
         self.delayed = delayed or {}
-        # Crit rows can differ, so their own map when they do
         self.delayed_crit = delayed_crit if delayed_crit is not None else None
         self.waiting_buffs = waiting_buffs or {}
         self.stacks_on_recast = stacks_on_recast
@@ -399,7 +373,6 @@ class Spell:
         self.weapon_boost = weapon_boost
 
     def ap_cost(self, level_index=-1):
-        """AP a cast costs at that spell level, or None if it is not known."""
         if not self.casting:
             return None
         costs = self.casting['ap']
@@ -491,10 +464,6 @@ class BaseDamage:
         return '%d-%d (%s)' % (self.min_dam,
                                self.max_dam,
                                self.element)    
-        #return '%s%d-%d (%s)' % (('%s ' % self.hit_name) if self.hit_name else '',
-        #                           self.min_dam,
-        #                           self.max_dam,
-        #                           self.element)  
                                             
     def average(self):
         return (self.min_dam + self.max_dam) / 2.0
@@ -6643,10 +6612,9 @@ def _retro_soft_cap(bounds):
             prev = b
     return out
 
-_RETRO_VIT = ['-', None, '-', '-', '-', '-']        # 1:1 to infinity
-_RETRO_VIT_SACRIER = [None, '-', '-', '-', '-', '-']  # 1:2 to infinity
-_RETRO_WIS = ['-', '-', '-', None, '-', '-']        # 3:1 to infinity
-# Element bounds (str/int/cha/agi)
+_RETRO_VIT = ['-', None, '-', '-', '-', '-']
+_RETRO_VIT_SACRIER = [None, '-', '-', '-', '-', '-']
+_RETRO_WIS = ['-', '-', '-', None, '-', '-']
 _R_100 = ['-', 100, 200, 300, 400, None]
 _R_20 = ['-', 20, 40, 60, 80, None]
 _R_50 = ['-', 50, 150, 250, 350, None]
@@ -6696,7 +6664,6 @@ DEFAULT_SOFT_CAPS_TOUCH = {
 
 
 def get_soft_caps_for(game_version, char_class):
-    """Characteristic soft caps for a class, per game version."""
     if main_game(game_version) == 'retro':
         return SOFT_CAPS_RETRO.get(char_class, DEFAULT_SOFT_CAPS)
     if main_game(game_version) == 'touch':
@@ -6705,12 +6672,10 @@ def get_soft_caps_for(game_version, char_class):
 
 
 def scrolls_push_cost_curve(game_version):
-    """Whether scrolled points use up the cheap cost tiers (Retro only, pre-2.48 rule)."""
     return main_game(game_version) == 'retro'
 
 
 def tier_widths_after_scroll(caps_for_stat, scrolled):
-    """Per-tier room left for characteristic points once scrolls are accounted for."""
     scrolled = scrolled or 0
     widths = []
     for i in range(6):
@@ -6731,7 +6696,6 @@ TOUCH_HIGH_SCROLL_LEVEL = 200
 
 
 def max_scroll_for_version(game_version, char_level=None):
-    """Highest a characteristic can be scrolled; char_level None gives the version max."""
     if main_game(game_version) == 'touch':
         if char_level is not None and char_level < TOUCH_HIGH_SCROLL_LEVEL:
             return 100
@@ -6772,7 +6736,7 @@ NON_ELEMENTAL_HIT_TYPES = ('pushes', 'steals', 'attracts', 'advances',
 
 
 def raised_by_percent(base, percent):
-    """base raised by percent, in integers: the float form turns 25 at +360% into 114."""
+    """Integer math: the float form turns 25 at +360% into 114."""
     product = base * (100 + percent)
     if isinstance(product, int):
         return product // 100
@@ -6793,7 +6757,7 @@ def calculate_damage(base_damage, char_stats, critical_hit, is_spell, game_versi
         if dam.element in NON_ELEMENTAL_HIT_TYPES:
             continue
         element = dam.element
-        if element == 'best' or element == 'damage' or element == 'best-element': #best/damage/best-element = damage in best element
+        if element == 'best' or element == 'damage' or element == 'best-element':
             element = ATTRIBUTE_TO_ELEMENT[get_best_element(char_stats)]
         element_val = max(char_stats[DAMAGE_TYPE_TO_MAIN_STAT[element]], 0)
         if not dam.heals:

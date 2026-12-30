@@ -12,7 +12,6 @@ _CACHE = {}
 
 
 def given_spell_table(game_version):
-    """The version's file, None when it has none."""
     if game_version not in _CACHE:
         path = os.path.normpath(os.path.join(_DIRECTORY, '%s.json' % game_version))
         try:
@@ -35,12 +34,10 @@ def _keys_given(table, item_ankama_ids, pieces_by_set):
 
 
 def can_be_counted(entry):
-    """Whether the turn can cast it for what its rows say: it hits, and nothing in it is left unread."""
     return bool(entry['rows']) and not entry['unread'] and bool(entry['ap'])
 
 
 def as_spell(entry):
-    """The Spell of one stored grade, cast by whoever wears its source."""
     rows = entry['rows']
     critical = [[row['critical']] for row in rows] if all(row['critical'] for row in rows) else None
     casting = {'ap': [entry['ap']]}
@@ -59,7 +56,6 @@ def as_spell(entry):
 
 
 def given_name(game_version, spell_id, language):
-    """The client's name of a given spell in this language, None for any other spell."""
     table = given_spell_table(game_version)
     for entry in (table or {}).get('spells', {}).values():
         if entry['spell_id'] == spell_id:
@@ -68,7 +64,7 @@ def given_name(game_version, spell_id, language):
 
 
 def given_to(game_version, item_ankama_ids, pieces_by_set):
-    """([Spell the turn can cast], [stored entry it cannot count]) for the worn item ids and {set id: pieces worn}, by the client's ids."""
+    """Item and set ids are the client's."""
     table = given_spell_table(game_version)
     if not table:
         return [], []
@@ -78,14 +74,12 @@ def given_to(game_version, item_ankama_ids, pieces_by_set):
 
 
 def card_line(table, keys, language):
-    """The line of a card for the spells one source gives: the client's words for the effect, then its names for the spells."""
     names = [table['spells'][key]['name'].get(language) or table['spells'][key]['name']['en'] for key in keys]
     label = table['label'].get(language) or table['label']['en']
     return ('%s : %s' if language == 'fr' else '%s: %s') % (label, ', '.join(names))
 
 
 def item_card_lines(game_version, languages):
-    """{item id: {language: line}} by the client's ids."""
     table = given_spell_table(game_version)
     if not table:
         return {}
@@ -94,7 +88,6 @@ def item_card_lines(game_version, languages):
 
 
 def set_card_lines(game_version, languages):
-    """{set id: {pieces: {language: line}}} by the client's ids."""
     table = given_spell_table(game_version)
     if not table:
         return {}

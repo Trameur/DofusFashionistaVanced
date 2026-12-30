@@ -20,7 +20,6 @@ from chardata.smart_build import ASPECT_TO_NAME, ASPECT_TO_SHORT_NAME
 SHORT_NAME_TO_KEY = {v: k for k, v in ASPECT_TO_SHORT_NAME.items()}
 
 def translate_build_name(build_name):
-    """Translate a build name that may contain multiple aspects separated by / or spaces"""
     if not build_name:
         return ''
     
@@ -37,8 +36,6 @@ def translate_build_name(build_name):
                 translated_parts.append(translate_build_name(part))
         return '/'.join(translated_parts)
     
-    # Handle space-separated parts (e.g., "Int Crit Glass Cannon")
-    # But we need to be smart about multi-word build types like "Glass Cannon"
     if ' ' in build_name:
         words = build_name.split(' ')
         translated_parts = []
@@ -63,14 +60,12 @@ def translate_build_name(build_name):
     return build_name
 
 
-# Aspects that come after the element; a build with one is not Balanced
 FOCUS_ASPECTS = ('Vit', 'Glass Cannon', 'Dam', 'Heals', 'AP Red', 'MP Red',
                  'Crit', 'Res', 'Leecher', 'PP', 'Pods', 'Traps', 'Summons',
                  'Pushback', 'Non-Crit')
 
 
 def build_label(char_build):
-    """The build label every page shows, in the reader's language."""
     if not char_build:
         return str(ASPECT_TO_NAME['balanced'])
     has_focus = any(focus in char_build for focus in FOCUS_ASPECTS)
@@ -81,7 +76,6 @@ def build_label(char_build):
 
 
 def char_build_label(char):
-    """The build type of a build: its role in Wakfu, its aspects elsewhere."""
     if char.game_version == 'wakfu':
         from chardata.wakfu_builds import role_label
         return role_label(char)
@@ -89,7 +83,6 @@ def char_build_label(char):
 
 
 def level_of(char):
-    """The level of a build; in Wakfu, the one its set was made for."""
     if char.game_version == 'wakfu':
         from chardata.wakfu_builds import shown_level
         return shown_level(char)
@@ -97,7 +90,6 @@ def level_of(char):
 
 
 def class_label(char_class, game_version=None):
-    """The class in the page's language, as the game of the build names it."""
     if game_version == 'wakfu':
         from chardata.wakfu_builds import class_label as wakfu_label
         return wakfu_label(char_class)
@@ -111,7 +103,6 @@ class WrappedChar(object):
         self.inventory_changes = inventory_changes
 
     def gallery_refusal(self):
-        """Why the gallery hides this build, or an empty string."""
         from chardata.gallery_visibility import sentence_for
         return sentence_for(self.char, self.inventory_changes)
 
@@ -128,5 +119,4 @@ class WrappedChar(object):
         return get_class_avatar(self.char)
     
     def build_string(self):
-        """Return translated build type name(s)"""
         return char_build_label(self.char)

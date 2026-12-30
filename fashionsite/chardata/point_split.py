@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Among the ways to spread the characteristic points that weigh the same, the one with the best turn."""
 
 import copy
 import logging
@@ -32,7 +31,6 @@ Reading = namedtuple('Reading', 'solution weights hp ap mp short')
 
 
 def _tiers(char, result):
-    """{element: [(cost of a point, points)]} up to the most the points may give."""
     version = char.game_version
     soft_caps, most = get_soft_caps_for(version, char.char_class), solver_point_caps(char)
     scrolls = result.input['base_stats_by_attr'] if scrolls_push_cost_curve(version) else {}
@@ -68,7 +66,6 @@ def _budget(char):
 
 
 def _affordable(tiers, fixed, total, budget):
-    """The cheapest {element: points} of total with the fixed ones kept, None when it costs more than budget."""
     split = dict(dict.fromkeys(tiers, 0), **fixed)
     left = total - sum(fixed.values())
     for _price, width, key in sorted((price, width, key) for key in tiers if key not in fixed
@@ -82,7 +79,6 @@ def _affordable(tiers, fixed, total, budget):
 
 
 def _corners(tiers, total, budget):
-    """The splits of total within budget that give the most to one element, then to the next, in every order."""
     corners = []
     for order in permutations(tiers):
         fixed, split = {}, _affordable(tiers, {}, total, budget)
@@ -104,7 +100,6 @@ def _corners(tiers, total, budget):
 
 
 def _between(start, end, share, steps):
-    """The whole split share / steps of the way from start to end, with the same total."""
     split = {key: start[key] + (end[key] - start[key]) * share // steps for key in start}
     missing = sum(start.values()) - sum(split.values())
     for key in sorted(split, key=lambda one: split[one] - end[one])[:missing]:
@@ -124,7 +119,6 @@ def _breaks_a_rule(char, solution):
 
 
 def _read(char, result, model_input=None):
-    """(the Reading of a set or None when it breaks a rule, the input its weights are read with)."""
     solution = _solution_of(char, result)
     model_input = model_input or weights_input(char, solution)
     if _breaks_a_rule(char, solution):
@@ -141,7 +135,6 @@ def _holds(before, after):
 
 
 def _farthest(char, result, corner, tiers, before, model_input, in_time):
-    """(set, Reading) of the last split towards corner that holds against before, None when none does."""
     points = {key: result.stats.get(key, 0) for key in corner}
     steps = max(abs(corner[key] - points[key]) for key in corner)
     held, low, high, share = None, 0, steps, steps
@@ -159,7 +152,6 @@ def _farthest(char, result, corner, tiers, before, model_input, in_time):
 
 
 def _tied(weights, stats):
-    """The groups of elements with one weight and points to move."""
     groups = defaultdict(list)
     for key in ELEMENTS:
         if weights.get(key, 0) > 0:
@@ -173,7 +165,6 @@ def _in_time():
 
 
 def _offers(char, tiers, points, groups):
-    """[[corner, ...]] by group, without the split of points nor those that lower what a box of the build lives on."""
     held_up = {BOX_STATS[box] for box in solved_aspects(get_char_aspects(char), stored_choices(char)[0])
                if box in BOX_STATS}
     offers = []
@@ -215,13 +206,12 @@ def _best(char, result):
 
 
 def _scores_as_much(char, before, solution):
-    """Whether the page would show no less than the score before, the hits of the weapon included."""
     after = project_build_score(char, solution)
     return before is not None and after is not None and not below(after.total, before.total)
 
 
 def best_split(char, stats, result):
-    """(points, set) with the tied points where the best turn is highest, the same objects when nothing gains."""
+    """Returns the same objects when nothing gains."""
     try:
         if (not char.allow_points_distribution or not getattr(result, 'item_per_slot', None)
                 or not getattr(result, 'stats', None) or not counts_damage(char)

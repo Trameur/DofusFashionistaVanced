@@ -14,9 +14,21 @@ from chardata.site_stats import refresh_from_worker
 
 logger = logging.getLogger(__name__)
 
+OOM_SCORE_PATH = '/proc/self/oom_score_adj'
+OOM_SCORE = 500
+
 
 def _stop(signum, frame):
     raise PlannedStop(0)
+
+
+def _go_first_when_memory_runs_out():
+    """The kernel then ends the lane or the solver it starts, which inherits the score, before the site."""
+    try:
+        with open(OOM_SCORE_PATH, 'w') as handle:
+            handle.write(str(OOM_SCORE))
+    except OSError:
+        logger.debug('the OOM score could not be set', exc_info=True)
 
 
 class Command(BaseCommand):
@@ -50,6 +62,7 @@ class Command(BaseCommand):
             return
         holder = '%s:%s:%s' % (socket.gethostname()[:30], os.getpid(), uuid.uuid4().hex[:8])
         signal.signal(signal.SIGTERM, _stop)
+        _go_first_when_memory_runs_out()
         self.stdout.write('long search worker %s started on lane %s' % (holder, lane))
         ran_jobs = 0
         try:

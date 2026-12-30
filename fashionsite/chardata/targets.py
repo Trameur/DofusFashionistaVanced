@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What a turn can be cast on: a monster grade read from its own version's database, or a build the viewer may open."""
 
 import pathlib
 import re
@@ -46,7 +45,7 @@ _INDEX = {}
 
 
 class Target(object):
-    """One thing a turn lands on; key_parts() is everything the damage reads of it."""
+    """key_parts() must hold everything the damage reads of a target."""
 
     __slots__ = ('version', 'kind', 'ref', 'level', 'hp', 'percent', 'flat', 'crit_flat',
                  'push_flat', 'received', 'pvp_percent', 'pvp_flat', 'is_player', 'label',
@@ -73,7 +72,6 @@ class Target(object):
         return Target(**fields)
 
     def unrounded(self):
-        """This target with no rounding on its hits, None when its record rounds one up."""
         rules = load_rules(self.version).unrounded()
         return rules and self.replace(rules=rules)
 
@@ -88,12 +86,10 @@ class Target(object):
         return self.door or ''
 
     def counts_pvp(self, attacker_is_player=True):
-        """Whether this target's PvP resistances count: both players, and the record adds them."""
         return (self.is_player and attacker_is_player
                 and load_rules(self.version).counts_pvp_lines())
 
     def percent_of(self, element, attacker_is_player=True):
-        """The % resistance a hit in this element meets, None when unknown."""
         if element not in ELEMENTS:
             return None
         value = self.percent[ELEMENTS.index(element)]
@@ -102,7 +98,6 @@ class Target(object):
         return percent_resisted(value, self.is_player, self.version)
 
     def flat_of(self, element, critical=False, attacker_is_player=True):
-        """The flat resistance a hit in this element meets, the critical one on a critical row."""
         value = 0
         if element in ELEMENTS:
             index = ELEMENTS.index(element)
@@ -144,7 +139,6 @@ def _memo_key(game_version, ref):
 
 
 def _grade_row(game_version, monster_id, grade):
-    """{column: value or None} of one grade and {language: name}, None when either is missing."""
     key = _memo_key(game_version, ('m', monster_id, grade))
     if key in _GRADES:
         return _GRADES[key]
@@ -180,7 +174,6 @@ def _name_in(names, language):
 
 
 def monster_target(game_version, monster_id, grade, language=None):
-    """The Target of one monster grade of this version, None when the version, monster or grade is unknown."""
     if game_version not in TARGET_VERSIONS or load_rules(game_version) is None:
         return None
     entry = _monster_index(game_version)[1].get(monster_id)
@@ -206,7 +199,7 @@ def monster_target(game_version, monster_id, grade, language=None):
 
 
 def custom_target(game_version, value):
-    """The Target of a typed 'c<5 percent>_<5 fixed>_<critical>_<pushback>_<hp>_<m|p>', None when the version has no targets or the token is not exactly that."""
+    """Typed values are 'c<5 percent>_<5 fixed>_<critical>_<pushback>_<hp>_<m|p>'."""
     from django.utils.translation import gettext
     match = CUSTOM_TOKEN.fullmatch(value)
     if match is None or game_version not in TARGET_VERSIONS or load_rules(game_version) is None:
@@ -221,7 +214,6 @@ def custom_target(game_version, value):
 
 
 def build_target(char, solution, game_version, door=''):
-    """The Target of a build's final characteristics, as its build page shows them."""
     from chardata.build_name import display_name
     from chardata.stat_availability import stats_with_no_source
     stats = solution.get_stats_total()
@@ -245,7 +237,7 @@ def build_target(char, solution, game_version, door=''):
 
 
 def read_build_target(request, game_version, value):
-    """(Target or None, refusal) of a posted 'b<id>' or 'bs<link>'; every refusal is 'build' and reads the same rows whether the build exists or not."""
+    """Every refusal reads the same rows whether or not the build exists."""
     from django.core.exceptions import PermissionDenied
     from django.http import Http404
     from chardata.solution import get_solution
@@ -269,7 +261,6 @@ def read_build_target(request, game_version, value):
 
 
 def own_build_targets(request, game_version, limit=BUILD_LIMIT):
-    """[{'name', 'class', 'level', 'target'}] of the viewer's own builds of this version, newest first."""
     from chardata.build_name import display_name
     from chardata.models import Char
     from chardata.translation_util import LOCALIZED_CHARACTER_CLASSES
@@ -289,7 +280,7 @@ def own_build_targets(request, game_version, limit=BUILD_LIMIT):
 
 
 def read_target(game_version, value, language=None, request=None):
-    """(Target or None, refusal) of a posted 'm<id>.<grade>', 'b<id>', 'bs<link>' or 'c...' typed values; refusal is '' when it reads."""
+    """Posted values: 'm<id>.<grade>', 'b<id>', 'bs<link>' or 'c...'."""
     if not value:
         return None, ''
     if not isinstance(value, str):
@@ -328,7 +319,6 @@ def _normalized_names(names):
 
 
 def _monster_index(game_version):
-    """([(monster id, {language: name}, [(grade, level, hp)])], {monster id: entry}, {monster id: {language or None for the fallback: normalized name}}) of the named monsters with grades."""
     key = _memo_key(game_version, 'index')
     if key in _INDEX:
         return _INDEX[key]
@@ -365,7 +355,6 @@ def _monster_index(game_version):
 
 
 def search_monsters(game_version, query, language=None, limit=SEARCH_LIMIT):
-    """[{'id', 'name', 'grades': [{'grade', 'level', 'hp', 'target'}]}] whose name in the language holds the query."""
     if game_version not in TARGET_VERSIONS or load_rules(game_version) is None:
         return []
     needle = _normalized(query)

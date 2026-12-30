@@ -678,6 +678,10 @@ html.fm-modern .fm-tool-frame{ max-width:100%; overflow-x:auto; }
 html.fm-modern #theform button[type=submit], html.fm-modern #theform #captcha-button{ background:var(--fm-gold); color:var(--fm-on-gold); border:1.5px solid var(--fm-gold); border-radius:999px; min-height:44px; padding:8px 24px; font:inherit; font-weight:700; cursor:pointer; margin:8px 0; }
 html.fm-modern #theform button[type=submit]:hover, html.fm-modern #theform #captcha-button:hover{ background:var(--fm-gold-hover); border-color:var(--fm-gold-hover); }
 html.fm-modern #theform button[type=submit]:focus-visible, html.fm-modern #theform #captcha-button:focus-visible{ outline:none; box-shadow:var(--fm-ring); }
+html.fm-modern .compare-page .solution-stat-summary-value-cell{ font-family:var(--fm-font-body); font-weight:400; }
+html.fm-modern .compare-page .compare-spell-best, html.fm-modern .compare-page .solution-stat-summary-value-cell > b,
+html.fm-modern .compare-page .solution-stat-summary-value-cell > .spell-tip > b{ font-weight:700; color:var(--fm-accent-text) !important; }
+html.fm-modern .compare-page .compare-spell-icon{ width:20px; height:20px; }
 html.fm-modern .compare-page .solution-stat-summary-value-cell > .spell-tip:focus-visible{
   outline:2px solid var(--fm-accent-text); outline-offset:2px; border-radius:3px;
 }

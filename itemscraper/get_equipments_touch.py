@@ -46,7 +46,6 @@ SUPER_TYPE_MAP = {
 }
 
 def load_item_types(raw_dir: Path) -> dict:
-    """{type id: super type id}, from ItemTypes."""
     path = raw_dir / 'ItemTypes_fr.json'
     if not path.exists():
         return {}
@@ -56,7 +55,6 @@ def load_item_types(raw_dir: Path) -> dict:
 
 
 def resolve_type(type_id, super_types):
-    """(w_type, weapon subtype) for an item type id, or None when not worn."""
     by_super_type = SUPER_TYPE_MAP.get(super_types.get(type_id))
     if by_super_type is not None:
         return by_super_type
@@ -120,7 +118,6 @@ def load_effects(raw_dir: Path) -> dict:
 
 
 def stat_for_effect(eid: int, effects: dict):
-    """(stat_name, sign) for a characteristic effect, or None if we do not model it."""
     e = effects.get(str(eid))
     if e is None:
         return None
@@ -139,7 +136,6 @@ def stat_for_effect(eid: int, effects: dict):
 
 
 def decode_effects(possible_effects, effects, is_weapon):
-    """possibleEffects[] -> (stats [[min, max, stat]], hits [[min, max, '(<Element> damage)']])."""
     stats, hits = [], []
     for pe in (possible_effects or []):
         if not isinstance(pe, dict) or 'effectId' not in pe:
@@ -181,7 +177,6 @@ SHIELD_MAX_LEVEL = 100
 
 
 def load_shield_levels(raw_dir: Path) -> dict:
-    """{shield model id: its last rank}, from ShieldModelsLevels."""
     path = raw_dir / 'ShieldModelsLevels_fr.json'
     if not path.exists():
         print('  ! %s is missing: every shield is read at rank %d'
@@ -209,7 +204,6 @@ def decode_shield_bonuses(shield_bonuses, effects, max_level=SHIELD_MAX_LEVEL):
 
 
 def _top_level_parts(criteria: str):
-    """Split on the '&' that sit outside parentheses."""
     parts, depth, start = [], 0, 0
     for index, char in enumerate(criteria):
         if char == '(':
@@ -365,7 +359,7 @@ def build_sets(sets_by_lang, effects, valid_item_ids):
 
 
 def load_mounts(raw_dir: Path):
-    """Touch mounts as Pet records; their ids clash with equipment, get_equipments3 offsets them."""
+    """Touch mount ids clash with equipment ids, get_equipments3 offsets them."""
     path = raw_dir / 'mounts.json'
     if not path.exists():
         return []

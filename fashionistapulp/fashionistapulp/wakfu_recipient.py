@@ -14,7 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu spell effect targets from the client tables."""
 import collections
 import json
 
@@ -49,11 +48,11 @@ _KNOWN_SIDE = {CASTER: 'own', OWN_SUMMON: 'own', ALLY: 'own', TEAM: 'own', ENEMY
 
 
 class Recipient(collections.namedtuple('Recipient', 'unit outputs reason')):
-    """An effect target, the sides it reaches and a reason if the target is unknown."""
+    """An effect target, the sides it reaches and why it is unknown."""
 
 
 class Foot(collections.namedtuple('Foot', 'anchor cells exact picked')):
-    """Cells relative to the target or caster. exact flags known coverage and picked marks an area-selected unit."""
+    """Cells are relative to the anchor. exact: coverage is known. picked: an area-selected unit."""
 
 
 _AT_CELL = Foot('cell', frozenset({(0, 0)}), True, False)
@@ -66,7 +65,6 @@ def _turned(cells):
 
 
 def area_cells(shape, size):
-    """Return (cells relative to the centre, turns with cast direction), with None cells for unknown shapes."""
     s = list(size)
     cells = set()
     turns = True
@@ -166,7 +164,6 @@ def _spread(base, shape, size):
 
 
 def reaches_caster(foot, range_min, range_max):
-    """Return 'yes', 'possibly' or 'no' for a legal cast reaching the caster."""
     if foot.anchor == 'caster':
         if (0, 0) in foot.cells:
             return 'yes' if foot.exact else 'possibly'
@@ -202,7 +199,6 @@ def _outputs(unit, foot, range_min, range_max):
 
 
 def _decisive(mask, caster):
-    """Return the target unit relative to the caster, or None if the filter is inconclusive."""
     if mask & 2:
         return caster
     if mask & 4096:
@@ -312,7 +308,6 @@ class _Walk:
             self.blind_below(kid, reason, depth + 1)
 
     def choose(self, x, caster, handed, hfoot, center, cfoot):
-        """Return (unit, footprint) for the node."""
         if handed in (TEAM, ALLY) and x.mask & 2:
             return handed, hfoot
         decided = _decisive(x.mask, caster)
@@ -323,7 +318,6 @@ class _Walk:
         return (handed, hfoot) if handed is not None else (center, cfoot)
 
     def fire(self, x, holder, hfoot, caster):
-        """Return (caster, target, target footprint) of a triggered copy."""
         side = x.side
         by_caster = holder if side == 1 else _PARTY
         by_target = holder if side == 2 else _PARTY
@@ -401,5 +395,4 @@ class _Walk:
 
 
 def recipients_of(conn, spell_id):
-    """Return {effect ID: recipient} for effects reachable from a spell."""
     return _Walk(conn, spell_id).run()

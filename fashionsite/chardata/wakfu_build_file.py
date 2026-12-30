@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""A Wakfu build as a fashionista-build JSON file, written and read back."""
-
 import collections
 import dataclasses
 import types
@@ -49,7 +47,6 @@ WARNINGS = {
 
 
 class BadField(FormatError):
-    """A field with a shape this site never writes; detail names it."""
 
     def __init__(self, field):
         super().__init__(BAD_FIELD)
@@ -57,7 +54,6 @@ class BadField(FormatError):
 
 
 def _spread(structure, solution):
-    """{position: [[element key, ...], ...]} of the lines spread over elements, in item order."""
     found = {}
     for position, _item, _key, _value, names in solution.spread:
         found.setdefault(position, []).append(list(names))
@@ -89,7 +85,6 @@ def _set_of(char, solution):
 
 
 def export_build(char):
-    """The payload of a build, None without the choices a build starts from."""
     choices = wakfu_build_options.read(char)
     if choices is None:
         return None
@@ -220,7 +215,6 @@ DECK_READERS = {'actives': _list(_number), 'passives': _list(_number)}
 
 
 def _fields(given, readers, name):
-    """{field: value read} of the fields given; BadField for one of a shape we never write."""
     if not isinstance(given, dict):
         raise BadField(name)
     found = {}
@@ -235,7 +229,6 @@ def _fields(given, readers, name):
 
 @dataclasses.dataclass
 class Reading:
-    """A file read: what a build is made from, and what was left out of it."""
     name: str
     char_name: str
     level: int
@@ -250,7 +243,6 @@ class Reading:
 
 
 def _choices(structure, given):
-    """(WakfuChoices, whether ids the game lost were left out)."""
     found = _fields(given, CHOICE_READERS, 'choices')
     known = {item.id for item in structure.get_items_list() if not item.removed}
     kept = dict(found)
@@ -265,7 +257,6 @@ def _choices(structure, given):
 
 
 def _landing(structure, worn, spread):
-    """{position: {index in element_spread: element keys}}; ValueError for a line too many."""
     found = {}
     for position, lines in spread.items():
         item = structure.get_item_by_id(worn.get(position))
@@ -297,7 +288,6 @@ _SET_CHOICES = ('class_id', 'preset', 'elements', 'battleground', 'movement')
 
 
 def finished(structure, choices, given):
-    """The set section as its page counts it, broken rules apart; ValueError when it makes no build."""
     level = given['level']
     choices = dataclasses.replace(choices, **{name: given[name] for name in _SET_CHOICES})
     problems = wakfu_build_options.problems(structure, level, dataclasses.replace(
@@ -340,7 +330,6 @@ def finished(structure, choices, given):
 
 
 def solution_of(structure, choices, given):
-    """The WakfuSolution of a set section; ValueError when the set is not a legal one."""
     whole = finished(structure, choices, given)
     if whole.broken:
         raise ValueError(whole.broken[0][1])
@@ -374,7 +363,6 @@ def solution_of(structure, choices, given):
 
 
 def _deck(given, choices, level):
-    """(Deck, whether it holds every spell of the file)."""
     asked = wakfu_deck.Deck(**_fields(given, DECK_READERS, 'deck'))
     unlocks = wakfu_spells_data.active_unlocks(wakfu_spells_data.index('en'), choices.class_id)
     kept = wakfu_deck.playable(asked, choices.class_id, level, unlocks)
@@ -382,7 +370,6 @@ def _deck(given, choices, level):
 
 
 def read(text):
-    """The Reading of a file; FormatError when it is not a Wakfu build this site can read."""
     payload = parse_json(text)
     if payload.get('format') != FORMAT:
         raise FormatError('wrong_format')
@@ -438,7 +425,6 @@ def read(text):
 
 
 def write(char, reading):
-    """Puts a file's set, hand changes and deck on a build that holds its choices."""
     if reading.solution is not None:
         reading.solution.key = wakfu_search.Search(char).key if reading.current else None
         if not wakfu_search.keep(char, reading.solution):

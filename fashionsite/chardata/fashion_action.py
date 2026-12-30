@@ -103,7 +103,6 @@ CLOSEST_SECONDS = 50
 CLOSEST_TIE_BREAK_SECONDS = 30
 # What a search still without a set leaves to the closest one
 CLOSEST_RESERVE_SECONDS = 40
-# Seconds a fresh model took to build, per game version; FIRST_BUILD_SECONDS before the first
 _BUILD_SECONDS = {}
 FIRST_BUILD_SECONDS = 20
 # Times the usual solver limit and request budget, above 1 inside longer_search only
@@ -117,7 +116,6 @@ class SearchNeeded(Exception):
 
 @contextmanager
 def memory_only(scale=1):
-    """Solves in the block answer from the solution memory, as a search of scale would, or raise SearchNeeded."""
     _LOCAL.memory_only = scale
     try:
         yield
@@ -135,7 +133,6 @@ def deadline_in(seconds):
 
 
 def _warn_if_unproven(char, solved_status, proven):
-    """Logs a fresh solve stopped on time instead of proving the optimum."""
     if solved_status != 'Optimal' or proven:
         return
     logger.warning(
@@ -145,7 +142,7 @@ def _warn_if_unproven(char, solved_status, proven):
 
 @contextmanager
 def longer_search(scale):
-    """Solves in the block run with scale times the usual solver limit and budget; one per process."""
+    """One at a time per process"""
     global _SCALE
     previous = lpproblem.SOLVER.timeLimit
     _SCALE = scale
@@ -162,14 +159,12 @@ def _budget_seconds():
 
 
 def searched_seconds(result):
-    """The longest solver limit a remembered set stands for, its continued and longer searches included."""
     search = getattr(result, 'search', None) or {}
     return max(getattr(result, 'time_limit', None) or lpproblem.TIME_LIMIT_SECONDS,
                search.get('limit') or 0, getattr(result, 'unbeaten_seconds', None) or 0)
 
 
 def remembered_in_full(request, char, scale):
-    """Whether the memory answers every solve of an aimed search at that scale; stores nothing on the build."""
     from chardata.search_effort import scale_of
     level = 'max' if scale == scale_of('max') else None
     try:
@@ -181,7 +176,6 @@ def remembered_in_full(request, char, scale):
 
 
 def settles(remembered, scale=1):
-    """Whether a remembered solve answers a search at that scale: proven, or searched as long."""
     if remembered is None:
         return False
     status, _stats, result = remembered
@@ -192,7 +186,6 @@ def settles(remembered, scale=1):
 
 
 def _keep_longer(model_input, remembered, found):
-    """The better of two sets; a remembered set the longer search did not beat now stands for that search."""
     MEMORY.keep_better(model_input, found, False)
     if found[2] is None or _beats(found, remembered):
         return
@@ -204,7 +197,6 @@ def _keep_longer(model_input, remembered, found):
 
 @contextmanager
 def _solver_time_limit(deadline, longest=None):
-    """Cuts CBC's limit to what is left before deadline and to longest seconds, and yields it; None keeps the usual one."""
     limits = [] if deadline is None else [int(deadline - time.monotonic())]
     if longest is not None:
         limits.append(longest)
@@ -252,13 +244,11 @@ def _options_for(char):
 
 
 def required_passives_model_option(options, level=None):
-    """The passives the build requires, only when it requires some this version can give."""
     required = known_required_passives(options, level=level)
     return {REQUIRED_PASSIVES_OPTION: required} if required else {}
 
 
 def transcendence_model_option(options, game_version, locks=None):
-    """The transcendence runes a build allows, those of locked pieces included; empty when the version has none."""
     count = max(transcendence_count(options), len(locks or {}))
     if (not count or not transcendence_slot_count(game_version)
             or not readable_transcendence_runes(game_version)):
@@ -267,7 +257,6 @@ def transcendence_model_option(options, game_version, locks=None):
 
 
 def dracorune_model_option(options, game_version, locks=None):
-    """The dracorunes a build allows, those of locked pieces included; empty when the version has none."""
     count = max(dracorune_count(options), len(locks or {}))
     if not count or readable_runes(game_version) is None:
         return {}
@@ -277,7 +266,6 @@ def dracorune_model_option(options, game_version, locks=None):
 
 
 def temporix_model_option(options, game_version):
-    """TemporiX flag for the cache key: Touch only, carrying the rule version."""
     if not temporix.version_has_temporix(game_version):
         return {}
     return {'temporix': (temporix.RULE_VERSION
@@ -285,7 +273,6 @@ def temporix_model_option(options, game_version):
 
 
 def _model_input(request, char, weights, base_rows=None):
-    """The solver input of the build's current settings."""
     min_stats = get_min_stats_digested(char)
     model_options = get_options(request, char.id) if base_rows is None else _options_for(char)
 
@@ -344,7 +331,6 @@ def _solution_of(char, result):
 
 
 def _priced_input(char, solve_input, reference):
-    """solve_input with its spell-modifier pieces priced on reference, a solution; None when none pays."""
     game_version = get_current_game_version()
     if reference is None or not turn_changers(game_version, solve_input.char_class,
                                               solve_input.char_level):
@@ -369,7 +355,6 @@ _CRASHED = ('Crashed', None, None)
 
 
 def _solve_or_crashed(solve, *arguments):
-    """What the solve gives, _CRASHED after a crash; for a caller that already holds a set."""
     try:
         return solve(*arguments)
     except lpproblem.pulp.PulpSolverError:
@@ -378,7 +363,6 @@ def _solve_or_crashed(solve, *arguments):
 
 
 def _priced_solve(char, solve_input, unpriced, solve, deadline):
-    """unpriced, or the solve with spell-modifier pieces priced on its set when that is proven and pays at the true turn."""
     if (not prices_spell_modifiers() or not counts_damage(char) or unpriced[2] is None
             or not getattr(unpriced[2], 'proven', False)):
         return unpriced
@@ -402,7 +386,6 @@ def _priced_solve(char, solve_input, unpriced, solve, deadline):
 
 
 def _aimed_solve(char, solve_input, solved, solve, deadline, aim):
-    """The set that fights the aimed monster best among solved and the solves aimed at it, each weighed on the one before."""
     if aim is None or solved[2] is None:
         return solved
     tried, finished = [solved], False
@@ -452,7 +435,6 @@ def solve_now(request, char_id, char, spells=False, seed=None, level=None):
 
 
 def _fashion(request, char_id, char, spells, seed, store=None, fresh=None, level=None, worker=None):
-    """Solves the build and lands on its set or its failure; fresh collects the results the solver found now."""
     from chardata.closest_set import read_failure
     started = time.monotonic()
     remove_cache_for_char(char_id)
@@ -497,7 +479,6 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None, level
     searched_in_vain = None
 
     def first_set_moment():
-        """When a search without a set leaves the rest to the closest one, None when none would follow."""
         if (_SCALE > 1 or not (_asks_a_minimum(model_input.minimum_stats) or _asks_a_maximum(model_input))
                 or _settled(read_failure(request, char, model_input))):
             return None
@@ -647,7 +628,6 @@ def _fashion(request, char_id, char, spells, seed, store=None, fresh=None, level
 
 
 def _land_on(request, char, asked, stats, result, store, spells):
-    """Stores the set and goes to it, unless the build changed during the solve."""
     if store is not None:
         store(char, stats, result)
     elif not _store_unless_changed(request, char, asked, stats, result):
@@ -657,7 +637,6 @@ def _land_on(request, char, asked, stats, result, store, spells):
 
 
 def _store_unless_changed(request, char, asked, stats, result):
-    """Whether the build still asks for the same search, its set then stored."""
     from chardata.closest_set import current_input
     with transaction.atomic():
         current = Char.objects.select_for_update().filter(pk=char.pk).first()
@@ -705,7 +684,6 @@ def _store_set(char, stats, result):
 
 
 def solves_per_search(char):
-    """The most solves one search runs: the main one, and one more when the build adds damage."""
     if not counts_damage(char):
         return 1
     version = getattr(char, 'game_version', None)
@@ -715,7 +693,6 @@ def solves_per_search(char):
 
 
 def solve_budget_seconds(char):
-    """The longest a /fashion/ request may take, which the waiting screen counts towards."""
     budget = GUARD_BUDGET_SECONDS
     options = read_char_blob(char.options, {}, 'options', char)
     if get_effective_stat_overrides(char) or temporix.is_on(options, char.game_version):
@@ -732,7 +709,6 @@ def _asks_a_minimum(minimum_stats):
 
 
 def may_look_for_the_closest_set(char):
-    """Whether a Dofus search of the build that ends with no set looks for the closest one."""
     return (_asks_a_minimum(get_min_stats_digested(char))
             or any(mode == MAXIMUM_ABSOLUTE for _value, mode in solver_maximums(char).values()))
 
@@ -744,7 +720,6 @@ def _asks_a_maximum(model_input):
 
 def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline, spells=False,
                    reuse=True, store=None, finish=None):
-    """Looks for the closest set, then shows the failure page, or the set when it meets every minimum."""
     from chardata.closest_set import read_failure, remember_failure
     key = model_input.cache_key()
     known = read_failure(request, char, model_input) if reuse else None
@@ -770,12 +745,10 @@ def _without_a_set(request, char, model_input, cause, seconds, attempt, deadline
 
 
 def _closest_deadline(deadline):
-    """deadline, or later when a longer search leaves the closest set less than its reserve."""
     return deadline if _SCALE <= 1 else max(deadline, deadline_in(CLOSEST_RESERVE_SECONDS))
 
 
 def _settled(entry):
-    """Whether a remembered closest solve already answers the same settings."""
     if entry is None:
         return False
     return (entry.get('state') == 'locks'
@@ -783,7 +756,6 @@ def _settled(entry):
 
 
 def _answer_of(char, model_input, closest):
-    """The closest set meeting every minimum, as a solve's result of model_input."""
     tie_break = closest['tie_break']
     result = closest['minimal']
     result.proven = tie_break['proven']
@@ -806,7 +778,6 @@ def _answer_of(char, model_input, closest):
 
 
 def _solved_from(model, values):
-    """Whether a solve started from these values ends on a set, None when the solver crashed."""
     try:
         model.run(2, warm_start=values)
     except lpproblem.pulp.PulpSolverError:
@@ -816,7 +787,6 @@ def _solved_from(model, values):
 
 
 def _closest_solve(char, model_input, cause, deadline):
-    """The set nearest the build's minimums with every other rule kept, on a model of its own."""
     if not _asks_a_minimum(model_input.minimum_stats) and not _asks_a_maximum(model_input):
         return {'state': 'locks' if cause == 'proof' else 'skipped'}
     version = get_current_game_version()
@@ -889,13 +859,11 @@ def _closest_solve(char, model_input, cause, deadline):
 
 
 def _unbroken_tie(found, worth, limit):
-    """The tie-break of a set meeting every minimum that no solve looked past, for its search to go on from."""
     return {'proven': False, 'limit': limit,
             'state': {'objective': worth, 'bound': None, 'values': found['values']}}
 
 
 def _placement_rows(placed):
-    """[[item id, key, slot]] of a {slot: (item id, key)} placement, as JSON keeps it."""
     if placed is None:
         return None
     return [[item_id, key, slot] for slot, (item_id, key) in sorted(placed.items())]
@@ -916,7 +884,6 @@ def _closest_found(model, shortfalls):
             'values': model.get_search_state()['values']}
 
 def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest=None):
-    """The first solve, or a second one priced on its set (hits, crit, range), whichever is worth more on its own readings."""
     solved = solve_once(model_input, deadline, longest)
     if not counts_damage(char) or getattr(model_input, 'aim', None) is not None:
         return solved
@@ -947,7 +914,6 @@ def solve_with_weapon_hits(char, solve_once, model_input, deadline=None, longest
 
 
 def _worth_more(char, solved, weighed, model_input):
-    """solved, or weighed with what it counted beyond the weights when that set is worth more on its own readings."""
     first, second = solved[2], weighed[2]
     try:
         second.beyond_weights = None
@@ -963,7 +929,6 @@ def _worth_more(char, solved, weighed, model_input):
 
 
 def _beyond_weights_after_search(char, minimal, solve_input, found):
-    """What the stored set counted beyond the weights, None once a continued search matches it on the weights alone."""
     beyond = getattr(minimal, 'beyond_weights', None)
     if not beyond:
         return None
@@ -977,7 +942,6 @@ def _beyond_weights_after_search(char, minimal, solve_input, found):
 
 
 def _stored_set_stays(char, minimal, solve_input, found):
-    """Whether the stored set is worth more than the one its continued search found, each on its own readings."""
     if not any(minimal.search.get(field) for field in ('objective_values', 'item_terms', 'crit_hinges',
                                                        'range_hinges')):
         return False
@@ -1002,7 +966,6 @@ def _guard_facts(plan):
 
 
 def _guarded_solve(char, model_input, plan, solve, aim=None):
-    """The priority solve under floors taken from the balanced one, then aimed, all within GUARD_BUDGET_SECONDS."""
     kind, percent = plan
     started = time.monotonic()
     budget_end = started + _budget_seconds()
@@ -1077,7 +1040,6 @@ def _guarded_solve(char, model_input, plan, solve, aim=None):
 
 
 def _worth_less(char, result, other, model_input):
-    """Whether a search stopped on time ends on a set worth less than other, each on its own readings."""
     if getattr(result, 'proven', None):
         return False
     try:
@@ -1088,7 +1050,6 @@ def _worth_less(char, result, other, model_input):
 
 
 def _settle_guard(char, facts, reading, result):
-    """Finishes the safeguard facts on the set the request ends with, and carries them on it."""
     kind = facts['kind']
     facts['time_limit'] = getattr(result, 'time_limit', None)
     if reading is not None and not facts['out_of_time']:
@@ -1135,7 +1096,6 @@ def _unpack_start(packed):
 
 
 def _new_search(state, solve_input, limit):
-    """What continuing a solve stopped on time needs, None when the model gave nothing to start from."""
     if not state or state.get('objective') is None:
         return None
     search = {'objective': state['objective'], 'bound': state['bound'],
@@ -1154,7 +1114,6 @@ PLAIN_TURN = (MIXED, MIN_DISTANCE)
 
 
 def search_turn(char):
-    """The build's turn settings outside the linear solve key."""
     turn = turn_reach(char), turn_distance(char)
     if weights_only(char) and plays_an_element(char):
         return turn + (WEIGHTS_ONLY_OPTION,)
@@ -1165,7 +1124,6 @@ def search_turn(char):
 
 
 def _bind_search(result, model_input, plan, turn=PLAIN_TURN):
-    """Ties a stopped search to its build settings and solver rules, keeping only what differs from the settings."""
     search = getattr(result, 'search', None)
     if not search:
         return
@@ -1183,7 +1141,6 @@ def _bind_search(result, model_input, plan, turn=PLAIN_TURN):
 
 
 def search_gap(search):
-    """How much more the best set can score than this one, as a fraction; None when unknown."""
     objective, bound = (search or {}).get('objective'), (search or {}).get('bound')
     if objective is None or bound is None or objective <= 0:
         return None
@@ -1191,7 +1148,6 @@ def search_gap(search):
 
 
 def settings_changed_since_the_set(request, char, base_rows=None):
-    """Whether the solver input differs from the one the stored set was searched with, None when unknown; stores nothing."""
     minimal = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     search = getattr(minimal, 'search', None)
     if not isinstance(search, dict) or 'key' not in search:
@@ -1209,7 +1165,7 @@ def settings_changed_since_the_set(request, char, base_rows=None):
 
 
 def _key_as_searched(model_input, minimal):
-    """The key of the input under the rules the set was searched with, which may predate the count of owned rings."""
+    """Rules below 1 predate the count of owned rings in the key"""
     rules = rules_of(minimal)
     if rules < 1:
         model_input = copy.copy(model_input)
@@ -1218,7 +1174,6 @@ def _key_as_searched(model_input, minimal):
 
 
 def _counted_damage(search, char, weights):
-    """Whether the stored search scored its sets on more than the build's weights."""
     if any(search.get(field) for field in ('item_terms', 'crit_hinges', 'range_hinges')):
         return True
     scored = search.get('objective_values')
@@ -1226,7 +1181,6 @@ def _counted_damage(search, char, weights):
 
 
 def continuation_input(request, char, minimal, upgrade=False):
-    """The input the stored set was solved on when its search can go on, else None."""
     search = getattr(minimal, 'search', None)
     if (getattr(minimal, 'proven', None) is not False or not isinstance(search, dict)
             or not search.get('start') or 'key' not in search):
@@ -1260,7 +1214,7 @@ def continuation_input(request, char, minimal, upgrade=False):
 
 
 def starts_afresh(char, minimal):
-    """Whether new solver rules alone stop a search from going on: its set may break them."""
+    """A set searched under older solver rules may break the new ones"""
     search = getattr(minimal, 'search', None)
     return (getattr(minimal, 'proven', None) is False and isinstance(search, dict)
             and bool(search.get('start')) and not rules_are_current(minimal)
@@ -1282,7 +1236,6 @@ def continue_stored_search(request, char, deadline, still_mine=None):
 
 @require_POST
 def continue_search(request, char_id):
-    """Searches on from the stored set of a solve stopped on time and keeps the better set."""
     from chardata.long_search import CONTINUE
     from chardata.long_search_view import changed_page, queued_or
     char = get_char_or_raise(request, char_id)
@@ -1308,7 +1261,6 @@ def continue_search(request, char_id):
 @require_POST
 @locks_the_build
 def keep_closest_set(request, char_id):
-    """Stores the closest set the failure page shows as the build's set."""
     from chardata.closest_set import closest_minimal, current_input, forget_failure, read_failure
     char = get_char_or_raise(request, char_id)
     model_input = current_input(request, char)
@@ -1343,7 +1295,6 @@ def _lower_the_minimums(request, char_id):
 
 @require_POST
 def search_again(request, char_id):
-    """Solves again without the posted slot's lock or on another path, moving the limits the closest set breaks when asked."""
     from chardata.closest_set import read_failure
     slot = request.POST.get('unlock')
     if slot:
@@ -1361,7 +1312,6 @@ def search_again(request, char_id):
 
 
 def closest_search(request, char, model_input, failure, deadline, store=None):
-    """The closest set solve of a failure with no time left for it: its cause, seconds and attempt."""
     remove_cache_for_char(char.id)
     return _without_a_set(request, char, model_input, failure.get('cause', 'time'),
                           failure.get('seconds'), failure.get('attempt', 0), deadline,
@@ -1370,7 +1320,6 @@ def closest_search(request, char, model_input, failure, deadline, store=None):
 
 @require_POST
 def find_closest_set(request, char_id):
-    """Looks for the closest set on a budget of its own."""
     from chardata.closest_set import current_input, read_failure
     from chardata.long_search import CLOSEST
     from chardata.long_search_view import queued_or
@@ -1395,7 +1344,6 @@ def find_closest_set(request, char_id):
 
 
 def _bring_to_the_rules(char, minimal, model_input):
-    """Marks a stored search with today's solver rules, without the bound they may beat."""
     search = dict(minimal.search, key=model_input.cache_key())
     if rules_widened(char, rules_of(minimal), search['bound']):
         search['bound'] = None
@@ -1491,7 +1439,6 @@ def _continue_search(request, char, blob, minimal, solve_input, deadline, still_
 
 
 def _save_search(request, char, blob, solution, before_search, stats=None, still_mine=None):
-    """Stores what a continued search left, as a new set when stats are given, unless the build changed meanwhile."""
     with transaction.atomic():
         current = Char.objects.select_for_update().filter(pk=char.pk).first()
         if (current is None or current.deleted or current.owner_id != char.owner_id
@@ -1515,7 +1462,6 @@ def _save_search(request, char, blob, solution, before_search, stats=None, still
 
 
 def _split_points(char, stats, result):
-    """best_split, with the safeguard facts read again on a set it changed."""
     stats, split = best_split(char, stats, result)
     if split is not result and isinstance(getattr(split, 'guard', None), dict):
         split.guard = _guard_after_search(char, split.guard, split)
@@ -1523,7 +1469,6 @@ def _split_points(char, stats, result):
 
 
 def _guard_after_search(char, facts, result):
-    """The safeguard facts read again on a set that changed after them."""
     facts = dict(facts)
     if facts.get('no_reference') or facts.get('out_of_time') or facts.get('kept') is None:
         return facts
@@ -1539,7 +1484,6 @@ def _guard_after_search(char, facts, result):
 
 
 def _keep_in_memory(solve_input, stats, result, create):
-    """Offers the solution memory a set found for solve_input, without the build's own facts."""
     shared = copy.copy(result)
     shared.__dict__.pop('guard', None)
     shared.__dict__.pop('beyond_weights', None)
@@ -1554,7 +1498,7 @@ def _keep_in_memory(solve_input, stats, result, create):
 
 
 def _overwrite_memory(model_input, result_tuple):
-    """Replaces the remembered row: put never overwrites, and keep_better keeps a row without a set."""
+    """put never overwrites, and keep_better keeps a row without a set"""
     if isinstance(MEMORY, DatabaseSolutionMemory):
         SolutionMemory.objects.filter(input_hash=memory_hash(model_input.cache_key())).update(
             stored=pickle.dumps(result_tuple))

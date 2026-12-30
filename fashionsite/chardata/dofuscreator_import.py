@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Read a public DofusCreator project from its link; Retro is not read, and a smithmagic line over one the piece has is reported, not applied."""
+"""A smithmagic line over one the piece has is reported, not applied."""
 
 import json
 import re
@@ -70,7 +70,6 @@ def _host_and_path(url):
 
 
 def parse_link(url):
-    """(host, project code) for a link on a host we read, or None."""
     host, chemin = _host_and_path(url)
     if host not in HOSTS:
         return None
@@ -81,7 +80,6 @@ def parse_link(url):
 
 
 def fetch_project(host, code, opener=None):
-    """The page of one project, as text. GET, no body, two headers."""
     url = 'https://%s/projet/%s' % (host, code)
     requete = urllib.request.Request(url, headers={
         'User-Agent': USER_AGENT,
@@ -105,12 +103,11 @@ _QUOTED = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 
 
 def _outside_quotes(texte):
-    """The script with its quoted strings blanked, each character still at its place."""
+    """Blanks the quoted strings, each character still at its place."""
     return _QUOTED.sub(lambda chaine: ' ' * len(chaine.group()), texte)
 
 
 def _bloc(texte, cle):
-    """The JSON object literal after <cle>: in the inline script, by brace counting"""
     debut = _outside_quotes(texte).find(cle + ':')
     if debut == -1:
         return None
@@ -132,7 +129,7 @@ def _bloc(texte, cle):
 
 
 def parse_project(html):
-    """{name, level, race, items, points, scrolls} from the page, or raise; items is [(slot, ankama id, exos)] in page order"""
+    """items is [(slot, ankama id, exos)] in page order."""
     debut = html.find('var projeto')
     if debut == -1:
         raise ImportError_('not_found')
@@ -165,7 +162,6 @@ def parse_project(html):
 
 
 def _added_lines(item, exos, structure):
-    """([{'key', 'value'}] the piece does not have, True when an exo is left out)."""
     added, left_out = {}, False
     own = dict(structure.get_item_by_id(item.id).stats or ())
     for exo in exos:

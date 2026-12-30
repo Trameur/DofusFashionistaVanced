@@ -26,21 +26,18 @@ _LANGUAGE_PREFIXES = None
 
 
 def _language_prefixes():
-    """Language codes from settings.LANGUAGES, read once."""
     global _LANGUAGE_PREFIXES
     if _LANGUAGE_PREFIXES is None:
         from django.conf import settings
         _LANGUAGE_PREFIXES = {code for code, _name in settings.LANGUAGES}
     return _LANGUAGE_PREFIXES
 
-# Not pages anyone reads.
 HIT_SKIP = re.compile(r'^/(static|media|api|admin|admin-tools|admin-comment-action|'
                       r'jsi18n|sw\.js|offline/|ads\.txt|manifest|favicon|character/)')
-# /s/<name>/<id>/ : the name varies per build, so drop the whole tail.
 HIT_SHARED = re.compile(r'^/s/.*$')
 # /spells_linked/<name>/<id>/ : same, the name is a character name.
 HIT_LINKED = re.compile(r'^/spells_linked/.+$')
-# These routes carry an account name right after the route word, and an old name can hold a slash.
+# These routes carry an account name, and an old name can hold a slash.
 HIT_NAMED = re.compile(r'^/(user|email_confirmed|confirm_email|do_recover_password)/.+$')
 # An id has a digit or mixed case. Route words are plain lowercase, keep them.
 HIT_IDENT = re.compile(r'^(?=.*\d)|^(?=.*[a-z])(?=.*[A-Z])')
@@ -51,7 +48,6 @@ class GameVersionMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        # Language prefix comes first: /es/dofus2/...
         parts = request.path_info.lstrip('/').split('/')
         if parts and parts[0] in _language_prefixes():
             parts = parts[1:]
@@ -68,7 +64,6 @@ class GameVersionMiddleware:
 
 
 def normalise_path(path, version):
-    """Path for hit counting, ids, version and language collapsed."""
     parts = path.lstrip('/').split('/', 1)
     if parts and parts[0] in _language_prefixes():
         path = '/' + (parts[1] if len(parts) > 1 else '')
@@ -87,24 +82,20 @@ def normalise_path(path, version):
     return '/'.join(parts)[:200]
 
 
-# Search engines
 _SEARCH_HOSTS = ('google.', 'bing.', 'duckduckgo.', 'brave.', 'ecosia.',
                  'yandex.', 'qwant.', 'baidu.', 'yahoo.', 'startpage.',
                  'mojeek.', 'lycos.')
 
-# AI assistants, counted apart from referrals
 _ASSISTANT_HOSTS = ('chatgpt.com', 'chat.openai.com', 'perplexity.ai',
                     'claude.ai', 'copilot.microsoft.com', 'gemini.google.com')
 
 
 def _host_of(url):
-    """The bare host of a url, without scheme, port, or leading www."""
     host = url.split('//', 1)[-1].split('/', 1)[0].split('?', 1)[0]
     host = host.split('@')[-1].split(':', 1)[0].lower().strip('.')
     return host[4:] if host.startswith('www.') else host
 
 
-# Crawler user agents, not exhaustive
 _ROBOT = re.compile(
     r'bot\b|bot/|robot|crawl|spider|scrap|slurp|fetch|monitor|uptime|'
     r'pingdom|lighthouse|headless|phantom|selenium|puppeteer|playwright|lightpanda|'
@@ -114,22 +105,18 @@ _ROBOT = re.compile(
     r'amazonbot|applebot|google-extended|meta-external|yandex|baidu|sogou|'
     r'meta-webindexer|'
     r'exabot|seznam|dataprovider|feed|rss|preview|validator|archiver|'
-    # Link previews, facebookexternalhit doesn't say bot
     r'externalhit|whatsapp|telegram|discord|slack|embedly|skypeuri|'
     r'flipboard|nuzzel|vkshare|tumblr|snapchat|pinterest|'
-    # Our own site audits
     r'fashionistaaudit',
     re.I)
 
 
 def looks_like_a_robot(request):
-    """True for a crawler user agent or an empty one."""
     agent = request.META.get('HTTP_USER_AGENT') or ''
     return not agent.strip() or bool(_ROBOT.search(agent))
 
 
 def arrival_source(utm_source, utm_medium, utm_campaign, referrer, own_host):
-    """(source, medium, campaign) when a page view is an arrival, else None."""
     given = (utm_source or '').strip()
     if given:
         return (given[:100].lower(),
@@ -151,7 +138,7 @@ def arrival_source(utm_source, utm_medium, utm_campaign, referrer, own_host):
     return (host[:100], 'referral', '')
 
 
-# Distinct (source, medium, campaign) a day may open; the rest count as other
+# Distinct arrival sources a day may open, the rest count as other
 VISIT_SOURCES_PER_DAY = 300
 
 OVERFLOW_SOURCE = 'other'
@@ -167,7 +154,6 @@ def _source_has_room(day, source, medium, campaign):
 
 
 def record_arrival(found, language, country, human):
-    """Count one arrival from arrival_source, aggregated by day; human False for a robot."""
     if found is None:
         return
     source, medium, campaign = found
@@ -214,12 +200,11 @@ class PrivateForSignedInMiddleware:
         return bool(user is not None and user.is_authenticated)
 
 
-#: MySQL: the row this one points at does not exist
+# MySQL error: the referenced row does not exist
 NO_SUCH_PARENT = 1452
 
 
 def account_vanished(request, error):
-    """Whether a request failed because the account that sent it was deleted while it ran."""
     from django.contrib.auth.models import User
     if not (isinstance(error, (ObjectDoesNotExist, ObjectNotUpdated))
             or isinstance(error, IntegrityError) and error.args[:1] == (NO_SUCH_PARENT,)):
@@ -230,7 +215,6 @@ def account_vanished(request, error):
 
 
 class EndedSessionMiddleware:
-    """A script whose session has ended gets a 401 it can read, a reader the login page of the address they asked."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -258,13 +242,12 @@ class EndedSessionMiddleware:
 
 
 def called_by_other_programs(request):
-    """A route without the form token: webhooks, reports, the public API and the builds other sites send."""
+    """Routes without the form token: webhooks, reports, the public API and sent builds."""
     match = request.resolver_match
     return match is not None and getattr(match.func, 'csrf_exempt', False)
 
 
 class BareAnswerMiddleware:
-    """A reader who opens an address that answers a bare 400 or 405 gets a page of the site."""
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -289,12 +272,11 @@ class BareAnswerMiddleware:
 
 SEEN_SALT = 'chardata.page_seen'
 
-# A later report is a tab left aside or a token kept for replay
+# A later report is an idle tab or a replayed token
 SEEN_TOKEN_SECONDS = 3600
 
 
 def seen_token(path, version, language, build=None):
-    """What the server vouches for: it served this page, in this version and language."""
     claim = {'p': path, 'v': version, 'l': language}
     if build:
         claim['b'] = build
@@ -302,7 +284,6 @@ def seen_token(path, version, language, build=None):
 
 
 def read_seen_token(token):
-    """The claim when the token is ours and recent, else None."""
     try:
         return signing.loads(token, salt=SEEN_SALT, max_age=SEEN_TOKEN_SECONDS)
     except signing.BadSignature:
@@ -310,7 +291,7 @@ def read_seen_token(token):
 
 
 class PageHitMiddleware:
-    """Hands each countable page the script that reports it. Never breaks the request."""
+    """Never breaks the request."""
 
     def __init__(self, get_response):
         self.get_response = get_response

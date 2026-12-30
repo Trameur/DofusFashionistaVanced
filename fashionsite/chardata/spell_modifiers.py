@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What worn items change on a spell, from spell_modifiers/<version>.json."""
 import copy
 import json
 import os
@@ -19,7 +18,7 @@ STAT_OF_KIND = {'critical': 'ch', 'damage': 'dam', 'heals': 'heals'}
 
 
 class SpellModifier(object):
-    """One row of one worn item on one spell; amount carries the sign."""
+    """amount carries the sign."""
 
     def __init__(self, kind, amount, item_name, item_id=None):
         self.kind = kind
@@ -33,7 +32,6 @@ class SpellModifier(object):
 
 
 def spell_modifier_table(game_version):
-    """The version's file, empty when it has none."""
     if game_version not in _CACHE:
         path = os.path.normpath(os.path.join(_DIRECTORY, '%s.json' % game_version))
         try:
@@ -47,7 +45,6 @@ def spell_modifier_table(game_version):
 
 
 def item_spell_modifiers(game_version, ankama_id):
-    """[(spell id, kind, signed amount)] the site applies for one item."""
     table = spell_modifier_table(game_version)
     effects = table.get('effects') or {}
     out = []
@@ -65,7 +62,6 @@ def item_spell_modifiers(game_version, ankama_id):
 
 
 def item_modifiers_by_spell(game_version, ankama_id, name=None):
-    """{spell id: [SpellModifier, ...]} for one piece."""
     out = {}
     for spell_id, kind, amount in item_spell_modifiers(game_version, ankama_id):
         out.setdefault(spell_id, []).append(
@@ -74,7 +70,6 @@ def item_modifiers_by_spell(game_version, ankama_id, name=None):
 
 
 def worn_spell_modifiers(solution, game_version):
-    """{spell id: [SpellModifier, ...]} for the pieces a solution wears."""
     out = {}
     seen = set()
     for pieces in (getattr(solution, 'items', None) or {}).values():
@@ -95,7 +90,6 @@ def worn_spell_modifiers(solution, game_version):
 
 
 def modified_cast(cost, per_turn, per_target, cooldown, modifiers):
-    """(cost, per turn, per target, cooldown) once the modifiers apply."""
     for modifier in modifiers or ():
         if modifier.kind == 'ap_cost' and cost:
             cost = max(1, cost + modifier.amount)
@@ -111,7 +105,6 @@ def modified_cast(cost, per_turn, per_target, cooldown, modifiers):
 
 
 def modified_range(span, modifiers):
-    """[min, max] range once the modifiers apply."""
     low, high = span
     for modifier in modifiers or ():
         if modifier.kind == 'min_range':
@@ -122,7 +115,6 @@ def modified_range(span, modifiers):
 
 
 def bonus_stats(modifiers):
-    """Stats one spell gets from its modifiers, like {'ch': 30, 'dam': 5}."""
     out = {}
     for modifier in modifiers or ():
         stat = STAT_OF_KIND.get(modifier.kind)
@@ -137,7 +129,6 @@ def base_damage_bonus(modifiers):
 
 
 def gets_base_damage(row):
-    """A damage row: some damage, no heal, no buff, nothing the formula skips."""
     element = getattr(row, 'element', '') or ''
     return bool(row.min_dam or row.max_dam) and not (
         getattr(row, 'heals', False) or element.startswith('buff')
@@ -145,7 +136,6 @@ def gets_base_damage(row):
 
 
 def raised_row(row, amount):
-    """The row with its base damage raised, a copy; the row itself otherwise."""
     if not amount or not gets_base_damage(row):
         return row
     raised = copy.copy(row)

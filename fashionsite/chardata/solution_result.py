@@ -65,7 +65,6 @@ from chardata.official_site import get_set_link
 
 
 def piece_label_type(result_item):
-    """Use the worn item's type as the card label."""
     slot_type = SLOT_NAME_TO_TYPE.get(result_item.slot, '')
     if (slot_type == 'Pet' and getattr(result_item, 'item_added', False)
             and getattr(result_item, 'ankama_type', None) == 'mounts'):
@@ -129,7 +128,6 @@ class SolutionResult:
             all_items = all_items + emblem_list
         item_per_slot = {}
         
-        # TODO: Grafting this attribute is a hack.
         item_is_locked = {}
         item_is_forbidden = {}
         item_is_empty_locked = {}
@@ -174,7 +172,6 @@ class SolutionResult:
                 item_violates[result_item.slot] = True
                 
                 
-        # TODO: Grafting this attribute is a hack.
         for result_set in r.sets:
             own_set = get_structure().get_set_by_id(result_set.id)
             result_set.url = (None if own_set is not None and get_structure().is_hidden_set(own_set)
@@ -249,7 +246,6 @@ class SolutionResult:
 
 
 def set_tags(result_sets, items):
-    """Map worn slots to (set name, pieces worn, set size)."""
     by_id = {result_set.id: result_set for result_set in result_sets}
     tags = {}
     for result_item in items:
@@ -261,7 +257,6 @@ def set_tags(result_sets, items):
 
 
 def stat_sources(model_result):
-    """Return each stat's contributions by source."""
     from fashionistapulp.dofus_constants import BASE_STATS, STAT_KEY_TO_NAME
     if not hasattr(model_result, 'get_stats_total'):
         raise TypeError('stat_sources needs the model result, got %s'
@@ -401,7 +396,6 @@ def _add_placed_exos(model_result, add, given=()):
 
 
 def piece_exos(model_result):
-    """What the page needs to keep the one exo point of each stat on the piece that gives it, None where every piece counts its own."""
     if exo_per_item(get_current_game_version()):
         return None
     counted = model_result.exo_keys_counted()
@@ -675,7 +669,6 @@ def transcendence_label(result_item):
 
 
 def dracorune_change_label(rune_name, before, after):
-    """Return the changed lines with the rune name when one is available."""
     sources = [key for key, value in before.items() if value and not after.get(key)]
     targets = [key for key, value in after.items()
                if value != before.get(key, 0) and key not in sources]

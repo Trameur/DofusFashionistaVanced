@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The page that reads a Wakfu build back from our JSON file, and the export of that file."""
-
 from django.contrib import messages
 from django.db import transaction
 from django.http import HttpResponseRedirect, JsonResponse
@@ -48,7 +46,6 @@ GAME = wakfu_build_file.GAME
 
 
 def _refusal(error, text):
-    """The context of a file that was not read: why, and the page that reads it if one does."""
     other = fashionista_build.game_named(text)
     if error.reason == 'unknown_game' and other is not None:
         return {'error': gettext('This build comes from %(source)s and you are on %(here)s. The '
@@ -105,7 +102,7 @@ def _unavailable(request, text=''):
 
 
 def _attempt(request, text):
-    """(token, id, new) of the import attempt, which keeps nothing of the file; no id for a robot."""
+    """Keeps nothing of the file; no id for a robot"""
     if request.method == 'HEAD' or looks_like_a_robot(request):
         return None, None, False
     return text_build_view._count_attempt(request, GAME, text, GAME, ('api', ''))
@@ -127,7 +124,6 @@ def _note_preview(attempt_id, reading):
 
 
 def _shown(request, text, create=False):
-    """The preview of a file, or the build it makes once the player confirms it."""
     if wakfu_sublimations.load() is None:
         return _unavailable(request, text)
     outside, file, private = None, text, False
@@ -198,7 +194,7 @@ def import_page(request):
 
 
 def sent_build(request, text):
-    """The preview of a build another page sent; nothing is created here."""
+    """Nothing is created here"""
     return _shown(request, text)
 
 
@@ -213,7 +209,6 @@ def sent_build_refused(request, code, text=''):
 
 @require_safe
 def export(request, char_id):
-    """The build as fashionista-build JSON, for its owner."""
     char = get_char_or_raise(request, char_id)
     payload = wakfu_build_file.export_build(char)
     if payload is None:
@@ -227,7 +222,6 @@ def export(request, char_id):
 
 @require_safe
 def export_codes(request, char_id):
-    """The build as the codes other places read, for its owner, with what each leaves out."""
     char = get_char_or_raise(request, char_id)
     found = wakfu_outside_codes.codes(char)
     if found is None:

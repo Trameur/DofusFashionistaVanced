@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Wakfu client spell effects and their matches to encyclopedia rows."""
-
 import collections
 import json
 import re
@@ -80,7 +78,7 @@ class ClientRow(Row):
         return bool(self.criteria)
 
     def value(self, level, index=0):
-        """Read a parameter pair at displayed level minus 1, clamped to 0."""
+        """Parameters are read at the displayed level minus 1, never below 0."""
         if len(self.params) < 2 * index + 2:
             return 0
         return wakfu_db.level_value(self.params[2 * index], self.params[2 * index + 1],
@@ -91,8 +89,6 @@ class ClientRow(Row):
 
 
 class ClientSpell:
-    """A spell's client costs, range, element, unlock level and effect rows."""
-
     def __init__(self, spell_id, breed, ap, mp, wp, range_min, range_max, element,
                  unlock_level, max_level, rows):
         self.id = spell_id
@@ -117,7 +113,6 @@ class ClientSpell:
         return self.rows_of('damage', branch)
 
     def critical_of(self, row):
-        """Return the matching critical row, or None."""
         if row.branch != NORMAL:
             raise ValueError('only a NORMAL row has a critical')
         if not self._paired:
@@ -145,8 +140,6 @@ class ClientSpell:
 
 
 class ClientSpellBook:
-    """Wakfu client spells read from items_wakfu.db."""
-
     def __init__(self, db_path=None):
         if db_path is None:
             from .fashionista_config import get_items_db_path
@@ -207,7 +200,6 @@ class ClientSpellBook:
         return self._spells[spell_id]
 
     def class_spells(self, breed):
-        """Return the class spells by ID."""
         return tuple(self.spell(spell_id) for (spell_id,) in self.conn.execute(
             'SELECT id FROM client_spells WHERE breed = ? ORDER BY id', (breed,)))
 
@@ -228,7 +220,6 @@ def element_fits(action_element, harvest_element):
 
 
 def _harvest_curves(conn, spell_id, kind):
-    """Return {row position: (element, values by level)} for non-percent harvest rows."""
     out = {}
     for position, element, value in conn.execute(
             'SELECT position, element, value FROM spell_effects WHERE spell = ? AND kind = ?'
@@ -243,7 +234,6 @@ def _agreement(row_curve, harvest_curve):
 
 
 def match_harvest(book, spell_id, kind='damage'):
-    """Return one Match per harvest row in order, using each client row at most once."""
     family = KINDS[kind]
     spell = book.spell(spell_id)
     candidates = [row for row in spell.rows_of(family, NORMAL)]
@@ -277,14 +267,12 @@ def match_harvest(book, spell_id, kind='damage'):
 
 
 def harvest_spells(conn, kind='damage'):
-    """Return IDs of harvest spells with non-percent rows of the given kind."""
     return tuple(spell_id for (spell_id,) in conn.execute(
         'SELECT DISTINCT spell FROM spell_effects WHERE kind = ? AND is_percent = 0'
         ' ORDER BY spell', (kind,)))
 
 
 def spell_status(book, spell_id, kind='damage'):
-    """Return (status, [Match]) for a client spell's harvest rows."""
     spell = book.spell(spell_id)
     matches = match_harvest(book, spell_id, kind)
     if not spell.rows_of(KINDS[kind]):
@@ -297,7 +285,6 @@ def spell_status(book, spell_id, kind='damage'):
 
 
 def harvest_check(book, kind='damage'):
-    """Return {spell ID: (status, [Match])}, including harvest spells absent from the client."""
     out = {}
     known = {spell_id for (spell_id,) in book.conn.execute('SELECT id FROM client_spells')}
     for spell_id in harvest_spells(book.conn, kind):

@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Assemble a Wakfu build from a draft and the player's answers."""
-
 import collections
 import contextlib
 import dataclasses
@@ -67,7 +65,7 @@ class Outcome:
     passives: list = dataclasses.field(default_factory=list)
     builds: tuple = ()
     build: int = 0
-    # Entries are (imported text, reason it was skipped).
+    # (imported text, reason it was skipped) pairs
     left: list = dataclasses.field(default_factory=list)
     notes: list = dataclasses.field(default_factory=list)
 
@@ -178,7 +176,6 @@ class _Assembler:
 
 
     def choose_pieces(self):
-        """Return [(draft piece, item ID)] and collect choices for ambiguous names."""
         chosen = []
         for number, piece in enumerate(self.draft.pieces):
             idents = [one for one in piece.idents
@@ -250,7 +247,6 @@ class _Assembler:
             self.leave(', '.join(dict.fromkeys(lost)), gettext('Its item is left out.'))
 
     def broken(self, worn):
-        """Return [(rule, text)] for violations that can be checked with equipment alone."""
         found = wakfu_legality.violations(
             self.structure, self.out.level, {slot: self.item(one) for slot, one in worn.items()},
             class_id=self.out.class_id,
@@ -341,7 +337,6 @@ class _Assembler:
         return tier
 
     def sockets(self, item, piece, sublimation):
-        """Return [[colour, rune ID, tier]] with missing colours filled in."""
         most = wakfu_runes.sockets_of(item)
         self.lowered = set()
         given = []
@@ -480,7 +475,6 @@ class _Assembler:
             'spread': on_worn(self.spread)}
 
     def broken_finished(self, choices, passives, out):
-        """Return [(rule, text)] for remaining violations after excluding the specified parts."""
         given = self.given(passives, out)
         if not given['worn']:
             return []
@@ -490,7 +484,6 @@ class _Assembler:
             return [(None, str(problem))]
 
     def parts_out(self, choices, passives):
-        """Return {part: rule} for each part that must be left out."""
         fights = [(PASSIVE, one) for one in reversed(passives)]
         fights += [(SUBLIMATION, one) for one in reversed(self.held_sublimations)]
         fights += [(SPECIAL, one) for one in reversed(self.specials)]
@@ -523,7 +516,6 @@ class _Assembler:
         return out
 
     def solved(self, choices, passives):
-        """Return (solution, passives), or None to retry equipment slots."""
         out = self.parts_out(choices, passives)
         turned_down = {self.numbers[one]: self.condition_reason(self.worn[one])
                        for (kind, one), rule in out.items()

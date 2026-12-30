@@ -40,8 +40,8 @@ ALL_ASPECTS_LIST = ['str', 'int', 'cha', 'agi',
                     'trap', 'summon', 'pushback',
                     'pp', 'pods']
 
-# Per-version overrides of the weight engine (tuned for Dofus 3)
-# 1.29: wisdom is the AP/MP dodge and removal stat, % res gear is rare
+# Weights are tuned for Dofus 3. In 1.29 wisdom is the AP/MP dodge and removal stat,
+# and % resist gear is rare
 VERSION_WEIGHT_TUNING = {
     'dofus3': {
         'ap_per_char': {1: 184, 2: 371, 3: 570, 4: 581},
@@ -136,7 +136,6 @@ ASPECT_CORE_STAT = {
 
 
 def inert_aspects(game_version):
-    """The aspects that cannot change a build in this version."""
     zeroed = set(VERSION_WEIGHT_TUNING.get(game_version, {}).get('zero_stats', ()))
     return sorted(aspect for aspect, stat in ASPECT_CORE_STAT.items()
                   if stat in zeroed)
@@ -194,29 +193,29 @@ ASPECT_TO_SHORT_NAME = {
 
 RACE_TO_BUILD_PROFILE = {
     'default': {
-        'endgame_mins': (11, 6), # Min AP and MP for level 200.
-        'meleeness': 0.5, # Importance of melee attacks (0.0-1.0)
-        'neutdam': 0.1, # Neutral damage w. as a fraction of earth damage w.
+        'endgame_mins': (11, 6), # (AP, MP) minimums at level 200
+        'meleeness': 0.5,
+        'neutdam': 0.1, # Neutral damage weight as a fraction of the earth damage weight
         'range_importance': 1.0, # Share of the range asked, relative to a build that depends on range
-        'apred_importance': 0.0, # Percentage of importance of AP Reduction.
-        'mpred_importance': 0.0, # Percentage of importance of MP Reduction.
-        'lock_importance': 0.4, # Percentage of importance of Lock.
-        'dodge_importance': 0.4, # Percentage of importance of Dodge.
-        'vit_importance': 0.5, # Percentage of importance of Vitality.
-        'pshdam_importance': 0.0, # Percentage of importance of Pushback Damage.
-        'heals_importance': 0.0, # Percentage of heals importance.
-        'summons_are_important': False, # Whether summons weight should scale.
-        'min_summons_low_level': 1, # Minimum summons at level 40-149.
-        'min_summons_high_level': 1, # Minimum summons at level 150+.
-        'pow_power': 1.0, # Percentage of how effective power is.
-        'traps_are_important': False, # Whether trap damage matters.
-        'earthdam': 0.0, # Importance of earth damage as multiple of Strength.
-        'firedam': 0.0, # Importance of fire damage as multiple of Intelligence.
-        'waterdam': 0.0, # Importance of water damage as multiple of Chance.
-        'airdam': 0.0, # Importance of air damage as multiple of Agility.
+        'apred_importance': 0.0,
+        'mpred_importance': 0.0,
+        'lock_importance': 0.4,
+        'dodge_importance': 0.4,
+        'vit_importance': 0.5,
+        'pshdam_importance': 0.0,
+        'heals_importance': 0.0,
+        'summons_are_important': False,
+        'min_summons_low_level': 1, # Minimum summons at level 40-149
+        'min_summons_high_level': 1, # Minimum summons at level 150+
+        'pow_power': 1.0,
+        'traps_are_important': False,
+        'earthdam': 0.0, # Multiple of Strength
+        'firedam': 0.0, # Multiple of Intelligence
+        'waterdam': 0.0, # Multiple of Chance
+        'airdam': 0.0, # Multiple of Agility
         'cridam': 0.45, # For a 1/2 crit character, relative to Damage
-        'fireres': 0.0, # Increase % of Linear Fire Resist
-        '%fireres': 0.0, # Increase % of % Fire Resist
+        'fireres': 0.0,
+        '%fireres': 0.0,
     },
     'Cra': {
         'all': {
@@ -674,9 +673,8 @@ RACE_TO_BUILD_PROFILE = {
 
 RACES_WITH_HYBRID_PROFILES = ['Huppermage']
 
-# Per-version class profiles, same shape as RACE_TO_BUILD_PROFILE
 RACE_PROFILE_OVERRIDES_BY_VERSION = {
-    # How the crit curve is read, by class, element and style (see crit_curve.class_reading)
+    # Crit curve reading by class, element and style, see crit_curve.class_reading
     'dofus3': {
         'default': {'crit_reading': None},
         'Xelor': {
@@ -686,63 +684,51 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
     'beta': {},
     'dofus2': {},
     'touch': {
-        # Its own 22-spell kit, reach and vitality read by class_reach
         'Bellaphone': {
             'all': {'meleeness': 0.5, 'range_importance': 0.5, 'vit_importance': 0.5},
         },
-        # Barricade Arrow (33-36) leads the kit; the air kit tops at 26-28.
         'Cra': {
             'str': {'earthdam': 6.5},
             'agi': {'airdam': 5.0},
         },
-        # Healer on Touch; Troubling Word (42-44) leads, air tops at 28-30
         'Eniripsa': {
             'all': {'heals_importance': 0.5},
             'int': {'firedam': 6.5},
             'agi': {'airdam': 5.0},
         },
-        # The fire path lacks power; earth and water kits are even (34-38).
         'Enutrof': {
             'int': {'firedam': 5.5},
         },
-        # Furnace (33-37) leads a small, even kit.
         'Feca': {
             'int': {'firedam': 6.5},
         },
-        # Ecume (38-42) leads, with 5 water spells.
         'Foggernaut': {
             'cha': {'waterdam': 6.5},
         },
-        # Sword of Fate (41-45) leads the kit.
         'Iop': {
             'int': {'firedam': 6.5},
         },
-        # The Touch Zobal is restricted to the air pathway; water tops at 26-30.
+        # The Touch Zobal is restricted to the air pathway
         'Masqueraider': {
             'agi': {'airdam': 6.5},
             'cha': {'waterdam': 5.5},
         },
-        # Pandatak (42-46) leads the kit.
         'Pandawa': {
             'str': {'earthdam': 6.5},
         },
-        # Carnage (41-45) leads; the earth kit tops at 28-32.
         'Sacrier': {
             'agi': {'airdam': 6.5},
             'str': {'earthdam': 5.0},
         },
-        # Aggressive Brambles (41-46) leads the kit.
         'Sadida': {
             'str': {'earthdam': 6.5},
         },
-        # Deadly Attack (50-54) leads; the fire kit tops at 32-36.
         'Sram': {
             'str': {'earthdam': 6.5},
             'int': {'firedam': 5.0},
         },
     },
     'retro': {
-        # Expiation (37-39 water) hits hardest, earth has two spells, air is PvP
         'Cra': {
             'str': {
                 'earthdam': 5.0,
@@ -754,7 +740,7 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
                 'airdam': 5.5,
             },
         },
-        # 2 HP per vitality point; Dissolution (22-26 water steal) for PvM
+        # Sacrier gets 2 HP per vitality point
         'Sacrier': {
             'all': {
                 'vit_importance': 1.0,
@@ -763,7 +749,6 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
                 'waterdam': 6.5,
             },
         },
-        # Storm of Power (36-40 fire) and Iop's Wrath (51-70 earth) lead, air is weak
         'Iop': {
             'int': {
                 'firedam': 6.5,
@@ -772,7 +757,6 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
                 'airdam': 4.5,
             },
         },
-        # Heals scale with intelligence; water is Vampiric Word (31-40 steal)
         'Eniripsa': {
             'all': {
                 'heals_importance': 0.6,
@@ -781,19 +765,16 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
                 'waterdam': 6.5,
             },
         },
-        # Pelle Massacrante (45-50 water) is the biggest hit
         'Enutrof': {
             'cha': {
                 'waterdam': 6.5,
             },
         },
-        # Earth traps early, then Deadly Attack (41-60)
         'Sram': {
             'str': {
                 'earthdam': 6.5,
             },
         },
-        # Burning Glyph and the armors scale with int; water is weak (Bubble 16-24)
         'Feca': {
             'int': {
                 'firedam': 6.5,
@@ -805,13 +786,11 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
                 'waterdam': 5.5,
             },
         },
-        # Crackler Punch (18-37 fire), int also boosts heals
         'Osamodas': {
             'int': {
                 'firedam': 6.5,
             },
         },
-        # Fire early; earth hits hardest late (Xelor Punch 41-45)
         'Xelor': {
             'int': {
                 'firedam': 6.5,
@@ -820,13 +799,11 @@ RACE_PROFILE_OVERRIDES_BY_VERSION = {
                 'waterdam': 5.5,
             },
         },
-        # Earth: 6 spells, topped by Feline Spirit (36-50)
         'Ecaflip': {
             'str': {
                 'earthdam': 6.5,
             },
         },
-        # Mostly earth (Aggressive Brambles), fire tops at 11-20
         'Sadida': {
             'str': {
                 'earthdam': 6.5,
@@ -842,7 +819,6 @@ RACE_PROFILE_OVERRIDES_BY_VERSION['retrobeta'] = RACE_PROFILE_OVERRIDES_BY_VERSI
 
 
 def _class_profile(race):
-    """A class with no profile of its own (new in a beta) takes the default one."""
     return RACE_TO_BUILD_PROFILE.get(race) or {'all': {}}
 
 
@@ -867,7 +843,6 @@ def param_for_build(race, elements, param, policy='max', game_version='dofus3'):
                                                                is_combination=True,
                                                                game_version=game_version)
                 if param_for_element is not None:
-                    # Weight 2 for combinations.
                     for _ in  range(2):
                         values.append(param_for_element)
 
@@ -875,7 +850,6 @@ def param_for_build(race, elements, param, policy='max', game_version='dofus3'):
             param_for_element = _param_for_profile_element(race, element, param,
                                                            is_combination=False,
                                                            game_version=game_version)
-            # Weight 1 for single elements.
             values.append(param_for_element)
 
         if policy == 'max':
@@ -934,13 +908,11 @@ MULE_STATS_PRICED_THROUGH_CHARACTERISTIC = ('pp',)
 MULE_ZERO_KEYS = ('ref', 'trapdam', 'trapdamper')
 
 def mule_stats(aspects):
-    """The stats a build without an element weighs alone: Wisdom, Prospecting, Pods for their boxes."""
     if get_elements(aspects):
         return set()
     return {stat for aspect, stat in MULE_STATS.items() if aspect in aspects}
 
 def _mule_weights(w, stats, game_version):
-    """Every weight 0 but the mule's stats and the Chance that gives Prospecting."""
     kept = {stat: w[stat] for stat in stats}
     for stat, characteristic, per, gain in characteristic_passives(game_version):
         if stat in stats and stat in MULE_STATS_PRICED_THROUGH_CHARACTERISTIC:
@@ -950,7 +922,6 @@ def _mule_weights(w, stats, game_version):
             w[key] = kept.get(key, 0)
 
 def level_minimums(char, aspects):
-    """{stat name: minimum} for AP, MP, Range and Summons at the char's level, class and aspects."""
     race = char.char_class
     game_version = getattr(char, 'game_version', 'dofus3') or 'dofus3'
     level = char.level
@@ -959,7 +930,6 @@ def level_minimums(char, aspects):
 
     mins = {}
 
-    # AP/MP/Range/Summons
     if is_mule or is_leech:
         mins['ap'] = 0
         mins['mp'] = 0
@@ -1007,7 +977,6 @@ def level_minimums(char, aspects):
     return {STAT_KEY_TO_NAME[k]: int(v) for k, v in mins.items()}
 
 def recomputed_minimums(char, aspects):
-    """The minimums a recompute stores: the level minimums, and the saved maximums kept."""
     mins_by_name = level_minimums(char, aspects)
     if char.minimum_stats:
         saved = read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
@@ -1019,7 +988,6 @@ def _set_minimums(char, aspects):
     mins_by_name = recomputed_minimums(char, aspects)
     is_mule, is_leech = _is_mule_or_leech(aspects)
 
-    # Options
     options = get_options(char)
     if is_mule or is_leech:
         # Prysmaradites are combat only, Cawwot is the wisdom Dofus
@@ -1030,14 +998,13 @@ def _set_minimums(char, aspects):
         options['dofus'] = 'cawwot' if ('wis' in aspects) else True
     set_options(char, options)
 
-    # Set result in char
     char.minimum_stats = pickle.dumps(mins_by_name)
 
 WAKFU_MULE = 'mule'
 
 
 def _wakfu_elements(value):
-    """The elements of a char as a tuple: a string is one element, or several separated by commas."""
+    """A string is one element, or several separated by commas."""
     if value is None:
         return ()
     if isinstance(value, str):
@@ -1050,7 +1017,6 @@ class WakfuChoicesMissing(ValueError):
 
 
 def _wakfu_standard_weights(char):
-    """The weights of the Wakfu registry for the class, level, preset and elements the char carries."""
     class_id = getattr(char, 'wakfu_class_id', None)
     preset = getattr(char, 'wakfu_preset', None)
     elements = _wakfu_elements(getattr(char, 'wakfu_elements', None))
@@ -1070,7 +1036,6 @@ def _wakfu_standard_weights(char):
 
 
 def vit_follows_the_level(char):
-    """Whether the version weighs vitality by level at the level of the build."""
     points = VERSION_WEIGHT_TUNING.get(char.game_version, {}).get('vit_share_by_level')
     return bool(points) and _share_at(char.level, points) != 1
 
@@ -1094,13 +1059,12 @@ def _dodge_lock_floors(w, tuning, keys=None):
             w[stat] = max(w[stat], floor)
 
 def _prospecting_floor(w, tuning, keys=None):
-    """Chance is worth a tenth of the prospecting it brings, and the prospecting weight comes on top."""
+    """Chance is worth a tenth of the prospecting it brings, on top of the prospecting weight."""
     if tuning.get('pp_from_cha', True) and (keys is None or 'cha' in keys):
         w['cha'] = max(w['cha'], w['pp'] / 10.0)
         w['cha'] += 0.1 * w['pp']
 
 def _characteristic_floors(w, tuning, keys):
-    """The floors of the characteristics in `keys`, once the table has written their weights."""
     _dodge_lock_floors(w, tuning, keys)
     _prospecting_floor(w, tuning, keys)
 
@@ -1120,7 +1084,6 @@ def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
 
     w = {}
 
-    # Weights
     b = params['b']
 
     ap_base, ap_slope = params['ap_weight']
@@ -1166,7 +1129,6 @@ def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
     w['agi'] = attack_factor * b if 'agi' in elements else 0
     w['cha'] = attack_factor * b if 'cha' in elements else 0
     _dodge_lock_floors(w, tuning)
-    # Power counts for every element played
     w['pow'] = params['pow_per_elements'][element_count] * b
     if 'glasscannon' in aspects:
         w['pow'] *= params['glasscannon_pow']
@@ -1220,7 +1182,7 @@ def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
     if 'heal' in aspects:
         heal_box, heal_share = params['heal_box']
         w['heals'] = heal_box * b + w['heals'] * heal_share
-        int_per_heals_factor = params['int_per_heals'] # TODO: Depend on class
+        int_per_heals_factor = params['int_per_heals']
         w['int'] = max(w['int'], w['heals'] / int_per_heals_factor)
 
     if pfb(race, elements, 'traps_are_important'):
@@ -1269,7 +1231,6 @@ def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
             w['pvp%sres%s' % (elem, suffix)] = w['%sres%s' % (elem, suffix)]
 
 
-    # Crits
     if 'crit' in aspects:
         w['ch'] = params['ch']['crit'] * b
         w['cridam'] = (params['crit_box_cridam'] * w['dam']
@@ -1285,7 +1246,6 @@ def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
     marginal_final_damage_w = w['pow'] * marginal_final_damage_effect
     meleeness = pfb(race, elements, 'meleeness', 'float_avg')
 
-    # Melee vs ranged % final damage
     chance_of_melee_atk_for_cras, chance_of_melee_atk_for_sacs = params['melee_attack_share']
     chance_of_melee_atk = _lerp(chance_of_melee_atk_for_cras,
                                 chance_of_melee_atk_for_sacs,
@@ -1293,12 +1253,10 @@ def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
     w['permedam'] = chance_of_melee_atk * marginal_final_damage_w
     w['perrandam'] = (1.0 - chance_of_melee_atk) * marginal_final_damage_w
     
-    # Weapon vs spell % final damage
     chance_of_weapon = _lerp(*params['weapon_share'], level_pct)
     w['perweadam'] = chance_of_weapon * marginal_final_damage_w
     w['perspedam'] = (1.0 - chance_of_weapon) * marginal_final_damage_w
 
-    # Melee vs ranged % final damage taken
     chance_of_melee_def_for_cras, chance_of_melee_def_for_sacs = params['melee_defense_share']
     chance_of_melee_def = _lerp(chance_of_melee_def_for_cras,
                                 chance_of_melee_def_for_sacs,
@@ -1331,11 +1289,9 @@ def _set_weights(char, aspects, apply=True, table=True, vit_by_level=True):
         if zero_key in w:
             w[zero_key] = 0
 
-    # Discretize w
     for k in w:
         w[k] = int(round(w[k]))
         
-    # Set result in char
     if apply:
         char.stats_weight = pickle.dumps(w)
     else:
@@ -1345,7 +1301,6 @@ def _lerp(a, b, t):
     return a * (1.0 - t) + b * t
 
 def _share_at(level, points):
-    """The share at `level`: a straight line between the (level, share) points around it, flat past both ends."""
     for (low, first), (high, last) in zip(points, points[1:]):
         if level <= high:
             return _lerp(first, last, max(0.0, (level - low) / float(high - low)))

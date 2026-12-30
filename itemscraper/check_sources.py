@@ -49,7 +49,6 @@ def _get_json(url, headers=None, timeout=TIMEOUT):
 
 
 def probe_retro_lang():
-    """Ankama's Retro lang CDN, where the item and effect files come from."""
     from download_retro_langs import fetch_manifest
     return len(fetch_manifest('fr')), 'lang categories'
 
@@ -64,7 +63,6 @@ def _client_files(game_version, wanted):
 
 
 def probe_dofus3_client():
-    """The files client_data.py reads, in the client Ankama serves now."""
     import client_data
     return _client_files('dofus3', client_data.client_files())
 
@@ -80,13 +78,11 @@ def probe_dofus2_client():
 
 
 def probe_retro_lang_drops():
-    """The monsterdrops category of the lang, read by the drops script."""
     import get_monsters_retro as scraper
     return len(scraper.lang_drops(scraper._ankama_lang_root())[1]), 'monster drops in the lang'
 
 
 def probe_retro_drops():
-    """One page of the Solomonk bestiary, read by the drop scraper's own regexes."""
     import get_monsters_retro as scraper
     params = {'lang': 'fr', 'Q': '10', 'O': '0', 'T': 'all'}
     params.update(scraper.COLLAPSE)
@@ -102,27 +98,23 @@ def probe_retro_drops():
 
 
 def probe_retro_set_bonuses_solomonk():
-    """The panoplies page, read by the set bonus scraper's own parser."""
     import store_retro_set_bonuses as scraper
     records = scraper.fetch_solomonk_records(report_unmapped=False)
     return len(records), 'sets with bonuses'
 
 
 def probe_retro_set_bonuses_drt():
-    """Dofus Retro Tools, the second source of the community set bonus snapshot."""
     import store_retro_set_bonuses as scraper
     records = scraper.fetch_api_records(report_unmapped=False)
     return len(records), 'sets with bonuses'
 
 
 def probe_retro_pets():
-    """dofux.org, part of the Retro pet feeding caps."""
     import scrape_retro_pet_bonuses as scraper
     return len(scraper._parse_dofux(_get(scraper.DOFUX_URL))), 'pets with bonuses'
 
 
 def probe_dofus3_items():
-    """dofusdude, the source of the Dofus 3 and Beta items."""
     payload = _get_json('https://api.dofusdu.de/dofus3/v1/fr/items/equipment'
                         '?page%5Bsize%5D=50')
     items = payload.get('items') or []
@@ -136,7 +128,6 @@ def probe_dofus3_sets():
 
 
 def probe_dofusdb_monsters():
-    """DofusDB, the source of the modern monster artwork."""
     payload = _get_json('https://api.dofusdb.fr/monsters?$limit=50')
     return len(payload.get('data') or []), 'monsters on one page'
 
@@ -148,7 +139,6 @@ def probe_beta_items():
 
 
 def probe_touch_config():
-    """The Touch login proxy, which points at the build's data map."""
     import touch_channels
     payload = _get_json(touch_channels.config_url('login') + '?lang=fr')
     urls = [value for value in json.dumps(payload).split('"')
@@ -157,7 +147,6 @@ def probe_touch_config():
 
 
 def probe_cytrus():
-    """Ankama's Cytrus CDN, where the Retro monster artwork comes from."""
     payload = _get_json('https://cytrus.cdn.ankama.com/cytrus.json')
     return len(payload.get('games') or {}), 'games listed by cytrus'
 

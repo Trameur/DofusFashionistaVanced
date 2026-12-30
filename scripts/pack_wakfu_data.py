@@ -39,7 +39,6 @@ def in_git():
 
 
 def collect():
-    """The relative paths to pack; SystemExit when one is missing, tracked or of another shape."""
     sys.path.insert(0, str(ROOT / 'fashionistapulp'))
     from fashionistapulp.wakfu_data import problems, read_database
     wrong = problems(str(ROOT / FILES[0]))

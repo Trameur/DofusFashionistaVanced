@@ -150,7 +150,7 @@ def extract_notices(lines: list[str]) -> list[str]:
 
 
 def refetch_if_cut_short(raw_dir: Path) -> list[str]:
-    """--no-skip-existing when a cached file does not close its JSON: a download cut short."""
+    """A cached file that does not close its JSON is a download cut short."""
     for name in ("items.json", "breeds.json", "en.json"):
         path = raw_dir / name
         if not path.exists():
@@ -317,11 +317,10 @@ def main() -> None:
                                   "--raw-dir", str(ITEMSCRAPER / "raw" / version)], cwd=ITEMSCRAPER)
         step("items/load-db",    [PY, "load_item_db.py"])
         # After load-db, which rebuilds items.db from the dump
-        # Retro recipes: itemscraper/store_retro_recipes.py
         step("items/obtainment", [PY, "store_item_obtainment.py"], cwd=ITEMSCRAPER)
         step("mount-looks", [PY, "store_mount_looks.py", "--game-version", "dofus3", "--tag", version],
              cwd=ITEMSCRAPER)
-        # Replays item_skins.json, matching from the art takes hours
+        # Replays item_skins.json: matching from the art takes hours
         step("item-skins", [PY, "store_item_skins.py", "--game-version", "dofus3",
                             "--input", "item_skins.json"], cwd=ITEMSCRAPER)
 
@@ -383,7 +382,7 @@ def main() -> None:
             PY, "itemscraper/store_transcendence_runes.py",
             "--game-version", "dofus3", "--tag", version,
         ])
-        # State names for damage rows, reads the transform
+        # Reads the transform
         step("spells/states", [
             PY, "itemscraper/store_spell_states.py",
             "--game-version", "dofus3", "--tag", version,
@@ -415,7 +414,7 @@ def main() -> None:
             PY, "-m", "itemscraper.store_summon_damage",
             "--game-version", "dofus3", "--tag", version,
         ])
-        # Item spell tooltips, needs the spell archive and the item db
+        # Needs the spell archive and the item db
         step("spells/tooltips", [
             PY, "-m", "itemscraper.store_spell_tooltips",
             "--game-version", "dofus3", "--tag", version,
@@ -424,7 +423,7 @@ def main() -> None:
             PY, "-m", "itemscraper.store_spell_modifiers",
             "--game-version", "dofus3", "--tag", version,
         ])
-        # Monster drops -> item_drops / monster_names tables, after items/obtainment
+        # After items/obtainment
         step("drops/transform", [
             PY, "get_monsters.py",
             "--dataset-dir", f"raw/{version}",
@@ -442,10 +441,9 @@ def main() -> None:
         step("monster-subareas", [PY, "store_monster_subareas.py",
                                   "--game-version", "dofus3", "--tag", version],
              cwd=ITEMSCRAPER)
-        # Its own dump, not the newest under raw/: that one is the beta's.
+        # Its own dump, not the newest under raw/: that one is the beta's
         step("monster-spells", [PY, "store_monster_spells.py",
                                 "--tag", version], cwd=ITEMSCRAPER)
-        # Craft professions -> item_craft_jobs / job_names tables ("Crafted by ...").
         step("craftjobs/transform", [
             PY, "get_craft_jobs.py",
             "--dataset-dir", f"raw/{version}",
@@ -458,19 +456,18 @@ def main() -> None:
             "--game-version", "dofus3",
         ], cwd=ITEMSCRAPER)
 
-    # Manual fixes last, so they survive whatever the stores rebuilt.
+    # Manual fixes last, so they survive whatever the stores rebuilt
     step("items/corrections", [
         PY, "store_item_corrections.py", "--game-version", "dofus3",
     ], cwd=ITEMSCRAPER)
 
-    # Runtime-translated strings (item types, stats...) for makemessages
     step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER)
 
     if do_images:
-        # Read from monster_names, which the drops and monster steps above write
+        # Reads monster_names, written by the drops and monster steps above
         client_dir = ["--client-dir", str(local_raw)] if args.from_client else []
         step("monster-images", [PY, "download_monster_images.py", *client_dir], cwd=ITEMSCRAPER)
-        # 'class': shared icon dir for dofus2, retro and touch, pages list every class spell
+        # 'class': shared icon dir for dofus2, retro and touch
         step("spell-images", [
             PY, "-m", "itemscraper.download_spell_images",
             "--version", version,
@@ -499,7 +496,6 @@ def main() -> None:
             print(f"\n[presets/golden] not run: no {TEST_SETTINGS.name}; regenerate with "
                   f"{GOLDEN_FLAG}=1 manage.py test {GOLDEN_TESTS}")
 
-    # Flags tables that lost rows and items whose id moved
     step("verify/rebuild", [PY, "check_rebuild.py", "--only", "dofus3"],
          cwd=ITEMSCRAPER)
 

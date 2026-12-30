@@ -14,12 +14,8 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""The game versions the site serves, and where their data lives."""
-
 
 class GameVersion:
-    """One playable game, and where its data lives."""
-
     def __init__(self, key, label, db_file, dump_file, prefix=None,
                  seo_word='', experimental=False, dofus=True,
                  rings_can_double=True, temporix=False,
@@ -33,7 +29,7 @@ class GameVersion:
         # '' for the default version, which lives at the site root.
         self.prefix = key if prefix is None else prefix
         self.seo_word = seo_word
-        # Experimental: built by the pipeline, hidden from readers
+        # Experimental versions are left out of the reader-facing version lists
         self.experimental = experimental
         # Wakfu is not a Dofus version: other stats, other slots, other rules.
         self.dofus = dofus
@@ -56,7 +52,6 @@ class GameVersion:
 
     @property
     def game_name(self):
-        """The name players give the game: 'Dofus 3', 'Dofus 3 Beta', 'Wakfu'."""
         return 'Dofus %s' % self.seo_word if self.dofus and self.seo_word else self.label
 
     def __repr__(self):
@@ -91,7 +86,7 @@ GAME_VERSIONS = {
                     rings_can_double=False,
                     exo_per_item=True, family='retro', channel='beta',
                     steps_aside=True),
-        # Nothing may link to Wakfu yet; doubled rings unknown there, so one copy
+        # Doubled rings are unknown for Wakfu, so one copy
         GameVersion('wakfu', 'Wakfu', 'items_wakfu.db',
                     'item_db_dumped_wakfu.dump', seo_word='Wakfu',
                     experimental=True, dofus=False, rings_can_double=False),
@@ -107,7 +102,6 @@ SWITCHER_FAMILY_ORDER = ('dofus3', 'touch', 'retro', 'dofus2', 'wakfu')
 
 
 def get_game_version(key):
-    """The version, or KeyError naming what was asked for."""
     try:
         return GAME_VERSIONS[key]
     except KeyError:
@@ -116,24 +110,20 @@ def get_game_version(key):
 
 
 def version_keys(include_experimental=False):
-    """Every version, in registry order."""
     return [key for key in VERSION_ORDER
             if include_experimental or not GAME_VERSIONS[key].experimental]
 
 
 def prefixed_reader_versions():
-    """Reader-facing versions under a url prefix, all but the default."""
     return [key for key in version_keys() if key != DEFAULT_VERSION]
 
 
 def dofus_versions():
-    """The versions that are Dofus, for rules that assume Dofus."""
     return [key for key in version_keys(include_experimental=True)
             if GAME_VERSIONS[key].dofus]
 
 
 def sibling_versions(key):
-    """The other reader-facing versions of this version's family, in page order."""
     try:
         family = GAME_VERSIONS[key].family
     except KeyError:
@@ -143,27 +133,22 @@ def sibling_versions(key):
 
 
 def main_of(key):
-    """The main version of the game this version belongs to."""
     return get_game_version(key).family
 
 
 def main_game(key):
-    """The main version whose rules this version follows; an unknown key stays itself."""
     return main_of(key) if key in GAME_VERSIONS else key
 
 
 def is_dofus(key):
-    """False for a game that is not a Dofus; an unknown key counts as one."""
     return key not in GAME_VERSIONS or GAME_VERSIONS[key].dofus
 
 
 def is_beta(key):
-    """True when this version is the beta channel of a game."""
     return get_game_version(key).channel == 'beta'
 
 
 def family_members(key):
-    """The reader-facing versions of this version's game, main version first."""
     main = main_of(key)
     members = [other for other in version_keys()
                if GAME_VERSIONS[other].family == main]
@@ -171,7 +156,6 @@ def family_members(key):
 
 
 def switcher_games():
-    """The reader-facing games in switcher order, as (main key, member keys)."""
     games = []
     for main in SWITCHER_FAMILY_ORDER:
         members = family_members(main) if main in version_keys() else []
@@ -181,10 +165,8 @@ def switcher_games():
 
 
 def switcher_order():
-    """The reader-facing versions in the order pages list them: the switcher's games, each main version first."""
     return [key for _main, members in switcher_games() for key in members]
 
 
 def reader_dofus_versions():
-    """The Dofus versions readers can reach, in switcher order."""
     return [key for key in switcher_order() if GAME_VERSIONS[key].dofus]

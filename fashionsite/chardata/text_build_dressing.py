@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""What players write around an item name: bullets, markup, emoji, slot words, levels, prices and exo notes."""
 
 import re
 
@@ -77,12 +76,10 @@ _LEVEL_BEFORE = re.compile(
 
 
 def without_markup(line):
-    """The line less its bold marks, forum tags and emoji codes."""
     return ' '.join(_MARKUP.sub(' ', line).split())
 
 
 def undressed(text):
-    """The text less the bullet, number, emoji and smiley around it."""
     if len(text) > MAX_LENGTH:
         return text
     text = _BEFORE.sub('', text).strip()
@@ -95,7 +92,6 @@ def undressed(text):
 
 
 def without_notes(query, exos=None):
-    """The normalised name less the level, price, exo or slot word written next to it."""
     if len(query) > MAX_LENGTH:
         return query
     query = _LEVEL_BEFORE.sub('', query)
@@ -110,7 +106,6 @@ def without_notes(query, exos=None):
 
 
 def exo_note(query):
-    """(stat key, True when the word exo is written) of the exo a normalised line ends with, or None."""
     found = _EXO_NOTE.search(query[-MAX_LENGTH:])
     if not found:
         return None
@@ -119,24 +114,20 @@ def exo_note(query):
 
 
 def is_an_exo_alone(text):
-    """True for "Exo MP" or "MP exo" and nothing else."""
     found = _EXO_NOTE.fullmatch(' ' + _normalized_text(text[:MAX_LENGTH]).strip(' ()[]'))
     return bool(found and (found.group(1) or found.group(4)))
 
 
 def slot_in_brackets(text):
-    """The item type written in brackets beside a name, "Turquoise (amulette)", or None."""
     found = _SLOT_BESIDE.search(_normalized_text(text[:MAX_LENGTH]))
     return _SLOT_OF[found.group(1)] if found else None
 
 
 def slot_of(word):
-    """The item type a slot word names, or None."""
     return _SLOT_OF.get(word) or _SLOT_OF.get(word.rstrip('sx'))
 
 
 def slots_before(text):
-    """The item types of the slot words before a name, "Amulet / Ring: Gelano", or an empty set."""
     found = _SLOT_BEFORE.match(text) if len(text) <= MAX_LENGTH * 4 else None
     if not found:
         return set()
@@ -146,7 +137,6 @@ def slots_before(text):
 
 
 def after_slot_word(text):
-    """(item type or None, the text after "Coiffe:", "Rings ->" or "Dofus / Trophies ="), or None without a slot word."""
     types = slots_before(text)
     if not types:
         return None

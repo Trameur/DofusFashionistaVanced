@@ -77,7 +77,6 @@ REFERENCE = (ROOT / 'fashionsite' / 'chardata' / 'spell_reference'
 
 
 def reference_spells():
-    """Icon stem -> spell id for every Dofus 2 class spell; same names file as "<name> (<id>)"."""
     if not REFERENCE.exists():
         return {}
     with REFERENCE.open(encoding='utf-8') as handle:
@@ -98,7 +97,6 @@ def reference_spells():
 
 
 def icons_by_spell(raw_dir):
-    """(name -> icon ids, spell id -> icon id) from the Dofus 2 release."""
     with open(raw_dir / 'spells.json', encoding='utf-8') as fh:
         spells = json.load(fh)
     with open(raw_dir / 'en.json', encoding='utf-8') as fh:
@@ -123,7 +121,6 @@ def _read_utf(buf, pos):
 
 
 def read_d2p(path):
-    """(bytes, properties, {name: (offset, size)}) of one d2p archive."""
     buf = path.read_bytes()
     if buf[:2] != b'\x02\x01':
         raise ValueError('%s is not a d2p archive' % path)
@@ -156,7 +153,6 @@ def _client_manifest(raw_dir):
 
 
 def client_icons(raw_dir, wanted):
-    """Icon id -> PNG bytes from the client archives, fetched once and kept under the dump."""
     found = {}
     manifest = None
     name = CLIENT_ARCHIVE
@@ -210,7 +206,6 @@ def main():
 
     pool = Path(args.pool)
     if not pool.is_dir():
-        # Without the Dofus 3 icon pool, keep the committed icons
         print('WARNING: no icon pool at %s (Dofus 3 spell-images step); '
               'the committed icons stay as they are.' % pool)
         return

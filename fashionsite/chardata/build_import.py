@@ -1,5 +1,3 @@
-"""Impose a set on a character from a list of Ankama item ids."""
-
 from fashionistapulp.dofus_constants import (TYPE_NAME_TO_SLOT,
                                              TYPE_NAME_TO_SLOT_NUMBER, slots_for)
 from fashionistapulp.game_versions import get_game_version
@@ -8,7 +6,6 @@ from fashionistapulp.structure import fits_the_class, fits_the_wearer, level_to_
 from chardata.lock_forbid import set_inclusions_dict_and_check_exclusions
 
 
-# Why an id was rejected
 UNKNOWN_ITEM = 'unknown_item'
 UNKNOWN_TYPE = 'unknown_type'
 NO_FREE_SLOT = 'no_free_slot'
@@ -23,7 +20,6 @@ NOT_WORN_TOGETHER = 'not_worn_together'
 
 
 def slots_for_type_name(type_name):
-    """Every slot an item of this type could occupy ('ring1', 'ring2'), in fill order."""
     base = TYPE_NAME_TO_SLOT.get(type_name)
     if base is None:
         return []
@@ -45,7 +41,6 @@ def _can_be_worn_twice(structure, item, type_name, game_version):
 
 def plan_ankama_ids(structure, ankama_ids, game_version='dofus3',
                     char_level=None, char_class=None, gender=None, char_name=None):
-    """Place each id without writing: returns ([(slot, item)], [(ankama_id, reason)])."""
     placed = []
     rejected = []
     pris = set()
@@ -111,7 +106,6 @@ def plan_ankama_ids(structure, ankama_ids, game_version='dofus3',
 
         libre = next((s for s in candidats if s not in pris), None)
         if libre is None:
-            # A third ring or a seventh dofus
             rejected.append((ankama_id, NO_FREE_SLOT))
             continue
 
@@ -123,7 +117,6 @@ def plan_ankama_ids(structure, ankama_ids, game_version='dofus3',
 
 
 def apply_ankama_ids(char, structure, ankama_ids):
-    """Returns {'placed': [(slot, item_id, name)], 'rejected': [(id, reason)]}."""
     game_version = getattr(char, 'game_version', 'dofus3')
     placed, rejected = plan_ankama_ids(
         structure, ankama_ids,

@@ -473,9 +473,15 @@ html.fm-enhanced .button-thin-foreground:focus-visible { box-shadow: var(--fm-ri
 }
 
 html.fm-enhanced.fm-enhanced :is(a, button, input, select, textarea, summary):focus-visible { box-shadow: var(--fm-ring) !important; }
+html.fm-enhanced.fm-enhanced input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 2px solid var(--fm-accent-text) !important; outline-offset: 2px; box-shadow: none !important; }
+html.fm-enhanced ::placeholder { color: var(--fm-muted); opacity: 1; }
+html:not(.fm-modern, .fm-enhanced) :is(input, textarea)::placeholder { color: color-mix(in srgb, currentColor 72%, transparent); opacity: 1; }
 html .spell-tip:focus-visible,
 html.fm-modern a.rerun-button:focus-visible { outline: 2px solid currentColor !important; outline-offset: 2px; border-radius: 3px; }
 html:has(.setup-savebar) { scroll-padding-bottom: 100px; }
+@media (max-width: 599px) {
+  html:has(.setup-savebar) #main_form :is(a, button, input, select, textarea, summary):not(.setup-savebar *) { scroll-margin-bottom: 190px; }
+}
 
 @media (scripting: enabled) {
   html:not(.fm-modern, .fm-enhanced) .setup-recipes[hidden],

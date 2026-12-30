@@ -75,7 +75,6 @@ class Char(SavesWhatChanged, models.Model):
     weapon_forge = models.CharField(max_length=255, blank=True, default='', db_default='')
 
     class Meta:
-        # Shared-builds page filter, newest first
         indexes = [
             models.Index(fields=['game_version', 'link_shared', 'deleted',
                                  '-created_time'],
@@ -108,7 +107,6 @@ CHAR_BLOBS = tuple(field.name for field in Char._meta.local_fields
 
 
 def blobs_a_list_skips(game_version):
-    """The stored columns a list of builds reads nothing from."""
     read = ('minimal_solution', 'options') if game_version == 'wakfu' else ()
     return [name for name in CHAR_BLOBS if name not in read]
 
@@ -123,7 +121,6 @@ class UserAlias(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     alias = models.CharField(max_length=50, null=True, blank=True, db_index=True)
     notify_comments = models.BooleanField(default=True)
-    # Last language the user picked, for notification emails
     language = models.CharField(max_length=10, null=True, blank=True)
     # Character preview size in percent
     preview_size = models.IntegerField(default=100)
@@ -131,7 +128,6 @@ class UserAlias(models.Model):
     preferences = models.JSONField(default=dict, blank=True)
 
 class BuildVote(models.Model):
-    """Track user votes (likes/favorites) for shared builds"""
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     build = models.ForeignKey(Char, on_delete=models.CASCADE)
     vote_type = models.CharField(max_length=10, choices=[('like', 'Like'), ('favorite', 'Favorite')])
@@ -145,7 +141,7 @@ class BuildVote(models.Model):
         ]
 
 class BuildView(models.Model):
-    """Track build views with IP-based rate limiting (1 view per IP per 24h)"""
+    """One view per IP per 24h"""
     build = models.ForeignKey(Char, on_delete=models.CASCADE)
     ip_address = models.GenericIPAddressField()
     viewed_at = models.DateTimeField(auto_now_add=True)
@@ -156,7 +152,6 @@ class BuildView(models.Model):
         ]
 
 class BuildComment(models.Model):
-    """Comments on shared builds, soft-deleted via `deleted`."""
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     build = models.ForeignKey(Char, on_delete=models.CASCADE)
     content = models.TextField(max_length=2000)
@@ -169,7 +164,7 @@ class BuildComment(models.Model):
         ]
 
 class BuildTag(models.Model):
-    """Owner tags on a build; `name` is lowercased, `display_name` as typed."""
+    """name is lowercased, display_name is as typed."""
     char = models.ForeignKey(Char, on_delete=models.CASCADE, related_name='tags')
     name = models.CharField(max_length=40, db_index=True)
     display_name = models.CharField(max_length=40)
@@ -183,7 +178,6 @@ class BuildTag(models.Model):
 
 
 class SolutionGeneration(models.Model):
-    """Recent solutions of a character, per game version."""
     char = models.ForeignKey(Char, on_delete=models.CASCADE,
                              related_name='solution_generations')
     game_version = models.CharField(max_length=20, default='dofus3', db_index=True)
@@ -202,7 +196,6 @@ class SolutionGeneration(models.Model):
 
 
 class UserFollow(models.Model):
-    """One-way follow relationship, A follows B."""
     follower = models.ForeignKey(User, on_delete=models.CASCADE,
                                  related_name='following_set')
     followed = models.ForeignKey(User, on_delete=models.CASCADE,
@@ -218,7 +211,6 @@ class UserFollow(models.Model):
 
 
 class WorkshopItem(models.Model):
-    """Item the user wants to craft, per game version."""
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     item_id = models.IntegerField()  # internal id from structure.items_dict
     game_version = models.CharField(max_length=20, default='dofus3')
@@ -233,7 +225,6 @@ class WorkshopItem(models.Model):
 
 
 class WorkshopStock(models.Model):
-    """How many of a resource the player owns, per game version; shared by every card."""
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     game_version = models.CharField(max_length=20, default='dofus3')
     ingredient_ankama_id = models.IntegerField()
@@ -250,7 +241,6 @@ class WorkshopStock(models.Model):
 
 
 class WorkshopUndo(models.Model):
-    """Claim ticket for the last craft on a card; one row, deleted on uncraft."""
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     game_version = models.CharField(max_length=20, default='dofus3')
     workshop_item_id = models.IntegerField()
@@ -266,7 +256,6 @@ class WorkshopUndo(models.Model):
 
 
 class InventoryFolder(models.Model):
-    """Named group of owned items, per game version."""
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=50)
     game_version = models.CharField(max_length=20, default='dofus3')
@@ -280,7 +269,7 @@ class InventoryFolder(models.Model):
 
 
 class InventoryItem(models.Model):
-    """Owned item; custom_stats is JSON {stat_key: value}, empty for defaults."""
+    """custom_stats is JSON {stat_key: value}, empty for defaults."""
     folder = models.ForeignKey(InventoryFolder, on_delete=models.CASCADE,
                                related_name='items')
     item_id = models.IntegerField()  # internal id from structure.items_dict
@@ -294,7 +283,7 @@ class InventoryItem(models.Model):
 
 
 class CommentReport(models.Model):
-    """Report on a comment; three reporters auto-delete it."""
+    """Three reporters auto-delete a comment."""
 
     REASON_CHOICES = [
         ('spam', 'Spam'),
@@ -325,7 +314,6 @@ class ContactForm(forms.Form):
 class SolutionCounter(models.Model):
     input_hash = models.BigIntegerField(unique=True)
     get_count = models.IntegerField(default=0)
-    # Game version the solve ran under
     game_version = models.CharField(max_length=20, default='dofus3', db_index=True)
     created_time = models.DateTimeField(auto_now_add=True, blank=True, null=True)
     modified_time = models.DateTimeField(auto_now=True, blank=True, null=True)
@@ -346,11 +334,10 @@ class SolutionMemoryHits(models.Model):
 
 
 class PageHit(models.Model):
-    """One row per page and day, ids in the path folded into a placeholder."""
     day = models.DateField(db_index=True)
     path = models.CharField(max_length=200)
     game_version = models.CharField(max_length=20, default='dofus3')
-    # None: counted before readers and robots were told apart
+    # None: reader or robot unknown
     human = models.BooleanField(null=True)
     count = models.BigIntegerField(default=0)
 
@@ -359,7 +346,6 @@ class PageHit(models.Model):
 
 
 class ImportSourceHit(models.Model):
-    """Import attempts per day, source, site and version; host is a bare domain, empty for pasted text."""
     day = models.DateField(db_index=True)
     source = models.CharField(max_length=20)
     host = models.CharField(max_length=190, blank=True)
@@ -372,7 +358,7 @@ class ImportSourceHit(models.Model):
 
 
 class ImportAttempt(models.Model):
-    """One import attempt: what was pasted when it failed or left something out, never who pasted it."""
+    """Holds what was pasted on a failure, never who pasted it."""
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     source = models.CharField(max_length=20)
     host = models.CharField(max_length=190, blank=True)
@@ -395,7 +381,6 @@ class ImportAttempt(models.Model):
 
 
 class ImportAttemptImage(models.Model):
-    """A screenshot the reader chose to send with an import, re-encoded as PNG."""
     attempt = models.ForeignKey(ImportAttempt, on_delete=models.CASCADE,
                                 related_name='images')
     image = models.BinaryField()
@@ -406,7 +391,6 @@ class ImportAttemptImage(models.Model):
 
 
 class ExportHit(models.Model):
-    """Builds sent out per day, destination, site and version; host is a bare domain, empty unless another site pulled the build."""
     day = models.DateField(db_index=True)
     destination = models.CharField(max_length=20)
     host = models.CharField(max_length=190, blank=True)
@@ -418,7 +402,7 @@ class ExportHit(models.Model):
 
 
 class UsageHit(models.Model):
-    """Pages shown per day, look and screen class; every field comes from a short whitelist, nothing about the reader."""
+    """Nothing about the reader is stored; every field comes from a short whitelist."""
     day = models.DateField(db_index=True)
     design = models.CharField(max_length=10)
     theme = models.CharField(max_length=5)
@@ -435,20 +419,17 @@ class UsageHit(models.Model):
 
 
 class AdminSnapshot(models.Model):
-    """One admin dashboard section as last computed, so the page reads it instead of recomputing."""
     key = models.CharField(max_length=120, unique=True)
     made = models.DateTimeField()
     payload = models.TextField()
 
 
 class SiteSetting(models.Model):
-    """Settings changed from the admin page; gen_config.json is read at boot."""
     key = models.CharField(max_length=60, unique=True)
     value = models.TextField(blank=True)
 
 
 class RateCounter(models.Model):
-    """Count per key and time window, shared by every worker."""
     key = models.CharField(max_length=190, unique=True)
     window_start = models.DateTimeField()
     count = models.IntegerField(default=0)
@@ -458,13 +439,13 @@ class RateCounter(models.Model):
 
 
 class LongSearch(models.Model):
-    """A solve run outside the request by the long_search_worker command, one lane per process."""
+    """Run outside the request by the long_search_worker command, one lane per process."""
     QUEUED = 'queued'
     RUNNING = 'running'
     FOUND = 'found'
     NO_SET = 'no_set'
     FAILED = 'failed'
-    #: The build changed during the search, whose result was dropped
+    # The build changed during the search, whose result was dropped
     CHANGED = 'changed'
 
     char = models.ForeignKey(Char, on_delete=models.CASCADE)
@@ -479,16 +460,12 @@ class LongSearch(models.Model):
     beat = models.DateTimeField(null=True, blank=True)
     finished = models.DateTimeField(null=True, blank=True)
     failure = models.TextField(blank=True, default='')
-    #: The worker lane running it, None while queued
     lane = models.IntegerField(null=True, blank=True)
     tries = models.IntegerField(default=0, db_default=0)
     #: 'solve', 'continue', 'closest' or 'change'
     kind = models.CharField(max_length=10, default='solve', db_default='solve')
-    #: JSON of what the kind needs: seed, spells, the closest solve's cause, extend
     args = models.TextField(blank=True, default='', db_default='')
-    #: Searched on past its first stop, the parked in-request rule now run by the worker
     extended = models.BooleanField(default=False, db_default=False)
-    # The most CBC threads one of its solves was given, None on older rows
     threads = models.IntegerField(null=True, blank=True)
 
     def __str__(self):
@@ -496,13 +473,13 @@ class LongSearch(models.Model):
 
 
 class LongSearchLease(models.Model):
-    """The one worker allowed to run a lane's searches, while it keeps beating; pk is the lane plus one."""
+    """The one worker allowed to run a lane's searches while it keeps beating; pk is the lane plus one."""
     holder = models.CharField(max_length=64)
     beat = models.DateTimeField()
 
 
 class ActiveVisitor(models.Model):
-    """A browser that reported a page lately: a salted hash that changes every day, nothing else."""
+    """A salted hash that changes every day, nothing else."""
     key = models.CharField(max_length=64, unique=True)
     seen = models.DateTimeField(db_index=True)
     human = models.BooleanField()
@@ -512,9 +489,7 @@ from django.utils import translation as _translation
 
 
 class VisitSource(models.Model):
-    """Arrivals from another host per day and referrer, no visitor stored."""
     day = models.DateField(db_index=True)
-    # 'google', 'youtube.com', 'discord', or utm_source
     source = models.CharField(max_length=100)
     # 'organic', 'referral', 'none' for a bare arrival, or utm_medium
     medium = models.CharField(max_length=40)
@@ -534,10 +509,8 @@ class VisitSource(models.Model):
 
 
 class SupportClick(models.Model):
-    """Clicks on the support link per day, language and page."""
     day = models.DateField(db_index=True)
     language = models.CharField(max_length=10, blank=True)
-    # Page the click came from
     source = models.CharField(max_length=20, default='support')
     count = models.BigIntegerField(default=0)
 
@@ -549,7 +522,7 @@ class SupportClick(models.Model):
 
 
 class Supporter(models.Model):
-    """The coffees of an account, or an entry with no account for a donor not known."""
+    """An entry with no account is a donor not known."""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='supporter',
                                 null=True, blank=True)
     since = models.DateField()
@@ -563,7 +536,7 @@ class Supporter(models.Model):
 
 
 class KofiDonation(models.Model):
-    """One Ko-fi payment; the transaction id makes a repeated delivery count once."""
+    """The transaction id makes a repeated delivery count once."""
     WAITING, AUTOMATIC, BY_HAND, ANONYMOUS = 'waiting', 'automatic', 'by_hand', 'anonymous'
 
     transaction_id = models.CharField(max_length=64, unique=True)
@@ -577,7 +550,7 @@ class KofiDonation(models.Model):
     message = models.CharField(max_length=500, blank=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     entry = models.OneToOneField(Supporter, on_delete=models.SET_NULL, null=True, blank=True)
-    # The end date the account's row had before this link and those made since, put back by an undo
+    # The account's end date before this link and later ones, restored by an undo
     ended = models.DateField(null=True, blank=True)
 
     def __str__(self):
@@ -585,7 +558,7 @@ class KofiDonation(models.Model):
 
 
 class KofiName(models.Model):
-    """A Ko-fi name whose donations go to an account; the key is chardata.kofi.name_key."""
+    """The key is chardata.kofi.name_key."""
     key = models.CharField(max_length=64, unique=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     by_hand = models.BooleanField(default=False)
@@ -598,7 +571,7 @@ def _forget_kofi_names(sender, instance, **kwargs):
 
 
 class ItemPopularity(models.Model):
-    """Builds wearing an item; `eligible` counts builds at or above its level."""
+    """eligible counts the builds at or above the item level."""
     ankama_id = models.IntegerField()
     game_version = models.CharField(max_length=20, default='dofus3')
     builds = models.IntegerField(default=0)
@@ -607,12 +580,10 @@ class ItemPopularity(models.Model):
     class Meta:
         unique_together = ('ankama_id', 'game_version')
 
-    # Below this many wearers the share is noise
     ENOUGH_WEARERS = 30
 
     @property
     def share(self):
-        """Percent of eligible builds wearing it, None if too few or 0.0."""
         if not self.eligible or self.builds < self.ENOUGH_WEARERS:
             return None
         part = 100.0 * self.builds / self.eligible
@@ -624,7 +595,6 @@ class ItemPopularity(models.Model):
 
 
 class ItemInSharedBuild(models.Model):
-    """Shared builds wearing an item, rebuilt by reindex_builds_by_item."""
     ankama_id = models.IntegerField()
     game_version = models.CharField(max_length=20, default='dofus3')
     char = models.ForeignKey(Char, on_delete=models.CASCADE)
@@ -638,7 +608,7 @@ class ItemInSharedBuild(models.Model):
 
 
 def public_handle(user_id):
-    """The name of an account whose username would show its address, until it picks one."""
+    """For an account whose username would show its email address."""
     return 'Player%d' % user_id
 
 
@@ -668,7 +638,6 @@ def _claim_guest_builds_on_login(sender, request, user, **kwargs):
 
 @receiver(user_logged_in)
 def _remember_language_on_login(sender, request, user, **kwargs):
-    """Backfill the notification language, never over an explicit choice."""
     try:
         alias, _created = UserAlias.objects.get_or_create(user=user)
         if not alias.language:

@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The fashionista-build format: a build another site sends here, and ours written out the same way."""
 
 import base64
 import binascii
@@ -52,13 +51,11 @@ SITE_HOST = 'dofusfashionista.gg'
 SCHEMA_PATH = '/api/v1/import/schema/%d/' % FORMAT_VERSION
 VALIDATE_PATH = '/api/v1/import/validate/'
 
-#: (field name, our stat name), in our base stat order
 CHARACTERISTICS = tuple((name.lower(), name) for name, _key in STATS_NAMES)
 
-#: (field name, build option)
 EXOS = (('ap', 'ap_exo'), ('mp', 'mp_exo'), ('range', 'range_exo'))
 
-#: (field value, our gender), 0 male and 1 female
+# 0 male, 1 female
 GENDERS = (('male', 0), ('female', 1))
 
 NEUTRAL_ELEMENT = 'neutral'
@@ -134,7 +131,7 @@ _CONTROL = re.compile(r'[\x00-\x1f\x7f]+')
 
 
 class FormatError(ImportError_):
-    """Stops a sent build; reason is a stable code, source the sender's domain when it was readable."""
+    """reason is a stable code; source is the sender's domain when readable."""
 
     def __init__(self, reason, source=''):
         super().__init__(reason)
@@ -151,7 +148,6 @@ def message(code, details=None):
 
 
 def _whole(value):
-    """The value as an int when it is a whole JSON number, else None."""
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
@@ -166,7 +162,6 @@ def _refuse_constant(name):
 
 
 def game_named(text):
-    """The game a build names when the site serves it, else None."""
     try:
         game = parse_json(text).get('game')
     except FormatError:
@@ -179,13 +174,11 @@ def json_text(text):
 
 
 def looks_sent(text):
-    """Whether a paste is a JSON object, which the import reads in this format."""
     stripped = json_text(text)
     return stripped.startswith('{') and stripped.endswith('}')
 
 
 def decode_link_data(data):
-    """The JSON text a link's data parameter carries; FormatError when it cannot be decoded."""
     data = json_text(data)
     if len(data) > MAX_LINK_DATA:
         raise FormatError('too_large')
@@ -203,13 +196,11 @@ def decode_link_data(data):
 
 
 def encode_link_data(payload):
-    """base64url of the compact JSON, without padding."""
     text = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
     return base64.urlsafe_b64encode(text.encode('utf-8')).decode('ascii').rstrip('=')
 
 
 def parse_json(text):
-    """The JSON object in the text; FormatError otherwise."""
     text = json_text(text)
     if len(text) > MAX_JSON:
         raise FormatError('too_large')
@@ -225,7 +216,6 @@ def parse_json(text):
 
 
 def _domain(value):
-    """The lowercase ASCII domain in value, without www., or None."""
     from chardata.text_build_view import _DOMAIN, _INTERNAL_TLDS
     if not isinstance(value, str):
         return None
@@ -248,7 +238,6 @@ def _domain(value):
 
 
 def _back_url(value):
-    """(address, host shown) for an https address, or None."""
     if not isinstance(value, str) or len(value) > BACK_URL_LENGTH:
         return None
     value = value.strip()
@@ -269,7 +258,6 @@ def _back_url(value):
 
 
 def _class_of(value):
-    """Our class key for a class key in any case or an Ankama breed id, else None."""
     from chardata.character_look import CLASS_TO_BREED
     if isinstance(value, str):
         wanted = value.strip()
@@ -288,7 +276,6 @@ def _class_of(value):
 
 
 def _gender_of(value):
-    """0 male or 1 female for male, female, 0 or 1, else None."""
     if isinstance(value, str):
         return dict(GENDERS).get(value.strip().lower())
     whole = _whole(value)
@@ -296,7 +283,6 @@ def _gender_of(value):
 
 
 class Reading:
-    """What one payload says, and what is wrong with it."""
 
     def __init__(self, language):
         self.language = language
@@ -359,7 +345,6 @@ def _unknown_fields(reading, entry, known, path):
 
 
 def _read_six(reading, payload, field, ceiling):
-    """{our stat name: value} for characteristics or scrolls; None when absent or wrong."""
     value = payload.get(field)
     if value is None:
         return None
@@ -381,7 +366,6 @@ def _read_six(reading, payload, field, ceiling):
 
 
 def _sent_exo_count(flag):
-    """Pieces a sent exo stands for: true is one, false none, a whole number itself; None when wrong."""
     if isinstance(flag, bool):
         return int(flag)
     whole = _whole(flag)
@@ -389,7 +373,6 @@ def _sent_exo_count(flag):
 
 
 def _read_exos(reading, payload):
-    """{build option: flag, or a piece count where each piece takes its own exo}; no exos field means no exos. None when wrong."""
     per_item = exo_per_item(reading.game)
     value = payload.get('exos')
     if value is None:
@@ -415,7 +398,6 @@ def _read_exos(reading, payload):
 
 
 def _read_weapon_elements(reading, payload):
-    """{kind: (element, tier), or None to keep it neutral}; what this game does not offer is left out."""
     value = payload.get('weapon_elements')
     if value is None:
         return {}
@@ -450,7 +432,6 @@ def _read_weapon_elements(reading, payload):
 
 
 def _written_weapon_elements(game, choice):
-    """The weapon_elements field for a stored choice, without what this game does not offer."""
     written = {}
     for kind in weapon_forge.kinds(game):
         if kind not in choice:
@@ -474,7 +455,6 @@ def _read_temporix(reading, payload):
 
 
 def _read_look(reading, payload):
-    """{'colors': [hex], 'hidden': [slot]} of the preview, without what is not readable."""
     from chardata.character_look import parse_hidden, read_colors
     value = payload.get('look')
     if value is None:
@@ -508,7 +488,6 @@ def _written_look(char):
 
 
 def _read_additions(reading, index, item, rolled, piece):
-    """Keeps the Dracorune, the transcendence rune and the exo sent for a piece it can hold."""
     from chardata.worn_additions import held_by
     sent = reading.additions.get(index)
     if not sent:
@@ -527,7 +506,6 @@ def _read_additions(reading, index, item, rolled, piece):
 
 
 def _read_entries(reading, payload):
-    """[(index, ankama id, kind, [(key, value)])], or None when the list itself is wrong."""
     entries = payload.get('items')
     if not isinstance(entries, list) or not entries:
         reading.error('bad_items', 'items')
@@ -598,7 +576,6 @@ def _lookup(structure, ankama, kind, mounts):
 
 
 def _stat_keys(structure, item):
-    """{stat key: value} of a catalogue piece, lines on one stat summed."""
     keys = {}
     for stat_id, value in item.stats or ():
         stat = structure.get_stat_by_id(stat_id)
@@ -608,7 +585,6 @@ def _stat_keys(structure, item):
 
 
 def _variant(structure, item, lines):
-    """The pet variant whose stat keys are exactly the lines sent, else the piece itself."""
     base = PET_VARIANT_ID_BASE.get(structure.game_version)
     if base is None or not lines or item.id >= base:
         return item
@@ -620,7 +596,7 @@ def _variant(structure, item, lines):
 
 
 def _gelanos(structure):
-    """(Gelano (#1), the Gelano it is sent as), or None; (#1) is the Gelano with its MP exo and has no Ankama id."""
+    """(#1) is the Gelano with its MP exo and has no Ankama id."""
     with_mp = structure.get_item_by_name('Gelano (#1)')
     plain = structure.get_item_by_name('Gelano (#2)')
     if with_mp is None or plain is None or plain.ankama_id is None:
@@ -629,7 +605,6 @@ def _gelanos(structure):
 
 
 def _last_per_key(reading, lines, path):
-    """[(line number, key, value)], one line per key: the last one sent."""
     kept = {}
     for number, (key, value) in enumerate(lines):
         if key in kept:
@@ -651,7 +626,6 @@ def _other_games(game, ankama, kind):
 
 
 def _resolve(reading, entries):
-    """Item ids, rolls and everything left out, from the entries."""
     from chardata.text_build_import import _jets_de_la_piece
     structure = get_structure(reading.game)
     mounts = (_mounts(structure) if any(kind == 'mount' for _i, _a, kind, _l in entries)
@@ -763,7 +737,6 @@ def _resolve(reading, entries):
 
 
 def check(payload, language='en'):
-    """Everything a payload says, with its errors and warnings; reading.build is set when it can be imported."""
     reading = Reading(language)
     if not isinstance(payload, dict):
         reading.error('not_an_object', '')
@@ -902,7 +875,6 @@ def check(payload, language='en'):
 
 
 def read_build(text, language='en'):
-    """The build a pasted or sent fashionista-build carries, shaped like the link readers' builds; FormatError otherwise."""
     payload = parse_json(text)
     reading = check(payload, language)
     if not reading.valid:
@@ -915,7 +887,6 @@ def read_build(text, language='en'):
 
 
 def documented_warnings():
-    """(code, message) of every warning, a piece count read off the game that counts exos per piece."""
     games = [game for game in version_keys() if exo_per_item(game)]
     details = ({'slots': forgeable_slot_count(get_structure(games[0]))}
                if games else None)
@@ -928,7 +899,6 @@ def _issues(issues, language):
 
 
 def link_for(payload, game):
-    """Our import address for this payload, or None when it does not fit a link."""
     from chardata.url_language import SITE_URL
     data = encode_link_data(payload)
     if len(data) > MAX_LINK_DATA:
@@ -938,7 +908,6 @@ def link_for(payload, game):
 
 
 def report(payload, language='en'):
-    """The validator's answer for a parsed payload."""
     reading = check(payload, language)
 
     def six(values):
@@ -976,7 +945,6 @@ def report(payload, language='en'):
 
 
 def refusal(code, language='en'):
-    """The validator's answer when nothing could be read."""
     return {
         'format': FORMAT, 'version': FORMAT_VERSION, 'valid': False,
         'game': None, 'class': None, 'gender': None, 'level': None, 'name': None,
@@ -989,7 +957,6 @@ def refusal(code, language='en'):
 
 
 def _lines_of(structure, item, overrides, own=False):
-    """[{key, value}] a piece needs to come back as it is: its own lines when own or a pet variant, then its overrides."""
     values = {}
     base = PET_VARIANT_ID_BASE.get(structure.game_version)
     if own or (base is not None and item.id >= base):
@@ -1005,7 +972,6 @@ def _lines_of(structure, item, overrides, own=False):
 
 
 def export_build(char):
-    """The build as a fashionista-build dict, or None when it wears nothing."""
     from fashionistapulp.structure import (get_current_game_version,
                                            set_current_game_version)
     # The inventory rolls read the thread's catalogue
@@ -1018,7 +984,6 @@ def export_build(char):
 
 
 def _solution_with_additions(char, minimal, overrides):
-    """Rebuild the worn solution for legacy Retro exos, customized rolls and additions saved by slot."""
     legacy = exo_per_item(char.game_version) and not getattr(minimal, 'exo_option_tops_owned', False)
     if not legacy and not overrides and all(
             getattr(minimal, key, None) is None
@@ -1033,7 +998,6 @@ def _solution_with_additions(char, minimal, overrides):
 
 
 def _additions_of(worn, slot):
-    """The Dracorune, transcendence rune and placed exo fields of a slot of the worn solution."""
     held = (('dracorune', worn.dracorunes), ('transcendence', worn.transcendences),
             ('exo', worn.placed_exos))
     return {field: found[slot][1] for field, found in held if found and slot in found}
@@ -1144,7 +1108,6 @@ def _first_items(structure, type_name, level, count=1):
     return candidates[:count]
 
 
-#: game: (level, class as sent, characteristics)
 _MAIN_EXAMPLE = (200, 'Iop', {'vitality': 0, 'wisdom': 0, 'strength': 398,
                               'intelligence': 0, 'chance': 0, 'agility': 0})
 EXAMPLES = {
@@ -1160,7 +1123,6 @@ EXAMPLES['retrobeta'] = EXAMPLES['retro']
 
 
 def example_payload(game):
-    """A complete payload for the developer page, from real pieces of that game."""
     structure = get_structure(game)
     level, char_class, characteristics = EXAMPLES.get(game, EXAMPLES['dofus3'])
     items = []
@@ -1172,7 +1134,6 @@ def example_payload(game):
     if items:
         hat = items[0]
         ranges = getattr(hat, 'stat_ranges', None) or {}
-        # A roll one below the top of its range
         lines = [{'key': structure.get_stat_by_id(stat_id).key, 'value': value - 1}
                  for stat_id, value in sorted(hat.stats or ())
                  if stat_id in ranges and ranges[stat_id][0] < value <= ranges[stat_id][1]][:1]
@@ -1206,7 +1167,6 @@ def example_payload(game):
 
 
 def json_schema():
-    """The JSON Schema of version 1."""
     from chardata.character_look import CLASS_TO_BREED
     from chardata.url_language import SITE_URL
     six = {

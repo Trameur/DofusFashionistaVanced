@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The rows of the compare page under the best turn: what the target deals to each set, who falls first, and what each set restores to itself."""
 
 import logging
 
@@ -10,7 +9,6 @@ from chardata.fight_turns import MAX_TURNS, TURNS_NOTE
 
 
 def turns_taken(builds, game_version, target):
-    """{build id: duels.their_turn of the target on that set}, None for a set it could not be read on."""
     from chardata.duels import their_turn
     taken = {}
     for build in builds:
@@ -54,7 +52,6 @@ def _turns_cell(count):
 
 
 def _diff(cells, more_is_better):
-    """{'text', 'better'} of the second set against the first, better None on a tie, None when either has no exact value."""
     if len(cells) != 2 or any(cell is None or cell['value'] is None for cell in cells):
         return None
     return difference(*[cell['value'] for cell in cells], more_is_better=more_is_better,
@@ -62,7 +59,6 @@ def _diff(cells, more_is_better):
 
 
 def difference(first, second, more_is_better=True, later=(0, 0)):
-    """{'text', 'better'} of the second value against the first; when the damage landing later on either side changes it, 'whole' says the difference in all, and better is None if the two do not agree."""
     gain = second - first
     found = {'text': _figure(gain), 'better': (gain > 0) == more_is_better if gain else None}
     whole = gain + later[1] - later[0]
@@ -78,19 +74,18 @@ def _in_all(whole):
 
 
 def blank_difference(later):
-    """The difference of two answers to come, None when it takes one line; its second line is never seen."""
+    """Its second line is never seen."""
     return {'text': '-', 'better': None, 'whole': _in_all(-999)} if later else None
 
 
 def _blank_cell(key, later):
-    """The cell of an answer to come; its details are never seen, they keep the room of the ones it may bring."""
+    """Its details are never seen, they keep the room of the ones the answer may bring."""
     details = [] if key != 'taken' else [_('%(share)s%% of HP') % {'share': 100}] + (
         [_('+%(damage)s on a later turn') % {'damage': 999}] if later else [])
     return {'value': None, 'text': '...', 'details': details}
 
 
 def fight_rows(builds, turns_to_win, taken, defended=None, waiting=(), later=True):
-    """[{'key', 'label', 'cells', 'diff', 'waiting'}] of the rows at least one set has a value for; turns_to_win is {build id: fight_turns.count_turns}, waiting the keys whose blank cells keep the place of a later answer, later whether that answer may tell damage on a later turn."""
     defended = defended or {}
     asked = (
         ('taken', _('Damage taken from its best turn'), False,
@@ -136,7 +131,6 @@ def _defense_notes(panels, left_out):
 
 
 def fight_note(builds, rows, taken, said='', defended=None, left_out=''):
-    """What the rows count and leave out, less the sentences already said; a sentence true of some sets only names them. left_out is the sentence naming what the defensive turns do not count."""
     told = {}
     for build in builds:
         turn = taken.get(build.id) or {}

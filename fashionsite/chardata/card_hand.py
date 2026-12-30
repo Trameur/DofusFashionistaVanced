@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The hand of cards a turn's casts draw and play (Ecaflip): what it surely holds at each cast, and what it adds to it."""
 
 import copy
 
@@ -13,7 +12,6 @@ UNSURE = None
 
 
 def read_hand(castable, hands):
-    """Hangs on a castable what its cast does to the hand and reads in it."""
     spell_id = castable.spell_id
     moves = hands['moves'].get(spell_id)
     raises = hands['raises'].get(spell_id)
@@ -26,7 +24,6 @@ def read_hand(castable, hands):
 
 
 def hand_after(castable, hand):
-    """The cards surely held once the cast is made, UNSURE when a cast left some unknown."""
     moves = getattr(castable, 'hand', None)
     if not moves:
         return hand
@@ -48,7 +45,6 @@ def asks_an_empty_hand(castable):
 
 
 def hand_raise(castable, hand):
-    """The base damage the cards held add to the cast."""
     moves = getattr(castable, 'hand', None)
     if not moves or not hand or not moves['raises']:
         return 0
@@ -57,7 +53,6 @@ def hand_raise(castable, hand):
 
 
 def with_hand_raise(castable, amount):
-    """The cast with its hits raised by the cards held, its Stack groups read from the hand instead."""
     kept = copy.copy(castable)
     kept.recasts = None
     kept.scored_group = ''
@@ -71,7 +66,6 @@ def with_hand_raise(castable, amount):
 
 
 def hand_by_cast(spells, order):
-    """[the hand at each cast of the order], None for a class without one."""
     if not any(getattr(spell, 'hand', None) for spell in spells):
         return None
     by_name = {spell.name: spell for spell in spells}
@@ -82,7 +76,7 @@ def hand_by_cast(spells, order):
 
 
 def best_raise(castable, drawers, ap):
-    """The most the cards drawn with this AP can add to the cast; drawers is {card: the least AP drawing it costs}."""
+    """drawers is {card: the least AP drawing it costs}."""
     moves = castable.hand
     most = {(0, 0): 0}
     for card, worth in moves['raises'].items():
@@ -97,6 +91,5 @@ def best_raise(castable, drawers, ap):
 
 
 def can_hold_straight(castable, drawers, ap):
-    """Whether this AP can draw every card of the suit the cast plays."""
     cards = castable.hand['straight_cards']
     return bool(cards and all(card in drawers for card in cards) and sum(drawers[card] for card in cards) <= ap)

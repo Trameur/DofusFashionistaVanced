@@ -5,9 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The Wakfu encyclopedia beyond items: runes, sublimations, states, pets, mounts and the
-totals of a set, read from sqlite only."""
-
 import collections
 import contextlib
 import re
@@ -61,7 +58,6 @@ def _held(cache, stamp, key, build):
 
 
 def _in_language(conn, table, column, language):
-    """{id: text} of a (id, language, text) table, English where the language has none."""
     texts = {}
     for one in (game_text.FALLBACK_LANGUAGE, language):
         texts.update(conn.execute('SELECT %s FROM %s WHERE language = ?' % (column, table),
@@ -75,7 +71,6 @@ def _state_lines(source, state, level):
 
 
 def _levels_shown(effects, max_level):
-    """Every level of a state that has few, else its ends and the levels its text turns at."""
     if max_level <= EVERY_LEVEL_UP_TO:
         return list(range(1, max_level + 1))
     levels = {1, max_level}
@@ -93,7 +88,6 @@ def _state_steps(source, state, max_level):
 
 
 def _steps(levels, lines_at):
-    """The lines at each level, consecutive levels that read the same gathered."""
     steps = []
     for level in levels:
         lines = lines_at(level)
@@ -146,7 +140,7 @@ def _runes(conn, source, language):
 
 
 def _family_name(kind, name):
-    """The name its scrolls share; a numeral is part of the name of an epic or a relic."""
+    """A numeral is part of the name of an epic or a relic."""
     return _SCROLL_LEVEL.sub('', name) if kind == 'normal' else name
 
 
@@ -195,7 +189,6 @@ def _states(conn, source, wanted):
 
 
 def _build_links(conn):
-    """Which states the lines of an item, a sublimation or a state name."""
     source = game_text.TextSource(conn, game_text.FALLBACK_LANGUAGE)
 
     def named_by(effects, level):
@@ -243,7 +236,6 @@ def _build_links(conn):
 
 
 def links():
-    """The states each item, sublimation and state names, the same in every language."""
     def build():
         with contextlib.closing(data.connect()) as conn:
             return _build_links(conn)
@@ -251,7 +243,6 @@ def links():
 
 
 def catalogue(language):
-    """Runes, sublimations and states of one language, rebuilt when the database changes."""
     def build():
         listed = links().listed
         with contextlib.closing(data.connect()) as conn:
@@ -266,8 +257,7 @@ def catalogue(language):
 
 
 def filter_sublimations(found, q='', kind=None, colours=()):
-    """The sublimations whose name or effect holds a text, of a kind, whose pattern has the
-    wanted colour at each place; a place of None takes any colour."""
+    """A place of None in colours takes any colour."""
     needle = data._normalized(q)
     wanted = [(place, colour) for place, colour in enumerate(colours) if colour]
     return [one for one in found
@@ -338,7 +328,6 @@ def state_detail(state, language):
 
 
 def worn_states(item_id, language):
-    """The states a worn piece gives, as the catalogue of a language holds them."""
     block = wakfu_sublimations.load()
     held = catalogue(language).states_by_id
     return [held[state] for state, _level in (block.GEAR_STATES if block else {}).get(item_id, ())
@@ -346,7 +335,6 @@ def worn_states(item_id, language):
 
 
 def companion_steps(item_id, language):
-    """What a pet or a mount gives every ten levels up to its cap; () for another item."""
     with contextlib.closing(data.connect()) as conn:
         row = conn.execute('SELECT cap FROM item_level_caps WHERE item = ?',
                            (item_id,)).fetchone()
@@ -364,19 +352,16 @@ def companion_steps(item_id, language):
 
 
 def level_caps():
-    """{item: highest level} of the pets and mounts."""
     with contextlib.closing(data.connect()) as conn:
         return dict(conn.execute('SELECT item, cap FROM item_level_caps').fetchall())
 
 
 def official_sets():
-    """The sets the official encyclopedia has a page for."""
     with contextlib.closing(data.connect()) as conn:
         return frozenset(row[0] for row in conn.execute('SELECT id FROM sets'))
 
 
 def sockets(item):
-    """The sockets a piece can hold and the highest rune level it takes, None for none."""
     with contextlib.closing(data.connect()) as conn:
         row = conn.execute('SELECT minimum, maximum FROM item_shard_slots WHERE item = ?',
                            (item.id,)).fetchone()
@@ -389,7 +374,6 @@ def sockets(item):
 
 
 def _worn_together(conn, pieces):
-    """The pieces one character can wear at once, the highest level then rarity first."""
     positions = collections.defaultdict(list)
     for item_type, position in conn.execute(
             'SELECT item_type, position FROM item_type_position ORDER BY item_type, position'):
@@ -414,7 +398,6 @@ def _worn_together(conn, pieces):
 
 
 def set_total(pieces, language):
-    """The effects of the pieces worn together, those of one kind added up."""
     with contextlib.closing(data.connect()) as conn:
         source = game_text.TextSource(conn, language)
         worn = _worn_together(conn, pieces)
@@ -458,7 +441,6 @@ def set_total(pieces, language):
 
 
 def names_of(table, key, ident):
-    """{language: name} of a row of one of the name tables."""
     with contextlib.closing(data.connect()) as conn:
         return dict(conn.execute('SELECT language, name FROM %s WHERE %s = ?' % (table, key),
                                  (ident,)).fetchall())
@@ -472,7 +454,6 @@ def sublimation_names(state):
 
 
 def named_in(lines, states):
-    """Each line as [(text, state or None)]: the first place a state's name is written in it."""
     ordered = sorted((one for one in states if one.name), key=lambda one: -len(one.name))
     out = []
     for line in lines:

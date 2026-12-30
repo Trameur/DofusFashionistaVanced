@@ -100,7 +100,6 @@ def run_step(label: str, cmd: list, cwd: Path | None = None) -> tuple[bool, list
 
 
 def export_lang_root(release: str = retro_release.MAIN) -> str:
-    """Resolve the lang root once from the release's client config and hand it to every step."""
     if str(ITEMSCRAPER) not in sys.path:
         sys.path.insert(0, str(ITEMSCRAPER))
     import download_retro_langs
@@ -111,7 +110,6 @@ def export_lang_root(release: str = retro_release.MAIN) -> str:
 
 
 def release_dirs(release: str = retro_release.MAIN) -> tuple[str, str, str]:
-    """(raw folder, work folder, dump) the steps of a release write."""
     if retro_release.is_beta(release):
         return (str(retro_release.raw_dir(release)), str(retro_release.work_dir(release)),
                 str(retro_release.dump_path(release)))
@@ -294,7 +292,6 @@ def main() -> None:
         "--game-version", key,
     ], cwd=ITEMSCRAPER)
 
-    # Per-grade monster stats from the Solomonk bestiary
     step("monsters/grades", [
         PY, "store_retro_monster_grades.py", *client, *(["--previous", str(snapshot)] if client else []),
     ] + release_args, cwd=ITEMSCRAPER)
@@ -321,10 +318,8 @@ def main() -> None:
         "--game-version", key,
     ], cwd=ITEMSCRAPER)
 
-    # Item descriptions for the encyclopedia pages
     step("descriptions/store", [PY, "store_retro_descriptions.py"] + release_args, cwd=ITEMSCRAPER)
 
-    # Runtime-translated strings, for makemessages
     main_step("dynamic-translations", [PY, "generate_dynamic_translations.py"], cwd=ITEMSCRAPER)
 
     if not args.skip_images:
@@ -338,7 +333,6 @@ def main() -> None:
             "--game-version", key,
         ], cwd=ITEMSCRAPER)
 
-    # Tooltips for the spells an item names
     step("spells/tooltips", [
         PY, "-m", "itemscraper.store_spell_tooltips", "--game-version", key,
     ])
@@ -378,7 +372,6 @@ def main() -> None:
     step("elements/defaults", [PY, "manage.py", "store_default_elements", "--game-version", key,
                                *settings], cwd=ROOT / "fashionsite")
 
-    # Tables that lost rows, item ids that moved
     step("verify/rebuild", [PY, "check_rebuild.py", "--only", key],
          cwd=ITEMSCRAPER)
 

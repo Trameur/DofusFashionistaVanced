@@ -37,52 +37,41 @@ MASTERY_OF = {element: 'dmg_%s_percent' % element for element in ELEMENTS}
 ELEMENTAL_MASTERY = 'dmg_in_percent'
 FINAL_DAMAGE = 'final_dmg_in_percent'
 FINAL_HEAL = 'final_heal_in_percent'
-# The same on some hits only: the critical ones, the others and those of Light
 CRITICAL_DAMAGE, NORMAL_DAMAGE, LIGHT_DAMAGE = (
     'final_dmg_critical_percent', 'final_dmg_normal_percent', 'final_dmg_light_percent')
-# The same on the hits of an element, and on Light where that element is the caster's best
+# Also counted on Light where that element is the caster's best
 ELEMENT_DAMAGE = {element: 'final_dmg_%s_percent' % element for element in ELEMENTS}
 CRITICAL_HEAL, NORMAL_HEAL = 'final_heal_critical_percent', 'final_heal_normal_percent'
 REACH_MASTERY = {'distance': 'ranged_dmg', 'melee': 'melee_dmg'}
 REACHES = ('melee', 'distance', 'mixed')
 TARGETS = ('single', 'area')
 FAMILY_COMPONENTS = ('heal', 'armor', 'placement', 'hindrance')
-#: Components valued as 1 + total / scale, and the stat each one adds up
+# Components valued as 1 + total / scale, and the stat each one adds up
 SCALED = {'lock': 'tackle', 'dodge': 'dodge', 'initiative': 'init'}
 MULE_STATS = ('wisdom', 'prospection')
-#: The components of a role, in the order value() adds them
 COMPONENTS = ('damage', 'life') + FAMILY_COMPONENTS + tuple(SCALED) + ('mule',)
 
 
-#: Rounds stop when less than this many seconds are left before a deadline
 MIN_ROUND_SECONDS = 10
-#: Seconds kept back from each CBC run for building the model and reading the answer
 SOLVE_MARGIN_SECONDS = 3
-# Objective gain, in percent of the value, at or below which a round stops the loop
+# Objective gain, in percent, at or below which a round stops the loop
 GAP_TOL = 0.1
-#: Share of the remaining time the first step of a stepwise round may take
 FIRST_STEP_SHARE = 0.6
-# Share of the time left for a joint round that solves sublimations or passives
 JOINT_SHARE = 0.6
-# Share of the time left for the plain stage when sublimations or passives are picked
 PLAIN_SHARE = 0.5
 # Most times the sublimations and passives are solved again on the plain set
 REFITS = 0
-# With fewer seconds left, the floor is the set of one plain round
 FLOOR_SECONDS = 3 * MIN_ROUND_SECONDS
-#: Seconds kept back from the caller's budget for landing the set and reading it
 FINISH_SECONDS = 5
 # An objective below the solver's gap: the search stops at the first set that meets the minimums
 FIRST_SET_WEIGHTS = {'hp': 1e-6}
 
 
 def out_of_time(deadline):
-    """True when a monotonic deadline leaves too little for another round."""
     return deadline is not None and deadline - time.monotonic() < MIN_ROUND_SECONDS
 
 
 def joint_deadline(deadline, picking):
-    """The monotonic deadline of a joint round."""
     if deadline is None or not picking:
         return deadline
     now = time.monotonic()
@@ -93,12 +82,10 @@ def joint_deadline(deadline, picking):
 
 
 def _start_of(round_):
-    """The solution values of a round's set, None where it has none."""
     return None if round_ is None else getattr(round_.worn, 'solution_values', None) or None
 
 
 def plain_deadline(deadline):
-    """The monotonic deadline of the plain stage: a share of what is left."""
     if deadline is None:
         return None
     now = time.monotonic()
@@ -106,21 +93,18 @@ def plain_deadline(deadline):
 
 
 def plain_modes(sublimations, passives):
-    """The sublimation and passive arguments of the plain stage."""
     return (wakfu_sublimations.NONE if sublimations == wakfu_sublimations.OPTIMISTIC
             else sublimations,
             wakfu_sublimations.NONE if passives == wakfu_sublimations.SOLVE else passives)
 
 
 def picks_sublimations_or_passives(sublimations, passives):
-    """True when the solver chooses sublimations or passives."""
     return (sublimations == wakfu_sublimations.OPTIMISTIC
             or passives == wakfu_sublimations.SOLVE)
 
 
 @contextlib.contextmanager
 def solver_time_limit(deadline):
-    """CBC's limit cut to what is left before a monotonic deadline, yielded; None keeps the usual one."""
     if deadline is None:
         yield None
         return
@@ -141,7 +125,7 @@ def rule(name):
 
 class DamageDealer(collections.namedtuple(
         'DamageDealer', 'elements reach defense damage_inflicted movement')):
-    """A damage role; movement is the share of the turn's MP spent moving, 0 to 1, or None."""
+    """movement is the share of the turn's MP spent moving, 0 to 1, or None."""
 
     def __new__(cls, elements, reach, defense=None,
                 damage_inflicted=0, movement=None):
@@ -163,7 +147,6 @@ class DamageDealer(collections.namedtuple(
                                damage_inflicted, movement)
 
     def minimums(self, base):
-        """{stat key: lowest total, base included}; base is wakfu_criteria.base_values."""
         floors = {name.lower(): base[name.lower()][0]
                   for name in rule('resources_kept_at_base')}
         if self.reach == 'distance':
@@ -171,7 +154,6 @@ class DamageDealer(collections.namedtuple(
         return floors
 
     def role(self, content='pvm'):
-        """The Role with the same damage and a life share of the defense weight."""
         return Role(self.elements, self.reach, content=content, movement=self.movement,
                     damage_inflicted=self.damage_inflicted,
                     shares={'damage': 1, 'life': self.defense})
@@ -216,7 +198,6 @@ class Role(collections.namedtuple(
         return self.shares.get('life', 0.0)
 
     def minimums(self, base):
-        """{stat key: lowest total, base included} every set of the role keeps."""
         floors = {name.lower(): base[name.lower()][0]
                   for name in rule('resources_kept_at_base')}
         if self.reach == 'distance' and 'damage' in self.shares:
@@ -227,7 +208,6 @@ class Role(collections.namedtuple(
 
 
 def as_role(role, content=None):
-    """role as a Role: a DamageDealer becomes its equivalent, content replacing the role's."""
     if isinstance(role, DamageDealer):
         return role.role(content or 'pvm')
     if content is not None and content != role.content:
@@ -238,7 +218,7 @@ def as_role(role, content=None):
 
 
 def critical_chance(ferocity):
-    """Crit chance a hit sees, 0 to 1, base value included."""
+    """From 0 to 1, base value included."""
     raw = ferocity + rule('base_critical_hit_percent')
     return min(max(raw, 0), rule('critical_hit_cap_percent')) / 100
 
@@ -246,7 +226,7 @@ def critical_chance(ferocity):
 def hit_damage(base, masteries, critical=False, critical_mastery=0,
                damage_inflicted=0, orientation=1.0, resistance=0,
                base_multiplier=1.0):
-    """One hit before barrier and block; resistance in percent."""
+    """resistance is in percent."""
     if critical:
         base = math.floor(base * base_multiplier * rule('critical_multiplier'))
         masteries += critical_mastery
@@ -258,7 +238,6 @@ def hit_damage(base, masteries, critical=False, critical_mastery=0,
 
 
 def expected_factor(mastery, critical_mastery, chance):
-    """Expected mastery multiplier of one hit, crits weighed by their chance."""
     per_point = rule('mastery_percent_per_point') / 100
     normal = 1 + mastery * per_point
     critical = rule('critical_multiplier') * (
@@ -267,13 +246,11 @@ def expected_factor(mastery, critical_mastery, chance):
 
 
 def bare_totals(base):
-    """Stat totals of a character wearing nothing: AP, MP and WP at their base low."""
     return collections.Counter({name.lower(): base[name.lower()][0]
                                 for name in OUT_OF_COMBAT_CAPS})
 
 
 def resource_ceiling(base):
-    """A bare character's totals with AP, MP and WP at their caps."""
     totals = bare_totals(base)
     for name, cap in OUT_OF_COMBAT_CAPS.items():
         totals[name.lower()] = cap
@@ -287,7 +264,6 @@ def applicable_mastery(role, totals, element):
 
 
 def damage_factor(role, totals):
-    """Mean expected mastery multiplier over the role's elements."""
     chance = critical_chance(totals.get('ferocity', 0))
     critical_mastery = totals.get('critical_bonus', 0)
     return sum(expected_factor(applicable_mastery(role, totals, element),
@@ -303,7 +279,6 @@ def turn_damage(role, totals):
 
 
 def value(role, level, totals, turn=None, content=None, armor_turn=0):
-    """Sum over the role's components of share x log(component); turn is a TurnModel, RoleTurns or None."""
     role, models, scales, armor_turn = _frame(role, level, totals, turn, content, armor_turn)
     total = 0.0
     for name in COMPONENTS:
@@ -318,7 +293,6 @@ def value(role, level, totals, turn=None, content=None, armor_turn=0):
 
 
 def components(role, level, totals, turn=None, content=None, armor_turn=0):
-    """{component: C} of the role's components, the quantities value() takes the log of."""
     role, models, scales, armor_turn = _frame(role, level, totals, turn, content, armor_turn)
     worths = {name: _worth(name, role, level, totals, models, scales, armor_turn)
               for name in COMPONENTS if role.shares.get(name)}
@@ -326,7 +300,7 @@ def components(role, level, totals, turn=None, content=None, armor_turn=0):
 
 
 def linear_weights(role, level, totals, turn=None, content=None, armor_turn=0):
-    """{stat key: percent of value per point}; elemental mastery and resistance get none."""
+    """Percent of value per point; elemental mastery and resistance get none."""
     role, models, scales, armor_turn = _frame(role, level, totals, turn, content, armor_turn)
     weights = collections.Counter()
     for name in COMPONENTS:
@@ -340,7 +314,7 @@ def linear_weights(role, level, totals, turn=None, content=None, armor_turn=0):
 
 
 def _solve_weights(role, level, totals, turn=None):
-    """linear_weights for a solve, ferocity past the critical cap priced as the last point under it."""
+    """Ferocity past the critical cap is priced as the last point under it."""
     from .wakfu_model import ferocity_room
 
     last = ferocity_room() - 1
@@ -351,7 +325,6 @@ def _solve_weights(role, level, totals, turn=None):
 
 
 def step_options(role, level, totals, turn):
-    """The resource_steps of a WakfuBuild: the MP and WP totals where the damage turn deals more."""
     steps = {}
     for key in ('mp', 'wp') if turn is not None else ():
         def damage(number):
@@ -373,7 +346,6 @@ def step_options(role, level, totals, turn):
 
 
 def _frame(role, level, totals, turn, content, armor_turn):
-    """(role, turn models or None, scales, armor turn) a value or a weight call works on."""
     role = as_role(role, content)
     models = scales = None
     if turn is not None:
@@ -395,7 +367,6 @@ def _need(models, name):
 
 
 def _reaches(role, models):
-    """[(share of the damage, the role at that reach, its turn model or None)]."""
     models = models or {}
     if role.reach == 'mixed':
         return [(0.5, role._replace(reach=reach), models.get(reach))
@@ -404,26 +375,23 @@ def _reaches(role, models):
 
 
 def damage_worth(role, totals, models=None):
-    """The damage component; a mixed reach is half melee and half distance."""
+    """A mixed reach is half melee and half distance."""
     return sum(share * (model.damage(totals) if model is not None
                         else turn_damage(part, totals))
                for share, part, model in _reaches(role, models))
 
 
 def damage_role(role):
-    """The role valued on its damage alone."""
     return as_role(role)._replace(shares={'damage': 1.0})
 
 
 def damage_turn(turn, role):
-    """The turns of damage_role(role); a TurnModel already prices damage alone."""
     if getattr(turn, 'models', None) is None:
         return turn
     return type(turn)(damage_role(role), turn.level, turn.models, turn.scales)
 
 
 def weighted_role(role, t):
-    """The role with every share but the damage's multiplied by t."""
     role = as_role(role)
     return role._replace(shares={name: share if name == 'damage' else share * t
                                  for name, share in role.shares.items()
@@ -431,20 +399,17 @@ def weighted_role(role, t):
 
 
 def weighted_turn(turn, role, t):
-    """The turns of weighted_role(role, t)."""
     if getattr(turn, 'models', None) is None:
         return turn
     return type(turn)(weighted_role(role, t), turn.level, turn.models, turn.scales)
 
 
 def damage_of(role, level, totals, turn=None):
-    """The damage component of role on totals."""
     role, models, _scales, _armor = _frame(damage_role(role), level, totals, turn, None, 0)
     return damage_worth(role, totals, models)
 
 
 def damage_first_key(role, level, turn, least_damage, worth, totals):
-    """Sort key of a landing: by value when it keeps least_damage, else below, by damage."""
     if least_damage is None:
         return (1, worth)
     damage = damage_of(role, level, totals, turn)
@@ -454,7 +419,7 @@ def damage_first_key(role, level, turn, least_damage, worth, totals):
 
 
 class DamageFloor:
-    """A damage preset's floor: its sets keep (1 - share) of top, the most damage seen."""
+    """A damage preset's sets keep (1 - share) of top, the most damage seen."""
 
     def __init__(self, share, role, level, turn=None, top=0.0):
         self.share = share
@@ -476,7 +441,6 @@ class DamageFloor:
         return self.damage(totals) >= self.bound() * (1 - 1e-9)
 
     def pick(self, rounds):
-        """The best round by value among those that hold, else the one with the most damage."""
         rounds = [one for one in rounds if one is not None]
         if not rounds:
             return None
@@ -487,7 +451,6 @@ class DamageFloor:
 
 
 def _damage_slopes(role, totals, models):
-    """{stat key: percent of the damage component per point}, the final damage one included."""
     slopes = [(share, model.damage(totals) if model is not None else turn_damage(part, totals),
                model.weights(totals) if model is not None else _damage_weights(part, totals))
               for share, part, model in _reaches(role, models)]
@@ -515,14 +478,12 @@ def _scale(scales, key):
 
 
 def _armor_gain(name, totals):
-    """What the armor component multiplies the armor turn by: 1 + armor_given_percent / 100."""
     if name != 'armor':
         return 1
     return armor_gain(totals, 'allies')
 
 
 def _worth(name, role, level, totals, models, scales, armor_turn):
-    """C of one component, None where the component is left out (no turns were given)."""
     if name == 'damage':
         return damage_worth(role, totals, models)
     if name == 'life':
@@ -543,7 +504,6 @@ def _worth(name, role, level, totals, models, scales, armor_turn):
 
 
 def _weights(name, share, role, level, totals, models, scales, armor_turn):
-    """{stat key: share x 100 x dC/C per point} of one component."""
     if name == 'damage':
         return {key: share * weight
                 for key, weight in _damage_slopes(role, totals, models).items()}
@@ -582,7 +542,6 @@ def _weights(name, share, role, level, totals, models, scales, armor_turn):
 
 
 def _aptitude_most(structure, key, top):
-    """The most the aptitudes give of a stat at level top."""
     if not getattr(structure, 'aptitude_abilities', None):
         return 0
     table = wakfu_aptitudes.table(structure, top, False)
@@ -615,7 +574,6 @@ def _rune_most(structure, stat, item, position):
 
 
 def stat_scale(structure, key, top):
-    """The most a set could hold of a stat at level top, the scale of a 1 + total / scale component."""
     stat = structure.get_stat_by_key(key)
     if stat is None:
         return 0
@@ -634,7 +592,6 @@ def stat_scale(structure, key, top):
 
 
 def stat_scales(structure, top):
-    """{stat key: stat_scale} of the stats the lock, dodge and initiative components use."""
     return {key: stat_scale(structure, key, top) for key in SCALED.values()}
 
 
@@ -668,15 +625,12 @@ def _damage_weights(role, totals):
 class ModelRound(collections.namedtuple('ModelRound',
                                         'weights build worn totals value objective',
                                         defaults=(None,))):
-    """objective is the round's own objective on its set, or None."""
-
     @property
     def ids(self):
         return frozenset(item.id for item in self.worn.values())
 
     @property
     def key(self):
-        """The pieces, aptitude points, runes, sublimations, specials and passives of a round."""
         runes = collections.Counter(
             (position, socket.rune, socket.tier)
             for position, sockets in self.worn.runes.items()
@@ -690,8 +644,6 @@ class ModelRound(collections.namedtuple('ModelRound',
 
 
 class ModelSolve(collections.namedtuple('ModelSolve', 'rounds best converged')):
-    """Rounds of a model solve; settled_by is 'key', 'gap' or None."""
-
     FLOOR_FIELDS = ('damage_top', 'damage_floor', 'floor_seconds', 'floor_cut_seconds',
                     'pre_floor', 'probes', 'floor_timing', 'pre_floor_value')
 
@@ -729,7 +681,6 @@ class SolverCrashed(RuntimeError):
 
 
 def _crashed_after(classed, crashes):
-    """The class turn's solve, with the generic model's crashed rounds counted after its own."""
     return ModelSolve(classed.rounds, classed.best, False, classed.reason, None, classed.gap,
                       classed.crashed + tuple((len(classed.rounds) + number, message)
                                               for number, message in crashes),
@@ -737,12 +688,10 @@ def _crashed_after(classed, crashes):
 
 
 LANDING_PASSES = 4
-#: Share of the heaviest weight that settles a spread line between two elements of equal worth.
 TIE_SHARE = 1e-9
 
 
 def _given(sublimations, passives, opt_in):
-    """The sublimation and passive arguments that are not None; none at all is the plain call."""
     asked = {'sublimations': sublimations, 'passives': passives, 'opt_in': opt_in}
     return {name: one for name, one in asked.items() if one is not None}
 
@@ -756,7 +705,6 @@ def land(structure, level, role, build, worn, turn=None, locked=(), class_id=Non
          state=None, aptitudes=None, battleground=False, levels=None,
          runes=None, rune_tier=None, sublimations=None, passives=None, opt_in=None,
          least_damage=None):
-    """(value, build, totals) of the best landing tried for a set's spread lines; totals are the fight's."""
     from .wakfu_model import WakfuBuild
 
     totals = build.totals(worn)
@@ -778,7 +726,6 @@ def land(structure, level, role, build, worn, turn=None, locked=(), class_id=Non
 
 
 def element_starts(role):
-    """Weights that rank the role's elements in every order, to start a landing from."""
     chosen = [name for name in ELEMENTS if name in role.elements]
     if not chosen:
         return
@@ -793,7 +740,6 @@ def best_landing(structure, level, role, kept, turn=None, locked=(), class_id=No
                  state=None, aptitudes=None, battleground=False, levels=None,
                  runes=None, rune_tier=None, sublimations=None, passives=None, opt_in=None,
                  least_damage=None):
-    """The ModelRound of the best landing among the starts tried, the kept one on a tie."""
     from .wakfu_model import WakfuBuild
 
     if not kept.build.spread_lines(kept.worn):
@@ -830,7 +776,6 @@ def on_asked_elements(structure, level, role, kept, turn=None, locked=(), class_
                       state=None, aptitudes=None, battleground=False, levels=None,
                       runes=None, rune_tier=None, sublimations=None, passives=None, opt_in=None,
                       least_damage=None):
-    """The ModelRound with unread mastery moved to the role's elements, if nothing is lost."""
     from .wakfu_model import WakfuBuild
 
     if not role.elements or not kept.build.spread_lines(kept.worn):
@@ -859,7 +804,6 @@ def on_asked_elements(structure, level, role, kept, turn=None, locked=(), class_
 def land_on_floor(guard, one, structure, level, role, turn=None, locked=(), class_id=None,
                   state=None, aptitudes=None, battleground=False, levels=None, runes=None,
                   rune_tier=None, **extras):
-    """Round one landed on the floor's bound, as the floor judges it."""
     one = best_landing(structure, level, role, one, turn, locked, class_id, state, aptitudes,
                        battleground, levels, runes, rune_tier, least_damage=guard.bound(),
                        **extras)
@@ -868,7 +812,6 @@ def land_on_floor(guard, one, structure, level, role, turn=None, locked=(), clas
 
 
 def _judged(guard, sets, relanded, top=None):
-    """sets as the floor judges them, judged again until the top stops rising."""
     while top is None or guard.top > top:
         top = guard.top
         sets = [one if guard.holds(one.totals) else relanded(one) for one in sets]
@@ -880,7 +823,6 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
           battleground=False, levels=None, runes=wakfu_runes.OPTIMISTIC, rune_tier=None,
           sublimations=None, passives=None, opt_in=None, damage_floor=None, point=None,
           damage_top=None):
-    """Best set by value; locked is (item id, position or None) pairs, deadline a time.monotonic() value."""
     extras = _given(sublimations, passives, opt_in)
     if turn is None:
         return _solve(structure, level, role, forbidden, rounds, full_set,
@@ -897,7 +839,6 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
                      levels, runes, rune_tier, damage_floor=damage_floor, point=point,
                      damage_top=damage_top, **extras)
     if deadline is not None and classed.damage_floor is not None:
-        # What the cap on floor_seconds takes from the generic solve, overlapping the loop's own cut
         now = time.monotonic()
         uncapped = deadline + sum((classed.floor_timing or {}).values()) - now
         left = deadline + classed.floor_seconds - now
@@ -943,7 +884,6 @@ def solve(structure, level, role, forbidden=(), rounds=5, full_set=True, turn=No
 
     sets = list(classed.rounds) + [relanded(
         ModelRound(generic.weights, landed, generic.worn, totals, worth))]
-    # The set the search without the floor would have returned
     before = classed.pre_floor if classed.pre_floor_value >= worth else sets[-1]
     judged = _judged(guard, sets, relanded)
     best = guard.pick(judged)
@@ -1001,11 +941,10 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
     looping = True
     warm = False
     short = one_minimum = False
-    # The longest a joint model of this solve took to build, which no solver limit cuts
+    # Longest time a joint model took to build, which no solver limit cuts
     slowest = 0.0
 
     def extend(started, part):
-        """Counts the floor's own work and gives its time back to the round loop, up to the hard end."""
         nonlocal deadline, spent, cut
         took = time.monotonic() - started
         spent += took
@@ -1022,7 +961,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
                              state, aptitudes, battleground, levels, runes, rune_tier, **extras)
 
     def keep_staged(one):
-        """Keeps a set of the damage stage, landed on the bound when that changes it."""
         guard.see(one.totals)
         one = one._replace(value=value(role, level, one.totals, turn))
         staged.append(one)
@@ -1036,7 +974,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
                    default=rule('damage_floor_probe_seconds'))
 
     def probe(one, t, nearest, limit, keep, kind):
-        """(the set keep made of it, crashes) of one probe on the pieces of set one, at weight t."""
         started = time.monotonic()
         at = nearest.totals
         wrole, wturn = weighted_role(role, t), weighted_turn(turn, role, t)
@@ -1078,7 +1015,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         return here, ()
 
     def damage_probe():
-        """The crashes of one probe on the pieces of the staged set with the most damage."""
         if not staged:
             return ()
         started = time.monotonic()
@@ -1091,7 +1027,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         return more
 
     def damage_round(at):
-        """The crashes of one damage-first round at point at, then of the damage set probe."""
         started = time.monotonic()
         weights = _solve_weights(stage_role, level, at, stage_turn)
         options = {'moves_at': at}
@@ -1124,7 +1059,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         return damage_probe()
 
     def first_set():
-        """The crashes of a solve for any set that meets the minimums."""
         nonlocal best, point, reason
         options = {} if turn is None else {
             'ap_values': turn.ap_values(point) if high is None else turn.ap_values(point, high)}
@@ -1274,7 +1208,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
             steps_over = True
             continue
         if damped:
-            # The midpoint round did not improve either
             if steps_first:
                 steps_over = True
                 continue
@@ -1283,7 +1216,6 @@ def _solve(structure, level, role, forbidden, rounds, full_set, turn=None,
         # A round solved at other totals than the incumbent's proves nothing about it
         elsewhere = point != best.totals
         if proven and here.key == best.key:
-            # A round CBC proved came back to the incumbent: its status is the round's
             best.worn.status = worn.status
             if elsewhere:
                 point = best.totals
@@ -1346,7 +1278,6 @@ FLAT_KNEES = ('ferocity',)
 
 
 def _knees(guard, totals, own, minimums):
-    """{stat key: lowest total} of MP, WP and ferocity that a probe on a set's pieces keeps."""
     here = guard.damage(totals)
     knees = {}
     for key in KNEES + FLAT_KNEES:
@@ -1369,7 +1300,7 @@ def _knees(guard, totals, own, minimums):
 
 
 class _PieceSet:
-    """A piece set of the weight search: lo and hi are the life-term weights that kept and broke the floor."""
+    """lo and hi are the life-term weights that kept and broke the floor."""
 
     def __init__(self, one, held, lo):
         self.one, self.held, self.lo, self.hi = one, held, lo, 1.0
@@ -1384,7 +1315,6 @@ def _pieces_of(one):
 
 
 def _weight_search(guard, seen, stage_set, probe, need, relanded, limit):
-    """The crashes of the search on the life-term weight t; each set it lands is added to seen."""
     least = rule('damage_floor_weight_least')
     step = rule('damage_floor_weight_step')
 
@@ -1441,7 +1371,6 @@ def _weight_search(guard, seen, stage_set, probe, need, relanded, limit):
 
 
 def _floor(structure, level, role, shared, deadline, extras, common, high, locked_sets=None):
-    """(round, seeded, point, crashed) of the floor, (None, None, None, ()) when it is not run."""
     from .wakfu_model import STEPWISE, WakfuBuild
 
     short = deadline is not None and deadline - time.monotonic() < FLOOR_SECONDS
@@ -1537,7 +1466,6 @@ def _floor(structure, level, role, shared, deadline, extras, common, high, locke
 
 
 def _in_steps(structure, level, weights, common, locked, options, extras, best, deadline):
-    """(build, worn, seconds) of one round solved in two steps: pieces first, then the whole model."""
     from .wakfu_model import WakfuBuild
 
     held = {} if best is None else best.build.held_lines(best.worn)

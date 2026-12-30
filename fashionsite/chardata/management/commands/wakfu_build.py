@@ -307,7 +307,6 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_opt_in(given):
-        """Return {family: rate} from --opt-in."""
         out = {}
         for part in given:
             family, equals, rate = part.partition('=')
@@ -443,7 +442,7 @@ class Command(BaseCommand):
 
     @staticmethod
     def solve_line(result):
-        """Format the solve status. Only a single Optimal solve is called proven best."""
+        """Only a single Optimal solve is called proven best."""
         from fashionistapulp.wakfu_model import PROVEN, STEPWISE
 
         if result.status == PROVEN:
@@ -516,7 +515,6 @@ class Command(BaseCommand):
 
     @staticmethod
     def companion_note(item, levels):
-        """Return a level suffix for items that level up, or an empty string."""
         cap = getattr(item, 'level_cap', None)
         if cap is None:
             return ''
@@ -526,7 +524,6 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_item_levels(text):
-        """Return {item ID: level} from --item-level."""
         given = {}
         for part in text.split(','):
             part = part.strip()
@@ -546,7 +543,6 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_aptitudes(text):
-        """Return SOLVE, None or {ability ID: points} from --aptitudes."""
         from fashionistapulp.wakfu_model import SOLVE
 
         text = text.strip().lower()
@@ -576,7 +572,6 @@ class Command(BaseCommand):
 
     @staticmethod
     def _names(structure):
-        """Return ({ability ID: name}, {category ID: name}) in English."""
         abilities = {ident: structure.aptitude_ability_names.get((ident, 'en'), str(ident))
                      for ident in structure.aptitude_abilities}
         categories = {ident: structure.aptitude_category_names.get((ident, 'en'), str(ident))
@@ -690,7 +685,6 @@ class Command(BaseCommand):
 
     @staticmethod
     def read_locks(text, slots):
-        """Return [(item ID, position or None)] from --lock."""
         out = []
         for part in text.split(','):
             part = part.strip()
@@ -779,7 +773,6 @@ class Command(BaseCommand):
             self.stdout.write('  %s %.4g' % (name, worth))
 
     def class_spells(self, level, class_id):
-        """Return (damage spells, class mechanics, {spell ID: name})."""
         from fashionistapulp import wakfu_solve
 
         return wakfu_solve.class_spells(level, class_id)

@@ -5,8 +5,6 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The pages that create a Wakfu build and change its settings."""
-
 import contextlib
 import dataclasses
 import functools
@@ -114,7 +112,6 @@ def _refusal(code, structure, form):
 
 
 def _whole(post, name):
-    """(value, readable): None for an empty field, readable False for one that is no number."""
     raw = (post.get(name) or '').strip()
     if not raw:
         return None, True
@@ -144,8 +141,7 @@ def _problems(structure, level, choices):
 
 
 def _posted(request, structure, base, old_level=None, merging=False):
-    """(level, WakfuChoices, set of refusal codes) of the form; base keeps what the form does
-    not show. old_level: the level shown with those choices."""
+    """base keeps what the form does not show; old_level is the level those choices were shown with"""
     post = request.POST
     refused = set()
 
@@ -227,7 +223,6 @@ def _posted(request, structure, base, old_level=None, merging=False):
 
 
 def _pictures(folder):
-    """{file name: url} of a folder of game pictures, empty where they are not built."""
     return {name: static('%s/%s' % (folder, name)) for name in list_static_dir(folder)}
 
 
@@ -384,7 +379,6 @@ def _page(request, template, form, refused, structure, **more):
 
 
 def solution_url(char_id):
-    """The result page of a build, None while no such route is served."""
     try:
         return reverse('wakfu:solution', args=(char_id,))
     except NoReverseMatch:
@@ -406,7 +400,6 @@ def _creation_page(request, structure, form, refused=(), too_many_creations=Fals
 
 @require_safe
 def setup(request):
-    """?class, ?level and ?element, sent by the home page, are ticked in the form."""
     structure = get_structure(GAME)
     top = options.top_level(structure)
     breed = safe_int(request.GET.get('class'), None)
@@ -559,7 +552,6 @@ class _Refused(Exception):
 
 
 def _clash(refused, level, choices):
-    """(refused lock ids, [(lock id, forbidden id it is only worn with)])."""
     if options.LOCK_CLASH not in refused:
         return (), ()
     structure = get_structure(GAME)
@@ -632,7 +624,7 @@ def create_project(request):
 
 
 def new_build(request, name, char_name, level, choices, private=False, finish=None):
-    """The stored Char of choices already checked; the caller refuses the creations over a limit."""
+    """The caller enforces the creation limits"""
     char = Char(game_version=GAME, link_shared=False,
                 auto_publish=not private and wants_to_publish(request))
     if not request.user.is_anonymous:
@@ -650,7 +642,6 @@ def new_build(request, name, char_name, level, choices, private=False, finish=No
 
 
 def _minimums_text(choices, written):
-    """The minimums the site wrote, or the ones the player did, as 'AP 10, MP 4'."""
     names = _stat_names(wakfu_encyclopedia_data._stamp(), get_supported_language())
     return ', '.join('%s %d' % (names.get(key, key), choices.minimums[key])
                      for key in options.MINIMUM_STATS
@@ -731,7 +722,6 @@ def save_project(request, char_id):
 
 @require_safe
 def setup_items(request):
-    """The equipment a text finds, for the lock and forbid lists."""
     text = (request.GET.get('q') or '').strip()
     if len(text) < 2:
         return JsonResponse({'items': []})

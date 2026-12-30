@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""Parsing, solver constraints and evaluation for Wakfu equip conditions."""
-
 import collections
 import dataclasses
 import operator
@@ -220,7 +218,6 @@ class _Parser:
 
 
 def parse(text):
-    """Return the client criterion tree or raise CriteriaError."""
     if text is None or not str(text).strip():
         raise CriteriaError('an empty criterion')
     return _Parser(str(text)).parse()
@@ -238,7 +235,6 @@ def _walk(node):
 
 
 def functions(node):
-    """Return call names and the True or False literals in the tree."""
     names = set()
     for one in _walk(node):
         if isinstance(one, Call):
@@ -312,7 +308,6 @@ def _whole(name, value):
 
 
 def player_state(structure=None, **given):
-    """Build a PlayerState from named values, raising ValueError for invalid input."""
     state = {}
     for name, value in given.items():
         option = _OPTION_BY_NAME.get(name)
@@ -391,7 +386,6 @@ def state_holds(conditions, state):
 
 
 def unlocking(conditions, state):
-    """Return {option or (option, nation): bound} for failed conditions, or None."""
     out = {}
     for condition in conditions:
         if _OPERATORS[condition.operator](_held(state, condition), condition.value):
@@ -403,7 +397,6 @@ def unlocking(conditions, state):
 
 
 def state_unlocks(items, state):
-    """Return [(item ID, unlocking)] for blocked items, highest level first."""
     out = []
     for item in items:
         conditions = getattr(item, 'state_conditions', ())
@@ -424,7 +417,6 @@ def _bound(table, key, value, keep):
 
 
 def derive(tree, *, stat_keys, breed_names, item_ids):
-    """Return the solver rows, or raise CriteriaError for unsupported trees."""
     unusable = same_item = False
     classes = []
     min_stats, max_stats = {}, {}
@@ -592,13 +584,11 @@ def evaluate(tree, env):
 
 
 def failing_atoms(tree, env):
-    """Return failed top-level And terms, or the whole tree when it fails without a top-level And."""
     parts = tree.children if isinstance(tree, And) else (tree,)
     return [part for part in parts if not evaluate(part, env)]
 
 
 def base_values(structure, class_id=None):
-    """Return {stat key: (low, high)} for base values in the breed table."""
     bases = structure.get_breed_base_values()
     if not bases:
         raise ValueError('the catalogue has no breed table')

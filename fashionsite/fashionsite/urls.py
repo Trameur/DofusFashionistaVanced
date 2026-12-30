@@ -153,10 +153,8 @@ def offline_view(request):
            escape(_('Try again'))),
         content_type='text/html')
 
-# --- Sitemap ---------------------------------------------------------------
 import time as _sitemap_time
 
-# One cache entry per (section, language)
 _SITEMAP_CACHES = {}
 
 
@@ -170,7 +168,6 @@ _SITEMAP_ITEM_TTL = 6 * 3600
 
 
 def _served_in(names, language):
-    """True when a url built from these names is served in `language`."""
     from chardata.encyclopedia_view import _normalized_slug
     from chardata.url_language import address_serves_language
     return address_serves_language(names, language, _normalized_slug)
@@ -182,7 +179,6 @@ def _sitemap_url(loc, changefreq, priority):
 
 
 def _sitemap_encyclopedia_items(base_url, language='en'):
-    """<url> block for encyclopedia item pages in every game version."""
     now = _sitemap_time.time()
     cached = _sitemap_cache('items', language)
     if cached['xml'] and (now - cached['ts'] < _SITEMAP_ITEM_TTL):
@@ -266,7 +262,6 @@ _SITEMAP_SET_CACHE = {'ts': 0.0, 'xml': ''}
 
 
 def _sitemap_encyclopedia_sets(base_url, language='en'):
-    """<url> block for encyclopedia set pages in every game version."""
     now = _sitemap_time.time()
     cached = _sitemap_cache('sets', language)
     if cached['xml'] and (now - cached['ts'] < _SITEMAP_ITEM_TTL):
@@ -315,7 +310,6 @@ _SITEMAP_RESOURCE_CACHE = {'ts': 0.0, 'xml': ''}
 
 
 def _sitemap_encyclopedia_resources(base_url, language='en'):
-    """<url> block for encyclopedia ingredient pages in every game version."""
     now = _sitemap_time.time()
     cached = _sitemap_cache('resources', language)
     if cached['xml'] and (now - cached['ts'] < _SITEMAP_ITEM_TTL):
@@ -418,7 +412,6 @@ _SITEMAP_MONSTER_CACHE = {'ts': 0.0, 'xml': ''}
 
 
 def _sitemap_encyclopedia_monsters(base_url, language='en'):
-    """<url> block for monster encyclopedia pages in every game version."""
     now = _sitemap_time.time()
     cached = _sitemap_cache('monsters', language)
     if cached['xml'] and (now - cached['ts'] < _SITEMAP_ITEM_TTL):
@@ -527,7 +520,6 @@ def _sitemap_encyclopedia_monsters(base_url, language='en'):
 
 
 def _most_used_has_been_indexed():
-    """Whether the most-worn page has anything to show yet."""
     from django.db import DatabaseError
     from chardata.models import ItemPopularity
     # Filled by reindex_builds_by_item, which deploys do not run
@@ -537,7 +529,6 @@ def _most_used_has_been_indexed():
         return False
 
 def _sitemap_pages(base_url):
-    """Static pages, guides, per-version entry points and recently shared builds."""
     blocks = []
 
     static_paths = [
@@ -575,7 +566,6 @@ def _sitemap_pages(base_url):
                 '%s/%s/encyclopedia/most-used/' % (base_url, language),
                 'weekly', '0.6'))
 
-    # The hubs, once per language
     from chardata.data_versions import indexed_versions
     from fashionistapulp.game_versions import reader_dofus_versions
     hub_paths = HUB_PATHS
@@ -598,12 +588,10 @@ def _sitemap_pages(base_url):
         for key in guides_content.ordered_slugs():
             published = guides_content.GUIDES[key].get('published')
             lastmod = ('\n    <lastmod>%s</lastmod>' % published) if published else ''
-            # One url per language: the slug names the language
             slugs = sorted(set(guides_content.alternate_slugs(key).values())
                            or {key})
             versions = guides_content.canonical_versions(key)
             for slug in slugs:
-                # A per-version guide is a distinct page per game version.
                 for version in versions:
                     prefix = '' if version == 'dofus3' else '/%s' % version
                     blocks.append('  <url>\n    <loc>%s%s/guides/%s/</loc>%s\n'
@@ -653,7 +641,6 @@ def _sitemap_pages(base_url):
             logging.getLogger(__name__).exception(
                 'sitemap: the Wakfu detail pages were left out')
 
-    # Class pages with enough builds, once per version and language
     from fashionistapulp.game_versions import version_keys
     try:
         for version_slug in indexed_versions(version_keys()):
@@ -702,7 +689,7 @@ _LOCALISED_BUILDERS = (
     ('monsters', _sitemap_encyclopedia_monsters),
 )
 
-# Sitemap languages beyond English, one file each; no 'de', too small an audience
+# No 'de' sitemap: too small an audience
 _SITEMAP_LANGUAGES = ('fr', 'es', 'pt')
 
 # Pages with no name to localise: their language lives in a url prefix
@@ -710,7 +697,6 @@ HUB_PATHS = ('/', '/setup/', '/guides/', '/encyclopedia/',
              '/encyclopedia/sets/', '/encyclopedia/monsters/',
              '/sharedbuilds/', '/forgemagie/', '/import/text/')
 
-# Submitted once per language, without a version
 LANGUAGE_PATHS = ('/quickstart/', '/smartbuild/', '/choose_compare_sets/',
                   '/faq/', '/about/')
 
@@ -1094,7 +1080,6 @@ _game_urls = ('chardata.game_urls', 'chardata')
 
 
 def _prefixed_version_routes():
-    """One include of the game urls per prefixed reader version, namespaced by its key."""
     from fashionistapulp.game_versions import GAME_VERSIONS, prefixed_reader_versions
     return [path(GAME_VERSIONS[key].prefix + '/', include(_game_urls, namespace=key))
             for key in prefixed_reader_versions()]
@@ -1116,7 +1101,6 @@ urlpatterns += i18n_patterns(
     *[re_path(str(entry.pattern), entry.callback)
       for entry in game_urls.encyclopedia_routes_with_a_slug()],
 
-    # The other versions, prefixed the same way: /es/dofus2/encyclopedia/
     *_prefixed_version_routes(),
     prefix_default_language=False,
 )

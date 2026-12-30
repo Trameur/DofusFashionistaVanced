@@ -24,7 +24,6 @@ from chardata.util import set_response
 
 
 def in_requested_language(view):
-    """Serve the view in the supported language specified by ?lang=."""
     codes = {code for code, _name in settings.LANGUAGES}
 
     @wraps(view)

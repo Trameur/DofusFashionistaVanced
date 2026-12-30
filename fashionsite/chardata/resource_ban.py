@@ -36,7 +36,6 @@ def _table_exists(cursor, name):
 
 
 def _read_recipes(game_version):
-    """(rows of each item id, item ids by (ankama_id, ankama_type))."""
     rows_by_item = {}
     owners = {}
     conn = sqlite3.connect(get_items_db_path(game_version))
@@ -89,7 +88,7 @@ def _resources_of(item_id, rows_by_item, owners):
 
 
 def _items_by_resource(game_version=None):
-    """{'ankama_id:subtype': frozenset of item ids}, built once per process and version."""
+    """Resource keys are 'ankama_id:subtype'."""
     if game_version is None:
         game_version = get_current_game_version()
     cached = _resource_map_cache.get(game_version)
@@ -106,18 +105,15 @@ def _items_by_resource(game_version=None):
 
 
 def is_resource_key(key):
-    """Whether the value is a well-formed 'ankama_id:subtype' key."""
     return isinstance(key, str) and _KEY_PATTERN.fullmatch(key) is not None
 
 
 def known_keys(keys, game_version=None):
-    """The keys, in order, that a recipe of the version uses."""
     known = _items_by_resource(game_version)
     return [key for key in keys if key in known]
 
 
 def _stored_keys(char):
-    """The well-formed keys the build stores, whether its version knows them or not."""
     options = read_char_blob(char.options, {}, 'options', char)
     if not isinstance(options, dict):
         return []
@@ -132,20 +128,18 @@ def _known_to_the_build(char):
 
 
 def banned_resource_keys(char):
-    """The well-formed banned keys the build's version knows, sorted; an unreadable value is no ban."""
     known = _known_to_the_build(char)
     keys = {key for key in _stored_keys(char) if key in known}
     return sorted(keys)[:MAX_BANNED_RESOURCES]
 
 
 def keys_the_version_does_not_know(char):
-    """The well-formed stored keys no recipe of the build's version uses, which a page save keeps."""
+    """A page save keeps these."""
     known = _known_to_the_build(char)
     return sorted({key for key in _stored_keys(char) if key not in known})
 
 
 def _spared_closure(structure, item_ids):
-    """The ids with their OR family and their same-item rows, until nothing more joins."""
     families = [{item.id for item in group}
                 for group in structure.get_available_or_items().values()]
     rows = set(item_ids)
@@ -170,7 +164,6 @@ def _owned_item_ids(char, structure):
 
 
 def _forbidden_per_resource(char, structure, locked_ids, keys):
-    """{key: the item ids that resource forbids}, less the locked and owned pieces."""
     by_resource = _items_by_resource(structure.game_version)
     spared = set()
     for item_id in locked_ids:
@@ -188,7 +181,7 @@ def _forbidden_per_resource(char, structure, locked_ids, keys):
 
 
 def items_the_ban_forbids(char, structure, locked_ids=()):
-    """The item ids to forbid for the build's banned resources, less the locked and owned pieces."""
+    """Locked and owned pieces are never forbidden."""
     keys = banned_resource_keys(char)
     if not keys:
         return set()
@@ -199,14 +192,12 @@ def items_the_ban_forbids(char, structure, locked_ids=()):
 
 
 def set_banned_resource_keys(char, keys, kept=()):
-    """Stores the banned keys up to the cap, plus the kept ones, sorted and without repeats; nothing left removes the ban."""
     capped = sorted(set(keys or ()))[:MAX_BANNED_RESOURCES]
     stored = sorted(set(capped) | set(kept))
     return set_setup_choices(char, {OPTION_KEY: stored or None})
 
 
 def _piece_of(structure, item):
-    """What the forbid box counts as one piece: an OR family, or the rows of one item."""
     family = structure.get_available_or_items().get(item.or_name)
     if family is not None and len(family) > 1:
         return ('or', item.or_name)
@@ -231,7 +222,6 @@ _labels_cache = {}
 
 
 def _resource_labels(game_version, language):
-    """{key: name in the language, English when missing, ' (#ankama_id)' added when two share a name}."""
     cached = _labels_cache.get((game_version, language))
     if cached is not None:
         return cached
@@ -256,20 +246,18 @@ def _has_icon(game_version, key):
 
 
 def icon_url_base(game_version):
-    """The static folder of the version's resource icons, each named '<ankama id>-60-60.png', None when it has none."""
+    """Icons are named '<ankama id>-60-60.png'."""
     subdir = _INGREDIENT_ICON_DIRS.get(game_version)
     return None if subdir is None else static('chardata/resources/%s60x60/' % subdir)
 
 
 def picker_index(game_version, language):
-    """{label: [key, items it forbids at any level, has an icon]} for every resource a recipe uses."""
     known = _items_by_resource(game_version)
     return {label: [key, len(known[key]), _has_icon(game_version, key)]
             for key, label in _resource_labels(game_version, language).items()}
 
 
 def ban_state(char, structure, language, locked_ids=None):
-    """(rows {key, name, count, image_url} of the banned resources by name, distinct pieces they forbid at the build's level)."""
     keys = banned_resource_keys(char)
     if not keys:
         return [], 0

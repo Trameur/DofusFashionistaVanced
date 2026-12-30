@@ -54,6 +54,11 @@ html.fm-enhanced #resource_form_container label {
     text-align: right;
 }
 
+#button-forbid,
+#button-forbid-resource {
+    margin-left: 8px;
+}
+
 .resources-total {
     margin: 0;
     padding: 0 10px 10px;

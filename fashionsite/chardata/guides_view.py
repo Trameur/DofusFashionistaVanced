@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-"""Guides hub and guide pages."""
 import re
 from urllib.parse import urlsplit
 
@@ -57,7 +56,7 @@ def add_language_prefix(html, language):
 
 
 def _guide_url(version, slug):
-    """Guide url without a language prefix, the slug names the language."""
+    """No language prefix: the slug names the language."""
     with translation.override(settings.LANGUAGE_CODE):
         if version != 'dofus3':
             try:
@@ -74,14 +73,12 @@ MIN_SPLIT_SECTIONS = 4
 
 
 def split_body(body):
-    """(top, rest) cut at the h2 nearest the middle, (body, '') if too short."""
     body = body or ''
     starts = [index for index in range(len(body))
               if body.startswith('<h2', index)]
     if len(body) < MIN_SPLIT_LENGTH or len(starts) < MIN_SPLIT_SECTIONS:
         return body, ''
     middle = len(body) // 2
-    # Never at the first or last heading
     cut = min(starts[1:-1], key=lambda index: abs(index - middle))
     return body[:cut], body[cut:]
 
@@ -122,7 +119,6 @@ def guide(request, slug, char_id=0):
     if data is None:
         raise Http404("Unknown guide")
 
-    # Version-specific guides are canonical under their own version
     canonical_version = guides_content.guide_canonical_version(key, game_version)
     canonical_url = SITE_URL + _guide_url(
         canonical_version, data['slug'])

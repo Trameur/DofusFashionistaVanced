@@ -103,7 +103,6 @@ class _Readable(HTMLParser):
 
 
 def strip(markup):
-    """The readable text of an effect line, images and tooltips removed."""
     reader = _Readable()
     reader.feed(markup or '')
     reader.close()
@@ -111,8 +110,6 @@ def strip(markup):
 
 
 class _Tokens(HTMLParser):
-    """An effect line as a flat run of text and element images."""
-
     def __init__(self):
         HTMLParser.__init__(self, convert_charrefs=True)
         self.items = []
@@ -141,7 +138,6 @@ class _Tokens(HTMLParser):
 
 
 def _words_before(items, at):
-    """Last words before `at`, across tags, up to a damage or heal word."""
     words = []
     known = DAMAGE_WORDS | HEAL_WORDS
     for kind, value in reversed(items[:at]):
@@ -176,7 +172,6 @@ AREA_HEADING = re.compile(
 
 
 def _under_a_state(read):
-    """Whether the last effect heading in `read` asks for a state."""
     state = False
     for found in SECTION.finditer(read):
         state = bool(found.group(1))
@@ -184,7 +179,6 @@ def _under_a_state(read):
 
 
 def _is_conditional(items, at, label_after=None):
-    """Whether the row at `at` only lands on a condition (": -")."""
     tail = ''
     for kind, value in reversed(items[:at]):
         if kind == 'element':
@@ -201,7 +195,6 @@ def _is_conditional(items, at, label_after=None):
 
 
 def _pick_label(before, after):
-    """The side of the image with a damage or heal word, else both joined."""
     for candidate in (after, before, '%s %s' % (before or '', after or '')):
         words = {word.lower() for word in WORDS.findall(candidate or '')}
         if words & DAMAGE_WORDS or words & HEAL_WORDS:
@@ -210,7 +203,6 @@ def _pick_label(before, after):
 
 
 def effect_rows(markup, report=None):
-    """[(label, element, value, unit, conditional)] per element figure."""
     reader = _Tokens()
     reader.feed(markup or '')
     reader.close()
@@ -238,7 +230,6 @@ def effect_rows(markup, report=None):
 
 
 def of_kind(rows, words, report=None, kind=''):
-    """[(element, value)] of rows labelled with `words`, % rows left out."""
     out = []
     for label, element, value, unit, _conditional in rows:
         said = {word for word in re.split(r'\s+', label.lower()) if word}
@@ -249,23 +240,19 @@ def of_kind(rows, words, report=None, kind=''):
         if said & words:
             out.append((element, value))
         elif report is not None and kind == 'damage' and not (said & HEAL_WORDS):
-            # Unknown labels are counted by name
             report['row labelled %s' % label.lower()] += 1
     return out
 
 
 def elements_and_damage(markup, report=None):
-    """[(element, value)] for every DAMAGE figure in one effect line."""
     return of_kind(effect_rows(markup), DAMAGE_WORDS, report, 'damage')
 
 
 def elements_and_healing(markup):
-    """[(element, value)] for every HEALING figure in one effect line."""
     return of_kind(effect_rows(markup), HEAL_WORDS)
 
 
 def spell_links(page, language):
-    """[(url, spell id, name, element)] for one class page."""
     # Passives come after the first ak-spell-list-row, with no element
     start = page.find('ak-spells-element-line')
     end = page.find('ak-spell-list-row', start + 1 if start >= 0 else 0)
@@ -292,7 +279,6 @@ def spell_links(page, language):
 
 
 def read_spell(reader, url, report):
-    """Every level of one spell, or None when the page carries no store."""
     page = read_page(reader, 'https://www.wakfu.com' + url)
     if page is None:
         report['spell page answering 404'] += 1
@@ -456,7 +442,6 @@ def main(argv=None):
     if path.exists():
         known = json.loads(path.read_text(encoding='utf-8'))
         if args.refresh:
-            # The classes not asked for keep what they had
             known = {key: spell for key, spell in known.items()
                      if spell['class'] not in classes}
         report['already collected'] = 0

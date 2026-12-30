@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""RoxxSolver V1 stuff token, the build link DofusBook and roxxsolver.com read: encode(norm) and decode(token) work on plain norm fields."""
+"""RoxxSolver V1 stuff token, the build link DofusBook and roxxsolver.com read."""
 
 import base64
 import binascii
@@ -20,7 +20,6 @@ SLOT_COUNT = 16
 SLOTS = ('ar', 'br', 'ch', 'am', 'a1', 'a2', 'ce', 'ca', 'bo', 'fa',
          'd1', 'd2', 'd3', 'd4', 'd5', 'd6')
 
-# Our item type for each slot
 SLOT_TYPES = ('Weapon', 'Shield', 'Hat', 'Amulet', 'Ring', 'Ring', 'Belt',
               'Cloak', 'Boots', 'Pet', 'Dofus', 'Dofus', 'Dofus', 'Dofus',
               'Dofus', 'Dofus')
@@ -79,7 +78,6 @@ def _lines(lines):
 
 
 def encode(norm):
-    """The token for a dict shaped like empty(); ValueError when a field does not fit."""
     try:
         return _encode(dict(empty(), **norm))
     except (struct.error, OverflowError) as error:
@@ -136,7 +134,6 @@ def _encode(norm):
 
 
 def raw_bytes(token):
-    """The token's bytes, None when it is not base64url."""
     if not isinstance(token, str) or not token or len(token) > MAX_TOKEN_LENGTH:
         return None
     try:
@@ -146,7 +143,6 @@ def raw_bytes(token):
 
 
 def is_token(token):
-    """Whether the text opens like a norm token; decode() still has the last word."""
     raw = raw_bytes(token)
     return bool(raw) and raw[0] == VERSION
 
@@ -175,7 +171,6 @@ class _Reader:
 
 
 def decode(token):
-    """The norm fields, like empty(); ValueError on a damaged token."""
     raw = raw_bytes(token)
     if not raw or raw[0] != VERSION:
         raise ValueError('not a norm token')
@@ -226,21 +221,18 @@ def decode(token):
 
 
 def cut_name(name, suffix=''):
-    """name + suffix in at most MAX_NAME_BYTES, the name cut on a character boundary."""
     room = MAX_NAME_BYTES - len(suffix.encode('utf-8'))
     kept = name.encode('utf-8')[:max(room, 0)].decode('utf-8', 'ignore')
     return (kept + suffix).strip()
 
 
 def link_name(name):
-    """Our build name as their link carries it; a blank name sends the site name alone."""
     if not (name or '').strip():
         return SITE_NAME
     return cut_name(name, NAME_SUFFIX)
 
 
 def class_index(char_class):
-    """Norm class of our class key, None for a class the norm has no number for."""
     from chardata.character_look import CLASS_TO_BREED
     breed = CLASS_TO_BREED.get(char_class)
     if breed is None:
@@ -257,25 +249,21 @@ def class_name(index):
 
 
 def stat_index_by_key():
-    """{our stat key: norm stat index}."""
     return {FM_CODES[code]: index for index, code in enumerate(STATS)
             if code in FM_CODES}
 
 
 def stat_key(index):
-    """Our stat key for a norm stat index, None when we have none."""
     if not 0 <= index < len(STATS):
         return None
     return FM_CODES.get(STATS[index])
 
 
 def characteristic_keys():
-    """Our stat key per norm characteristic, norm order."""
     return [FM_CODES[code] for code in CHARACTERISTICS]
 
 
 def capital_for(base, caps):
-    """Capital points a base value costs; scrolls do not move the tiers."""
     from fashionistapulp.dofus_constants import tier_widths_after_scroll
     cost, left = 0, max(int(base), 0)
     for price, width in zip(TIER_PRICES, tier_widths_after_scroll(caps, 0)):
@@ -290,7 +278,6 @@ def capital_for(base, caps):
 
 
 def base_for(capital, caps):
-    """Highest base value the capital pays for."""
     low, high = 0, 2 * max(int(capital), 0)
     while low < high:
         middle = (low + high + 1) // 2
@@ -303,7 +290,7 @@ def base_for(capital, caps):
 
 
 def item_in_slot(structure, ankama, type_name):
-    """The catalogue piece of this type, even when a mount shares its id."""
+    """A mount can share the id of a piece of another type."""
     item = structure.items_dict_ankama.get(ankama)
     if type_name is None or item is None or structure.get_type_name_by_id(item.type) == type_name:
         return item
@@ -313,7 +300,7 @@ def item_in_slot(structure, ankama, type_name):
 
 
 def default_rolls(item):
-    """{stat id: the value DofusBook puts on a line it got no forgemagie for}: the end nearest zero on a malus."""
+    """DofusBook's value on a line without forgemagie: the end nearest zero on a malus."""
     rolls = {}
     ranges = getattr(item, 'stat_ranges', None) or {}
     for stat_id, value in item.stats or ():
@@ -323,7 +310,6 @@ def default_rolls(item):
 
 
 def catalogue_rolls(item):
-    """{stat id: our own value of the line}, lines listed twice added up."""
     rolls = {}
     for stat_id, value in item.stats or ():
         rolls[stat_id] = rolls.get(stat_id, 0) + value

@@ -14,8 +14,6 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-"""SQLite tables for Wakfu client data and encyclopedia records."""
-
 import collections
 import json
 import math
@@ -110,26 +108,21 @@ SCHEMA = (
              (spell INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (spell, language),
               FOREIGN KEY(spell) REFERENCES spells(id))""",
-    # conditional marks an alternative with ": -" in the text. Alternatives do not stack.
-    # critical is NULL when the normal and critical texts do not pair.
+    # conditional: a ": -" alternative, alternatives do not stack. critical: NULL if texts do not pair.
     """CREATE TABLE spell_effects
              (spell INTEGER, level INTEGER, position INTEGER, kind TEXT,
               element TEXT, value INTEGER, is_percent INTEGER,
               conditional INTEGER, critical INTEGER,
               PRIMARY KEY (spell, level, position),
               FOREIGN KEY(spell) REFERENCES spells(id))""",
-    # wakfu_turn reads the raw normal and critical text.
-    # The shown columns include icon labels and level 245 values.
+    # wakfu_turn reads the raw text. The shown columns hold icon labels and level 245 values.
     """CREATE TABLE spell_text
              (spell INTEGER, language TEXT, normal TEXT, critical TEXT,
               shown TEXT, shown_critical TEXT,
               PRIMARY KEY (spell, language),
               FOREIGN KEY(spell) REFERENCES spells(id))""",
-    # params is JSON float data. criterion is client condition text or an empty string.
-    # container_type is the client name. normal_or_critical selects an item-use outcome.
-    # record_order is the client effect table order. display is its visibility flag.
-    # target_mask is the first 64-bit target filter value, or 0.
-    # triggers encodes seven lists as a JSON array. The three trigger bytes default to 0.
+    # criterion: client condition text. record_order: client effect order. display: visibility flag.
+    # target_mask: first 64-bit target filter or 0. triggers: seven lists as JSON, bytes default to 0.
     # chance + chance_per_level * level is a percentage.
     """CREATE TABLE effects
              (id INTEGER PRIMARY KEY, action INTEGER, container_type TEXT,
@@ -149,12 +142,12 @@ SCHEMA = (
     # For cumulable states, levels add up to max_level.
     """CREATE TABLE states
              (id INTEGER PRIMARY KEY, key TEXT, max_level INTEGER, cumulable INTEGER)""",
-    # category is the ability's fixed client category. Its effects use container_type ABILITY.
+    # Ability effects use container_type ABILITY.
     """CREATE TABLE abilities
              (id INTEGER PRIMARY KEY, category INTEGER, ddl INTEGER,
               cgi INTEGER,
               FOREIGN KEY(category) REFERENCES ability_categories(id))""",
-    # The JSON arrays are independent: unlock_levels lists character levels and ability_ids lists abilities.
+    # unlock_levels (character levels) and ability_ids are independent JSON arrays.
     """CREATE TABLE ability_categories
              (id INTEGER PRIMARY KEY, unlock_levels TEXT, ability_ids TEXT)""",
     # The client set table includes unnamed sets and sets without bonuses.
@@ -171,9 +164,8 @@ SCHEMA = (
               PRIMARY KEY (item_set, pieces, effect),
               FOREIGN KEY(item_set) REFERENCES client_sets(id),
               FOREIGN KEY(effect) REFERENCES effects(id))""",
-    # Spell level values come from the effect parameters.
-    # client_spells includes class and monster spells. breed can be 0, -1 or -2 for unowned spells.
-    # Range is in cells. Element codes are fire 1, water 2, earth 3, air 4 and none 9.
+    # breed is 0, -1 or -2 for unowned spells. Range is in cells. Elements: fire 1, water 2,
+    # earth 3, air 4, none 9.
     """CREATE TABLE client_spells
              (id INTEGER PRIMARY KEY, breed INTEGER, ap REAL, mp REAL, wp REAL,
               range_min REAL, range_max REAL, element INTEGER,
@@ -184,8 +176,8 @@ SCHEMA = (
               PRIMARY KEY (spell, position),
               FOREIGN KEY(spell) REFERENCES client_spells(id),
               FOREIGN KEY(effect) REFERENCES effects(id))""",
-    # item can be NULL for a companion without a client item. Equip effects use that item ID.
-    # emm is the level cap, eop is experience per level and eoq is a feeding byte.
+    # item is NULL for a companion without a client item. emm: level cap, eop: experience per level,
+    # eoq: feeding byte.
     """CREATE TABLE pets
              (id INTEGER PRIMARY KEY, item INTEGER, eoq INTEGER, eop INTEGER,
               emm INTEGER)""",
@@ -210,8 +202,7 @@ SCHEMA = (
               FOREIGN KEY(loot_list) REFERENCES loot_lists(id))""",
     """CREATE TABLE loot_lists
              (id INTEGER PRIMARY KEY)""",
-    # Each row names an item or a sub-list. A rate below 1 is a probability, above 1 a weight, and -1 always drops.
-    # Item ID 0 means no item. Some IDs are absent from the client item table.
+    # A rate below 1 is a probability, above 1 a weight, -1 always drops. Item ID 0 is no item.
     """CREATE TABLE loot_list_rows
              (loot_list INTEGER, position INTEGER, id INTEGER, item INTEGER,
               sub_list INTEGER, rate REAL, quantity_min INTEGER,
@@ -219,8 +210,7 @@ SCHEMA = (
               PRIMARY KEY (loot_list, position),
               FOREIGN KEY(loot_list) REFERENCES loot_lists(id),
               FOREIGN KEY(sub_list) REFERENCES loot_lists(id))""",
-    # The de column holds English because the client has no German.
-    # Missing texts have no row. Placeholders such as {...} and %s are stored raw.
+    # de holds English: the client has no German. Placeholders are stored raw.
     """CREATE TABLE state_texts
              (state INTEGER, language TEXT, name TEXT, description TEXT,
               PRIMARY KEY (state, language),
@@ -259,8 +249,7 @@ SCHEMA = (
     """CREATE TABLE client_pictures
              (family TEXT NOT NULL, id INTEGER NOT NULL, picture TEXT NOT NULL,
               PRIMARY KEY (family, id))""",
-    # Text keys can lack a corresponding client table row. breed.<number> is keyed by class ID.
-    # Breed roles and long texts keep their full keys. item_type is the content.14 ID.
+    # breed.<number> is keyed by class ID. item_type is the content.14 ID.
     """CREATE TABLE client_job_names
              (job INTEGER, language TEXT, name TEXT,
               PRIMARY KEY (job, language))""",
@@ -333,7 +322,6 @@ SCHEMA = (
               negative_lines INTEGER, primary_action INTEGER,
               PRIMARY KEY (stat, action),
               FOREIGN KEY(stat) REFERENCES stats(id))""",
-    # The single row records the CDN item and client table versions.
     """CREATE TABLE data_version
              (version TEXT NOT NULL, client_version TEXT)""",
     # Dofus databases can also contain these equip condition tables.
@@ -364,7 +352,6 @@ PLURAL_TEMPLATE = re.compile(r'\{\[~(\d+)\]\?([^:{}]*):([^:{}]*)\}')
 
 
 def singular(text):
-    """Resolve a plural template for one item, keeping the input if a brace remains."""
     def pick(found):
         equal_count, differs, equals = found.groups()
         return equals if equal_count == '1' else differs
@@ -382,7 +369,7 @@ def float32(number):
 
 
 def effect_value(params, index, level):
-    """Evaluate a float32 parameter pair. Client state levels start at 1 and tooltip levels start at 0."""
+    """A float32 parameter pair. Client state levels start at 1 and tooltip levels at 0."""
     product = float32(params[2 * index + 1] * level)
     if abs(product - round(product)) < 1e-5:
         product = float(round(product))
@@ -412,14 +399,12 @@ def _effect_row(row):
 
 
 def effects_of(conn, container_type, container):
-    """Return the container's effects by ID."""
     return [_effect_row(row) for row in conn.execute(
         'SELECT %s FROM effects WHERE container_type = ? AND container = ?'
         ' ORDER BY id' % EFFECT_COLUMNS, (container_type, container))]
 
 
 def expand_effect(conn, effect_id, _seen=()):
-    """Return the effect followed by the effects of any nested groups."""
     if effect_id in _seen:
         raise ValueError('effect group %d contains itself' % effect_id)
     row = conn.execute('SELECT %s FROM effects WHERE id = ?' % EFFECT_COLUMNS,

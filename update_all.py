@@ -256,7 +256,6 @@ def transplant_constant(content, saved, name):
 
 
 def set_watched_sources(content, row):
-    """Store the source identifiers used by the version watch."""
     source = row.get('source') or {}
     if row['key'] == 'touch' and source.get('assets'):
         content = replace_constant(content, 'WATCHED_TOUCH_ASSETS', json.dumps(source['assets']))
@@ -338,7 +337,6 @@ def release_assets(version):
 
 
 def importable_release(version, served, official, current, warnings):
-    """Return (version tag, release metadata or None)."""
     if version in ITEMS_FROM_RELEASE and newer(official, served):
         try:
             release = complete_release(version, official, release_assets(version) | ITEM_ASSETS)
@@ -366,7 +364,7 @@ def local_release_files():
 
 
 def probe_local_release(version, result, catalog):
-    """The local extraction directory is named for the client version."""
+    """The local extraction folder is named after the client version."""
     folder = LOCAL_RELEASES[version]
     catalog = catalog or fetch_json(CYTRUS)
     result['official'] = catalog['games']['dofus']['platforms']['windows'][version].split('_')[-1]
@@ -403,7 +401,6 @@ def probe_client_files(version, result, catalog):
 
 
 def stage_local_release(folder, tag):
-    """Stage and return the release directory at itemscraper/raw/<tag>."""
     folder = Path(folder)
     raw = ROOT / 'itemscraper' / 'raw' / tag
     if folder.resolve() != raw.resolve():
@@ -414,7 +411,6 @@ def stage_local_release(folder, tag):
 
 
 def channel_row(version, ours, available, source, current_data, moved, older, live_text):
-    """Return a beta probe row with source details, warnings and change status."""
     row = {'key': version, 'current': ours.get(METADATA[version], '?'), 'available': available,
            'official': available, 'source': source, 'warnings': [], 'error': None, 'changed': False,
            'current_data': current_data}

@@ -101,7 +101,6 @@ def _email_change_keys(request, new_address):
 
 
 def _send_email_change_link(request, new_address):
-    """Mails the link to the new address and answers the line the account page shows."""
     keys = _email_change_keys(request, new_address)
     if any(hits(key, EMAIL_CHANGE_WINDOW) >= ceiling for key, ceiling in keys):
         return _('Too many address changes requested. Try again in an hour.')
@@ -146,7 +145,7 @@ def _email_change_outcome(outcome):
 def _link_still_holds(user, change, token):
     moment, counts = change.get('at'), (0,)
     if moment is None:
-        # Links mailed before 'at' existed carry a change count instead
+        # Older links carry a change count instead of 'at'
         moment, counts = signing.b62_decode(token.split(':')[-2]), range(10)
     return (any(constant_time_compare(change['current'], _account_fingerprint(user, applied))
                 for applied in counts)
@@ -259,7 +258,6 @@ def _deletion_keys(request, user):
 
 
 def _send_deletion_link(request, user):
-    """Mails the one-hour link to the stored address and answers the outcome."""
     if not user.email:
         return 'no_address'
     keys = _deletion_keys(request, user)
@@ -461,15 +459,12 @@ def save_account(request):
     form_email = request.POST.get('email', '')
     email_limit = User._meta.get_field('email').max_length
     if len(form_email) > email_limit:
-        # Not a real email: no change to confirm.
         form_email = ''
     elif form_email:
         try:
             validate_email(form_email)
         except ValidationError:
-            # Malformed address: no change to confirm.
             form_email = ''
-    # HTML checkboxes only appear in POST when checked.
     form_notify_comments = 'notify_comments' in request.POST
 
     if request.user is None or request.user.is_anonymous:
@@ -509,7 +504,7 @@ def save_account(request):
 
     # The stored address only changes from the link mailed to the new one
     email_notice = ''
-    # A page left open since a change still shows the former address, which nobody typed
+    # A stale page still shows the former address, which nobody typed
     if (form_email and 'email_shown' in request.POST
             and form_email not in (request.user.email, request.POST['email_shown'])):
         email_notice = _send_email_change_link(request, form_email)

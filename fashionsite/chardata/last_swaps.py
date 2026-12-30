@@ -1,5 +1,4 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Single replacements on the final set of a Max search."""
 
 import copy
 import hashlib
@@ -42,7 +41,7 @@ Reading = namedtuple('Reading', 'score turn hp ap mp shown')
 
 
 class _Expired(Exception):
-    """The time of the pass is over, or its search was stopped."""
+    """The pass is out of time or was stopped."""
 
 
 def _time_left(deadline, worker):
@@ -60,7 +59,6 @@ def _time_left(deadline, worker):
 
 
 def _read(char, solution, left, floor=None):
-    """The Reading of a set with its item effects counted, None when it has no turn or does not hold against floor."""
     effects = load_effect_table(char.game_version)
     totals = solution.get_stats_total()
     ap, mp = (totals[stat] + worn_effect_points(char, solution, effects, stat) for stat in ('ap', 'mp'))
@@ -243,20 +241,17 @@ def _next(char, current, before, model_input, model, minimums, left):
 
 
 def _worth_more(char, found, current, model_input, left):
-    """Whether found beats current once one price of the turn values both, the score pricing each at its own."""
     one, other = own_values(char, (found, current), model_input)
     left()
     return beats(one, other)
 
 
 def _input_key(char, model_input):
-    """What the solver was asked, bans and owned items included, and the forge the page reads the weapon with."""
     parts = (model_input.cache_key(), char.weapon_forge or '')
     return hashlib.sha256(repr(parts).encode()).hexdigest()
 
 
 def _worn_after_swaps(char, first, settings, asked):
-    """The worn set when an earlier pass left it on the same settings, rules and game data, else None."""
     from fashionistapulp.model import SOLVER_RULES_REVISION
     worn = read_char_blob(char.minimal_solution, None, 'minimal_solution', char)
     if not (getattr(worn, 'swapped', False) and settings is not None
@@ -288,7 +283,7 @@ def _kept(first, found, asked):
 
 
 def improve(char, model_input, stats, first, deadline, worker=None, settings=None, steps=STEPS):
-    """The stats and set to store, an earlier pass's own when it is still the better. Only a fully checked step survives a timeout."""
+    """Only a fully checked step survives a timeout."""
     started = time.monotonic()
     best = start = stats, first
     model = None

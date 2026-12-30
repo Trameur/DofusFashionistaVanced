@@ -76,7 +76,6 @@ def _featured_avatar(char):
 
 
 def quick_start_classes(game_version):
-    """The classes of the version in the game's own order, each with its figure (None when the game files have none)."""
     offered = set(filter_classes_for_version(CHARACTER_CLASSES, game_version))
     ordered = sorted(offered, key=lambda key: (CLASS_TO_BREED.get(key, len(CLASS_TO_BREED) + 1), key))
     return [{'key': key,
@@ -88,7 +87,6 @@ def quick_start_classes(game_version):
 
 
 def quick_start_elements():
-    """The choices the quick start accepts: the four elements, all of them, and none."""
     choices = []
     for key in ELEMENT_BOXES:
         look = _ELEMENT_LOOK.get(key)
@@ -101,7 +99,6 @@ def quick_start_elements():
 
 
 def _still_public(rows, game_version):
-    """The cached rows whose build is still shared and not deleted, read again when it or its author's name changed."""
     if not rows:
         return rows
     cached = {decode_char_id(row['encoded_char_id']): row for row in rows}
@@ -115,7 +112,7 @@ def _still_public(rows, game_version):
 
 
 def get_featured_builds(request, game_version):
-    """Links and the anonymous name are built per request, never cached; a build deleted or unshared since is dropped."""
+    """Links and the anonymous name depend on the request: never cached"""
     if not is_served(game_version):
         return []
     cache_key = 'home_featured_builds:8:%s:%s' % (
@@ -137,7 +134,6 @@ def get_featured_builds(request, game_version):
 
 
 def _featured_versions(shared, game_version):
-    """Solved versions of the current patch and of the latest recorded patch below it."""
     current = patch_of(current_data_version(game_version))
     if current is None:
         return [], []
@@ -162,7 +158,6 @@ def _featured_versions(shared, game_version):
 
 
 def _typed_name(char):
-    """The name the player typed, None when made up or only the class and level in some language."""
     stand_ins = set()
     for language, unused in settings.LANGUAGES:
         with translation.override(language):
@@ -219,8 +214,7 @@ def _featured_rows(ids):
 
     featured = []
     for b in builds:
-        # Left as None rather than translated here: the name the reader sees
-        # for an owner-less build is their language's word, not the cache's.
+        # None, not translated here: the reader's language decides the name
         creator = names.get(b.owner_id)
         featured.append({
             'name': _typed_name(b),
@@ -312,7 +306,7 @@ RANDOM_DRAWS = 200
 
 
 def _drawn_ids(builds):
-    """The ids of builds in random order, without sorting them in the database."""
+    """Avoids ORDER BY RANDOM in the database"""
     highest = Char.objects.aggregate(highest=Max('pk'))['highest'] or 0
     drawn = random.sample(range(1, highest + 1), min(RANDOM_DRAWS, highest))
     found = list(builds.filter(pk__in=drawn).order_by().values_list('pk', flat=True))
@@ -325,7 +319,6 @@ def _drawn_ids(builds):
 
 
 def random_build(request):
-    """Redirect to a random shared build of the current game version."""
     from chardata.shared_builds_view import _shared_chars, readable_build
     from chardata.solution_view import _shared_build_slug
     game_version = getattr(request, 'game_version', 'dofus3')
