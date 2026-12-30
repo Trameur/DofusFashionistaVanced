@@ -1,8 +1,8 @@
 """Two requests on the same builds lock them in the order of their ids."""
 import json
-from unittest import mock
 
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import TestCase
 
 from chardata.account_deletion_fixtures import a_build
@@ -20,12 +20,12 @@ class OrderOfTheWritesTests(TestCase):
     def written(self, address, form):
         order = []
 
-        def save(char, *args, **kwargs):
-            order.append(char.pk)
-            return original(char, *args, **kwargs)
+        def execute(run, sql, params, many, context):
+            if sql.startswith('UPDATE "chardata_char"'):
+                order.append(params[-1])
+            return run(sql, params, many, context)
 
-        original = Char.save
-        with mock.patch.object(Char, 'save', save):
+        with connection.execute_wrapper(execute):
             self.answer = self.client.post(address, form)
         return order
 

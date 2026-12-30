@@ -76,22 +76,22 @@ _FARM_STAT_WORDS = {
 
 _EXTRA_CLASS_ALIASES = {
     'Bellaphone': ['bellaphon', 'beliade', 'belefone'],
-    'Cra': ['craa', 'archer'],
-    'Ecaflip': ['eca', 'ecaf', 'eca'],
-    'Eliotrope': ['elio', 'eliot'],
-    'Eniripsa': ['eni', 'enni', 'enirispa'],
-    'Enutrof': ['enu', 'enutrofe'],
+    'Cra': ['craa', 'archer', 'ocra'],
+    'Ecaflip': ['eca', 'ecaf', 'zurcarak'],
+    'Eliotrope': ['elio', 'eliot', 'selotrop'],
+    'Eniripsa': ['eni', 'enni', 'enirispa', 'aniripsa'],
+    'Enutrof': ['enu', 'enutrofe', 'anutrof'],
     'Feca': ['fec', 'feka'],
-    'Foggernaut': ['fog', 'fogger', 'steamer'],          # FR/DE: Steamer
-    'Forgelance': ['forge', 'forgel', 'speerschmied'],   # DE: Speerschmied
-    'Huppermage': ['hupper', 'hupp', 'huppe', 'ubermagier'],  # DE: Übermagier
-    'Iop': [],
-    'Masqueraider': ['masque', 'masq', 'masqu', 'zobal', 'maskerador'],  # FR: Zobal, DE: Maskerador
+    'Foggernaut': ['fog', 'fogger', 'steamer'],
+    'Forgelance': ['forge', 'forgel', 'speerschmied', 'forjalanza', 'forjalanca'],
+    'Huppermage': ['hupper', 'hupp', 'huppe', 'ubermagier', 'hipermago'],
+    'Iop': ['yopuka'],
+    'Masqueraider': ['masque', 'masq', 'masqu', 'zobal', 'maskerador'],
     'Osamodas': ['osa', 'osamo'],
-    'Ouginak': ['ougi', 'ougie'],
+    'Ouginak': ['ougi', 'ougie', 'uginak', 'kilorf'],
     'Pandawa': ['panda', 'panda'],
-    'Rogue': ['roub', 'roublard', 'halsabschneider'],    # FR: Roublard, DE: Halsabschneider
-    'Sacrier': ['sacri', 'sacrieur', 'sacro', 'sacra'],  # FR/DE: Sacrieur
+    'Rogue': ['roub', 'roublard', 'halsabschneider', 'tymador', 'ladino'],
+    'Sacrier': ['sacri', 'sacrieur', 'sacro', 'sacra', 'sacrogrito'],
     'Sadida': ['sadi', 'sadid'],
     'Sram': ['srama'],
     'Xelor': ['xel', 'xelors'],

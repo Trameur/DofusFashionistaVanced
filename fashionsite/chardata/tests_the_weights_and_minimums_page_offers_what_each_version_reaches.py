@@ -15,7 +15,7 @@ from chardata.coaching_view import create_build
 from chardata.min_stats import get_min_stats
 from chardata.options import get_options, set_options
 from chardata.stats_weights import get_stats_weights, set_stats_weights
-from chardata.weights_minimums import minimum_keys
+from chardata.weights_minimums import MINIMUM_LIMIT, minimum_keys
 from fashionistapulp.structure import set_current_game_version
 
 PREFIX = {'dofus3': '', 'beta': '/beta', 'dofus2': '/dofus2', 'touch': '/touch',
@@ -258,7 +258,7 @@ class RetroOffersItsOwnRowsTests(_PageMixin, TestCase):
 
     def test_retro_has_no_ap_cap_and_its_damage_takes_a_weight(self):
         inputs = self.inputs(self.page())
-        self.assertNotIn('max', inputs['min_ap'])
+        self.assertEqual(str(MINIMUM_LIMIT), inputs['min_ap']['max'])
         self.assertNotIn('disabled', inputs['weight_dam'])
         self.assertIn('min_lock', inputs)
         self.assertNotIn('weight_lock', inputs)
@@ -284,7 +284,7 @@ class TouchFollowsTemporixTests(_PageMixin, TestCase):
         options['temporix'] = True
         set_options(self.char, options)
         html = self.page()
-        self.assertNotIn('max', self.inputs(html)['min_ap'])
+        self.assertEqual(str(MINIMUM_LIMIT), self.inputs(html)['min_ap']['max'])
         self.post({'min_ap': '14'})
         self.assertEqual(14, get_min_stats(self.char)['AP'])
 

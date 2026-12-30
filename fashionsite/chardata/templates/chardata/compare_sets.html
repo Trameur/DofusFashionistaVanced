@@ -59,7 +59,7 @@
     </div>
     {% endif %}
 
-        <table align="center" class="compare-page">
+        <table align="center" class="compare-page compare-sets-{{ chars|length }}">
             <tr>
             <td style="vertical-align: top; padding: 15px;">
                 <table class="brown-table" width="100%">
@@ -417,8 +417,6 @@ var compareReachPercents = {{ reach_percents_json|safe }};
 var compareCharLevels = {{ char_levels_json|safe }};
 var compareSpellsByKey = {};
 var COMPARE_LEVEL_TO_ELEMENT = ['N', 'E', 'F', 'W', 'A'];
-// Straight from the damage formula: a hand-kept copy drifted and the page
-// printed NaN on the weapons that take MP.
 var COMPARE_NON_DAMAGE_ELEMENTS = {};
 var COMPARE_HEAL_ROUNDING = "{{ heal_rounding }}";
 $.each({{ non_elemental_hits_json|safe }}, function(i, element) {
@@ -489,7 +487,7 @@ function updateDiffs(allCharIds) {
             }
             
             var diffValue = positiveValue - negativeValue;
-            var diffValueString = diffValue.toString();
+            var diffValueString = compareFigure(diffValue);
             if (diffValue < 0) {
                 diffValueString = "<span class='red-text'>" + diffValueString + "</span>";
             } else if (diffValue > 0) {
@@ -499,6 +497,10 @@ function updateDiffs(allCharIds) {
         }
         $("td[name=stat_value_" + statKey + "_diff]").html(valueToWrite);
     });
+}
+
+function compareFigure(value) {
+    return (window.groupedFigure || String)(value);
 }
 
 function compareStatTipLines(charId, statKey, equipOnly, pvpResistsAdded) {
@@ -557,13 +559,13 @@ function updateAllStats(allCharIds) {
             var statValueString;
             var exoPoints = allExoPoints[charId];
             if (exoPoints && exoPoints[statKey] > 0) {
-                statValueString = (statValue - exoPoints[statKey]).toString() + "+" + exoPoints[statKey];
+                statValueString = compareFigure(statValue - exoPoints[statKey]) + "+" + exoPoints[statKey];
             } else if (!exoPoints && ((statKey === "ap" && options["ap_exo"] === true)
                 || (statKey === "mp" && options["mp_exo"] === true)
                 || (statKey === "range" && options["range_exo"] === true))) {
-                statValueString = (statValue - 1).toString() + "+1";
+                statValueString = compareFigure(statValue - 1) + "+1";
             } else {
-                statValueString = statValue.toString();
+                statValueString = compareFigure(statValue);
             }
             if (statValue < 0) {
                 statValueString = "<span class='red-text'>" + statValueString + "</span>";
@@ -579,8 +581,7 @@ function updateAllStats(allCharIds) {
             });
         }
 
-        // Which items make the number, on the number itself: one row carries a
-        // column per build, so the name could not say which build it explains.
+        // On the number and not the name: a row has a column per build.
         $.each(allCharIds, function(i, charId) {
             var lines = compareStatTipLines(charId, statKey, equipOnly,
                                              pvpResistsAdded);
@@ -588,9 +589,7 @@ function updateAllStats(allCharIds) {
             var cell = $("td[name=stat_value_" + statKey + "_" + charId + "]");
             var statName = cell.closest("tr")
                                .find(".solution-stat-summary-name").text();
-            // No role="button" and no aria-label here: both would replace
-            // the number this cell exists to show. Focusable is enough to
-            // reach the panel, and linkSpellTipPanels names it.
+            // No role="button" nor aria-label: both would replace the number for a screen reader.
             cell.wrapInner('<span class="spell-tip" tabindex="0"></span>');
             cell.children(".spell-tip")
                 .append(window.statTipPanelHtml(statName, lines));
@@ -599,7 +598,6 @@ function updateAllStats(allCharIds) {
     if (window.linkSpellTipPanels) {
         window.linkSpellTipPanels();
     } else if (window.console) {
-        // Degrading quietly is how a fix becomes a lie: say it out loud.
         console.warn('stat tip panels not linked: spell_tip.js did not load');
     }
 }
@@ -935,10 +933,10 @@ function formatCompareSpellSummary(summary) {
     if (!summary) {
         return '-';
     }
-    var text = summary.normalAvg === null ? '-' : summary.normalAvg.toString();
+    var text = summary.normalAvg === null ? '-' : compareFigure(summary.normalAvg);
     if (summary.criticalAvg !== null) {
         text += "<br><span class='small-text'>{{ _('Crit.')|escapejs }} "
-                + summary.criticalAvg.toString() + "</span>";
+                + compareFigure(summary.criticalAvg) + "</span>";
     }
     return text;
 }
@@ -955,7 +953,7 @@ function formatCompareSpellDiff(firstSummary, secondSummary) {
         if (diffValue === 0) {
             return '0';
         }
-        return "<span class='" + (diffValue < 0 ? 'red-text' : 'green-text') + "'>" + diffValue + "</span>";
+        return "<span class='" + (diffValue < 0 ? 'red-text' : 'green-text') + "'>" + compareFigure(diffValue) + "</span>";
     }
     var critical = colored('criticalAvg');
     return (colored('normalAvg') || '-')
@@ -1053,8 +1051,6 @@ $(document).ready(function() {
     $(".solution-items-icon[data-worn]").click(function() {
         openItemStats(this);
     });
-    // The popup was the only way on this page to read what a piece gives, and
-    // a mouse was the only way to open it.
     $(".solution-items-icon[data-worn]").keydown(function(event) {
         if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
             event.preventDefault();

@@ -6,6 +6,10 @@
 .wakfu-build-tags form {
     display: inline;
 }
+.wakfu-comments .comment-textarea {
+    background: transparent;
+    color: inherit;
+}
 .wakfu-build-tags input[type="text"] {
     width: 12em;
     max-width: 100%;

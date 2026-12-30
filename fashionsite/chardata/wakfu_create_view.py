@@ -100,8 +100,11 @@ def _refusal(code, structure, form):
                     for one in form['locked'] if one['level'] > (form['level'] or 0)]
         return '%s %s' % (message, ', '.join(too_high)) if too_high else message
     if code == options.LOCK_CLASH:
-        return '%s %s' % (message, ', '.join(
+        locks = '%s %s' % (message, ', '.join(
             '%s (%s)' % (one['name'], one['rarity']) for one in form['lock_clash']))
+        return '. '.join([locks, *(options.WORN_WITH_TEXT % {
+            'piece': piece['name'], 'other': other['name']}
+            for piece, other in form['worn_with'])])
     if code != options.ROLE_UNREADABLE:
         return message
     breed = next(one['id'] for one in form['classes'] if one['checked'])
@@ -296,7 +299,7 @@ def _stat_names(_stamp, language):
         return wakfu_encyclopedia_data.stat_labels(conn, language)
 
 
-def _form(structure, name, char_name, level, choices, post=None, lock_clash=()):
+def _form(structure, name, char_name, level, choices, post=None, clash=((), ())):
     language = get_supported_language()
     index = wakfu_encyclopedia_data.index(language)
     rarity_names = dict(index.rarities)
@@ -341,7 +344,9 @@ def _form(structure, name, char_name, level, choices, post=None, lock_clash=()):
                       'value': choices.minimums.get(key)} for key in options.MINIMUM_STATS],
         'locked': locked,
         'forbidden': _items(choices.forbidden, by_id, rarity_names),
-        'lock_clash': _items(lock_clash, by_id, rarity_names),
+        'lock_clash': _items(clash[0], by_id, rarity_names),
+        'worn_with': [_items(pair, by_id, rarity_names) for pair in clash[1]
+                      if by_id.keys() >= set(pair)],
         'point_modes': _pills(
             ((SOLVE, gettext('Chosen for you')), (BY_HAND, gettext('By hand')),
              (options.APTITUDES_OFF, gettext('Left out'))),
@@ -554,8 +559,13 @@ class _Refused(Exception):
 
 
 def _clash(refused, level, choices):
-    return (options.lock_clash(get_structure(GAME), level, choices)
-            if options.LOCK_CLASH in refused else ())
+    """(refused lock ids, [(lock id, forbidden id it is only worn with)])."""
+    if options.LOCK_CLASH not in refused:
+        return (), ()
+    structure = get_structure(GAME)
+    locks = options.lock_clash(structure, level, choices)
+    return locks, [pair for pair in options.locks_missing_a_forbidden(structure, choices)
+                   if pair[0] in locks]
 
 
 def _write(char, name, char_name, level, choices, before=None):
@@ -697,12 +707,16 @@ def save_project(request, char_id):
             refused, clash = error.args
     if refused:
         form = _form(structure, name, char_name, level, choices, request.POST, clash)
-        missing = [one for one in form['lock_clash'] if one not in form['locked']]
-        if missing and token:
-            form['locked'].extend(missing)
+        missing = {
+            'locked': [one for one in form['lock_clash'] if one not in form['locked']],
+            'forbidden': [other for _piece, other in form['worn_with']
+                          if other not in form['forbidden']]}
+        if token and any(missing.values()):
             signer = _signer(char)
             baseline = signer.unsign_object(token)
-            baseline[3]['locked'].extend(one['id'] for one in missing)
+            for key, items in missing.items():
+                form[key].extend(items)
+                baseline[3][key].extend(one['id'] for one in items)
             token = signer.sign_object(baseline)
         return _settings_page(request, structure, char, form, before, token, refused)
     page = options.starting_minimums(level, choices.preset)

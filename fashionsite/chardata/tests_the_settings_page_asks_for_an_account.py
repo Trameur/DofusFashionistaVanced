@@ -26,8 +26,13 @@ class AVisitorIsAskedToLogInTests(TestCase):
                                  if (attrs.get('href') or '').rstrip('/').endswith('login_page')])
 
     def test_the_header_offers_no_settings_link_to_a_visitor(self):
-        response = self.client.get('/settings/')
-        self.assertNotIn('fm-login-settings', response.content.decode('utf-8'))
+        path = '/settings/'
+        spans = _Page(self.client.get(path).content.decode('utf-8')).find('span')
+        self.assertTrue(spans)
+        self.assertEqual([], [attrs for attrs, _ in spans if attrs.get('class') == 'fm-login-settings'])
+        self.client.force_login(a_password_account())
+        spans = _Page(self.client.get(path).content.decode('utf-8')).find('span')
+        self.assertTrue([attrs for attrs, _ in spans if attrs.get('class') == 'fm-login-settings'])
 
 
 class AnAccountReachesThePageTests(TestCase):

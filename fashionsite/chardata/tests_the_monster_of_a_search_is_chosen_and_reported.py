@@ -2,6 +2,7 @@
 """The monster a search aims at: what the setup form stores, what the build page says of its fight, and who keeps it."""
 import json
 import pickle
+import re
 from types import SimpleNamespace
 from unittest import mock
 
@@ -29,6 +30,7 @@ TIME = 'Time ran out before the searches against this monster ended, so a better
 AIMED_LINE = 'This set was chosen for how it fights one monster.'
 PROVEN_LINE = 'Proven optimum.'
 FINISHED_LINE = 'The search finished'
+NOTE = re.compile(r'class="?[^">]*solution-aim')
 
 
 class _AnAimedBuild(_ABuild):
@@ -187,7 +189,9 @@ class TheBuildPageReportsTheFightTests(_AnAimedBuild):
 
     def test_hp_and_range_are_left_out_when_nothing_was_lost(self):
         self.wear(kept=1, other={'dealt': 10})
-        self.assertEqual(2, len(self.page().context['aimed_fight']['lines']))
+        answer = self.page()
+        self.assertEqual(2, len(answer.context['aimed_fight']['lines']))
+        self.assertRegex(answer.content.decode(), NOTE)
 
     def test_the_plain_set_kept_says_no_better_one_was_found(self):
         self.wear(kept=0, other={'dealt': 10})
@@ -209,7 +213,7 @@ class TheBuildPageReportsTheFightTests(_AnAimedBuild):
             with self.subTest(token=token):
                 answer = self.page()
                 self.assertIsNone(answer.context['aimed_fight'])
-                self.assertNotContains(answer, 'solution-aim')
+                self.assertNotRegex(answer.content.decode(), NOTE)
 
     def test_a_fight_the_set_no_longer_fights_is_not_reported(self):
         self.wear(kept=1, other={'dealt': 10})
@@ -308,7 +312,7 @@ class ABuildWithoutAMonsterKeepsItsPageTests(_AnAimedBuild):
         self.wear(aim=False)
         with mock.patch.object(aim_choice, 'read_fight', side_effect=AssertionError('read a fight')):
             answer = self.page()
-        self.assertNotContains(answer, 'solution-aim')
+        self.assertNotRegex(answer.content.decode(), NOTE)
         self.assertNotContains(answer, AIMED_LINE)
         self.assertContains(answer, FINISHED_LINE)
         self.assertEqual(4.0, answer.context['solver_seconds'])

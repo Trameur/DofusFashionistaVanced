@@ -18,6 +18,10 @@
     <p class="inv-subtitle small-explain">{{ t.subtitle }}</p>
     <p class="inv-hint small-explain">{{ t.solver_hint }}</p>
 
+    {% for message in messages %}
+    <p class="inv-notice" role="alert">{{ message }}</p>
+    {% endfor %}
+
     <form id="inv-csrf" style="display:none;">{% csrf_token %}</form>
 
     <div class="inv-unsaved brown-box" id="inv-unsaved" role="alert" hidden>
@@ -44,10 +48,8 @@
                 <span class="inv-folder-count">{{ folder.count }}</span>
             </a>
             {% endfor %}
-            {% else %}
-            <p class="small-explain">{{ t.folders_none }}</p>
-            {% endif %}
             <hr>
+            {% endif %}
             {% if folders_full %}
             <p class="small-explain">{{ t.folders_full }}</p>
             {% else %}
@@ -61,19 +63,13 @@
             </form>
             {% endif %}
             {% if selected_folder %}
-            <form method="post" action="{% game_url 'inventory_folder_delete' %}"
-                  onsubmit="return confirm('{{ t.folder_delete_confirm|escapejs }}');"
-                  class="inv-folder-delete">
-                {% csrf_token %}
-                <input type="hidden" name="folder_id" value="{{ selected_folder.id }}">
-                <button class="button-thin" type="submit">{{ t.folder_delete }}</button>
-            </form>
+            {% include "chardata/inventory_folder_tools.html" %}
             {% endif %}
         </div>
 
         <div class="inv-box brown-box">
             {% if selected_folder %}
-            <div class="inv-section-title big-text">{{ t.items_title }} · {{ selected_folder.name }} ({{ items_count }})</div>
+            <div class="inv-section-title big-text">{{ t.items_title }} · {{ selected_folder.name }} (<span id="inv-items-count">{{ items_count }}</span>)</div>
 
             <label for="inv-search">{{ t.add_item_label }}</label>
             <div class="inv-search-wrapper">
@@ -93,7 +89,7 @@
                 <div class="inv-ocr-controls">
                     <button type="button" class="button-thin" id="inv-ocr-choose">{{ t.ocr_choose }}</button>
                     <input type="file" id="inv-ocr-file" accept="image/*" style="display:none;">
-                    <label>{{ t.ocr_lang }}:
+                    <label>{{ t.ocr_lang }}
                         <select class="pretty-input" id="inv-ocr-lang">
                             {% for lang in ocr_languages %}
                             <option value="{{ lang.code }}" data-tesseract="{{ lang.tesseract }}"
@@ -153,7 +149,7 @@
                         {% endif %}
                         <div class="inv-card-stats">
                             {% if item.custom_lines %}
-                            <div class="small-explain">{{ t.custom_rolls }}:</div>
+                            <div class="small-explain">{{ t.custom_rolls }}</div>
                             {% for line in item.custom_lines %}
                             <div class="inv-stat-line {% if line.over %}inv-stat-over{% elif line.under %}inv-stat-under{% endif %}">
                                 {% if line.icon_url %}<img src="{{ line.icon_url }}" alt="">{% endif %}
@@ -166,8 +162,10 @@
                         </div>
                         <div class="inv-card-actions">
                             {% if not item.missing %}
+                            {% if item.mageable %}
                             <a class="button-thin"
                                href="{% game_url 'forgemagie' %}?inv={{ item.id }}"><span class="fm-ico fm-ico-forge" aria-hidden="true"></span> {{ t.to_forgemagie }}</a>
+                            {% endif %}
                             <button type="button" class="button-thin inv-edit"
                                     data-inv-id="{{ item.id }}">{{ t.edit_rolls }}</button>
                             {% endif %}
@@ -178,9 +176,8 @@
                 </div>
                 {% endfor %}
             </div>
-            {% else %}
-            <p class="small-explain inv-empty">{{ t.no_items }}</p>
             {% endif %}
+            <p class="small-explain inv-empty" id="inv-empty"{% if inventory_items %} hidden{% endif %}>{{ t.no_items }}</p>
             {% else %}
             <p class="small-explain">{{ t.folders_none }}</p>
             {% endif %}
@@ -218,6 +215,7 @@
         var unsaved = [];
         var retrying = false;
         var mustReload = false;
+        var reading = null;
         var knownCards = {};
         document.querySelectorAll('.inv-card').forEach(function(card) {
             knownCards[card.id] = true;
@@ -283,10 +281,20 @@
             } else if (change.done) {
                 change.done();
             } else {
+                if (change.stored) {
+                    change.stored();
+                }
                 mustReload = true;
             }
             showUnsaved();
-            if (mustReload && !unsaved.length) {
+            reloadOnceSaved();
+        }
+
+        function reloadOnceSaved() {
+            var typed = Array.prototype.some.call(
+                document.querySelectorAll('.inv-editor .inv-editor-row input'),
+                function(input) { return input.value !== input.defaultValue; });
+            if (mustReload && !unsaved.length && !typed && !reading) {
                 setTimeout(function() { window.location.reload(); }, 350);
             }
         }
@@ -351,6 +359,11 @@
             change.reason = kept;
         }
 
+        function giveUp(url, id) {
+            unsaved = unsaved.filter(function(change) { return change.url !== url || change.data.id !== id; });
+            showUnsaved();
+        }
+
         function save(change) {
             var data = change.data;
             change.key = change.url + (data.id || JSON.stringify(data));
@@ -409,6 +422,21 @@
             return card.querySelector('.inv-card-name').textContent.trim();
         }
 
+        function takeOut(card) {
+            var focused = card.contains(document.activeElement) || document.activeElement === document.body;
+            var next = card.nextElementSibling || card.previousElementSibling;
+            card.remove();
+            [document.getElementById('inv-items-count'),
+             document.querySelector('.inv-folder-selected .inv-folder-count')].forEach(function(count) {
+                count.textContent = Math.max(0, parseInt(count.textContent, 10) - 1);
+            });
+            document.getElementById('inv-empty').hidden = !!next;
+            if (focused) {
+                (next ? next.querySelector('.inv-card-actions').firstElementChild
+                      : document.querySelector('.inv-folder-selected')).focus({preventScroll: true});
+            }
+        }
+
         document.querySelectorAll('.inv-remove').forEach(function(button) {
             button.addEventListener('click', function() {
                 var invId = button.getAttribute('data-inv-id');
@@ -417,7 +445,7 @@
                     name: cardName(card),
                     url: removeUrl,
                     data: {id: invId},
-                    done: function() { card.remove(); }
+                    done: function() { takeOut(card); }
                 }));
             });
         });
@@ -438,6 +466,7 @@
             var editor = document.createElement('div');
             editor.className = 'inv-editor';
             var inputs = {};
+            var listed = {};
 
             var actions = document.createElement('div');
             actions.className = 'inv-editor-actions';
@@ -458,7 +487,10 @@
                 input.type = 'number';
                 input.className = 'pretty-input';
                 input.value = row.value;
+                input.defaultValue = input.value;
+                input.setAttribute('aria-label', row.name);
                 inputs[row.key] = input;
+                listed[row.key] = row.base;
                 line.appendChild(input);
                 var name = document.createElement('span');
                 name.textContent = row.name;
@@ -490,6 +522,7 @@
 
             var addSelect = document.createElement('select');
             addSelect.className = 'pretty-input';
+            addSelect.setAttribute('aria-label', '{{ t.editor_add_stat|escapejs }}');
             var placeholder = document.createElement('option');
             placeholder.value = '';
             placeholder.textContent = '{{ t.editor_add_stat|escapejs }}';
@@ -524,19 +557,28 @@
             saveButton.textContent = '{{ t.editor_save|escapejs }}';
             saveButton.addEventListener('click', function() {
                 var stats = {};
+                var typed = {};
                 Object.keys(inputs).forEach(function(key) {
                     var value = parseInt(inputs[key].value, 10);
-                    if (!isNaN(value) && value !== 0) {
+                    typed[key] = inputs[key].value;
+                    if (value || (value === 0 && listed[key])) {
                         stats[key] = value;
                     }
                 });
+                savedNote.hidden = true;
                 if (document.activeElement === saveButton) {
                     cancelButton.focus();
                 }
                 whileDisabled(saveButton, save({
                     name: cardName(card),
                     url: updateUrl,
-                    data: {id: invId, stats: JSON.stringify(stats)}
+                    data: {id: invId, stats: JSON.stringify(stats)},
+                    stored: function() {
+                        Object.keys(typed).forEach(function(key) {
+                            inputs[key].defaultValue = typed[key];
+                        });
+                        savedNote.hidden = false;
+                    }
                 }));
             });
 
@@ -549,11 +591,20 @@
                 actionsDiv.style.display = '';
                 editButton.focus();
                 editor.remove();
+                giveUp(updateUrl, invId);
+                reloadOnceSaved();
             });
+
+            var savedNote = document.createElement('span');
+            savedNote.className = 'inv-feedback';
+            savedNote.setAttribute('role', 'status');
+            savedNote.textContent = '{{ _("Saved")|escapejs }}';
+            savedNote.hidden = true;
 
             actions.appendChild(addSelect);
             actions.appendChild(saveButton);
             actions.appendChild(cancelButton);
+            actions.appendChild(savedNote);
 
             body.appendChild(editor);
             (editor.querySelector('.inv-editor-row input') || addSelect).focus();
@@ -786,8 +837,8 @@
             } else {
                 return null;
             }
-            var value = sign * parseInt(digits, 10);
-            if (isNaN(value) || value === 0) {
+            var value = sign * parseInt(digits, 10) || 0;
+            if (isNaN(value)) {
                 return null;
             }
             var label = ocrNormalize(match[3]);
@@ -837,7 +888,8 @@
                 var parsed = parseStatLine(line, lexicon);
                 if (parsed) {
                     stats[parsed.key] = parsed.value;
-                } else if (names.length < 3 && !/\d/.test(line)) {
+                } else if (names.length < 3 && (!/\d/.test(line) ||
+                        (line === lines[0] && /[a-z\u00c0-\u024f]{3}/i.test(line)))) {
                     var cleaned = cleanNameCandidate(line);
                     if (cleaned.length >= 3) {
                         names.push(cleaned);
@@ -857,16 +909,16 @@
 
         // Item-name lines come with tooltip arrows and OCR junk attached.
         function cleanNameCandidate(line) {
-            var cleaned = line.replace(/[^0-9a-z\u00c0-\u024f' \-]/gi, ' ')
+            var cleaned = line.replace(/[\u2018\u2019]/g, "'").replace(/[^0-9a-z\u00c0-\u024f' \-]/gi, ' ')
                 .replace(/\s+/g, ' ').trim();
             var words = cleaned.split(' ');
-            while (words.length && words[words.length - 1].length < 2) {
+            while (words.length && /^\D?$/.test(words[words.length - 1])) {
                 words.pop();
             }
             return words.join(' ');
         }
 
-        function searchCandidates(names, done) {
+        function searchCandidates(names, lang, done) {
             var index = 0;
             function tryNext() {
                 if (index >= names.length) {
@@ -874,7 +926,7 @@
                     return;
                 }
                 var query = names[index++];
-                fetch(searchUrl + '?q=' + encodeURIComponent(query) + SEARCH_POOL, {
+                fetch(searchUrl + '?q=' + encodeURIComponent(query) + SEARCH_POOL + '&lang=' + lang, {
                     headers: {'X-Requested-With': 'XMLHttpRequest'}
                 }).then(function(response) {
                     return response.json();
@@ -926,6 +978,7 @@
             input.type = 'number';
             input.className = 'pretty-input';
             input.value = value;
+            input.setAttribute('aria-label', option.name);
             ocrStatInputs[key] = input;
             line.appendChild(input);
             var name = document.createElement('span');
@@ -935,6 +988,7 @@
             removeBtn.type = 'button';
             removeBtn.className = 'button-thin';
             removeBtn.textContent = '×';
+            removeBtn.setAttribute('aria-label', '{{ t.remove_item|escapejs }} ' + option.name);
             removeBtn.addEventListener('click', function() {
                 delete ocrStatInputs[key];
                 delete ocrStatWarnings[key];
@@ -993,6 +1047,7 @@
 
         function renderOcrResult(parsed, matches) {
             ocrResult.style.display = 'block';
+            reading = matches.length ? parsed : null;
             ocrLang.value = parsed.lang;
             ocrItemSelect.innerHTML = '';
             if (!matches.length) {
@@ -1079,10 +1134,11 @@
             }).then(function(result) {
                 ocrStatus.textContent = '';
                 var parsed = parseScreenshot((result.data && result.data.text) || '');
-                searchCandidates(parsed.names, function(matches) {
+                searchCandidates(parsed.names, parsed.lang, function(matches) {
                     renderOcrResult(parsed, matches);
                 });
             })['catch'](function() {
+                reading = null;
                 ocrStatus.textContent = '{{ t.ocr_failed|escapejs }}';
             });
         }
@@ -1094,11 +1150,13 @@
             if (!text.trim()) {
                 textStatus.textContent = '';
                 ocrResult.style.display = 'none';
+                reading = null;
+                reloadOnceSaved();
                 return;
             }
             textStatus.textContent = '';
             var parsed = parseScreenshot(text);
-            searchCandidates(parsed.names, function(matches) {
+            searchCandidates(parsed.names, parsed.lang, function(matches) {
                 renderOcrResult(parsed, matches);
                 if (!matches.length) {
                     textStatus.textContent = '{{ t.ocr_no_item|escapejs }}';
@@ -1165,16 +1223,19 @@
                     return;
                 }
                 var stats = {};
+                var listed = (ocrCandidates[itemId].stats || []).map(function(stat) { return stat.key; });
                 Object.keys(ocrStatInputs).forEach(function(key) {
                     var value = parseInt(ocrStatInputs[key].value, 10);
-                    if (!isNaN(value) && value !== 0) {
+                    if (value || (value === 0 && listed.indexOf(key) !== -1)) {
                         stats[key] = value;
                     }
                 });
+                var added = reading;
                 whileDisabled(ocrAddBtn, save({
                     name: ocrCandidates[itemId].name,
                     url: addUrl,
-                    data: {folder_id: folderId, item_id: itemId, stats: JSON.stringify(stats)}
+                    data: {folder_id: folderId, item_id: itemId, stats: JSON.stringify(stats)},
+                    stored: function() { reading = reading === added ? null : reading; }
                 })).then(function(saved) {
                     ocrFeedback.style.display = saved ? 'inline' : 'none';
                 });

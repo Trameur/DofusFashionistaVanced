@@ -120,7 +120,7 @@ class TheActionsOfTheWakfuResultPageTests(ResultPageCase):
     def test_a_swap_a_removal_and_an_addition_store_the_new_set(self):
         for name, values, note in (
                 ('exchange', {'slot': 'HEAD', 'item_id': self.other_piece('HEAD')}, 'changed'),
-                ('exchange', {'slot': 'LEGS', 'item_id': self.other_piece('LEGS')}, 'changed'),
+                ('exchange', {'slot': 'LEGS', 'item_id': self.other_piece('LEGS')}, 'added'),
                 ('remove', {'slot': 'NECK'}, 'removed')):
             with self.subTest(name=name, values=values):
                 found = make_solution(self.char, origin=EDITED, value=float(len(note)))

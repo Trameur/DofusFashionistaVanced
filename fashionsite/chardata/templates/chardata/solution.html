@@ -68,7 +68,7 @@
                 </div>
             </div>
         </div>
-        <div class="fm-sol-nums">
+        <div class="fm-sol-nums" data-worn="{{ item_ids }}">
             {% if has_build_score %}
             <div class="fm-sol-num fm-sol-num-big"><span class="fm-sol-num-k">{% trans "Build score" %}</span><span class="fm-sol-num-v fm-num">{% if build_score_lines %}<span aria-label="{% trans "Build score" %}" class="spell-tip score-tip" role="button" tabindex="0">{{ build_score|floatformat:"0g" }}{% include "chardata/score_breakdown_panel.html" with lines=build_score_lines %}</span>{% else %}{{ build_score|floatformat:"0g" }}{% endif %}</span>{% if build_score_hits %}<span class="fm-sol-num-later">{% blocktrans with points=build_score_hits|floatformat:"0g" %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</div>
             {% endif %}
@@ -151,7 +151,7 @@
             </div>
             {% endif %}
             {% if share_text %}
-            <div style="margin-top: 6px;">
+            <div class="share-text-row" style="margin-top: 6px;">
                 <button type="button" id="copy_text_btn" class="button-generic" style="font-size: 0.85em; padding: 2px 10px;"
                         onclick="copyBuildText();">{% trans "Copy as text" %}</button>
                 <span id="copy_text_feedback" style="font-size: 0.8em; opacity: 0.8; margin-left: 6px;"></span>
@@ -175,7 +175,7 @@
                 <span class="build-tag-chip" data-tag-id="{{ tag.id }}">
                     <a href="{% game_url 'shared_builds' %}?tag={{ tag.slug|urlencode }}">{{ tag.name }}</a>
                     {% if can_edit_tags %}
-                    <button type="button" class="build-tag-remove" data-tag-id="{{ tag.id }}" title="{% trans 'Remove tag' %}">×</button>
+                    <button type="button" class="build-tag-remove" data-tag-id="{{ tag.id }}" title="{% trans 'Remove tag' %}" aria-label="{% trans 'Remove tag' %} {{ tag.name }}">×</button>
                     {% endif %}
                 </span>
                 {% endfor %}
@@ -323,18 +323,18 @@
         <button id="like_button" class="button-generic {% if user_liked %}button-voted{% endif %}" 
                 onclick="voteBuild({{ char_id }}, 'like')" style="margin-right: 10px;">
             <span class="fm-st fm-st-like" aria-hidden="true"></span> <span id="like_text">{% if user_liked %}{% trans "Unlike" %}{% else %}{% trans "Like" %}{% endif %}</span> 
-            (<span id="like_count">{{ like_count }}</span>)
+            (<span id="like_count">{{ like_count|floatformat:"0g" }}</span>)
         </button>
         <button id="favorite_button" class="button-generic {% if user_favorited %}button-voted{% endif %}"
                 onclick="voteBuild({{ char_id }}, 'favorite')">
             <span class="fm-st fm-st-fav" aria-hidden="true"></span> <span id="favorite_text">{% if user_favorited %}{% trans "Unfavorite" %}{% else %}{% trans "Favorite" %}{% endif %}</span> 
-            (<span id="favorite_count">{{ favorite_count }}</span>)
+            (<span id="favorite_count">{{ favorite_count|floatformat:"0g" }}</span>)
         </button>
     </div>
     {% elif link_shared %}
     <div align="center" class="build-vote-row" style="margin-top: 15px;">
-        <span class="fm-st fm-st-like" aria-hidden="true"></span> <span id="like_count">{{ like_count }}</span> {% blocktrans count n=like_count context "counter" %}Like{% plural %}Likes{% endblocktrans %} | 
-        <span class="fm-st fm-st-fav" aria-hidden="true"></span> <span id="favorite_count">{{ favorite_count }}</span> {% blocktrans count n=favorite_count context "counter" %}Favorite{% plural %}Favorites{% endblocktrans %}
+        <span class="fm-st fm-st-like" aria-hidden="true"></span> <span id="like_count">{{ like_count|floatformat:"0g" }}</span> {% blocktrans count n=like_count context "counter" %}Like{% plural %}Likes{% endblocktrans %} | 
+        <span class="fm-st fm-st-fav" aria-hidden="true"></span> <span id="favorite_count">{{ favorite_count|floatformat:"0g" }}</span> {% blocktrans count n=favorite_count context "counter" %}Favorite{% plural %}Favorites{% endblocktrans %}
     </div>
     {% endif %}
     {% endif %}
@@ -351,6 +351,18 @@
         });
     }
     fmSolActions();
+    function fmSolReadingOrder(){
+        var table=document.querySelector('.solution-table');
+        if(!table||!document.documentElement.classList.contains('fm-modern'))return;
+        var rank=function(node){return Number(getComputedStyle(node).order)||0;};
+        var top=rank(table),last=table;
+        Array.from(table.parentNode.children).filter(function(node){
+            return rank(node)>top&&!node.matches('script,iframe')&&!node.querySelector('script,iframe');
+        }).sort(function(a,b){return rank(a)-rank(b);}).forEach(function(node){
+            last.after(node);last=node;
+        });
+    }
+    document.addEventListener('DOMContentLoaded',fmSolReadingOrder);
     </script>
 
     {% ad_unit 'solution' %}
@@ -574,19 +586,19 @@
         {% endif %}
         {% if solver_constraints or solver_closest.advanced_missed %}
         <p class="solver-why-line fm-sol-dup">
-            {% for line in solver_constraints %}<span class="solver-why-goal{% if not line.met %} solver-why-goal-missed{% endif %}">{{ line.name }} {{ line.reached }}{% if not line.met %} / {{ line.asked }}{% endif %}</span>{% if not forloop.last %} {% endif %}{% endfor %}{% for line in solver_closest.advanced_missed %} <span class="solver-why-goal solver-why-goal-missed">{{ line.name }} {{ line.reached }} / {{ line.asked }}</span>{% endfor %}
+            {% for line in solver_constraints %}<span class="solver-why-goal{% if not line.met %} solver-why-goal-missed{% endif %}">{{ line.name }} {{ line.reached|floatformat:"0g" }}{% if not line.met %} / {{ line.asked|floatformat:"0g" }}{% endif %}</span>{% if not forloop.last %} {% endif %}{% endfor %}{% for line in solver_closest.advanced_missed %} <span class="solver-why-goal solver-why-goal-missed">{{ line.name }} {{ line.reached|floatformat:"0g" }} / {{ line.asked|floatformat:"0g" }}</span>{% endfor %}
         </p>
         {% endif %}
         {% if solver_maximums %}
         <p class="solver-why-line fm-sol-dup">
             {% trans "Maximums:" %}
-            {% for line in solver_maximums %}<span class="solver-why-goal{% if not line.met %} solver-why-goal-missed{% endif %}">{{ line.name }} {{ line.reached }} {% if line.truncate %}({% blocktrans with value=line.asked %}counts up to {{ value }}{% endblocktrans %}){% else %}&le; {{ line.asked }}{% endif %}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+            {% for line in solver_maximums %}<span class="solver-why-goal{% if not line.met %} solver-why-goal-missed{% endif %}">{{ line.name }} {{ line.reached|floatformat:"0g" }} {% if line.truncate %}({% blocktrans with value=line.asked|floatformat:"0g" %}counts up to {{ value }}{% endblocktrans %}){% else %}&le; {{ line.asked|floatformat:"0g" }}{% endif %}</span>{% if not forloop.last %} {% endif %}{% endfor %}
         </p>
         {% endif %}
         {% if solver_priorities %}
         <p class="solver-why-line fm-sol-dup">
             {% trans "Priorities given to the solver:" %}
-            {% for priority in solver_priorities %}<span class="solver-why-goal solver-priority">{{ priority.name }} {{ priority.weight }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
+            {% for priority in solver_priorities %}<span class="solver-why-goal solver-priority">{{ priority.name }} {{ priority.weight|floatformat:"-1g" }}</span>{% if not forloop.last %} {% endif %}{% endfor %}
         </p>
         {% endif %}
         {% if setup_choices %}
@@ -597,7 +609,7 @@
         {% endif %}
         {# Pool counted from the solver's own constraints #}
         {% if solver_pool_total %}
-        <p class="solver-why-line">{% blocktrans with items=solver_pool_total %}{{ items }} items were on offer after your exclusions.{% endblocktrans %}{% if solver_space_exponent %} {% blocktrans with exponent=solver_space_exponent %}They can be arranged into more than 10 to the power of {{ exponent }} different sets, and the solver did not try them one at a time.{% endblocktrans %}{% endif %}</p>
+        <p class="solver-why-line">{% blocktrans with items=solver_pool_total|floatformat:"0g" %}{{ items }} items were on offer after your exclusions.{% endblocktrans %}{% if solver_space_exponent %} {% blocktrans with exponent=solver_space_exponent %}They can be arranged into more than 10 to the power of {{ exponent }} different sets, and the solver did not try them one at a time.{% endblocktrans %}{% endif %}</p>
         {% endif %}
         {% if solver_seconds is not None %}
         <p class="solver-why-line">{% blocktrans with seconds=solver_seconds %}Computed in {{ seconds }} s.{% endblocktrans %}</p>
@@ -620,7 +632,7 @@
         <button id="add_to_workshop_btn" type="button" class="button-generic" onclick="addSolutionToWorkshop();">
             {% trans "Add all items to my Workshop" %}
         </button>
-        <button id="show_ingredients_btn" type="button" class="button-generic" onclick="toggleSolutionIngredients();">
+        <button id="show_ingredients_btn" type="button" class="button-generic" style="margin: 2px 4px;" onclick="toggleSolutionIngredients();">
             {% trans "Show crafting ingredients" %}
         </button>
         <span id="workshop_feedback" role="status" style="margin-left: 8px; font-size: 0.9em; opacity: 0.85;"></span>
@@ -686,9 +698,9 @@
                     <div class="solution-build-score" title="{{ best_turn_note }}">
                         <span class="solution-build-score-label">{% trans "Best turn" %}</span>
                         <span class="solution-build-score-value">
-                            {% if encoded_char_id %}<a href="{% game_url 'spells_linked' char|shared_spells_slug encoded_char_id %}">{{ best_turn }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn }}</a>{% endif %}
+                            {% if encoded_char_id %}<a href="{% game_url 'spells_linked' char|shared_spells_slug encoded_char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% else %}<a href="{% game_url 'spells' char_id %}">{{ best_turn|floatformat:"0g" }}</a>{% endif %}
                             {% if best_turn_reach %}<span class="solution-turn-reach">({{ best_turn_reach }})</span>{% endif %}
-                            {% if best_turn_later %}<span class="solution-turn-later">{% blocktrans with damage=best_turn_later %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}
+                            {% if best_turn_later %}<span class="solution-turn-later">{% blocktrans with damage=best_turn_later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}
                         </span>
                     </div>
                 </td>
@@ -708,7 +720,7 @@
                 <td colspan="4">
                     <div class="solution-build-score">
                         <span class="solution-build-score-label" title="{% trans "Total stats, points included, weighted by this build's values up to the caps and maximums, plus the special effects the solver counts." %}{% if build_score_hits %} {% trans "Weapon hits count for what they add to the best turn." %}{% endif %}">{% trans "Build score" %}</span>
-                        <span class="solution-build-score-value">{% if build_score_lines %}<span aria-label="{% trans "Build score" %}" class="spell-tip score-tip" role="button" tabindex="0">{{ build_score }}{% include "chardata/score_breakdown_panel.html" with lines=build_score_lines %}</span>{% else %}{{ build_score }}{% endif %}{% if build_score_hits %}<span class="solution-turn-later">{% blocktrans with points=build_score_hits %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</span>
+                        <span class="solution-build-score-value">{% if build_score_lines %}<span aria-label="{% trans "Build score" %}" class="spell-tip score-tip" role="button" tabindex="0">{{ build_score|floatformat:"0g" }}{% include "chardata/score_breakdown_panel.html" with lines=build_score_lines %}</span>{% else %}{{ build_score|floatformat:"0g" }}{% endif %}{% if build_score_hits %}<span class="solution-turn-later">{% blocktrans with points=build_score_hits|floatformat:"0g" %}of which {{ points }} from weapon hits{% endblocktrans %}</span>{% endif %}</span>
                     </div>
                 </td>
             </tr>
@@ -1055,8 +1067,8 @@
         </table>
     </div>
 
-    {% if link_shared %}
-    <div id="comments_section" class="comments-section fm-card">
+    {% if link_shared or not is_guest and not is_generation_snapshot %}
+    <div id="comments_section" class="comments-section fm-card"{% if not link_shared %} style="display: none;"{% endif %}>
         <h3 class="comments-title" aria-level="2">{% trans "Comments" %} (<span id="comments_count">{{ comments|length }}</span>)</h3>
 
         {% if user.is_authenticated %}
@@ -1066,13 +1078,13 @@
                       placeholder="{% trans 'Share your thoughts on this build...' %}"
                       class="comment-textarea pretty-input" required></textarea>
             <div class="comment-form-actions">
-                <span id="comment_error" class="comment-error"></span>
+                <span id="comment_error" class="comment-error" role="alert"></span>
                 <button type="submit" class="button-generic">{% trans "Post Comment" %}</button>
             </div>
         </form>
         {% else %}
         <p class="comment-login-prompt">
-            <a href="{% url 'login_page' %}">{% trans "Log in" %}</a>
+            <a href="{% url 'login_page' %}?next={{ request.get_full_path|urlencode:'' }}" rel="nofollow">{% trans "Log in" %}</a>
             {% trans "to leave a comment." %}
         </p>
         {% endif %}
@@ -1120,7 +1132,7 @@
                 </select>
             </label>
             <div class="report-modal-actions">
-                <span id="report_error" class="comment-error"></span>
+                <span id="report_error" class="comment-error" role="alert"></span>
                 <button type="button" class="button-generic" onclick="closeReportModal();">{% trans "Cancel" %}</button>
                 <button type="button" class="button-generic" id="report_submit">{% trans "Send report" %}</button>
             </div>
@@ -1426,9 +1438,7 @@
             $.each(STAT_CAPS, function(statKey, limit) { stats_total[statKey] += limit.over; });
         }
         countOverTheCaps();
-        // Where each of those totals comes from: {stat: [{label, value, kind}]},
-        // built by solution_result.stat_sources() so the lines are the same
-        // numbers the panel prints rather than a second opinion.
+        // {stat: [{label, value, kind}]} from solution_result.stat_sources()
         var STAT_SOURCES = {{stat_sources_json | safe}};
         var STAT_GEAR_KINDS = {item: 1, set: 1, exo: 1};
         var STAT_PLUS_POWER = {str: 1, int: 1, cha: 1, agi: 1};
@@ -1440,21 +1450,14 @@
         var currentTotals = {};
         var exoAdjusts = {};
 
-        var FM_GROUP_DIGITS = document.documentElement.classList.contains('fm-modern');
         function formatDofusStatValue(value) {
             if (value === null || value === undefined || value === '') {
                 return '0';
             }
-            var rounded = Math.round(Number(value));
-            if (FM_GROUP_DIGITS && Math.abs(rounded) >= 1000) {
-                return rounded.toLocaleString(document.documentElement.lang || undefined).replace(/\u202f/g, '\u00a0');
-            }
-            return rounded.toString();
+            return (window.groupedFigure || String)(Math.round(Number(value)));
         }
 
-        // The character's class self-buffs, fully active. Computed server-side
-        // from the same per-version spell data as the spells page "Fully Buff"
-        // button ({stat: bonus}); only universal stat buffs are included.
+        // {stat: bonus} of the class self-buffs, fully active; universal stat buffs only.
         var SPELL_BUFFS = {{ spell_buff_stats_json|safe }};
 
         function applyBuffsToStats(stats) {
@@ -1486,12 +1489,11 @@
 
             readPieceLines();
             var exoOverride = countOverrideExo();
-            // Strict === true on purpose: mp_exo can be "gelano", which is NOT a free
-            // exo (the MP comes from equipping the Gelano ring), so it must not show +1.
+            // === true: mp_exo can be "gelano", whose MP comes from the worn ring and is no free exo.
             var actualApExo = options["ap_exo"] === true ? 1 : 0;
             var actualMpExo = options["mp_exo"] === true ? 1 : 0;
             var actualRangeExo = options["range_exo"] === true ? 1 : 0;
-            // wantedExo: show +1 only if user has an override documenting it, or explicitly checked the option
+            // A +1 needs an override documenting it, or the option ticked
             var wantedApExo = exoOverride.ap > 0 ? 1 : actualApExo;
             var wantedMpExo = exoOverride.mp > 0 ? 1 : actualMpExo;
             var wantedRangeExo = exoOverride.range > 0 ? 1 : actualRangeExo;
@@ -1511,7 +1513,7 @@
                 wantedMpExo = pieceExoPoint('mp');
                 wantedRangeExo = pieceExoPoint('range');
             }
-            // apAdjust compensates for the difference between what's baked in stats_total and what we want to show
+            // The gap between what stats_total already holds and what is shown
             var apAdjust = wantedApExo - actualApExo;
             var mpAdjust = wantedMpExo - actualMpExo;
             var rangeAdjust = wantedRangeExo - actualRangeExo;
@@ -1556,9 +1558,6 @@
             });
         }
 
-        // The panel says how much; this says where it came from. Rebuilt on
-        // every update because the Equip toggle drops everything that is not
-        // gear, and the buff toggle adds a line of its own.
         function statTipLines(statKey, equipOnly, sources) {
             var lines = [];
             $.each(sources || STAT_SOURCES[statKey] || [], function(i, source) {
@@ -1586,14 +1585,11 @@
                 var cell = $(this);
                 var statKey = cell.data('stat-key');
                 var lines = statTipLines(statKey, equipOnly, currentSources(statKey));
-                // The panel is appended to the cell itself, so it has to go
-                // with the rest or every update stacks another one on top.
+                // The panel sits in the cell, or every update stacks another one.
                 cell.find('.spell-tip, .spell-tip-panel').remove();
                 cell.removeClass('spell-tip').removeAttr('tabindex')
                     .removeAttr('role').removeAttr('aria-label');
                 if (!lines.length) return;
-                // The whole name is the target, so a finger and a mouse both
-                // reach it without a mark to aim at.
                 cell.addClass('spell-tip').attr({
                     tabindex: 0, role: 'button',
                     'aria-label': cell.data('stat-name')
@@ -1636,6 +1632,7 @@
         function saveOverride(posted, done) {
             var key = posted.item_id + ':' + posted.stat_id;
             edits++;
+            fadeFigures(true);
             delete cardLines[posted.item_id];
             delete overridesToSend[key];
             if (savingOverrides[key]) {
@@ -1704,10 +1701,12 @@
                 $("#link_sharing_button").html('{% trans "Unshare" %}');
                 $("#link_sharing_url_text").show();
                 $("#link_sharing_url_text").val(link);
+                $("#comments_section").show();
             } else {
                 $("#link_sharing_button").html('{% trans "Get link to share" %}');
                 $("#link_sharing_url_text").hide();
                 $("#link_sharing_url_text").val("");
+                $("#comments_section").hide();
             }
             sayLinkSharingState();
         }
@@ -2204,15 +2203,19 @@
             });
 
             var addRow = $("<div class='sol-stat-add-row' style='margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;border-top:1px solid rgba(128,128,128,0.3);padding-top:5px;'></div>");
-            var statSelect = $("<select style='font-size:0.85em;max-width:130px;'></select>");
+            var statSelect = $("<select style='font-size:0.85em;max-width:130px;'></select>").attr('aria-label', '{{ _("Add a stat...")|escapejs }}');
             statSelect.append($("<option value=''>{% trans "Add a stat..." %}</option>"));
             $.each(statFilterOptions, function(_, opt) {
                 if (opt.id && !existingStatIds[String(opt.id)]) {
                     statSelect.append($("<option>").val(opt.id).text(opt.label));
                 }
             });
-            var addInput = $("<input type='number' style='width:55px;' placeholder='0'>");
+            var piece = ' - ' + statLines.attr('data-roll-piece');
+            var addName = statSelect.attr('aria-label').replace(/[.…]+$/, '') + piece;
+            var addInput = $("<input type='number' style='width:55px;' placeholder='0'>").attr('aria-label', addName);
             statSelect.on('change', function() {
+                var picked = statFilterOptions.filter(function(opt) { return opt.id && String(opt.id) === String(statSelect.val()); })[0];
+                addInput.attr('aria-label', picked ? picked.label + piece : addName);
                 if (exoStatIds[String(statSelect.val())]) {
                     addInput.attr('max', 1).val(1);
                 } else {
@@ -2220,13 +2223,16 @@
                 }
             });
             var addFeedback = $("<span class='save-feedback' style='font-size:0.85em;color:#4CAF50;display:none;'><svg viewBox='0 0 24 24' width='13' height='13' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px'><path d='M5 12.5l4.5 4.5L19 6.5'/></svg></span>");
-            var addBtn = $("<button type='button' class='button-generic' style='font-size:0.8em;padding:2px 6px;'>+</button>");
+            var addBtn = $("<button type='button' class='button-generic' style='font-size:0.8em;padding:2px 6px;'>+</button>").attr('aria-label', addName);
             addBtn.click(function() {
                 var newStatId = parseInt(statSelect.val());
                 var newVal = parseInt(addInput.val());
                 if (!newStatId || isNaN(newVal) || Math.abs(newVal) > MAX_STAT_VALUE) return;
                 if (exoStatIds[String(newStatId)] && newVal > 1) newVal = 1;
-                if (EXO_PER_ITEM && exoStatIds[String(newStatId)] && holdsAnotherExo(itemId, newStatId)) return;
+                if (EXO_PER_ITEM && exoStatIds[String(newStatId)] && holdsAnotherExo(itemId, newStatId)) {
+                    sayNotSaved({responseJSON: {message: '{% trans "A piece carries one exo only, AP, MP or Range. Remove the one it has first." as one_exo_only %}{{ one_exo_only|escapejs }}'}});
+                    return;
+                }
                 var iconUrl = null, statName = '';
                 $.each(statFilterOptions, function(_, opt) {
                     if (String(opt.id) === String(newStatId)) {
@@ -2260,11 +2266,9 @@
             statLines.append(addRow);
 
             {% if user.is_authenticated %}
-            // Save this item (with the rolls as edited) into the user's
-            // inventory. Falls back to creating a default folder when the
-            // user has none yet.
+            // Without a folder yet, a default one is created.
             var invRow = $("<div style='margin-top:6px;display:flex;gap:4px;align-items:center;flex-wrap:wrap;'></div>");
-            var invSelect = $("<select style='font-size:0.85em;max-width:130px;'></select>");
+            var invSelect = $("<select style='font-size:0.85em;max-width:130px;'></select>").attr('aria-label', '{{ _("Inventory")|escapejs }}');
             var invBtn = $("<button type='button' class='button-generic' style='font-size:0.8em;padding:2px 6px;'>{% trans "Add to inventory" %}</button>");
             var invFeedback = $("<span class='save-feedback' style='font-size:0.85em;color:#4CAF50;display:none;'><svg viewBox='0 0 24 24' width='13' height='13' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-2px'><path d='M5 12.5l4.5 4.5L19 6.5'/></svg></span>");
             $.get(apiBase + "/inventory/folders/", function(data) {
@@ -2291,6 +2295,7 @@
                 } else {
                     postData.new_folder_name = '{% trans "Inventory" %}';
                 }
+                invBtn.prop('disabled', true);
                 $.post(apiBase + "/inventory/add/", postData, function(resp) {
                     if (!resp || !resp.ok) {
                         sayNotSaved();
@@ -2301,13 +2306,11 @@
                         invSelect.append($("<option>").val(resp.folder_id).text('{% trans "Inventory" %}'));
                         invSelect.show();
                     }
-                }).fail(sayNotSaved);
+                }).fail(sayNotSaved).always(function() { invBtn.prop('disabled', false); });
             });
             invRow.append(invSelect).append(invBtn).append(invFeedback);
             statLines.append(invRow);
 
-            // Adds this item to the user's Workshop craft list (quantity 1,
-            // or +1 when it is already listed).
             var wsRow = $("<div style='margin-top:6px;display:flex;gap:4px;align-items:center;'></div>");
             var wsBtn = $("<button type='button' class='button-generic sol-item-workshop-add' style='font-size:0.8em;padding:2px 6px;'>{% trans "Add to workshop" %}</button>")
                 .prop('disabled', !!workshopAdding[slot]);
@@ -2339,8 +2342,7 @@
             {% endif %}
         }
 
-        // Opacity is the only thing that told a sighted reader whether a
-        // toggle is on. aria-pressed says the same to everyone else.
+        // Opacity alone tells only sighted readers that a toggle is on: aria-pressed says it to the others.
         function updateLockButtonState(button, key) {
             if (isGuest) {
                 button.hide();
@@ -2390,8 +2392,7 @@
             }
         }
 
-        // An <img> takes no keystrokes of its own, so Enter and Space have to
-        // be turned into the click the handlers already listen for.
+        // An <img> takes no keystrokes: Enter and Space become the click the handlers listen for.
         $(document).on('keydown', '.solution-item-button', function(e) {
             if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
                 e.preventDefault();
@@ -2468,6 +2469,49 @@
             });
         }
 
+        function fadeFigures(faded) {
+            $('.fm-sol-num-big, .solution-best-turn-row, .solution-build-score-row, .fm-sol-turn')
+                .css('opacity', faded ? 0.5 : '').attr('aria-busy', faded);
+        }
+
+        function askFigures() {
+            var asked = edits;
+            fetch(location.pathname, {cache: 'no-store'}).then(function(answer) {
+                return answer.text();
+            }).then(function(html) {
+                if (asked === edits) takeFigures(new DOMParser().parseFromString(html, 'text/html'));
+            }).catch(function() {});
+        }
+
+        function takeFigures(page) {
+            var shown = document.querySelector('.fm-sol-nums'), fresh = page.querySelector('.fm-sol-nums');
+            if (!fresh) return;
+            if (fresh.dataset.worn !== shown.dataset.worn) return;
+            fadeFigures(false);
+            function put(selector, add) {
+                var old = $(selector), now = $(page).find(selector);
+                if (old.length === 1 && now.length === 1) old.replaceWith(now);
+                else {
+                    old.remove();
+                    add(now);
+                }
+            }
+            function addCard(card) { card.appendTo($('.solution-table tr').first()); }
+            put('.fm-sol-num-big', function(nums) { nums.prependTo(shown); });
+            put('.solution-best-turn-row, .solution-build-score-row', function(rows) {
+                rows.insertBefore($('.fm-stat-group').first());
+            });
+            ['.fm-sol-turn', '.fm-sol-crit', '.fm-sol-why'].forEach(function(selector) { put(selector, addCard); });
+            put('.solution-aim, .solution-aim-note', function(note) { note.insertBefore('.solution-table'); });
+            var entries = $(page).find('.solution-history-entry-main');
+            $('.solution-history-entry-main').each(function(index) {
+                $(this).children('.solution-history-entry-score').remove();
+                $(this).append(entries.eq(index).children('.solution-history-entry-score'));
+            });
+            if (window.fillHistoryScores) window.fillHistoryScores();
+            if (window.linkSpellTipPanels) window.linkSpellTipPanels();
+        }
+
         var sheetAsked = false, copyWaits = false;
 
         function sheetSettled() {
@@ -2477,6 +2521,7 @@
 
         function askSheet() {
             if (Object.keys(savingOverrides).length) return;
+            askFigures();
             if (Object.keys(overridesToSend).length) {
                 sheetSettled();
                 return;
@@ -2601,9 +2646,26 @@
 
             changePiece = function(url, data, failed, success) {
                 slotWrites++;
-                if (!afterSlotWrites) afterSlotWrites = function() { location.reload(); };
+                if (!afterSlotWrites) afterSlotWrites = function() { keepKeyboardSlot(data.slot); location.reload(); };
                 postSlotChange(url, data, success).fail(failed).always(slotWriteFinished);
             };
+
+            var KEYBOARD_SLOT_KEY = 'fm_keyboard_slot_{{char_id}}';
+
+            function keepKeyboardSlot(slot) {
+                try {
+                    if (document.activeElement.matches(':focus-visible')) sessionStorage.setItem(KEYBOARD_SLOT_KEY, slot);
+                } catch (e) {}
+            }
+
+            function returnToKeyboardSlot() {
+                try {
+                    var kept = sessionStorage.getItem(KEYBOARD_SLOT_KEY);
+                    sessionStorage.removeItem(KEYBOARD_SLOT_KEY);
+                    var piece = kept && document.getElementById('item-container-' + kept);
+                    if (piece) piece.querySelector('.solution-item-switch-button, .solution-item-add-button').focus();
+                } catch (e) {}
+            }
 
             function postSlotChange(url, data, success) {
                 return $.post({url: apiBase + url, data: data, success: success, timeout: 30000}).fail(function() {
@@ -2844,6 +2906,7 @@
             $(".solution-additions").click(function(e) {
                 e.stopPropagation();
             });
+            returnToKeyboardSlot();
             try {
                 var lockRemoved = sessionStorage.getItem(LOCK_REMOVED_KEY);
                 sessionStorage.removeItem(LOCK_REMOVED_KEY);
@@ -2904,7 +2967,6 @@
             setExternalImage();
         });
         
-        // Vote function for likes and favorites
         function voteBuild(buildId, voteType) {
             var button = voteType === 'like' ? $('#like_button') : $('#favorite_button');
             var textSpan = voteType === 'like' ? $('#like_text') : $('#favorite_text');
@@ -2928,10 +2990,10 @@
                         
                         if (voteType === 'like') {
                             textSpan.text(isVoted ? "{% trans 'Like' %}" : "{% trans 'Unlike' %}");
-                            countSpan.text(response.like_count);
+                            countSpan.text((window.groupedFigure || String)(response.like_count));
                         } else {
                             textSpan.text(isVoted ? "{% trans 'Favorite' %}" : "{% trans 'Unfavorite' %}");
-                            countSpan.text(response.favorite_count);
+                            countSpan.text((window.groupedFigure || String)(response.favorite_count));
                         }
                     }
                 },
@@ -2944,7 +3006,6 @@
             });
         }
 
-        // Post a new comment on this shared build
         function postComment(event) {
             event.preventDefault();
             var $form = $('#comment_form');
@@ -2967,8 +3028,8 @@
                 },
                 success: function(response) {
                     if (response.success) {
-                        appendComment(response.comment);
                         if ($textarea.val() === draft) $textarea.val('');
+                        if (appendComment(response.comment) === false) return;
                         var count = parseInt($('#comments_count').text(), 10) || 0;
                         $('#comments_count').text(count + 1);
                         $('#comments_empty').hide();
@@ -2987,6 +3048,7 @@
         }
 
         function appendComment(comment) {
+            if ($('.comment-item[data-comment-id="' + comment.id + '"]').length) return false;
             var $li = $('<li>').addClass('comment-item').attr('data-comment-id', comment.id);
             var $meta = $('<div>').addClass('comment-meta');
             var profileUrl = '{{ api_base }}/user/' + encodeURIComponent(comment.author) + '/';
@@ -3081,11 +3143,16 @@
         });
 
         function addBuildTag(name, draft) {
+            var sent = name.toLowerCase();
+            var onTheirWay = addBuildTag.onTheirWay = addBuildTag.onTheirWay || {};
+            if (onTheirWay[sent]) return;
+            onTheirWay[sent] = true;
             $.ajax({
                 url: apiBase + '/addtag/{{ char_id }}/',
                 type: 'POST',
                 data: { 'tag': name, 'csrfmiddlewaretoken': '{{ csrf_token }}' },
                 success: function(resp) {
+                    delete onTheirWay[sent];
                     if (resp.success) {
                         var $chip = $('<span>').addClass('build-tag-chip')
                             .attr('data-tag-id', resp.tag.id);
@@ -3093,13 +3160,15 @@
                             .text(resp.tag.display_name);
                         $chip.append($link);
                         var $btn = $('<button type="button">').addClass('build-tag-remove')
-                            .attr('data-tag-id', resp.tag.id).text('×');
+                            .attr({'data-tag-id': resp.tag.id, title: "{% trans 'Remove tag' %}",
+                                   'aria-label': "{% trans 'Remove tag' %} " + resp.tag.display_name}).text('×');
                         $chip.append(' ').append($btn);
                         $('#char_tags_box .build-tag-add').before($chip);
                         if ($('#char_tag_input').val() === draft) $('#char_tag_input').val('');
                     }
                 },
                 error: function(xhr) {
+                    delete onTheirWay[sent];
                     alert('{{ _("Error")|escapejs }}: ' + (xhr.responseJSON && xhr.responseJSON.error
                         ? xhr.responseJSON.error
                         : '{{ _("Unknown error")|escapejs }}'));
@@ -3227,7 +3296,7 @@
                         .css({display: 'flex', gap: '10px', padding: '4px 2px',
                               'border-top': '1px solid rgba(128,128,128,0.25)'})
                         .append($name)
-                        .append($('<span></span>').css('font-weight', '700').text('×' + ing.quantity))
+                        .append($('<span></span>').css('font-weight', '700').text('×' + (window.groupedFigure || String)(ing.quantity)))
                         .appendTo($list);
                 });
             }).fail(function() {

@@ -38,7 +38,6 @@ class TheSitemapWaitsForTheIndexTests(TestCase):
                          % annonces)
 
     def test_the_page_joins_the_sitemap_by_itself_once_the_index_exists(self):
-        """And it joins without anybody having to remember to add it."""
         self._un_rang()
         plan = self._plan()
         manquantes = [a for a in ADRESSES if a not in plan]

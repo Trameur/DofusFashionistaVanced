@@ -28,7 +28,7 @@ class DotNameLinkTests(_Doors):
         response = self.client.get(path, HTTP_USER_AGENT=A_READER)
         self.assertEqual(200, response.status_code, path)
         return [link for link in re.findall(r'href="([^"]*)"', response.content.decode())
-                if self.live_code in link]
+                if self.live_code in link.split('?')[0]]
 
     def test_every_page_links_an_address_without_dot_segments(self):
         UserFollow.objects.create(follower=self.stranger, followed=self.owner)

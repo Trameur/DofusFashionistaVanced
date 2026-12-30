@@ -17,6 +17,7 @@
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 import json
+import html
 from collections import Counter
 import jsonpickle
 import math
@@ -29,16 +30,16 @@ from fashionistapulp.fashion_util import strip_accents
 from django.http import HttpResponseBadRequest
 from django.views.decorators.http import require_POST
 
-from chardata.inventory_solver import get_effective_stat_overrides
+from chardata.inventory_solver import get_effective_stat_overrides, read_solution_rolls
 from chardata.dracorune_locks import record_lock
-from chardata import piece_additions
+from chardata import piece_additions, worn_additions
 from chardata.lock_forbid import get_every_excluded_row, get_inclusions_dict, the_build_can_wear
 from chardata.min_stats import get_min_stats_digested_by_key
 from chardata.own_value import swap_values, weights_input
 from chardata.solution import get_solution, set_solution
 from chardata.image_store import get_image_url
 from chardata.item_sources import attach_acquisition, get_source_ankama_ids, source_id
-from chardata.solution_result import evolve_result_item, AttributeLine
+from chardata.solution_result import evolve_result_item, item_stats_with_exos, AttributeLine
 from chardata.spell_combo import crit_chance
 from static_s3.templatetags.static_s3 import static
 from chardata.build_saves import locks_the_build
@@ -47,14 +48,13 @@ from chardata.util import get_char_or_raise, HttpResponseText, HttpResponseJson,
 from fashionistapulp.dofus_constants import STAT_ORDER, SLOT_NAME_TO_TYPE, calculate_damage,\
     DAMAGE_TYPES, NEUTRAL, ELEMENT_KEY_TO_NAME, slots_for
 from fashionistapulp import dracorune_terms, dracorunes, weapon_forge
-from fashionistapulp.model import dracorune_signature, readable_runes
+from fashionistapulp.model import ADDITION_BANS, BANNED_TRANSCENDENCE, dracorune_signature, readable_runes
 from fashionistapulp.modelresult import ModelResultItem
 from fashionistapulp.structure import (fits_the_class, fits_the_level,
                                        fits_the_wearer, get_structure)
-from fashionistapulp.temporix import as_worn, temporix_only_item_ids
+from fashionistapulp.temporix import as_worn, temporix_only_item_ids, version_has_temporix
 from fashionistapulp.translation import get_supported_language
 from chardata.temporix_mode import solution_uses_temporix
-from django.utils.html import escape
 from django.utils.translation import gettext as _
 
 
@@ -69,7 +69,7 @@ def _picker_temporix(char):
 
 def _worn_in_picker(char, structure, item, overrides):
     """The candidate as this build would wear it: shiny on a TemporiX build."""
-    if not _picker_temporix(char):
+    if not version_has_temporix(char.game_version) or not _picker_temporix(char):
         return item
     overridden = bool(overrides) and item is not None and item.id in overrides
     return as_worn(item, structure, {'temporix': True}, overridden=overridden)
@@ -152,33 +152,30 @@ def _parse_stat_filters(request):
     return [{'key': stat_key, 'min': highest[stat_key]} for stat_key in sorted(highest)]
 
 
-def _get_item_stats_by_key(item):
-    structure = get_structure()
-    normalized_item = item
-    if item.name in structure.or_items:
-        normalized_item = structure.get_or_item_by_name(item.name)[0]
-    stats_by_key = {}
-    for stat_id, stat_value in normalized_item.stats:
-        stat_obj = structure.get_stat_by_id(stat_id)
-        if stat_obj is not None:
-            stats_by_key[stat_obj.key] = stat_value
-    return stats_by_key
+def _pieces(structure, items):
+    """The items with each either/or entry replaced by the pieces it stands for."""
+    return [piece for item in items
+            for piece in structure.get_or_item_by_name(item.name) or (item,)]
 
 
-def _apply_stat_filters(items, stat_filters):
-    if not stat_filters:
-        return items
-    filtered = []
-    for item in items:
-        stats_by_key = _get_item_stats_by_key(item)
-        include = True
-        for stat_filter in stat_filters:
-            if stats_by_key.get(stat_filter['key'], 0) < stat_filter['min']:
-                include = False
-                break
-        if include:
-            filtered.append(item)
-    return filtered
+def _shown_lines(char, structure, item, overrides, dracorune=None, delta=()):
+    """{stat key: value} on the item's card, None when its rolls leave no room for the Dracorune, whose changes are delta."""
+    worn = _worn_in_picker(char, structure, item, overrides)
+    if not (overrides and item.id in overrides):
+        lines = {}
+        for stat_id, value in (*worn.stats, *delta):
+            stat = structure.get_stat_by_id(stat_id)
+            if stat is not None:
+                lines[stat.key] = lines.get(stat.key, 0) + value
+        return lines
+    card = ModelResultItem(worn, overrides, dracorune)
+    if dracorune is not None and card.dracorune is None:
+        return None
+    return item_stats_with_exos(card.stats, card.exo_overrides)
+
+
+def _meets_filters(lines, stat_filters):
+    return all(lines.get(wanted['key'], 0) >= wanted['min'] for wanted in stat_filters)
 
 
 #: Past this many items only the best ones on their own stats are ordered on the set
@@ -186,7 +183,7 @@ MOST_ORDERED_ON_THE_SET = 1000
 
 
 def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
-                 set_context=None, set_value=None):
+                 set_context=None, set_value=None, overrides=None):
     """The items by score, counting set bonuses (set_context) and the set's worth (set_value)."""
     structure = get_structure()
     items = structure.get_unique_items_by_type_and_level(item_type, char.level)
@@ -194,7 +191,9 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
     if search_term:
         items = [i for i in items if _item_contains_term(i, re.sub(r'\W+', '', search_term))]
     items = [i for i in items if _hide_removed_item(i)]
-    items = _apply_stat_filters(items, stat_filters or [])
+    if stat_filters:
+        items = [piece for piece in _pieces(structure, items)
+                 if _meets_filters(_shown_lines(char, structure, piece, overrides), stat_filters)]
     weights = read_char_blob(char.stats_weight, {}, 'stats_weight', char)
 
     def score_of(item):
@@ -208,8 +207,7 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
         if len(items) > MOST_ORDERED_ON_THE_SET:
             items = sorted(items, key=score_of, reverse=True)
             items, others = items[:MOST_ORDERED_ON_THE_SET], items[MOST_ORDERED_ON_THE_SET:]
-        items = [piece for item in items
-                 for piece in structure.get_or_item_by_name(item.name) or (item,)]
+        items = _pieces(structure, items)
         score_of = set_value
     if runes is None:
         return sorted(items, key=score_of, reverse=True) + others
@@ -219,7 +217,8 @@ def _order_items(item_type, char, search_term, stat_filters=None, runes=None,
         score = score_of(item)
         rows.append((score, item))
         best = _best_variant(structure, item, weights, runes, signature)
-        if best is not None and _copy_passes(structure, item, best[2], stat_filters):
+        if best is not None and _copy_passes(char, structure, item, best, runes,
+                                             stat_filters, overrides):
             copy_score = score + best[1] if set_value is None else set_value(item, (best[0], runes))
             if copy_score > score:
                 rows.append((copy_score, DracoruneCopy(item, best[0])))
@@ -316,16 +315,12 @@ def _best_variant(structure, item, weights, runes, signature):
     return best
 
 
-def _copy_passes(structure, item, delta, stat_filters):
-    """Whether the item's lines moved by the variant delta still meet every stat filter."""
+def _copy_passes(char, structure, item, best, runes, stat_filters, overrides):
+    """Whether the lines of the item with its best Dracorune still meet every stat filter."""
     if not stat_filters:
         return True
-    lines = _get_item_stats_by_key(item)
-    for stat_id, change in delta:
-        stat = structure.get_stat_by_id(stat_id)
-        if stat is not None:
-            lines[stat.key] = lines.get(stat.key, 0) + change
-    return all(lines.get(wanted['key'], 0) >= wanted['min'] for wanted in stat_filters)
+    lines = _shown_lines(char, structure, item, overrides, (best[0], runes), best[2])
+    return lines is not None and _meets_filters(lines, stat_filters)
 
 
 def _swap_dracorunes(request):
@@ -437,9 +432,10 @@ def _owned_item_ids(request, char):
     if not request.user.is_authenticated or char.owner_id != request.user.id:
         return None
     from chardata.models import InventoryItem
-    return set(InventoryItem.objects.filter(
+    current_id = get_structure(char.game_version).current_item_id
+    return {current_id(item_id) for item_id in InventoryItem.objects.filter(
         folder__user=request.user,
-        folder__game_version=char.game_version).values_list('item_id', flat=True))
+        folder__game_version=char.game_version).values_list('item_id', flat=True)}
 
 def _is_owned(structure, item, owned_ids):
     if item.id in owned_ids:
@@ -449,18 +445,21 @@ def _is_owned(structure, item, owned_ids):
                    for variant in structure.get_or_item_by_name(item.name))
     return False
 
-def _order_by_hits(item_type, char, search_term, stat_filters=None):
+def _order_by_hits(item_type, char, search_term, stat_filters=None, overrides=None):
     structure = get_structure()
     items = structure.get_unique_items_by_type_and_level(item_type, char.level)
     search_term = strip_accents((search_term or '').lower())
     if search_term:
         items = [i for i in items if _item_contains_term(i, re.sub(r'\W+', '', search_term))]
-    items = [i for i in items if _hide_removed_item(i)]
-    items = _apply_stat_filters(items, stat_filters or [])
+    items = _pieces(structure, [i for i in items if _hide_removed_item(i)])
+    if stat_filters:
+        items = [item for item in items
+                 if _meets_filters(_shown_lines(char, structure, item, overrides), stat_filters)]
     solution = get_solution(char)
     if solution is None:
         return items
-    sorted_items = sorted(items, key=lambda item: _get_weapon_rate(item, char, solution), reverse=True)
+    sorted_items = sorted(items, key=lambda item: _get_weapon_rate(item, char, solution, overrides),
+                          reverse=True)
     return sorted_items
 
 def _item_contains_term(item, search_term):
@@ -487,17 +486,44 @@ def _rate(structure, item, weights):
             rating += stat[1] * weights[structure.get_stat_by_id(stat[0]).key]
     return rating
     
-def _switch(result, item, slot, stat_overrides, dracorune):
-    """result.switch_item, given the Dracorune only when there is one."""
-    if dracorune is None:
-        return result.switch_item(item, slot, stat_overrides)
-    return result.switch_item(item, slot, stat_overrides, dracorune=dracorune)
+def _kept_additions(char, result, item, slot, stat_overrides, dracorune):
+    """(transcendence rune, exo) the piece worn in slot keeps when the same item is chosen again."""
+    same = next((worn for worn in result.item_list
+                 if worn.item_added and worn.id == item.id and worn.slot == slot), None)
+    exo = same.assumed_exo if same is not None and result.exos_are_placed else None
+    if same is None or not (same.transcendence_rune or exo):
+        return None, None
+    structure = get_structure(char.game_version)
+    rolled = {structure.get_stat_by_id(stat_id).key: value
+              for stat_id, value in (stat_overrides or {}).get(item.id, {}).items()
+              if structure.get_stat_by_id(stat_id) is not None}
+    if same.transcendence_rune:
+        bans = piece_additions.valid_bans(piece_additions.stored(char, ADDITION_BANS), char.game_version)
+        if BANNED_TRANSCENDENCE in bans.get(item.id, ()):
+            return None, None
+        return worn_additions.rune_for(char.game_version, item, same.transcendence_rune['id'], rolled,
+                                       dracorune[0] if dracorune else None), None
+    kept, _refused = worn_additions.held_by(char.game_version, item, {'exo': exo}, rolled, ())
+    return None, kept.get('exo')
+
+
+def _switch(result, item, slot, stat_overrides, dracorune, char=None):
+    """result.switch_item, given the Dracorune only when there is one; with char, the same item keeps its rune or exo."""
+    rune, exo = (_kept_additions(char, result, item, slot, stat_overrides, dracorune)
+                 if char is not None else (None, None))
+    additions = {'dracorune': dracorune, 'transcendence': rune}
+    worn = result.switch_item(item, slot, stat_overrides,
+                              **{name: value for name, value in additions.items() if value is not None})
+    if exo and not worn.holds_an_over() and not worn.exo_overrides:
+        worn.assumed_exo = exo
+        result.calculate_stats()
+    return worn
 
 def check_if_violates(item, slot, char, stat_overrides=None, dracorune=None):
     result = get_solution(char)
     if result is None:
         return []
-    _switch(result, item, slot, stat_overrides, dracorune)
+    _switch(result, item, slot, stat_overrides, dracorune, char)
     minimums = get_min_stats_digested_by_key(char)
     violations = result.get_all_project_violations(item.type, minimums)
     for worn in result.item_list:
@@ -521,13 +547,17 @@ def get_items_of_type(request, char_id):
     itype = SLOT_NAME_TO_TYPE[slot]
     structure = get_structure()
     runes = _swap_runes(char, slot, 'true') if _swap_dracorunes(request) else None
+    read_solution_rolls(char)
+    effective_overrides = get_effective_stat_overrides(char) or None
     
     cache_key = get_picker_cache_key(
         char, structure.get_type_id_by_name(itype), search_term, 'add',
-        jsonpickle.encode(stat_filters, unpicklable=False), runes is not None)
+        jsonpickle.encode(stat_filters, unpicklable=False), runes is not None,
+        False, (slot, effective_overrides) if stat_filters else None)
     items = _kept_list(cache_key, structure)
     if items is None:
-        items = _order_items(itype, char, search_term, stat_filters, runes)
+        items = _order_items(itype, char, search_term, stat_filters, runes,
+                             overrides=effective_overrides)
     _keep_list(cache_key, items)
 
     owned_ids = _owned_item_ids(request, char)
@@ -544,8 +574,6 @@ def get_items_of_type(request, char_id):
 
     max_page = math.ceil(len(items) / 10.0)
     items_to_return = items[(page - 1) * 10 : page * 10]
-
-    effective_overrides = get_effective_stat_overrides(char) or None
 
     itemResults = []
     for item in items_to_return:
@@ -605,6 +633,7 @@ def get_items_to_exchange(request, char_id):
     runes = (_swap_runes(char, slot, order_by_stats)
              if _swap_dracorunes(request) else None)
     set_bonuses = _counts_set_bonuses(request, char, slot, order_by_stats)
+    read_solution_rolls(char)
     effective_overrides = get_effective_stat_overrides(char) or None
     by_hits = slot == 'weapon' and order_by_stats == 'false'
     on_the_set = bool(char.minimal_solution) and not by_hits
@@ -612,19 +641,19 @@ def get_items_to_exchange(request, char_id):
     cache_key = get_picker_cache_key(
         char, item_type, search_term, order_by_stats,
         jsonpickle.encode(stat_filters, unpicklable=False), runes is not None,
-        set_bonuses, (slot, effective_overrides) if on_the_set else None)
+        set_bonuses, (slot, effective_overrides) if on_the_set or by_hits else None)
     items_to_exchange = _kept_list(cache_key, structure)
 
     if items_to_exchange is None:
         if by_hits:
             items_to_exchange = _order_by_hits(structure.get_type_name_by_id(item_type), char,
-                                                                                             search_term, stat_filters)
+                                                                                             search_term, stat_filters, effective_overrides)
         else:
             items_to_exchange = _order_items(structure.get_type_name_by_id(item_type), char,
                                              search_term, stat_filters, runes,
                                              _set_context(char, slot) if set_bonuses else None,
                                              _set_value(char, slot, set_bonuses, effective_overrides)
-                                             if on_the_set else None)
+                                             if on_the_set else None, effective_overrides)
     _keep_list(cache_key, items_to_exchange)
 
     owned_ids = _owned_item_ids(request, char)
@@ -779,9 +808,12 @@ def switch_item(request, char_id):
         if not dracorune_terms.offers(item, key, structure, runes):
             return HttpResponseBadRequest()
         dracorune = (key, runes)
+    read_solution_rolls(char)
     result = get_solution(char)
+    if result is None:
+        return HttpResponseBadRequest()
     worn = _switch(result, item, slot,
-                   get_effective_stat_overrides(char) or None, dracorune)
+                   get_effective_stat_overrides(char) or None, dracorune, char)
     if dracorune is not None and worn.dracorune is None:
         return HttpResponseBadRequest()
     set_solution(char, result)
@@ -801,6 +833,8 @@ def remove_item(request, char_id):
         return HttpResponseBadRequest()
 
     result = get_solution(char)
+    if result is None:
+        return HttpResponseBadRequest()
     result.switch_item(None, slot)
     set_solution(char, result)
     remove_cache_for_char(char_id)
@@ -813,7 +847,7 @@ def _get_difference(item, slot, char, stat_overrides=None, dracorune=None):
     if result is None:
         return []
     current_stats = result.stats_total.copy()
-    _switch(result, item, slot, stat_overrides, dracorune)
+    _switch(result, item, slot, stat_overrides, dracorune, char)
     new_stats = result.stats_total.copy()
 
     difference = {}
@@ -925,7 +959,9 @@ def _get_weapon_info(weapon, char, stat_overrides=None, dracorune=None):
     weapon_info = {}
     structure = get_structure()
     result = get_solution(char)
-    result_item = _switch(result, weapon, 'weapon', stat_overrides, dracorune)
+    if result is None:
+        return weapon_info
+    result_item = _switch(result, weapon, 'weapon', stat_overrides, dracorune, char)
     new_stats = result.stats_total.copy()
     weapon_obj = _weapon_of(structure, weapon)
     if weapon_obj is None:
@@ -940,7 +976,7 @@ def _get_weapon_info(weapon, char, stat_overrides=None, dracorune=None):
     forge_item = (weapon_forge.item_name(structure.game_version, 'damage', damage[0],
                                          damage[1], get_supported_language())
                   if damage and damage[0] == element else None)
-    weapon_info['forge_item'] = escape(forge_item) if forge_item else None
+    weapon_info['forge_item'] = html.escape(forge_item) if forge_item else None
         
     calculated_damage = {}
     for elementnew in DAMAGE_TYPES:

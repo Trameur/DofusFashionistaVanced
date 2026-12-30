@@ -18,7 +18,7 @@ import json
 import pickle
 from chardata.char_blobs import read_char_blob
 
-from chardata.inventory_solver import get_inventory_mode
+from chardata.inventory_solver import get_inventory_solver_settings
 from chardata.lock_forbid import add_items_to_exclusions, remove_items_from_exclusions
 from chardata.options import get_options, set_options, DOFUS_OPTIONS,\
     get_dofus_not_for_char, get_available_options
@@ -53,36 +53,33 @@ def parse_inventory_options(request, char, options):
     if mode not in ('all', 'mixed', 'only'):
         mode = 'all'
     folder_id = safe_int(request.POST.get('inventory_folder'), None)
+    owned = request.user.is_authenticated and char.owner_id == request.user.pk
     if folder_id is not None:
         from chardata.models import InventoryFolder
-        owned = (request.user.is_authenticated and
-                 InventoryFolder.objects.filter(
-                     id=folder_id, user=request.user,
-                     game_version=char.game_version).exists())
-        if not owned:
+        if not owned or not InventoryFolder.objects.filter(
+                id=folder_id, user=request.user, game_version=char.game_version).exists():
             folder_id = None
-    if folder_id is None:
+    if folder_id is None and not (owned and mode == 'only'):
         mode = 'all'
     options['inventory_mode'] = mode
     options['inventory_folder'] = folder_id
 
 
 def inventory_source_context(request, char):
-    """Template context for the shared item-source widget."""
-    options = read_char_blob(char.options, {}, 'options', char)
+    mode, folder = get_inventory_solver_settings(char)
     return {
         'inventory_folders': _inventory_folders_for(request, char),
-        'inventory_mode': get_inventory_mode(options),
-        'selected_inventory_folder': options.get('inventory_folder'),
+        'inventory_mode': mode,
+        'selected_inventory_folder': folder.id if folder else None,
     }
 
 
 def options_state(char):
-    """The options the page replays, with the item source read as the solver reads it."""
+    """The options the page replays, with the item source as the solver reads it."""
     state = get_options(char)
     saved = read_char_blob(char.options, {}, 'options', char)
-    state['inventory_mode'] = get_inventory_mode(saved)
-    state['inventory_folder'] = saved.get('inventory_folder')
+    state['inventory_mode'], folder = get_inventory_solver_settings(char)
+    state['inventory_folder'] = folder.id if folder else None
     state[TURN_REACH] = turn_reach(char)
     state[TURN_DISTANCE] = (read_distance(saved.get(TURN_DISTANCE), char.game_version)
                             or MIN_DISTANCE)
@@ -121,7 +118,7 @@ def store_posted_options(request, char, keys=None):
 
 
 def apply_posted_dofus(request, char, level=None):
-    """Forbids each Dofus whose box was not posted and allows the others, leaving the ones above the level alone."""
+    """Forbids each Dofus whose box was not posted and allows the others, leaving those above the level alone."""
     too_high = get_dofus_not_for_char(char, level)
     forbidden_dofus = []
     allowed_dofus = []
@@ -152,8 +149,7 @@ def parse_options_post(request, char=None):
     options['rhineetle'] = request.POST.get('rhineetle', None) == 'on'
     options['prysmaradite'] = request.POST.get('prysmaradite', None) == 'on'
     options['trophies'] = request.POST.get('trophies', None) == 'on'
-    # Both pages that post here show the TemporiX box wherever the version
-    # has the mode; elsewhere the key is left alone.
+    # The box is on both pages that post here, but only where the version has the mode
     if get_available_options().get('temporix'):
         options['temporix'] = request.POST.get('temporix', None) == 'on'
         
@@ -201,7 +197,7 @@ def parse_options_post(request, char=None):
 
 
 def posted_turn_choice(post, char):
-    """The Best turn reach keys a posted form stores, the same from the options page and the setup page."""
+    """The Best turn reach keys a posted form stores, for the options page and the setup page."""
     choice = {}
     reach = _posted_turn_reach(post, char)
     if reach is not None:
@@ -213,7 +209,7 @@ def posted_turn_choice(post, char):
 
 
 def turn_reach_choice(char, game_version):
-    """What the Best turn reach control shows for the build, None where the version does not offer it."""
+    """What the Best turn reach control shows, None where the version does not offer it."""
     if not reach_offered(game_version):
         return None
     saved = read_char_blob(char.options, {}, 'options', char) if char.options else {}
@@ -225,7 +221,7 @@ def turn_reach_choice(char, game_version):
 
 
 def _posted_turn_reach(post, char):
-    """The posted mode, None when nothing is to be stored: Mixed on a build that never chose one."""
+    """The posted mode, None when nothing is to be stored, as Mixed on a build that never chose one."""
     reach = post.get(TURN_REACH)
     if reach not in REACHES or not reach_offered(getattr(char, 'game_version', None)):
         return None
@@ -236,7 +232,7 @@ def _posted_turn_reach(post, char):
 
 
 def _posted_turn_distance(post, char):
-    """The posted distance, None when nothing is to be stored: outside Ranged, out of bounds, or the default on a build that never chose one."""
+    """The posted distance, None when nothing is to be stored, as the default on a build that never chose one."""
     version = getattr(char, 'game_version', None)
     if post.get(TURN_REACH) != RANGED or not distance_offered(version):
         return None
@@ -250,7 +246,7 @@ def _posted_turn_distance(post, char):
 
 
 def _posted_exo_placement(post, available, char):
-    """Where the build's exos go, None when nothing is to be stored: not offered, not posted, or on a piece for a build that never chose."""
+    """Where the build's exos go, None when nothing is to be stored, as on a piece for a build that never chose."""
     value = post.get(EXO_PLACEMENT_OPTION)
     if not available.get('exo_placed') or value not in EXO_PLACEMENTS:
         return None
@@ -261,7 +257,7 @@ def _posted_exo_placement(post, available, char):
 
 
 def _posted_dracorunes(post, slots, char):
-    """The runes the build allows, None when nothing is to be stored: a build that never set the option keeps its options as they are."""
+    """The runes the build allows, None to leave a build that never set the option as it is."""
     if not slots or 'dracorunes' not in post:
         return None
     count = min(max(safe_int(post.get('dracorunes'), 0), 0), slots)
@@ -272,7 +268,7 @@ def _posted_dracorunes(post, slots, char):
 
 
 def _posted_transcendence(post, slots, char):
-    """The transcendence runes the build allows, None when nothing is to be stored: a build that never set the option keeps its options as they are."""
+    """The transcendence runes the build allows, None to leave a build that never set the option as it is."""
     if not slots or TRANSCENDENCE_OPTION not in post:
         return None
     count = min(max(safe_int(post.get(TRANSCENDENCE_OPTION), 0), 0), slots)

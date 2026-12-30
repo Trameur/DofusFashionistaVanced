@@ -742,8 +742,8 @@ class AGuardedBuildSearchesOnWithItsSafeguardTests(_FlowMixin, TestCase):
             self.search_on(char, _outcome(self.other_hat, 1030.0, 1040.0, start=1000.0))
         self.assertEqual((1500.0, 2500.0), (self.minimal(char).guard['kept'],
                                             self.minimal(char).guard['other_kept']))
-        self.assertIn('This set trails the balanced build on both counts: best turn 2500 '
-                      'against 3000, effective HP 1500 against 2000.', self.page(char))
+        self.assertIn('This set trails the balanced build on both counts: best turn 2,500 '
+                      'against 3,000, effective HP 1,500 against 2,000.', self.page(char))
 
 
 class ASearchThatReadItsPricesOnAFirstSetGivesNoGapTests(_FlowMixin, TestCase):

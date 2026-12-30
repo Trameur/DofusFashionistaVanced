@@ -10,4 +10,4 @@ class AnUnmetMinimumSpeaksOfTheBuildTests(SimpleTestCase):
     def test_the_owner_of_the_minimum_is_the_build_in_each_language(self):
         for language in ('en', 'fr', 'es', 'pt', 'de'):
             with self.subTest(language=language), translation.override(language):
-                self.assertEqual('build', _('project').lower())
+                self.assertRegex(_('project').lower(), r'\bbuild$')

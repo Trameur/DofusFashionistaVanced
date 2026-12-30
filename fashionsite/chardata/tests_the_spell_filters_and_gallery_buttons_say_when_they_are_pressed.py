@@ -64,7 +64,7 @@ class PressedButtonTests(SimpleTestCase):
         source = scripts._read('templates', 'chardata', 'shared_builds.html')
         self.assertEqual([[False, 'false', 0], [True, 'true', 1], [True, 'true', 1],
                           [False, 'false', 0]], self._node(scripts._function(source, 'vote') + """
-            var reply, count = 0;
+            var reply, count = 0, window = {groupedFigure: n => n};
             var button = {active: false, pressed: 'false', prop() {},
                 hasClass() { return this.active; },
                 toggleClass() { this.active = !this.active; return this; },

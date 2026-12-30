@@ -12,7 +12,8 @@ import sqlite3
 
 from chardata.char_blobs import read_char_blob
 from chardata.encyclopedia_view import (_INGREDIENT_ICON_DIRS, _ingredient_icon_ids,
-                                        _ingredient_icon_url, _resource_names_by_key)
+                                        _ingredient_icon_url, _normalized_text,
+                                        _resource_names_by_key)
 from chardata.lock_forbid import get_inclusions_dict
 from chardata.options import set_setup_choices
 from chardata.recipe_util import _LOCAL_INGREDIENT_TYPES, MAX_SUBRECIPE_DEPTH
@@ -287,5 +288,5 @@ def ban_state(char, structure, language, locked_ids=None):
             'count': len(pieces),
             'image_url': (_ingredient_icon_url(game_version, int(key.split(':')[0]))
                           if _has_icon(game_version, key) else None)})
-    rows.sort(key=lambda row: (row['name'].casefold(), row['key']))
+    rows.sort(key=lambda row: (_normalized_text(row['name']), row['key']))
     return rows, len(everything)

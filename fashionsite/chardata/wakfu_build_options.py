@@ -13,6 +13,7 @@ import json
 import pickle
 
 from django.db import transaction
+from django.utils.translation import gettext_lazy
 
 from chardata.char_blobs import read_char_blob
 from chardata.data_versions import current_data_version
@@ -54,6 +55,8 @@ APTITUDES, COMPANION, RUNES, STATE, MINIMUMS, RARITY, LOCKED, LOCK_CLASH, LOWEST
     'lowest_level')
 CODES = (CLASS, LEVEL, ROLE, REACH, ELEMENTS, ROLE_UNREADABLE, APTITUDES, COMPANION, RUNES,
          STATE, MINIMUMS, RARITY, LOCKED, LOCK_CLASH, LOWEST_LEVEL)
+WORN_WITH_TEXT = gettext_lazy('%(piece)s is only worn with %(other)s: you cannot lock the first '
+                              'and forbid the second.')
 
 
 class WakfuChoiceError(ValueError):
@@ -283,6 +286,20 @@ def rarities_out(choices):
                                         if name in named}
 
 
+def locked_items(structure, choices):
+    """Ids of the locked pieces and of the ones the game wants worn with them."""
+    locked = {ident for ident, _position in choices.locked}
+    return locked.union(*(getattr(structure.get_item_by_id(ident), 'worn_with', ())
+                          for ident in locked))
+
+
+def locks_missing_a_forbidden(structure, choices):
+    """[(locked id, forbidden id)] of the locks only worn with a piece the player forbids."""
+    items = (structure.get_item_by_id(ident) for ident, _position in choices.locked)
+    return [(item.id, other) for item in items if item is not None and not item.removed
+            for other in getattr(item, 'worn_with', ()) if other in choices.forbidden]
+
+
 def forbidden_items(structure, choices):
     """Item ids the solver may not pick; a lock outranks a rarity or a level, never the player's forbid."""
     out = rarities_out(choices) - {LEGACY_RARITY}
@@ -293,7 +310,7 @@ def forbidden_items(structure, choices):
     found = {item.id for item in structure.get_items_list()
              if item.rarity in out or flags.intersection(item.flags or ())
              or (item.level < choices.min_item_level and item.type not in companions)}
-    found -= {ident for ident, _position in choices.locked}
+    found -= locked_items(structure, choices)
     return tuple(sorted(found | set(choices.forbidden)))
 
 
@@ -377,7 +394,8 @@ def lock_clash(structure, level, choices):
     """The ids of the fewest locked pieces the solver refuses on this character, () when it takes all."""
     def refused(locks):
         try:
-            WakfuBuild(structure, level, {}, locked=locks, class_id=choices.class_id, state=state)
+            WakfuBuild(structure, level, {}, choices.forbidden, locked=locks,
+                       class_id=choices.class_id, state=state)
         except ValueError:
             return True
         return False

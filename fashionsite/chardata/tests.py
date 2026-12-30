@@ -516,8 +516,6 @@ class BreadcrumbJsonLdTests(SimpleTestCase):
     }
 )
 class PublicRouteSmokeTests(TestCase):
-    """Key public routes resolve and return the expected status codes."""
-
     def test_setup_links_the_class_guide(self):
         resp = self.client.get('/setup/')
         self.assertEqual(resp.status_code, 200)
@@ -680,7 +678,6 @@ class PublicRouteSmokeTests(TestCase):
         resp = self.client.get('/encyclopedia/', {'q': resource_row[0]})
         self.assertContains(resp, '/encyclopedia/resource/')
         self.assertNotContains(resp, LOCALIZED_UI['en']['no_results'])
-        # Nothing matches
         resp = self.client.get('/encyclopedia/', {'q': 'zzzznothingmatchesthis'})
         self.assertContains(resp, LOCALIZED_UI['en']['no_results'])
 
@@ -1243,7 +1240,7 @@ console.log(JSON.stringify({
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Gobball Set')
         self.assertNotContains(resp, 'Jellix Set')
-        self.assertContains(resp, 'property="og:image"')  # item-specific social preview
+        self.assertContains(resp, 'property="og:image"')
 
     def test_encyclopedia_title_carries_brand(self):
         resp = self.client.get('/encyclopedia/')
@@ -1395,7 +1392,7 @@ console.log(JSON.stringify({
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Set bonuses')
         self.assertContains(resp, '/encyclopedia/item/')
-        self.assertContains(resp, 'property="og:image"')  # set-specific social preview
+        self.assertContains(resp, 'property="og:image"')
         self.assertContains(resp, 'BreadcrumbList')
         legacy_resp = self.client.get('/encyclopedia/set/%s/' % target_id)
         self.assertEqual(legacy_resp.status_code, 301)
@@ -1823,8 +1820,6 @@ class VersionSwitcherPathTests(SimpleTestCase):
 
 
 class AdsDoNotDependOnTheLanguagePrefixTests(SimpleTestCase):
-    """ads() answers the same for a page in every language."""
-
     PAIRS = (('/', '/es/'),
              ('/encyclopedia/', '/es/encyclopedia/'),
              ('/guides/', '/fr/guides/'),
@@ -1850,8 +1845,6 @@ class AdsDoNotDependOnTheLanguagePrefixTests(SimpleTestCase):
 
 
 class VersionSwitcherInEveryLanguageTests(TestCase):
-    """Every link the switcher offers answers, in every language."""
-
     # Only /<language>/<version>/<path> resolves, not /<version>/<language>/
     HUBS = ('/', '/encyclopedia/', '/guides/')
     LANGUAGE_PREFIXES = ('', '/fr', '/es', '/pt', '/de')
@@ -2001,8 +1994,6 @@ class ResetMailThrottleTests(TestCase):
 
 
 class TheTurnPanelShowsTheWaitingRowTests(TestCase):
-    """The turn panel draws the conditional rows."""
-
     def test_the_panel_carries_the_block_and_hides_it_when_empty(self):
         from django.template import Context, Template
         from django.utils import translation
@@ -2114,8 +2105,6 @@ class ASpellThatPlacesAPusherTests(SimpleTestCase):
 
 
 class StrippingPushbackResistanceHelpsThePushTests(SimpleTestCase):
-    """Stripping the target's pushback resistance first makes a push hit harder."""
-
     def _steamer(self):
         from chardata.spell_combo import castable_spells
         from fashionistapulp.structure import (get_structure,
@@ -2402,8 +2391,6 @@ class Dofus2IsServedItsOwnSpellsTests(SimpleTestCase):
 
 
 class RetroBuffsBelongToTheCasterTests(SimpleTestCase):
-    """Retro spells that buff someone else are not credited to the caster."""
-
     # See get_spells_retro.NOT_A_SELF_BUFF, the 1.29 target codes don't show it
     NOT_THE_CASTER = ('Roulette', 'Résistance Naturelle', 'Crocs du Mulou')
     STILL_THE_CASTER = {'Chance': 'buff_cha', 'Puissance': 'buff_pow',
@@ -2437,8 +2424,6 @@ class RetroBuffsBelongToTheCasterTests(SimpleTestCase):
 
 
 class ASummonOnlySpellIsNotATurnTests(SimpleTestCase):
-    """Retro spells that only reach a summon stay out of the best turn."""
-
     SUMMON_ONLY = {
         30: ('Osamodas', 'punir une invocation'),
         46: ('Enutrof', 'aux invocations'),
@@ -2738,8 +2723,6 @@ class PersecutingArrowWaitsForTheTargetToBreakSightTests(SimpleTestCase):
 
 
 class WhichSpellsPushTests(SimpleTestCase):
-    """Which spells can cause pushback damage."""
-
     def test_a_spell_that_repels_is_in_the_list(self):
         from chardata.spell_reference import (get_spell_reference,
                                               pushing_spell_ids)
@@ -3646,8 +3629,6 @@ class CompareSetsPreviewTests(TestCase):
 
 
 class SharedBuildsAreReachableInAFewClicksTests(TestCase):
-    """Every shared builds page is a few clicks from the first."""
-
     # One hop to a multiple of ten, then two through its neighbours
     DEEPEST = 3
 
@@ -4426,8 +4407,6 @@ class ChooseCompareSetsPickerTests(TestCase):
 
 
 class WorkshopTests(TestCase):
-    """The workshop aggregates the items a player wants to craft."""
-
     def setUp(self):
         from django.contrib.auth.models import User
         self.user = User.objects.create_user('crafter', 'w@test.local', 'pw-42-solid')
@@ -6784,7 +6763,7 @@ class SolutionGenerationHistoryTests(TestCase):
         self.assertTrue(history[0]['has_score'])
         self.assertTrue(resp.context['has_build_score'])
         expected_delta = history[0]['score'] - resp.context['build_score']
-        expected_text = '+%d' % expected_delta if expected_delta > 0 else str(expected_delta)
+        expected_text = '{:+,}'.format(expected_delta) if expected_delta else '0'
         self.assertEqual(history[0]['score_delta'], expected_delta)
         self.assertEqual(history[0]['score_delta_text'], expected_text)
         self.assertContains(resp, expected_text)
@@ -7055,8 +7034,6 @@ class SharedSolutionPageDeepTests(TestCase):
 
 
 class CompareSetsSpellPreviewTests(TestCase):
-    """The set comparison page should expose spell/weapon damage previews."""
-
     @staticmethod
     def _base_input():
         return {
@@ -8202,7 +8179,7 @@ class ChangelogLazyTests(TestCase):
             resp = self.client.get('/changelog-content/',
                                    HTTP_ACCEPT_LANGUAGE=lang)
             self.assertEqual(resp.status_code, 200)
-            titles = re.findall(r'class="cl-title">([^<]+)<',
+            titles = re.findall(r'class="cl-title"[^>]*>([^<]+)<',
                                 resp.content.decode('utf-8'))
             self.assertTrue(titles, 'no changelog title in %s' % lang)
             return titles[0]
@@ -8287,7 +8264,7 @@ class LoadProjectsTableTests(TestCase):
 
 
 class BannerCharacterTests(TestCase):
-    """A random character illustration greets the classic visitor over the banner; the modern band never shows it."""
+    """A random character illustration stands over the classic banner, never on the modern band."""
 
     WIDTHS = (375, 768, 900, 901, 1280, 1920, 2560)
     PARENTS = ((('html', {}), ('body', {'class': 'body-base'}), ('div', {'class': 'add-banner'}), ('div', {'class': 'everything'})),
@@ -9354,8 +9331,6 @@ class ANamelessMonsterIsNotAPageTests(SimpleTestCase):
 
 
 class ANamelessMonsterPageIsGoneTests(TestCase):
-    """A nameless monster's url answers 404."""
-
     def test_the_page_of_a_nameless_monster_answers_404(self):
         response = self.client.get(
             '/encyclopedia/monster/7953-unknown-text-id-7222/',
@@ -10289,7 +10264,7 @@ class TouchPetBonusFileTests(SimpleTestCase):
         self.assertEqual(self.VARIANT_ID_BASE, PET_VARIANT_ID_BASE['touch'])
 
     def test_the_file_lists_each_stat_once_per_pet(self):
-        # A second line for a stat was the diet's gain per meal read as a cap.
+        # A second line for a stat is the diet's gain per meal, not a cap.
         twice = sorted(name for name, lines in self._bonuses().items()
                        if len({line[0] for line in lines}) != len(lines))
         self.assertEqual([], twice)
@@ -11335,11 +11310,12 @@ class SmithmagicOddsTests(TestCase):
     PAGE = os.path.join(os.path.dirname(__file__), 'templates', 'chardata',
                         'forgemagie.html')
 
-    MATHS = ('round2', 'statInfo', 'overWeightAt', 'overWeightAfter',
+    MATHS = ('round2', 'statInfo', 'isMalus', 'weightBetween', 'landedValue', 'lossFloor',
+             'overWeightAt', 'overWeightAfter',
              'isOnePercentThrow', 'lineCeiling', 'wouldExceedCap',
              'totalItemWeight', 'passFactorRuneLimit', 'passFactorFill',
              'belowNaturalMin', 'passFactorWeight', 'passFactorSink',
-             'documentedSplit', 'chancesFor', 'lossPool', 'pointsThatFit',
+             'documentedSplit', 'chancesFor', 'lossPool', 'lastPointWeight', 'pointsThatFit',
              'pointsAboveMin', 'pickLossLine')
 
     def _function(self, source, name):
@@ -11573,7 +11549,9 @@ class OnePercentOverWeightTests(TestCase):
         retro = self.client.get('/retro/forgemagie/',
                                 HTTP_ACCEPT_LANGUAGE='en').content.decode('utf-8')
         self.assertNotIn('Critical Hits, Reflect', modern)
-        self.assertIn('Critical Hits', retro.split('only lands on a critical')[1][:200])
+        for page, named in ((modern, False), (retro, True)):
+            with self.subTest(retro=named):
+                self.assertEqual(named, bool(re.search(r'estimated at 1% per attempt: [^.]*Critical Hits', page)))
 
     def test_every_version_ships_the_threshold_to_the_page(self):
         for prefix in ('', 'beta/', 'dofus2/', 'touch/', 'retro/'):
@@ -14981,7 +14959,6 @@ class StatRangeTests(TestCase):
         self.assertNotIn(action_points, item.stat_ranges)
 
     def test_retro_characteristics_carry_their_range_too(self):
-        """Retro 1.29 carries #min#max on characteristics too."""
         from fashionistapulp.structure import get_structure
         structure = get_structure('retro')
         vitality = structure.get_stat_by_key('vit').id
@@ -16269,8 +16246,7 @@ class SpellCastingCostTests(SimpleTestCase):
     # Unity dumps only: dofus2 has no spell levels, retro and touch decode their own
     VERSIONS = ('dofus3', 'beta')
 
-    # The Dofus applies it to the next attack, the player never casts it
-    # Hand-written stand-ins, and a spell the item casts on its own
+    # Weapon Skill is a hand-written stand-in, and the Ebony Dofus casts its spell on its own
     WITHOUT_CASTING_DATA = {'Weapon Skill', 'Ebony Dofus'}
 
     def _spells(self, version):
@@ -16759,8 +16735,6 @@ class Dofus2SpellsAgainstItsArchiveTests(SimpleTestCase):
 
 
 class LoadingMarqueeTests(SimpleTestCase):
-    """Loading bar lines, in every language."""
-
     LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
 
     def _script(self):
@@ -17512,8 +17486,6 @@ class MonsterSitemapTests(SimpleTestCase):
 
 
 class MonsterSpellTests(TestCase):
-    """Monster spells on the encyclopedia page, from the datacenter dump."""
-
     VERSIONS = ('dofus3', 'beta')
     # Strawberry Jelly, casts four spells
     JELLY = 57
@@ -17718,7 +17690,7 @@ class CombatApTests(SimpleTestCase):
                                         spell.name)
 
     def test_a_steal_a_patch_made_damage_is_still_a_second_hit(self):
-        # 3.6 turned the steal of the four Huppermage elemental basics into a twin damage row
+        # The four Huppermage elemental basics write their steal as a twin damage row
         from chardata.spell_buffs import (_decide_spell_level,
                                           get_damage_spells_for_version)
         from chardata.spell_combo import Castable
@@ -19010,9 +18982,8 @@ def _installed_wakfu_harvest():
     return os.path.join(mirror, str(_installed_wakfu_build()), 'spells_fr.json')
 
 
-# Ankama's pages disagree on these spells. The descriptions say what the
-# notes give; en, es and pt follow them where French lags, fr, es and pt
-# where English lags.
+# Spells on which Ankama's pages disagree, with what the patch notes give.
+# The key says which page lags.
 WAKFU_PAGE_DISAGREEMENTS = {
     '1.93': {
         'stale_in_french': {
@@ -19224,7 +19195,6 @@ class WakfuSpellsComeFromTheEncyclopediaTests(SimpleTestCase):
             self.EXACT))
 
     def test_the_four_languages_agree_on_which_rows_are_conditional(self):
-        """Every language marks the same rows conditional."""
         books = {language: self._harvest(language)
                  for language in ('fr', 'en', 'es', 'pt')}
         french = books['fr']
@@ -19298,8 +19268,6 @@ class WakfuSpellsComeFromTheEncyclopediaTests(SimpleTestCase):
 
 
 class ARejectedLinkCannotCarryMarkupBackTests(TestCase):
-    """The echo of a refused link on the compare page cannot carry markup."""
-
     ATTACK = '<script>alert(1)</script>'
 
     def _refuse(self, links):
@@ -23571,9 +23539,7 @@ class PickerCacheKeyTests(TestCase):
 
 
 class PinnedDependenciesAgreeTests(SimpleTestCase):
-    """boto3 requires the botocore of its own version, so a bump that lifts one
-    and not the other stops the Docker build before the image is even built.
-    It happened on the 14/08 deploy: boto3 1.43.61 with botocore 1.43.51."""
+    """boto3 requires the botocore of its own version."""
 
     FILES = ('requirements.txt', 'requirements-docker.txt',
              'requirements_aws.txt', 'requirements_win.txt')
@@ -23658,15 +23624,7 @@ class NoEmDashInCodeTests(SimpleTestCase):
 
 
 class AnAmbiguousAnkamaIdNeverCollapsesAPageTests(SimpleTestCase):
-    """One ankama id can cover several pages, so it cannot answer for them.
-
-    Pets and mounts ship one row per stat variant under a single ankama id --
-    'Bow Meow', 'Bow Meow (+80 Strength)', ... -- each a page of its own. The
-    signature map is keyed on (type, id), so one variant chosen by read order
-    used to answer for all of its siblings. Declaring a page a copy costs its
-    indexing; missing a copy costs a little crawl budget. So an ambiguous id
-    must resolve to 'not a copy', which is what dropping it achieves.
-    """
+    """Pets and mounts ship one row per stat variant under one ankama id: a shared id is never a copy."""
 
     VERSIONS = ('dofus3', 'beta', 'dofus2', 'retro', 'touch')
 
@@ -23710,7 +23668,6 @@ class AnAmbiguousAnkamaIdNeverCollapsesAPageTests(SimpleTestCase):
                     % (version, ankama_type, ankama_id))
 
     def test_an_unshared_id_is_still_judged_normally(self):
-        """The guard must not switch the whole mechanism off."""
         from chardata.version_content import _cached_signatures
         for version in ('beta', 'dofus2'):
             uniques = [key for key, n in self._rows_per_key(version).items()
@@ -23726,29 +23683,13 @@ class AnAmbiguousAnkamaIdNeverCollapsesAPageTests(SimpleTestCase):
 
 
 class ActionEndpointsRefuseGetTests(TestCase):
-    """An action endpoint must say no to GET rather than answer emptily.
+    """Google files an empty 200 as a Soft 404. Listed by hand: some paths robots.txt blocks answer GET."""
 
-    Search Console reported 683 Soft 404s. Crawlers reach these urls -- they
-    are Disallow'd on the apex, but www served a permissive robots.txt -- ask
-    for them with GET, and got 200 with a two-byte body. Google reads a 200
-    carrying nothing as a Soft 404, keeps the url in its index of things to
-    re-check, and comes back. A 405 is an answer it accepts and stops asking.
-
-    Every one of these is called with $.post by the site's own JavaScript, so
-    closing GET costs no reader anything. The list is explicit rather than
-    derived from robots.txt: some disallowed paths legitimately answer GET,
-    and a test that guesses would fail for the wrong reason.
-    """
-
-    #: Measured on production: each answered GET with 200 and a body of 2 to
-    #: 339 bytes.
     POST_ONLY = ('/local_login/', '/check_username/', '/change_password/',
                  '/get_item_stats_compare/', '/getitemdetails/',
                  '/saveprojecttouser/', '/understandbuild/')
 
-    #: Registered only when DEBUG, so production answers 404 and no crawler
-    #: ever sees them. They are listed to keep that true: moving one out of the
-    #: DEBUG block would publish an editor for the item catalogue.
+    # Registered only when DEBUG: anywhere else they would publish the item catalogue editor
     DEBUG_ONLY = ('/choose_item/', '/choose_set/', '/delete_item/',
                   '/delete_set/', '/update_item/', '/update_set/',
                   '/edit_item/', '/edit_set/', '/edit_item_search_item/',
@@ -23763,7 +23704,6 @@ class ActionEndpointsRefuseGetTests(TestCase):
             self.assertEqual(self.client.get(path).status_code, 404, path)
 
     def test_no_action_endpoint_answers_200_with_an_empty_body(self):
-        """The exact shape Google files as a Soft 404."""
         for path in self.POST_ONLY:
             page = self.client.get(path)
             if page.status_code == 200:
@@ -23773,33 +23713,19 @@ class ActionEndpointsRefuseGetTests(TestCase):
                     % (path, len(page.content)))
 
     def test_the_version_prefixed_copies_refuse_it_too(self):
-        """Each endpoint answers under every game version, and crawlers found
-        the prefixed copies too (/touch/saveprojecttouser/ was reported)."""
         for prefix in ('/beta', '/dofus2', '/retro', '/touch'):
             for path in ('/saveprojecttouser/', '/getitemdetails/'):
                 url = prefix + path
                 self.assertEqual(self.client.get(url).status_code, 405, url)
 
     def test_post_still_reaches_the_view(self):
-        """405 must come from the method check, not from the url dying: a POST
-        has to get past it and be handled -- whatever the view then answers."""
+        """The 405 comes from the method, not from a dead url."""
         for path in self.POST_ONLY:
             self.assertNotEqual(self.client.post(path).status_code, 405, path)
 
 
 class TheCatalogueEditorSurvivesAReferenceItCannotReadTests(TestCase):
-    """A request without a usable reference used to be a 500 and an admin mail.
-
-    Both endpoints read a "<id> <name>" string out of the POST and split it
-    without looking. No field at all raised AttributeError, and a name with no
-    space raised IndexError. The routes live behind DEBUG so production never
-    served them, but every local run gets crawled and those 500s land in the
-    error mailbox that is read every day.
-
-    Called directly rather than through the client, because the urls are not
-    registered while the tests run -- which is the point of the DEBUG_ONLY
-    guard in ActionEndpointsRefuseGetTests.
-    """
+    """Views called directly: their urls exist only when DEBUG."""
 
     def _asked(self, view, **fields):
         from django.test import RequestFactory
@@ -23814,8 +23740,6 @@ class TheCatalogueEditorSurvivesAReferenceItCannotReadTests(TestCase):
         return getattr(manage_items_view, view)(request).status_code
 
     def test_a_bare_get_is_refused_rather_than_answered(self):
-        # choose_item already carried @require_POST and choose_set did not,
-        # which is the whole reason a crawler reached the body at all.
         self.assertEqual(405, self._got('choose_set'))
         self.assertEqual(405, self._got('choose_item'))
 
@@ -23826,13 +23750,12 @@ class TheCatalogueEditorSurvivesAReferenceItCannotReadTests(TestCase):
         self.assertEqual({}, self._asked('choose_item'))
 
     def test_a_one_word_reference_answers_nothing(self):
-        # 'Gelano' has no space, so the old code indexed past the split.
+        # A reference is "<id> <name>", these have no space to split on
         self.assertEqual({}, self._asked('choose_set', name='Gelano'))
         self.assertEqual({}, self._asked('choose_item', name='Gelano'))
         self.assertEqual({}, self._asked('choose_item', name='[DT]'))
 
     def test_an_id_no_item_carries_answers_nothing(self):
-        # The id was looked up and the miss dereferenced straight away.
         self.assertEqual({}, self._asked('choose_item', id='999999999'))
 
     def test_a_real_set_is_still_found(self):
@@ -23853,22 +23776,13 @@ class TheCatalogueEditorSurvivesAReferenceItCannotReadTests(TestCase):
 
 
 class ArrivalSourceTests(SimpleTestCase):
-    """Telling a visit from outside apart from a click inside the site.
-
-    The whole point of the measurement: 77 % of this site's search clicks are
-    people typing its own name, so the open question is who ever hears of it.
-    Counting internal clicks as provenances would bury that answer under the
-    site's own navigation.
-    """
-
     def _source(self, referrer='', utm_source='', utm_medium='', utm_campaign=''):
         from chardata.middleware import arrival_source
         return arrival_source(utm_source, utm_medium, utm_campaign, referrer,
                               'dofusfashionista.gg')
 
     def test_a_click_inside_the_site_is_not_a_provenance(self):
-        """Django's default referrer policy is same-origin, so an internal
-        click DOES carry a referrer -- which is what makes this separable."""
+        """The default referrer policy is same-origin: an internal click carries a referrer."""
         for referrer in ('https://dofusfashionista.gg/encyclopedia/',
                          'https://www.dofusfashionista.gg/guides/',
                          'https://dofusfashionista.gg/'):
@@ -23889,9 +23803,6 @@ class ArrivalSourceTests(SimpleTestCase):
             self.assertEqual(source, attendu, referrer)
 
     def test_an_ai_assistant_gets_its_own_line(self):
-        """They already send more visitors here than every social network
-        together, so losing them among referrals would hide the one channel
-        that grew on its own."""
         for referrer in ('https://chatgpt.com/', 'https://perplexity.ai/'):
             source, medium, _ = self._source(referrer=referrer)
             self.assertEqual(medium, 'assistant', referrer)
@@ -23902,8 +23813,6 @@ class ArrivalSourceTests(SimpleTestCase):
         self.assertEqual((source, medium), ('youtube.com', 'referral'))
 
     def test_utm_wins_over_the_referrer(self):
-        """A link handed to a creator is the only way to tell apart two visits
-        a browser reports identically."""
         got = self._source(referrer='https://www.youtube.com/', utm_source='torrente',
                            utm_medium='video', utm_campaign='sets-es')
         self.assertEqual(got, ('torrente', 'video', 'sets-es'))
@@ -23913,8 +23822,7 @@ class ArrivalSourceTests(SimpleTestCase):
         self.assertEqual((source, medium, campaign), ('discord', 'utm', ''))
 
     def test_nothing_longer_than_its_column(self):
-        """A referrer is sender-controlled: it must not be able to make the
-        insert fail, which would lose the count for everyone that day."""
+        """The visitor controls the referrer: an over-long one must not fail the insert."""
         got = self._source(utm_source='s' * 400, utm_medium='m' * 400,
                            utm_campaign='c' * 400)
         self.assertEqual([len(x) for x in got], [100, 40, 60])
@@ -23932,11 +23840,7 @@ class ArrivalSourceTests(SimpleTestCase):
 
 
 class ArrivalCountingTests(TestCase):
-    """The counter itself: aggregated by day, and holding nothing personal."""
-
-    #: The test client sends no user agent, and a caller without one is
-    #: counted as a robot -- correctly, since every browser sends one. These
-    #: tests are about readers, so they have to look like readers.
+    # No user agent reads as a robot
     NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
                   'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36')
 
@@ -23969,9 +23873,7 @@ class ArrivalCountingTests(TestCase):
             VisitSource.objects.aggregate(n=Sum('count'))['n'], 1)
 
     def test_the_www_form_of_our_own_host_is_still_our_own_host(self):
-        """Old links still point at www, which 301s to the apex. If the two
-        spellings did not compare equal, every one of those readers would be
-        filed as a referral from the site to itself."""
+        """www redirects to the apex, and old links still point at it."""
         from django.db.models import Sum
         from chardata.models import VisitSource
         self.client_get('/encyclopedia/', HTTP_HOST=self.HOST,
@@ -23987,8 +23889,7 @@ class ArrivalCountingTests(TestCase):
         self.assertEqual(VisitSource.objects.first().country, 'CO')
 
     def test_no_column_can_hold_an_address_or_an_identifier(self):
-        """The rule that keeps this out of consent-banner territory: the table
-        cannot describe a person even in principle."""
+        """A table that could describe a person would need a consent banner."""
         from chardata.models import VisitSource
         champs = {f.name for f in VisitSource._meta.get_fields()}
         for interdit in ('ip', 'ip_address', 'address', 'user', 'session',
@@ -23996,7 +23897,6 @@ class ArrivalCountingTests(TestCase):
             self.assertNotIn(interdit, champs)
 
     def test_a_failing_report_offer_never_breaks_the_page(self):
-        """A statistic is worth less than a page that answers."""
         from unittest import mock
         with mock.patch('chardata.middleware.seen_token',
                         side_effect=RuntimeError('boom')):
@@ -24006,8 +23906,6 @@ class ArrivalCountingTests(TestCase):
 
 
 class ProvenanceViewTests(TestCase):
-    """The page that reads the measurement. Admin-only, like the rest."""
-
     URL = '/admin-tools/provenance/'
 
     def _admin(self):
@@ -24032,7 +23930,6 @@ class ProvenanceViewTests(TestCase):
         self.assertEqual(self.client.get(self.URL).status_code, 200)
 
     def test_it_answers_before_any_data_exists(self):
-        """The first person to open it will do so on an empty table."""
         self.client.force_login(self._admin())
         page = self.client.get(self.URL)
         self.assertEqual(page.status_code, 200)
@@ -24052,8 +23949,6 @@ class ProvenanceViewTests(TestCase):
         self.assertIn('7', html)
 
     def test_the_support_rate_is_the_number_it_exists_for(self):
-        """Visits are already known; the share of readers willing to pay is
-        not, and it is what decides whether courting creators is worth it."""
         from chardata import admin_stats
         from chardata.models import SupportClick, VisitSource
         today = admin_stats.last_full_day()
@@ -24066,15 +23961,6 @@ class ProvenanceViewTests(TestCase):
 
 
 class DonateRedirectTests(TestCase):
-    """The donation link, counted on its way out.
-
-    The Ko-fi button existed for a long time and taught the site nothing: a
-    third-party widget drew it, so nobody could tell whether a single reader
-    ever reached for it. Against a measured 16 page views a day and one donation
-    received, that share is the number that decides whether any of this is worth
-    more work.
-    """
-
     URL = '/out/donate/'
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
 
@@ -24102,8 +23988,7 @@ class DonateRedirectTests(TestCase):
         self.assertTrue(SupportClick.objects.exists())
 
     def test_a_visitor_cannot_choose_the_destination(self):
-        """An open redirect is a link that looks like this site and lands
-        anywhere. It is what phishing wants, and search engines punish it."""
+        """An open redirect serves phishing."""
         for tentative in ('?url=https://evil.example/',
                           '?to=https://evil.example/',
                           '?next=https://evil.example/',
@@ -24121,7 +24006,6 @@ class DonateRedirectTests(TestCase):
                 else 302, index)
 
     def test_a_broken_counter_never_costs_a_donation(self):
-        """A statistic is worth far less than the donation it would block."""
         from unittest import mock
         with mock.patch('chardata.models.SupportClick.objects') as faux:
             faux.filter.side_effect = RuntimeError('boom')
@@ -24131,8 +24015,7 @@ class DonateRedirectTests(TestCase):
         self.assertEqual(page['Location'], self._kofi())
 
     def test_crawlers_are_told_to_stay_out(self):
-        """A crawler following the link would count as a reader reaching for
-        the button, which is the one thing the number must not include."""
+        """A crawler following the link would count as a click."""
         import urllib.robotparser as rp
         body = self.client.get('/robots.txt').content.decode('utf-8')
         parser = rp.RobotFileParser()
@@ -24141,11 +24024,7 @@ class DonateRedirectTests(TestCase):
 
 
 class DonationButtonTests(TestCase):
-    """What the page actually shows, and what it no longer loads."""
-
     def test_no_page_loads_the_third_party_widget_anymore(self):
-        """It was fetched on every one of 68 000 monthly page views, and drew a
-        button whose clicks nobody could see."""
         for path in ('/', '/encyclopedia/', '/guides/', '/support/'):
             html = self.client.get(path).content.decode('utf-8')
             self.assertNotIn('ko-fi.com/cdn', html, path)
@@ -24164,18 +24043,7 @@ class DonationButtonTests(TestCase):
 
 
 class PagesSayInSearchWhatTheyAreForTests(TestCase):
-    """What a page calls itself in a result list decides whether it is opened.
-
-    Measured in Search Console over 28 days: /setup/ ranks sixth on "dofus set
-    builder", takes 2 143 impressions and gets 16 clicks. /loadprojects/ takes
-    1 690 impressions and gets 3. Both announced themselves as "The Dofus
-    Fashionista: Project Details" and "...: Load a Project", and both fell back
-    to the same site-wide description, so neither said anything to somebody
-    reading ten results.
-
-    The site name goes last because Google truncates, and the half that gets
-    cut has to be the half that is the same on every page.
-    """
+    """The site name goes last: Google truncates the end of a title."""
 
     GENERIQUE = 'Get Dofus sets created automatically'
 
@@ -24183,7 +24051,7 @@ class PagesSayInSearchWhatTheyAreForTests(TestCase):
         import re
         html = self.client.get(chemin, HTTP_ACCEPT_LANGUAGE=langue).content.decode('utf-8')
         titre = re.search(r'<title>([^<]*)</title>', html)
-        # Le minifieur reordonne les attributs, donc on cherche les deux sens.
+        # The minifier reorders the attributes
         descr = (re.search(r'name="description" content="([^"]*)"', html)
                  or re.search(r'content="([^"]*)" name="description"', html))
         return (titre.group(1) if titre else ''), (descr.group(1) if descr else '')
@@ -24210,11 +24078,6 @@ class PagesSayInSearchWhatTheyAreForTests(TestCase):
         self.assertIn('optimiseur', descr)
 
     def test_every_page_that_gets_impressions_leads_with_its_keyword(self):
-        """Measured in Search Console: /sharedbuilds/ takes 716 impressions a
-        month for five clicks, /smartbuild/ 185 for five. All three announced
-        themselves as "The Dofus Fashionista: X", so the half Google truncates
-        was the half that said what the page is.
-        """
         for chemin, debut in (('/sharedbuilds/', 'Community Dofus Builds'),
                               ('/quickstart/', 'Build a Dofus Set in 3 Clicks'),
                               ('/smartbuild/', 'Dofus Build from a Sentence'),
@@ -24224,10 +24087,7 @@ class PagesSayInSearchWhatTheyAreForTests(TestCase):
             self.assertIn('Dofus Fashionista', titre, chemin)
 
     def test_the_encyclopedia_heading_stayed_short(self):
-        """The keyword belongs in the title tag alone. The same string is the
-        h1 and the breadcrumb on a dozen pages, and lengthening it there would
-        have turned every crumb into "Dofus Item Encyclopedia > ...".
-        """
+        """The h1 string is also the breadcrumb of other pages: the keyword stays in the title tag."""
         import re
         html = self.client.get('/encyclopedia/').content.decode('utf-8')
         h1 = re.search(r'<h1[^>]*>([^<]*)</h1>', html)
@@ -24235,8 +24095,6 @@ class PagesSayInSearchWhatTheyAreForTests(TestCase):
         self.assertEqual(h1.group(1).strip(), 'Encyclopedia')
 
     def test_the_site_name_is_still_there_and_still_last(self):
-        """Dropping it entirely would cost the brand searches, which are 77 per
-        cent of the clicks this site gets."""
         for chemin in ('/setup/', '/loadprojects/'):
             titre, _ = self._head(chemin)
             self.assertIn('Dofus Fashionista', titre, chemin)
@@ -24244,14 +24102,6 @@ class PagesSayInSearchWhatTheyAreForTests(TestCase):
 
 
 class SetAndResourcePagesAnswerTooTests(TestCase):
-    """The same rule, on the rest of the encyclopedia.
-
-    A set page said "all the items in this Dofus set and the panoply bonuses
-    per number of pieces", a resource page said "find every item that uses this
-    ingredient": both described the page and neither said anything about the
-    thing. Together they are around 8 600 URLs.
-    """
-
     SET = '/encyclopedia/set/256-henual-set/'
     RESOURCE = '/encyclopedia/resource/resources/32079-dream-reflection/'
     ANCIENNE_SET = 'all the items in this Dofus set'
@@ -24271,7 +24121,6 @@ class SetAndResourcePagesAnswerTooTests(TestCase):
         self.assertIn('level', descr)
 
     def test_a_set_says_what_wearing_it_all_gives(self):
-        """The reason somebody searches a set name."""
         self.assertIn('pieces:', self._description(self.SET))
 
     def test_a_resource_says_how_many_recipes_use_it(self):
@@ -24286,8 +24135,6 @@ class SetAndResourcePagesAnswerTooTests(TestCase):
                                  DESCRIPTION_BUDGET + 20, chemin)
 
     def test_a_set_with_nothing_to_say_falls_back(self):
-        """An empty set would otherwise get an empty description, which is
-        worse than the old promise."""
         from chardata.encyclopedia_view import _set_seo_description
         self.assertEqual(_set_seo_description('X', [], []), '')
 
@@ -24297,20 +24144,6 @@ class SetAndResourcePagesAnswerTooTests(TestCase):
 
 
 class ItemPagesAnswerInTheSearchResultTests(TestCase):
-    """The snippet has to answer, not announce.
-
-    Measured over 28 days: item pages rank fifth to eighth on their own item
-    name and take zero clicks. "belteen" 278 impressions position 6.8, zero
-    clicks; "putchup" 67, zero; "strichhat" 37, zero. Above them the Fandom
-    wiki answers in its own snippet, "Belteen is a Belt and part of the Whale
-    Set. Crafted by a Shoemaker...", while this site said "Belteen: Dofus
-    stats, effects, equip conditions and craft recipe", which describes the
-    kind of page and not the item.
-
-    The last sentence is the one no wiki and no official encyclopedia can
-    write, because none of them knows what people actually wear.
-    """
-
     BELTEEN = '/encyclopedia/item/equipment/15699-belteen/'
     ANCIENNE = 'Dofus stats, effects, equip conditions and craft recipe'
 
@@ -24329,8 +24162,6 @@ class ItemPagesAnswerInTheSearchResultTests(TestCase):
         self.assertNotIn(self.ANCIENNE, descr)
 
     def test_it_names_the_set_the_item_belongs_to(self):
-        """The wiki's snippet leads with it, and it is what a reader searching
-        an item name is usually after."""
         self.assertIn('Whale Set', self._description(self.BELTEEN))
 
     def test_it_carries_the_stats_that_make_someone_pick_an_item(self):
@@ -24344,23 +24175,18 @@ class ItemPagesAnswerInTheSearchResultTests(TestCase):
         self.assertIn('14.0 %', self._description(self.BELTEEN))
 
     def test_without_the_count_it_still_answers(self):
-        """The popularity index is rebuilt periodically and may be empty. The
-        description must not depend on it."""
+        """The popularity index is rebuilt periodically and may be empty."""
         descr = self._description(self.BELTEEN)
         self.assertNotIn('Worn in', descr)
         self.assertIn('Belt', descr)
 
     def test_it_falls_back_rather_than_going_blank(self):
-        """An item with no type or level would otherwise get an empty
-        description, which is worse than the old promise."""
         from chardata.encyclopedia_view import _item_seo_description
         vide = _item_seo_description({'name': 'X'}, None, [], None)
         self.assertEqual(vide, '')
 
     def test_a_french_reader_reads_it_in_french(self):
-        """L'encyclopedie prend sa langue de l'URL et non de l'en-tete, chaque
-        langue ayant son propre slug traduit. La fonction est donc eprouvee
-        sous bascule, ce qui teste la traduction sans dependre du slug."""
+        """The encyclopedia takes its language from the url: call the function under an override."""
         from django.utils import translation
         from chardata.encyclopedia_view import _item_seo_description
         objet = {'name': 'Belteen', 'type_name': 'Ceinture', 'level': 200}
@@ -24375,16 +24201,6 @@ class ItemPagesAnswerInTheSearchResultTests(TestCase):
 
 
 class TheMostWornGearPageTests(TestCase):
-    """The one page no wiki and no official encyclopedia can write.
-
-    They publish the same numbers from the same game files; none of them sees
-    what people put on. This site has 161 476 calculated builds and showed
-    nothing of what they say. Its real external links number about 227, of
-    which 216 come from Reddit: a page worth citing is the only lever that
-    moves a ranking, and this is the only thing the site has that nobody else
-    can copy.
-    """
-
     CHEMIN = '/encyclopedia/most-used/'
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
 
@@ -24406,22 +24222,18 @@ class TheMostWornGearPageTests(TestCase):
         self.assertIn('/encyclopedia/item/', page)
 
     def test_it_prints_the_method_rather_than_the_number_alone(self):
-        """A percentage whose denominator is hidden is one nobody can argue
-        with, which is the opposite of what this page is for."""
         self._rangs()
         page = self._page()
         self.assertIn('could equip it', page)
-        # Le denominateur, avec son separateur : c'est le meme controle qu'a
-        # l'origine, sur la forme lisible que la page affiche depuis.
-        self.assertIn('10 000', page)
+        # The denominator, with its separator
+        self.assertIn('10,000', page)
 
     def test_it_says_nothing_about_who_built_them(self):
         self._rangs()
         self.assertIn('Nothing about who built them', self._page())
 
     def test_an_item_with_no_publishable_share_is_left_out(self):
-        """Under thirty wearers the share is noise, and a leaderboard of noise
-        is worse than a short one."""
+        """Under thirty wearers the share is noise."""
         self._rangs(builds=3, eligible=10000)
         page = self._page()
         self.assertNotIn('most-used-item', page)
@@ -24432,9 +24244,7 @@ class TheMostWornGearPageTests(TestCase):
         self.assertNotIn('most-used-item', page)
 
     def test_the_page_is_in_the_sitemap(self):
-        """A page nobody links to and nobody submits is a page nobody reads."""
-        # Le plan ne l'annonce que si l'index existe : sans cette ligne le test
-        # affirmerait le contraire de tests_sitemap_most_used.
+        # The sitemap lists the page only when the index exists
         self._rangs()
         plan = self.client.get('/sitemap-pages.xml').content.decode('utf-8')
         self.assertIn('/encyclopedia/most-used/', plan)
@@ -24446,37 +24256,25 @@ class TheMostWornGearPageTests(TestCase):
         self.assertIn('/setup/', page)
 
     def test_it_leads_with_the_figure_worth_quoting(self):
-        """A statistics page nobody remembers is a page nobody links to.
-
-        The strongest share sits above the method, and it is computed rather
-        than written down: the day another item overtakes it, the sentence
-        follows on its own.
-        """
+        """The sentence is computed, so it follows the strongest item."""
         self._rangs(ankama_id=26066, builds=1400, eligible=10000)
         self._rangs(ankama_id=694, builds=9000, eligible=10000)
         page = self._page()
-        # Assertion d'abord, index ensuite : str.index leve une exception, et un
-        # test qui casse par erreur plutot que par echec cache ce qu'il voulait
-        # dire. Vu en le cassant expres : il tombait bien, mais en ERROR.
+        # assertIn first: str.index would raise, an error instead of a failure
         self.assertIn('most-used-headline', page,
                       'the page leads with the method and no figure')
         self.assertLess(page.index('most-used-headline'),
                         page.index('most-used-method'),
                         'the figure must come before the method')
-        # 9000 sur 10000, la part la plus forte des deux posees ci-dessus.
+        # 9000 of 10000, the stronger of the two shares
         entete = page[page.index('most-used-headline'):]
         self.assertIn('90.0 %', entete[:400])
 
     def test_the_build_count_is_readable(self):
-        """141990 is a dump; 141 990 is a number.
-
-        On a page whose whole worth is that its figures can be checked, an
-        unseparated six-digit count reads as raw output.
-        """
         self._rangs(builds=1400, eligible=141990)
         page = self._page()
         self.assertNotIn('141990', page)
-        self.assertIn('141 990', page)
+        self.assertIn('141,990', page)
 
     def test_it_says_when_the_counts_were_rebuilt(self):
         from chardata.models import SiteSetting
@@ -24486,43 +24284,24 @@ class TheMostWornGearPageTests(TestCase):
         self.assertIn('2026-08-25', self._page())
 
     def test_with_no_counts_it_stops_claiming_to_have_counted(self):
-        """The state production sits in between a deploy and the first index.
-
-        The page used to say "counted over 0 builds calculated on this site"
-        and then, two sentences later, that the counts had not been built yet.
-        Both were printed together, and the first is the kind of sentence a
-        reader remembers about a page whose whole worth is trustworthy
-        figures.
-        """
+        """Between a deploy and the first index there are no counts."""
         page = self._page()
         self.assertIn('have not been built yet', page)
         self.assertNotIn('Counted over', page)
         self.assertNotIn('builds calculated on this site', page)
-        # Et la balise que Google montrerait : elle annoncait "counted over 0
-        # calculated builds", trouve en cassant ce test expres.
+        # The meta description too
         self.assertNotIn('counted over 0', page)
         self.assertNotIn('over {{ n }}', page)
 
     def test_it_invents_no_date_when_nothing_recorded_one(self):
-        """The guard that matters more than the date itself.
-
-        Dating the table with the moment a reader opens the page would be a
-        made-up number on the one page that exists because its numbers can be
-        checked. Absent is the honest answer.
-        """
+        """Dating the table with the moment of the visit would be a lie."""
         self._rangs()
         page = self._page()
         self.assertNotIn('last rebuilt', page)
         self.assertNotIn('2026-', page)
 
     def test_each_language_says_where_the_others_are(self):
-        """Five urls serve this page and Google must be told they are one page.
-
-        The hub link resolves to /fr/encyclopedia/most-used/ for a French
-        reader, so the prefixed urls get crawled whether or not they were
-        submitted. Without hreflang between them, five near-identical pages
-        compete with each other instead of pooling.
-        """
+        """Five urls serve one page: without hreflang they compete."""
         self._rangs()
         for prefixe in ('', '/fr', '/es', '/pt', '/de'):
             page = self.client.get(prefixe + self.CHEMIN,
@@ -24532,9 +24311,7 @@ class TheMostWornGearPageTests(TestCase):
             for langue in ('en', 'fr', 'es', 'pt', 'de'):
                 attendu = 'hreflang="%s"' % langue
                 self.assertIn(attendu, texte, '%s: %s' % (prefixe, attendu))
-            # Chaque url est canonique d'elle-meme, sinon quatre des cinq
-            # renvoient leur classement vers une page qui n'est pas la leur.
-            # Le minifieur trie les attributs, donc on ne suppose pas l'ordre.
+            # Each url is its own canonical; the minifier sorts the attributes
             import re as _re
             attendue = 'https://dofusfashionista.gg%s%s' % (prefixe,
                                                             self.CHEMIN)
@@ -24544,25 +24321,13 @@ class TheMostWornGearPageTests(TestCase):
             self.assertIn('href="%s"' % attendue, balise.group(0), prefixe)
 
     def test_the_encyclopedia_hub_leads_to_it(self):
-        """A page nothing links to is a page a crawler barely visits.
-
-        It shipped in the sitemap with zero inbound links, which submits an
-        address without giving any reason to walk to it. The hub is where a
-        reader already browsing items would look for it.
-        """
         carrefour = self.client.get(
             '/encyclopedia/', HTTP_USER_AGENT=self.NAVIGATEUR)
         self.assertEqual(carrefour.status_code, 200)
         self.assertIn(self.CHEMIN, carrefour.content.decode('utf-8'))
 
     def test_the_other_game_versions_do_not_get_an_empty_copy(self):
-        """Beta, Retro, Touch and Dofus 2 have 25, 17, 10 and 1 build indexed.
-
-        Not one share passes the wearer threshold, so a route per version
-        would publish four near-identical pages saying they have nothing to
-        show. The hub link is guarded for the same reason, so nothing on the
-        site points at an address that answers 404.
-        """
+        """No other version has a share past the wearer threshold."""
         for prefixe in ('/beta', '/dofus2', '/retro', '/touch'):
             reponse = self.client.get(prefixe + self.CHEMIN,
                                       HTTP_USER_AGENT=self.NAVIGATEUR)
@@ -24574,14 +24339,6 @@ class TheMostWornGearPageTests(TestCase):
 
 
 class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
-    """A percentage published on 3 436 pages has to be defensible.
-
-    The first version guarded the denominator and let the numerator through:
-    1 219 of them read "worn in 70 builds, 0.0 % of those that could equip it",
-    a sentence whose two halves contradict each other. The count is always
-    true, so it is what remains when the share is dropped.
-    """
-
     def _pop(self, builds, eligible):
         from chardata.models import ItemPopularity
         return ItemPopularity(ankama_id=1, game_version='dofus3',
@@ -24602,8 +24359,6 @@ class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
         self.assertAlmostEqual(part, 14.0, places=6)
 
     def test_the_page_falls_back_to_the_count_alone(self):
-        """Dropping the share must not drop the sentence: the count is the
-        part that was never in doubt."""
         from chardata.encyclopedia_view import _get_popularity
         from chardata.models import ItemPopularity
         ItemPopularity.objects.create(ankama_id=26066, game_version='dofus3',
@@ -24613,13 +24368,6 @@ class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
         self.assertIsNone(vu['share'])
 
     def test_one_build_is_not_written_as_several(self):
-        """365 items are worn in exactly one build, 169 of them on dofus3.
-
-        The sentence was a single string with the number substituted in, so
-        every one of those pages read "Worn in 1 builds". Translated, so the
-        same fault stood in the five languages -- about 1 825 pages of a page
-        family whose whole worth is that its numbers can be checked.
-        """
         from django.utils import translation
         from django.utils.translation import ngettext
 
@@ -24632,15 +24380,12 @@ class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
                 self.assertNotEqual(
                     un, deux,
                     '%s renders one and two the same way: %r' % (langue, un))
-                # Un catalogue sans regle de pluriel rendrait la forme plurielle
-                # pour n=1, ce qui est exactement la faute d'origine.
+                # A catalogue with no plural rule returns the plural for n=1
                 self.assertNotIn(
                     'builds', un.split('%s' % 1)[-1],
                     '%s still says "builds" for a single one: %r'
                     % (langue, un))
-                # Et sans les deux formes au catalogue, ngettext retombe sur la
-                # source anglaise : les assertions ci-dessus passeraient toutes
-                # les deux sur une page francaise affichant de l'anglais.
+                # Without both forms in the catalogue, ngettext falls back to English
                 if langue != 'en':
                     self.assertNotIn(
                         'Worn in', un,
@@ -24648,8 +24393,7 @@ class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
                         'lost its plural forms: %r' % (langue, un))
 
     def test_the_page_says_one_build_in_the_singular(self):
-        """The template has to ask for the plural form, not just the catalogue
-        have one: a blocktrans without a count block never calls ngettext."""
+        """A blocktrans without a count block never calls ngettext."""
         import re
 
         from chardata.models import ItemPopularity
@@ -24668,10 +24412,7 @@ class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
         self.assertNotIn('1 builds', texte)
 
     def test_a_partial_pass_leaves_the_counts_alone(self):
-        """On the shared builds only, a level 200 item compares against 625
-        builds instead of 48 522. That share is still above the threshold, so
-        it would print a credible number computed on one percent of the data.
-        """
+        """A share computed on the shared builds alone looks credible and is wrong."""
         from io import StringIO
         from django.core.management import call_command
         from chardata.models import ItemPopularity
@@ -24696,17 +24437,7 @@ class ItemPopularityNeverPrintsSomethingFalseTests(TestCase):
 
 
 class SimilarItemsAnswerTheQuestionAskedTests(TestCase):
-    """What else could go in this slot, for this build.
-
-    Sorting by level alone answered the wrong question. The Gelano is a level
-    60 ring whose whole point is the AP it carries, and the page offered
-    twenty-five rings of the same level, not one of which carried any: six
-    rings in the entire game give AP, and the nearest sits twenty levels away.
-
-    So a rare stat filters rather than scores, and the level window is dropped
-    for it. Everything else stays within ten levels, with similarity falling
-    off across them rather than stopping at the edge.
-    """
+    """A rare stat (AP) filters and drops the level window; any other item stays within ten levels."""
 
     @classmethod
     def setUpClass(cls):
@@ -24714,8 +24445,8 @@ class SimilarItemsAnswerTheQuestionAskedTests(TestCase):
         from fashionistapulp.structure import get_structure
         cls.structure = get_structure('dofus3')
 
-    GELANO = 2469          # anneau, 1 PA, niveau 60
-    DOFUS_CAUCHEMAR = 26066  # niveau 180, aucune stat rare
+    GELANO = 2469          # ring, 1 AP, level 60
+    DOFUS_CAUCHEMAR = 26066  # level 180, no rare stat
 
     def _similar(self, ankama_id):
         from chardata.encyclopedia_view import _get_similar_items
@@ -24740,8 +24471,7 @@ class SimilarItemsAnswerTheQuestionAskedTests(TestCase):
                             '%s carries no %s' % (v['name'], rare))
 
     def test_a_rare_stat_outranks_the_level_window(self):
-        """The nearest AP ring is twenty levels away. A window would have
-        hidden every one of them."""
+        """The nearest AP ring is twenty levels away."""
         item, voisins = self._similar(self.GELANO)
         ecarts = [abs((v['level'] or 0) - (item.level or 0)) for v in voisins]
         self.assertTrue(any(e > 10 for e in ecarts),
@@ -24760,8 +24490,6 @@ class SimilarItemsAnswerTheQuestionAskedTests(TestCase):
         self.assertNotIn(item.name, [v['name'] for v in voisins])
 
     def test_showing_nothing_is_allowed(self):
-        """Fewer results, or none, is the honest answer when nothing is alike.
-        The old rule always filled the list, which is how it filled it wrong."""
         from chardata.encyclopedia_view import _get_similar_items
         for item in list(self.structure.items_dict_ankama.values())[:60]:
             voisins = _get_similar_items(self.structure, 'en', 'dofus3', item)
@@ -24769,18 +24497,9 @@ class SimilarItemsAnswerTheQuestionAskedTests(TestCase):
 
 
 class BuildingASetAroundAnItemTests(TestCase):
-    """The button said "Create a project" and opened an empty one.
-
-    A reader on the page of an item wants a set with that item in it, and the
-    two clicks between the two were the whole distance between an encyclopedia
-    visit and a use of the tool.
-    """
-
     GELANO = 2469
 
     def setUp(self):
-        # Un anonyme ne peut pas creer de projet, donc un test anonyme ne
-        # teste que la porte fermee.
         from django.contrib.auth.models import User
         self.client.force_login(
             User.objects.create_user('batisseur', 'b@example.com', 'x'))
@@ -24796,15 +24515,14 @@ class BuildingASetAroundAnItemTests(TestCase):
         self.assertIn('/setup/?item=26066', page)
 
     def test_an_invented_item_is_refused_rather_than_carried(self):
-        """It arrives in a query string and decides what gets locked onto a
-        character."""
+        """The id comes from the query string."""
         for invente in ('999999', 'abc', '../etc', ''):
             page = self.client.get('/setup/?item=%s' % invente).content.decode('utf-8')
             self.assertNotIn('name="lock_item"', page, invente)
 
     def test_a_real_item_reaches_the_form(self):
         page = self.client.get('/setup/?item=%d' % self.GELANO).content.decode('utf-8')
-        # Le minifieur reordonne les attributs, donc on ne suppose pas l'ordre.
+        # The minifier reorders the attributes
         self.assertIn('name="lock_item"', page)
         self.assertIn('value="%d"' % self.GELANO, page)
 
@@ -24833,16 +24551,7 @@ class BuildingASetAroundAnItemTests(TestCase):
 
 
 class EncyclopediaNamesTheBuildsThatWearAnItemTests(TestCase):
-    """The one thing this encyclopedia knows that no other one does.
-
-    Ankama, DofusDB and the wikis publish the same numbers, taken from the same
-    game files. None of them knows what people actually put on. This site does,
-    from 3 361 shared builds, and never showed it -- while promising it in the
-    meta description of every item page since the encyclopedia existed.
-
-    The index is derived data, rebuilt from the builds, so these tests build it
-    the way the command does rather than trusting a table somebody filled.
-    """
+    """The index is derived from the builds: these tests rebuild it like the command does."""
 
     NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                   '(KHTML, like Gecko) Chrome/126.0 Safari/537.36')
@@ -24888,14 +24597,11 @@ class EncyclopediaNamesTheBuildsThatWearAnItemTests(TestCase):
         self.assertIn('Builds wearing this item', page)
 
     def test_a_page_with_no_such_build_shows_no_empty_heading(self):
-        """An empty section is worse than none: it tells the reader the site
-        has nothing, on a page whose whole point is that it has something."""
         page = self._page()
         self.assertNotIn('Builds wearing this item', page)
 
     def test_a_build_that_stopped_being_shared_is_not_named(self):
-        """The index is rebuilt periodically, so it always lags the builds.
-        The page has to check, not trust it."""
+        """The index lags the builds: the page has to check."""
         self._index(self._build('retire', partage=False))
         self.assertNotIn('retire', self._page())
 
@@ -24916,8 +24622,6 @@ class EncyclopediaNamesTheBuildsThatWearAnItemTests(TestCase):
             '/encyclopedia/item/equipment/26066-dofus-du-cauchemar/'))
 
     def test_rebuilding_the_index_replaces_it_rather_than_adding_to_it(self):
-        """Derived data. A rebuild that appended would keep naming builds that
-        stopped wearing the item, and nobody would ever see the drift."""
         from io import StringIO
         from django.core.management import call_command
         from chardata.models import ItemInSharedBuild
@@ -24930,8 +24634,6 @@ class EncyclopediaNamesTheBuildsThatWearAnItemTests(TestCase):
         self.assertIn('builds read', sortie.getvalue())
 
     def test_the_rebuild_says_how_many_builds_it_could_not_read(self):
-        """A rebuild that silently indexed half the site would leave item pages
-        looking as though nobody wears the item."""
         from io import StringIO
         from django.core.management import call_command
         sortie = StringIO()
@@ -24939,8 +24641,6 @@ class EncyclopediaNamesTheBuildsThatWearAnItemTests(TestCase):
         self.assertIn('unreadable', sortie.getvalue())
 
     def test_the_block_comes_before_the_invitation_to_the_tool(self):
-        """Content first, then the ask. The other way round asks before it has
-        given anything."""
         self._index(self._build('porteur'))
         page = self._page()
         self.assertLess(page.index('Builds wearing this item'),
@@ -24948,18 +24648,6 @@ class EncyclopediaNamesTheBuildsThatWearAnItemTests(TestCase):
 
 
 class EncyclopediaPagesInviteTheReaderToTheToolTests(TestCase):
-    """The encyclopedia is nearly every URL the site has, and it never said
-    what the site is for.
-
-    A reader arriving from a search engine on an item page found the optimizer
-    only in the navigation menu. The guides carry two invitations inside their
-    own text; the 152 000 encyclopedia pages carried none, so the traffic that
-    does arrive learns nothing about the thing the site does best.
-
-    The labels already existed and were already translated, so this adds one
-    sentence and no new obligation to the catalogues.
-    """
-
     NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                   '(KHTML, like Gecko) Chrome/126.0 Safari/537.36')
     SANS_PUB = {'enabled': False, 'client': '', 'slots': {}, 'auto': False}
@@ -24982,14 +24670,11 @@ class EncyclopediaPagesInviteTheReaderToTheToolTests(TestCase):
         self.assertIn('/quickstart/', page)
 
     def test_the_invitation_sits_after_the_item_it_talks_about(self):
-        """Asked before the reader has seen the stats, it is an interruption."""
         page = self._page()
         self.assertGreater(page.index('encyclopedia-cta'),
                            page.index('encyclopedia-section'))
 
     def test_it_keeps_the_reader_in_the_game_version_they_were_reading(self):
-        """A reader on a beta page sent to the live optimizer would silently
-        lose the version they came for."""
         page = self._page('/beta' + self.OBJET)
         debut = page.index('encyclopedia-cta')
         bloc = page[debut:debut + 700]
@@ -24997,8 +24682,7 @@ class EncyclopediaPagesInviteTheReaderToTheToolTests(TestCase):
         self.assertIn('/beta/quickstart/', bloc)
 
     def test_the_reader_is_invited_in_their_own_language(self):
-        """The encyclopedia takes its language from the URL, not from a header:
-        each language has its own translated slug."""
+        """The encyclopedia takes its language from the url, not from a header."""
         for chemin, attendu in (
                 ('/encyclopedia/item/equipment/26066-dofus-du-cauchemar/',
                  'Tu cherches un'),
@@ -25007,8 +24691,7 @@ class EncyclopediaPagesInviteTheReaderToTheToolTests(TestCase):
             self.assertIn(attendu, self._page(chemin), chemin)
 
     def test_the_invitation_is_a_link_and_not_a_form(self):
-        """A crawler follows an <a href>. The language selector is a POST form
-        and is invisible to one, which is the mistake not to repeat here."""
+        """A crawler follows a link, not a form."""
         page = self._page()
         debut = page.index('encyclopedia-cta')
         bloc = page[debut:debut + 700]
@@ -25017,18 +24700,7 @@ class EncyclopediaPagesInviteTheReaderToTheToolTests(TestCase):
 
 
 class ImportingASetFromAnkamaIdsTests(TestCase):
-    """Bringing a set in from somewhere else, without trusting names.
-
-    The item table carries Ankama's own id on every item, so an import joins
-    on an integer. Names are translated, repeated across versions and edited
-    between patches: matching on them is how an importer quietly puts the
-    wrong ring on someone.
-
-    The other half of the contract is that nothing disappears quietly. An
-    import that reports success while having thrown away three items is worse
-    than one that fails, so every id that does not land comes back with its
-    reason.
-    """
+    """Items join on the Ankama id, since names repeat across versions; a rejected id keeps its reason."""
 
     @classmethod
     def setUpClass(cls):
@@ -25036,7 +24708,7 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         from fashionistapulp.structure import Structure
         cls.structure = Structure()
 
-    # Un chapeau, deux anneaux distincts, et un identifiant qui n'existe pas.
+    # A hat, two different rings, and an id that does not exist
     CHAPEAU = 8248
     ANNEAU_A = 17998
     ANNEAU_B = 2469
@@ -25056,8 +24728,6 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         self.assertEqual([slot for slot, _ in places], ['ring1', 'ring2'])
 
     def test_a_ring_too_many_is_reported_and_not_dropped(self):
-        """Only two hands. A third ring is a set the game does not allow, and
-        saying so beats keeping an arbitrary two."""
         from chardata.build_import import NO_FREE_SLOT
         troisieme = next(
             i for i in (768, 849, 850, 851, 852)
@@ -25074,8 +24744,6 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         self.assertEqual(rejetes, [(self.INEXISTANT, UNKNOWN_ITEM)])
 
     def test_nothing_that_was_handed_in_ever_vanishes(self):
-        """The invariant that matters: every id given comes back either placed
-        or rejected. Never neither."""
         from chardata.build_import import ALREADY_PLACED
         donnes = [self.CHAPEAU, self.ANNEAU_A, self.INEXISTANT,
                   self.CHAPEAU, 'pas un nombre', None]
@@ -25086,27 +24754,22 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         self.assertIn((self.CHAPEAU, ALREADY_PLACED), rejetes)
 
     def test_the_join_is_on_the_ankama_id_and_not_on_a_name(self):
-        """A name would be translated, repeated and edited between patches."""
         item = self.structure.get_item_by_ankama_id(self.ANNEAU_B)
         self.assertIsNotNone(item)
         self.assertEqual(item.ankama_id, self.ANNEAU_B)
 
-    # Un anneau qui n'appartient a aucune panoplie : le seul cas ou le jeu
-    # accepte deux exemplaires du meme objet, et seulement dans les versions
-    # dont le registre dit que les anneaux se doublent.
+    # A ring with no set: two copies are legal in the versions where rings can double
     ANNEAU_SANS_PANOPLIE = 103
 
     def test_the_same_setless_ring_fills_both_hands_where_the_game_allows_it(self):
-        """The rule is the solver's own, not one invented here: model.py grants
-        a second copy to a ring that belongs to no set."""
+        """model.py grants a second copy to a ring that belongs to no set."""
         places, rejetes = self._plan(
             [self.ANNEAU_SANS_PANOPLIE, self.ANNEAU_SANS_PANOPLIE])
         self.assertEqual([slot for slot, _ in places], ['ring1', 'ring2'])
         self.assertEqual(rejetes, [])
 
     def test_retro_refuses_the_double_its_solver_would_answer_infeasible(self):
-        """rings_can_double is False for retro, and a doubled ring there is not
-        a worse set, it is no set at all."""
+        """rings_can_double is False for retro: a doubled ring there has no solution."""
         from chardata.build_import import ALREADY_PLACED, plan_ankama_ids
         places, rejetes = plan_ankama_ids(
             self.structure,
@@ -25126,8 +24789,7 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         self.assertEqual(rejetes, [(self.ANNEAU_A, ALREADY_PLACED)])
 
     def test_an_item_the_character_could_not_wear_is_refused_by_name(self):
-        """Left in, the solver answers Infeasible and the reader never learns
-        which item caused it."""
+        """Locked in, it makes the solver answer Infeasible without naming the item."""
         from chardata.build_import import ABOVE_CHAR_LEVEL, plan_ankama_ids
         chapeau = self.structure.get_item_by_ankama_id(self.CHAPEAU)
         places, rejetes = plan_ankama_ids(
@@ -25136,9 +24798,7 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         self.assertEqual(rejetes, [(self.CHAPEAU, ABOVE_CHAR_LEVEL)])
 
     def test_an_id_that_cannot_even_be_a_number_still_comes_back(self):
-        """float('inf') raises OverflowError, not ValueError. It used to leave
-        by way of a traceback, which breaks the one promise this module makes.
-        """
+        """float('inf') raises OverflowError, not ValueError."""
         from chardata.build_import import UNKNOWN_ITEM
         for tordu in (float('inf'), float('nan'), None, 'x', [], object()):
             places, rejetes = self._plan([tordu])
@@ -25163,8 +24823,6 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
             link_shared=False, game_version='dofus3')
 
     def test_planning_writes_nothing(self):
-        """The plan is shown to a reader before anything is imposed, so it
-        must not have imposed it already."""
         from chardata.lock_forbid import get_inclusions_dict
         char = self._char()
         avant = dict(get_inclusions_dict(char))
@@ -25172,11 +24830,7 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         self.assertEqual(dict(get_inclusions_dict(char)), avant)
 
     def test_an_import_replaces_the_set_it_does_not_settle_on_top_of_it(self):
-        """The first version of this module merged, and merging was wrong
-        twice over: the hat of the previous build stayed locked underneath the
-        new one, and a lone imported ring landed in a hand that still held its
-        own copy, which retro answers with Infeasible.
-        """
+        """Merging leaves old pieces locked and can double a ring, which retro cannot solve."""
         from chardata.build_import import apply_ankama_ids
         from chardata.lock_forbid import get_inclusions_dict
         char = self._char()
@@ -25186,7 +24840,7 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         premier = {s: v for s, v in get_inclusions_dict(char).items() if v != ''}
         self.assertEqual(sorted(premier), ['hat', 'ring1', 'ring2'])
 
-        # Un second import d'un seul anneau : tout le reste doit disparaitre.
+        # A second import of a single ring clears the rest
         rapport = apply_ankama_ids(char, self.structure, [self.ANNEAU_B])
         second = {s: v for s, v in get_inclusions_dict(char).items() if v != ''}
         self.assertEqual(sorted(second), ['ring1'],
@@ -25195,8 +24849,6 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
         self.assertEqual(rapport['rejected'], [])
 
     def test_an_import_never_leaves_the_same_ring_in_both_hands(self):
-        """Merging produced exactly that, and it is the shape the solver
-        cannot answer at all in retro."""
         from chardata.build_import import apply_ankama_ids
         from chardata.lock_forbid import get_inclusions_dict
         char = self._char()
@@ -25207,16 +24859,7 @@ class ImportingASetFromAnkamaIdsTests(TestCase):
 
 
 class AFailedAdSettingReadServesNoAdsTests(TestCase):
-    """A database hiccup must not put advertising back on.
-
-    What holds ads off is a stored setting, and a read that failed used to be
-    filed as a setting that was absent: the same empty dict, then cached as one
-    for the whole TTL. The defaults underneath say ads on, since no adsense key
-    in gen_config leaves enabled at True and client at DEFAULT_AD_CLIENT. One
-    hiccup while the cache was cold was therefore enough to serve AdSense on
-    every page that allows it, for as long as the cache held, with nothing
-    written anywhere to say so.
-    """
+    """The defaults say ads on: a failed read must not pass for an absent setting."""
 
     def setUp(self):
         from django.core.cache import cache
@@ -25239,8 +24882,6 @@ class AFailedAdSettingReadServesNoAdsTests(TestCase):
                          'a failed read left advertising switched on')
 
     def test_a_read_that_fails_is_not_remembered_as_an_answer(self):
-        """Caching the failure is what made it last: the next request would
-        have taken the empty dict for a real setting."""
         from chardata.context_processors import ad_config
         with self._lecture_qui_echoue() as faux:
             ad_config()
@@ -25257,9 +24898,7 @@ class AFailedAdSettingReadServesNoAdsTests(TestCase):
         self.assertNotIn(b'google-adsense-account', page.content)
 
     def test_the_failure_is_said_out_loud(self):
-        """Failing shut is silent by nature, and json.loads sits inside the
-        same try: a row saved with broken JSON would cost the ads and one
-        query per request for good. Something has to name it."""
+        """Failing shut is silent, and a row with broken JSON fails on every read."""
         from chardata.context_processors import ad_config
         with self._lecture_qui_echoue():
             with self.assertLogs('chardata.context_processors', 'WARNING') as journal:
@@ -25268,8 +24907,6 @@ class AFailedAdSettingReadServesNoAdsTests(TestCase):
                             for ligne in journal.output), journal.output)
 
     def test_a_setting_that_is_merely_absent_still_reads_normally(self):
-        """Only the failure is treated apart. No row at all remains what it
-        always was: the defaults."""
         from chardata.context_processors import ad_config
         from chardata.models import SiteSetting
         SiteSetting.objects.filter(key='adsense').delete()
@@ -25277,18 +24914,7 @@ class AFailedAdSettingReadServesNoAdsTests(TestCase):
 
 
 class PrivacyPolicyDescribesWhatActuallyHappensTests(TestCase):
-    """A privacy policy may only describe processing that happens.
-
-    This one described an ad network, targeting cookies and an EEA consent
-    message while none of it ran: no AdSense loader is served, and two other
-    pages of the site said the opposite in five languages. A policy that
-    invents a treatment is worse than a vague one, because a reader in the EEA
-    reads it to decide something.
-
-    Every advertising claim now hangs on ads_allowed, the same flag that puts
-    the AdSense loader on the page. Nothing was deleted: turn ads back on and
-    the policy describes them again, without anyone having to remember.
-    """
+    """Every advertising claim depends on ads_allowed, the flag that loads AdSense."""
 
     NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                   '(KHTML, like Gecko) Chrome/126.0 Safari/537.36')
@@ -25296,8 +24922,7 @@ class PrivacyPolicyDescribesWhatActuallyHappensTests(TestCase):
     AVEC_PUB = {'enabled': True, 'client': 'ca-pub-0000000000000000',
                 'slots': {}, 'auto': True}
 
-    # Le titre de section et la meta description comptent autant que le corps :
-    # la meta part aux moteurs de recherche et aux apercus partages.
+    # The section title and the meta description count as much as the body
     CLAUSES = ('we display ads', 'AdSense', 'Consent (EEA',
                'advertising that funds the service',
                'control advertising cookies')
@@ -25333,8 +24958,7 @@ class PrivacyPolicyDescribesWhatActuallyHappensTests(TestCase):
             self.assertIn(publicite, self._policy(self.AVEC_PUB, langue), langue)
 
     def test_what_is_true_either_way_never_moves(self):
-        """Analytics really is loaded, and the account sections do not depend
-        on advertising. Guarding must not have taken them along."""
+        """Analytics and the account sections do not depend on advertising."""
         for pubs in (self.SANS_PUB, self.AVEC_PUB):
             page = self._policy(pubs)
             for garde in ('Google Analytics', 'Google Sign-In',
@@ -25344,23 +24968,7 @@ class PrivacyPolicyDescribesWhatActuallyHappensTests(TestCase):
 
 
 class SupportPageFramingTests(TestCase):
-    """The donation ask, in the reader's own language.
-
-    A translated catalogue that never reaches the page is worth nothing, and
-    that failure is silent: gettext falls back to English and the page still
-    renders. So this asserts on what a Spanish reader actually receives, not on
-    the presence of an entry in a .po file.
-
-    The wording says two things, and both are checked in every language: the
-    site carries no advertising, and the server has been paid for out of the
-    owner's own pocket, and built in their spare time. It names no amount. Donations are never
-    said to pay for the server, because they do not: one donation has been
-    received, and the sentence that claimed otherwise was removed.
-
-    The no-advertising half is only said while there are no ads, so the page is
-    rendered here under an ad configuration the test states rather than under
-    whatever the environment happens to carry.
-    """
+    """Reads the rendered page: a missing translation falls back to English in silence."""
 
     SANS_PUB = {'enabled': False, 'client': '', 'slots': {}, 'auto': False}
 
@@ -25396,8 +25004,6 @@ class SupportPageFramingTests(TestCase):
         self.assertIn('for the server myself and build this in my spare time', html)
 
     def test_no_amount_is_ever_shown(self):
-        """The owner asked for no figure. A number here would also date badly
-        and invite the reader to weigh their gift against it."""
         for langue in list(self.PHRASES) + ['en']:
             html = self._support_page(
                 langue, chemin='/support/').content.decode('utf-8')
@@ -25412,25 +25018,12 @@ class SupportPageFramingTests(TestCase):
 
 
 class SignInWithGoogleWorksTests(TestCase):
-    """The Google button has to send what the library will accept.
-
-    social_django 6 decorates its begin view with @require_POST. A plain link
-    therefore answers 405 with an empty body -- and an empty body is a blank
-    page, which is exactly what a reader trying to sign in reported seeing.
-    Nothing on this side changed; a dependency upgrade did, and the hardening
-    is sound: a GET to that url can be triggered from another site and start
-    an authentication nobody asked for.
-
-    The last test is the general one. It walks the pages that carry links and
-    fails if any <a href> points at a view that only accepts POST, so the next
-    library to tighten a method is caught here rather than by a reader.
-    """
+    """social_django's begin view only takes POST: a plain link gets an empty 405."""
 
     OAUTH = '/login/google-oauth2/'
 
     def test_the_begin_view_refuses_a_get(self):
-        """Pinned deliberately: if a future upgrade relaxes this, the form
-        below becomes unnecessary and this test says so."""
+        """If an upgrade lets GET through, the sign-in form is no longer needed."""
         self.assertEqual(self.client.get(self.OAUTH).status_code, 405)
 
     def test_the_login_page_posts_instead_of_linking(self):
@@ -25452,7 +25045,6 @@ class SignInWithGoogleWorksTests(TestCase):
             self.assertIn('csrfmiddlewaretoken', html, langue)
 
     def test_no_page_links_to_a_view_that_only_takes_post(self):
-        """The general rule, so the next one is caught here."""
         from django.urls import resolve
 
         pages = ('/', '/login_page/', '/support/', '/encyclopedia/', '/guides/',
@@ -25473,8 +25065,7 @@ class SignInWithGoogleWorksTests(TestCase):
                 if autorisees and 'GET' not in {m.upper() for m in autorisees}:
                     fautifs.append('%s links to %s' % (page, href))
                     continue
-                # A require_POST view keeps its wrapper; asking it with GET is
-                # the only reliable way to know from the outside.
+                # Asking with GET is the only way to spot a require_POST view from outside
                 if self.client.get(href).status_code == 405:
                     fautifs.append('%s links to %s, which answers 405 to a GET'
                                    % (page, href))
@@ -25482,14 +25073,6 @@ class SignInWithGoogleWorksTests(TestCase):
 
 
 class CrawlersAreNotReadersTests(TestCase):
-    """A count that includes crawlers answers a question nobody asked.
-
-    Measured on the first day in production: 62 130 arrivals for a site that
-    PageHit puts at about 16 page views a day, 61 539 of them from the United
-    States, all filed as "direct". A crawler sends no referrer, so every one of them landed
-    in that bucket and buried the six real rows underneath it.
-    """
-
     LECTEURS = (
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
         '(KHTML, like Gecko) Chrome/126.0 Safari/537.36',
@@ -25528,8 +25111,7 @@ class CrawlersAreNotReadersTests(TestCase):
         self.assertEqual(self._compte(), len(self.LECTEURS))
 
     def test_the_direct_bucket_is_where_they_would_have_landed(self):
-        """The specific failure: no referrer means 'direct', and no crawler
-        sends one."""
+        """No referrer means 'direct', and crawlers send none."""
         from chardata.models import VisitSource
         from chardata.tests_a_page_counts_once_a_browser_reports_it import read_and_report
         read_and_report(self.client, '/', HTTP_USER_AGENT=self.ROBOTS[0])
@@ -25538,8 +25120,7 @@ class CrawlersAreNotReadersTests(TestCase):
         self.assertTrue(VisitSource.objects.filter(source='direct').exists())
 
     def test_a_browser_name_containing_bot_is_not_caught_by_accident(self):
-        """The pattern must not swallow a reader. 'Bot' has to appear as a
-        word or a path, not inside another one."""
+        """'Bot' counts as a word or a path, not inside another word."""
         from chardata.middleware import looks_like_a_robot
         from django.test import RequestFactory
         for agent in ('Mozilla/5.0 Botswana Browser/3.0',
@@ -25548,15 +25129,6 @@ class CrawlersAreNotReadersTests(TestCase):
             self.assertFalse(looks_like_a_robot(faux), agent)
 
     def test_a_name_ending_in_bot_is_caught_without_a_slash(self):
-        """The first alternative of the pattern was dead for months.
-
-        It read `bot` followed by a byte that renders as nothing: 0x08, a
-        backspace, where a word boundary was meant. No user agent contains a
-        backspace, so that branch never matched and only the crawlers naming
-        themselves `bot/` or by brand were caught. Most real ones do both, so
-        the loss was small -- but a pattern that cannot fire says nothing about
-        what it lets through.
-        """
         from chardata.middleware import looks_like_a_robot
         from django.test import RequestFactory
         for agent in ('SomeRandomBot', 'Mozilla/5.0 (compatible; NewBot)',
@@ -25583,18 +25155,6 @@ class CrawlersAreNotReadersTests(TestCase):
 
 
 class AskingAtTheMomentOfValueTests(TestCase):
-    """Where the donation is asked for, and whether the placement can be told
-    apart afterwards.
-
-    The ask lived on /support/, a page almost nobody opens. It now also sits on
-    the result page, right after the tool has done the thing people came for.
-    Which of the two works is the number nobody has, and one undifferentiated
-    total could never produce it -- hence the source on every click.
-
-    Nothing is locked and nothing is removed: the promise "free and always
-    will be" is published and translated, and it still holds.
-    """
-
     NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                   '(KHTML, like Gecko) Chrome/126.0 Safari/537.36')
 
@@ -25603,14 +25163,11 @@ class AskingAtTheMomentOfValueTests(TestCase):
         from django.contrib.auth.models import User
         from chardata.models import Char
         from fashionistapulp.modelresult import ModelResultMinimal
-        # A fresh owner per call: the language test builds five pages in one
-        # test, and a reused username fails the unique constraint.
+        # One test builds several pages: a reused username breaks the unique constraint
         rang = User.objects.count()
         owner = User.objects.create_user('owner%d' % rang,
                                          'o%d@example.com' % rang, 'x')
-        # Same shape as SharedSolutionPageTests: get_solution() rejects
-        # anything else and the view answers 404, which looks like a template
-        # problem and is not one.
+        # get_solution() rejects any other shape, and the view answers 404
         input_ = {'options': {'ap_exo': False, 'mp_exo': False},
                   'origin': 'generated', 'char_level': 200,
                   'base_stats_by_attr': {}, 'locked_equips': {}}
@@ -25622,10 +25179,7 @@ class AskingAtTheMomentOfValueTests(TestCase):
             minimal_solution=_pickle.dumps(ModelResultMinimal({}, input_, {})),
             owner=owner, link_shared=True, game_version='dofus3')
 
-    # La configuration publicitaire est ambiante, et par defaut le depot autorise
-    # la publicite sur /s/ : la production n'en est exempte que par un reglage
-    # enregistre a l'execution. Les pages sont donc rendues sous une
-    # configuration que le test enonce, jamais sous celle qui traine.
+    # The defaults allow ads on /s/: each test states its ad configuration
     SANS_PUB = {'enabled': False, 'client': '', 'slots': {}, 'auto': False}
     AVEC_PUB = {'enabled': True, 'client': 'ca-pub-0000000000000000',
                 'slots': {}, 'auto': True}
@@ -25642,18 +25196,12 @@ class AskingAtTheMomentOfValueTests(TestCase):
                 HTTP_ACCEPT_LANGUAGE=langue).content.decode('utf-8')
 
     def test_the_no_ads_claim_cannot_outlive_the_ads_staying_off(self):
-        """Saying "no ads" has to stop being said the moment there are ads.
-
-        The AdSense loader hangs on ads_allowed, which /s/ and /support/ are
-        granted by default and which needs no slot id. Unguarded, turning ads
-        back on would have left the most read page of the site claiming there
-        were none, in five languages.
-        """
+        """The AdSense loader hangs on ads_allowed, which /s/ and /support/ get by default."""
         avec = self._result_page(pubs=self.AVEC_PUB)
         self.assertIn('pagead2.googlesyndication', avec,
                       'the probe never turned ads on, so it proves nothing')
         self.assertNotIn('No ads', avec)
-        # Le reste de la demande survit : seule l'affirmation invalide tombe.
+        # Only the no-ads claim goes
         self.assertIn('out of my own pocket and build the site in my spare time', avec)
         self.assertIn('/out/donate/?from=solution', avec)
 
@@ -25679,17 +25227,7 @@ class AskingAtTheMomentOfValueTests(TestCase):
         self.assertIn('No ads, no subscription', html)
 
     def test_the_ask_comes_after_the_result_not_before_it(self):
-        """The ask sat between the share buttons and the gear, so it was read
-        before the reader had been given anything. It belongs below the closing
-        of the two-column result: the set on the left, the stats on the right.
-
-        This is the whole point of the placement, so it is the thing to guard.
-        """
-        # Les scripts de bas de page citent ces memes classes ; seules comptent
-        # celles du corps rendu. Retirees en analysant la page et non par
-        # motif : une expression reguliere ne sait pas lire du balisage, elle
-        # rate un <SCRIPT> en majuscules et se laisse tromper par la meme
-        # suite de caracteres a l'interieur d'un attribut.
+        # The page scripts name these classes too, and a regexp misreads some script tags
         corps = _without_scripts(self._result_page())
         demande = corps.index('solution-support-button')
         for colonne in ('solution-item-summary', 'solution-stat-summary'):
@@ -25699,10 +25237,7 @@ class AskingAtTheMomentOfValueTests(TestCase):
                 'has been shown' % colonne)
 
     def test_the_ask_never_claims_donations_pay_the_server(self):
-        """They do not. The server has been paid for out of pocket since 2023,
-        against a single donation, so any sentence saying otherwise is false
-        and must not come back.
-        """
+        """The server is paid for out of the owner's pocket."""
         for langue in ('en', 'fr', 'es', 'pt', 'de'):
             html = self._result_page(langue)
             for faux in ('paid for by donations', 'payé par des dons',
@@ -25718,8 +25253,6 @@ class AskingAtTheMomentOfValueTests(TestCase):
             self.assertIn(attendu, self._result_page(langue), langue)
 
     def test_nothing_was_locked_away(self):
-        """The ask must not have taken anything with it: the build still
-        renders in full."""
         from chardata.encoded_char_id import encode_char_id
         build = self._shared_build()
         page = self.client.get('/s/star/%s/' % encode_char_id(build.pk),
@@ -25737,8 +25270,6 @@ class AskingAtTheMomentOfValueTests(TestCase):
         self.assertEqual(comptes, {'solution': 1, 'support': 1, 'footer': 1})
 
     def test_an_invented_placement_is_filed_apart_not_trusted(self):
-        """A visitor cannot grow the table by inventing labels, and a click is
-        never lost over one."""
         from chardata.models import SupportClick
         for invente in ('../etc', 'x' * 500, 'DROP TABLE', ''):
             reponse = self.client.get('/out/donate/?from=%s' % invente,
@@ -25748,7 +25279,7 @@ class AskingAtTheMomentOfValueTests(TestCase):
         self.assertTrue(sources <= {'other', 'support'}, sources)
 
     def test_the_destination_never_moves(self):
-        """from= labels a counter. It must never reach the redirect."""
+        """from= only labels a counter."""
         from django.conf import settings
         attendu = (getattr(settings, 'SUPPORT_LINKS', []) or [{}])[0].get('url')
         for essai in ('solution', 'https://evil.example/', 'other'):
@@ -25758,15 +25289,7 @@ class AskingAtTheMomentOfValueTests(TestCase):
 
 
 class TheLanguageSelectorWorksWithoutAMouseTests(TestCase):
-    """Five flags decided the language and none of them could be focused.
-
-    They were <img> elements carrying a jQuery .click(), which is a control
-    only a pointing device can reach: no tab stop, no Enter, no Space, nothing
-    a screen reader announces as actionable. The whole chain was affected, the
-    flag that opens the menu included, so a keyboard visitor could not even
-    open it. A <button> gives all of that natively and needs no ARIA to say
-    what a real button already is.
-    """
+    """An <img> with a click handler takes no focus, a real control does."""
 
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
     LANGUES = ('en', 'fr', 'es', 'pt', 'de')
@@ -25777,12 +25300,7 @@ class TheLanguageSelectorWorksWithoutAMouseTests(TestCase):
         return reponse.content.decode('utf-8')
 
     def _balise(self, page, identifiant):
-        """Ouvrante de l'element portant cet id, quel que soit l'ordre.
-
-        Le minifieur trie les attributs et met tout sur une ligne, donc une
-        assertion qui suppose un ordre passe le jour ou on l'ecrit et casse au
-        suivant sans que rien ait change pour le lecteur.
-        """
+        """The opening tag with this id, wherever the minifier puts the attribute."""
         import re
         return re.search(r'<(\w+)[^>]* id="%s"[^>]*>' % identifiant, page)
 
@@ -25793,22 +25311,13 @@ class TheLanguageSelectorWorksWithoutAMouseTests(TestCase):
         self.assertIn('type="button"', balise.group(0))
 
     def test_every_flag_that_picks_a_language_can_be_reached(self):
-        """Un controle atteignable au clavier, pas une balise en particulier.
-
-        Ce test exigeait <button>, ce qui etait le mecanisme et non la
-        propriete. Le drapeau est devenu <a> la ou la page sait ou vit sa
-        traduction, parce qu'un bouton n'est pas un lien et qu'aucun robot ne
-        suivait les quatre. Une ancre est focalisable et s'active a Entree
-        exactement comme un bouton -- a une condition, qu'elle porte un href :
-        sans lui elle sort de l'ordre de tabulation, et le defaut d'origine
-        reviendrait sous un autre nom.
-        """
+        """A <button>, or an <a> with an href: without it the anchor is no tab stop."""
         page = self._accueil()
         trouves = 0
         for langue in self.LANGUES:
             balise = self._balise(page, 'flag-%s' % langue)
             if balise is None:
-                continue    # la langue courante n'a pas de drapeau de choix
+                continue    # the current language has no flag to pick
             trouves += 1
             self.assertIn(balise.group(1), ('button', 'a'), langue)
             if balise.group(1) == 'a':
@@ -25818,18 +25327,11 @@ class TheLanguageSelectorWorksWithoutAMouseTests(TestCase):
                     href and href.group(1),
                     '%s : une ancre sans href n\'est ni un lien ni un arret '
                     'de tabulation' % langue)
-            # data-next porte la destination, et le script la lit par cet id :
-            # la deplacer sur le bouton sans l'emporter casserait le choix.
+            # The script reads the destination from data-next on this id
             self.assertIn('data-next=', balise.group(0), langue)
         self.assertEqual(trouves, 4)
 
     def test_no_image_is_left_acting_as_a_control(self):
-        """The regression this class exists to stop.
-
-        An <img id="flag-fr"> is what the selector used to be, and it is what
-        a well-meaning edit would put back: it renders identically and only
-        fails for people who are not using a mouse.
-        """
         import re
         page = self._accueil()
         self.assertEqual(
@@ -25838,20 +25340,11 @@ class TheLanguageSelectorWorksWithoutAMouseTests(TestCase):
     def test_it_says_whether_the_menu_is_open(self):
         balise = self._balise(self._accueil(), 'flag')
         self.assertIn('aria-haspopup="true"', balise.group(0))
-        # Ferme au chargement, et le script le passe a true a l'ouverture.
+        # Closed on load, the script sets it to true
         self.assertIn('aria-expanded="false"', balise.group(0))
 
 
 class TheThemeSelectorWorksWithoutAMouseTests(TestCase):
-    """The same defect as the flags, in the control right next to them.
-
-    Four <div> carrying a jQuery .click(): the one that opens the menu and the
-    three that pick a theme. None could be focused, so a visitor navigating
-    with a keyboard could not switch to the dark theme at all. The classes
-    carry every bit of the styling, so the elements become <button> without
-    the page changing.
-    """
-
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
     CHOIX = ('theme-light', 'theme-dark', 'theme-auto')
 
@@ -25862,11 +25355,7 @@ class TheThemeSelectorWorksWithoutAMouseTests(TestCase):
 
     @staticmethod
     def _porteur(page, attribut, valeur):
-        """Balise ouvrante portant cet attribut, quel que soit l'ordre.
-
-        Le minifieur trie les attributs, donc un motif qui suppose l'ordre ne
-        trouve rien et fait passer un test negatif sans rien garder.
-        """
+        """The opening tag with this attribute, wherever the minifier puts it."""
         import re
         for balise in re.findall(r'<[a-z]+[^>]*>', page):
             if '%s="%s"' % (attribut, valeur) in balise:
@@ -25877,7 +25366,7 @@ class TheThemeSelectorWorksWithoutAMouseTests(TestCase):
         page = self._accueil()
         balise = self._porteur(page, 'aria-haspopup', 'true')
         self.assertIsNotNone(balise)
-        # Les drapeaux en ont un aussi : on veut celui du theme.
+        # The flags have one too, this wants the theme's
         balise = None
         import re
         for candidat in re.findall(r'<[a-z]+[^>]*>', page):
@@ -25897,17 +25386,9 @@ class TheThemeSelectorWorksWithoutAMouseTests(TestCase):
             self.assertIn('type="button"', balise, identifiant)
 
     def test_no_div_is_left_acting_as_a_theme_control(self):
-        """The regression this exists to stop, and it has been seen red.
-
-        Putting the <div> back and watching this fail is the only thing that
-        proves the test looks at anything: a pattern that can never match
-        makes an assertion of absence pass forever.
-        """
         import re
         page = self._accueil()
-        # Sur le jeton exact, pas sur la sous-chaine : le conteneur s'appelle
-        # base-theme-selector-div et contient "theme-selector" sans etre une
-        # commande. Premiere version rouge pour cette seule raison.
+        # Exact class token: the container is named base-theme-selector-div
         coupables = []
         for balise in re.findall(r'<div[^>]*>', page):
             jetons = set()
@@ -25919,32 +25400,14 @@ class TheThemeSelectorWorksWithoutAMouseTests(TestCase):
         self.assertEqual(coupables, [])
 
     def test_the_selector_opens_no_form_it_does_not_close(self):
-        """It shipped with a </form> and no <form> above it.
-
-        Harmless in a browser, which drops the stray tag, and exactly the kind
-        of leftover that makes the next person doubt the markup around it.
-        """
         page = self._accueil()
         self.assertEqual(page.count('<form'), page.count('</form>'))
 
 
 class NoSourceFileHidesAControlCharacterTests(SimpleTestCase):
-    """Three patterns in this repository were silently dead at once.
-
-    Each was written as a word boundary inside a non-raw string, generated
-    from a nested script, and each came out as 0x08 -- a backspace, which no
-    input contains. A test could not fire, a security check could not fire,
-    and the crawler filter lost its first alternative. All three read as
-    perfectly ordinary source in a terminal, because a terminal prints nothing
-    for a backspace; only repr() and `cat -A` showed them.
-
-    The point is not the byte. It is that a pattern which cannot match makes
-    an assertion of absence pass forever, so the failure hides in the one
-    place nobody rereads: something already green.
-    """
+    """A word boundary typed in a non-raw string is a backspace: the pattern never matches."""
 
     SUFFIXES = ('.py', '.js', '.html', '.css', '.sh')
-    #: Ce que personne n'ecrit volontairement dans du code source.
     INTERDITS = {8: 'backspace', 11: 'vertical tab', 12: 'form feed',
                  7: 'bell', 0: 'null'}
 
@@ -25973,15 +25436,6 @@ class NoSourceFileHidesAControlCharacterTests(SimpleTestCase):
 
 
 class SupportClicksCanBeReadWithoutAQueryTests(TestCase):
-    """The table counted for weeks and nothing could read it.
-
-    A measurement that needs a hand-written query to consult is a measurement
-    nobody consults, which is the same as not having taken it. What the block
-    was built to answer is whether asking right after the tool did its work
-    beats asking on a page almost nobody opens, and only a breakdown by source
-    answers that -- a single total cannot.
-    """
-
     def _appel(self, **options):
         from io import StringIO
         from django.core.management import call_command
@@ -26003,17 +25457,11 @@ class SupportClicksCanBeReadWithoutAQueryTests(TestCase):
         texte = self._appel()
         self.assertIn('solution', texte)
         self.assertIn('footer', texte)
-        # 30 sur 40, la part est ce qui rend les deux comparables.
+        # 30 of 40
         self.assertIn('75.0 %', texte)
         self.assertIn('25.0 %', texte)
 
     def test_it_says_so_when_nothing_was_counted(self):
-        """An empty table and a table of zeroes read the same on screen.
-
-        Printing empty headings would be read as a result: nobody clicked.
-        The other explanation -- the block is not where you think it is --
-        has to stay on the table.
-        """
         texte = self._appel()
         self.assertIn('no click recorded', texte)
         self.assertNotIn('by source', texte)
@@ -26026,29 +25474,12 @@ class SupportClicksCanBeReadWithoutAQueryTests(TestCase):
         self.assertNotIn('104', texte)
 
     def test_it_does_not_let_a_click_pass_for_a_donation(self):
-        """The distinction the whole measurement rests on.
-
-        One donation has ever been received. Reading this table as revenue
-        would turn a click into money it is not, and the page it leads to is
-        the only thing that knows.
-        """
         self._clic('solution', 3)
         self.assertIn('not donations', self._appel())
 
 
 class ThePolicySaysWhatTheCodeDoesTests(TestCase):
-    """The retention promise and the code that keeps it, tied together.
-
-    The page listed account data and server logs and said nothing about the
-    address kept beside a build to count its views. That silence was survivable
-    while the rows were deleted after a day; they were not, because the command
-    that deletes them was never called by anything.
-
-    Both halves are now true, and both are tested: this class checks the page
-    still makes the promise, and
-    SharedSolutionPageTests.test_a_view_drops_the_addresses_that_have_passed_the_day
-    checks the code still keeps it. Removing either one fails a test.
-    """
+    """The page states the retention; SharedSolutionPageTests checks that the code keeps it."""
 
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
 
@@ -26057,15 +25488,9 @@ class ThePolicySaysWhatTheCodeDoesTests(TestCase):
         self.assertEqual(page.status_code, 200)
         texte = page.content.decode('utf-8')
         self.assertIn('twenty-four hours', texte)
-        # Dire qu'on garde une adresse sans dire ce qu'on en fait ne vaut rien.
         self.assertIn('once per reader', texte)
 
     def test_the_retention_the_policy_states_is_the_one_in_the_code(self):
-        """Twenty-four hours in prose, twenty-four hours in the query.
-
-        A policy quoting one duration over code enforcing another is the way
-        this kind of promise rots: both read fine on their own.
-        """
         import inspect
         from chardata import page_seen_view
         source = inspect.getsource(page_seen_view)
@@ -26075,11 +25500,6 @@ class ThePolicySaysWhatTheCodeDoesTests(TestCase):
                       inspect.getsource(cleanup_old_views))
 
     def test_the_page_answers_in_every_language_it_offers(self):
-        """A legal page that falls back to English is not translated.
-
-        The sentence was added in five languages at once; a missing catalogue
-        entry would show the English string inside an otherwise French page.
-        """
         attendu = {'fr': 'vingt-quatre heures', 'es': 'veinticuatro horas',
                    'pt': 'vinte e quatro horas',
                    'de': 'vierundzwanzig Stunden'}
@@ -26091,16 +25511,7 @@ class ThePolicySaysWhatTheCodeDoesTests(TestCase):
 
 
 class AMissingEntityAnswersLikeOneTests(TestCase):
-    """152 235 urls are submitted and Ankama renames things.
-
-    So this path gets walked, and it was sending three contradictory signals
-    at once: the status said gone, the robots tag said index me, and the
-    canonical named the encyclopedia hub -- which asks Google to fold a dead
-    address into a live page rather than drop it.
-
-    The set case was worse than the others: it rendered the whole hub, 206 kB
-    and five hundred items, under a 404.
-    """
+    """A 404 must neither ask to be indexed nor name the hub as its canonical."""
 
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
     ABSENTS = (
@@ -26132,11 +25543,7 @@ class AMissingEntityAnswersLikeOneTests(TestCase):
             self.assertEqual('noindex, follow', robots, genre)
 
     def test_none_of_them_points_its_canonical_elsewhere(self):
-        """A canonical is 'this is the same page as that one'.
-
-        On an address that no longer answers, naming the hub asks for the two
-        to be merged. The only true statement left is the address itself.
-        """
+        """A canonical on the hub asks to merge the two addresses."""
         for genre, url in self.ABSENTS:
             page = self._page(url)
             canonique = self._attribut(
@@ -26146,7 +25553,6 @@ class AMissingEntityAnswersLikeOneTests(TestCase):
                             '%s: %s' % (genre, canonique))
 
     def test_a_missing_set_no_longer_serves_the_whole_encyclopedia(self):
-        """The hub is 206 kB of items; the answer here is one sentence."""
         page = self._page('/encyclopedia/set/99999999-rien/')
         carrefour = self.client.get('/encyclopedia/',
                                     HTTP_USER_AGENT=self.NAVIGATEUR)
@@ -26156,29 +25562,14 @@ class AMissingEntityAnswersLikeOneTests(TestCase):
                         'the missing set still answers with the hub')
 
     def test_it_still_tells_the_reader_where_to_go(self):
-        """Correct signals for a crawler must not make a dead end for a
-        person: the page names what was asked for and links back."""
         page = self._page('/encyclopedia/set/99999999-rien/')
-        # Sur la phrase, pas sur l'adresse : le carrefour rendu sous 404
-        # contenait deja l'identifiant demande, dans son propre canonique,
-        # si bien que le controle passait aussi quand la page etait fausse.
+        # The hub also carries the asked id, in its canonical: match the sentence
         self.assertIn('unavailable in this version', page)
         self.assertIn('/encyclopedia/', page)
 
 
 class AnEmptyProfileVariantDoesNotClaimToBeItsOwnPageTests(TestCase):
-    """One profile was served at five addresses, each its own canonical.
-
-    The builds are filtered by game version, so /retro/user/x/ is a different
-    page from /user/x/ in principle. In practice it is empty: on 32 versioned
-    variants measured in production, 32 showed nothing while the unprefixed
-    page carried between two and seven builds. Five near-identical pages each
-    declaring itself the original is what Google files under 'duplicate, we
-    picked a different canonical than you' -- 2 820 pages of it.
-
-    So the empty ones now say what is true, and the ones that carry builds are
-    left alone, because those really are distinct pages.
-    """
+    """Empty, a versioned profile duplicates the unprefixed one."""
 
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
 
@@ -26230,11 +25621,6 @@ class AnEmptyProfileVariantDoesNotClaimToBeItsOwnPageTests(TestCase):
         self.assertTrue(canonique.endswith('/user/batisseur/'), canonique)
 
     def test_a_versioned_variant_with_builds_is_left_alone(self):
-        """The case that makes the fix a fix and not a blanket rule.
-
-        A player who really did share Retro builds has a Retro profile worth
-        its own address, and folding it into the Dofus 3 one would hide it.
-        """
         self._build('dofus3')
         self._build('retro')
         robots, canonique = self._tete('/retro/user/batisseur/')
@@ -26243,19 +25629,7 @@ class AnEmptyProfileVariantDoesNotClaimToBeItsOwnPageTests(TestCase):
 
 
 class TheResistanceGuideAnswersTheQuestionItRanksForTests(SimpleTestCase):
-    """576 impressions in 28 days, position 8, and not one click.
-
-    Search Console gives the queries, and 47 of them ask the same thing in
-    slightly different words: does 100% resistance in Dofus mean zero damage.
-    The guide held the answer -- percent resist is capped at 50%, so 100% is
-    unreachable -- but never wrote the number the reader was searching for.
-    A snippet about a 50% ceiling does not look like an answer to someone who
-    typed 100.
-
-    The number is in the description and in the body now, in all five
-    languages. This test exists because that is the kind of wording a later
-    edit tidies away without knowing what it was for.
-    """
+    """Readers search for 100% resistance: the guide names it beside the 50% cap."""
 
     LANGUES = ('en', 'fr', 'es', 'pt', 'de')
     GUIDE = 'resistance-explained'
@@ -26271,21 +25645,12 @@ class TheResistanceGuideAnswersTheQuestionItRanksForTests(SimpleTestCase):
             self.assertIn('100', page['body'], langue)
 
     def test_every_language_still_states_the_real_cap(self):
-        """Naming 100 without the 50 would answer nothing.
-
-        The whole reason 100% is out of reach is the cap, so a description
-        that dropped it would be a hook with no payoff.
-        """
         for langue in self.LANGUES:
             page = self._guide(langue)
             self.assertIn('50', page['desc'], langue)
 
     def test_the_descriptions_stay_short_enough_to_be_shown_whole(self):
-        """Google truncates around 160 characters.
-
-        The answer sits at the front for that reason; a description that grew
-        past the limit would have its point cut off.
-        """
+        """Google truncates around 160 characters."""
         for langue in self.LANGUES:
             longueur = len(self._guide(langue)['desc'])
             self.assertLessEqual(longueur, 160, '%s: %s' % (langue, longueur))
@@ -26293,20 +25658,9 @@ class TheResistanceGuideAnswersTheQuestionItRanksForTests(SimpleTestCase):
 
 
 class ADescriptionAnswersRatherThanAnnouncesTests(TestCase):
-    """The failure this whole site kept repeating, in one guard.
+    """A description names its item and carries a number, it does not announce a kind of page."""
 
-    Item pages used to say "Dofus stats, effects, equip conditions and craft
-    recipe": the shape of the page, not the item. Measured over 28 days, the
-    encyclopedia took 122 clicks on 33 300 impressions -- 0.4 % -- while the
-    Fandom wiki ranked above with a snippet that answered.
-
-    A sentence that answers carries something specific: the item's own name,
-    and a number. A sentence that announces carries neither, and reads the
-    same whichever page it sits on. That is the whole test.
-    """
-
-    #: Un echantillon fixe : le tirage doit etre le meme d'une execution a
-    #: l'autre, sinon un echec ne se reproduit pas.
+    # A fixed sample, so a failure can be reproduced
     OBJETS = (44, 15699, 694, 26066, 7115)
 
     def _structure(self):
@@ -26316,13 +25670,7 @@ class ADescriptionAnswersRatherThanAnnouncesTests(TestCase):
     NAVIGATEUR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0'
 
     def _description(self, ankama_id):
-        """Ce que la PAGE sert, pas ce qu'une fonction rend.
-
-        Le constructeur de description prend des lignes de stats que la vue
-        assemble ailleurs ; l'appeler a vide testerait une phrase que personne
-        ne voit. La page rendue est la seule chose qu'un lecteur et un moteur
-        recoivent vraiment.
-        """
+        """Read from the rendered page: the view assembles the stat lines."""
         import re
         from chardata.encyclopedia_view import get_item_link
         item = self._structure().get_item_by_ankama_id(ankama_id)
@@ -26341,18 +25689,11 @@ class ADescriptionAnswersRatherThanAnnouncesTests(TestCase):
         return item, trouve.group(1)
 
     def test_every_sampled_description_names_its_own_item(self):
-        """A sentence that fits any page is a sentence about no page."""
         for ankama_id in self.OBJETS:
             item, desc = self._description(ankama_id)
             self.assertIn(item.name, desc, ankama_id)
 
     def test_every_sampled_description_carries_a_number(self):
-        """The level, a stat, a count -- something a reader can check.
-
-        This is what separates an answer from an announcement, and it is the
-        cheapest signal of the difference: the old wording had no digit in it
-        at all.
-        """
         import re
         for ankama_id in self.OBJETS:
             _item, desc = self._description(ankama_id)
@@ -26360,11 +25701,6 @@ class ADescriptionAnswersRatherThanAnnouncesTests(TestCase):
                             '%s: %r' % (ankama_id, desc))
 
     def test_none_of_them_describes_the_page_instead_of_the_item(self):
-        """The exact wording that cost 33 300 impressions their clicks.
-
-        Kept verbatim rather than paraphrased: this is the sentence to
-        recognise if it ever comes back, in this form or a close one.
-        """
         interdits = ('stats, effects, equip conditions',
                      'Find every item', 'Discover builds',
                      'all the items in this Dofus set')
@@ -26380,13 +25716,7 @@ class ADescriptionAnswersRatherThanAnnouncesTests(TestCase):
 
 
 class TheViewCleanupDoesNotHoldTheTableTests(TestCase):
-    """This command now runs while the server is starting.
-
-    Nothing had ever called it, so its first run in production has 156 914
-    rows to remove. One statement of that size holds a lock on the table for
-    its whole duration, and that duration lands inside the maintenance window
-    of a deploy. Batches give the lock back between passes.
-    """
+    """Runs while the server starts: batches release the table lock between passes."""
 
     def _vues(self, combien, age_heures):
         from datetime import timedelta
@@ -26428,7 +25758,6 @@ class TheViewCleanupDoesNotHoldTheTableTests(TestCase):
             cleanup_old_views.Command.TAILLE_DE_LOT = ancienne
 
     def test_it_clears_more_rows_than_one_batch_holds(self):
-        """The case the single statement used to be: far more than a batch."""
         from chardata.models import BuildView
         self._vues(25, age_heures=30)
         sortie = self._menage(taille_de_lot=4)
@@ -26436,14 +25765,7 @@ class TheViewCleanupDoesNotHoldTheTableTests(TestCase):
         self.assertEqual(0, BuildView.objects.count())
 
     def test_it_really_deletes_in_several_statements(self):
-        """The mechanism, not the outcome.
-
-        Written after the first version of this class passed unchanged against
-        the single-statement command: both remove the same rows, so a test on
-        what is left cannot see the difference. What the change is for is the
-        lock, and the lock is held per statement -- so the statements are what
-        has to be counted.
-        """
+        """The lock is held per statement: count the statements, not the rows left."""
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
         self._vues(25, age_heures=30)
@@ -26461,29 +25783,17 @@ class TheViewCleanupDoesNotHoldTheTableTests(TestCase):
         self._vues(6, age_heures=30)
         self._vues(4, age_heures=2)
         self._menage(taille_de_lot=2)
-        # Les quatre du jour portent la limite une visite par adresse : les
-        # perdre ferait recompter les memes lecteurs.
+        # Today's rows enforce the limit of one view per address
         self.assertEqual(4, BuildView.objects.count())
 
     def test_it_stops_instead_of_looping_forever(self):
-        """The guard on the loop, not on the data.
-
-        This command runs before Gunicorn. A filter that stopped matching what
-        it deletes would spin here and the server would never come up, which
-        is worse than leaving old rows behind.
-        """
+        """Runs before Gunicorn: an endless loop would keep the server down."""
         from chardata.management.commands import cleanup_old_views
         self.assertLessEqual(cleanup_old_views.Command.PASSES_MAX, 10000)
         self.assertGreaterEqual(cleanup_old_views.Command.PASSES_MAX, 10)
 
 
 class PaginationReachesEveryPageTests(TestCase):
-    """Page 1 of the 99-page encyclopedia linked 2, 3, 4 and 99 and nothing
-    else. The middle of the list was twelve clicks from the first page, and
-    twelve hops still reached only 71 of the 99: every hop offered three new
-    neighbours and the two ends it already had. Depth is how a crawler spends
-    its budget, and those pages hold the items the site exists to show."""
-
     def _page(self, number, total):
         from types import SimpleNamespace
         return SimpleNamespace(number=number,
@@ -26524,14 +25834,10 @@ class PaginationReachesEveryPageTests(TestCase):
                    sorted(n for n, d in distances.items() if d == worst)[:8]))
 
     def test_short_lists_are_unchanged(self):
-        # Nine pages of sets never reach a multiple of ten, so the stride adds
-        # nothing there and the bar keeps the shape it had.
+        # Nine pages never reach a multiple of ten, so the stride adds nothing
         self.assertEqual(self._links(1, 9), {2, 3, 4, 9})
 
     def test_gaps_mark_where_pages_were_dropped(self):
-        # The old template printed the ellipsis at two fixed positions, which
-        # stopped meaning anything as soon as the shown pages changed. A gap is
-        # a fact about the list, so it is computed from it.
         from chardata.pagination import pagination_items
         rendered = pagination_items(self._page(50, 99))
         self.assertIsNotNone(rendered[0], 'a gap cannot open the bar')
@@ -26547,8 +25853,6 @@ class PaginationReachesEveryPageTests(TestCase):
                              'is marked between them' % (before, after))
 
     def test_the_encyclopedia_page_actually_renders_the_long_jumps(self):
-        # The helper being right proves nothing about the page: the template
-        # has to use it. This is the half that would have stayed silent.
         import re
         response = self.client.get('/encyclopedia/',
                                    HTTP_ACCEPT_LANGUAGE='en')
@@ -26566,14 +25870,7 @@ class PaginationReachesEveryPageTests(TestCase):
 
 
 class AnUnknownThemeCookieStillGetsRealStylesheetsTests(SimpleTestCase):
-    """The two theme cookies come from the visitor and become file names.
-
-    set_theme has always sanitised them on the way in. Nothing sanitised them
-    on the way out, so a `theme` cookie holding anything else made all eight
-    stylesheet paths point at files that do not exist: the site came back with
-    no styling at all, on every page, until the cookie was cleared. Renaming a
-    theme would have done that to everyone who had visited before the rename.
-    """
+    """The theme cookies come from the visitor and become file names."""
 
     STATIC = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -26628,15 +25925,7 @@ class AnUnknownThemeCookieStillGetsRealStylesheetsTests(SimpleTestCase):
 
 
 class RetroBluffIsOneRollNotTwoHitsTests(SimpleTestCase):
-    """Ankama on the Ecaflip's Bluff, in 1.29: "Le Bluff inflige aleatoirement
-    des degats d'Air ou d'Eau."
-
-    One of the two lands. The table listed both rows loose, so the model added
-    them and scored 209 a cast where the game gives 104. Four other Retro
-    spells carry several elemental rows that all DO land, and Ankama says so in
-    as many words, so the shape alone never settled it: the generator names
-    this one and re-reads the sentence before every rebuild.
-    """
+    """Ankama: the 1.29 Bluff deals Air or Water damage at random, so only one of its rows lands."""
 
     def _bluff(self):
         from chardata.spell_combo import castable_spells
@@ -26659,7 +25948,6 @@ class RetroBluffIsOneRollNotTwoHitsTests(SimpleTestCase):
             {alt[0].element for alt in castable.alternatives})
 
     def test_the_spells_that_really_hit_twice_keep_both_rows(self):
-        """The shape is not the rule: these land in every element they name."""
         from chardata.spell_combo import castable_spells
         for char_class, name in (('Cra', 'Fl\u00e8che Pers\u00e9cutrice'),
                                  ('Sadida', 'Feu de Brousse'),
@@ -26691,18 +25979,7 @@ class RetroBluffIsOneRollNotTwoHitsTests(SimpleTestCase):
 
 
 class OnlyOneElementalCharacteristicIsGrantedTests(SimpleTestCase):
-    """Two spells granted all four elemental characteristics at once.
-
-    Ankama says one. Elemental Drain steals "selon l'etat elementaire sur
-    l'ennemi cible", one state, and one cast credited 200 Strength,
-    Intelligence, Chance AND Agility: 800 points. Alchemical Word buffs "selon
-    le contenu" of a flask that holds one element, and came to 600. Both rows
-    are dropped now, the way the Ecaflip's Roulette was, because the table
-    cannot say which of the four the player will have.
-
-    The spells that really do grant several are left alone, and this checks
-    both halves: a later sweep must not generalise the exclusion.
-    """
+    """Elemental Drain and Alchemical Word grant one element and the data cannot say which: no row kept."""
 
     def _castable(self, version, char_class, name):
         from chardata.spell_buffs import get_damage_spells_for_version
@@ -26726,8 +26003,7 @@ class OnlyOneElementalCharacteristicIsGrantedTests(SimpleTestCase):
                     'four' % (name, version, granted))
 
     def test_the_spells_that_really_stack_keep_theirs(self):
-        """Sublimation says "cumulable 4 fois"; Reinforced Protection follows
-        the caster's active armours, and several can be active."""
+        """Sublimation stacks 4 times; Reinforced Protection follows the active armours, several at once."""
         for char_class, name in (('Huppermage', 'Sublimation'),
                                  ('Feca', 'Reinforced Protection')):
             deltas = self._castable('dofus3', char_class, name).buff_deltas(1, in_force=True)
@@ -26739,17 +26015,7 @@ class OnlyOneElementalCharacteristicIsGrantedTests(SimpleTestCase):
 
 
 class ATimedOutSolveIsNotAProvenOptimumTests(SimpleTestCase):
-    """`get_status() == 'Optimal'` does not mean the solver proved anything.
-
-    PuLP's CBC reader maps a run stopped by its own time limit back onto
-    LpStatusOptimal: in pulp/apis/coin_api.py, when CBC writes "Stopped on
-    time - objective value X", get_status turns LpStatusNotSolved into
-    LpStatusOptimal and records the truth in sol_status instead. Every solver
-    in lpproblem.py runs with timeLimit=90, and fashion_action displays a set
-    on that status string alone, so before this the site could not tell a
-    closed gap from the best set found before the clock ran out, and said
-    nothing either way.
-    """
+    """PuLP reports a run stopped by its time limit as Optimal; only sol_status tells."""
 
     def _solved(self):
         from fashionistapulp.lpproblem import LpProblem2
@@ -26769,7 +26035,6 @@ class ATimedOutSolveIsNotAProvenOptimumTests(SimpleTestCase):
         self.assertEqual('Optimal Solution Found', problem.get_solution_status())
 
     def test_the_old_status_cannot_tell_a_timeout_apart(self):
-        """The reason the second accessor has to exist at all."""
         from pulp import constants
         problem = self._solved()
         problem.pulp_lp.sol_status = constants.LpSolutionIntegerFeasible
@@ -26805,17 +26070,7 @@ class ATimedOutSolveIsNotAProvenOptimumTests(SimpleTestCase):
 
 
 class TheCompareTrayCanActuallyBeEmptiedTests(SimpleTestCase):
-    """Clearing the tray has to clear it, even for a reader who predates the
-    per-version split.
-
-    The tray moved from one shared key to `ffCompareTray:<base>` on 2026-09-07,
-    and load() fell back to the old key whenever the new list was EMPTY. Since
-    save() only ever writes the versioned key, Clear wrote [] and the next
-    render read the old list straight back: for anyone who had used the tray in
-    the two and a half months it shipped unversioned, it could never be emptied
-    again. The test that came with the split only ever added builds, which is
-    why it stayed green.
-    """
+    """The old unversioned key must not refill a tray the reader has cleared."""
 
     def _drive(self, actions):
         """Run the real compare_tray.js under node and return its stored tray."""
@@ -26886,31 +26141,17 @@ console.log(JSON.stringify(JSON.parse(data['ffCompareTray:/retro']).map(function
             'removing the last build resurrected the whole legacy list')
 
     def test_a_tray_that_was_never_touched_is_still_carried_over(self):
-        """The fallback still has to work: this is a migration, not a wipe."""
         self.assertEqual(['2', '5', '7'], self._drive(''))
 
 
 class TouchStillHasItsGermanNamesTests(SimpleTestCase):
-    """Touch dropped German, and asking for it returns English.
-
-    config.json answers serverLanguages ["en", "es", "fr", "pt"] and
-    failoverLanguage "en", so the data API hands back English for `de` with no
-    error and no marker. A rebuild that trusts it overwrites every German name
-    with its English text: on 2026-09-08 that was 16 190 of them, and every
-    step of the pipeline still reported ok.
-
-    The scrapers now read serverLanguages before refreshing a language. This
-    guards the outcome rather than that plumbing: if the German files ever go
-    flat again, whatever the cause, this is what says so.
-    """
+    """The Touch data API answers English for German with no error: a rebuild could flatten the names."""
 
     RAW = os.path.join(
         os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
         'itemscraper', 'touch_raw')
 
-    #: Measured on the restored files, 2026-09-08. Well under the real counts
-    #: (2202 monsters, 13145 items) so Ankama adding or renaming things cannot
-    #: trip it, but far above the zero a flattened file would give.
+    # Well under the real counts, far above the zero of a flattened file
     PLANCHER = {'Monsters': 1500, 'Items': 9000, 'ItemSets': 200}
 
     def _noms(self, table, langue):
@@ -26937,7 +26178,6 @@ class TouchStillHasItsGermanNamesTests(SimpleTestCase):
                 % (table, distincts, len(communs)))
 
     def test_a_known_monster_still_reads_in_german(self):
-        """Three names anyone can check against the game."""
         allemand = self._noms('Monsters', 'de')
         for monster_id, attendu in (('31', 'Blaue Larve'),
                                     ('36', 'Fresssack'),
@@ -26948,20 +26188,7 @@ class TouchStillHasItsGermanNamesTests(SimpleTestCase):
 
 
 class TheRetroAssetWatchSeesAddedFilesTests(SimpleTestCase):
-    """The watch it replaces could not, and that was most of what moved.
-
-    Until 2026-09-09 the Retro visual assets were watched through nine
-    hand-picked names, looked up one by one. A file that did not exist before
-    was never one of the keys, so an addition was invisible by construction.
-    Replayed over this repo's four Retro build transitions, the watch set now
-    reports 48 movements for 1.48.21 to 1.49.0 (30 artworks added, 10 changed,
-    8 items added), 2 for 1.49.0 to 1.49.1, 1 for 1.49.1 to 1.49.2 and nothing
-    for 1.49.2 to 1.49.3. The old sample fired on 0 of 9 in the first three.
-
-    These run on synthetic entry sets: the point is the shape of the
-    comparison, and a test that downloads a 6.9 MB manifest is a test that
-    fails when Ankama is down.
-    """
+    """Synthetic entries: the real manifest is a large download."""
 
     def _watch(self):
         import importlib.util
@@ -27021,8 +26248,7 @@ class TheRetroAssetWatchSeesAddedFilesTests(SimpleTestCase):
                             watch.retro_asset_digest(trois))
 
     def test_the_subtrees_no_renderer_reads_stay_out(self):
-        """sprites/accessories and sprites/chevauchor moved in 1.49.0 and
-        1.49.1 and nothing here draws them, so they must not raise an alarm."""
+        """Nothing here draws sprites/accessories or sprites/chevauchor."""
         watch = self._watch()
         for name, attendu in (
                 ('items/1/1.swf', 'items'),
@@ -27036,18 +26262,7 @@ class TheRetroAssetWatchSeesAddedFilesTests(SimpleTestCase):
 
 
 class EverySpellIconOnDiskIsAskedForByItsRealNameTests(SimpleTestCase):
-    """Retro and Touch file their spell icons under the FRENCH name.
-
-    Both scrapers say so in their own docstrings, and this view said the
-    opposite: it asked for the English name on every version. Measured
-    2026-09-09, that missed 242 of 252 Retro spells and 303 of 330 Touch ones,
-    and 251 of those icons were sitting on disk under a name nobody asked for.
-    Every Retro and Touch spell page 404ed its icons, in all five languages.
-
-    This guards the outcome, not the rule: if a scraper ever changes the
-    language it files under, or a version is added, this goes red rather than
-    the pages going quietly blank.
-    """
+    """Retro and Touch file their spell icons under the French name."""
 
     RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                           'static', 'chardata', 'spells')
@@ -27086,8 +26301,7 @@ class EverySpellIconOnDiskIsAskedForByItsRealNameTests(SimpleTestCase):
                         _reference_icon_name(spell, montre, version)))
             orphelines = fichiers - demandes
             with self.subTest(version=version):
-                # An icon nobody asks for is either a spell that left the game
-                # or, as here, a naming convention the view got wrong.
+                # An icon nobody asks for is a spell that left the game, or a wrong naming rule
                 self.assertLessEqual(
                     len(orphelines), len(fichiers) // 10,
                     '%s: %d of its %d spell icons are never asked for, e.g. %s'
@@ -27097,7 +26311,6 @@ class EverySpellIconOnDiskIsAskedForByItsRealNameTests(SimpleTestCase):
         self.assertGreaterEqual(verifiees, 5, 'only %d versions checked' % verifiees)
 
     def test_the_icon_name_does_not_follow_the_reader(self):
-        """Whatever the language, one version asks for one file."""
         from chardata.spells_view import _reference_icon_name
         entree = {'name': {'en': 'Feca Shield', 'fr': 'Bouclier Feca',
                            'es': 'Escudo Feca'}}
@@ -27122,15 +26335,7 @@ class EverySpellIconOnDiskIsAskedForByItsRealNameTests(SimpleTestCase):
 
 
 class InventoryScriptHarness(SimpleTestCase):
-    """The inventory page's JavaScript lives inside a Django template, so the
-    only way to test it is to cut it out and run it under node.
-
-    Two things make that honest rather than a hack. The script block carries no
-    {% %} tag at all and its seventeen {{ }} all sit inside string literals, so
-    the raw block is already valid JavaScript; and no literal in the functions
-    extracted below contains a brace, which is what lets the brace counter
-    work. Both are asserted, not assumed.
-    """
+    """Runs the inventory script under node. Its {{ }} sit inside strings, so the raw block is valid JS."""
 
     GABARIT = os.path.join(os.path.dirname(__file__), 'templates', 'chardata',
                            'inventory.html')
@@ -27176,10 +26381,6 @@ class InventoryScriptHarness(SimpleTestCase):
 
 
 class InventoryScriptParsesTests(InventoryScriptHarness):
-    """A syntax error in this block silently kills the whole inventory page,
-    and the Python suite would stay green: it never runs the JavaScript. This
-    was the first test of any kind over the screenshot reader."""
-
     def test_the_inventory_script_is_valid_javascript(self):
         node = shutil.which('node')
         if node is None:
@@ -27200,16 +26401,7 @@ class InventoryScriptParsesTests(InventoryScriptHarness):
 
 
 class ScreenshotRangeWarningTests(InventoryScriptHarness):
-    """A reading the chosen item cannot support is shown, never dropped and
-    never silently kept.
-
-    Bounds are not a rejection: forgemagie legitimately pushes a roll over its
-    maximum and can sacrifice one under its minimum, so only the player knows.
-    What the site can say is that the reader claimed 476 on an item that rolls
-    20 to 40. Where the item carries no range there is nothing to check and the
-    row is left alone, which is the case for 0.4 % (Wakfu) to 35.8 % (Touch) of
-    items.
-    """
+    """Forgemagie can take a roll past either bound: warn, never refuse."""
 
     GABARIT_MODELE = u"""
 %(fonction)s
@@ -27248,7 +26440,7 @@ console.log(JSON.stringify(sortie));
         return json.loads(self._node(script))
 
     def test_a_roll_the_item_cannot_have_is_flagged_with_its_range(self):
-        """476 is what the old parser produced from a misread "57 a 76"."""
+        """476 is a misread 57 a 76."""
         verdict = self._juge({'str': {'value': '476'}})
         self.assertEqual('block', verdict['str']['affiche'])
         self.assertEqual('range 20 to 40', verdict['str']['texte'])
@@ -27266,15 +26458,10 @@ console.log(JSON.stringify(sortie));
                 self.assertEqual('none', verdict['str']['affiche'])
 
     def test_an_overmage_is_flagged_but_not_refused(self):
-        """Over the maximum is legal and only the player knows, so the wording
-        asks them to check rather than announcing an error, and the value is
-        left in the field."""
         verdict = self._juge({'str': {'value': '45'}})
         self.assertEqual('block', verdict['str']['affiche'])
 
     def test_a_stat_with_no_known_range_is_left_alone(self):
-        """Inventing a bound for the third of items that carry none would be
-        worse than checking nothing."""
         verdict = self._juge({'vit': {'value': '99999'}})
         self.assertEqual('none', verdict['vit']['affiche'])
 
@@ -27285,22 +26472,7 @@ console.log(JSON.stringify(sortie));
 
 
 class ScreenshotStatParserNeverInventsANumberTests(InventoryScriptHarness):
-    """The screenshot reader used to turn an unreadable line into a number.
-
-    parseStatLine strips a leading junk group on purpose, because the stat icon
-    is often read as a digit: "4 50 Force" really is 50. But the same rule used
-    to fire on three groups or more and JOIN them, so a range whose separator
-    was misread came out as a single large number. The range guard only knows
-    the separators a, a-grave, to and bis, so "57 a-grave 76 Force" read as
-    "57 4 76 Force" produced 476, and "3 4 5 60 Force" produced 4560. Those
-    values do not stop there: parse_custom_stats clamps only to
-    [-9999, 99999] and get_inventory_stat_overrides turns them into solver
-    stat overrides, so the solver optimised around a roll the item never had.
-
-    The parser lives in a Django template, so it is extracted and run under
-    node. That is uglier than importing it, but the alternative is no test at
-    all: this file had none for any part of the screenshot reader.
-    """
+    """The stat icon can read as a leading digit, but joining more groups invents a roll."""
 
     LEXIQUE = {'force': 'str', 'vitalite': 'vit'}
 
@@ -27323,7 +26495,6 @@ class ScreenshotStatParserNeverInventsANumberTests(InventoryScriptHarness):
         self.assertEqual([None, None, None], self._parse(lignes))
 
     def test_the_stat_icon_read_as_a_digit_is_still_stripped(self):
-        """The behaviour the joining rule existed for, which must survive."""
         self.assertEqual([{'key': 'str', 'value': 50},
                           {'key': 'str', 'value': 38},
                           {'key': 'str', 'value': -20}],
@@ -27338,24 +26509,9 @@ class ScreenshotStatParserNeverInventsANumberTests(InventoryScriptHarness):
 
 
 class ScreenshotRangeGuardHasSomethingToCheckTests(SimpleTestCase):
-    """The screenshot reader flags a roll the chosen item cannot support, and
-    it can only do that where the item carries a roll range.
+    """Without min_value and max_value in the database, the range warning never fires."""
 
-    read_stats_of_item_table says "only the versions built by get_equipments3
-    carry the roll range". Measured 2026-09-09 against the six shipped item
-    databases, that comment is wrong: all six carry ranges, on 70.1 % (Retro)
-    to 100.0 % (Wakfu) of their stats. The guard is therefore live on every
-    version, which is worth asserting rather than assuming: a data rebuild that
-    dropped the min_value and max_value columns would switch the guard off
-    everywhere and no other test would notice, because a guard that never fires
-    breaks nothing.
-
-    The floor is set well under each measurement so an ordinary content patch
-    does not fail the suite. It is there to catch a collapse, not a drift.
-    """
-
-    #: version -> percentage of item stats carrying a range, measured
-    #: 2026-09-09. The floor asserted is this minus 10 points.
+    # version -> percentage of item stats carrying a range; the floor is 10 points below
     MESURE = {'dofus3': 80.5, 'beta': 80.4, 'dofus2': 83.3,
               'retro': 70.1, 'touch': 81.1, 'wakfu': 100.0}
 
@@ -27389,9 +26545,7 @@ class ScreenshotRangeGuardHasSomethingToCheckTests(SimpleTestCase):
                     'stops firing.' % (version, pourcent, mesure))
 
     def test_the_payload_hands_the_range_to_the_browser(self):
-        """The guard reads stat.min and stat.value out of the search payload,
-        so the range has to survive _item_payload, not merely exist in the
-        database."""
+        """The guard reads stat.min and stat.value from the payload."""
         from chardata.forgemagie_view import _item_payload
         from fashionistapulp.structure import get_structure
         structure = get_structure('dofus3')
@@ -27412,15 +26566,7 @@ class ScreenshotRangeGuardHasSomethingToCheckTests(SimpleTestCase):
 
 
 class InventorySearchReachesEveryItemTypeTests(TestCase):
-    """My Inventory reused the workbench's item search, which only offers the
-    eight forgeable types, so whole families were unreachable from its search
-    box AND from its screenshot reader.
-
-    Measured 2026-09-09, the types the widened pool adds back: 775 items on
-    Dofus 3 (455 pets, 320 dofus), 779 on the beta, 746 on Touch, 463 on
-    Dofus 2, 307 on Retro. Every one of them has its icon on disk, 100 % on
-    all five versions, so they draw rather than showing a question mark.
-    """
+    """The workbench search offers only the eight forgeable types."""
 
     PET = 'Air Bwak'
     DOFUS = 'Adamantin'
@@ -27431,7 +26577,7 @@ class InventorySearchReachesEveryItemTypeTests(TestCase):
         return [entry['name'] for entry in resp.json()['items']]
 
     def test_the_workbench_still_only_offers_what_it_can_forge(self):
-        """A pet cannot be maged, so proposing one there would be a lie."""
+        """A pet cannot be maged."""
         self.assertEqual([], self._noms(q=self.PET))
         self.assertEqual([], self._noms(q=self.DOFUS))
 
@@ -27440,7 +26586,6 @@ class InventorySearchReachesEveryItemTypeTests(TestCase):
         self.assertIn(self.DOFUS, self._noms(q=self.DOFUS, all_types='1'))
 
     def test_the_widened_pool_still_finds_a_forgeable_item(self):
-        """Widening must add, never replace."""
         self.assertTrue(self._noms(q='Rhineetle Ring', all_types='1'))
 
     def test_every_dofus_version_reaches_all_ten_types(self):
@@ -27459,9 +26604,7 @@ class InventorySearchReachesEveryItemTypeTests(TestCase):
                 self.assertEqual(11 if version == 'touch' else 10, len(types), types)
 
     def test_the_level_comes_from_the_version_not_from_a_constant(self):
-        """types is cumulative, so its top level holds everything. Every Dofus
-        version stops at 200 and the hardcoded 200 was right for them; Wakfu
-        goes to 245, where it hid 1487 of 7617 items."""
+        """types is cumulative: its top level holds everything. Wakfu goes to 245."""
         from chardata.forgemagie_view import _search_level
         from fashionistapulp.fashionista_config import get_items_db_path
         from fashionistapulp.structure import get_structure
@@ -27476,16 +26619,7 @@ class InventorySearchReachesEveryItemTypeTests(TestCase):
 
 
 class ItemNameSurvivesAMisreadCharacterTests(TestCase):
-    """The item search matched by exact substring, so one character read wrong
-    failed against all 3826 candidates at once and the screenshot reader said
-    "item not recognized" for a name it had almost perfectly read.
-
-    It now falls back to the nearest name, but only when that name is clearly
-    nearer than every other. Measured 2026-09-09 on the French names of three
-    versions: 97.3 to 97.6 % right at one substitution, 93.8 to 94.6 % at one
-    deletion, and **0.00 % naming the wrong item** in all eighteen cells. The
-    rest is silence, which is what the page did before.
-    """
+    """The nearest name wins only when it is clearly nearer than every other."""
 
     def _noms(self, requete):
         resp = self.client.get('/forgemagie/items/',
@@ -27494,13 +26628,11 @@ class ItemNameSurvivesAMisreadCharacterTests(TestCase):
         return [entry['name'] for entry in resp.json()['items']]
 
     def test_one_wrong_character_still_finds_the_item(self):
-        """"Rhineetle" read as "Rhlneetle": the exact test failed on every
-        candidate, so the reader got nothing at all."""
         self.assertEqual([], self._exact('Rhlneetle Ring'))
         self.assertIn('Rhineetle Ring', self._noms('Rhlneetle Ring'))
 
     def _exact(self, requete):
-        """What the old substring-only search would have returned."""
+        """What a substring-only search returns."""
         from chardata.forgemagie_view import _normalized_text
         from fashionistapulp.structure import get_structure
         structure = get_structure('dofus3')
@@ -27519,8 +26651,7 @@ class ItemNameSurvivesAMisreadCharacterTests(TestCase):
         self.assertIn('Rhineetle Ring', self._noms('Rhineetle Ring'))
 
     def test_a_query_too_short_is_never_guessed_at(self):
-        """Two or three letters are someone typing, not a name being read, and
-        the ceiling would let them reach far too many items."""
+        """Two or three letters are someone typing, not a misread name."""
         from chardata.forgemagie_view import _NAME_MIN_QUERY
         self.assertEqual(5, _NAME_MIN_QUERY)
         self.assertEqual([], self._noms('zzzz'))
@@ -27530,9 +26661,6 @@ class ItemNameSurvivesAMisreadCharacterTests(TestCase):
 
 
 class ClosestNameRefusesWhenUnsureTests(SimpleTestCase):
-    """The guard itself, away from the view: a winner is only returned when it
-    is clearly better than its runner-up."""
-
     POOL = [('air bwak', 1, 'Air Bwak', 'Pet'),
             ('air bwork', 2, 'Air Bwork', 'Pet'),
             ('adamantin', 3, 'Adamantin', 'Dofus')]
@@ -27546,9 +26674,7 @@ class ClosestNameRefusesWhenUnsureTests(SimpleTestCase):
         self.assertEqual('Adamantin', self._plus_proche('adamantln'))
 
     def test_two_names_equally_near_give_silence(self):
-        """"air bwak" and "air bwork" are one edit apart from each other, so a
-        misread that lands between them names neither. A nearest neighbour
-        alone would have picked one with total confidence."""
+        """Air Bwak and Air Bwork are one edit apart."""
         self.assertIsNone(self._plus_proche('air bwok'))
 
     def test_an_exact_name_wins_even_with_a_close_sibling(self):
@@ -27558,10 +26684,7 @@ class ClosestNameRefusesWhenUnsureTests(SimpleTestCase):
         self.assertIsNone(self._plus_proche('zzzzzzzzz'))
 
     def test_the_search_band_is_wider_than_the_ceiling(self):
-        """Searching at the ceiling clamps the runner-up to the winner's own
-        value, the gap becomes unreachable, and everything past one error goes
-        silent. That looks like a verdict on the method and is a verdict on
-        the arithmetic."""
+        """At the ceiling, the runner-up is clamped to the winner's value and the gap is never reached."""
         from chardata.forgemagie_view import _NAME_MAX_EDITS, _NAME_MIN_GAP
         self.assertGreater(_NAME_MAX_EDITS + _NAME_MIN_GAP - 1,
                            _NAME_MAX_EDITS)
@@ -27577,21 +26700,13 @@ class ClosestNameRefusesWhenUnsureTests(SimpleTestCase):
                                  _bounded_edit_distance(premier, second, 9))
 
     def test_the_ceiling_stops_the_work_early(self):
-        """A distance past the ceiling is reported as ceiling + 1, not
-        computed exactly: the caller only ever compares it to the ceiling."""
+        """Past the ceiling, the distance reads ceiling + 1."""
         from chardata.forgemagie_view import _bounded_edit_distance
         self.assertEqual(3, _bounded_edit_distance('chat', 'chien', 2))
 
 
 class PastedTextNeedsNoModelTests(InventoryScriptHarness):
-    """Reading a screenshot pulls a 2 MB model from a CDN into the reader's
-    browser. Reading text costs nothing, and everything downstream never cared
-    where the text came from, so the same pipeline now has a second entrance.
-
-    The hint deliberately does not tell anyone to copy the text out of the
-    game: nothing establishes that a Dofus tooltip can be selected, and the
-    site is not going to claim it can.
-    """
+    """The screenshot path loads a 2 MB model from a CDN, pasted text needs none."""
 
     def _lexique(self, langue):
         from chardata.inventory_view import _ocr_stat_lexicon
@@ -27610,8 +26725,6 @@ class PastedTextNeedsNoModelTests(InventoryScriptHarness):
         return json.loads(self._node(script))
 
     def test_the_example_we_show_people_actually_parses(self):
-        """The placeholder is an instruction. If it did not parse, the first
-        thing anyone tried would fail."""
         from chardata.inventory_view import LOCALIZED_UI
         for langue in ('en', 'fr', 'es', 'pt', 'de'):
             with self.subTest(langue=langue):
@@ -27622,7 +26735,7 @@ class PastedTextNeedsNoModelTests(InventoryScriptHarness):
                                   {'key': 'str', 'value': 15}], lus)
 
     def test_the_first_placeholder_line_is_the_item_name(self):
-        """It must NOT parse as a stat, or the name line would be eaten."""
+        """Parsed as a stat, the name line would be lost."""
         from chardata.inventory_view import LOCALIZED_UI
         for langue in ('en', 'fr', 'es', 'pt', 'de'):
             with self.subTest(langue=langue):
@@ -27630,8 +26743,7 @@ class PastedTextNeedsNoModelTests(InventoryScriptHarness):
                 self.assertEqual([None], self._lire([premiere], langue))
 
     def test_the_hint_never_claims_the_game_can_be_copied(self):
-        """A Dofus tooltip is not known to be selectable. Saying otherwise
-        would send people looking for something that may not exist."""
+        """Nothing establishes that a Dofus tooltip can be selected."""
         from chardata.inventory_view import LOCALIZED_UI
         interdits = ('in-game', 'in game', 'depuis le jeu', 'dans le jeu',
                      'del juego', 'en el juego', 'do jogo', 'no jogo',
@@ -27643,8 +26755,6 @@ class PastedTextNeedsNoModelTests(InventoryScriptHarness):
                     self.assertNotIn(interdit, hint)
 
     def test_the_text_path_loads_no_engine(self):
-        """The whole point. ensureTesseract and recognize belong to the
-        screenshot path and must not appear in the text one."""
         source = self._source()
         process_text = self._extract(source, 'processText')
         self.assertNotIn('ensureTesseract', process_text)
@@ -27653,8 +26763,7 @@ class PastedTextNeedsNoModelTests(InventoryScriptHarness):
         self.assertIn('searchCandidates', process_text)
 
     def test_the_result_panel_is_shared_by_both_entrances(self):
-        """It used to live inside the screenshot box, so hiding that box hid
-        the results with it and the text path would have had nowhere to draw."""
+        """Inside the screenshot box, the panel would be hidden with it."""
         source = self._source()
         debut = source.index('id="inv-ocr-box"')
         fin = source.index('</div>', source.index('id="inv-ocr-status"'))
@@ -27663,9 +26772,7 @@ class PastedTextNeedsNoModelTests(InventoryScriptHarness):
 
 
 class InventoryTemplateOnlyUsesLabelsThatExistTests(SimpleTestCase):
-    """This page reads its labels from a plain dict rather than through
-    gettext, so a mistyped key renders as an empty string and nothing
-    complains: no exception, no test failure, just a button with no text."""
+    """The labels are a plain dict: a mistyped key renders as an empty string."""
 
     def test_every_label_the_template_asks_for_exists(self):
         from chardata.inventory_view import LOCALIZED_UI
@@ -27681,11 +26788,6 @@ class InventoryTemplateOnlyUsesLabelsThatExistTests(SimpleTestCase):
 
 
 class InventoryPageRendersBothEntrancesTests(TestCase):
-    """The page had no rendering test of any kind, so a template that stopped
-    drawing the screenshot panel, or a label that came out empty, would have
-    shipped green.
-    """
-
     def setUp(self):
         from django.contrib.auth.models import User
         from chardata.models import InventoryFolder
@@ -27707,7 +26809,6 @@ class InventoryPageRendersBothEntrancesTests(TestCase):
         self.assertIn('inv-text-input', page)
 
     def test_the_labels_are_not_empty(self):
-        """A mistyped dict key renders as nothing at all, silently."""
         from chardata.inventory_view import LOCALIZED_UI
         page = self._page()
         for cle in ('text_button', 'text_read', 'ocr_button'):
@@ -27721,8 +26822,7 @@ class InventoryPageRendersBothEntrancesTests(TestCase):
         self.assertIn(LOCALIZED_UI['fr']['text_button'], page)
 
     def test_the_result_panel_is_not_inside_the_screenshot_panel(self):
-        """Rendered, not just in the source: hiding one used to hide the
-        other, which would have left the text path nowhere to draw."""
+        """Hiding one panel must not hide the other."""
         page = self._page()
         boite = page.index('id="inv-ocr-box"')
         resultat = page.index('id="inv-ocr-result"')
@@ -27732,14 +26832,6 @@ class InventoryPageRendersBothEntrancesTests(TestCase):
 
 
 class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
-    """This guide is the page the repositioning points at, so every claim on
-    it is checked against the catalogue and the solver rather than trusted.
-
-    Two of them were wrong when this class was written, and both had shipped:
-    the guide said the tool walks through thousands of combinations and keeps
-    the best, and it said twelve equipment slots.
-    """
-
     LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
     @staticmethod
@@ -27749,7 +26841,7 @@ class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
 
     @staticmethod
     def _espace_de_recherche():
-        """How many ways the sixteen slots can be filled at level 200."""
+        """Ways to fill the sixteen slots at level 200."""
         import math
         from fashionistapulp.dofus_constants import SLOTS
         from fashionistapulp.structure import get_structure
@@ -27762,41 +26854,31 @@ class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
         for nom in ('Weapon', 'Shield', 'Hat', 'Cloak', 'Amulet', 'Belt',
                     'Boots', 'Pet'):
             combinaisons *= par_type[nom]
-        # Two rings and six dofus are chosen from one pool each, and the same
-        # item cannot be worn twice.
+        # Two rings and six dofus, each from one pool, without repeats
         combinaisons *= math.comb(par_type['Ring'], 2)
         combinaisons *= math.comb(par_type['Dofus'], 6)
         return len(SLOTS), par_type, combinaisons
 
     def test_the_search_space_really_is_past_ten_to_the_thirty_seventh(self):
-        """The guide says "more than 10 to the power of 37". Measured
-        2026-09-09 it is 2.6 times that, so an ordinary content patch cannot
-        make the sentence false, but a collapse would and this would catch
-        it."""
+        """The guide says more than 10 to the power of 37."""
         _slots, _par_type, combinaisons = self._espace_de_recherche()
         self.assertGreater(combinaisons, 10 ** 37,
                            'the guide claims more than 10^37 and the '
                            'catalogue now gives %d' % combinaisons)
 
     def test_every_slot_really_has_over_a_hundred_candidates(self):
-        """The guide says "well over a hundred candidates for every single one
-        of them". Shields are the thinnest at 129."""
+        """The guide says well over a hundred candidates for every slot."""
         _slots, par_type, _combinaisons = self._espace_de_recherche()
         maigre = min(par_type, key=lambda nom: par_type[nom])
         self.assertGreater(par_type[maigre], 100,
                            '%s has only %d' % (maigre, par_type[maigre]))
 
     def test_the_game_really_has_sixteen_slots(self):
-        """It said twelve for as long as the guide existed."""
         slots, _par_type, _combinaisons = self._espace_de_recherche()
         self.assertEqual(16, slots)
 
     def test_no_guide_claims_the_solver_walks_the_combinations(self):
-        """A MILP solver does not enumerate. Measured on a real Dofus 3 solve,
-        CBC closed the problem at the root and reported "Enumerated nodes: 0",
-        so a sentence about trying thousands of combinations describes a
-        machine that does not exist, and it is exactly the reproach aimed at
-        systems that produce a plausible answer."""
+        """A MILP solver does not enumerate the combinations."""
         from chardata.guides_content import GUIDES
         interdits = ('thousands of legal item combinations',
                      'milliers de combinaisons',
@@ -27814,8 +26896,6 @@ class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
                             self.assertNotIn(interdit, corps)
 
     def test_the_three_steps_come_before_the_technical_detail(self):
-        """ChatGPT's own point, and the right one: what you do first, why it
-        is trustworthy second, how it works third."""
         premiers = {'en': 'In three steps', 'fr': 'En trois \u00e9tapes',
                     'es': 'En tres pasos', 'pt': 'Em tr\u00eas passos',
                     'de': 'In drei Schritten'}
@@ -27831,10 +26911,7 @@ class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
                 self.assertIn(rassurants[langue], titres[1])
 
     def test_the_guide_lists_what_the_reader_can_overrule(self):
-        """Every one of these exists on a solution item, checked in
-        solution_item.html: Lock, Forbid, Switch, Remove, Lock empty, plus the
-        roll override and the smithmagic link. A list of controls that did not
-        exist would be the worst kind of wrong on this page."""
+        """Each of these controls exists in solution_item.html."""
         gabarit = os.path.join(os.path.dirname(__file__), 'templates',
                                'chardata', 'solution_item.html')
         rendu = io.open(gabarit, encoding='utf-8').read()
@@ -27852,9 +26929,7 @@ class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
                 self.assertIn(ateliers[langue], self._corps(langue).lower())
 
     def test_the_guide_never_promises_a_proven_optimum(self):
-        """CBC runs with timeLimit=90 and PuLP relabels a stopped run as
-        Optimal, so the site cannot tell a proved optimum from the best
-        incumbent and must not claim one."""
+        """PuLP reports a run stopped by its time limit as Optimal."""
         from fashionistapulp import lpproblem
         source = io.open(lpproblem.__file__, encoding='utf-8').read()
         from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
@@ -27870,20 +26945,7 @@ class HowItWorksGuideSaysWhatTheSolverDoesTests(SimpleTestCase):
 
 
 class WhyThisResultPanelTests(TestCase):
-    """The panel that says whether the answer is proved or merely the best
-    found in the time.
-
-    That distinction is the site's whole claim to honesty and it was, until
-    now, computed and thrown away: fashion_action read solution_is_proven()
-    only to write a log line. CBC runs with a time limit and PuLP relabels a
-    run it stopped as Optimal, so without sol_status the page cannot tell the
-    two apart and would be claiming a proof it does not have.
-
-    These read the PICKLED minimal solution and not what get_solution returns.
-    That is the trap this feature fell into first: get_solution rebuilds a
-    ModelResult through model_result_from_minimal, and the two facts do not
-    survive the trip.
-    """
+    """Reads the pickled minimal solution: get_solution() rebuilds a ModelResult without these facts."""
 
     def _solve(self):
         from django.test import RequestFactory
@@ -27924,8 +26986,7 @@ class WhyThisResultPanelTests(TestCase):
         from chardata.solution import get_solver_facts
         char = self._solve()
         proven, seconds, _pool = get_solver_facts(char.minimal_solution)
-        # `proven` must be a real boolean: False is an answer, and the
-        # important one.
+        # False is an answer, and the important one
         self.assertIn(proven, (True, False))
         self.assertIsInstance(seconds, float)
         self.assertGreater(seconds, 0)
@@ -27947,9 +27008,7 @@ class WhyThisResultPanelTests(TestCase):
             self.assertIn('not a proof', page)
 
     def test_an_old_solution_shows_no_panel_rather_than_a_guess(self):
-        """Every solution pickled before these facts existed carries neither,
-        and inventing one would be exactly the failure this panel exists to
-        avoid."""
+        """Older pickled solutions carry neither fact."""
         if not _pulp_solver_available():
             self.skipTest('no pulp solver available')
         char = self._solve()
@@ -27957,8 +27016,7 @@ class WhyThisResultPanelTests(TestCase):
         self.assertNotIn('solver-why', self._page(char))
 
     def test_false_is_shown_and_not_swallowed_as_missing(self):
-        """`if solver_proven` would hide the unproven case, which is the only
-        case the reader really needs to be told about."""
+        """`if solver_proven` would hide the unproven case."""
         if not _pulp_solver_available():
             self.skipTest('no pulp solver available')
         char = self._solve()
@@ -27969,8 +27027,6 @@ class WhyThisResultPanelTests(TestCase):
         self.assertIn('90', page)
 
     def test_the_page_quotes_the_solver_own_time_limit(self):
-        """Two copies of the number would let the page promise a limit the
-        solver no longer uses."""
         from fashionistapulp.lpproblem import TIME_LIMIT_SECONDS
         from chardata.solution_view import SOLVER_TIME_LIMIT_SECONDS
         self.assertEqual(TIME_LIMIT_SECONDS, SOLVER_TIME_LIMIT_SECONDS)
@@ -27980,9 +27036,7 @@ class WhyThisResultPanelTests(TestCase):
         self.assertNotIn('timeLimit=90', source)
 
     def test_the_facts_do_not_survive_get_solution_which_is_why_they_are_read_raw(self):
-        """Named after what it measures: the reason the view reads the blob.
-        If some day the rebuilt ModelResult did carry them, this test failing
-        is the signal that the helper can be simplified."""
+        """If this fails, get_solver_facts can be simplified."""
         if not _pulp_solver_available():
             self.skipTest('no pulp solver available')
         from chardata.solution import get_solution
@@ -27998,33 +27052,16 @@ class WhyThisResultPanelTests(TestCase):
 
 
 class NoTranslationSaysGeneratedOnItsOwnTests(SimpleTestCase):
-    """A translation must not reach for "generated" when the English does not.
+    """A scan of the English strings misses a generative word only a translation has. Changelog exempt."""
 
-    The repositioning away from generative-product vocabulary was done once by
-    scanning English strings, and it missed everything in this class, because
-    no scan of English can find a word that only exists in the translation.
-    What it missed included the main button: the English said "Tailor a New
-    Set" and the French said "Generer un nouvel equipement", so the French
-    reader, who is most of the audience for a Dofus tool, had the generative
-    word on the primary call to action the whole time.
-
-    It also missed the meta descriptions, which are the text under the link in
-    a search engine, because they are wrapped across several lines in the .po
-    and the scan read line by line.
-
-    The changelog is exempt: it dates what shipped and when, and rewriting it
-    would be rewriting history.
-    """
-
-    #: language -> the generative verb family in that language.
+    # language -> its generative verb family
     MOTS = {
         'fr': r'g\u00e9n\u00e9r[a-z\u00e9\u00e8]*',
         'es': r'gener[ao]d[ao]s?|generaci\u00f3n\w*|generar\w*',
         'pt': r'ger[ao]d[ao]s?|gera\u00e7\u00e3o|gera\u00e7\u00f5es|gerar\w*',
         'de': r'generier[a-z]*|generierung\w*',
     }
-    #: The Dofus characteristic, the ordinary adjectives and the generous
-    #: neighbour are not the generative vocabulary.
+    # The characteristic, ordinary adjectives and "generous" are not generative words
     INNOCENTS = r'g\u00e9n\u00e9ral\w*|general\w*|generic\w*|g\u00e9n\u00e9reux|generoso|generous'
 
     def test_no_translation_introduces_the_word(self):
@@ -28055,8 +27092,6 @@ class NoTranslationSaysGeneratedOnItsOwnTests(SimpleTestCase):
                         % (langue, len(coupables), coupables)))
 
     def test_the_main_button_is_not_generative_in_any_language(self):
-        """The one that started this. It is the primary call to action on
-        every project page."""
         interdits = ('generer', 'genere', 'generar', 'gerar', 'generier')
         for langue in ('fr', 'es', 'pt', 'de'):
             with self.subTest(langue=langue):
@@ -28069,8 +27104,6 @@ class NoTranslationSaysGeneratedOnItsOwnTests(SimpleTestCase):
                     self.assertNotIn(interdit, plie)
 
     def test_the_meta_descriptions_are_not_generative(self):
-        """These are the words under the link in a search engine, so they are
-        the first thing anyone reads about the site."""
         msgid = ('Get Dofus sets created automatically, based on your '
                  'specific needs.')
         for langue in ('fr', 'es', 'pt', 'de'):
@@ -28084,14 +27117,7 @@ class NoTranslationSaysGeneratedOnItsOwnTests(SimpleTestCase):
 
 
 class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
-    """How big the search was, counted from the solver's own constraints.
-
-    Recounting the catalogue in the view would have been easier and would have
-    drifted: modify_forbidden_items_constraints is forty lines of shields,
-    trophies, dofus modes, mount families and prysmaradites, and a second copy
-    of that logic would eventually disagree with the first. Reading the right
-    hand sides the solver was actually given cannot disagree with it.
-    """
+    """Counted from the solver's own constraints: a second count of the catalogue would drift."""
 
     def _solve(self, forbid=None):
         from django.test import RequestFactory
@@ -28115,9 +27141,7 @@ class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
         char = self._solve()
         _proven, _seconds, pool = get_solver_facts(char.minimal_solution)
         self.assertTrue(pool, pool)
-        # Never more than the catalogue itself, and not a rounding of it
-        # either: a level 200 Iop cannot reach every item, and the default
-        # exclusions take more out.
+        # A level 200 Iop cannot reach every item, and the default exclusions take more out
         structure = get_structure('dofus3')
         self.assertLessEqual(sum(pool.values()), len(structure.items_dict))
         self.assertGreater(sum(pool.values()), 1000)
@@ -28127,8 +27151,6 @@ class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
                 self.assertGreater(pool.get(type_name, 0), 0)
 
     def test_forbidding_an_item_takes_it_out_of_the_pool(self):
-        """The number has to move when the player moves it, or it is
-        decoration."""
         if not _pulp_solver_available():
             self.skipTest('no pulp solver available')
         from chardata.lock_forbid import (get_all_exclusions_en_names,
@@ -28138,10 +27160,7 @@ class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
         char = self._solve()
         _p, _s, avant = get_solver_facts(char.minimal_solution)
         structure = get_structure('dofus3')
-        # The union, not a replacement: a new project already carries default
-        # exclusions, and handing over a bare list of five hats DELETES those,
-        # which put more hats on offer than before. The first version of this
-        # test did exactly that and read 377 where it expected 370.
+        # Added to the default exclusions: a bare list would replace them
         deja = set(get_all_exclusions_en_names(char))
         chapeaux = [item.name for item in structure.types[200]['Hat']
                     if not item.removed and item.name not in deja][:5]
@@ -28154,9 +27173,7 @@ class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
                          'forbidding five hats must remove five hats')
 
     def test_the_exponent_counts_empty_slots_as_a_choice(self):
-        """Exactly k per type would make a player who forbids every dofus get
-        C(0, 6) = 0, and the whole product would collapse to zero possible
-        sets. Summing over 0..k says the truth and never collapses."""
+        """Exactly k per type gives zero sets once every dofus is forbidden: sum over 0 to k."""
         from chardata.solution_view import _search_space_exponent
         sans_dofus = {'Hat': 300, 'Cloak': 300, 'Amulet': 300, 'Belt': 300,
                       'Boots': 300, 'Shield': 100, 'Weapon': 700,
@@ -28166,15 +27183,13 @@ class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
         self.assertGreater(exposant, 6)
 
     def test_a_tiny_pool_says_nothing_rather_than_something_silly(self):
-        """"More than 10 to the power of 2" is not an argument."""
         from chardata.solution_view import _search_space_exponent
         self.assertIsNone(_search_space_exponent({'Hat': 2}))
         self.assertIsNone(_search_space_exponent({}))
         self.assertIsNone(_search_space_exponent(None))
 
     def test_the_exponent_is_a_floor_and_never_overstates(self):
-        """The page says "more than 10 to the power of N", so N must be at
-        most the real log10, never above it."""
+        """The page says more than 10 to the power of N, so N is at most the real log10."""
         import math
         from chardata.solution_view import _search_space_exponent
         pool = {'Hat': 10, 'Cloak': 10, 'Amulet': 10, 'Belt': 10, 'Boots': 10,
@@ -28194,7 +27209,7 @@ class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
         char = self._solve()
         _proven, _seconds, pool = get_solver_facts(char.minimal_solution)
         page = self.client.get('/solution/%d/' % char.pk).content.decode('utf-8')
-        self.assertIn('%d items were on offer' % sum(pool.values()), page)
+        self.assertIn('{:,} items were on offer'.format(sum(pool.values())), page)
         self.assertIn('10 to the power of', page)
 
     def test_an_old_solution_shows_no_numbers(self):
@@ -28208,22 +27223,16 @@ class SearchSpaceShownIsTheOneTheSolverSawTests(TestCase):
         char.save()
         page = self.client.get('/solution/%d/' % char.pk).content.decode('utf-8')
         self.assertNotIn('items were on offer', page)
-        # The rest of the panel still shows: the facts are independent.
+        # The other facts still show
         self.assertIn('solver-why', page)
 
 
 class DofusBookLinkIsReadTests(SimpleTestCase):
-    """Reading a public DofusBook build from its link.
-
-    Everything asserted here was measured against their live site on
-    2026-09-09 and is then replayed from a stub, so the suite stays offline
-    and still describes what really happens.
-    """
+    """Replayed from a stub of their site, offline."""
 
     LIEN = 'https://www.dofusbook.net/fr/stuff/7894460-zobal-m-200'
 
-    #: Two real items from build 7894460, with their real Ankama ids in the
-    #: field DofusBook calls `official`.
+    # Two real items, with the Ankama ids DofusBook puts in `official`
     CHARGE = {
         'stuff': {'name': 'Zobal M 200', 'character_level': 200,
                   'character_class': 12},
@@ -28232,7 +27241,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
     }
 
     def _opener(self, charge=None, erreur=None, attendu=None):
-        """Stands in for urlopen and checks what we would have sent."""
+        """Stands in for urlopen and checks what is sent."""
         essai = self
 
         class Reponse(object):
@@ -28251,7 +27260,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         def ouvrir(request, timeout=None):
             if attendu is not None:
                 essai.assertEqual(attendu, request.full_url)
-            # Their site answers 403 without a Referer on their own domain.
+            # Their site answers 403 without a Referer on its own domain
             essai.assertTrue(request.get_header('Referer', '')
                              .startswith('https://'))
             essai.assertIn('Mozilla', request.get_header('User-agent', ''))
@@ -28262,11 +27271,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         return ouvrir
 
     def test_the_host_decides_the_version_and_is_never_guessed(self):
-        """A build id is NOT unique across their hosts. Measured live: id
-        2558915 is a 404 on www, an 8 item level 21 build called "Bas Level"
-        on retro, and a 16 item level 170 build called "Feu eau" on touch.
-        Trying hosts until one answers would import a different player's build
-        from a different game."""
+        """One build id names different builds on their www, retro and touch hosts."""
         from chardata.dofusbook_import import HOSTS, parse_link
         self.assertEqual(('www.dofusbook.net', '7894460'),
                          parse_link(self.LIEN))
@@ -28279,9 +27284,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         self.assertEqual({'dofus3', 'retro', 'touch'}, set(HOSTS.values()))
 
     def test_the_base_stats_and_scrolls_are_read_from_stuffcarac(self):
-        """Their `stuff.stuffCarac`, read on build 7894460 on 2026-09-11:
-        base_* is what the player invested, scroll_* the scroll, in their
-        order vi, sa, fo, in, ch, ag which is ours."""
+        """base_* is what the player invested, scroll_* the scrolls, in the order vi, sa, fo, in, ch, ag."""
         from chardata.dofusbook_import import base_stats
         carac = {'scroll_vi': 100, 'scroll_sa': 100, 'scroll_fo': 100,
                  'scroll_in': 100, 'scroll_ch': 100, 'scroll_ag': 100,
@@ -28292,7 +27295,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         self.assertEqual({'Vitality': 100, 'Wisdom': 100, 'Strength': 100,
                           'Intelligence': 100, 'Chance': 100, 'Agility': 100},
                          parchos)
-        # Sans le bloc, rien; une valeur qui n'est pas un entier est laissee.
+        # No block gives nothing, and a value that is not an integer is skipped
         self.assertEqual(({}, {}), base_stats({}))
         self.assertEqual(({}, {}), base_stats({'stuffCarac': None}))
         self.assertEqual(({}, {}), base_stats({'stuffCarac': {'base_vi': '395',
@@ -28304,11 +27307,8 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         self.assertEqual({'Vitality': 395, 'Strength': 300}, lu['base_points'])
         self.assertEqual(100, lu['base_scrolled']['Agility'])
 
-    #: Five of the sixteen pieces of build 23227661 (www, read 2026-09-11),
-    #: with their ids, Ankama ids and forgemagie exactly as their API hands
-    #: them back: `stuffItem` is {slot: their id}, `fmItems` {slot: {stat
-    #: code: final value}}, `fmWeapon` an element string, `fmGlobal` empty
-    #: on every real build read so far.
+    # Real payload: `stuffItem` is {slot: their id}, `fmItems` {slot: {stat code: final value}},
+    # `fmWeapon` an element string, `fmGlobal` the lines of the whole build
     CHARGE_FM = {
         'stuff': {'name': 'Terre Eau Air Transi Crit/RetPm',
                   'character_level': 200,
@@ -28326,14 +27326,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
     }
 
     def test_the_forgemagie_of_each_piece_is_read_through_its_slot(self):
-        """Thibaud, 2026-09-11: "l'import de dofusbook ne prend pas bien en
-        compte ... les FM sur les items". Measured on build 23227661 the
-        same day: `fmItems` is keyed by their slot code and holds the FINAL
-        value of each line, and the slot reaches the item through
-        `stuff.stuffItem` (their id) then `items[].official` (Ankama's).
-        Nothing is approximate: an exo MP on the ring, an exo AP on the
-        bracelet, 8 critical on the amulet, 8 critical damage on the bow,
-        20 damage on the Dofus."""
+        """`fmItems` holds final values by slot; `stuffItem` gives their item id, `official` the Ankama id."""
         from chardata.dofusbook_import import item_rolls, read_build
         from fashionistapulp.structure import get_structure
         structure = get_structure('dofus3')
@@ -28356,11 +27349,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         self.assertEqual([], build['fm_unmapped'])
 
     def test_a_line_with_no_stat_on_our_side_is_reported_not_dropped(self):
-        """Measured on Retro build 2541727 (2026-09-11): `d2: {deg: 10}` on
-        a Black-Spotted Dofus, a code with no characteristic here. It comes
-        back named with its piece, so the page can say it was left out. A
-        line on a piece we do not carry says nothing more: the piece is
-        already in `missing`."""
+        """A line on a piece the catalogue lacks is not reported: the piece is already in `missing`."""
         from chardata.dofusbook_import import item_rolls
         from fashionistapulp.structure import get_structure
         structure = get_structure('dofus3')
@@ -28382,9 +27371,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
                 self.assertIsNone(parse_link(url))
 
     def test_a_short_link_is_read_from_its_redirect_and_never_followed_elsewhere(self):
-        """The catalogue cannot tell versions apart, so the host of the one
-        redirect d-bk.net answers decides it: www reads as dofus3, retro as
-        retro. A redirect anywhere else, or no redirect, is refused."""
+        """The host of the one redirect decides the version; any other target is refused."""
         from chardata.dofusbook_import import ImportError_, read_build
         vus = []
 
@@ -28412,9 +27399,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
             self.assertEqual(['https://d-bk.net/abcdef'], vus)
 
     def test_the_ankama_id_is_what_maps_the_items(self):
-        """Their `official` field is the Ankama id, which is what our own
-        catalogue is keyed on, so nothing is matched by name. Measured live:
-        16 of 16 items on this build."""
+        """`official` is the Ankama id: nothing is matched by name."""
         from chardata.dofusbook_import import read_build
         from fashionistapulp.structure import get_structure
         build = read_build(self.LIEN, opener=self._opener(
@@ -28428,11 +27413,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         self.assertEqual(['Crustic Ring', 'Koutoulou Mask'], noms)
 
     def test_the_class_is_read_from_allowed_classes(self):
-        """Read again on 2026-12-10: build 7894460, called "Zobal M 200",
-        has no character_class any more and carries allowed_classes [12].
-        Their ids are Ankama's breed ids (their spell encyclopedia at
-        /sorts/12 lists the Pandawa spells), so the build is a Pandawa
-        whatever its name says. The old character_class alone is not read."""
+        """Their class ids are Ankama's breed ids; the build's name can say another class."""
         from chardata.dofusbook_import import read_build
         build = read_build(self.LIEN, opener=self._opener())
         self.assertTrue(build['class_is_unknown'])
@@ -28446,8 +27427,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         self.assertEqual(0, build['gender'])
 
     def test_an_empty_item_list_is_refused(self):
-        """An unsupported x-lang answers 200 with items:[], so an empty build
-        is a suspicious answer and not an empty wardrobe."""
+        """An unsupported x-lang answers 200 with an empty item list."""
         from chardata.dofusbook_import import ImportError_, read_build
         with self.assertRaises(ImportError_) as pris:
             read_build(self.LIEN, opener=self._opener(
@@ -28479,10 +27459,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
         self.assertEqual('unreachable', pris.exception.reason)
 
     def test_the_catalogue_check_is_not_a_version_detector(self):
-        """Named after what it measures. A Retro build's items resolve under
-        retro, dofus3 AND touch, because low level items carry the same Ankama
-        id in every version. So the floor cannot tell versions apart and the
-        host stays the only thing that decides."""
+        """Low level items share their Ankama id across versions: only the host tells the version."""
         from chardata.dofusbook_import import map_items
         charge = {'items': [{'official': 311, 'name': 'Anneau du Bandit'}]}
         resolus = {}
@@ -28493,15 +27470,7 @@ class DofusBookLinkIsReadTests(SimpleTestCase):
 
 
 class LinkImportOnTheOnePageTests(TestCase):
-    """Un lien colle dans la page d'import unique: le build est lu, montre,
-    la classe demandee, puis cree.
-
-    Le 11 septembre 2026 la page qui ne prenait qu'un lien a ete fondue dans
-    la page d'import (une seule porte, neutre); son adresse redirige. Le
-    reseau n'est jamais touche: read_build est remplace, puisque ce qu'il
-    fait est couvert par DofusBookLinkIsReadTests contre un simulacre de
-    leur API.
-    """
+    """read_build is replaced here, DofusBookLinkIsReadTests covers it."""
 
     LIEN = 'https://www.dofusbook.net/fr/stuff/7894460-zobal-m-200'
 
@@ -28515,9 +27484,6 @@ class LinkImportOnTheOnePageTests(TestCase):
         return {'game_version': version, 'source_host': 'www.dofusbook.net',
                 'build_id': '7894460', 'name': 'Zobal M 200', 'level': level,
                 'item_ids': ids, 'missing': missing or [],
-                # Les points investis et les parchotages de la vraie charge
-                # de 7894460 (stuffCarac, lu le 2026-09-11): 395 vitalite et
-                # 300 force investis, tout parchote a 100.
                 'base_points': {'Vitality': 395, 'Strength': 300},
                 'base_scrolled': {nom: 100 for nom in (
                     'Vitality', 'Wisdom', 'Strength', 'Intelligence',
@@ -28525,10 +27491,7 @@ class LinkImportOnTheOnePageTests(TestCase):
                 'class_is_unknown': True}
 
     def test_the_stats_of_the_link_come_in_with_the_gear(self):
-        """Thibaud, 11 septembre 2026: <<l'import de dofusbook ne prend pas
-        bien en compte mes stats (base et parcho)>>. Mesure: read_build les
-        jetait. Ils sont montres avant, et ecrits tels que le site les garde
-        (total = investi + parchemin, scrolled = parchemin)."""
+        """total = invested + scroll, scrolled = scroll."""
         from chardata.models import Char, CharBaseStats
         self._patch(build=self._build())
         page = self.client.post(self._url(), {'text': self.LIEN})
@@ -28544,9 +27507,6 @@ class LinkImportOnTheOnePageTests(TestCase):
         self.assertEqual((100, 100), lignes['Agility'])
 
     def test_a_project_link_brings_its_class_and_names_the_fm_left_behind(self):
-        """Un lien DofusCreator porte la classe dans une numerotation que
-        l'on sait lire: elle est pre-selectionnee; ses exos par piece ne
-        voyagent pas et la page nomme les pieces avant creation."""
         from chardata.models import Char
         from fashionistapulp.structure import get_structure
         structure = get_structure('dofus3')
@@ -28564,7 +27524,7 @@ class LinkImportOnTheOnePageTests(TestCase):
             structure.get_item_by_id(build['item_ids'][0]), 'en')
         self.assertContains(page, 'does not travel yet')
         self.assertContains(page, nom)
-        # Le minifieur trie les attributs et retire les guillemets simples.
+        # The minifier sorts the attributes and can strip the quotes
         self.assertRegex(page.content.decode('utf-8'),
                          r'<option[^>]*selected[^>]*value="?Ecaflip"?[^>]*>'
                          r'|<option[^>]*value="?Ecaflip"?[^>]*selected[^>]*>')
@@ -28583,15 +27543,7 @@ class LinkImportOnTheOnePageTests(TestCase):
         self.assertEqual(sorted(positions), positions)
 
     def test_the_rolls_of_the_link_land_on_the_pieces(self):
-        """Thibaud, 11 septembre 2026: <<les FM sur les items>>. Un jet du
-        lien suit la regle d'un jet colle: applique quand la piece porte la
-        stat, exo pour les PA, PM et portee. Une ligne sur une stat que la
-        piece ne porte pas est ajoutee comme exo et non refusee: un lien
-        n'est pas une lecture d'OCR (8 dommages critiques sur un arc qui
-        n'en porte pas, build 23227661 recoupe avec leur table d'effets).
-        Tout est montre sur la puce de la piece avant la creation et ecrit
-        dans les overrides du build a la confirmation, apres la pose des
-        objets."""
+        """A stat the piece does not carry becomes an exo: a link is not an OCR reading."""
         from chardata.lock_forbid import get_stat_overrides
         from chardata.models import Char
         from chardata.stat_range import get_stat_range
@@ -28630,11 +27582,7 @@ class LinkImportOnTheOnePageTests(TestCase):
                          get_stat_overrides(char)[chapeau.id])
 
     def test_what_the_link_cannot_place_is_named_before_creation(self):
-        """La forgemagie de l'arme (un changement d'element), les lignes au
-        niveau du build et les codes sans caracteristique chez nous n'ont
-        pas de piece ou aller: la page les nomme avant, dans leurs mots
-        quand il le faut, au lieu de les perdre en silence. Et l'entete des
-        caracteristiques ne dit plus <<dans le texte>>."""
+        """The weapon's element, the build-wide lines and the unknown codes belong to no piece."""
         from django.utils.html import escape
         from fashionistapulp.structure import get_structure
         structure = get_structure('dofus3')
@@ -28648,9 +27596,7 @@ class LinkImportOnTheOnePageTests(TestCase):
         nom = structure.get_item_name_in_language(
             structure.get_item_by_id(chapeau), 'en')
         for temoin in ('import-link-fm-weapon', 'weapon forgemagie',
-                       # Nommee dans les mots du lecteur et non dans leur
-                       # code: un build que nous exportons revient avec sa
-                       # forgemagie exactement la (mesure du 11 septembre).
+                       # In the reader's words, not in their code
                        'import-link-fm-global', '1 AP',
                        'import-link-fm-unmapped', escape('%s: deg 10' % nom),
                        'Characteristics read:'):
@@ -28661,8 +27607,6 @@ class LinkImportOnTheOnePageTests(TestCase):
         self.assertContains(page, 'Caract\u00e9ristiques lues')
 
     def test_a_points_line_in_the_text_wins_over_the_link(self):
-        """Une ligne Points: collee sous le lien est un choix explicite du
-        lecteur; le lien fournit le reste."""
         from chardata.models import Char, CharBaseStats
         self._patch(build=self._build())
         texte = self.LIEN + '\nPoints: Vitality 100 / Wisdom 50'
@@ -28700,8 +27644,6 @@ class LinkImportOnTheOnePageTests(TestCase):
             self.assertEqual(neuf, reponse['Location'], vieux)
 
     def test_a_link_from_a_site_we_cannot_read_is_named_as_such(self):
-        """Pas <<aucun objet>>: le lecteur a colle un lien, on lui repond
-        sur le lien."""
         page = self.client.post(self._url(), {'text': 'https://example.com/build/42'})
         self.assertContains(page, 'cannot read links from that site yet')
 
@@ -28711,8 +27653,6 @@ class LinkImportOnTheOnePageTests(TestCase):
         self.assertContains(page, 'short link did not lead to a build')
 
     def test_no_third_party_name_in_a_refusal(self):
-        """Les refus valent pour n'importe quel site que le serveur saura
-        lire: aucun ne nomme un site."""
         for raison in ('not_found', 'refused', 'unreachable', 'unreadable'):
             self._patch(erreur=raison)
             page = self.client.post(self._url(), {'text': self.LIEN}
@@ -28741,9 +27681,7 @@ class LinkImportOnTheOnePageTests(TestCase):
         self.assertContains(page, 'Iop')
 
     def test_an_unknown_class_shows_a_required_placeholder_option(self):
-        """A DofusBook link never carries the class: the select must not
-        default to the first option in silence, so the browser cannot
-        submit a class nobody chose."""
+        """The select must not default to the first class in silence."""
         self._patch(build=self._build())
         page = self.client.post(self._url(), {'text': self.LIEN}
                                 ).content.decode('utf-8')
@@ -28795,8 +27733,6 @@ class LinkImportOnTheOnePageTests(TestCase):
         self.assertIsNone(pool)
 
     def test_a_link_and_item_names_together(self):
-        """Le lien d'abord, le texte ensuite, sans doublon: une amulette
-        collee sous le lien rejoint les trois pieces du lien."""
         from chardata.models import Char
         from chardata.solution import get_solution
         from fashionistapulp.structure import get_structure
@@ -28816,8 +27752,6 @@ class LinkImportOnTheOnePageTests(TestCase):
         self.assertIn(amulette.name, portes)
 
     def test_the_link_decides_the_version_and_says_so(self):
-        """Un lien Retro colle sur la page Dofus 3: le build est cree en
-        Retro, la page le dit avant, et la redirection porte le prefixe."""
         from fashionistapulp.fashionista_config import get_items_db_path
         if not os.path.exists(get_items_db_path('retro')):
             self.skipTest('no retro database')
@@ -28847,14 +27781,6 @@ class LinkImportOnTheOnePageTests(TestCase):
 
 
 class ConstraintsReachedAreShownTests(TestCase):
-    """The minimums the project asked for, each with what the result reached.
-
-    ChatGPT asked for exactly this under the result, and it is the part of the
-    panel a reader can check against their own build at a glance. Both numbers
-    are read rather than recomputed for display: the minimums out of the
-    project, the totals out of the solution the page is already rendering.
-    """
-
     def _char_with_minimum(self, stat_name='Vitality', value=1000):
         from django.test import RequestFactory
         from django.contrib.auth.models import User
@@ -28881,8 +27807,7 @@ class ConstraintsReachedAreShownTests(TestCase):
         self.assertTrue(lignes, lignes)
         vitalite = [l for l in lignes if l['asked'] == 1000]
         self.assertEqual(1, len(vitalite), lignes)
-        # The solver only returns a set when every constraint holds, so a
-        # minimum it accepted must be met.
+        # The solver returns a set only when every constraint holds
         self.assertTrue(vitalite[0]['met'], vitalite)
         self.assertGreaterEqual(vitalite[0]['reached'], 1000)
 
@@ -28894,7 +27819,6 @@ class ConstraintsReachedAreShownTests(TestCase):
         self.assertIn('solver-why-goal', page)
 
     def test_a_project_with_no_minimum_shows_no_chips(self):
-        """Nothing to say is said with nothing."""
         if not _pulp_solver_available():
             self.skipTest('no pulp solver available')
         from django.test import RequestFactory
@@ -28916,9 +27840,7 @@ class ConstraintsReachedAreShownTests(TestCase):
         self.assertEqual([], _constraints_reached(char, get_solution(char)))
 
     def test_a_missed_minimum_is_shown_and_not_hidden(self):
-        """It should never happen, since the solver returns nothing when a
-        constraint cannot hold. Hiding it anyway would hide the only case
-        worth seeing."""
+        """The solver never returns one, so a missed minimum is worth seeing."""
         from chardata.solution_view import _constraints_reached
 
         class FausseSolution(object):
@@ -28942,9 +27864,7 @@ class ConstraintsReachedAreShownTests(TestCase):
         self.assertEqual(1000, lignes[0]['asked'])
 
     def test_the_advanced_minimums_are_left_out(self):
-        """adv_mins is a nested structure of per element and per situation
-        minimums; one flat line each would say less than the stat table already
-        below."""
+        """adv_mins is nested, by element and by situation."""
         from chardata.solution_view import _constraints_reached
 
         class FausseSolution(object):
@@ -28967,22 +27887,8 @@ class ConstraintsReachedAreShownTests(TestCase):
 
 
 class NoPageOverclaimsWhatTheSolverDoesTests(SimpleTestCase):
-    """Le meme mensonge, cherche partout et plus seulement dans les guides.
+    """The solver does not enumerate, stops at a time limit, and PuLP calls a stopped run Optimal."""
 
-    Un garde-fou existait deja pour les guides et il a tenu. La page d'ACCUEIL,
-    elle, a continue de dire pendant tout ce temps que l'outil "searches
-    thousands of legal item combinations", dans les cinq langues, parce que
-    c'est un gabarit et pas un guide. Un garde qui ne couvre qu'un dossier
-    garde un dossier.
-
-    Ce que le solveur fait vraiment, mesure sur une resolution Dofus 3 reelle:
-    CBC ferme le probleme a la racine et rapporte `Enumerated nodes: 0`. Il ne
-    parcourt rien. Et il tourne avec TIME_LIMIT_SECONDS = 90, donc rien n'est
-    instantane et rien n'est garanti optimal: PuLP re-etiquette en Optimal un
-    run qu'il a stoppe, ce que la page de solution dit deja mot pour mot.
-    """
-
-    #: Les surfaces ou une affirmation peut atteindre un lecteur.
     def _textes(self):
         racine = os.path.dirname(__file__)
         for dossier, _sous, fichiers in os.walk(os.path.join(racine,
@@ -29016,8 +27922,6 @@ class NoPageOverclaimsWhatTheSolverDoesTests(SimpleTestCase):
             'machine that does not exist: %s' % coupables))
 
     def test_no_page_promises_an_instant_or_guaranteed_best(self):
-        """CBC a quatre-vingt-dix secondes et PuLP ne distingue pas un optimum
-        prouve du meilleur incumbent. Promettre l'un ou l'autre est faux."""
         interdits = ('instantly finds', 'your best possible set',
                      'the optimal set', 'guaranteed best',
                      'trouve instantanement', 'meilleur set possible')
@@ -29032,12 +27936,7 @@ class NoPageOverclaimsWhatTheSolverDoesTests(SimpleTestCase):
             % coupables))
 
     def test_no_page_claims_the_text_never_leaves_the_browser(self):
-        """La phrase la plus dangereuse ecrite hier: "Nothing is downloaded and
-        nothing leaves your browser", sur la lecture de texte de l'inventaire.
-        Rien n'est telecharge, c'est vrai. Mais processText appelle
-        searchCandidates, qui envoie le nom de l'objet a ce serveur dans la
-        query string. Une promesse de vie privee doit etre exacte ou ne pas
-        exister."""
+        """searchCandidates sends the item name to this server."""
         interdits = ('nothing leaves your browser',
                      'rien ne sort de ton navigateur',
                      'nada sale de su navegador',
@@ -29054,8 +27953,7 @@ class NoPageOverclaimsWhatTheSolverDoesTests(SimpleTestCase):
             'promise is false: %s' % coupables))
 
     def test_the_sweep_actually_reads_something(self):
-        """Le plancher du temoin. Sans lui, un chemin casse rendrait zero
-        texte, zero faute, et un vert parfait qui ne garde rien."""
+        """A broken path would read nothing and pass."""
         textes = list(self._textes())
         self.assertGreater(len(textes), 50, len(textes))
         self.assertTrue(any(nom == 'home.html' for nom, _t in textes))

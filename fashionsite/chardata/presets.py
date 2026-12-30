@@ -13,6 +13,7 @@ import math
 import pickle
 from collections import namedtuple
 
+from django.utils.formats import number_format
 from django.utils.translation import gettext, gettext_lazy, pgettext_lazy
 
 from chardata.char_blobs import read_char_blob
@@ -25,10 +26,10 @@ from chardata.smart_build import (ASPECT_TO_NAME, get_char_aspects, get_elements
 from chardata.stats_weights import get_stats_weights
 from chardata.translation_util import localized_stat_name
 from chardata.version_compat import class_exists_in_version, first_class_with_data
-from fashionistapulp.dofus_constants import CHARACTER_CLASSES
+from fashionistapulp.dofus_constants import CHARACTER_CLASSES, percent_resist_cap
 from fashionistapulp.game_versions import DEFAULT_VERSION, GAME_VERSIONS
 from fashionistapulp.model import EFFECTIVE_HP_MINIMUM
-from fashionistapulp.structure import get_structure
+from fashionistapulp.structure import get_current_game_version, get_structure
 
 logger = logging.getLogger(__name__)
 
@@ -155,7 +156,7 @@ MULE_BOXES = frozenset({'wis', 'pp', 'pods'})
 
 
 class Recipe(namedtuple('Recipe', 'key label focus priority mode guard_pct')):
-    """What a preset chip fills in on the setup page: focus boxes, priority, mode and safeguard, never an element."""
+    """What a preset chip fills in on the setup page, never an element."""
 
     @property
     def mule(self):
@@ -225,7 +226,7 @@ _wakfu_entry = None
 
 
 def _wakfu_site_entry():
-    """The entry of the Wakfu registry, or the KeyError of a version without presets while the registry is absent."""
+    """The Wakfu entry of the registry, or the KeyError of a version without presets."""
     global _wakfu_entry
     try:
         registry = importlib.import_module(WAKFU_REGISTRY)
@@ -290,7 +291,7 @@ def offered_element(element):
 
 
 def element_aspects(element):
-    """The aspects an element choice sets, none for NO_ELEMENT; ValueError outside ELEMENT_CHOICES."""
+    """The aspects an element choice sets, none for NO_ELEMENT; ValueError for an unknown one."""
     if element in (None, NO_ELEMENT):
         return set()
     if element not in ELEMENT_BOXES:
@@ -299,14 +300,13 @@ def element_aspects(element):
 
 
 def style_aspects(style, element=None):
-    """The aspects a style sets, plus the element chosen."""
     preset = STYLE_BY_KEY.get(style)
     aspects = set(preset.aspects) if preset is not None else set()
     return aspects | element_aspects(element)
 
 
 def setup_columns(game_version):
-    """The four box columns of the setup page; the page itself hides the version's inert aspects."""
+    """The four box columns of the setup page, the version's inert aspects included."""
     return ([list(ELEMENT_BOXES), list(version_presets(game_version)['option_boxes'])]
             + [list(column) for column in FOCUS_COLUMNS])
 
@@ -398,7 +398,7 @@ def stored_choices(char):
 
 
 def plays_an_element(char):
-    """Whether the build has an element box or weighs a damage stat; a mule does neither, its Chance only standing for Prospecting."""
+    """Whether the build has an element box or weighs a damage stat; a mule's Chance only stands for Prospecting."""
     if get_elements(get_char_aspects(char)):
         return True
     weights = get_stats_weights(char, persist=False)
@@ -406,7 +406,7 @@ def plays_an_element(char):
 
 
 def weights_only_offered(game_version):
-    """Whether a search of this version can add anything to the weights, so that the box has something to turn off."""
+    """Whether a search of this version can add anything to the weights, which the box turns off."""
     from chardata.crit_curve import VERSIONS as CRIT_VERSIONS
     from chardata.fashion_action import prices_spell_modifiers
     from chardata.spell_modifiers import spell_modifier_table
@@ -416,7 +416,7 @@ def weights_only_offered(game_version):
 
 
 def weights_only(char):
-    """Whether the player asked that the search follow the weights alone; a build that never chose counts the best turn."""
+    """Whether the search follows the weights alone; a build that never chose counts the best turn."""
     blob = getattr(char, 'options', None)
     return bool(blob) and read_char_blob(blob, {}, 'options', char).get(WEIGHTS_ONLY_OPTION) is True
 
@@ -430,7 +430,7 @@ def posted_weights_only(post, char):
 
 
 def counts_damage(char):
-    """Whether the solves and the score of the build add weapon hits, crit, range and spell modifiers to its weights: an element, and the best turn not left out."""
+    """Whether the build's solves and score count damage beyond its weights: it has an element and did not opt out."""
     return plays_an_element(char) and not weights_only(char)
 
 
@@ -446,7 +446,7 @@ def posted_choices(post, char):
 
 
 def with_mode_boxes(aspects, play_mode):
-    """The aspects with exactly the option boxes the mode ticks; the default mode leaves them as they are."""
+    """The aspects with exactly the boxes the mode ticks; the default mode leaves them as they are."""
     mode = PLAY_MODE_BY_KEY.get(play_mode)
     if mode is None or play_mode == DEFAULT_PLAY_MODE:
         return set(aspects)
@@ -475,7 +475,7 @@ def _stored_choices(priority, play_mode):
 
 
 def recomputed_setup(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE):
-    """(boxes, weights, minimums) the preset gives at the build's class and level, whatever the build stores."""
+    """(boxes, weights, minimums) the preset gives at the build's class and level, whatever it stores."""
     boxes = with_mode_boxes(aspects, play_mode)
     solved = solved_aspects(boxes, priority)
     probe = Char(char_class=char.char_class, level=char.level, game_version=char.game_version,
@@ -484,7 +484,7 @@ def recomputed_setup(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT
 
 
 def preset_minimums(char):
-    """{stat name: minimum} the site writes for the build's own class, level, boxes and priority."""
+    """{stat name: minimum} the site writes for the build's class, level, boxes and priority."""
     priority, play_mode = stored_choices(char)
     solved = solved_aspects(with_mode_boxes(get_char_aspects(char), play_mode), priority)
     return level_minimums(Char(char_class=char.char_class, level=char.level,
@@ -492,7 +492,7 @@ def preset_minimums(char):
 
 
 def followed_minimums(char, written=None):
-    """The names of the build's minimums still at written, what the site wrote for its class, level and boxes."""
+    """The names of the build's minimums still at written, the site's own."""
     written = preset_minimums(char) if written is None else written
     saved = read_char_blob(char.minimum_stats, {}, 'minimum_stats', char)
     followed = [name for name, value in written.items() if saved.get(name) == value]
@@ -512,7 +512,7 @@ def _move_minimums(char, written):
 
 def apply_edit_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
                        recompute=False, guard_pct=None, keep=False, weights_only=None, written=None):
-    """The build details page's apply_setup_choices: a recompute rewrites the weights, never the options; keep stores the priority and mode without touching them; the minimums still at written, preset_minimums before the class or level moved, move to the new preset."""
+    """Setup choices of the build details page: only recompute rewrites the weights, and minimums still at written follow the preset."""
     if written is None:
         written = preset_minimums(char)
     boxes = _store_edit_choices(char, aspects, priority, play_mode, recompute, guard_pct, keep,
@@ -540,7 +540,7 @@ def _store_edit_choices(char, aspects, priority, play_mode, recompute, guard_pct
 
 def apply_setup_choices(char, aspects, priority=DEFAULT_PRIORITY, play_mode=DEFAULT_PLAY_MODE,
                         reset=True, set_minimums=True, guard_pct=None, weights_only=None):
-    """Saves the boxes and the mode's as aspects, weighs them with the priority's too, keeps non-default choices; without a reset only the boxes, the safeguard and weights_only change."""
+    """Setup choices of the setup page; without a reset only the boxes, the safeguard and weights_only change."""
     beside = dict(_guard_choice(guard_pct), **_weights_only_choice(weights_only))
     if not reset:
         set_char_aspects(char, aspects, False)
@@ -622,7 +622,7 @@ def _standard_weights(char, aspects, table=True, ap_floor=True, vit_by_level=Tru
 
 
 def _weight_generations(char, weights, boxes, solved):
-    """(standard weights at boxes, at solved) as each generation of the engine gave them, the likeliest one of the stored weights first."""
+    """The (standard weights at boxes, at solved) of each engine generation, the likeliest one of the stored weights first."""
     marked = AP_FLOOR_MARK in weights
     for vit_by_level in ((True, False) if vit_follows_the_level(char) else (True,)):
         for ap_floor in (marked, not marked):
@@ -632,13 +632,13 @@ def _weight_generations(char, weights, boxes, solved):
 
 
 def _distance(weights, given):
-    """How many weights differ, then whether the one of HP does: no page edits it, so it tells the generation."""
+    """How many weights differ, then whether HP's does: no page edits it, so it tells the generation."""
     return (sum(1 for key, value in weights.items() if value != given.get(key)),
             weights.get('hp') != given.get('hp'))
 
 
 def weights_untouched(char):
-    """Whether the stored weights are those the build's boxes and priority gave, today or before vitality followed the level."""
+    """Whether the stored weights are those the build's boxes and priority gave, in any engine generation."""
     weights = get_stats_weights(char, persist=False)
     boxes = get_char_aspects(char)
     solved = solved_aspects(boxes, stored_choices(char)[0])
@@ -655,32 +655,39 @@ def weights_follow_a_preset(char):
 
 
 def move_priority_push(char, old_priority, old_boxes):
-    """Takes the old priority's push off the stored weights, as balanced_weights does, then adds the build's own priority's push at its boxes, from the weight table balanced_weights will pick."""
-    weights = dict(get_stats_weights(char, persist=False))
+    """Swaps the old priority's push on the stored weights for the build's own."""
+    stored = get_stats_weights(char, persist=False)
+    weights = dict(stored)
     if old_priority != DEFAULT_PRIORITY:
-        weights = balanced_weights(char, weights, old_priority, old_boxes)
+        weights = balanced_weights(char, weights, old_priority, old_boxes, floored=False)
     priority, _play_mode = stored_choices(char)
+    pushes = {}
     if priority != DEFAULT_PRIORITY:
         boxes = get_char_aspects(char)
         balanced, with_priority = min(
             _weight_generations(char, weights, boxes, solved_aspects(boxes, priority)),
             key=lambda pair: _distance(weights, pair[0]))
-        for key, value in weights.items():
-            push = with_priority.get(key, 0) - balanced.get(key, 0)
-            if push and isinstance(value, (int, float)):
-                weights[key] = value + push
+        pushes = {key: with_priority.get(key, 0) - balanced.get(key, 0) for key in weights}
+    for key, value in weights.items():
+        if not isinstance(value, (int, float)):
+            continue
+        push = pushes.get(key, 0)
+        if value < 0 <= stored.get(key, 0):
+            weights[key] = max(value + push, min(push, 0))
+        elif push:
+            weights[key] = value + push
     char.stats_weight = pickle.dumps(weights)
 
 
-def balanced_weights(char, weights, priority=None, boxes=None):
-    """The build's weights less what its priority adds, so the player's own changes stay; priority and boxes default to the build's own."""
+def balanced_weights(char, weights, priority=None, boxes=None, floored=True):
+    """The build's weights less what its priority adds, so the player's own changes stay."""
     if priority is None:
         priority, _play_mode = stored_choices(char)
     if boxes is None:
         boxes = get_char_aspects(char)
     solved = solved_aspects(boxes, priority)
     variants = []
-    # A build saved before the weight table, the AP floor or the vitality by level, or after them, still counts as untouched
+    # Weights of an older engine generation still count as untouched
     for balanced, with_priority in _weight_generations(char, weights, boxes, solved):
         if weights == with_priority:
             return balanced
@@ -692,7 +699,7 @@ def balanced_weights(char, weights, priority=None, boxes=None):
             shifted[key] = value
             continue
         moved = value - (with_priority.get(key, 0) - balanced.get(key, 0))
-        shifted[key] = max(moved, 0) if value >= 0 else moved
+        shifted[key] = max(moved, 0) if floored and value >= 0 else moved
     return shifted
 
 
@@ -702,24 +709,31 @@ def effective_hp(totals):
     return totals.get('hp', 0) / (1 - mean / 100.0)
 
 
+def shown_effective_hp(totals):
+    """effective_hp with each % resist stopped at the game's cap."""
+    cap = percent_resist_cap(get_current_game_version())
+    return effective_hp(dict(totals, **{key: min(totals.get(key, 0), cap) for key in PERCENT_RESIST_KEYS}))
+
+
 def guard_reading(char, result, kind):
-    """{'solution', 'totals', 'value'} of a solve, value being its effective HP or the panel's best turn."""
+    """{'solution', 'totals', 'value'}: effective HP or the panel's best turn; 'solver_value' is that HP as the solver counts it."""
     from chardata.solution import get_solution_from_minimal
     solution = get_solution_from_minimal(char, pickle.loads(pickle.dumps(result)),
                                          refresh_base_stats=False)
     reading = {'solution': solution, 'totals': dict(solution.get_stats_total())}
     if kind == 'effective_hp':
-        reading['value'] = effective_hp(reading['totals'])
+        reading['value'] = shown_effective_hp(reading['totals'])
+        reading['solver_value'] = effective_hp(reading['totals'])
     else:
         reading['value'] = _panel_turn(char, solution)
     return reading
 
 
 def cross_reading(char, reading, kind):
-    """What the other safeguard kind holds: the best turn for effective_hp, effective HP for turn."""
+    """The other safeguard's measure: the best turn for effective_hp, effective HP for turn."""
     if kind == 'effective_hp':
         return _panel_turn(char, reading['solution'])
-    return effective_hp(reading['totals'])
+    return shown_effective_hp(reading['totals'])
 
 
 def _panel_turn(char, solution, count_reach=False):
@@ -749,7 +763,7 @@ def _is_number(value):
 
 
 def guarded_stats(char, balanced):
-    """Stat keys valued in the balanced weights that the build's priority does not push, plus AP, MP and Range unless weighed below zero."""
+    """Stat keys the balanced weights value and the priority does not push, plus AP, MP and Range unless weighed below zero."""
     priority, _play_mode = stored_choices(char)
     boxes = get_char_aspects(char)
     plain = _standard_weights(char, boxes, table=False)
@@ -789,7 +803,7 @@ def guard_minimums(minimums, kind, percent, reading, aspects, floors=None):
         guarded[name] = _at_least(guarded.get(name), floor)
     if kind == 'effective_hp':
         if reading.get('value'):
-            guarded[EFFECTIVE_HP_MINIMUM] = share * reading['value']
+            guarded[EFFECTIVE_HP_MINIMUM] = share * reading.get('solver_value', reading['value'])
         return guarded
     totals = reading['totals']
     adv_mins = dict(guarded.get('adv_mins') or {})
@@ -811,7 +825,7 @@ def short_of_floors(floors, totals):
 
 
 def guard_facts(minimal_solution_blob):
-    """The safeguard facts a solve recorded, None on solutions without them."""
+    """The safeguard facts a solve recorded, or None."""
     if not minimal_solution_blob:
         return None
     try:
@@ -862,12 +876,16 @@ def _guard_sentence(facts):
     return ' '.join(part for part in (sentence, _measure_sentence(facts, share)) if part)
 
 
+def _figure(value):
+    return number_format(int(round(value)), force_grouping=True)
+
+
 def _measure_sentence(facts, share):
     """What the priority set holds of the quantity its kind reports, next to the balanced build's."""
     balanced, kept = facts.get('balanced'), facts.get('kept')
     if not balanced or balanced <= 0 or kept is None:
         return None
-    values = {'share': share, 'balanced': int(round(balanced)), 'kept': int(round(kept))}
+    values = {'share': share, 'balanced': _figure(balanced), 'kept': _figure(kept)}
     if facts['kind'] != 'effective_hp':
         return gettext('Best turn: %(kept)s, against %(balanced)s for the balanced '
                        'build.') % values
@@ -880,7 +898,7 @@ def _measure_sentence(facts, share):
 
 
 def _single_quantity_guard_sentence(facts):
-    """Solutions solved before the safeguard covered every stat."""
+    """For solutions whose safeguard covers one quantity only."""
     share = 100 - facts['percent']
     if facts.get('no_reference'):
         return gettext('Safeguard not applied: the solver found no balanced set to compare '
@@ -894,7 +912,7 @@ def _single_quantity_guard_sentence(facts):
     balanced, kept = facts.get('balanced'), facts.get('kept')
     if not balanced or balanced <= 0:
         return None
-    values = {'share': share, 'balanced': int(round(balanced))}
+    values = {'share': share, 'balanced': _figure(balanced)}
     hp = facts['kind'] == 'effective_hp'
     if facts.get('fallback'):
         if hp:
@@ -906,7 +924,7 @@ def _single_quantity_guard_sentence(facts):
                        "without it.") % values
     if kept is None:
         return None
-    values['kept'] = int(round(kept))
+    values['kept'] = _figure(kept)
     if kept >= share / 100.0 * balanced - 0.5:
         if hp:
             return gettext('Safeguard: effective HP at least %(share)s%% of the balanced build '
@@ -935,8 +953,9 @@ def _trailing_sentence(facts):
         turn, hp = (kept, balanced), (other_kept, other_balanced)
     return gettext('This set trails the balanced build on both counts: best turn %(turn)s '
                    'against %(balanced_turn)s, effective HP %(hp)s against '
-                   '%(balanced_hp)s.') % {'turn': turn[0], 'balanced_turn': turn[1],
-                                          'hp': hp[0], 'balanced_hp': hp[1]}
+                   '%(balanced_hp)s.') % {
+                       'turn': _figure(turn[0]), 'balanced_turn': _figure(turn[1]),
+                       'hp': _figure(hp[0]), 'balanced_hp': _figure(hp[1])}
 
 
 def element_stat_points(char_class, level, game_version):

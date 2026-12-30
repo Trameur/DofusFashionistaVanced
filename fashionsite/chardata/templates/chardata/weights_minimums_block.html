@@ -22,7 +22,7 @@
         {% for adv in combined %}
         <div class="wm-row weight-stat-line wm-no-weight" id="row-{{ adv.key }}" data-key="{{ adv.key }}">
             <span class="wm-name wm-name-wide" id="wm-name-{{ adv.key }}"><span class="min-stat-icon-group wm-icon-group">{% for icon_url in adv.icon_urls %}<img class="min-stat-icon" src="{{ icon_url }}" alt="" loading="lazy" width="16" height="16">{% endfor %}</span> {{ adv.local_name }}</span>
-            <span class="wm-min"><input type="number" id="min_{{ adv.key }}"{% if wm_setup %} class="white-pretty-input wm-input wm-min-input" step="1" min="-50000" inputmode="numeric" enterkeyhint="next" autocomplete="off"{% else %} name="min_{{ adv.key }}" class="white-pretty-input change-modifies-state wm-input wm-min-input" step="1" min="-50000" inputmode="numeric" enterkeyhint="next" autocomplete="off"{% endif %} aria-labelledby="wm-name-{{ adv.key }} wm-col-min"></span>
+            <span class="wm-min"><input type="number" id="min_{{ adv.key }}"{% if wm_setup %} class="white-pretty-input wm-input wm-min-input" step="1" min="-50000" max="50000" inputmode="numeric" enterkeyhint="next" autocomplete="off"{% else %} name="min_{{ adv.key }}" class="white-pretty-input change-modifies-state wm-input wm-min-input" step="1" min="-50000" max="50000" inputmode="numeric" enterkeyhint="next" autocomplete="off"{% endif %} aria-labelledby="wm-name-{{ adv.key }} wm-col-min"></span>
         </div>
         {% endfor %}
     </details>
@@ -38,7 +38,7 @@
             <span class="wm-name" id="wm-name-{{ other.key }}">{{ other.label }}</span>
             <span class="wm-slider-gap"></span>
             <span class="wm-weight"></span>
-            <span class="wm-min"><input type="number" id="min_{{ other.key }}"{% if wm_setup %} class="white-pretty-input wm-input wm-min-input"{% else %} name="min_{{ other.key }}" class="white-pretty-input change-modifies-state wm-input wm-min-input"{% endif %} step="1" min="-50000" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-labelledby="wm-name-{{ other.key }} wm-col-min"></span>
+            <span class="wm-min"><input type="number" id="min_{{ other.key }}"{% if wm_setup %} class="white-pretty-input wm-input wm-min-input"{% else %} name="min_{{ other.key }}" class="white-pretty-input change-modifies-state wm-input wm-min-input"{% endif %} step="1" min="-50000" max="50000" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-labelledby="wm-name-{{ other.key }} wm-col-min"></span>
         </div>
         {% endfor %}
     </details>

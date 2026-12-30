@@ -21,7 +21,6 @@ class TheCounterSaysWhenItFails(TestCase):
         return PageHitMiddleware(lambda request: sentinel), sentinel
 
     def test_the_page_is_still_served(self):
-        """The half that must never regress: counting is not worth a 500, and asserts nothing about logging."""
         middleware, sentinel = self.a_broken_middleware()
         with mock.patch.object(PageHitMiddleware, 'offer_the_report',
                                side_effect=RuntimeError('the table is gone')):
@@ -40,7 +39,6 @@ class TheCounterSaysWhenItFails(TestCase):
                       'the log says something failed but not what')
 
     def test_nothing_is_logged_when_counting_works(self):
-        """Otherwise every page view would write a line."""
         middleware = PageHitMiddleware(lambda request: object())
         with mock.patch.object(PageHitMiddleware, 'offer_the_report', return_value=None):
             with self.assertNoLogs('chardata.middleware', level='WARNING'):

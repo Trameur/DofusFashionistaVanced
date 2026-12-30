@@ -105,7 +105,7 @@ class NoindexNeedsToBeReadable(TestCase):
         self.assertEqual(trapped, [])
 
     def test_the_accepted_ones_are_still_in_that_state(self):
-        """A named exception that stopped applying is a stale comment."""
+        """An exception that no longer applies has to leave the list."""
         for word in sorted(ACCEPTED_TRAPPED):
             path = '/%s/' % word
             self.assertFalse(_allows(self.rules, path), path)

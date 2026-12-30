@@ -4,6 +4,7 @@ import re
 
 from django.conf import settings
 from django.core import signing
+from django.core.exceptions import ObjectDoesNotExist, ObjectNotUpdated
 from django.db import IntegrityError
 from django.db.models import F
 from django.http import HttpResponseRedirect, JsonResponse
@@ -220,7 +221,7 @@ NO_SUCH_PARENT = 1452
 def account_vanished(request, error):
     """Whether a request failed because the account that sent it was deleted while it ran."""
     from django.contrib.auth.models import User
-    if not (isinstance(error, User.DoesNotExist)
+    if not (isinstance(error, (ObjectDoesNotExist, ObjectNotUpdated))
             or isinstance(error, IntegrityError) and error.args[:1] == (NO_SUCH_PARENT,)):
         return False
     user = getattr(request, 'user', None)

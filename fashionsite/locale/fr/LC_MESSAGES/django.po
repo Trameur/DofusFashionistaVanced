@@ -3952,21 +3952,8 @@ msgid "How does the site choose a weapon?"
 msgstr "Comment le site choisit-il notre arme ?"
 
 #: .\chardata\templates\chardata\faq.html:79
-msgid ""
-"If you don’t lock a weapon, the site will disregard the weapon damages and "
-"treat it like any other item, so you don’t always get an option that hits "
-"well. You will usually get a weapon with good attributes to your build, "
-"which tend to hit the element you chose. It is common to get AP weapons that "
-"aren’t really for hitting with. Forbid them and run again to see the next "
-"better option. "
-msgstr ""
-"Si tu ne verrouilles aucune arme, le site ne tient pas compte de ses "
-"dommages et la traite comme n'importe quel autre item. Tu n'auras donc pas "
-"forcément une arme qui frappe bien. Tu auras en général une arme qui aura de "
-"bonnes caractéristiques pour ton build, et elle aura tendance à frapper dans "
-"l’élément que tu auras choisi. Il n’est pas rare d’obtenir une arme à bonus "
-"PA qui n'est pas réellement faite pour frapper. Interdis-la et relance la "
-"recherche pour voir l'option suivante."
+msgid "On Dofus 3, if your build plays an element and you don’t lock a weapon, the site looks at what the hits of each weapon would add to your best turn. If there is time left, it searches again with that in mind. On the other versions of Dofus, a weapon is judged on its stats only, like any other item, so you may get an AP weapon that isn’t really for hitting with. If you don’t like the weapon you get, forbid it and run again to see the next best option."
+msgstr "Sur Dofus 3, si ton build joue un élément et que tu ne verrouilles pas d'arme, le site regarde ce que les coups de chaque arme ajouteraient à ton meilleur tour. S'il reste du temps, il relance la recherche en en tenant compte. Sur les autres versions de Dofus, une arme est jugée sur ses stats seulement, comme n'importe quel autre item : tu peux donc tomber sur une arme PA qui n'est pas vraiment faite pour frapper. Si l'arme proposée ne te plaît pas, interdis-la et relance la recherche pour voir la meilleure option suivante."
 
 #: .\chardata\templates\chardata\faq.html:82
 msgid "Why can I focus on vitality and resists? Doesn't every char need them?"
@@ -6981,7 +6968,7 @@ msgstr "Ajouter un objet"
 
 #: .\chardata\templates\chardata\workshop.html:44
 msgid "Type an item name (example: Gelano)"
-msgstr "Nom d’objet (exemple : Gelano)"
+msgstr "Nom d’objet (ex. : Gelano)"
 
 #: .\chardata\templates\chardata\workshop.html:49
 msgid "Filter by status"
@@ -7446,7 +7433,7 @@ msgstr "Meilleur élément"
 
 #: .\chardata\translation_util.py:53
 msgid "project"
-msgstr "build"
+msgstr "ton build"
 
 #: .\chardata\translation_util.py:54
 msgid "Sum of all % Resists except neutral"
@@ -7826,6 +7813,14 @@ msgstr "Tu es hors connexion"
 msgid "Dofus Fashionista needs a connection to optimize builds. Reconnect and try again."
 msgstr "Dofus Fashionista a besoin d'une connexion pour optimiser tes builds. Reconnecte-toi et réessaie."
 
+#: chardata/templates/chardata/nomessage.html
+msgid "Our email service is not answering. Go back and send your message again later."
+msgstr "Notre service d'envoi d'emails ne répond pas. Reviens en arrière et renvoie ton message plus tard."
+
+#: chardata/templates/chardata/nomessage.html
+msgid "You have sent several messages in the last hour. Your text is kept: go back and send it again later."
+msgstr "Tu as envoyé plusieurs messages pendant la dernière heure. Ton texte est gardé : reviens en arrière et renvoie-le plus tard."
+
 #: .\chardata\templates\chardata\nomessage.html:15
 msgid "Please check that the subject and the message are filled in, and that the captcha is done, then try again."
 msgstr "Vérifie que le sujet et le message sont remplis, et que le captcha est validé, puis réessaie."
@@ -8174,6 +8169,11 @@ msgstr "Les fichiers du jeu ne donnent ni la Puissance ni les bonus de dommages 
 #: chardata/duels.py
 msgid "No spell of this grade hits you directly."
 msgstr "Aucun sort de ce grade ne te frappe directement."
+
+#: chardata/duels.py
+#, python-format
+msgid "Damage over several turns is counted for one turn only: %(spells)s."
+msgstr "Les dommages sur plusieurs tours ne sont comptés que pour un tour : %(spells)s."
 
 #: chardata/duels.py
 msgid "Its strongest turn at average rolls, with every cooldown over and every hit on you. Its summons, buffs, heals and states are not counted."
@@ -10452,6 +10452,16 @@ msgid "Each missed limit becomes what this set reaches. Your other settings stay
 msgstr "Chaque limite non respectée prend la valeur que cet équipement atteint. Tes autres réglages ne changent pas."
 
 #: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The highest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr "%(name)s : le maximum possible est %(value)s, sans changer tes autres réglages."
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The lowest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr "%(name)s : le minimum possible est %(value)s, sans changer tes autres réglages."
+
+#: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
 msgstr "Garder cet équipement"
 
@@ -10590,8 +10600,8 @@ msgid "No item of this version gives these characteristics. Empty a box to remov
 msgstr "Aucun objet de cette version ne donne ces caractéristiques. Vide une case pour retirer son minimum."
 
 #: chardata/templates/chardata/weights_minimums_row.html
-msgid "Sum of the elemental damages: 1 Damage adds 1 to each element"
-msgstr "Somme des dommages élémentaires : 1 Dommage ajoute 1 à chaque élément"
+msgid "1 Damage adds 1 to each element: sum of their weights once you edit one"
+msgstr "1 Dommage ajoute 1 à chaque élément : somme de leurs poids dès que tu en changes un"
 
 #: chardata/templates/chardata/weights_minimums_row.html
 #, python-format
@@ -10852,6 +10862,9 @@ msgstr "Exo %(stat)s"
 #: chardata/templates/chardata/faq.html
 msgid "On Dofus Retro, every forgeable piece can take one exo, so the build page marks the piece where the optimizer counted each one. Move it to a cheaper piece if you like: any forgeable piece works."
 msgstr "Sur Dofus Retro, chaque pièce forgemageable peut prendre un exo, donc la page du build marque la pièce où l’optimiseur a compté chacun. Déplace-le sur une pièce moins chère si tu veux : toute pièce forgemageable convient."
+
+msgid "A piece carries one exo only, AP, MP or Range. Remove the one it has first."
+msgstr "Une pièce ne porte qu’un seul exo : PA, PM ou Portée. Retire d’abord celui qu’elle a déjà."
 
 #: chardata/weapon_forge_text.py
 #, python-format
@@ -11474,6 +11487,10 @@ msgstr "Invocation"
 msgctxt "one"
 msgid "Summons"
 msgstr "Invocation"
+
+msgctxt "one"
+msgid "Critical Hits"
+msgstr "Coup critique"
 
 msgctxt "one"
 msgid "Heals"
@@ -13494,8 +13511,11 @@ msgstr "Maîtrises"
 msgid "Other characteristics"
 msgstr "Autres caractéristiques"
 
-msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Undo the change and the set you had comes back as it was."
-msgstr "Pièce changée. Les runes, les sublimations, les aptitudes et les passifs ont été rechoisis autour. Annule la modification et ton équipement d'avant revient tel quel."
+msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Put the previous piece back and the set you had comes back as it was."
+msgstr "Pièce changée. Les runes, les sublimations, les aptitudes et les passifs ont été rechoisis autour. Remets la pièce d'avant et ton équipement d'avant revient tel quel."
+
+msgid "Piece added. Runes, sublimations, aptitudes and passives were chosen again around it. Take it off and the set you had comes back as it was."
+msgstr "Pièce ajoutée. Les runes, les sublimations, les aptitudes et les passifs ont été rechoisis autour. Retire-la et ton équipement d'avant revient tel quel."
 
 msgid "Piece taken off. Runes, sublimations, aptitudes and passives were chosen again without it. Put it back and the set you had comes back as it was."
 msgstr "Pièce retirée. Les runes, les sublimations, les aptitudes et les passifs ont été rechoisis sans elle. Remets-la et ton équipement d'avant revient tel quel."
@@ -13561,6 +13581,10 @@ msgstr "Pièce verrouillée : les prochaines recherches la gardent."
 
 msgid "Nothing was changed: this piece cannot be locked together with the ones you locked before. Unlock one of them first."
 msgstr "Rien n'a changé : cette pièce ne peut pas être verrouillée avec celles que tu as déjà verrouillées. Déverrouille d'abord l'une d'elles."
+
+#, python-format
+msgid "%(piece)s is only worn with %(other)s: you cannot lock the first and forbid the second."
+msgstr "%(piece)s se porte seulement avec %(other)s : tu ne peux pas verrouiller la première et interdire la seconde."
 
 msgid "Nothing was changed: this character cannot wear this piece as it is."
 msgstr "Rien n'a changé : ce personnage ne peut pas porter cette pièce telle quelle."

@@ -124,10 +124,12 @@ class TheOptionsStateCarriesTheItemSourceTests(TestCase):
         state = self._page_state()
         self.assertEqual(('only', str(self.folder.id)), (state['inventory_mode'], state['inventory_folder']))
 
-    def test_a_mode_without_a_folder_reads_as_all(self):
-        self.client.post('/optionspost/%d/' % self.char.id, {'inventory_mode': 'only'})
-        state = self._page_state()
-        self.assertEqual(('all', None), (state['inventory_mode'], state['inventory_folder']))
+    def test_only_the_inventory_mode_stands_without_a_folder(self):
+        for posted, read in (('only', 'only'), ('mixed', 'all')):
+            with self.subTest(posted=posted):
+                self.client.post('/optionspost/%d/' % self.char.id, {'inventory_mode': posted})
+                state = self._page_state()
+                self.assertEqual((read, None), (state['inventory_mode'], state['inventory_folder']))
 
     def test_a_build_that_never_chose_an_item_source_reads_as_all(self):
         state = self._page_state()

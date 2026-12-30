@@ -119,8 +119,7 @@ function populatePopUp(data) {
                 stats += "<br>";
             });
         }
-        // Same secondary lines as the switch popup: the set tells same-named
-        // pieces apart, the source says whether you can craft or must farm it.
+        // Same secondary lines as the switch popup
         var extra = '';
         if (data.localized_set_name) {
             extra += '<br><span class="compare-item-meta">' + gettext('Set') + ': '

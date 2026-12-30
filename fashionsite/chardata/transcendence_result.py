@@ -6,7 +6,7 @@ import logging
 from django.utils.translation import gettext
 
 from chardata.closest_set import minimum_rows
-from chardata.presets import effective_hp, short_of_floors
+from chardata.presets import short_of_floors, shown_effective_hp
 from chardata.solution import get_solution_from_minimal, working_copy
 from chardata.translation_util import localized_stat_name
 from fashionistapulp.structure import get_structure
@@ -54,7 +54,7 @@ def _floors_met_only_with(minimal, solution, without):
     names = []
     if facts.get('kind') == 'effective_hp' and facts.get('balanced'):
         floor = (100 - facts['percent']) / 100.0 * facts['balanced']
-        if effective_hp(totals) >= floor > effective_hp(bare_totals):
+        if shown_effective_hp(totals) >= floor > shown_effective_hp(bare_totals):
             names.append(gettext('Effective HP'))
     held = set(short_of_floors(floors, bare_totals)) - set(short_of_floors(floors, totals))
     for key in sorted(held):

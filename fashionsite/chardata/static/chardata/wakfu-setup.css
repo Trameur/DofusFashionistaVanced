@@ -99,6 +99,9 @@ html.fm-modern .wakfu-setup .wk-required {
     font-weight: 400;
     line-height: 1.4;
 }
+.wakfu-setup > .wakfu-game-text-notice {
+    margin-bottom: 14px;
+}
 .wakfu-setup .wk-effort .small-explain,
 .wakfu-setup #publish-choice .small-explain {
     margin-top: 6px;

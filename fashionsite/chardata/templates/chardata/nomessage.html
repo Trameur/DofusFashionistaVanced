@@ -5,7 +5,7 @@
 {% load version_url %}
 
 
-{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Thank you" %}{% endblock %}
+{% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Contact us" %}{% endblock %}
 
 {% block main %}
 {% load static_s3 %}
@@ -13,8 +13,8 @@
     {% include "chardata/theme_css.html" with single=css_files.forms light=css_files.formslighttheme dark=css_files.formsdarktheme cls="forms-css css-file" %}
 <div class="fm-notice fm-seam">
 <h3 align="center" class='text'>{% blocktrans %}Your message could not be sent.{% endblocktrans %}</h3>
-<p align="center" class='text'>{% blocktrans %}Please check that the subject and the message are filled in, and that the captcha is done, then try again.{% endblocktrans %}</p>
-{% game_url 'home' as home_url %}
+<p align="center" class='text'>{% if mail_failed %}{% trans "Our email service is not answering. Go back and send your message again later." %}{% elif too_many %}{% trans "You have sent several messages in the last hour. Your text is kept: go back and send it again later." %}{% else %}{% blocktrans %}Please check that the subject and the message are filled in, and that the captcha is done, then try again.{% endblocktrans %}{% endif %}</p>
+{% game_url 'contact' as home_url %}
 <p align="center" class='text'>{% blocktrans %}Click <a href="{{home_url}}">here</a> to go back.{% endblocktrans %}</p>
 </div>
 {% endblock %}

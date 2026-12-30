@@ -23,6 +23,7 @@ function answer(index, sheet, worn) {
     if (!sheet) asked[index].fail.forEach(function (run) { run(); });
     else asked[index].done.forEach(function (run) { run({name: sheet, item_ids: worn || {hat: 1, ring1: 2}}); });
 }
+function askFigures() {}
 function copyBuildText() { copyWaits = false; copied += 1; }
 eval(process.argv[1]);
 takeSheet = function (sheet) { taken.push(sheet.name); };

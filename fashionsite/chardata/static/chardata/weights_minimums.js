@@ -43,6 +43,7 @@ function wmInit(postUrl, options) {
     var state = JSON.parse(document.getElementById('wm-state').textContent);
     var defaults = JSON.parse(document.getElementById('wm-defaults').textContent);
     var ranges = state.ranges || {};
+    var base = state.weights;
     var STORE_KEY = wmSectionsKey(previewMode);
 
     function media(query) {
@@ -119,11 +120,15 @@ function wmInit(postUrl, options) {
         $('.wm-row[data-sum]').each(function() {
             var $row = $(this);
             var total = 0;
+            var stored = base[$row.attr('data-key')];
+            var edited = stored === undefined || stored === null;
             $.each($row.attr('data-sum').split(' '), function(i, member) {
-                var value = Number(boxOf(member, 'weight').val());
+                var $box = boxOf(member, 'weight');
+                var value = Number($box.val());
                 total += isNaN(value) ? 0 : value;
+                edited = edited || ($box.length > 0 && value !== Number(base[member] || 0));
             });
-            boxOf($row.attr('data-key'), 'weight').val(total);
+            boxOf($row.attr('data-key'), 'weight').val(edited ? total : stored);
         });
     }
 
@@ -254,7 +259,7 @@ function wmInit(postUrl, options) {
             var cap = caps[rowOf(this).attr('data-key')];
             var value = $(this).val();
             if (cap === undefined || cap === null) {
-                $(this).removeAttr('max');
+                $(this).attr('max', -$(this).attr('min'));
             } else {
                 $(this).attr('max', cap);
             }
@@ -263,7 +268,8 @@ function wmInit(postUrl, options) {
         });
     }
 
-    function applyState(newState) {
+    function applyState(newState, savedWeights) {
+        base = savedWeights || newState.weights;
         ranges = newState.ranges || ranges;
         $('.wm-weight-input').each(function() {
             var key = rowOf(this).attr('data-key');
@@ -473,6 +479,7 @@ function wmInit(postUrl, options) {
         if (!confirm($form.attr('data-confirm-reset'))) {
             return;
         }
+        base = defaults;
         $.each(defaults, function(key, value) {
             boxOf(key, 'weight').val(value);
         });
@@ -513,5 +520,6 @@ function wmInit(postUrl, options) {
         $('#min_ap').trigger('focus');
     }
     return {applyState: applyState, refresh: refreshAll, caps: refreshCaps,
+            base: function() { return base; },
             defaults: function(next) { defaults = next; }};
 }

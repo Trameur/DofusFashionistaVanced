@@ -1,11 +1,12 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""The weights section's AP, MP and Range boxes stop at the version's own limit, and Retro has none."""
+"""The weights section's AP, MP and Range boxes stop at the version's own limit, and Retro's at the site's."""
 from html.parser import HTMLParser
 
 from django.contrib.auth.models import User
 from django.test import RequestFactory, TestCase
 
 from chardata.coaching_view import create_build
+from chardata.weights_minimums import MINIMUM_LIMIT
 from fashionistapulp.dofus_constants import get_stat_maximum
 from fashionistapulp.structure import set_current_game_version
 
@@ -52,10 +53,7 @@ class TheWizardMinimumLimitsFollowTheVersionTests(TestCase):
                 inputs = self.inputs(version, level)
                 for field, name in FIELDS:
                     with self.subTest(version=version, level=level, field=field):
-                        if name in caps:
-                            self.assertEqual(str(caps[name]), inputs[field]['max'])
-                        else:
-                            self.assertNotIn('max', inputs[field])
+                        self.assertEqual(str(caps.get(name, MINIMUM_LIMIT)), inputs[field]['max'])
 
-    def test_retro_puts_no_limit_on_ap(self):
-        self.assertNotIn('max', self.inputs('retro', 200)['min_ap'])
+    def test_retro_puts_no_limit_of_its_own_on_ap(self):
+        self.assertEqual(str(MINIMUM_LIMIT), self.inputs('retro', 200)['min_ap']['max'])

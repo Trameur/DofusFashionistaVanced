@@ -621,9 +621,6 @@ function getRandomSentence(language, game) {
             sentences = carsde;
             break;
         default:
-            // A language with no list of its own reads the English one. This
-            // used to return an empty string, which is how German players
-            // watched a blank bar for the whole solve.
             sentences = carsen;
     }
 

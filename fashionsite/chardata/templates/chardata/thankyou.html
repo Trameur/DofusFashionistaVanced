@@ -17,5 +17,6 @@
 {% game_url 'home' as home_url %}
 <p align="center" class='text'>{% blocktrans %}Click <a href="{{home_url}}">here</a> to go back.{% endblocktrans %}</p>
 </div>
+<script>try { sessionStorage.removeItem('contact_draft'); } catch (e) {}</script>
 {% endblock %}
 

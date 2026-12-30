@@ -117,7 +117,7 @@ _SHARE_SLOT_ORDER = ['Weapon', 'Shield', 'Hat', 'Cloak', 'Amulet', 'Ring',
                      'Belt', 'Boots', 'Dofus', 'Pet', 'Emblem']
 
 
-# Upgrade hints: at least this many better items, and below this ratio of the best
+# At least this many better items, and below this ratio of the best
 _UPGRADE_MIN_BETTER = 5
 _UPGRADE_SCORE_RATIO = 0.8
 _UPGRADE_MAX_HINTS = 4
@@ -164,7 +164,7 @@ def _constraints_reached(char, solution):
 
 
 def _maximums_reached(char, solution):
-    """[{name, asked, reached, met, truncate}] for the project's maximums; a Counts up to saved on a stat others add to is left out, as the sheet total is not what it cuts."""
+    """[{name, asked, reached, met, truncate}] for the maximums, less a Counts up to the sheet total does not follow."""
     if solution is None:
         return []
     try:
@@ -233,7 +233,7 @@ def _search_space_exponent(pool):
 
 
 def _max_search_url(request, char, stopped):
-    """The url starting the build's search at the highest effort level, '' when its set already withstood one that long."""
+    """The url searching the build at the highest effort level, '' when its set already withstood one that long."""
     level = EFFORT_LEVELS[-1]
     if searched_seconds(stopped) >= SOLVER_TIME_LIMIT_SECONDS * level.scale:
         return ''
@@ -331,14 +331,13 @@ def _undrawn_pieces(look):
 
 
 def _build_check(char, solution, proven_best=False):
-    """Equipped count and the slots whose item is clearly outscored, none when the whole set is proven best."""
+    """Equipped count and the slots whose item is clearly outscored, none when the set is proven best."""
     structure = get_structure()
     try:
         weights = pickle.loads(char.stats_weight) if char.stats_weight else None
     except Exception:
         weights = None
 
-    # Resolve equipped items to structure items and tally set membership.
     equipped_entries = []  # (slot, result_item, structure_item)
     set_counts = {}
     for slot, items in solution.items.items():
@@ -389,7 +388,6 @@ def _build_check(char, solution, proven_best=False):
 
             best_rate = candidate_rates[0]
             if best_rate <= 0:
-                # The build doesn't value this slot's stats, nothing to upgrade toward.
                 continue
 
             equipped_rate = _weighted_rate(structure, structure_item, weights)
@@ -402,7 +400,6 @@ def _build_check(char, solution, proven_best=False):
                     'gap': best_rate - equipped_rate,
                 })
 
-        # Biggest score gaps first.
         suggestions.sort(key=lambda entry: entry['gap'], reverse=True)
         suggestions = suggestions[:_UPGRADE_MAX_HINTS]
 
@@ -411,7 +408,6 @@ def _build_check(char, solution, proven_best=False):
         'suggestions': suggestions,
         'has_hints': bool(suggestions),
         'above_level': above_level,
-        # e.g. "Neckross 200, Kroks 200"
         'above_level_text': ', '.join(
             '%s %s' % (piece['name'], piece['level']) for piece in above_level),
     }
@@ -454,7 +450,7 @@ def _share_lines_beside(char, slot, item, solution):
 
 
 def _share_exo_line(char, solution=None, saved_input=None):
-    """The line "Exos: AP 1 / MP 1 / Range 0", or None when they are off as a new build's; where the solve placed each exo on a piece, the exos it placed."""
+    """The line "Exos: AP 1 / MP 1 / Range 0", or None when off as on a new build; placed exos count as placed."""
     from chardata.options import get_options as char_options, initial_exo_options
     from fashionistapulp.exo_options import EXO_OPTIONS, exo_count, exo_per_item
     placed = getattr(solution, 'placed_exos', None)
@@ -508,7 +504,7 @@ def _proven_above_zero():
 
 def _build_share_text(request, char, solution, facts=None, time_limit=None, tolerance=None,
                       include_link=True, snapshot=None, above_zero=False):
-    """Plain-text summary for Discord / forums; facts is (proven, seconds), time_limit a shortened solve's limit, tolerance a quick search's percent and above_zero as in proof.stated_proof, if known."""
+    """Plain-text summary for Discord and forums; facts is (proven, seconds), above_zero as in proof.stated_proof."""
     classe = LOCALIZED_CHARACTER_CLASSES.get(char.char_class,
                                              char.char_class or '')
     title = char.char_name or display_name(char) or classe or 'Build'
@@ -555,7 +551,6 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
             lines += ['', ' / '.join(chips)]
     except Exception:
         logger.exception('Failed to build stats chips for share text (char %s)', char.id)
-    # Base stats
     try:
         base_stats = _share_base_stats(char, snapshot)
         if base_stats is not None:
@@ -581,7 +576,7 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
     except Exception:
         logger.exception('Failed to build the exo line for share text (char %s)',
                          char.id)
-    # Same msgids as the "Why this result?" panel. None (old pickle) says nothing
+    # Same msgids as the "Why this result?" panel; None (old pickle) says nothing
     try:
         if facts is not None:
             proven = facts[0]
@@ -620,12 +615,11 @@ def _build_share_text(request, char, solution, facts=None, time_limit=None, tole
     return '\n'.join(lines)
 
 
-# Open Graph description: what Discord shows under a pasted link
 _OG_PIECES_MAX_CHARS = 200
 
 
 def _build_og_description(char, solution, proven, tolerance=None, above_zero=False):
-    """Class, level, version, pieces and the solver's verdict; tolerance is a quick search's percent, above_zero as in proof.stated_proof."""
+    """Class, level, version, pieces and the solver's verdict; above_zero as in proof.stated_proof."""
     names = []
     for slot in _SHARE_SLOT_ORDER:
         for item in solution.items.get(slot, []):
@@ -659,7 +653,6 @@ def _build_og_description(char, solution, proven, tolerance=None, above_zero=Fal
         sentence += ' ' + _('Best found at the time limit, not a proof') + '.'
     return sentence
 
-# Classes for which we ship 6 wizard avatars under chardata/designs/wizard/<class>/.
 _CLASS_AVATAR_DIRS = {'Bellaphone', 'Cra', 'Ecaflip', 'Eliotrope', 'Eniripsa', 'Enutrof',
                       'Feca', 'Foggernaut', 'Forgelance', 'Huppermage', 'Iop', 'Masqueraider',
                       'Osamodas', 'Ouginak', 'Pandawa', 'Rogue', 'Sacrier', 'Sadida', 'Sram',
@@ -876,11 +869,11 @@ def _generation_compare_id(generation):
 
 
 def _score_delta_text(delta):
-    return '+%d' % delta if delta > 0 else str(delta)
+    return ('+' if delta > 0 else '') + number_format(delta, 0, force_grouping=True)
 
 
 def _generation_score(char, solution, current_score, cached_only=False):
-    """The score of a past set and its difference with the current one, as the page shows them; score_pending when cached_only left the weapon hits unread."""
+    """A past set's score and gap to the current one; score_pending when cached_only left the weapon hits unread."""
     build_score = None
     score_delta = None
     pending = False
@@ -960,7 +953,7 @@ def _build_generation_history(request, char, current_generation=None, current_sc
 
 
 def generation_score(request, char_id, generation_id):
-    """The score line of one past set, its weapon hits read: up to seconds, so the page asks for one at a time."""
+    """The score line of one past set; reading its weapon hits is slow, so the page asks for one at a time."""
     char = get_char_or_raise(request, char_id)
     generation = get_object_or_404(SolutionGeneration,
                                    pk=generation_id,
@@ -1077,7 +1070,7 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
         solver_maximums = _maximums_reached(char, solution)
         solver_closest = closest_set_facts(char, solved_minimal, solution)
 
-    # "Why this result?" panel. None on solutions pickled before these facts
+    # None on solutions pickled before these facts
     solver_guard = getattr(solved_minimal, 'guard', None)
     if not isinstance(solver_guard, dict):
         solver_guard = {}
@@ -1169,7 +1162,6 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     except Exception:
         logger.exception('Failed to build the fight of the aimed search (char %s)', char.id)
 
-    # Best turn
     best_turn = None
     best_turn_known = True
     best_turn_later = 0
@@ -1246,7 +1238,6 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'encoded_char_id': encoded_char_id,
               'link_shared': char.link_shared,
               'publishes_later': char.auto_publish and not char.link_shared,
-              # Why the gallery hides this build, if it does
               'gallery_refusal': gallery_refusal,
               'owner_alias': owner_alias,
               'owner_supporter': owner_supporter,
@@ -1263,7 +1254,6 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
               'canonical_path': shared_build_path(char) if shared_solution else '',
               # No hreflang: all five languages share one canonical url
               'hreflang_urls': {},
-              # Same guard as canonical_path
               'breadcrumb_jsonld': _shared_build_breadcrumb(
                   char, seo_class, seo_build, build_class_gallery) if shared_solution else '',
               'build_jsonld': _shared_build_jsonld(
@@ -1337,15 +1327,13 @@ def _solution(request, char_id, is_guest, encoded_char_id=None, char=None, gener
     if shared_solution:
         params['initial_link'] = generate_link(request, char)
         params.update(_build_card_params(char, owner_alias, owner_supporter))
-    if char.link_shared:
-        params['comments'] = get_comments_for_build(char, request.user)
-        params['comments_json'] = json.dumps(params['comments'])
-    else:
-        params['comments'] = []
-        params['comments_json'] = '[]'
+    params['comments'] = (get_comments_for_build(char, request.user)
+                          if char.link_shared or not is_guest and not is_generation_snapshot else [])
+    params['comments_json'] = json.dumps(params['comments'])
+    if not char.link_shared:
         params['card_needs_sharing'] = not is_guest and not is_generation_snapshot
 
-    # "With buffs" stat preview: the character's class self-buffs fully active.
+    # The character's class self-buffs fully active
     game_version = getattr(request, 'game_version', 'dofus3')
     worn = snapshot_solution if snapshot_solution is not None else current_solution()
     spell_buff_stats = compute_full_buff_stats(char, game_version, worn.get_stats_total())
@@ -1384,13 +1372,13 @@ def gallery_refusal_sentence(char, page=None):
     return _gallery_sentence_for(char, getattr(char, '_solution_changes', None), page)
 
 
-# Named, not only the changed ones: a solve may publish the build while its owner hides it
+# All of them, not only the changed ones: a solve may publish the build while its owner hides it
 SHARING_FIELDS = ('link_shared', 'auto_publish', 'modified_time')
 
 
 @require_POST
 def get_sharing_link(request, char_id):
-    """Publish a build. POST only: no CSRF check on a GET."""
+    """Publishes a build. POST only: a GET has no CSRF check."""
     char = get_char_or_raise(request, char_id)
 
     was_shared = char.link_shared
@@ -1401,6 +1389,8 @@ def get_sharing_link(request, char_id):
     if not was_shared:
         public_counts.after_commit(char.game_version)
 
+    if request.POST.get('gallery'):
+        return JsonResponse({'refusal': _gallery_sentence_for(char)})
     return HttpResponseText(generate_link(request, char))
 
 
@@ -1420,7 +1410,7 @@ def hide_sharing_link(request, char_id):
     return HttpResponseText('hid')
 
 def get_client_ip(request):
-    """The address our proxies saw, an IPv6 one as its /64, or None; never an X-Forwarded-For entry the caller wrote."""
+    """The address our proxies saw, an IPv6 one as its /64, or None; never the caller's own X-Forwarded-For."""
     from chardata.fashionista_build_view import _caller
     address = _caller(request)
     return None if address == 'unknown' else address
@@ -1442,7 +1432,8 @@ def solution_linked(request, char_name, encoded_char_id):
         raise Http404
 
     # Counted by page_seen_view once a browser reports having shown the page
-    request.seen_build = encoded_char_id
+    if char.owner_id is None or char.owner_id != request.user.pk:
+        request.seen_build = encoded_char_id
     return _solution(request, char.pk, True, encoded_char_id, char=char,
                      live_solution=solution, solved_minimal=minimal)
 
@@ -1572,7 +1563,7 @@ def _shown_figures(solution, params):
 
 
 def shared_build_path(char):
-    """Canonical url of a shared build. The view reads only the id."""
+    """Canonical url of a shared build; the view reads only the id."""
     from urllib.parse import quote
     prefix = '' if char.game_version in (None, '', 'dofus3') else '/' + char.game_version
     return '%s/s/%s/%s/' % (prefix,
@@ -1679,7 +1670,7 @@ def set_weapon_forge(request, char_id):
 @require_POST
 @locks_the_build
 def set_piece_additions(request, char_id):
-    """Keeps a transcendence rune or an exo on a locked piece, or bars a piece from a kind of addition, for the next generation."""
+    """Keeps a rune or an exo on a locked piece, or bars a piece from a kind of addition, for the next generation."""
     char = get_char_or_raise(request, char_id)
     post = request.POST
     before = piece_additions.locked_additions(char)

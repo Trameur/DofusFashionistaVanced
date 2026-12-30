@@ -150,7 +150,7 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
                         <td>{{ g.grade }}</td>
                         <td>{{ g.level }}</td>
                         {# No creature has zero health: 0 means the game has no value. #}
-                        <td>{% if g.hp %}{{ g.hp }}{% if g.summoner_hp %} + {{ g.summoner_hp }}%{% endif %}{% elif g.summoner_hp %}{{ g.summoner_hp }}%{% else %}-{% endif %}</td>
+                        <td>{% if g.hp %}{{ g.hp|floatformat:"0g" }}{% if g.summoner_hp %} + {{ g.summoner_hp }}%{% endif %}{% elif g.summoner_hp %}{{ g.summoner_hp }}%{% else %}-{% endif %}</td>
                         {# 0 AP or 0 MP is a real creature; no value is not. #}
                         <td>{% if g.ap is None %}-{% else %}{{ g.ap }}{% endif %}</td>
                         <td>{% if g.mp is None %}-{% else %}{{ g.mp }}{% endif %}</td>{% if has_dodge %}<td>{% if g.ap_dodge is None %}-{% else %}{{ g.ap_dodge }}{% endif %}</td><td>{% if g.mp_dodge is None %}-{% else %}{{ g.mp_dodge }}{% endif %}</td>{% endif %}
@@ -218,8 +218,8 @@ html.fm-dark .monster-grades td.monster-weak { color: #74e074; }
                             {% for line in spell.descriptions %}<span class="spell-tip-text">{% if line.grades %}<span class="spell-tip-grades">{{ mt.grade_label }} {{ line.grades|join:", " }}</span>{% endif %}{{ line.text }}</span>{% endfor %}
                         </span>
                     </span>{% endif %}
-                    {% if spell.ap_cost %}<span class="monster-spell-ap">{% if spell.ap_costs %}<span data-grades="{{ spell.ap_costs }}">{{ spell.ap_cost }}</span>{% else %}{{ spell.ap_cost }}{% endif %} {{ mt.ap_label }}</span>{% endif %}
-                    {% if spell.has_range %}<span class="monster-spell-range">{{ mt.range_label }} {% if spell.ranges %}<span data-grades="{{ spell.ranges }}">{{ spell.range_min }}-{{ spell.range_max }}</span>{% else %}{{ spell.range_min }}-{{ spell.range_max }}{% endif %}</span>{% endif %}{% if spell.hits %}
+                    {% if spell.ap_cost %}<span class="monster-spell-ap">{% if spell.ap_costs %}<span data-grades="{{ spell.ap_costs }}">{{ spell.first_ap_cost }}</span>{% else %}{{ spell.first_ap_cost }}{% endif %} {{ mt.ap_label }}</span>{% endif %}
+                    {% if spell.has_range %}<span class="monster-spell-range">{{ mt.range_label }} {% if spell.ranges %}<span data-grades="{{ spell.ranges }}">{{ spell.first_range }}</span>{% else %}{{ spell.first_range }}{% endif %}</span>{% endif %}{% if spell.hits %}
                     <table class="monster-hits">
                         <tr><td></td><th scope="col">{% trans "Base" %}</th>{% if has_own_damage %}<th scope="col">{{ mt.grade_label }} <span class="monster-hit-grade">{{ grades.0.grade }}{% if not spells_follow_grade and grades|length > 1 %}-{% with last=grades|last %}{{ last.grade }}{% endwith %}{% endif %}</span></th>{% endif %}</tr>{% for hit in spell.hits %}
                         <tr><th scope="row">{{ hit.label }}</th><td{% if hit.bases %} data-grades="{{ hit.bases }}"{% endif %}>{{ hit.first_base }}</td>{% if has_own_damage %}<td{% if hit.owns %} data-grades="{{ hit.owns }}"{% endif %}>{{ hit.first_own }}</td>{% endif %}</tr>{% endfor %}

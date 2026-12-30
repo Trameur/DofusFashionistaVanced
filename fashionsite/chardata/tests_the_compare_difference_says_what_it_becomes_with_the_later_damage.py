@@ -22,7 +22,7 @@ def _hit(total, later=0):
 class TheDifferenceTests(SimpleTestCase):
 
     def test_the_whole_difference_adds_the_later_part_of_each_side(self):
-        for later, whole in (((0, 640), '+220'), ((640, 0), '-1060'), ((100, 740), '+220'), ((0, 420), '0')):
+        for later, whole in (((0, 640), '+220'), ((640, 0), '-1,060'), ((100, 740), '+220'), ((0, 420), '0')):
             with self.subTest(later=later):
                 self.assertEqual('%s in all' % whole, difference(1000, 580, later=later)['whole'])
 

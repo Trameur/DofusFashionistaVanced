@@ -21,8 +21,11 @@ LOG = logging.getLogger(__name__)
 FALLBACK_LANGUAGE = 'en'
 BULLET = '• '
 THOUSANDS_SEPARATOR = '\u202f'
-GROUP_SEPARATORS = {'fr': '\u202f', 'es': '.', 'pt': '.'}
+GROUP_SEPARATORS = {'fr': '\u202f', 'es': '\u00a0', 'pt': '.'}
 DEFAULT_GROUP_SEPARATOR = ','
+COMMA_DECIMALS = ('fr', 'es', 'pt')
+# A point before three digits groups thousands in the texts Ankama wrote, unless a lone zero is before it
+_DECIMAL_POINT = re.compile(r'(?<![\d.,])0\.(?=\d)|(?<=\d)\.(?=\d{1,2}(?![\d\]]))')
 LEVEL_WITHOUT_CHARACTER = 63
 
 STATE_ACTION = 304
@@ -319,9 +322,15 @@ def _grouped(digits):
     return sign + THOUSANDS_SEPARATOR.join(groups) + point + fraction
 
 
+def decimals_marked(text, language):
+    if language not in COMMA_DECIMALS:
+        return text
+    return _DECIMAL_POINT.sub(lambda found: found.group().replace('.', ','), text)
+
+
 def localized(text, language):
-    return text.replace(THOUSANDS_SEPARATOR,
-                        GROUP_SEPARATORS.get(language, DEFAULT_GROUP_SEPARATOR))
+    return decimals_marked(text, language).replace(
+        THOUSANDS_SEPARATOR, GROUP_SEPARATORS.get(language, DEFAULT_GROUP_SEPARATOR))
 
 
 def _plain(number):

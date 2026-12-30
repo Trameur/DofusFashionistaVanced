@@ -195,6 +195,11 @@
     var written = new Intl.NumberFormat(document.documentElement.lang || 'en',
         {useGrouping: 'always', maximumFractionDigits: 2});
 
+    function figure(value) {
+        var shown = written.format(value);
+        return document.documentElement.lang === 'es' ? shown.replace(/\./g, '\u00a0') : shown;
+    }
+
     function drawReading() {
         var body = one('.we-rows');
         var summary = one('.we-changes');
@@ -209,9 +214,9 @@
                 inGameLanguage(name);
             }
             line.appendChild(name);
-            line.appendChild(element('td', written.format(row.before)));
-            line.appendChild(element('td', written.format(row.now)));
-            var shown = change ? (change > 0 ? '+' : '') + written.format(change) : '';
+            line.appendChild(element('td', figure(row.before)));
+            line.appendChild(element('td', figure(row.now)));
+            var shown = change ? (change > 0 ? '+' : '') + figure(change) : '';
             line.appendChild(element('td', shown,
                 change > 0 ? 'we-up' : change < 0 ? 'we-down' : ''));
             body.appendChild(line);

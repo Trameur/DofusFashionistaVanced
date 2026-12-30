@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Guides hub and guide pages."""
 import re
+from urllib.parse import urlsplit
 
 from django.http import Http404
 from django.shortcuts import redirect
@@ -18,13 +19,14 @@ from chardata.worn_gear import most_worn_by_range
 from fashionistapulp.game_versions import prefixed_reader_versions
 
 from chardata.url_language import split_language_prefix
-from chardata.url_language import (mark_varies_on_cookie,
+from chardata.url_language import (is_routed, mark_varies_on_cookie,
                                    redirect_target_for_user,
                                    SITE_URL)
 
 # Guide bodies link plain paths ("/setup/"), add the reader's version prefix
 VERSION_PREFIXES = tuple(prefixed_reader_versions())
 _BODY_LINK = re.compile(r'href="(/[^"]*)"')
+_GUIDE_PAGE = re.compile(r'/guides/[^/?#]')
 
 
 def add_version_prefix(html, game_version):
@@ -37,6 +39,19 @@ def add_version_prefix(html, game_version):
         if first in VERSION_PREFIXES or first in ('static', 'media'):
             return match.group(0)
         return 'href="/%s%s"' % (game_version, path)
+
+    return _BODY_LINK.sub(prefixed, html)
+
+
+def add_language_prefix(html, language):
+    if not html or language == settings.LANGUAGE_CODE:
+        return html
+
+    def prefixed(match):
+        address = '/%s%s' % (language, match.group(1))
+        if _GUIDE_PAGE.search(address) or not is_routed(urlsplit(address).path):
+            return match.group(0)
+        return 'href="%s"' % address
 
     return _BODY_LINK.sub(prefixed, html)
 
@@ -121,8 +136,8 @@ def guide(request, slug, char_id=0):
     if redirect_to:
         return mark_varies_on_cookie(redirect(redirect_to))
 
-    body_top, body_rest = split_body(
-        add_version_prefix(data.get('body'), game_version))
+    body_top, body_rest = split_body(add_language_prefix(
+        add_version_prefix(data.get('body'), game_version), url_language))
     head_title, head_desc = guides_content.head_title_and_desc(
         data['key'], url_language, game_version, canonical_version)
     worn_ranges = (most_worn_by_range(game_version, url_language)

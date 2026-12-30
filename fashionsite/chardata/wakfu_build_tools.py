@@ -38,7 +38,7 @@ def facts(request, char, is_owner):
         'build_level': wakfu_builds.shown_level(char), 'link_shared': char.link_shared,
         'owner_alias': get_alias(char.owner) if char.owner_id else '',
         'owner_supporter': shows_badge(char.owner_id),
-        'comments': get_comments_for_build(char, request.user) if char.link_shared else [],
+        'comments': get_comments_for_build(char, request.user) if char.link_shared or is_owner else [],
         'build_tags': list(char.tags.order_by('created_time')),
         'can_edit_tags': signed_in and char.owner_id == request.user.id,
         **_get_live_vote_data(request, char),
@@ -53,6 +53,7 @@ def piece_source(request, char):
     return {
         'inventory_folders': get_user_folders(request.user, char.game_version),
         'inventory_folder': folder.id if folder and mode == 'only' else None,
+        'whole_inventory': mode == 'only' and folder.id is None,
         'inventory_folder_name': folder.name if folder and mode == 'only' else '',
         'shows_piece_source': True,
     }

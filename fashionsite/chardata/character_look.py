@@ -21,12 +21,10 @@ CLASS_TO_BREED = {
     'Forgelance': 20, 'Bellaphone': 21,
 }
 
-# The look string says 1, and the player skeletons are the named bundles
-# bone_1-<breed>-static. The numbered bones (2 and up) are monsters and mounts.
+# Player skeletons are the bundles bone_1-<breed>-static; numbered bones (2 and up) are monsters and mounts.
 BONES_FOR_BREED = '1-%d-static'
 
-# Seated upper body, no legs. The slot's depth in the mount's paint list is
-# what puts the near leg in front of the rider.
+# Seated upper body, no legs: its depth in the mount's paint list puts the near leg in front.
 RIDER_BONES = '9582'
 RIDER_SLOT = 'carried_2_0'
 
@@ -56,8 +54,7 @@ MOUNT_SLOT = 'mount'
 REFERENCE_SCALE = 53.0
 DOFUS_2_REFERENCE_SCALE = 48.0
 
-# Dofus 3 skin numbers. Beta shares the client, Dofus 2 and Touch keep the same
-# equipment designs and match by name. Retro is 1.29 art and shares nothing.
+# Dofus 3 skin numbers. Dofus 2 and Touch keep the same designs and match by name, Retro shares nothing.
 HAS_ART_BY_VERSION = {'dofus3': True, 'beta': True, 'dofus2': True, 'touch': True,
                       'retro': False}
 HAS_ART_BY_VERSION['touchbeta'] = HAS_ART_BY_VERSION['touch']
@@ -73,8 +70,7 @@ LOOKS_OF = {None: 'breed_looks.json', 'dofus2': 'breed_looks_dofus2.json'}
 # The ColorGray slots the art exposes.
 COLOR_SLOTS = 6
 COLOR_SLOTS_OF = {None: COLOR_SLOTS, 'dofus2': 5}
-# Fallback for a breed whose look carries none; the real ones come from the
-# client, per breed and per gender.
+# Fallback for a breed whose client look carries none
 DEFAULT_COLORS = ['c49a7a', '4a5c84', 'd6c4a0', '605046', '968c82', '968c82']
 
 
@@ -113,9 +109,7 @@ def parse_hidden(raw):
     return [slot for slot in known if slot in wanted]
 
 
-# The canvas is exactly twice the css size and keeps the 6:7 shape. The scale is the
-# largest one: a hat, wings or a mount that need more room make it smaller. The percent
-# is only the label the account page stores.
+# The canvas is twice the css size, 6:7. The scale is the largest one: wings or a mount make it smaller.
 PREVIEW_BOXES = {
     75: {'canvas': (180, 210), 'css': (90, 105), 'scale': 0.78},
     100: {'canvas': (264, 308), 'css': (132, 154), 'scale': 1.144},

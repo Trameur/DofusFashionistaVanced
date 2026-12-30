@@ -16,6 +16,7 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import random
 from datetime import datetime, time, timezone
 
 from chardata.served_versions import is_served
@@ -40,7 +41,7 @@ from chardata.wakfu_builds import class_picture
 
 from django.conf import settings
 from django.core.cache import cache
-from django.db.models import (Case, Count, F, IntegerField, OuterRef, Q, Subquery, Sum,
+from django.db.models import (Case, Count, F, IntegerField, Max, OuterRef, Q, Subquery, Sum,
                               Value, When)
 from django.db.models.functions import Coalesce, Least
 from django.http import HttpResponseRedirect
@@ -100,20 +101,24 @@ def quick_start_elements():
 
 
 def _still_public(rows, game_version):
-    """The cached rows whose build is still shared and not deleted."""
+    """The cached rows whose build is still shared and not deleted, read again when it or its author's name changed."""
     if not rows:
         return rows
-    wanted = {decode_char_id(row['encoded_char_id']) for row in rows}
-    public = set(Char.objects.filter(pk__in=wanted, game_version=game_version, link_shared=True, deleted=False)
-                 .values_list('pk', flat=True))
-    return [row for row in rows if decode_char_id(row['encoded_char_id']) in public]
+    cached = {decode_char_id(row['encoded_char_id']): row for row in rows}
+    public = {pk: (modified, alias) for pk, modified, alias in
+              Char.objects.filter(pk__in=cached, game_version=game_version, link_shared=True, deleted=False)
+              .values_list('pk', 'modified_time', 'owner__useralias__alias')}
+    kept = [pk for pk in cached if pk in public]
+    changed = [pk for pk in kept if cached[pk].get('stamp', public[pk]) != public[pk]]
+    cached.update((decode_char_id(row['encoded_char_id']), row) for row in _featured_rows(changed))
+    return [cached[pk] for pk in kept]
 
 
 def get_featured_builds(request, game_version):
     """Links and the anonymous name are built per request, never cached; a build deleted or unshared since is dropped."""
     if not is_served(game_version):
         return []
-    cache_key = 'home_featured_builds:7:%s:%s' % (
+    cache_key = 'home_featured_builds:8:%s:%s' % (
         game_version, patch_of(current_data_version(game_version)))
     cached = cache.get(cache_key)
     if cached is None:
@@ -196,9 +201,16 @@ def _score_featured_builds(game_version):
                                 + Least(F('view_count'), Value(50))))
                .order_by('-tier', '-score', F('solved_time').desc(nulls_last=True), '-id')
                .values_list('id', flat=True)[:FEATURED_BUILDS_COUNT])
+    return _featured_rows(ids)
+
+
+def _featured_rows(ids):
+    if not ids:
+        return []
     builds = sorted(Char.objects.filter(id__in=ids)
                     .select_related('owner').defer(*CHAR_BLOBS)
-                    .annotate(like_count=Count(Case(When(buildvote__vote_type='like', then=1))),
+                    .annotate(owner_alias=F('owner__useralias__alias'),
+                              like_count=Count(Case(When(buildvote__vote_type='like', then=1))),
                               favorite_count=Count(Case(
                                   When(buildvote__vote_type='favorite', then=1)))),
                     key=lambda b: ids.index(b.id))
@@ -222,6 +234,7 @@ def _score_featured_builds(game_version):
             'encoded_char_id': encode_char_id(int(b.id)),
             'avatar': _featured_avatar(b),
             'patch': build_patch_info(b, has_solution=True),
+            'stamp': (b.modified_time, b.owner_alias),
         })
     return featured
 
@@ -295,14 +308,29 @@ def home(request, char_id=0):
                          'user': request.user,
                          'char_id': char_id})
 
+RANDOM_DRAWS = 200
+
+
+def _drawn_ids(builds):
+    """The ids of builds in random order, without sorting them in the database."""
+    highest = Char.objects.aggregate(highest=Max('pk'))['highest'] or 0
+    drawn = random.sample(range(1, highest + 1), min(RANDOM_DRAWS, highest))
+    found = list(builds.filter(pk__in=drawn).order_by().values_list('pk', flat=True))
+    random.shuffle(found)
+    yield from found
+    if len(drawn) < highest:
+        others = list(builds.exclude(pk__in=drawn).order_by().values_list('pk', flat=True))
+        random.shuffle(others)
+        yield from others
+
+
 def random_build(request):
     """Redirect to a random shared build of the current game version."""
     from chardata.shared_builds_view import _shared_chars, readable_build
     from chardata.solution_view import _shared_build_slug
     game_version = getattr(request, 'game_version', 'dofus3')
     builds = _shared_chars(game_version)
-    ids = builds.order_by('?').values_list('pk', flat=True)
-    for pk in ids.iterator(chunk_size=100):
+    for pk in _drawn_ids(builds):
         char = builds.filter(pk=pk).first()
         if char and readable_build(char):
             return HttpResponseRedirect(version_reverse(

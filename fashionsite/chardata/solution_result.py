@@ -60,7 +60,7 @@ from chardata.wear_conditions import (class_condition_text,
 from fashionistapulp.structure import name_fits
 from static_s3.templatetags.static_s3 import static
 from .translation_util import (LOCALIZED_ELEMENTS, LOCALIZED_WEAPON_TYPES, localized_stat_name,
-                               singular_stat_label)
+                               stat_label_for_count, value_with_label)
 from chardata.official_site import get_set_link
 
 
@@ -435,6 +435,13 @@ def _worn_ids(model_result):
             if getattr(result_item, 'item_added', False)}
 
 
+def item_stats_with_exos(stats, exo_overrides):
+    merged = dict(stats)
+    for stat_key, override_val in exo_overrides.items():
+        merged[stat_key] = min(override_val, stats.get(stat_key, 0) + 1)
+    return merged
+
+
 def evolve_result_item(result_item, r=None, char_class=None, gender=None, char_name=None):
     if result_item.slot:
         result_item.file = static('chardata/%s.png' % SLOT_NAME_TO_TYPE[result_item.slot])
@@ -445,9 +452,7 @@ def evolve_result_item(result_item, r=None, char_class=None, gender=None, char_n
     exo_overrides = (r.typed_exos(result_item) if r is not None
                      else getattr(result_item, 'exo_overrides', {}) or {})
     base_stats = getattr(result_item, 'base_stats', None)
-    merged_stats = dict(result_item.stats)
-    for stat_key, override_val in exo_overrides.items():
-        merged_stats[stat_key] = min(override_val, result_item.stats.get(stat_key, 0) + 1)
+    merged_stats = item_stats_with_exos(result_item.stats, exo_overrides)
     assumed_exo = getattr(result_item, 'assumed_exo', None)
     if (assumed_exo and result_item.stats.get(assumed_exo, 0) < 0
             and exos_placed(get_current_game_version())):
@@ -728,10 +733,8 @@ class AttributeLine:
     
     def __init__(self, stat_key, stat_value, stat_name, stat_range=None):
         rounded_value = int(round(stat_value))
-        self.text = ('%d%s%s'
-                     % (rounded_value,
-                        '' if stat_name.startswith('%') else ' ',
-                        singular_stat_label(stat_name, rounded_value) or _(stat_name)))
+        self.text = value_with_label(
+            rounded_value, stat_label_for_count(stat_name, rounded_value))
         self.range_text = format_stat_range(*stat_range) if stat_range else None
         self.formatting = '#r' if stat_value < 0 else ''
         icon_path = get_stat_icon_path(stat_key)
@@ -749,7 +752,7 @@ class MinConditionLine:
     
     def __init__(self, stat_key, stat_value, stat_name, model_result):
         self.text = ('%s > %d'
-                     % (_(stat_name),
+                     % (localized_stat_name(stat_name),
                         stat_value - 1))
         self.formatting = ''
         icon_path = get_stat_icon_path(stat_key)
@@ -763,7 +766,7 @@ class MinConditionLine:
 class ExactConditionLine:
 
     def __init__(self, stat_key, stat_value, stat_name, model_result):
-        self.text = '%s = %d' % (_(stat_name), stat_value)
+        self.text = '%s = %d' % (localized_stat_name(stat_name), stat_value)
         self.formatting = ''
         icon_path = get_stat_icon_path(stat_key)
         self.icon_url = static(icon_path) if icon_path else None
@@ -776,7 +779,7 @@ class MaxConditionLine:
     
     def __init__(self, stat_key, stat_value, stat_name, model_result):
         self.text = ('%s < %d'
-                     % (_(stat_name),
+                     % (localized_stat_name(stat_name),
                         stat_value + 1))
         self.formatting = ''
         icon_path = get_stat_icon_path(stat_key)
@@ -826,7 +829,8 @@ class PrysmaraditeConditionLine:
 class CapLine:
 
     def __init__(self, stat_key, stat_name, max_value):
-        self.text = _('Max. %(stat)s %(value)d') % {'stat': _(stat_name), 'value': max_value}
+        self.text = _('Max. %(stat)s %(value)d') % {
+            'stat': localized_stat_name(stat_name), 'value': max_value}
         self.formatting = '#r'
         icon_path = get_stat_icon_path(stat_key)
         self.icon_url = static(icon_path) if icon_path else None

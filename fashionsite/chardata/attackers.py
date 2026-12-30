@@ -29,8 +29,10 @@ _INNERMOST = re.compile(r'\(([01&|]+)\)')
 _READ = re.compile(r'[01](?:[&|][01])*')
 _ZONE = re.compile(r'(.)(\d*)(?:,(\d+))?')
 
-Row = namedtuple('Row', 'kind element low high misses when chance zone critical cells', defaults=(None,))
-Spell = namedtuple('Spell', 'id name cost limit cooldown crit criterion relays rows interval', defaults=(0,))
+Row = namedtuple('Row', 'kind element low high misses when chance zone critical cells repeats',
+                 defaults=(None, False))
+Spell = namedtuple('Spell', 'id name cost limit cooldown crit criterion relays rows interval critical_spares',
+                   defaults=(0, False))
 Cast = namedtuple('Cast', 'spell now apart kills drawn cell')
 Turn = namedtuple('Turn', 'ap casts needs_state uncounted stats ready', defaults=((),))
 
@@ -43,6 +45,17 @@ def when_it_lands(triggers, delay):
             return LATER_TURN
         return None if 'I' in codes else OWN_TURN[min(codes)]
     return TRIGGER
+
+
+def repeats_each_turn(triggers, duration):
+    codes = set((triggers or 'I').split('|'))
+    return codes <= set(OWN_TURN) and bool(duration) and (duration > 1 or duration < 0)
+
+
+def repeating(cast):
+    return any(row.repeats and row.kind != 'other' and row.misses is None and row.when in cast.apart
+               and distances(row.zone)[0] <= cast.cell <= distances(row.zone)[1]
+               for row in cast.spell.rows)
 
 
 def distances(zone):
@@ -112,25 +125,27 @@ def read_spells(cursor, game_version, monster_id, grade, stats, language):
             [language] + list(cast_at)):
         names[spell_id] = name
     rows = {}
+    lasts = 'duration' if 'duration' in _table_columns(cursor, 'monster_spell_damage') else 'NULL'
     for (spell_id, spell_grade, kind, element, low, high, mask, triggers, delay, chance, zone,
-         critical) in cursor.execute(
+         critical, duration) in cursor.execute(
             'SELECT spell_ankama_id, grade, kind, element, dice_num, dice_side, target_mask, '
-            'triggers, delay, random, zone, critical FROM monster_spell_damage '
-            'WHERE spell_ankama_id IN (%s) ORDER BY spell_ankama_id, position' % places,
+            'triggers, delay, random, zone, critical, %s FROM monster_spell_damage '
+            'WHERE spell_ankama_id IN (%s) ORDER BY spell_ankama_id, position' % (lasts, places),
             list(cast_at)):
         if cast_at[spell_id] == spell_grade:
             rows.setdefault(spell_id, []).append(Row(
                 kind, element, low, max(low, high),
                 why_it_misses_a_player(mask, monster_id, held),
-                when_it_lands(triggers, delay), chance / 100.0 if chance else 1.0, zone, critical))
+                when_it_lands(triggers, delay), chance / 100.0 if chance else 1.0, zone, critical,
+                repeats=repeats_each_turn(triggers, duration)))
     spells = []
     for (spell_id, spell_grade, cost, range_min, range_max, per_turn, per_target, interval, cooldown,
-         crit, criterion, relays) in cursor.execute(
+         crit, criterion, relays, critical_spares) in cursor.execute(
             'SELECT spell_ankama_id, grade, ap_cost, range_min, range_max, max_per_turn, '
             'max_per_target, cast_interval, initial_cooldown, critical_chance, %s FROM monster_spell_levels '
             'WHERE spell_ankama_id IN (%s) ORDER BY spell_ankama_id' % (
                 ', '.join(column if column in limits else 'NULL'
-                          for column in ('states_criterion', 'relays_damage')), places),
+                          for column in ('states_criterion', 'relays_damage', 'critical_spares')), places),
             list(cast_at)):
         if cast_at[spell_id] == spell_grade:
             hits = rows.get(spell_id, [])
@@ -140,7 +155,7 @@ def read_spells(cursor, game_version, monster_id, grade, stats, language):
                 spell_id, names.get(spell_id) or '#%d' % spell_id, cost or 0,
                 cast_limit(per_turn, per_target, interval), max(cooldown or 0, 0),
                 crit_chance(crit, {'ch': stats['critical_hit_bonus']}, game_version),
-                criterion, bool(relays), hits, max(interval or 0, 0)))
+                criterion, bool(relays), hits, max(interval or 0, 0), bool(critical_spares)))
     return spells, frozenset(held)
 
 
@@ -164,7 +179,7 @@ def _faces(spell):
     faces = [(1 - spell.crit, False, [row for row in hits if row.critical != CRITICAL_ONLY])]
     if spell.crit:
         # Natural Attack can crit and lists no critical hit: its plain one stands in
-        listed = any(row.critical != NORMAL_ONLY for row in spell.rows)
+        listed = spell.critical_spares or any(row.critical != NORMAL_ONLY for row in spell.rows)
         faces.append((spell.crit, True, [row for row in hits if row.critical != NORMAL_ONLY]
                       if listed else faces[0][2]))
     return faces

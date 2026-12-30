@@ -94,22 +94,25 @@ def restore_projects(request):
     batch = request.POST.get('batch')
     entry = next((item for item in deletion_batches(request) if item['batch'] == batch), None)
     builds = builds_just_deleted(request, entry) if entry else []
-    if not builds:
-        if already_restored(request, batch, entry):
-            return HttpResponseRedirect(version_reverse(request, 'load_projects'))
-        return HttpResponseRedirect(version_reverse(request, 'load_projects_error', 'nothing_to_undo'))
+    restored = []
     for index, char in enumerate(builds):
         if project_cap_reached(request.user, char.game_version):
             forget_deleted(request, batch, builds[index:])
             return HttpResponseRedirect(version_reverse(request, 'load_projects_error', 'too_many'))
-        char.deleted = False
-        char.save()
+        if not Char.objects.filter(pk=char.pk, deleted=True, owner_id=request.user.pk).update(
+                deleted=False, modified_time=timezone.now()):
+            continue
+        restored.append(char)
         if char.link_shared:
             public_counts.after_commit(char.game_version)
         if request.user.is_anonymous:
             remember_anon_char(request, char)
+    if not restored:
+        if already_restored(request, batch, entry):
+            return HttpResponseRedirect(version_reverse(request, 'load_projects'))
+        return HttpResponseRedirect(version_reverse(request, 'load_projects_error', 'nothing_to_undo'))
     forget_deleted(request, batch)
-    remember_restored(request, batch, builds)
+    remember_restored(request, batch, restored)
     return HttpResponseRedirect(version_reverse(request, 'load_projects'))
 
 
@@ -125,7 +128,6 @@ def duplicate_project(request):
         proj_id_to_copy = json.loads(project_id_json)
     except (ValueError, TypeError):
         return HttpResponseText('error')
-    # get_char_or_raise is what every other route on someone's own build uses.
     get_char_or_raise(request, proj_id_to_copy)
     worked = _unchecked_duplicate_project(request, proj_id_to_copy)
     if worked:
@@ -145,9 +147,7 @@ def duplicate_my_project(request, char_id):
     if request.user is None or request.user.is_anonymous:
         raise PermissionDenied
 
-    # "my" was the only thing saying so: the id came straight off the URL and
-    # nothing checked the owner. A stranger's build is duplicate_someones_
-    # project's business, and only when it is shared by link.
+    # The id comes from the URL: this refuses a build of someone else
     char = get_char_or_raise(request, char_id)
     copy = _unchecked_duplicate_project(request, char_id)
     if copy:

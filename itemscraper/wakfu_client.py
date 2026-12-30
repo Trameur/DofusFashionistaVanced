@@ -38,8 +38,8 @@ BREED_FIELDS = ('HP', 'AP', 'MP', 'WP', 'INIT', 'FEROCITY', 'FUMBLE_RATE',
                 'KO_TIME_BEFORE_DEATH')
 
 
+# These layouts use the referenced client classes; unreferenced twins share table IDs.
 # An array starts with an i32 element count.
-# These layouts use the referenced client classes. Unreferenced twins share table IDs.
 STATIC_EFFECT_LAYOUT = (  # 68, aNy
     ('id', 'i32'), ('action_id', 'i32'), ('container_id', 'i32'),
     ('short_esK', 'i16'), ('area_size', 'i32[]'), ('area_shape', 'i16'),
@@ -61,7 +61,7 @@ STATIC_EFFECT_LAYOUT = (  # 68, aNy
     ('ints_etz', 'i32[]'), ('flag_etA', 'bool'), ('flag_etB', 'bool'),
     ('flag_etC', 'bool'), ('flag_etD', 'bool'), ('flag_etE', 'bool'),
 )
-# In the esV trigger list, 1028 is the start of combat and 1001 is the start of a turn.
+# In esV, 1028 is the start of combat and 1001 the start of a turn.
 TRIGGER_FIELDS = ('ints_esQ', 'ints_esR', 'ints_esS', 'ints_esT', 'ints_esU', 'ints_esV',
                   'ints_esW')
 EFFECT_GROUP_LAYOUT = (('id', 'i32'), ('effect_ids', 'i32[]'))  # 29, aKX
@@ -491,7 +491,6 @@ def _read_breed(reader):
 
 
 def read_breeds(jar_path):
-    """Return breed records from 86.jar."""
     buf = _table(jar_path, '%d.bin' % BREED_TABLE)
     entries, _indexes, reader = read_container(buf, BREED_TABLE)
     if not entries:
@@ -659,38 +658,31 @@ def _read_loot_list(reader):
 
 
 def read_effects(jar_path):
-    """Return effect records from 68.jar."""
     return _read_records(jar_path, STATIC_EFFECT_TABLE, _read_effect, 'effect')
 
 
 def read_effect_groups(jar_path):
-    """Return effect group records from 29.jar."""
     return _read_records(jar_path, EFFECT_GROUP_TABLE, _read_group, 'effect group')
 
 
 def read_item_sets(jar_path):
-    """Return item set records from 36.jar."""
     return _read_records(jar_path, ITEM_SET_TABLE, _read_set, 'item set')
 
 
 def read_states(jar_path):
-    """Return state records from 67.jar."""
     return _read_records(jar_path, STATE_TABLE, _read_state, 'state')
 
 
 def read_abilities(jar_path):
-    """Return ability records from 135.jar."""
     return _read_records(jar_path, ABILITY_TABLE, _read_ability, 'ability')
 
 
 def read_ability_categories(jar_path):
-    """Return ability category records from 136.jar."""
     return _read_records(jar_path, ABILITY_CATEGORY_TABLE, _read_ability_category,
                          'ability category')
 
 
 def read_spells(jar_path):
-    """Return spell records from 66.jar."""
     return _read_records(jar_path, SPELL_TABLE, _read_spell, 'spell')
 
 
@@ -701,22 +693,18 @@ def read_spell_costs(jar_path):
 
 
 def read_pets(jar_path):
-    """Return pet records from 117.jar."""
     return _read_records(jar_path, PET_TABLE, _read_pet, 'pet')
 
 
 def read_mounts(jar_path):
-    """Return mount records from 144.jar."""
     return _read_records(jar_path, MOUNT_TABLE, _read_mount, 'mount')
 
 
 def read_monsters(jar_path):
-    """Return monster records from 42.jar."""
     return _read_records(jar_path, MONSTER_TABLE, _read_monster, 'monster')
 
 
 def read_loot_lists(jar_path):
-    """Return loot list records from 39.jar."""
     return _read_records(jar_path, LOOT_LIST_TABLE, _read_loot_list, 'loot list')
 
 

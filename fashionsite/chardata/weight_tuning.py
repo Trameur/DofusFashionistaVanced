@@ -1595,10 +1595,16 @@ def ship_table(run_path, game_version, solver=None):
 
 
 def merge_table(base, shipped):
-    """The base table with the cells of the shipped run's classes replaced, under the run's header."""
-    run_classes = set(shipped['cells'])
-    cells = {char_class: by_key for char_class, by_key in (base.get('cells') or {}).items()
-             if char_class not in run_classes}
+    """The base table with the cells the shipped run tuned replaced, under the run's header."""
+    cells = {}
+    for char_class, by_key in (base.get('cells') or {}).items():
+        tuned = shipped['cells'].get(char_class) or {}
+        kept = {key: {scenario: cell for scenario, cell in by_scenario.items()
+                      if scenario not in (tuned.get(key) or {})}
+                for key, by_scenario in by_key.items()}
+        kept = {key: by_scenario for key, by_scenario in kept.items() if by_scenario}
+        if kept:
+            cells[char_class] = kept
     previous = base.get('header') or {}
     earlier = []
     for run in previous.get('earlier_runs') or ():
@@ -1606,12 +1612,14 @@ def merge_table(base, shipped):
         if classes:
             earlier.append(dict(run, classes=classes))
     listed = {char_class for run in earlier for char_class in run['classes']}
-    unlisted = sorted(set(cells) - listed)
-    if unlisted:
-        earlier.append({'classes': unlisted, **{name: previous.get(name) for name in (
+    of_the_base = sorted(set(cells) & (set(previous.get('classes') or ()) | (set(cells) - listed)))
+    if of_the_base:
+        earlier.append({'classes': of_the_base, **{name: previous.get(name) for name in (
             'run_sha1', 'data_version', 'game_data_sha1', 'repository_head', 'created')}})
-    cells.update(shipped['cells'])
-    header = dict(shipped['header'])
+    for char_class, by_key in shipped['cells'].items():
+        for key, by_scenario in by_key.items():
+            cells.setdefault(char_class, {}).setdefault(key, {}).update(by_scenario)
+    header = dict(shipped['header'], classes=sorted(shipped['cells']))
     if earlier:
         header['earlier_runs'] = earlier
     return {'header': header, 'cells': cells}

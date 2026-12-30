@@ -136,8 +136,7 @@ class Flash(object):
         return self.kinds.get(self.name_of.get(number, '').rsplit('.', 1)[-1])
 
     def paint_list(self, number, matrix=ONE, slot=None, colours=(), masks=(), blend=None):
-        """What a drawing shows, from the back: leaves, and (name, matrix) of the parts
-        another skin may draw."""
+        """What a drawing shows, from the back: leaves, and (name, matrix) of the parts another skin may draw."""
         if number not in self.sprites:
             if number in self.bounds:
                 yield Leaf(number, matrix, slot, colours, masks, blend)
@@ -332,8 +331,7 @@ def standing_pose(bones, body):
 
 
 def held_parts(flash, wanted=None):
-    """The paint list of each part of `wanted`, or of every drawn direction, and of the
-    parts those hold: one side is often the mirror of a direction that is not drawn."""
+    """The paint list of each wanted part, or of every drawn direction, and of the parts they hold: one side often mirrors another."""
     kept, left = {}, sorted(filter(PART.match, flash.names) if wanted is None else wanted, reverse=True)
     while left:
         name = left.pop()

@@ -191,6 +191,7 @@ urlpatterns = [
     re_path(r'^inventory/$', inventory_view.inventory, name='inventory'),
     re_path(r'^inventory/folders/$', inventory_view.inventory_folders, name='inventory_folders'),
     re_path(r'^inventory/folder/add/$', inventory_view.inventory_folder_add, name='inventory_folder_add'),
+    re_path(r'^inventory/folder/rename/$', inventory_view.inventory_folder_rename, name='inventory_folder_rename'),
     re_path(r'^inventory/folder/delete/$', inventory_view.inventory_folder_delete, name='inventory_folder_delete'),
     re_path(r'^inventory/add/$', inventory_view.inventory_add, name='inventory_add'),
     re_path(r'^inventory/update/$', inventory_view.inventory_update, name='inventory_update'),

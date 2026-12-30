@@ -67,19 +67,7 @@ STATS_TO_FILL_DEFAULT = {
     'resperwea',
 }
 
-def _fill_defaults(char, weights):
-    stats_to_calculate = []
-    for e in STATS_TO_FILL_DEFAULT:
-        if e not in weights:
-            stats_to_calculate.append(e)
-            break
-    if stats_to_calculate:
-        stan_w = get_standard_weights(char)
-        for e in stats_to_calculate:
-            weights[e] = stan_w[e]
-        char.stats_weight = pickle.dumps(stan_w)
-
-MAX_STAT_WEIGHT = 50000
+MAX_STAT_WEIGHT = 60000
 
 def set_stats_weights(char, weights):
     if 'ch_before_floor' in weights:

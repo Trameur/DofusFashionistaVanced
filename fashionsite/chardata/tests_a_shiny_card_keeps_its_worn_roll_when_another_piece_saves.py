@@ -10,6 +10,7 @@ from chardata.tests_a_failed_theme_or_swap_box_change_is_said import _function, 
 CLOSE_WHILE_SAVING = """
 var itemIds = {ring1: 17, hat: 29};
 var edits = 0, cardLines = {}, savingOverrides = {}, overridesToSend = {};
+function fadeFigures() {}
 var apiBase = '', requests = [];
 var cards = {'#stat-lines-ring1': box('editor'), '#stat-lines-hat': box('editor')};
 function box(text) {

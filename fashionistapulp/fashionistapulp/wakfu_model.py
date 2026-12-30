@@ -356,7 +356,11 @@ class WakfuBuild:
                 raise ValueError('locked item %s cannot sit in %s, only in %s'
                                  % (item.name, position, ', '.join(allowed)))
             locks.append((item, position))
-        self._check_locks_agree(locks, places)
+        held = {item.id for item, _position in locks}
+        needed = {target for item, _position in locks
+                  for target in getattr(item, 'worn_with', ())} - held
+        self._check_locks_agree(locks + [(self.structure.get_item_by_id(ident), None)
+                                         for ident in sorted(needed)], places)
         return locks
 
     def _check_locks_agree(self, locks, places):

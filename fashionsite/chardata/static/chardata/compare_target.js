@@ -132,7 +132,7 @@
         (monster.grades || []).forEach(function (entry) {
             var label = fill(text('grade-option'), {
                 grade: entry.grade, level: entry.level,
-                hp: entry.hp === null || entry.hp === undefined ? '?' : entry.hp});
+                hp: entry.hp === null || entry.hp === undefined ? '?' : (window.groupedFigure || String)(entry.hp)});
             gradeList.appendChild(option(label, '', function () {
                 go(entry.target, chosenLabel(monster.name, entry.grade));
             }));

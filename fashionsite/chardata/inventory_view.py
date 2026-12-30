@@ -11,7 +11,9 @@
 
 import json
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Count, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse
@@ -20,6 +22,7 @@ from django.utils.translation import gettext as _
 from django.utils import translation
 from django.views.decorators.http import require_POST
 
+from chardata.forgemagie_data import MAGEABLE_TYPES
 from chardata.forgemagie_view import name_with_its_branch
 from chardata.image_store import get_image_url
 from chardata.inventory_changes import note_change
@@ -28,6 +31,7 @@ from chardata.roll_limits import encyclopedia_ranges, rolls_out_of_reach
 # Screenshot reader languages with their Tesseract model names, shared with the text import
 from chardata.screenshot_reader import OCR_LANGUAGES, language_options
 from chardata.stat_icons import get_stat_icon_path
+from chardata.translation_util import localized_stat_name, value_with_label
 from chardata.util import safe_int, set_response, version_reverse
 from fashionistapulp.dofus_constants import STAT_ORDER
 from fashionistapulp.fashion_util import strip_accents
@@ -47,6 +51,9 @@ LOCALIZED_UI = {
         'folders': 'Folders',
         'folder_placeholder': 'Server or folder name',
         'folder_create': 'Create folder',
+        'folder_rename': 'Rename folder',
+        'folder_name_taken': 'You already have a folder named "%(name)s".',
+        'folder_refused': 'The folder "%(name)s" was not created: you already have %(limit)d folders, the limit.',
         'folder_delete': 'Delete folder',
         'folder_delete_confirm': 'Delete this folder and all the items in it?',
         'folders_none': 'No folder yet. Create the first one - use your server name or any custom label.',
@@ -57,7 +64,7 @@ LOCALIZED_UI = {
         'no_results': 'No item found.',
         'item_level': 'Lvl.',
         'remove_item': 'Remove',
-        'custom_rolls': 'Saved rolls',
+        'custom_rolls': 'Saved rolls:',
         'stats_as_listed': 'Stats as listed in the encyclopedia.',
         'no_items': 'This folder is empty. Add items with the search above, from the Smithmagic page, or from a solution.',
         'item_added': 'Added!',
@@ -69,7 +76,7 @@ LOCALIZED_UI = {
         'ocr_hint': 'Paste the image (Ctrl+V) or choose a file - a screenshot of the item tooltip works best. Detected values stay editable before adding.',
         'ocr_whole_build': 'Reading a whole build rather than one item? The text import takes one tooltip screenshot per piece.',
         'ocr_choose': 'Choose an image…',
-        'ocr_lang': 'Screenshot language',
+        'ocr_lang': 'Screenshot language:',
         'ocr_loading': 'Loading the OCR engine…',
         'ocr_reading': 'Reading the screenshot…',
         'ocr_failed': 'Could not read the screenshot.',
@@ -89,10 +96,13 @@ LOCALIZED_UI = {
     'fr': {
         'title': 'Mon Inventaire',
         'subtitle': 'Les objets que tu possèdes, regroupés en dossiers (un par serveur, ou un nom personnalisé).',
-        'solver_hint': 'Un build peut être restreint à un dossier depuis sa page Options (« %(option)s »).',
+        'solver_hint': 'Un build peut être restreint à un dossier depuis sa page Options (« %(option)s »).',
         'folders': 'Dossiers',
         'folder_placeholder': 'Nom du serveur ou du dossier',
         'folder_create': 'Créer le dossier',
+        'folder_rename': 'Renommer le dossier',
+        'folder_name_taken': 'Tu as déjà un dossier nommé « %(name)s ».',
+        'folder_refused': 'Le dossier « %(name)s » n’a pas été créé : tu as déjà %(limit)d dossiers, c’est la limite.',
         'folder_delete': 'Supprimer le dossier',
         'folder_delete_confirm': 'Supprimer ce dossier et tous les objets qu’il contient ?',
         'folders_none': 'Aucun dossier pour l’instant. Crée le premier - utilise le nom de ton serveur ou un nom personnalisé.',
@@ -103,7 +113,7 @@ LOCALIZED_UI = {
         'no_results': 'Aucun objet trouvé.',
         'item_level': 'Niv.',
         'remove_item': 'Retirer',
-        'custom_rolls': 'Jets enregistrés',
+        'custom_rolls': 'Jets enregistrés :',
         'stats_as_listed': 'Stats telles que listées dans l’encyclopédie.',
         'no_items': 'Ce dossier est vide. Ajoute des objets via la recherche ci-dessus, depuis la page Forgemagie, ou depuis une solution.',
         'item_added': 'Ajouté !',
@@ -115,7 +125,7 @@ LOCALIZED_UI = {
         'ocr_hint': 'Colle l’image (Ctrl+V) ou choisis un fichier - une capture de l’infobulle de l’objet marche le mieux. Les valeurs détectées restent modifiables avant l’ajout.',
         'ocr_whole_build': 'Tu lis un build entier plutôt qu’un objet ? L’import de texte prend une capture d’infobulle par pièce.',
         'ocr_choose': 'Choisir une image…',
-        'ocr_lang': 'Langue de la capture',
+        'ocr_lang': 'Langue de la capture :',
         'ocr_loading': 'Chargement du moteur OCR…',
         'ocr_reading': 'Lecture de la capture…',
         'ocr_failed': 'Impossible de lire la capture.',
@@ -139,6 +149,9 @@ LOCALIZED_UI = {
         'folders': 'Carpetas',
         'folder_placeholder': 'Nombre del servidor o de la carpeta',
         'folder_create': 'Crear carpeta',
+        'folder_rename': 'Renombrar carpeta',
+        'folder_name_taken': 'Ya tienes una carpeta llamada «%(name)s».',
+        'folder_refused': 'La carpeta «%(name)s» no se ha creado: ya tienes %(limit)d carpetas, el límite.',
         'folder_delete': 'Eliminar carpeta',
         'folder_delete_confirm': '¿Eliminar esta carpeta y todos los objetos que contiene?',
         'folders_none': 'Todavía no hay carpetas. Crea la primera - usa el nombre de tu servidor o un nombre personalizado.',
@@ -149,7 +162,7 @@ LOCALIZED_UI = {
         'no_results': 'No se encontró ningún objeto.',
         'item_level': 'Niv.',
         'remove_item': 'Quitar',
-        'custom_rolls': 'Tiradas guardadas',
+        'custom_rolls': 'Tiradas guardadas:',
         'stats_as_listed': 'Características tal como aparecen en la enciclopedia.',
         'no_items': 'Esta carpeta está vacía. Añade objetos con la búsqueda de arriba, desde la página de Forjamagia o desde una solución.',
         'item_added': '¡Añadido!',
@@ -161,7 +174,7 @@ LOCALIZED_UI = {
         'ocr_hint': 'Pega la imagen (Ctrl+V) o elige un archivo - una captura de la descripción del objeto funciona mejor. Los valores detectados se pueden editar antes de añadir.',
         'ocr_whole_build': '¿Lees un build entero y no un solo objeto? La importación de texto acepta una captura de descripción por pieza.',
         'ocr_choose': 'Elegir una imagen…',
-        'ocr_lang': 'Idioma de la captura',
+        'ocr_lang': 'Idioma de la captura:',
         'ocr_loading': 'Cargando el motor OCR…',
         'ocr_reading': 'Leyendo la captura…',
         'ocr_failed': 'No se pudo leer la captura.',
@@ -185,6 +198,9 @@ LOCALIZED_UI = {
         'folders': 'Pastas',
         'folder_placeholder': 'Nome do servidor ou da pasta',
         'folder_create': 'Criar pasta',
+        'folder_rename': 'Renomear pasta',
+        'folder_name_taken': 'Você já tem uma pasta chamada "%(name)s".',
+        'folder_refused': 'A pasta "%(name)s" não foi criada: você já tem %(limit)d pastas, o limite.',
         'folder_delete': 'Excluir pasta',
         'folder_delete_confirm': 'Excluir esta pasta e todos os itens dela?',
         'folders_none': 'Nenhuma pasta ainda. Crie a primeira - use o nome do seu servidor ou um nome personalizado.',
@@ -195,7 +211,7 @@ LOCALIZED_UI = {
         'no_results': 'Nenhum item encontrado.',
         'item_level': 'Nv.',
         'remove_item': 'Remover',
-        'custom_rolls': 'Rolagens salvas',
+        'custom_rolls': 'Rolagens salvas:',
         'stats_as_listed': 'Atributos como listados na enciclopédia.',
         'no_items': 'Esta pasta está vazia. Adicione itens pela busca acima, pela página de Forjamagia ou por uma solução.',
         'item_added': 'Adicionado!',
@@ -207,7 +223,7 @@ LOCALIZED_UI = {
         'ocr_hint': 'Cole a imagem (Ctrl+V) ou escolha um arquivo - uma captura da janela do item funciona melhor. Os valores detectados podem ser editados antes de adicionar.',
         'ocr_whole_build': 'Lendo um build inteiro e não um item só? A importação de texto aceita uma captura da descrição por peça.',
         'ocr_choose': 'Escolher uma imagem…',
-        'ocr_lang': 'Idioma da captura',
+        'ocr_lang': 'Idioma da captura:',
         'ocr_loading': 'Carregando o mecanismo de OCR…',
         'ocr_reading': 'Lendo a captura…',
         'ocr_failed': 'Não foi possível ler a captura.',
@@ -231,6 +247,9 @@ LOCALIZED_UI = {
         'folders': 'Ordner',
         'folder_placeholder': 'Server- oder Ordnername',
         'folder_create': 'Ordner erstellen',
+        'folder_rename': 'Ordner umbenennen',
+        'folder_name_taken': 'Du hast schon einen Ordner namens "%(name)s".',
+        'folder_refused': 'Der Ordner "%(name)s" wurde nicht erstellt: Du hast schon %(limit)d Ordner, das ist die Grenze.',
         'folder_delete': 'Ordner löschen',
         'folder_delete_confirm': 'Diesen Ordner und alle Gegenstände darin löschen?',
         'folders_none': 'Noch kein Ordner. Erstelle den ersten - mit deinem Servernamen oder einem eigenen Namen.',
@@ -241,7 +260,7 @@ LOCALIZED_UI = {
         'no_results': 'Kein Gegenstand gefunden.',
         'item_level': 'St.',
         'remove_item': 'Entfernen',
-        'custom_rolls': 'Gespeicherte Würfe',
+        'custom_rolls': 'Gespeicherte Würfe:',
         'stats_as_listed': 'Werte wie in der Enzyklopädie gelistet.',
         'no_items': 'Dieser Ordner ist leer. Füge Gegenstände über die Suche oben, die Schmiedmagie-Seite oder eine Lösung hinzu.',
         'item_added': 'Hinzugefügt!',
@@ -253,7 +272,7 @@ LOCALIZED_UI = {
         'ocr_hint': 'Füge das Bild ein (Strg+V) oder wähle eine Datei - ein Screenshot des Gegenstand-Tooltips funktioniert am besten. Erkannte Werte bleiben vor dem Hinzufügen bearbeitbar.',
         'ocr_whole_build': 'Einen ganzen Build statt eines Gegenstands lesen? Der Textimport nimmt einen Tooltip-Screenshot pro Teil.',
         'ocr_choose': 'Bild auswählen…',
-        'ocr_lang': 'Sprache des Screenshots',
+        'ocr_lang': 'Sprache des Screenshots:',
         'ocr_loading': 'OCR-Engine wird geladen…',
         'ocr_reading': 'Screenshot wird gelesen…',
         'ocr_failed': 'Screenshot konnte nicht gelesen werden.',
@@ -286,7 +305,7 @@ def _localized_label(label, language):
     if not label:
         return ''
     with translation.override(language):
-        return _(label)
+        return localized_stat_name(label)
 
 
 def _get_stat_icon_url(stat_key):
@@ -338,8 +357,7 @@ def _custom_stat_lines(structure, item, custom_stats, language):
             continue
         base_value = int(round(base.get(key, 0)))
         lines.append({
-            'text': '%d%s%s' % (value, '' if stat.name.startswith('%') else ' ',
-                                _localized_label(stat.name, language)),
+            'text': value_with_label(value, _localized_label(stat.name, language)),
             'icon_url': _get_stat_icon_url(key),
             'over': value > base_value,
             'under': value < base_value,
@@ -425,9 +443,9 @@ def _ocr_stat_lexicon(structure):
         for stat in structure.get_stats_list():
             if stat.key == 'hp' or stat.key.startswith('pvp'):
                 continue
-            normalized = _ocr_normalize(_localized_label(stat.name, lang))
-            if normalized:
-                names.append((normalized, stat.key))
+            with translation.override(lang):
+                words = [_(stat.name), localized_stat_name(stat.name, structure.game_version)]
+            names.extend((_ocr_normalize(word), stat.key) for word in words if word)
 
         entries = {}
         for normalized, key in names:
@@ -519,7 +537,7 @@ def inventory(request):
             if item is None:
                 items.append({
                     'id': row.id,
-                    'name': 'Unknown item #%s' % row.item_id,
+                    'name': _('Unknown item #%(id)s') % {'id': row.item_id},
                     'level': '',
                     'type_name': '',
                     'image_url': '',
@@ -535,6 +553,7 @@ def inventory(request):
                 'type_name': _localized_label(type_name, language),
                 'image_url': static(get_image_url(type_name, item.name)),
                 'custom_lines': _custom_stat_lines(structure, item, custom_stats, language),
+                'mageable': type_name in MAGEABLE_TYPES,
                 'missing': False,
             })
             editor_data[str(row.id)] = {
@@ -572,8 +591,12 @@ def inventory_folders(request):
     return JsonResponse({'folders': _folder_payload(folders)})
 
 
+def _folder_name(raw):
+    return (raw or '').strip()[:50]
+
+
 def _create_folder(user, game_version, name):
-    name = (name or '').strip()[:50]
+    name = _folder_name(name)
     if not name:
         return None
     if (InventoryFolder.objects
@@ -600,7 +623,29 @@ def inventory_folder_add(request):
     url = version_reverse(request, 'inventory')
     if folder is not None:
         url = '%s?folder=%d' % (url, folder.id)
+    elif _folder_name(request.POST.get('name')):
+        messages.warning(request, _ui_text()['folder_refused'] % {
+            'name': _folder_name(request.POST.get('name')), 'limit': MAX_FOLDERS_PER_VERSION})
     return redirect(url)
+
+
+@login_required
+@require_POST
+def inventory_folder_rename(request):
+    folder = InventoryFolder.objects.filter(
+        id=safe_int(request.POST.get('folder_id'), None), user=request.user,
+        game_version=getattr(request, 'game_version', 'dofus3')).first()
+    url = version_reverse(request, 'inventory')
+    if folder is None:
+        return redirect(url)
+    name = _folder_name(request.POST.get('name'))
+    if name:
+        try:
+            with transaction.atomic():
+                InventoryFolder.objects.filter(pk=folder.pk).update(name=name)
+        except IntegrityError:
+            messages.warning(request, _ui_text()['folder_name_taken'] % {'name': name})
+    return redirect('%s?folder=%d' % (url, folder.id))
 
 
 @login_required
@@ -609,8 +654,10 @@ def inventory_folder_delete(request):
     game_version = getattr(request, 'game_version', 'dofus3')
     folder_id = safe_int(request.POST.get('folder_id'), None)
     if folder_id is not None:
-        InventoryFolder.objects.filter(
-            id=folder_id, user=request.user, game_version=game_version).delete()
+        with transaction.atomic():
+            for folder in InventoryFolder.objects.select_for_update().filter(
+                    id=folder_id, user=request.user, game_version=game_version):
+                folder.delete()
         note_change(request.user, game_version)
     return redirect(version_reverse(request, 'inventory'))
 
@@ -645,10 +692,14 @@ def inventory_add(request):
     if folder.items.count() >= MAX_ITEMS_PER_FOLDER:
         return JsonResponse({'ok': False, 'error': 'full'}, status=400)
 
-    InventoryItem.objects.create(
-        folder=folder,
-        item_id=item.id,
-        custom_stats=json.dumps(custom_stats) if custom_stats else '')
+    try:
+        with transaction.atomic():
+            InventoryItem.objects.create(
+                folder=folder,
+                item_id=item.id,
+                custom_stats=json.dumps(custom_stats) if custom_stats else '')
+    except IntegrityError:
+        return JsonResponse({'ok': False, 'error': 'folder'}, status=400)
     note_change(request.user, game_version)
 
     return JsonResponse({'ok': True, 'folder_id': folder.id,

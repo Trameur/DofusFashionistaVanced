@@ -24,10 +24,10 @@ class WakfuBuildToolsTests(ResultPageCase):
         self.char.save()
         return '/wakfu/s/%s/%s/' % (self.char.char_name, encode_char_id(self.char.id))
 
-    def test_a_private_build_shows_no_vote_and_no_comment(self):
+    def test_a_private_build_shows_no_vote_and_hides_its_comments(self):
         page = self.text()
         self.assertNotIn('data-wt-vote', page)
-        self.assertNotIn('id="comments"', page)
+        self.assertRegex(page, r'<section [^>]*hidden[^>]*id="comments"')
         self.assertIn('action="/wakfu/addtag/%d/"' % self.char.id, page)
         self.assertIn('/wakfu/workshop/addsolution/%d/' % self.char.id, page)
 

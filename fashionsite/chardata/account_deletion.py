@@ -5,13 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""Removing an account for good.
-
-The account goes first, in one short transaction: its builds are detached and
-flagged, never deleted there, so the work does not grow with the number of builds.
-The detached builds are purged afterwards, in small batches, and a build left by
-an interrupted purge is hidden, owned by nobody and holds no name.
-"""
+"""Removing an account for good: the account first, in one short transaction that detaches and flags its builds, then the builds in small batches."""
 import logging
 import time
 from collections import namedtuple
@@ -19,7 +13,7 @@ from collections import namedtuple
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Q
 from social_django.models import UserSocialAuth
 
@@ -116,6 +110,11 @@ def blanked_builds():
     return detached_builds().filter(name='', char_name='')
 
 
+def _delete_detached(build_ids):
+    _total, per_model = Char.objects.filter(pk__in=build_ids, owner=None, deleted=True).delete()
+    return per_model.get(Char._meta.label, 0)
+
+
 def purge_detached_builds(build_ids, batch_size=PURGE_BATCH_SIZE,
                           budget=PURGE_BUDGET_SECONDS, clock=time.monotonic):
     """Deletes these builds while still detached and flagged; answers how many were deleted."""
@@ -127,12 +126,15 @@ def purge_detached_builds(build_ids, batch_size=PURGE_BATCH_SIZE,
             break
         batch = ids[start:start + batch_size]
         try:
-            _total, per_model = Char.objects.filter(
-                pk__in=batch, owner=None, deleted=True).delete()
+            try:
+                removed += _delete_detached(batch)
+            except IntegrityError:
+                if clock() - started >= budget:
+                    raise
+                removed += _delete_detached(batch)
         except DatabaseError as error:
             logger.error('Detached builds could not be purged: %s', type(error).__name__)
             break
-        removed += per_model.get(Char._meta.label, 0)
     if removed < len(ids):
         logger.error('%d detached builds were not purged, ids %s',
                      len(ids) - removed, ids[:PURGE_LOGGED_IDS])

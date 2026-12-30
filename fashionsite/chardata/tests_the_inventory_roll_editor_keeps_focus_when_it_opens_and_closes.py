@@ -27,6 +27,7 @@ function node(tag) {
         },
         addEventListener: function (type, fn) { this.events[type] = fn; },
         focus: function () { document.activeElement = this; },
+        setAttribute: function () {},
         querySelector: function (selector) {
             if (selector === '.inv-editor') return this.children.find(function (child) {
                 return child.className === 'inv-editor';
@@ -47,10 +48,12 @@ var card = {querySelector: function (selector) {
 }};
 var hasRolls = JSON.parse(process.argv[2]);
 var data = {42: {rows: hasRolls ? [{key: 'glow', name: 'Glow', base: 6, value: 7}] : []}};
+function reloadOnceSaved() {}
+function giveUp() {}
 function save() { return Promise.resolve(false); }
 function cardName() { return 'Glass Hat'; }
-new Function('document', 'editorData', 'statOptions', 'save', 'cardName', 'updateUrl', process.argv[1])(
-    document, data, [], save, cardName, '/edit/');
+new Function('document', 'editorData', 'statOptions', 'save', 'cardName', 'updateUrl', 'reloadOnceSaved', 'giveUp', process.argv[1])(
+    document, data, [], save, cardName, '/edit/', reloadOnceSaved, giveUp);
 edit.focus();
 edit.events.click();
 var editor = cardBody.querySelector('.inv-editor');

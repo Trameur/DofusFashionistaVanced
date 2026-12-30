@@ -27,7 +27,7 @@ from django.utils import translation
 
 from chardata.forgemagie_data import (
     MAGEABLE_TYPES, OVER_WEIGHT_CAP,
-    get_fm_stats, get_no_stat_runes, get_one_percent_over_weight,
+    get_fm_stats, get_malus_weight, get_no_stat_runes, get_one_percent_over_weight,
     get_ruleset,
 )
 from chardata.forgemagie_odds import (get_documented_odds,
@@ -36,14 +36,17 @@ from chardata.forgemagie_rune_names import rune_display_name
 from chardata.forgemagie_transcendance import (get_transcendence_by_stat,
                                                get_transcendence_runes)
 from chardata.image_store import get_image_url
+from chardata.screenshot_reader import OCR_LANGUAGES
 from chardata.solution_result import dracorune_change_label
 from chardata.stat_icons import get_stat_icon_path
+from chardata.translation_util import localized_stat_name
 from chardata.util import safe_int, set_response, version_reverse
 from fashionistapulp import dracorune_terms, dracorunes
 from fashionistapulp.dofus_constants import STAT_ORDER
 from fashionistapulp.fashion_util import strip_accents
 from fashionistapulp.model import readable_runes
 from fashionistapulp.structure import get_structure
+from fashionistapulp.transcendence import load_malus_weights
 from fashionistapulp.translation import get_supported_language
 from static_s3.templatetags.static_s3 import static
 
@@ -72,16 +75,18 @@ LOCALIZED_UI = {
         'wb_runes': 'Suggested runes',
         'wb_difficulty': 'Risk',
         'wb_not_mageable': 'not mageable',
-        'wb_add_exo': 'Add a stat (over/exo)',
+        'wb_no_rune': 'not mageable: no rune for this stat',
+        'wb_add_exo': 'Add a stat (over/exo):',
         'wb_exo_pick': 'Choose a stat',
         'wb_add': 'Add',
         'wb_remove': 'Remove',
-        'total_sink': 'Available sink (rolls below max)',
-        'total_needed': 'Total weight to add',
-        'total_balance': 'Balance',
+        'total_sink': 'Available sink (rolls below max):',
+        'total_needed': 'Total weight to add:',
+        'total_balance': 'Balance:',
         'verdict_ok': 'Your plan fits in the item’s sink: with patience it can pass without overmage.',
         'verdict_over': 'Overmage: your plan needs %s more weight than the item’s sink. Expect many attempts and sacrificed stats.',
         'verdict_cap': 'Impossible for %s. A stat’s final weight is capped at 101. If its natural maximum weighs more, that maximum is the limit.',
+        'verdict_malus': 'Impossible for %s: this malus goes up to %d at most. A malus can be cancelled, never turned into a bonus, and it takes at most 101 weight past its natural best.',
         'exo_one_percent': "A line 30 weight past the item's own roll only lands "
                            'on a critical success (~1%% per rune): %(stats)s.',
         'diff_safe': 'very likely',
@@ -105,7 +110,9 @@ LOCALIZED_UI = {
         'how_sink_loss': 'Careful: the sink is tied to the maging session. Equipping, trading or listing the item is commonly reported to reset it.',
         'how_disclaimer': 'Ankama has never published the exact success formula; rates shown here are community estimates.',
         'how_disclaimer_retro': 'Ankama did publish the Retro system and its odds, in the 1.27 dev post. The formula behind them was never given, so the per-throw rates the simulator shows are still estimates.',
-        'how_malus': 'Malus lines: a malus can be cancelled but never turned into a bonus, so its line stops at 0. A malus sitting inside its natural range is not a sink; it only becomes one once smithmagic has pushed it past its natural best. A bonus can be drained to 0, a malus only back down to its natural minimum.',
+        'how_malus': 'Malus lines: a malus can be cancelled but never turned into a bonus, so its line stops at 0, or 101 weight past its natural best if that comes first. A malus sitting inside its natural range is not a sink; it only becomes one once smithmagic has pushed it past its natural best. A bonus can be drained to 0, a malus only back down to its natural minimum.',
+        'how_malus_half': 'Each point of a malus weighs half a point of the stat, except the last one, from -1 to 0, which weighs a full one. AP, MP and range maluses are the exception: they get one point back at most, at full weight, like an exo.',
+        'label': '%s:',
         'odds_title': 'Odds Ankama published',
         'odds_intro': 'For Retro the success rates are not guesswork. Ankama documented the 1.27 smithmagic system and put a number on six situations. Neutral never passes 50%, and critical success never falls below 1% unless the attempt is outright impossible.',
         'odds_source': 'Figures from the 1.27 dev post of 18 May 2009. This page targets Retro 1.29, two versions later, so read them as the published baseline rather than a measurement of the live game.',
@@ -137,13 +144,13 @@ LOCALIZED_UI = {
         'sim_start': 'Start session',
         'sim_reset': 'Reset session',
         'sim_undo': 'Undo last throw',
-        'sim_sink': 'Current sink (reliquat)',
-        'sim_throws': 'Throws',
-        'sim_criticals': 'Criticals recorded',
+        'sim_sink': 'Current sink (reliquat):',
+        'sim_throws': 'Throws:',
+        'sim_criticals': 'Criticals recorded:',
         'sim_model': 'model',
         'sim_runes_used': 'Runes used',
-        'sim_suggested': 'Suggested next rune',
-        'sim_rune_label': 'Rune',
+        'sim_suggested': 'Suggested next rune:',
+        'sim_rune_label': 'Rune:',
         'sim_throw': 'Simulate throw',
         'sim_record_hint': 'Maging in game? Record the real outcome instead:',
         'sim_sc': 'SC - critical success',
@@ -152,7 +159,7 @@ LOCALIZED_UI = {
         'sim_history': 'History',
         'sim_done': 'Target reached!',
         'sim_no_target': 'Set targets above your rolls to get suggestions.',
-        'sim_chance': 'Estimated pass chance',
+        'sim_chance': 'Estimated pass chance:',
         'sim_disclaimer': 'Simulated odds and losses are rough community estimates; the real game may differ.',
         'sim_now': 'Now',
         'sim_target': 'Target',
@@ -163,9 +170,9 @@ LOCALIZED_UI = {
         'sim_profit_title': 'Profitability',
         'sim_item_cost': 'Item buy price (kamas)',
         'sim_sale_price': 'Expected sale price (kamas)',
-        'sim_runes_cost': 'Runes cost',
-        'sim_total_cost': 'Total cost',
-        'sim_profit': 'Profit',
+        'sim_runes_cost': 'Runes cost:',
+        'sim_total_cost': 'Total cost:',
+        'sim_profit': 'Profit:',
         'sim_unit_price': 'unit price',
         'quality_title': 'Roll quality',
         'quality_bad': 'terrible',
@@ -186,8 +193,8 @@ LOCALIZED_UI = {
         'rune_hunting_what': 'Turns a weapon into a hunting weapon, the kind that brings meat back from a fight.',
         'rune_signature': 'Signature Rune',
         'rune_signature_what': 'Signs the item with its crafter’s name. It goes in with the ingredients when the item is crafted, never during smithmagic.',
-        'inv_save': 'Save to my inventory',
-        'inv_save_smithed': 'Save the smithed item to my inventory',
+        'inv_save': 'Save to my inventory:',
+        'inv_save_smithed': 'Save the smithed item to my inventory:',
         'inv_new_folder': 'New folder…',
         'inv_saved': 'Saved!',
         'search_inventory': 'Search my inventory (loads my saved rolls)',
@@ -196,7 +203,7 @@ LOCALIZED_UI = {
         'inv_save_copy': 'Save a new copy',
         'sim_improve': 'bonus - spend the spare sink on a free upgrade; enough sink stays reserved for the big rune',
         'sim_improve_done': 'Sink left over: you can still push %s for free.',
-        'sim_mode_label': 'Mode',
+        'sim_mode_label': 'Mode:',
         'sim_mode_sim': 'Simulation',
         'sim_mode_real': 'Real maging',
         'sim_mode_sim_hint': 'The tool throws the runes and estimates the outcomes and losses for you.',
@@ -225,16 +232,18 @@ LOCALIZED_UI = {
         'wb_runes': 'Runes suggérées',
         'wb_difficulty': 'Risque',
         'wb_not_mageable': 'non forgemageable',
-        'wb_add_exo': 'Ajouter une caractéristique (over/exo)',
+        'wb_no_rune': 'non forgemageable : aucune rune pour cette stat',
+        'wb_add_exo': 'Ajouter une caractéristique (over/exo) :',
         'wb_exo_pick': 'Choisir une caractéristique',
         'wb_add': 'Ajouter',
         'wb_remove': 'Retirer',
-        'total_sink': 'Puits disponible (jets sous le max)',
-        'total_needed': 'Poids total à poser',
-        'total_balance': 'Bilan',
+        'total_sink': 'Puits disponible (jets sous le max) :',
+        'total_needed': 'Poids total à poser :',
+        'total_balance': 'Bilan :',
         'verdict_ok': 'Ton plan tient dans le puits de l’objet : avec de la patience, il peut passer sans overmage.',
         'verdict_over': 'Overmage : ton plan demande %s de poids de plus que le puits de l’objet. Attends-toi à de nombreux essais et des stats sacrifiées.',
         'verdict_cap': 'Impossible pour %s. Le poids final d’une stat est limité à 101. Si son jet naturel maximal pèse plus, ce jet est la limite.',
+        'verdict_malus': 'Impossible pour %s : ce malus remonte à %d au maximum. Un malus s’annule, il ne devient jamais un bonus, et il prend au plus 101 de poids au-delà de son meilleur jet naturel.',
         'exo_one_percent': "Une ligne à 30 de poids au-delà du jet de l'objet "
                            'ne passe que sur un succès critique (~1 %% par '
                            'rune) : %(stats)s.',
@@ -259,7 +268,9 @@ LOCALIZED_UI = {
         'how_sink_loss': 'Attention : le puits est lié à la session de forgemagie. Équiper, échanger ou mettre l’objet en vente le réinitialise selon les retours de la communauté.',
         'how_disclaimer': 'Ankama n’a jamais publié la formule exacte de réussite ; les taux affichés ici sont des estimations communautaires.',
         'how_disclaimer_retro': 'Ankama a bien publié le système Retro et ses probabilités, dans le devblog 1.27. La formule derrière ces chiffres n’a jamais été donnée, donc les taux par lancer affichés par le simulateur restent des estimations.',
-        'how_malus': 'Lignes de malus : un malus peut être annulé, jamais transformé en bonus : sa ligne s’arrête à 0. Un malus resté dans sa plage naturelle ne sert pas de puits ; il n’en devient un qu’une fois poussé au-delà de son meilleur jet naturel. Un bonus peut être vidé jusqu’à 0, un malus seulement redescendu jusqu’à son minimum naturel.',
+        'how_malus': 'Lignes de malus : un malus peut être annulé, jamais transformé en bonus : sa ligne s’arrête à 0, ou à 101 de poids au-delà de son meilleur jet naturel si cette limite arrive avant. Un malus resté dans sa plage naturelle ne sert pas de puits ; il n’en devient un qu’une fois poussé au-delà de son meilleur jet naturel. Un bonus peut être vidé jusqu’à 0, un malus seulement redescendu jusqu’à son minimum naturel.',
+        'how_malus_half': 'Chaque point de malus pèse la moitié d’un point de la stat, sauf le dernier, de -1 à 0, qui pèse un point entier. Les malus de PA, PM et portée font exception : ils regagnent un seul point au maximum, à plein poids, comme un exo.',
+        'label': '%s :',
         'odds_title': 'Les probabilités publiées par Ankama',
         'odds_intro': 'Sur Dofus Retro, les taux de réussite ne sont pas des suppositions. Ankama a documenté le système de forgemagie de la 1.27 et chiffré six situations. Le neutre ne dépasse jamais 50 %, et le succès critique ne descend jamais sous 1 % tant que la tentative n’est pas purement impossible.',
         'odds_source': 'Chiffres du devblog 1.27 du 18 mai 2009. Cette page vise Dofus Retro 1.29, deux versions plus tard : à lire comme la référence publiée, pas comme une mesure du jeu actuel.',
@@ -291,22 +302,22 @@ LOCALIZED_UI = {
         'sim_start': 'Démarrer la session',
         'sim_reset': 'Réinitialiser la session',
         'sim_undo': 'Annuler le dernier jet',
-        'sim_sink': 'Puits en cours (reliquat)',
-        'sim_throws': 'Jets',
-        'sim_criticals': 'Critiques enregistrés',
+        'sim_sink': 'Puits en cours (reliquat) :',
+        'sim_throws': 'Jets :',
+        'sim_criticals': 'Critiques enregistrés :',
         'sim_model': 'modèle',
         'sim_runes_used': 'Runes utilisées',
-        'sim_suggested': 'Prochaine rune conseillée',
-        'sim_rune_label': 'Rune',
+        'sim_suggested': 'Prochaine rune conseillée :',
+        'sim_rune_label': 'Rune :',
         'sim_throw': 'Simuler le jet',
-        'sim_record_hint': 'Tu forgemages en jeu ? Enregistre plutôt le résultat réel :',
+        'sim_record_hint': 'Tu forgemages en jeu ? Enregistre plutôt le résultat réel :',
         'sim_sc': 'SC - succès critique',
         'sim_sn': 'SN - succès neutre',
         'sim_ec': 'EC - échec critique',
         'sim_history': 'Historique',
         'sim_done': 'Objectif atteint !',
         'sim_no_target': 'Définis des objectifs au-dessus de tes jets pour obtenir des suggestions.',
-        'sim_chance': 'Chance de passer (estimée)',
+        'sim_chance': 'Chance de passer (estimée) :',
         'sim_disclaimer': 'Les probabilités et pertes simulées sont des estimations communautaires ; le jeu réel peut différer.',
         'sim_now': 'Actuel',
         'sim_target': 'Objectif',
@@ -317,9 +328,9 @@ LOCALIZED_UI = {
         'sim_profit_title': 'Rentabilité',
         'sim_item_cost': 'Prix d’achat de l’objet (kamas)',
         'sim_sale_price': 'Prix de vente estimé (kamas)',
-        'sim_runes_cost': 'Coût des runes',
-        'sim_total_cost': 'Coût total',
-        'sim_profit': 'Bénéfice',
+        'sim_runes_cost': 'Coût des runes :',
+        'sim_total_cost': 'Coût total :',
+        'sim_profit': 'Bénéfice :',
         'sim_unit_price': 'prix unitaire',
         'quality_title': 'Qualité du jet',
         'quality_bad': 'nul',
@@ -340,8 +351,8 @@ LOCALIZED_UI = {
         'rune_hunting_what': 'Transforme une arme en arme de chasse, celle qui ramène de la viande d’un combat.',
         'rune_signature': 'Rune de Signature',
         'rune_signature_what': 'Signe l’objet du nom de son artisan. Elle se met avec les ingrédients à la fabrication, jamais en forgemagie.',
-        'inv_save': 'Sauvegarder dans mon inventaire',
-        'inv_save_smithed': 'Sauvegarder l’objet forgemagé dans mon inventaire',
+        'inv_save': 'Sauvegarder dans mon inventaire :',
+        'inv_save_smithed': 'Sauvegarder l’objet forgemagé dans mon inventaire :',
         'inv_new_folder': 'Nouveau dossier…',
         'inv_saved': 'Enregistré !',
         'search_inventory': 'Chercher dans mon inventaire (charge mes jets sauvegardés)',
@@ -350,7 +361,7 @@ LOCALIZED_UI = {
         'inv_save_copy': 'Enregistrer une nouvelle copie',
         'sim_improve': 'bonus - profite du puits excédentaire pour monter encore cette stat sans risque ; il reste assez de puits en réserve pour la grosse rune',
         'sim_improve_done': 'Il reste du puits : tu peux encore monter %s gratuitement.',
-        'sim_mode_label': 'Mode',
+        'sim_mode_label': 'Mode :',
         'sim_mode_sim': 'Simulation',
         'sim_mode_real': 'Forge réelle',
         'sim_mode_sim_hint': 'L’outil lance les runes et estime les résultats et les pertes à ta place.',
@@ -379,16 +390,18 @@ LOCALIZED_UI = {
         'wb_runes': 'Runas sugeridas',
         'wb_difficulty': 'Riesgo',
         'wb_not_mageable': 'no forjamageable',
-        'wb_add_exo': 'Añadir una característica (over/exo)',
+        'wb_no_rune': 'no forjamageable: ninguna runa para esta característica',
+        'wb_add_exo': 'Añadir una característica (over/exo):',
         'wb_exo_pick': 'Elige una característica',
         'wb_add': 'Añadir',
         'wb_remove': 'Quitar',
-        'total_sink': 'Pozo disponible (tiradas bajo el máximo)',
-        'total_needed': 'Peso total a colocar',
-        'total_balance': 'Balance',
+        'total_sink': 'Pozo disponible (tiradas bajo el máximo):',
+        'total_needed': 'Peso total a colocar:',
+        'total_balance': 'Balance:',
         'verdict_ok': 'Tu plan cabe en el pozo del objeto: con paciencia puede pasar sin overmage.',
         'verdict_over': 'Overmage: tu plan necesita %s de peso más que el pozo del objeto. Espera muchos intentos y características sacrificadas.',
         'verdict_cap': 'Imposible para %s. El peso final de una característica se limita a 101. Si su tirada máxima natural pesa más, esa tirada es el límite.',
+        'verdict_malus': 'Imposible para %s: esta penalización sube hasta %d como máximo. Una penalización se anula, nunca se convierte en bonus, y admite como mucho 101 de peso más allá de su mejor tirada natural.',
         'exo_one_percent': 'Una línea con 30 de peso por encima de la tirada del '
                            'objeto solo pasa con un éxito crítico (~1 %% por '
                            'runa): %(stats)s.',
@@ -413,7 +426,9 @@ LOCALIZED_UI = {
         'how_sink_loss': 'Cuidado: el pozo está ligado a la sesión de forjamagia. Equipar, intercambiar o poner el objeto en venta lo reinicia según la comunidad.',
         'how_disclaimer': 'Ankama nunca publicó la fórmula exacta de éxito; las tasas mostradas aquí son estimaciones de la comunidad.',
         'how_disclaimer_retro': 'Ankama sí publicó el sistema Retro y sus probabilidades, en el devblog de la 1.27. La fórmula que hay detrás nunca se dio, así que las tasas por lanzamiento que muestra el simulador siguen siendo estimaciones.',
-        'how_malus': 'Líneas de penalización: una penalización puede anularse, pero nunca convertirse en bonus, así que su línea se detiene en 0. Una penalización dentro de su rango natural no sirve de pozo; solo lo es una vez empujada más allá de su mejor tirada natural. Un bonus puede vaciarse hasta 0, una penalización solo bajar hasta su mínimo natural.',
+        'how_malus': 'Líneas de penalización: una penalización puede anularse, pero nunca convertirse en bonus, así que su línea se detiene en 0, o en 101 de peso más allá de su mejor tirada natural si ese límite llega antes. Una penalización dentro de su rango natural no sirve de pozo; solo lo es una vez empujada más allá de su mejor tirada natural. Un bonus puede vaciarse hasta 0, una penalización solo bajar hasta su mínimo natural.',
+        'how_malus_half': 'Cada punto de penalización pesa la mitad de un punto de la característica, salvo el último, de -1 a 0, que pesa un punto entero. Las penalizaciones de PA, PM y alcance son la excepción: recuperan un solo punto como máximo, a peso completo, como un exo.',
+        'label': '%s:',
         'odds_title': 'Las probabilidades publicadas por Ankama',
         'odds_intro': 'En Dofus Retro las tasas de éxito no son suposiciones. Ankama documentó el sistema de forjamagia de la 1.27 y puso cifras a seis situaciones. El neutro nunca pasa del 50 % y el éxito crítico nunca baja del 1 % mientras el intento no sea imposible.',
         'odds_source': 'Cifras del devblog de la 1.27, del 18 de mayo de 2009. Esta página apunta a Dofus Retro 1.29, dos versiones después: léelas como la referencia publicada, no como una medida del juego actual.',
@@ -445,13 +460,13 @@ LOCALIZED_UI = {
         'sim_start': 'Iniciar sesión de forja',
         'sim_reset': 'Reiniciar sesión',
         'sim_undo': 'Deshacer el último intento',
-        'sim_sink': 'Pozo actual',
-        'sim_throws': 'Intentos',
-        'sim_criticals': 'Críticos registrados',
+        'sim_sink': 'Pozo actual:',
+        'sim_throws': 'Intentos:',
+        'sim_criticals': 'Críticos registrados:',
         'sim_model': 'modelo',
         'sim_runes_used': 'Runas usadas',
-        'sim_suggested': 'Siguiente runa sugerida',
-        'sim_rune_label': 'Runa',
+        'sim_suggested': 'Siguiente runa sugerida:',
+        'sim_rune_label': 'Runa:',
         'sim_throw': 'Simular intento',
         'sim_record_hint': '¿Forjas en el juego? Registra el resultado real:',
         'sim_sc': 'SC - éxito crítico',
@@ -460,7 +475,7 @@ LOCALIZED_UI = {
         'sim_history': 'Historial',
         'sim_done': '¡Objetivo alcanzado!',
         'sim_no_target': 'Define objetivos por encima de tus tiradas para recibir sugerencias.',
-        'sim_chance': 'Probabilidad de pasar (estimada)',
+        'sim_chance': 'Probabilidad de pasar (estimada):',
         'sim_disclaimer': 'Las probabilidades y pérdidas simuladas son estimaciones de la comunidad; el juego real puede diferir.',
         'sim_now': 'Actual',
         'sim_target': 'Objetivo',
@@ -471,9 +486,9 @@ LOCALIZED_UI = {
         'sim_profit_title': 'Rentabilidad',
         'sim_item_cost': 'Precio de compra del objeto (kamas)',
         'sim_sale_price': 'Precio de venta estimado (kamas)',
-        'sim_runes_cost': 'Coste de las runas',
-        'sim_total_cost': 'Coste total',
-        'sim_profit': 'Beneficio',
+        'sim_runes_cost': 'Coste de las runas:',
+        'sim_total_cost': 'Coste total:',
+        'sim_profit': 'Beneficio:',
         'sim_unit_price': 'precio unitario',
         'quality_title': 'Calidad de la tirada',
         'quality_bad': 'mala',
@@ -494,8 +509,8 @@ LOCALIZED_UI = {
         'rune_hunting_what': 'Convierte un arma en arma de caza, la que trae carne de un combate.',
         'rune_signature': 'Runa de firma',
         'rune_signature_what': 'Firma el objeto con el nombre de su artesano. Se añade con los ingredientes al fabricarlo, nunca en la forjamagia.',
-        'inv_save': 'Guardar en mi inventario',
-        'inv_save_smithed': 'Guardar el objeto forjado en mi inventario',
+        'inv_save': 'Guardar en mi inventario:',
+        'inv_save_smithed': 'Guardar el objeto forjado en mi inventario:',
         'inv_new_folder': 'Nueva carpeta…',
         'inv_saved': '¡Guardado!',
         'search_inventory': 'Buscar en mi inventario (carga mis tiradas guardadas)',
@@ -504,7 +519,7 @@ LOCALIZED_UI = {
         'inv_save_copy': 'Guardar una copia nueva',
         'sim_improve': 'extra - usa el pozo sobrante para subir esta característica sin riesgo; queda pozo reservado para la runa grande',
         'sim_improve_done': 'Queda pozo: aún puedes subir %s gratis.',
-        'sim_mode_label': 'Modo',
+        'sim_mode_label': 'Modo:',
         'sim_mode_sim': 'Simulación',
         'sim_mode_real': 'Forja real',
         'sim_mode_sim_hint': 'La herramienta lanza las runas y estima los resultados y las pérdidas por ti.',
@@ -533,16 +548,18 @@ LOCALIZED_UI = {
         'wb_runes': 'Runas sugeridas',
         'wb_difficulty': 'Risco',
         'wb_not_mageable': 'não forjamageável',
-        'wb_add_exo': 'Adicionar um atributo (over/exo)',
+        'wb_no_rune': 'não forjamageável: nenhuma runa para este atributo',
+        'wb_add_exo': 'Adicionar um atributo (over/exo):',
         'wb_exo_pick': 'Escolha um atributo',
         'wb_add': 'Adicionar',
         'wb_remove': 'Remover',
-        'total_sink': 'Poço disponível (rolagens abaixo do máximo)',
-        'total_needed': 'Peso total a colocar',
-        'total_balance': 'Saldo',
+        'total_sink': 'Poço disponível (rolagens abaixo do máximo):',
+        'total_needed': 'Peso total a colocar:',
+        'total_balance': 'Saldo:',
         'verdict_ok': 'Seu plano cabe no poço do item: com paciência ele pode passar sem overmage.',
         'verdict_over': 'Overmage: seu plano precisa de %s de peso a mais do que o poço do item. Espere muitas tentativas e atributos sacrificados.',
         'verdict_cap': 'Impossível para %s. O peso final de um atributo é limitado a 101. Se a rolagem natural máxima pesar mais, ela é o limite.',
+        'verdict_malus': 'Impossível para %s: esta penalidade sobe até %d no máximo. Uma penalidade pode ser anulada, nunca vira bônus, e aceita no máximo 101 de peso além da sua melhor rolagem natural.',
         'exo_one_percent': 'Uma linha com 30 de peso além da rolagem do item só '
                            'passa com um sucesso crítico (~1%% por runa): '
                            '%(stats)s.',
@@ -567,7 +584,9 @@ LOCALIZED_UI = {
         'how_sink_loss': 'Cuidado: o poço está ligado à sessão de forjamagia. Equipar, trocar ou colocar o item à venda o reinicia, segundo a comunidade.',
         'how_disclaimer': 'A Ankama nunca publicou a fórmula exata de sucesso; as taxas mostradas aqui são estimativas da comunidade.',
         'how_disclaimer_retro': 'A Ankama publicou, sim, o sistema Retro e as suas probabilidades, no devblog da 1.27. A fórmula por trás deles nunca foi dada, por isso as taxas por lançamento mostradas pelo simulador continuam sendo estimativas.',
-        'how_malus': 'Linhas de penalidade: uma penalidade pode ser anulada, mas nunca transformada em bônus, por isso a linha para em 0. Uma penalidade dentro do seu intervalo natural não serve de poço; só se torna um depois de empurrada para além do seu melhor valor natural. Um bônus pode ser esvaziado até 0, uma penalidade só desce até ao seu mínimo natural.',
+        'how_malus': 'Linhas de penalidade: uma penalidade pode ser anulada, mas nunca transformada em bônus, por isso a linha para em 0, ou em 101 de peso além do seu melhor valor natural se esse limite vier antes. Uma penalidade dentro do seu intervalo natural não serve de poço; só se torna um depois de empurrada para além do seu melhor valor natural. Um bônus pode ser esvaziado até 0, uma penalidade só desce até ao seu mínimo natural.',
+        'how_malus_half': 'Cada ponto de penalidade pesa metade de um ponto do atributo, exceto o último, de -1 a 0, que pesa um ponto inteiro. As penalidades de PA, PM e alcance são a exceção: recuperam um único ponto no máximo, com peso total, como um exo.',
+        'label': '%s:',
         'odds_title': 'As probabilidades publicadas pela Ankama',
         'odds_intro': 'No Retro as taxas de sucesso não são suposições. A Ankama documentou o sistema de forjamagia da 1.27 e deu números a seis situações. O neutro nunca passa dos 50 % e o sucesso crítico nunca desce abaixo de 1 % enquanto a tentativa não for impossível.',
         'odds_source': 'Números do devblog da 1.27, de 18 de maio de 2009. Esta página visa o Retro 1.29, duas versões depois: leia-os como a referência publicada, não como uma medição do jogo atual.',
@@ -599,13 +618,13 @@ LOCALIZED_UI = {
         'sim_start': 'Iniciar sessão',
         'sim_reset': 'Reiniciar sessão',
         'sim_undo': 'Desfazer a última tentativa',
-        'sim_sink': 'Poço atual (resíduo)',
-        'sim_throws': 'Tentativas',
-        'sim_criticals': 'Críticos registrados',
+        'sim_sink': 'Poço atual (resíduo):',
+        'sim_throws': 'Tentativas:',
+        'sim_criticals': 'Críticos registrados:',
         'sim_model': 'modelo',
         'sim_runes_used': 'Runas usadas',
-        'sim_suggested': 'Próxima runa sugerida',
-        'sim_rune_label': 'Runa',
+        'sim_suggested': 'Próxima runa sugerida:',
+        'sim_rune_label': 'Runa:',
         'sim_throw': 'Simular tentativa',
         'sim_record_hint': 'Forjando no jogo? Registre o resultado real:',
         'sim_sc': 'SC - sucesso crítico',
@@ -614,7 +633,7 @@ LOCALIZED_UI = {
         'sim_history': 'Histórico',
         'sim_done': 'Meta alcançada!',
         'sim_no_target': 'Defina metas acima das suas rolagens para receber sugestões.',
-        'sim_chance': 'Chance de passar (estimada)',
+        'sim_chance': 'Chance de passar (estimada):',
         'sim_disclaimer': 'As probabilidades e perdas simuladas são estimativas da comunidade; o jogo real pode ser diferente.',
         'sim_now': 'Atual',
         'sim_target': 'Meta',
@@ -625,9 +644,9 @@ LOCALIZED_UI = {
         'sim_profit_title': 'Rentabilidade',
         'sim_item_cost': 'Preço de compra do item (kamas)',
         'sim_sale_price': 'Preço de venda estimado (kamas)',
-        'sim_runes_cost': 'Custo das runas',
-        'sim_total_cost': 'Custo total',
-        'sim_profit': 'Lucro',
+        'sim_runes_cost': 'Custo das runas:',
+        'sim_total_cost': 'Custo total:',
+        'sim_profit': 'Lucro:',
         'sim_unit_price': 'preço unitário',
         'quality_title': 'Qualidade da rolagem',
         'quality_bad': 'ruim',
@@ -648,8 +667,8 @@ LOCALIZED_UI = {
         'rune_hunting_what': 'Transforma uma arma em arma de caça, aquela que traz carne de um combate.',
         'rune_signature': 'Runa de assinatura',
         'rune_signature_what': 'Assina o item com o nome de quem o fabricou. Entra junto com os ingredientes na fabricação, nunca na forjamagia.',
-        'inv_save': 'Salvar no meu inventário',
-        'inv_save_smithed': 'Salvar o item forjado no meu inventário',
+        'inv_save': 'Salvar no meu inventário:',
+        'inv_save_smithed': 'Salvar o item forjado no meu inventário:',
         'inv_new_folder': 'Nova pasta…',
         'inv_saved': 'Salvo!',
         'search_inventory': 'Buscar no meu inventário (carrega minhas rolagens salvas)',
@@ -658,7 +677,7 @@ LOCALIZED_UI = {
         'inv_save_copy': 'Salvar uma nova cópia',
         'sim_improve': 'bônus - use o poço excedente para subir este atributo sem risco; ainda fica poço reservado para a runa grande',
         'sim_improve_done': 'Ainda há poço: você ainda pode subir %s de graça.',
-        'sim_mode_label': 'Modo',
+        'sim_mode_label': 'Modo:',
         'sim_mode_sim': 'Simulação',
         'sim_mode_real': 'Forja real',
         'sim_mode_sim_hint': 'A ferramenta lança as runas e estima os resultados e as perdas para você.',
@@ -687,16 +706,18 @@ LOCALIZED_UI = {
         'wb_runes': 'Vorgeschlagene Runen',
         'wb_difficulty': 'Risiko',
         'wb_not_mageable': 'nicht magbar',
-        'wb_add_exo': 'Wert hinzufügen (Over/Exo)',
+        'wb_no_rune': 'nicht magbar: keine Rune für diesen Wert',
+        'wb_add_exo': 'Wert hinzufügen (Over/Exo):',
         'wb_exo_pick': 'Wert auswählen',
         'wb_add': 'Hinzufügen',
         'wb_remove': 'Entfernen',
-        'total_sink': 'Verfügbare Senke (Würfe unter dem Maximum)',
-        'total_needed': 'Gesamtgewicht zu setzen',
-        'total_balance': 'Bilanz',
+        'total_sink': 'Verfügbare Senke (Würfe unter dem Maximum):',
+        'total_needed': 'Gesamtgewicht zu setzen:',
+        'total_balance': 'Bilanz:',
         'verdict_ok': 'Dein Plan passt in die Senke des Gegenstands: Mit Geduld kann er ohne Overmage gelingen.',
         'verdict_over': 'Overmage: Dein Plan braucht %s Gewicht mehr, als die Senke des Gegenstands hergibt. Rechne mit vielen Versuchen und geopferten Werten.',
         'verdict_cap': 'Für %s nicht möglich. Das Gesamtgewicht eines Werts darf höchstens 101 betragen. Wiegt sein natürlicher Höchstwert mehr, gilt dieser als Grenze.',
+        'verdict_malus': 'Für %s nicht möglich: Dieser Malus steigt höchstens auf %d. Ein Malus lässt sich aufheben, aber nie in einen Bonus verwandeln, und er nimmt höchstens 101 Gewicht über seinen besten natürlichen Wert hinaus auf.',
         'exo_one_percent': 'Eine Zeile mit 30 Gewicht über dem eigenen Wurf des '
                            'Gegenstands gelingt nur mit einem kritischen '
                            'Erfolg (~1%% pro Rune): %(stats)s.',
@@ -722,7 +743,9 @@ LOCALIZED_UI = {
         'how_sink_loss': 'Vorsicht: Die Senke ist an die Schmiedmagie-Sitzung gebunden. Anlegen, Tauschen oder Verkaufen des Gegenstands setzt sie laut Community zurück.',
         'how_disclaimer': 'Ankama hat die genaue Erfolgsformel nie veröffentlicht; die hier gezeigten Raten sind Schätzungen der Community.',
         'how_disclaimer_retro': 'Für Retro hat Ankama das System und seine Wahrscheinlichkeiten sehr wohl veröffentlicht, im Devblog zur 1.27. Die Formel dahinter wurde nie genannt, daher bleiben die Raten pro Wurf im Simulator Schätzungen.',
-        'how_malus': 'Malus-Zeilen: Ein Malus lässt sich aufheben, aber nie in einen Bonus verwandeln: seine Zeile endet bei 0. Ein Malus innerhalb seiner natürlichen Spanne dient nicht als Senke; erst wenn er über seinen besten natürlichen Wert hinausgeschoben wurde, wird er zu einer. Ein Bonus lässt sich bis 0 leeren, ein Malus nur bis zu seinem natürlichen Minimum senken.',
+        'how_malus': 'Malus-Zeilen: Ein Malus lässt sich aufheben, aber nie in einen Bonus verwandeln: seine Zeile endet bei 0, oder bei 101 Gewicht über seinem besten natürlichen Wert, falls diese Grenze früher erreicht ist. Ein Malus innerhalb seiner natürlichen Spanne dient nicht als Senke; erst wenn er über seinen besten natürlichen Wert hinausgeschoben wurde, wird er zu einer. Ein Bonus lässt sich bis 0 leeren, ein Malus nur bis zu seinem natürlichen Minimum senken.',
+        'how_malus_half': 'Jeder Punkt eines Malus wiegt halb so viel wie ein Punkt des Werts, außer dem letzten, von -1 auf 0, der voll zählt. AP-, BP- und Reichweiten-Mali sind die Ausnahme: Sie bekommen höchstens einen Punkt zurück, mit vollem Gewicht, wie ein Exo.',
+        'label': '%s:',
         'odds_title': 'Die von Ankama veröffentlichten Wahrscheinlichkeiten',
         'odds_intro': 'Bei Retro sind die Erfolgsraten keine Vermutung. Ankama hat das Schmiedmagie-System der 1.27 dokumentiert und sechs Situationen beziffert. Neutral übersteigt nie 50 %, und der kritische Erfolg fällt nie unter 1 %, solange der Versuch nicht schlicht unmöglich ist.',
         'odds_source': 'Zahlen aus dem Devblog zur 1.27 vom 18. Mai 2009. Diese Seite zielt auf Retro 1.29, zwei Versionen später: als veröffentlichte Grundlage lesen, nicht als Messung des heutigen Spiels.',
@@ -754,13 +777,13 @@ LOCALIZED_UI = {
         'sim_start': 'Sitzung starten',
         'sim_reset': 'Sitzung zurücksetzen',
         'sim_undo': 'Letzten Wurf rückgängig machen',
-        'sim_sink': 'Aktuelle Senke (Reliquat)',
-        'sim_throws': 'Würfe',
-        'sim_criticals': 'Aufgezeichnete Kritische',
+        'sim_sink': 'Aktuelle Senke (Reliquat):',
+        'sim_throws': 'Würfe:',
+        'sim_criticals': 'Aufgezeichnete Kritische:',
         'sim_model': 'Modell',
         'sim_runes_used': 'Verbrauchte Runen',
-        'sim_suggested': 'Nächste empfohlene Rune',
-        'sim_rune_label': 'Rune',
+        'sim_suggested': 'Nächste empfohlene Rune:',
+        'sim_rune_label': 'Rune:',
         'sim_throw': 'Wurf simulieren',
         'sim_record_hint': 'Du schmiedest im Spiel? Trage stattdessen das echte Ergebnis ein:',
         'sim_sc': 'SC - kritischer Erfolg',
@@ -769,7 +792,7 @@ LOCALIZED_UI = {
         'sim_history': 'Verlauf',
         'sim_done': 'Ziel erreicht!',
         'sim_no_target': 'Setze Ziele über deinen Würfen, um Vorschläge zu erhalten.',
-        'sim_chance': 'Geschätzte Erfolgschance',
+        'sim_chance': 'Geschätzte Erfolgschance:',
         'sim_disclaimer': 'Simulierte Wahrscheinlichkeiten und Verluste sind grobe Community-Schätzungen; das echte Spiel kann abweichen.',
         'sim_now': 'Aktuell',
         'sim_target': 'Ziel',
@@ -780,9 +803,9 @@ LOCALIZED_UI = {
         'sim_profit_title': 'Rentabilität',
         'sim_item_cost': 'Kaufpreis des Gegenstands (Kamas)',
         'sim_sale_price': 'Erwarteter Verkaufspreis (Kamas)',
-        'sim_runes_cost': 'Runenkosten',
-        'sim_total_cost': 'Gesamtkosten',
-        'sim_profit': 'Gewinn',
+        'sim_runes_cost': 'Runenkosten:',
+        'sim_total_cost': 'Gesamtkosten:',
+        'sim_profit': 'Gewinn:',
         'sim_unit_price': 'Stückpreis',
         'quality_title': 'Wurfqualität',
         'quality_bad': 'schlecht',
@@ -803,8 +826,8 @@ LOCALIZED_UI = {
         'rune_hunting_what': 'Macht aus einer Waffe eine Jagdwaffe, mit der man Fleisch aus einem Kampf mitbringt.',
         'rune_signature': 'Signier-Rune',
         'rune_signature_what': 'Versieht den Gegenstand mit dem Namen seines Handwerkers. Sie kommt bei der Herstellung zu den Zutaten, nie in die Schmiedmagie.',
-        'inv_save': 'In meinem Inventar speichern',
-        'inv_save_smithed': 'Den geschmiedeten Gegenstand in meinem Inventar speichern',
+        'inv_save': 'In meinem Inventar speichern:',
+        'inv_save_smithed': 'Den geschmiedeten Gegenstand in meinem Inventar speichern:',
         'inv_new_folder': 'Neuer Ordner…',
         'inv_saved': 'Gespeichert!',
         'search_inventory': 'In meinem Inventar suchen (lädt meine gespeicherten Würfe)',
@@ -813,7 +836,7 @@ LOCALIZED_UI = {
         'inv_save_copy': 'Neue Kopie speichern',
         'sim_improve': 'Bonus - nutze die überschüssige Senke für eine risikofreie Verbesserung; genug Senke bleibt für die große Rune reserviert',
         'sim_improve_done': 'Senke übrig: du kannst %s noch gratis erhöhen.',
-        'sim_mode_label': 'Modus',
+        'sim_mode_label': 'Modus:',
         'sim_mode_sim': 'Simulation',
         'sim_mode_real': 'Echte Schmiede',
         'sim_mode_sim_hint': 'Das Tool wirft die Runen und schätzt die Ergebnisse und Verluste für dich.',
@@ -833,7 +856,7 @@ def _localized_label(label, language):
     if not label:
         return ''
     with translation.override(language):
-        return _(label)
+        return localized_stat_name(label)
 
 
 def _get_stat_icon_url(stat_key):
@@ -894,6 +917,7 @@ def _build_stat_payload(structure, game_version, language):
             'name': _localized_label(stat.name, language),
             'icon': _get_stat_icon_url(stat_key),
             'density': fm_stat['density'],
+            'malus': get_malus_weight(game_version, stat_key),
             'rune': fm_stat['rune'],
             'tiers': [
                 {
@@ -921,9 +945,9 @@ def _build_reference_rows(structure, game_version, language, t):
             continue
         if fm_stat['tiers']:
             rune_cells = [
-                '%s: +%d / %s' % (
-                    _rune_shown_name(game_version, fm_stat['rune'], tier,
-                                     language),
+                '%s +%d / %s' % (
+                    t['label'] % _rune_shown_name(
+                        game_version, fm_stat['rune'], tier, language),
                     bonus,
                     _format_weight(bonus * fm_stat['density']),
                 )
@@ -971,6 +995,7 @@ def _build_transcendence_rows(structure, game_version, language, trans_t):
     by_stat = get_transcendence_by_stat(game_version, language, structure)
     if not by_stat:
         return []
+    label = _ui_text()['label']
     rows = []
     for stat_key in _ordered_fm_stat_keys(structure, get_fm_stats(game_version)):
         entry = by_stat.get(stat_key)
@@ -981,9 +1006,9 @@ def _build_transcendence_rows(structure, game_version, language, trans_t):
             'name': entry['label'],
             'icon_url': _get_stat_icon_url(stat_key),
             'runes': [
-                {'text': '%s: +%d / %s' % (rune['name'], rune['bonus'],
-                                           trans_t['weight_word']
-                                           % _format_weight(rune['weight'])),
+                {'text': '%s +%d / %s' % (label % rune['name'], rune['bonus'],
+                                          trans_t['weight_word']
+                                          % _format_weight(rune['weight'])),
                  'notice': rune['notice']}
                 for rune in entry['runes']
             ],
@@ -1119,7 +1144,7 @@ TRANSCENDENCE_UI = {
 
 DRACORUNE_UI = {
     'en': {
-        'pick': "Rune to apply",
+        'pick': "Rune to apply:",
         'none': "No Dracorune",
         'after': "After the rune",
         'nothing_moves': "No Dracorune changes these lines.",
@@ -1145,7 +1170,7 @@ DRACORUNE_UI = {
         'rule_negative': "Element runes and the %(ivory)s move a negative line too; the %(ebony)s leaves a negative line as it is.",
     },
     'fr': {
-        'pick': "Rune à appliquer",
+        'pick': "Rune à appliquer :",
         'none': "Aucune Dracorune",
         'after': "Après la rune",
         'nothing_moves': "Aucune Dracorune ne change ces lignes.",
@@ -1171,7 +1196,7 @@ DRACORUNE_UI = {
         'rule_negative': "Les runes d’élément et la %(ivory)s déplacent aussi une ligne négative ; la %(ebony)s laisse une ligne négative telle quelle.",
     },
     'es': {
-        'pick': "Runa que aplicar",
+        'pick': "Runa que aplicar:",
         'none': "Ninguna Dracorruna",
         'after': "Tras la runa",
         'nothing_moves': "Ninguna Dracorruna cambia estas líneas.",
@@ -1197,7 +1222,7 @@ DRACORUNE_UI = {
         'rule_negative': "Las runas de elemento y la %(ivory)s también mueven una línea negativa; la %(ebony)s deja una línea negativa como está.",
     },
     'pt': {
-        'pick': "Runa a aplicar",
+        'pick': "Runa a aplicar:",
         'none': "Nenhuma Dracorruna",
         'after': "Após a runa",
         'nothing_moves': "Nenhuma Dracorruna altera estas linhas.",
@@ -1223,7 +1248,7 @@ DRACORUNE_UI = {
         'rule_negative': "As runas de elemento e a %(ivory)s também movem uma linha negativa; a %(ebony)s deixa uma linha negativa como está.",
     },
     'de': {
-        'pick': "Anzuwendende Rune",
+        'pick': "Anzuwendende Rune:",
         'none': "Keine Drachenrune",
         'after': "Nach der Rune",
         'nothing_moves': "Keine Drachenrune ändert diese Zeilen.",
@@ -1335,8 +1360,11 @@ def forgemagie(request):
     one_percent = ', '.join(_one_percent_stat_names(structure, game_version,
                                                     language))
     t = dict(t)
-    for key in ('exo_one_percent', 'how_exo'):
-        t[key] = t[key] % {'stats': one_percent}
+    t['exo_one_percent'] = t['exo_one_percent'] % {'stats': '%s'}
+    t['how_exo'] = t['how_exo'] % {'stats': one_percent}
+
+    if load_malus_weights(game_version):
+        t['how_malus'] += ' ' + t['how_malus_half']
 
     # Retro is the only ruleset with published odds
     documented_odds = [dict(row, label=t['odds_%s' % row['key']])
@@ -1366,9 +1394,10 @@ def forgemagie(request):
         'inventoryUpdateUrl': version_reverse(request, 'inventory_update'),
         't': {
             key: t[key] for key in (
-                'search_no_results', 'item_level', 'wb_not_mageable',
-                'wb_exo_pick', 'wb_remove', 'verdict_ok', 'verdict_over',
-                'verdict_cap', 'exo_one_percent', 'diff_safe', 'diff_likely',
+                'label', 'search_no_results', 'item_level', 'wb_not_mageable', 'wb_no_rune',
+                'wb_exo_pick', 'wb_remove', 'wb_current', 'wb_target',
+                'verdict_ok', 'verdict_over',
+                'verdict_cap', 'verdict_malus', 'exo_one_percent', 'diff_safe', 'diff_likely',
                 'diff_risky', 'diff_hard', 'diff_exo', 'diff_over',
                 'ref_no_rune',
                 'sim_sink', 'sim_throws', 'sim_criticals', 'sim_model',
@@ -1458,21 +1487,29 @@ def name_with_its_branch(structure, item, language):
 def _item_payload(structure, item, language, display_name=None):
     """The JSON shape the workbench expects for a selectable item."""
     type_name = structure.get_type_name_by_id(item.type)
-    stats = []
+    stats = {}
     stat_ranges = getattr(item, 'stat_ranges', {}) or {}
     for stat_id, stat_value in item.stats:
         stat = structure.get_stat_by_id(stat_id)
         if stat is None:
             continue
         low = stat_ranges.get(stat_id, (None, None))[0]
-        stats.append({
+        low = int(round(low)) if low is not None else None
+        value = int(round(stat_value))
+        twin = stats.get(stat.key)
+        if twin is not None:
+            same = None not in (low, twin['min']) and twin['value'] == value
+            twin['min'] = twin['min'] + low if same else None
+            twin['value'] += value
+            continue
+        stats[stat.key] = {
             'key': stat.key,
             'name': _localized_label(stat.name, language),
             'icon': _get_stat_icon_url(stat.key),
-            'value': int(round(stat_value)),
-            'min': int(round(low)) if low is not None else None,
-        })
-    stats.sort(key=lambda entry: STAT_ORDER.get(entry['key'], 9999))
+            'value': value,
+            'min': low,
+        }
+    stats = sorted(stats.values(), key=lambda entry: STAT_ORDER.get(entry['key'], 9999))
     return {
         'id': item.id,
         'name': display_name or name_with_its_branch(structure, item, language),
@@ -1620,7 +1657,7 @@ def forgemagie_items(request):
                           .select_related('folder').order_by('-added_time').iterator(chunk_size=300))
         for row in inventory_rows:
             item = structure.get_item_by_id(row.item_id)
-            if item is None:
+            if item is None or structure.get_type_name_by_id(item.type) not in MAGEABLE_TYPES:
                 continue
             localized_name = structure.get_item_name_in_language(item, language)
             candidate = _normalized_text('%s %s' % (localized_name, item.or_name or ''))
@@ -1639,6 +1676,9 @@ def forgemagie_items(request):
         return JsonResponse({'items': []})
 
     all_types = request.GET.get('all_types') == '1'
+    typed_language = request.GET.get('lang')
+    if typed_language not in dict(OCR_LANGUAGES):
+        typed_language = language
     niveau = _search_level(structure)
     matches = []
     seen_ids = set()
@@ -1649,8 +1689,9 @@ def forgemagie_items(request):
                 continue
             seen_ids.add(item.id)
             localized_name = structure.get_item_name_in_language(item, language)
-            plain_name = _normalized_text(localized_name)
-            candidate = _normalized_text('%s %s' % (localized_name, item.or_name or ''))
+            typed_name = structure.get_item_name_in_language(item, typed_language)
+            plain_name = _normalized_text(typed_name)
+            candidate = _normalized_text('%s %s %s' % (typed_name, localized_name, item.or_name or ''))
             pool.append((plain_name, item, localized_name, type_name))
             if query not in candidate:
                 continue

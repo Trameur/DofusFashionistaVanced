@@ -67,6 +67,9 @@
                     <p class="solver-why-line">{% blocktrans with seconds=closest_seconds %}This is the closest set to your minimums the solver found in {{ seconds }} seconds, with every locked item, forbidden item and item condition kept. It ran out of time before it could prove that no set comes closer.{% endblocktrans %}</p>
                     {% endif %}
                     {% endif %}
+                    {% if only_missed %}
+                    <p class="solver-why-line infeasible-reach">{% if only_missed.maximum %}{% blocktrans with name=only_missed.name value=only_missed.holds|floatformat:"0g" %}The lowest {{ name }} possible is {{ value }}, with your other settings unchanged.{% endblocktrans %}{% else %}{% blocktrans with name=only_missed.name value=only_missed.holds|floatformat:"0g" %}The highest {{ name }} possible is {{ value }}, with your other settings unchanged.{% endblocktrans %}{% endif %}</p>
+                    {% endif %}
                     {% if asked_count %}<p class="solver-why-line infeasible-summary">{% blocktrans count total=asked_count with reached=reached_count %}{{ reached }} of {{ total }} minimum reached{% plural %}{{ reached }} of {{ total }} minimums reached{% endblocktrans %}</p>{% endif %}
                     {% if maximum_count %}<p class="solver-why-line infeasible-summary">{% blocktrans count total=maximum_count with kept=kept_count %}{{ kept }} of {{ total }} maximum kept{% plural %}{{ kept }} of {{ total }} maximums kept{% endblocktrans %}</p>{% endif %}
                     <p class="solver-why-line infeasible-items">{% for item in closest_items %}<span class="solver-why-goal"><img src="{{ item.image_url }}" alt=""> {{ item.name }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</p>
@@ -84,9 +87,9 @@
                             {% for row in rows %}
                             <tr class="infeasible-shortfall-row">
                                 <td class="solver-why-line">{{ row.name }}{% if row.maximum %} <span class="small-explain">{% trans "maximum" %}</span>{% endif %}</td>
-                                <td class="solver-why-line">{% if row.maximum %}&le; {% endif %}{{ row.asked }}</td>
-                                <td class="solver-why-line">{{ row.reached }}</td>
-                                <td class="solver-why-line">{% if row.missing %}<span class="solution-negative-stat-text">{% if row.maximum %}+{% endif %}{{ row.missing }}</span>{% else %}0{% endif %}</td>
+                                <td class="solver-why-line">{% if row.maximum %}&le; {% endif %}{{ row.asked|floatformat:"0g" }}</td>
+                                <td class="solver-why-line">{{ row.reached|floatformat:"0g" }}</td>
+                                <td class="solver-why-line">{% if row.missing %}<span class="solution-negative-stat-text">{% if row.maximum %}+{% endif %}{{ row.missing|floatformat:"0g" }}</span>{% else %}0{% endif %}</td>
                                 <td class="solver-why-line">{% if row.percent is not None %}{{ row.percent }}{% endif %}</td>
                             </tr>
                             {% endfor %}
@@ -137,10 +140,10 @@
                 {% blocktrans %}Try one or more of the following tips and try again:{% endblocktrans %}
                 <ul>
                     {% if max_conflicts %}
-                    <li>{% blocktrans %}Raise these <a href={{mins_link}}>maximums</a> or lower their minimums, as no set can be below its maximum and above its minimum at once:{% endblocktrans %} {% for entry in max_conflicts %}{% if not forloop.first %}, {% endif %}{% stat_name entry.name %} ({% blocktrans with minimum=entry.min maximum=entry.max %}minimum {{ minimum }}, maximum {{ maximum }}{% endblocktrans %}){% endfor %}</li>
+                    <li>{% blocktrans %}Raise these <a href={{mins_link}}>maximums</a> or lower their minimums, as no set can be below its maximum and above its minimum at once:{% endblocktrans %} {% for entry in max_conflicts %}{% if not forloop.first %}, {% endif %}{% stat_name entry.name %} ({% blocktrans with minimum=entry.min|floatformat:"0g" maximum=entry.max|floatformat:"0g" %}minimum {{ minimum }}, maximum {{ maximum }}{% endblocktrans %}){% endfor %}</li>
                     {% endif %}
                     {% if over_cap %}
-                    <li>{% blocktrans %}Lower these <a href={{mins_link}}>minimums</a>, which ask for more than this version can reach:{% endblocktrans %} {% for entry in over_cap %}{% if not forloop.first %}, {% endif %}{% stat_name entry.name %} ({{ entry.max }}){% endfor %}</li>
+                    <li>{% blocktrans %}Lower these <a href={{mins_link}}>minimums</a>, which ask for more than this version can reach:{% endblocktrans %} {% for entry in over_cap %}{% if not forloop.first %}, {% endif %}{% stat_name entry.name %} ({{ entry.max|floatformat:"0g" }}){% endfor %}</li>
                     {% endif %}
                     <li>{% blocktrans %}Remove or lower <a href={{mins_link}}>minimum characteristics</a> and raise their <a href={{weights_link}}>weights</a> instead{% endblocktrans %}</li>
                     <li>{% trans "Check that your minimums suit the character's level: a low level character cannot reach the stats of a level 200 set." %}</li>

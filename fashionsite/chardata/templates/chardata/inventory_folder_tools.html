@@ -1,0 +1,30 @@
+{% load l10n %}
+{% load static_s3 %}
+{% load version_url %}
+<div class="inv-folder-tools" id="inv-folder-tools">
+    <div class="inv-folder-closed">
+        <button type="button" class="button-thin" id="inv-folder-rename" aria-expanded="false"
+                aria-controls="inv-folder-rename-form">{{ t.folder_rename }}</button>
+        <form method="post" action="{% game_url 'inventory_folder_delete' %}"
+              onsubmit="return confirm('{{ t.folder_delete_confirm|escapejs }}');"
+              class="inv-folder-delete">
+            {% csrf_token %}
+            <input type="hidden" name="folder_id" value="{{ selected_folder.id|unlocalize }}">
+            <button class="button-thin" type="submit">{{ t.folder_delete }}</button>
+        </form>
+    </div>
+    <form class="inv-folder-form inv-folder-rename" id="inv-folder-rename-form" method="post"
+          action="{% game_url 'inventory_folder_rename' %}">
+        {% csrf_token %}
+        <input type="hidden" name="folder_id" value="{{ selected_folder.id|unlocalize }}">
+        <input class="pretty-input" type="text" name="name" maxlength="50" required
+               id="inv-folder-new-name" autocomplete="off"
+               value="{{ selected_folder.name }}" aria-label="{{ t.folder_placeholder }}">
+        <div class="inv-folder-actions">
+            <button class="button-thin" type="submit">{{ t.editor_save }}</button>
+            <button class="button-thin" type="button"
+                    id="inv-folder-rename-cancel">{{ t.editor_cancel }}</button>
+        </div>
+    </form>
+</div>
+<script src="{% static "chardata/inventory-folder.js" %}"></script>

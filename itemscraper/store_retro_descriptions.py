@@ -32,8 +32,7 @@ GAME_VERSION = 'retro'
 LANGUAGES = ['en', 'fr', 'es', 'pt', 'de']
 RAW_DIR = os.path.join(CURRENT_DIRECTORY, 'retro_raw')
 
-# Most weapons carry "#1" instead of a description: the client builds their text
-# from the effects. "---" and "..." are the same thing written by hand.
+# Most weapons carry "#1": the client builds their text from the effects. "---" and "..." mean the same.
 PLACEHOLDER = re.compile(r'^[\s#\d.\-]*$')
 
 
@@ -69,8 +68,7 @@ def main():
             item_ids = known.get(raw_id)
             if not description or not item_ids or PLACEHOLDER.match(description):
                 continue
-            # A fed pet is a row of its own, "Bow Meow (+80 Vitality)": same
-            # creature, same description.
+            # A fed pet is a row of its own, "Bow Meow (+80 Vitality)", with the same description
             for item_id in item_ids:
                 cursor.execute(
                     'INSERT OR REPLACE INTO item_descriptions(item, language, description)'

@@ -6,7 +6,7 @@ import threading
 import time
 
 from django.db import connection
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Sum
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -28,11 +28,15 @@ def compute():
     from chardata.models import Char, SolutionCounter
     versions = {}
     chars = (Char.objects.order_by().values('game_version')
-             .annotate(characters=Count('id'),
-                       shared=Count('id', filter=Q(link_shared=True, deleted=False))))
+             .annotate(characters=Count('id')))
     for row in chars:
         versions.setdefault(row['game_version'], [0, 0, 0])
         versions[row['game_version']][0] = int(row['characters'])
+    shared = (Char.objects.order_by()
+              .filter(game_version__in=list(versions), link_shared=True, deleted=False)
+              .exclude(minimal_solution=b'')
+              .values('game_version').annotate(shared=Count('id')))
+    for row in shared:
         versions[row['game_version']][1] = int(row['shared'])
     runs = (SolutionCounter.objects.order_by().values('game_version')
             .annotate(runs=Sum('get_count')))
@@ -125,16 +129,11 @@ def for_template(raw, active_versions):
         if characters or shared or runs:
             per_version.append({
                 'label': label,
-                'characters': f"{characters:,}",
                 'characters_n': characters,
-                'solver_runs': f"{runs:,}",
                 'solver_runs_n': runs,
-                'shared_builds': f"{shared:,}",
                 'shared_builds_n': shared,
             })
-    users = raw['users']
     return {
-        'stat_users': f"{users:,}",
-        'stat_users_n': users,
+        'stat_users_n': raw['users'],
         'stat_per_version': per_version,
     }

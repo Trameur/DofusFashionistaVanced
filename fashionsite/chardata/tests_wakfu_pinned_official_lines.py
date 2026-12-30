@@ -67,7 +67,7 @@ class WakfuPinnedOfficialLinesTests(SimpleTestCase):
         self.assertEqual(self.texts(32106)[1], '1\u202f427 PV')
 
     def test_each_language_groups_its_thousands_with_its_own_separator(self):
-        expected = {'fr': '1\u202f051 PV', 'en': '1,051 HP', 'es': '1.051 PdV',
+        expected = {'fr': '1\u202f051 PV', 'en': '1,051 HP', 'es': '1\xa0051 PdV',
                     'pt': '1.051 PV', 'de': '1,051 HP'}
         for language, text in expected.items():
             health = next(line for line in data.item_detail(31963, language).lines

@@ -1,13 +1,13 @@
 {% load i18n %}
 <div class="sidebar-stats">
-    <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ stat_users }}</span> {% blocktrans count n=stat_users_n %}user{% plural %}users{% endblocktrans %}</div>
+    <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ stat_users_n|floatformat:"0g" }}</span> {% blocktrans count n=stat_users_n %}user{% plural %}users{% endblocktrans %}</div>
     {% for v in stat_per_version %}
     <div class="sidebar-stats-version">
         <div class="sidebar-stats-version-name">{{ v.label }}</div>
-        <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ v.characters }}</span> {% blocktrans count n=v.characters_n %}character created{% plural %}characters created{% endblocktrans %}</div>
+        <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ v.characters_n|floatformat:"0g" }}</span> {% blocktrans count n=v.characters_n %}character created{% plural %}characters created{% endblocktrans %}</div>
         {# Sum of SolutionCounter.get_count; a memoized answer counts too #}
-        <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ v.solver_runs }}</span> {% blocktrans count n=v.solver_runs_n %}solver answer{% plural %}solver answers{% endblocktrans %}</div>
-        <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ v.shared_builds }}</span> {% blocktrans count n=v.shared_builds_n %}shared build{% plural %}shared builds{% endblocktrans %}</div>
+        <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ v.solver_runs_n|floatformat:"0g" }}</span> {% blocktrans count n=v.solver_runs_n %}solver answer{% plural %}solver answers{% endblocktrans %}</div>
+        <div class="sidebar-stats-row"><span class="sidebar-stats-value">{{ v.shared_builds_n|floatformat:"0g" }}</span> {% blocktrans count n=v.shared_builds_n %}shared build{% plural %}shared builds{% endblocktrans %}</div>
     </div>
     {% endfor %}
 </div>

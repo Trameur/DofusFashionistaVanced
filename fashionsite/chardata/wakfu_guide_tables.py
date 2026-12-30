@@ -30,7 +30,7 @@ from fashionistapulp.wakfu_stats import OUT_OF_COMBAT_CAPS
 
 ENGLISH_ONLY_LANGUAGES = ('de',)
 DECIMAL_POINT = ('en',)
-GROUPING = {'en': ',', 'fr': '\u202f'}
+GROUPING = {'en': ',', 'fr': '\u202f', 'es': '\u00a0'}
 SPACED_PERCENT = ('fr', 'de')
 CHARGES_TEXT = 'enchantment.tutorial.global.desc'
 REFUND_TEXT = 'enchantment.tutorial.effects.desc'

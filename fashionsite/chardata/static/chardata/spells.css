@@ -36,6 +36,11 @@ html:not(.fm-modern, .fm-enhanced) .header-cell:has(.select-stack),
 html.fm-enhanced .header-cell:has(.select-stack) {
     padding-bottom: 28px;
 }
+@media (min-width: 601px) {
+    html.fm-enhanced .header-cell:has(.select-stack) {
+        padding-bottom: 44px;
+    }
+}
 .level-number {
     white-space: nowrap;
 }
@@ -115,6 +120,9 @@ html.fm-enhanced .header-cell:has(.select-stack) {
 .filter-button {
     padding-right: 5px;
     padding-left: 5px;
+}
+html.fm-modern #right-buttons .filter-button {
+    vertical-align: middle;
 }
 
 #right-buttons .filter-button[aria-pressed="false"] {
@@ -948,6 +956,11 @@ html.fm-enhanced .best-combo-picker {
         flex: 0 1 auto;
         white-space: normal;
         overflow: visible;
+    }
+    .best-combo-cast-line .best-combo-name {
+        white-space: normal;
+        overflow: visible;
+        overflow-wrap: anywhere;
     }
     .best-combo-ap {
         width: 3.5em;

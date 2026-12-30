@@ -56,7 +56,7 @@ class AGermanEntryUsesTheWordAnkamaUsesTests(SimpleTestCase):
 class ASpanishFaqAnswerTellsTheReaderToRequestAnotherSetTests(SimpleTestCase):
 
     def test_the_weapon_lock_answer_uses_the_button_verb_and_no_stray_capital(self):
-        text = entry('es', 'treat it like any other item, so you don' + chr(0x2019) + 't always get').msgstr
-        self.assertIn('prohibirlas, confeccionar un nuevo set y esperar', text)
+        text = entry('es', 'a weapon is judged on its stats only, like any other item').msgstr
+        self.assertIn('prohíbela y confecciona un nuevo set', text)
         self.assertNotIn('tejer', text)
-        self.assertNotIn('Prohibirlas', text)
+        self.assertNotIn(' Prohíbela', text)

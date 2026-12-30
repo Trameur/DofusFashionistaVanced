@@ -5,6 +5,7 @@
 <label><input type="radio" name="inventory_mode" class="change-modifies-state" value="mixed" {% if inventory_mode == 'mixed' %}checked{% endif %}>{% trans "Encyclopedia items + my inventory" %}</label><br>
 <label><input type="radio" name="inventory_mode" class="change-modifies-state" value="only" {% if inventory_mode == 'only' %}checked{% endif %}>{% trans "Only items from my inventory" %}</label><br><br>
 <select name="inventory_folder" class="change-modifies-state pretty-input">
+    {% if inventory_mode == 'only' and not selected_inventory_folder %}<option value="" selected>{% trans "My Inventory" %}</option>{% endif %}
     {% for folder in inventory_folders %}
     <option value="{{ folder.id }}" {% if folder.id == selected_inventory_folder %}selected{% endif %}>{{ folder.name }} ({{ folder.count }})</option>
     {% endfor %}

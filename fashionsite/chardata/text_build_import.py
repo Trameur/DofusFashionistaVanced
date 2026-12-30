@@ -67,7 +67,7 @@ LANGUES = ('en', 'fr', 'es', 'pt', 'de')
 
 
 class _NomsExacts(dict):
-    """The first match as before, and the other pieces with the same name in this language."""
+    """The first match, and the other pieces with the same name in this language."""
 
     def __init__(self):
         super().__init__()
@@ -128,7 +128,7 @@ def _entree_exacte(requete, index, language):
 
 
 def _mots_traduits(msgids):
-    """The msgids and their translations in the five languages, longest first."""
+    """The msgids and their translations in the five languages, longest first so none is hidden by a shorter one."""
     from django.utils.translation import gettext, override
     mots = set()
     for msgid in msgids:
@@ -140,7 +140,6 @@ def _mots_traduits(msgids):
                 mot = gettext(msgid)
                 if mot:
                     mots.add(mot)
-    # Longest first so a word inside another one does not win
     return sorted(mots, key=len, reverse=True)
 
 
@@ -155,7 +154,6 @@ _SECOND_SLOT = re.compile(r'[^\W\d_]+ ?2 ?:')
 
 
 def _mots_de_niveau():
-    """The header's "lvl" word in the five languages."""
     return _mots_traduits(['lvl'])
 
 
@@ -264,7 +262,7 @@ _ENTETE = re.compile(
 
 _CLASSE_PAR_NOM = _classes_par_nom()
 
-# Version labels are not translated; experimental versions are never reader-facing
+# Version labels are not translated, and experimental versions have none
 _VERSION_PAR_LIBELLE = {
     GAME_VERSIONS[cle].label.lower(): cle
     for cle in version_keys()
@@ -272,7 +270,7 @@ _VERSION_PAR_LIBELLE = {
 
 
 def _lit_entete(ligne):
-    """The header match of a line, past a build name that ends like one: "Old - Iop lvl 100 - Cra lvl 200 - Retro"."""
+    """The header match of a line, read past a build name that ends like one: "Old - Iop lvl 100 - Cra lvl 200"."""
     premier = m = _ENTETE.search(ligne)
     while m:
         libelle = (m.group(3) or '').lower()
@@ -485,7 +483,7 @@ def _noms_des_panoplies(structure, portes=None):
 
 
 def _en_minuscules(textes):
-    """The words written in lowercase, so not the names the texts quote."""
+    """The words written in lowercase, which are not the names the texts quote."""
     return {mot for texte in textes
             for mot in mots(' '.join(m for m in texte.split() if m.islower()))}
 
@@ -540,7 +538,6 @@ def elements_in_a_name(name, char_class, game_version):
 
 
 class _Lecteur:
-    """Turns one line or piece of a line into pool entries."""
 
     def __init__(self, structure, game_version, pool, index, langue):
         self.structure = structure
@@ -555,7 +552,7 @@ class _Lecteur:
         self._loose_searches = 0
 
     def peut_etre_un_nom(self, texte):
-        """False for a tooltip's level line or a line longer than any name, OCR noise."""
+        """False for a tooltip's level line or a line longer than any name."""
         requete = _normalized_text(texte)
         return (len(requete.split()) <= self.mots_max + 2
                 and not _entete_infobulle().search(requete))
@@ -606,7 +603,7 @@ class _Lecteur:
         return self._panoplies.get(_nom_nu(texte))
 
     def nomme_sa_panoplie(self, texte, item_id):
-        """True when the line names the set the item belongs to, as a tooltip does under its name."""
+        """True when the line names the item's set, as a tooltip does under its name."""
         panoplie = self._panoplie_nommee(texte)
         return panoplie is not None and item_id in panoplie.items
 
@@ -648,7 +645,7 @@ class _Lecteur:
         return set() if ':' in nu or slots_before(nu) else self.types_dits(nu)
 
     def deux_couleurs(self, couleur, voisin, entree=None, avant=False):
-        """(True when a mount joins the short Dofus name to the piece beside it, the entry of that mount or None)."""
+        """(True when a mount joins the short Dofus name to the piece beside it, that mount's entry or None)."""
         if entree is not None and entree[3] != 'Pet' or not self.is_a_dofus(couleur):
             return False, None
         joint, item_id = self._index_des_mots().deux_couleurs(
@@ -665,7 +662,6 @@ class _Lecteur:
         return lu
 
     def names_pieces(self, texte):
-        """True when the text is an item name or holds pieces."""
         return self.exacte(texte, MIN_NOM_SEUL) is not None or bool(self.morceaux(texte)[0])
 
     def ends_with_a_piece(self, ligne, entete):
@@ -728,10 +724,7 @@ class _Lecteur:
         return self.deux_noms(texte)
 
     def morceaux(self, ligne, dofus=True):
-        """([(piece, entry, approximate)], [unread pieces]) for a line of several pieces.
-
-        dofus: False under a slot word that keeps the short names of the Dofus out.
-        """
+        """([(piece, entry, approximate)], [unread pieces]) of a line; dofus=False keeps the short Dofus names out."""
         morceaux = self._coupes(ligne)
         if len(morceaux) < 2 and (not morceaux or self.exacte(morceaux[0]) is None):
             return [], []
@@ -768,7 +761,7 @@ class _Lecteur:
         return lus, non_lus
 
     def _coupes(self, ligne):
-        """The pieces of a line; a name that holds a separator, "King Ping - Krone", stays whole, less the words before it."""
+        """The pieces of a line; a name holding a separator, "King Ping - Krone", stays whole."""
         coupures = list(_SEPARATEURS.finditer(ligne))
         coupes = []
         debut = None
@@ -803,7 +796,7 @@ def is_gift_code(text):
 
 
 def _liens_du_chat(ligne):
-    """[(name, how many times the line gave it before)] of a line of chat links, the line alone otherwise."""
+    """[(name, times the line gave it before)] of a line of chat links, the line alone otherwise."""
     liens = list(_LIEN_DU_CHAT.finditer(ligne))
     if not liens:
         return [(ligne, 0)]
@@ -816,7 +809,7 @@ def _liens_du_chat(ligne):
 
 
 def _proof_sentences():
-    """The sentences on the search that a copied build ends with, in the five languages."""
+    """The sentences on the search that end a copied build, in the five languages."""
     phrases = _mots_traduits([
         'Proven optimum. The solver checked that no other legal combination scores higher on '
         'your criteria.',
@@ -917,7 +910,7 @@ def _room(game_version):
 
 
 def _too_many(slots, item_ids, game_version):
-    """The indexes to drop so the pieces fit the build, the last ones of the slots already full."""
+    """The indexes to drop so the pieces fit the build, the last ones of the full slots."""
     room = _room(game_version)
     worn = collections.Counter()
     beyond = []
@@ -961,7 +954,7 @@ def _filled_again(pieces, start, room):
 
 
 def _starts_another_piece(ligne, types, type_name):
-    """True for a line like "Hat: ???" that says a slot and names something, under a piece it cannot be about."""
+    """True for a line like "Hat: ???", which names something the piece above cannot be."""
     nu = undressed(ligne)
     reste = ligne.partition(':')[2].strip() or slots_before(nu) and after_slot_word(nu)[1]
     if not types or not reste:
@@ -985,7 +978,7 @@ def _accord_des_jets(structure, item, jets):
 
 
 def _departage(structure, candidats, texte, types, suite, lexique, niveau):
-    """Narrow a shared name only on evidence, keeping catalogue order on a tie."""
+    """Narrows a shared name only on evidence, keeping catalogue order on a tie."""
     type_dit = slot_in_brackets(texte)
     if type_dit:
         types = {type_dit}
@@ -1020,7 +1013,7 @@ def _departage(structure, candidats, texte, types, suite, lexique, niveau):
 
 
 def read_items(text, game_version, language):
-    """Read a build from pasted text."""
+    """Reads a build from pasted text."""
     structure = get_structure(game_version)
 
     item_ids = []
@@ -1048,7 +1041,6 @@ def read_items(text, game_version, language):
     numerotees = [(partie, deja, bloc, numero) for ligne, deja, bloc, numero in numerotees
                   for partie in (_one_rune_a_line(ligne, lecteur) if '|' in ligne else [ligne])]
 
-    # Item the next roll lines belong to, until the next item name
     courante = None
     jets_orphelins = 0
     closest_searches = 0
@@ -1124,7 +1116,7 @@ def read_items(text, game_version, language):
                    and _can_be_worn_twice(structure, item, type_name, game_version))
 
     def _pose_la_rune():
-        """Give the rune written after the last piece of a line to that piece."""
+        """Gives the rune written after the last piece of a line to that piece."""
         if rune is not None and len(matched) > pieces_avant:
             matched[-1]['extras']['transcendence'] = rune
         elif rune is not None:
@@ -1403,11 +1395,10 @@ def read_items(text, game_version, language):
         'char_level': char_level or niveau_du_titre,
         'base_points': points,
         'base_scrolled': parchos,
-        # {exo option: count} from the export's Exos line, None without one
+        # {exo option: count} of the export's Exos line, or None
         'exo_options': exos,
-        # Name in our export's header, None without one
+        # Name in our export's header, or None
         'name': nom_lu,
-        # Elements its title or that name says, an empty set without one
         'elements': elements,
         'gender': autour.get('gender'),
         'temporix': autour.get('temporix', False),

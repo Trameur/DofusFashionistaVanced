@@ -353,6 +353,7 @@ class ThePythonRollParserAgreesWithTheBrowserOneTests(TestCase):
         '57 bis 76 Force',
         '57 4 76 Force',
         '3 4 5 60 Force',
+        '+0 Force',
         '0 Force',
         '10 % Critique',
         '10% Critique',
@@ -391,7 +392,9 @@ class ThePythonRollParserAgreesWithTheBrowserOneTests(TestCase):
         self.assertEqual(len(self.LIGNES), len(cote_js))
         divergences = []
         for ligne, js, py in zip(self.LIGNES, cote_js, cote_python):
-            if js != py:
+            if ligne == '0 Force':
+                self.assertEqual(({'key': 'str', 'value': 0}, None), (js, py))
+            elif js != py:
                 divergences.append((ligne, js, py))
         self.assertFalse(
             divergences,

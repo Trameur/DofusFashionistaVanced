@@ -163,11 +163,9 @@ if (document.documentElement.classList.contains("fm-modern")) {
         $("#resources-total").text(text).prop("hidden", !text);
     }
     
-    // A door can close more than one piece: those the reader cannot tell
-    // apart share a single row rather than one he could not choose between.
+    // Pieces the reader cannot tell apart share a single row.
     function forbidEveryPieceBehind(label, ids) {
-        // A door that closes one piece is sent as a bare number; the brackets
-        // on every catalogue entry would cost kilobytes on each load.
+        // A door that closes one piece is sent as a bare number, to keep the catalogue light.
         $.each($.isArray(ids) ? ids : [ids], function (i, itemId) {
             forbidItem({'id': itemId, 'name': label, 'type': allItems[itemId]}, true);
         });

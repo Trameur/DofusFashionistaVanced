@@ -349,10 +349,13 @@ def _choices_json(choices):
             'aptitudes': choices.aptitudes}
 
 
-def _editor_choices(structure, choices):
-    return choices._replace(aptitudes={
-        ident: points for ident, points in choices.aptitudes.items()
-        if ident in structure.aptitude_abilities})
+def _editor_choices(structure, snap, choices):
+    worn = wakfu_enchant.worn_items(structure, snap)
+    return choices._replace(
+        runes={position: sockets[:wakfu_runes.sockets_of(worn[position])]
+               for position, sockets in choices.runes.items() if position in worn},
+        aptitudes={ident: points for ident, points in choices.aptitudes.items()
+                   if ident in structure.aptitude_abilities})
 
 
 def editor_context(char):
@@ -363,7 +366,7 @@ def editor_context(char):
     structure = get_structure(data.GAME_VERSION)
     texts = _texts(data._stamp(), _game_language())
     names = _worn_names(structure, snap)
-    choices = _editor_choices(structure, wakfu_enchant.choices_of(char, snap))
+    choices = _editor_choices(structure, snap, wakfu_enchant.choices_of(char, snap))
     return {
         'lang': _game_text_lang(),
         'title': texts.characteristics,
@@ -437,7 +440,7 @@ def enchant_reset(request, char_id):
         request, char_id, lambda _structure, held, _payload: wakfu_enchant.solver_choices(held))
     if error is not None:
         return error
-    choices = _editor_choices(structure, choices)
+    choices = _editor_choices(structure, snap, choices)
     try:
         wakfu_enchant.reset(char, snap)
     except wakfu_enchant.StaleResult:

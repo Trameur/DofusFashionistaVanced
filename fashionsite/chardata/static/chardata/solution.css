@@ -95,7 +95,8 @@
 .solution-item-source {
     font-size: 12px;
     opacity: 0.75;
-    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
 }
 
 /* what the whole set costs to assemble, above the item cards */
@@ -466,6 +467,11 @@ button.item-exchange-name {
     text-decoration: none;
 }
 
+html:not(.fm-modern, .fm-enhanced) .fm-sol-rerun-row > a,
+html.fm-enhanced .fm-sol-rerun-row > a {
+    display: inline-block;
+}
+
 .solution-history-panel-header {
     margin-bottom: 6px;
 }
@@ -706,6 +712,12 @@ button.item-exchange-name {
     html:not(.fm-modern, .fm-enhanced) .solution-history-actions,
     html.fm-enhanced .solution-history-actions {
         grid-area: 2 / 2;
+    }
+}
+
+@media (min-width: 901px) and (max-width: 1199px) {
+    html.fm-enhanced .solution-history-actions {
+        grid-area: 3 / 1 / auto / span 2;
     }
 }
 

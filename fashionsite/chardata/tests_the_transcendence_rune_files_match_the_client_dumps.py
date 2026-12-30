@@ -55,6 +55,8 @@ class TranscendenceRuneFilesMatchTheirDumpsTests(SimpleTestCase):
         self.assertEqual(len(table['runes']), table['count'])
         self.assertEqual(table['runes'], _extract(folder))
         self._check_density(table, folder)
+        self.assertEqual(table['malus_weights'],
+                         itemscraper_module('store_transcendence_runes').malus_weights(folder))
 
     def _check_density(self, table, folder):
         module = itemscraper_module('store_transcendence_runes')

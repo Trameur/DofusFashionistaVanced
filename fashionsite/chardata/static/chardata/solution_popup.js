@@ -198,8 +198,7 @@ function setPopUpDivSize(windowname, top, width) {
         return;
     }
     popUpDiv.style.top = top + 'px';
-    // left:0 is the left of the positioned ancestor, not of the screen, so
-    // measure there first and move by the difference.
+    // left:0 is that of the positioned ancestor, not of the screen: measure there, then move by the difference.
     popUpDiv.style.left = '0px';
     var box = popUpDiv.getBoundingClientRect();
     var wanted = Math.max(10, Math.round((width - box.width) / 2));
@@ -719,8 +718,7 @@ function normalizeStatLineText(text) {
     if (!text) {
         return text;
     }
-    // Ensure there is a space between a leading icon glyph and numeric value.
-    return text.replace(/^([^\w\s<])(\d)/u, '$1 $2');
+    return text.replace(/^([^\w\s<+-])(\d)/u, '$1 $2');
 }
 
 function setConditionLines(item) {
@@ -831,6 +829,10 @@ function populateItems(items, violations, char_id, searchTerm, slot, differences
     });
 }
 
+function popupFigure(value) {
+    return (window.groupedFigure || String)(value);
+}
+
 function createWeaponHitDescription(weaponInfo, item){
     var info = weaponInfo[popupRowKey(item)];
     string = '';
@@ -852,7 +854,7 @@ function createWeaponHitDescription(weaponInfo, item){
     if ((document.documentElement.lang || 'en').indexOf('en') !== 0) {
         rating = String(rating).replace('.', ',');
     }
-    string += ' <b>' + rating + '</b>.';
+    string += ' <b>' + popupFigure(rating) + '</b>.';
     string += '<br>';
     if (info.min_noncrit_dam > 0) {
         string += gettext('With the current set this weapon would hit ');
@@ -880,18 +882,18 @@ function createWeaponHitDescription(weaponInfo, item){
     if (minCritDam) {
         transDamString = gettext("from <b> %(minNonCrit)s </b> to <b> %(maxNoncritDam)s </b> on a normal hit, and from <b> %(minCritDam)s </b> to <b> %(maxCritDam)s </b> on a critical hit.");
         d = {
-            minNonCrit: minNoncritDam,
-            maxNoncritDam: maxNoncritDam,
-            minCritDam: minCritDam,
-            maxCritDam: maxCritDam
+            minNonCrit: popupFigure(minNoncritDam),
+            maxNoncritDam: popupFigure(maxNoncritDam),
+            minCritDam: popupFigure(minCritDam),
+            maxCritDam: popupFigure(maxCritDam)
         };
         string += interpolate(transDamString, d, true);
     } else {
     
         transDamString = gettext("from <b> %(minNonCrit)s </b> to <b> %(maxNoncritDam)s </b> on a normal hit.");
         d = {
-            minNonCrit: minNoncritDam,
-            maxNoncritDam: maxNoncritDam
+            minNonCrit: popupFigure(minNoncritDam),
+            maxNoncritDam: popupFigure(maxNoncritDam)
         };
         string += interpolate(transDamString, d, true);
     }

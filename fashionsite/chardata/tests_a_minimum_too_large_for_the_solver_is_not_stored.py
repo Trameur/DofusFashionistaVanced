@@ -4,8 +4,9 @@ import io
 import os
 import re
 
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
+from chardata import tests_a_failed_theme_or_swap_box_change_is_said as scripts
 from chardata.min_stats import get_min_stats_digested
 from chardata.models import Char
 from chardata.setup_edits import touched_fields
@@ -30,6 +31,43 @@ class TheLimitIsTheOneTheMinimumBoxesDeclareTests(TestCase):
         declared = re.findall(r'wm-min-input" step="1" min="(-?\d+)"', source)
         self.assertEqual(2, len(declared))
         self.assertEqual({str(-MINIMUM_LIMIT)}, set(declared))
+
+    def test_a_minimum_box_without_a_cap_of_its_own_declares_the_upper_bound(self):
+        rows = io.open(ROW, encoding='utf-8').read()
+        self.assertEqual(2, rows.count('{%% else %%} max="%d"{%% endif %%}' % MINIMUM_LIMIT))
+        block = io.open(os.path.join(os.path.dirname(ROW), 'weights_minimums_block.html'), encoding='utf-8').read()
+        boxes = [line for line in block.splitlines() if 'wm-min-input' in line]
+        self.assertTrue(boxes)
+        for line in boxes:
+            self.assertEqual(line.count('min="%d"' % -MINIMUM_LIMIT), line.count('max="%d"' % MINIMUM_LIMIT))
+
+
+class TheLiveCapsKeepTheUpperBoundTests(SimpleTestCase):
+
+    _node = scripts.FailedChangeTests._node
+
+    def test_a_box_that_loses_its_cap_goes_back_to_the_general_bound(self):
+        source = scripts._read('static', 'chardata', 'weights_minimums.js')
+        self.assertEqual({'ap': 12, 'vit': MINIMUM_LIMIT}, self._node("""
+            var boxes = ['ap', 'vit'].map(function(key) { return {key: key, min: '%d', max: '7'}; });
+            function rowOf(box) { return {attr: function() { return box.key; }, toggleClass: function() {}}; }
+            function $(target) {
+                if (typeof target === 'string') return {each: function(fn) {
+                    if (target === '.wm-min-input') boxes.forEach(function(box) { fn.call(box); });
+                }};
+                return {
+                    val: function() { return ''; },
+                    removeAttr: function(name) { target[name] = null; },
+                    attr: function(name, value) {
+                        if (value === undefined) return target[name];
+                        target[name] = value;
+                    }
+                };
+            }
+        """ % -MINIMUM_LIMIT + scripts._function(source, 'refreshCaps') + """
+            refreshCaps({ap: 12});
+            console.log(JSON.stringify({ap: boxes[0].max, vit: boxes[1].max}));
+        """))
 
 
 class AMinimumOutsideTheLimitIsNotStoredTests(TouchedDoors, TestCase):

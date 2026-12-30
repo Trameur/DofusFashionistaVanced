@@ -41,7 +41,7 @@ def localized_stat_name(name, game_version=None):
 
 COUNTED_STAT_NAMES = frozenset((
     'Summon', 'Summons', 'Heals', 'Damage', 'Neutral Damage', 'Earth Damage',
-    'Fire Damage', 'Water Damage', 'Air Damage',
+    'Fire Damage', 'Water Damage', 'Air Damage', 'Critical Hits',
 ))
 
 
@@ -50,6 +50,10 @@ def singular_stat_label(name, count):
     if name in COUNTED_STAT_NAMES and abs(count) == 1:
         return pgettext('one', name)
     return None
+
+
+def value_with_label(value, label):
+    return '%s%s%s' % (value, '' if label.startswith('%') else ' ', label)
 
 
 def stat_label_for_count(name, count, game_version=None):

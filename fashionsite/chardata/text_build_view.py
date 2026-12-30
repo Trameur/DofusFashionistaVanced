@@ -65,12 +65,10 @@ NIVEAU_PAR_DEFAUT = 200
 # A line that is only an address; a link inside a sentence is text.
 _LIEN_AVEC_SCHEME = re.compile(r'^(?:https?://\S+|www\.\S+)$', re.I)
 
-# A bare line's domain shape: a host, optionally followed by a path.
 _FORME_HOTE_NU = re.compile(
     r'^(?P<hote>(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})'
     r'(?P<chemin>[/?#]\S*)?$', re.I)
 
-# Every host a reader answers to, lowercase, short links included.
 _HOTES_CONNUS = (set(dofusbook_import.HOSTS) | set(dofusbook_import.SHORT_HOSTS)
                  | set(dofusbook_import.STUFFER_HOSTS)
                  | set(dofusbook_import.ROXX_HOSTS)
@@ -171,7 +169,7 @@ def _se_lit(lien):
 
 
 def lien_dans_le_lien(lien):
-    """The first readable link wrapped, percent-encoded or not, inside a link from another site, or None; the wrapper is never fetched."""
+    """The first readable link wrapped, percent-encoded or not, in another site's link, or None; nothing is fetched."""
     texte = lien
     for _passe in range(_DECODAGES_MAX + 1):
         for trouve in _LIEN_DEDANS.finditer(texte, 1):
@@ -246,7 +244,7 @@ def _host_of_link(link):
 
 
 def _site_name(link):
-    """The site behind a link we cannot read, subdomains dropped, or '' when it has no public name."""
+    """The site of a link we cannot read, subdomains dropped, or '' when it has no public name."""
     host = _host_of_link(link)
     if len(host) > _DNS_MAX_LENGTH or not _DOMAIN.match(host):
         return ''
@@ -264,7 +262,7 @@ def _site_name(link):
 
 
 def _import_source(lisibles, illisibles, link_failed, from_screenshot):
-    """(source, host) of one paste: its first readable link, else its first unknown site, else its text."""
+    """(source, host) of a paste: its first readable link, else its first unknown site, else its text."""
     if lisibles:
         return ('link_failed' if link_failed else 'link',
                 (fashionista_link_import.SITE
@@ -293,7 +291,7 @@ def _add_one(day, version, source, host, field):
 
 
 def _count_import(day, version, source, field):
-    """Add one to `field`, attempts or imported, for (source, host); False when the database refused, never raised."""
+    """Adds one to `field`, attempts or imported, for (source, host); False when the database refused, never raises."""
     # A savepoint only inside a transaction: in autocommit a lost insert race frees its lock at once
     garde = (transaction.atomic() if transaction.get_connection().in_atomic_block
              else contextlib.nullcontext())
@@ -320,7 +318,7 @@ def _paste_key(request, page_version, texte):
 
 
 def _count_attempt(request, page_version, texte, version, source, capture=None):
-    """Count the paste unless this visitor sent it lately: (token its confirm step carries or '', attempt id or None, new)."""
+    """Counts the paste unless this visitor sent it lately: (confirm token or '', attempt id or None, new)."""
     cle = _paste_key(request, page_version, texte)
     try:
         tentative = import_capture.recent(cle, ATTEMPT_SECONDS)
@@ -356,7 +354,7 @@ def _jeton_lu(jeton):
 
 
 def _count_confirmed(jeton):
-    """One import for the preview that issued the token, on that preview's day, whichever worker confirms it first."""
+    """Counts one import, on the preview's day, whichever worker confirms it first."""
     lu = _jeton_lu(jeton)
     if lu is None:
         return
@@ -375,7 +373,7 @@ def _count_confirmed(jeton):
 
 
 def _build_deja_fait(request, jeton, formulaire):
-    """The build a first confirm of that preview already made for this visitor with the class and level posted again, or None."""
+    """The build a first confirm of that preview already made for this visitor at that class and level, or None."""
     lu = _jeton_lu(jeton) if jeton else None
     if lu is None:
         return None
@@ -416,7 +414,7 @@ def _parchos_non_dits(parchos, complet):
 
 
 def _ecrit_les_caracteristiques(char, points, parchos, complet=False):
-    """Write spent points and scrolls; a scroll the source does not state stays as create_build set it."""
+    """Writes spent points and scrolls; a scroll the source does not state stays as create_build set it."""
     if not points and not parchos and not complet:
         return
     plafond = max_scroll_for_version(char.game_version, char.level)
@@ -425,7 +423,6 @@ def _ecrit_les_caracteristiques(char, points, parchos, complet=False):
         dit = complet or nom in parchos
         if not depenses and not dit:
             continue
-        # create_build already made one row per stat
         ligne, _neuve = CharBaseStats.objects.get_or_create(
             char=char, stat=nom,
             defaults={'total_value': 0, 'scrolled_value': 0})
@@ -505,7 +502,7 @@ def _with_its_limit(structure, roll):
 
 
 def _nom_de_leur_code(structure, code, count=0):
-    """Their stat code in the reader's language, in the singular for a count of one, or the code itself when unknown."""
+    """Their stat code in the reader's language, or the code itself when unknown."""
     from chardata.dofusbook_import import FM_CODES
     stat = structure.get_stat_by_key(FM_CODES.get(code) or '')
     if stat is None:
@@ -513,7 +510,6 @@ def _nom_de_leur_code(structure, code, count=0):
     return stat_label_for_count(stat.name, count, structure.game_version)
 
 
-# Exo options a link sets, with the word the page shows
 _EXOS = (('ap_exo', 'AP'), ('mp_exo', 'MP'), ('range_exo', 'Range'))
 
 
@@ -621,7 +617,7 @@ def text_build(request):
 
 
 def _garde_les_captures(request, tentative):
-    """Keep on the attempt the screenshots sent with this very post, when the reader ticked the box."""
+    """Keeps on the attempt the screenshots sent with this post, when the reader ticked the box."""
     envoyees = request.FILES.getlist('shot')
     if (not tentative or not envoyees or request.POST.get('shot_consent') != '1'
             or not import_capture.keeps_content()):
@@ -711,7 +707,7 @@ def _lis_le_lien(request, url):
 
 
 def _second_rings(from_text, item_ids, version):
-    """The rings the text gives twice and the build once, to place last so none takes the slot of another ring."""
+    """Rings the text gives twice and the build once, placed last so none takes the slot of another ring."""
     structure = get_structure(version)
     second = []
     for item_id in dict.fromkeys(from_text):
@@ -724,7 +720,7 @@ def _second_rings(from_text, item_ids, version):
 
 
 def _resume(lu, item_ids, laissees, build, lien_a_nous_laisse):
-    """What the reader made of a paste, in counts: what the failures page shows next to it."""
+    """What the reader made of a paste, in counts, for the failures page."""
     resume = {
         'items': len(item_ids),
         'from_link': len(build['item_ids']) if build else 0,
@@ -772,7 +768,7 @@ def _no_wearable_piece(request, text, version, action, form, names):
 
 
 def _lis(request, texte, version_page, formulaire, action=None):
-    """Read a paste; formulaire holds the confirm step's fields, empty for a preview only."""
+    """Reads a paste; formulaire holds the confirm step's fields, empty for a preview only."""
     from_screenshot = formulaire.get('used_screenshot') == '1'
     counted = request.method != 'HEAD' and not looks_like_a_robot(request)
 
@@ -783,7 +779,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
     if deja is not None:
         return HttpResponseRedirect(_solution_path(deja))
 
-    # 1. A sent build, or the first readable link, decides the version
+    # A sent build, or the first readable link, decides the version
     envoye = fashionista_build.looks_sent(texte)
     lu = None
     build = None
@@ -863,7 +859,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
         build = link_build_in(build, version_page, get_supported_language())
     version = build['game_version'] if build else version_page
 
-    # 2. The text, in the link's version or else the page's
+    # The text, in the link's version or else the page's
     if lu is None or version != version_page:
         lu = read_items(reste, version, get_supported_language())
     annoncee = lu['stated_version']
@@ -873,7 +869,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
                             summary={'stated_version': annoncee})
         return _autre_jeu(request, texte, annoncee, version, action, formulaire)
 
-    # 3. Link items first, then text items, no duplicates
+    # Link items first, then text items, no duplicates
     ids_du_lien = list(build['item_ids']) if build else []
     item_ids = list(ids_du_lien)
     for item_id in lu['item_ids']:
@@ -917,13 +913,12 @@ def _lis(request, texte, version_page, formulaire, action=None):
     char_class = formulaire.get('char_class') or ''
     if not char_class and lu['char_class'] in offered:
         char_class = lu['char_class']
-    # A link's class, when it names exactly one
     if not char_class and build and build.get('char_class') in offered:
         char_class = build['char_class']
     niveau_lu = lu['char_level'] or (build['level'] if build else None)
     niveau = safe_int(formulaire.get('level'), niveau_lu or NIVEAU_PAR_DEFAUT)
 
-    # Base stats: the link's first, the text's on top
+    # The link's base stats first, the text's on top
     points = dict(build.get('base_points') or {}) if build else {}
     parchos = dict(build.get('base_scrolled') or {}) if build else {}
     complet = bool(build and build.get('base_stats_complete'))
@@ -949,7 +944,6 @@ def _lis(request, texte, version_page, formulaire, action=None):
         langue = get_supported_language()
         pieces_du_lien, overrides_du_lien, refuses_du_lien = _pieces_du_lien(
             build, structure, version)
-        # Pieces whose link forgemagie we do not carry
         sans_fm = []
         for item_id in build.get('fm_not_carried') or []:
             item = structure.get_item_by_id(item_id)
@@ -989,7 +983,7 @@ def _lis(request, texte, version_page, formulaire, action=None):
                 lien['dracorunes_unread'] = dracorune_import.item_names(
                     illisibles_runes, version, langue)
 
-    # Rolls: the link's first, the text's on top for the same piece
+    # The link's rolls first, the text's on top for the same piece
     overrides = {}
     for source in (overrides_du_lien, lu['overrides']):
         for item_id, par_piece in source.items():

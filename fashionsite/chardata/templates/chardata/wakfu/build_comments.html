@@ -1,5 +1,7 @@
-{% load i18n %}{% load l10n %}{% load static %}{% load version_url %}{% if link_shared %}
-<section class="brown-box wakfu-panel wakfu-comments" id="comments">
+{% load i18n %}{% load l10n %}{% load static %}{% load version_url %}
+{% if link_shared or is_owner %}
+<section class="brown-box wakfu-panel wakfu-comments" id="comments"
+         {% if not link_shared %}hidden{% endif %}>
     <h2>{% trans "Comments" %} ({{ comments|length|unlocalize }})</h2>
     {% if user.is_authenticated %}
     <form class="comment-form" method="post" action="{% game_url 'post_comment' build_id %}"

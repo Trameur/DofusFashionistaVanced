@@ -19,6 +19,7 @@
 import contextlib
 
 from chardata import wakfu_encyclopedia_data as data
+from chardata.wakfu_build_options import locked_items
 from chardata.wakfu_encyclopedia_view import _item_path, _picture
 from chardata.wakfu_game_text import TextSource
 from fashionistapulp.structure import get_structure
@@ -98,13 +99,11 @@ def drops(idents, language):
 
 
 def left_out(char, choices):
-    from chardata.inventory_solver import get_inventory_solver_settings
-    from chardata.models import InventoryItem
+    from chardata.inventory_solver import get_inventory_solver_settings, inventory_item_ids
     mode, folder = get_inventory_solver_settings(char)
     if mode != 'only':
         return frozenset()
     structure = get_structure(data.GAME_VERSION)
-    kept = {structure.current_item_id(ident) for ident in
-            InventoryItem.objects.filter(folder=folder).values_list('item_id', flat=True)}
-    kept.update(ident for ident, _position in choices.locked)
+    kept = {structure.current_item_id(ident) for ident in inventory_item_ids(folder)}
+    kept.update(locked_items(structure, choices))
     return frozenset(item.id for item in structure.get_items_list() if item.id not in kept)

@@ -23,6 +23,7 @@ class MonsterChoiceTests(TestCase):
             function askForTurn(request, success) { reply = success; }
             function getCsrfToken() { return ''; }
             function setComboBusy() {}
+            function figure(value) { return value; }
             function showTurnUnfinished() {}
             function showSaved() {}
             function showTargetMode() {}

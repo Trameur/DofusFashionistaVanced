@@ -153,7 +153,7 @@ def _asks_a_caster_state(target_mask):
 
 
 def _push_per_rank(levels):
-    """[{'cells': n, 'damaging': bool, 'needs': {...}, 'otherwise': n}] per rank, or None; otherwise is the cells pushed for certain without the state 'needs' names."""
+    """[{'cells', 'damaging', 'needs', 'otherwise'}] per rank, or None; otherwise is the cells pushed without the state needed."""
     out = []
     for level in levels:
         candidates = []
@@ -277,19 +277,18 @@ def _push_by_target_state_per_rank(levels):
 # "Base damage of the #1 spell +#3", the spell id in dice min
 RAISES_ITS_BASE_DAMAGE = 293
 
-# The card says the spell grows per enemy in a state; the turn reads its Stack 1 on such a target
+# The card says the spell grows per enemy in a state; the turn reads one such target
 GROWS_ON_A_TARGET_STATE_FROM_THE_CARD = {
     13569: "augmente les dommages du sort pour chaque ennemi infecté",   # Sadida, Inoculation
     13253: "les dommages du sort sont augmentés pour chaque entité téléfrag dans la zone",   # Xelor, Dark Ray
 }
 
-# Mask token of the fighters a teleport made swap places; the turn has no board to tell
+# Mask token of the fighters a teleport made swap places, which a turn without a board cannot tell
 SWAPPED_BY_A_TELEPORT = 'T'
 
 
 def _damage_by_target_state_per_rank(spell_id, levels, levels_of, card='', listed=None):
-    """[{'state': id}] per rank when a child cast on each enemy in that state raises the spell's
-    base damage before its hit, for the spells listed with their card sentence, or None."""
+    """[{'state': id}] per rank when a cast on each enemy in that state raises the spell's own base damage, or None."""
     quote = (listed or {}).get(spell_id)
     if quote is None:
         return None
@@ -330,7 +329,7 @@ def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
         needs = needed | _target_states_in(effect.get('target_mask'), 'E')
         effect_id, value = effect.get('effect_id'), effect.get('value')
         if effect_id in (ADD_STATE, REMOVE_STATE) and value in gates:
-            # Rows that need another target state are skipped, and so is a state given only where it stands
+            # Rows needing another target state are skipped, and so is a state given only where it already stands
             if needs <= {value} and not (effect_id == ADD_STATE and value in needs):
                 (given if effect_id == ADD_STATE else taken).add(value)
                 if effect_id == ADD_STATE and effect.get('duration') == FOR_THE_FIGHT:
@@ -349,7 +348,7 @@ def _target_state_moves(effects, gates, levels_of, needed=frozenset(), depth=0):
 
 
 def _add_target_states(out, levels_of, state_names=None, grows=None):
-    """Target-state pushes, and the casts that move those states, on every class entry."""
+    """Adds the target-state pushes, and the casts that move those states, to every class entry."""
     entries = [entry for class_name, block in out.items() if class_name != 'default'
                for entry in block]
     gates = set()
@@ -390,7 +389,6 @@ SUMMON_EFFECT_ID = 181
 
 
 def _monsters_by_id(raw_dir):
-    """{monster id: entry}"""
     path = os.path.join(raw_dir, 'monsters.json')
     if not os.path.exists(path):
         return {}
@@ -640,7 +638,7 @@ def read_dofus2(tag):
         found = [entry for entry in map(entry_for, wanted) if entry]
         if found:
             out[class_name] = found
-    # The item spells every class casts, the ids the transform picked
+    # The item spells every class casts
     defaults = [entry for entry in map(entry_for, _default_spell_ids(
         os.path.join(CURRENT_DIRECTORY, 'transformed_class_spells_dofus2.json')))
         if entry]

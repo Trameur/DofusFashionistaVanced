@@ -20,7 +20,7 @@ def _texte(html):
 
 def _nombre(cellule):
     """The total of a cell, without the later part that can follow it."""
-    return re.match(r'-?\d+|-', cellule).group(0)
+    return re.match(r'-?\d[\d,]*|-', cellule).group(0).replace(',', '')
 
 
 class _AvecDeuxSets(TestCase):

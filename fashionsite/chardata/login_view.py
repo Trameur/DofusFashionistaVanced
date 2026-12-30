@@ -39,6 +39,7 @@ import time
 import unicodedata
 from urllib.parse import urlencode, urlsplit
 
+from chardata import user_preferences
 from chardata.models import UserAlias
 from chardata.public_name import (default_public_name, has_unsafe_character,
                                   public_name_is_taken)
@@ -56,8 +57,8 @@ logger = logging.getLogger(__name__)
 WAKFU = 'wakfu'
 
 
-# login.js posts SHA256('dofusfashionista' + password), so every stored password
-# is make_password(<that hash>). The reset form posts the raw password.
+# login.js posts SHA256('dofusfashionista' + password), so what is stored is a hash of that hash.
+# The reset form posts the raw password.
 def _prehash_password(raw_password):
     return hashlib.sha256(('dofusfashionista' + raw_password).encode('utf-8')).hexdigest()
 
@@ -194,6 +195,10 @@ def _page_to_open_next(request):
     return None
 
 
+def _page_to_come_back_to(request):
+    return _wakfu_page_before(request) or _page_to_open_next(request) or ''
+
+
 def _login_page_generic(request, from_confirmation, prefilled_user, char_id, already_confirmed):
     from chardata.SocialAuthExceptionMiddleware import (SOCIAL_FAILED_PARAM,
                                                         SOCIAL_FAILED_VALUE)
@@ -257,7 +262,7 @@ def register(request):
         raise PermissionDenied
     if taken:
         return _recover_password_page(request, email, from_register=True)
-    before = _wakfu_page_before(request)
+    before = _page_to_come_back_to(request)
     _speak_the_language_of(request, before)
     link = request.build_absolute_uri(_with_way_back(
         reverse('confirm_email', args=(username, _generate_token_for_user(user))), before))
@@ -291,11 +296,11 @@ def register(request):
     return HttpResponseRedirect(_with_way_back(reverse(target), before))
 
 def check_your_email(request):
-    before = _wakfu_page_before(request)
+    before = _page_to_come_back_to(request)
     _speak_the_language_of(request, before)
     return set_response(request,
                         'chardata/check_your_email.html', 
-                        {**(_wakfu_frame(request) if before else {}),
+                        {**(_wakfu_frame(request) if _wakfu_page_before(request) else {}),
                          'request': request,
                          'login_link': _with_way_back(reverse('login_page'), before)})
 
@@ -318,7 +323,7 @@ def confirm_email(request, username, confirmation_token):
 
     if user.is_active:
         return HttpResponseRedirect(_with_way_back(
-            reverse('email_confirmed_page', args=(username, 'yes')), _wakfu_page_before(request)))
+            reverse('email_confirmed_page', args=(username, 'yes')), _page_to_come_back_to(request)))
     
     user.is_active = True
     try:
@@ -328,13 +333,12 @@ def confirm_email(request, username, confirmation_token):
     except DatabaseError:
         return HttpResponseText('invalid token')
     return HttpResponseRedirect(_with_way_back(
-        reverse('email_confirmed_page', args=(username, 'no')), _wakfu_page_before(request)))
+        reverse('email_confirmed_page', args=(username, 'no')), _page_to_come_back_to(request)))
 
 def email_confirmed_page(request, username, already_confirmed):
     if _name_check_refused(request):
         return HttpResponseRedirect(reverse('login_page'))
-    # The url segment is echoed back into the page, so only echo a name that
-    # exists: this route takes no token and anyone can put anything in it.
+    # The url segment is echoed into the page and needs no token: only echo a name that exists.
     if not User.objects.filter(username=username).exists():
         raise Http404
     return _login_page_generic(request, True, username, 0, already_confirmed)
@@ -390,7 +394,6 @@ def local_login(request):
 def logout_view(request):
     next_url = request.POST.get('next') or request.GET.get('next')
     
-    # Validate the redirect URL - only use if safe, otherwise default to '/'
     if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         safe_url = next_url
     else:
@@ -467,8 +470,8 @@ def _recover_password_page(request, email, from_register):
         return _recovery_page(request, before, 'recover_password.html', {
             'email': email, 'from_register': from_register, 'email_send_failed': False})
 
-    # The stored address, never the submitted one: the database collation also
-    # matches other spellings, which would receive the link to this account
+    # The stored address, never the submitted one: the collation also matches other spellings,
+    # which would receive the link to this account
     stored_address = non_social_users[0].email
 
     if reset_mail_is_throttled(request, stored_address):
@@ -484,15 +487,16 @@ def _recover_password_page(request, email, from_register):
                 args=(username, _generate_token_for_password_reset(
                     username, password, stored_address))), before))
     try:
-        send_mail(_('Password change requested for The Dofus Fashionista'),
-                  _('A password reset has been requested for The Dofus Fashionista!\n'
-                    'Your username is: {username}\n'
-                    'Please click the link below to generate a new one for your account.\n'
-                    '{link}\n\n'
-                    'If you don\'t want to reset your password, just ignore this email.').format(
-                        username=username, link=link),
-                  _get_from_email(),
-                  [stored_address])
+        with user_preferences.in_email_language(non_social_users[0]):
+            send_mail(_('Password change requested for The Dofus Fashionista'),
+                      _('A password reset has been requested for The Dofus Fashionista!\n'
+                        'Your username is: {username}\n'
+                        'Please click the link below to generate a new one for your account.\n'
+                        '{link}\n\n'
+                        'If you don\'t want to reset your password, just ignore this email.').format(
+                            username=username, link=link),
+                      _get_from_email(),
+                      [stored_address])
     # A refused connection or a timeout raises a bare OSError, not SMTPException
     except (OSError, ValueError) as error:
         logger.error('Password recovery email could not be sent: %s', type(error).__name__)
@@ -544,8 +548,7 @@ def recover_password(request, username, recover_token):
             if user is None or not _reset_link_still_holds(user, recover_token):
                 return _expired_link_page(request, before)
             user.set_password(_prehash_password(new_password))
-            # Completing the reset proves the email, and local_login rejects inactive
-            # accounts.
+            # The reset proves the email, and local_login rejects inactive accounts
             user.is_active = True
             user.save(update_fields=['password', 'is_active'])
     except DatabaseError:

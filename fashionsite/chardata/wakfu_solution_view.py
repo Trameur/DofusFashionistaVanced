@@ -66,8 +66,11 @@ TOO_HIGH_SHOWN = 5
 # ?done= of a redirect to the result page
 NOTES = {
     'changed': gettext_lazy('Piece changed. Runes, sublimations, aptitudes and passives were '
-                            'chosen again around it. Undo the change and the set you had comes '
-                            'back as it was.'),
+                            'chosen again around it. Put the previous piece back and the set you '
+                            'had comes back as it was.'),
+    'added': gettext_lazy('Piece added. Runes, sublimations, aptitudes and passives were '
+                          'chosen again around it. Take it off and the set you had comes back '
+                          'as it was.'),
     'removed': gettext_lazy('Piece taken off. Runes, sublimations, aptitudes and passives were '
                             'chosen again without it. Put it back and the set you had comes '
                             'back as it was.'),
@@ -106,6 +109,7 @@ NOTES = {
     'allowed': gettext_lazy('Piece allowed again.'),
     'kept': gettext_lazy('The closest set is now the set of this build.'),
 }
+WORN_WITH = 'worn_with'
 CHANGE_NOTES = {wakfu_search.TIME: 'change_time', wakfu_search.CRASH: 'crash'}
 # ?closest= of a redirect to the page of a failed search
 CLOSEST_NOTES = {
@@ -118,9 +122,11 @@ CLOSEST_NOTES = {
 }
 
 
-def _to(name, char, note=None, slot=None):
+def _to(name, char, note=None, slot=None, pair=None):
     """slot: the note is about this piece, so the page opens on it."""
     query = '?done=' + note if note else ''
+    if pair:
+        query += '&piece=%d&other=%d' % pair
     if note and slot:
         query += '&slot=%s#slot-%s' % (slot, slot)
     return HttpResponseRedirect(reverse('wakfu:' + name, args=(char.id,)) + query)
@@ -266,7 +272,8 @@ def _change(char, args, deadline, store):
         asked = wakfu_search.Search(char)
     except wakfu_search.NoSet:
         return _to('solution', char, 'choices')
-    note = 'removed' if item_id is None else 'changed'
+    note = ('removed' if item_id is None
+            else 'changed' if args['slot'] in stored.item_per_slot else 'added')
     if wakfu_search.worn_before(asked, stored, wakfu_search.with_piece(
             asked.structure, stored, args['slot'], item_id)):
         note = 'put_back'
@@ -454,8 +461,21 @@ def _other_deck(char, stored):
     return deck != wakfu_deck.Deck() and set(deck.passives) != set(stored.passives)
 
 
+def _worn_with_note(request):
+    structure = get_structure(data.GAME_VERSION)
+    piece, other = (structure.get_item_by_id(safe_int(request.GET.get(name), None))
+                    for name in ('piece', 'other'))
+    if piece is None or other is None or other.id not in getattr(piece, 'worn_with', ()):
+        return None
+    names = wakfu_solution_page.named([piece.id, other.id], get_supported_language())
+    return wakfu_build_options.WORN_WITH_TEXT % dict(
+        zip(('piece', 'other'), (one['name'] for one in names)))
+
+
 def _note(request, can_go_on):
     done = request.GET.get('done')
+    if done == WORN_WITH:
+        return _worn_with_note(request)
     return None if done == 'shorter' and not can_go_on else NOTES.get(done)
 
 
@@ -521,7 +541,8 @@ def solution_linked(request, char_name, encoded_char_id):
     if stored is None:
         raise Http404
     # Counted by page_seen_view once a browser reports having shown the page
-    request.seen_build = encoded_char_id
+    if char.owner_id is None or char.owner_id != request.user.pk:
+        request.seen_build = encoded_char_id
     context = _context(request, char)
     structure = get_structure(data.GAME_VERSION)
     context.update(wakfu_solution_page.build(
@@ -587,7 +608,12 @@ def set_item_locked(request, char_id):
         if item.level > char.level:
             return _to('solution', char, 'above_level', position)
         if _clashes(char, choices, wakfu_build_options.lock(choices, item.id, position)):
-            alone = dataclasses.replace(choices, locked=((item.id, position),))
+            alone = wakfu_build_options.lock(
+                dataclasses.replace(choices, locked=()), item.id, position)
+            pairs = wakfu_build_options.locks_missing_a_forbidden(
+                get_structure(data.GAME_VERSION), alone)
+            if pairs:
+                return _to('solution', char, WORN_WITH, position, pairs[0])
             unfit = wakfu_build_options.lock_clash(
                 get_structure(data.GAME_VERSION), char.level, alone)
             return _to('solution', char, 'cannot_wear' if unfit else 'lock_clash', position)
@@ -600,6 +626,7 @@ def set_item_locked(request, char_id):
 
 
 @require_POST
+@locks_the_build
 def set_item_forbidden(request, char_id):
     char = get_char_or_raise(request, char_id)
     choices = wakfu_build_options.read(char)
@@ -608,6 +635,11 @@ def set_item_forbidden(request, char_id):
     forbidding = request.POST.get('forbidden') == 'true'
     ident = _posted_id(request, () if forbidding else choices.forbidden)
     change = wakfu_build_options.forbid if forbidding else wakfu_build_options.allow
+    if forbidding:
+        pairs = [pair for pair in wakfu_build_options.locks_missing_a_forbidden(
+            get_structure(data.GAME_VERSION), change(choices, ident)) if pair[1] == ident]
+        if pairs:
+            return _to('solution', char, WORN_WITH, _worn_at(char, ident), pairs[0])
     wakfu_build_options.revise(char, lambda held: change(held, ident))
     return _to('solution', char, 'forbidden' if forbidding else 'allowed',
                _worn_at(char, ident))

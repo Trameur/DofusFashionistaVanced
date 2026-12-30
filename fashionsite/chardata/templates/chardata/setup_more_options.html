@@ -140,7 +140,7 @@
         </div>
     </div>
     {% endif %}
-    {% if more.folders %}
+    {% if more.folders or more.defaults.inventory_mode == 'only' %}
     <div class="advanced-options-row" role="radiogroup" aria-labelledby="setup-more-items">
         <span id="setup-more-items" class="advanced-options-name">{% trans "Items" %}</span>
         <div class="advanced-options-field setup-more-field">
@@ -148,6 +148,7 @@
             <label><input type="radio" name="inventory_mode" value="mixed"{% if more.defaults.inventory_mode == 'mixed' %} checked{% endif %} autocomplete="off"> {% trans "Encyclopedia items + my inventory" %}</label>
             <label><input type="radio" name="inventory_mode" value="only"{% if more.defaults.inventory_mode == 'only' %} checked{% endif %} autocomplete="off"> {% trans "Only items from my inventory" %}</label>
             <select name="inventory_folder" class="pretty-input" aria-label="{% trans 'Inventory' %}" autocomplete="off">
+                {% if more.defaults.inventory_mode == 'only' and not more.defaults.inventory_folder %}<option value="" selected>{% trans "My Inventory" %}</option>{% endif %}
                 {% for folder in more.folders %}<option value="{{ folder.id }}"{% if more.edit and folder.id|stringformat:"d" == more.defaults.inventory_folder %} selected{% endif %}>{{ folder.name }} ({{ folder.count }})</option>
                 {% endfor %}
             </select>

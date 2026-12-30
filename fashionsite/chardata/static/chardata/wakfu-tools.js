@@ -46,9 +46,35 @@
         send(form, {vote_type: kind, action: voted ? 'remove' : 'add'}, function (answer) {
             button.classList.toggle('button-voted', !voted);
             button.setAttribute('aria-pressed', String(!voted));
-            form.querySelector('[data-wt-count]').textContent = answer[kind + '_count'];
+            form.querySelector('[data-wt-count]').textContent =
+                (window.groupedFigure || String)(answer[kind + '_count']);
         });
     }
+
+    function draftKey() {
+        return 'wakfu_comment_draft:' + window.location.pathname;
+    }
+
+    // Another form of the page reloads it: the comment being written comes back
+    function reloadKeeping(form) {
+        var box = document.querySelector('.comment-textarea');
+        if (box && !form.contains(box) && box.value.trim()) {
+            try { window.sessionStorage.setItem(draftKey(), box.value); } catch (e) { /* no storage */ }
+        }
+        window.location.reload();
+    }
+
+    function bringBackDraft() {
+        try {
+            var box = document.querySelector('.comment-textarea');
+            var draft = window.sessionStorage.getItem(draftKey());
+            window.sessionStorage.removeItem(draftKey());
+            if (box && draft && !box.value) {
+                box.value = draft;
+            }
+        } catch (e) { /* no storage */ }
+    }
+    bringBackDraft();
 
     function post(form) {
         var question = form.getAttribute('data-wt-confirm');
@@ -65,7 +91,7 @@
             } else if (hidden && !answer.auto_hidden) {
                 form.closest(hidden).hidden = true;
             } else {
-                window.location.reload();
+                reloadKeeping(form);
             }
         });
     }
@@ -116,7 +142,7 @@
             if (one.local_item_url) {
                 name.href = one.local_item_url;
             }
-            row.appendChild(document.createTextNode(one.quantity + ' x '));
+            row.appendChild(document.createTextNode((window.groupedFigure || String)(one.quantity) + ' x '));
             row.appendChild(name);
             list.appendChild(row);
         });

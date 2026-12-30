@@ -1,4 +1,4 @@
-<section class="admin-panel" data-panel="versions" data-loaded="1" data-generated="{{ dash.generated }}">
+{% load localized_class %}<section class="admin-panel" data-panel="versions" data-loaded="1" data-generated="{{ dash.generated }}">
     {% include 'chardata/admin/_filters_note.html' %}
         <h2 class="admin-section-title">One line per game. They are different games, so nothing is summed.</h2>
         <table class="admin-table admin-table-wide">
@@ -27,7 +27,7 @@
                 <h3>{{ slug }}</h3>
                 <table class="admin-table" data-more="8">
                     {% for name, n, pct in rows %}
-                    <tr><td>{{ name }}</td><td class="admin-num">{{ n }}</td><td class="admin-num">{{ pct }}%</td></tr>
+                    <tr><td>{{ name|class_in_game:slug }}</td><td class="admin-num">{{ n }}</td><td class="admin-num">{{ pct }}%</td></tr>
                     {% empty %}<tr><td class="admin-empty">no build</td></tr>{% endfor %}
                 </table>
             </div>

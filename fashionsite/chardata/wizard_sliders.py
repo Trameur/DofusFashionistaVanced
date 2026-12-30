@@ -204,7 +204,9 @@ def apply_weight_fields(char, fields, prefix, base=None):
         set_weights_from_slider_value(slider_key, new_slider_value, weights,
                                       members)
 
-    if _damage_is_derived(unreachable):
+    if _damage_is_derived(unreachable) and (
+            not weights['dam']
+            or any(weights[key] != shown[key] for key in _element_keys('%sdam'))):
         _post_process_weights(weights)
     set_stats_weights(char, weights)
     remove_cache_for_char(char.id)

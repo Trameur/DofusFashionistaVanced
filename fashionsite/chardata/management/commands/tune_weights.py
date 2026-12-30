@@ -118,7 +118,7 @@ class Command(BaseCommand):
         parser.add_argument('--dry-run', action='store_true', help='tune the two smoke instances, write no cell')
         parser.add_argument('--ship', metavar='RUN', help='write the weight table of the run folder RUN')
         parser.add_argument('--merge', action='store_true',
-                            help='with --ship, replace only the cells of the classes RUN tuned')
+                            help='with --ship, replace only the cells RUN tuned')
 
     def handle(self, *args, **options):
         out = os.path.abspath(options['out'])

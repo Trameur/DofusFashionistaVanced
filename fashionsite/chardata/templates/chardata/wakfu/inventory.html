@@ -54,12 +54,7 @@
             </form>
             {% endif %}
             {% if selected_folder %}
-            <form method="post" action="{% game_url 'inventory_folder_delete' %}"
-                  onsubmit="return confirm('{{ t.folder_delete_confirm|escapejs }}');"
-                  class="inv-folder-delete">{% csrf_token %}
-                <input type="hidden" name="folder_id" value="{{ selected_folder.id|unlocalize }}">
-                <button class="button-thin" type="submit">{{ t.folder_delete }}</button>
-            </form>
+            {% include "chardata/inventory_folder_tools.html" %}
             {% endif %}
         </div>
         <div class="inv-box brown-box">

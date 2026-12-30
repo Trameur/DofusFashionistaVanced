@@ -180,14 +180,14 @@
 
     {% if search_text and result_family_count > 1 %}
     <div class="encyclopedia-family-nav">
-        {% if resource_results %}<a href="#resources-results">{{ t.resources_label }} ({{ resource_total }})</a>{% endif %}
-        {% if monster_results %}<a href="#monsters-results">{{ mt.monsters_label }} ({{ monster_total }})</a>{% endif %}
-        {% if items_count %}<a href="#items-results">{{ t.results }} ({{ items_count }})</a>{% endif %}
+        {% if resource_results %}<a href="#resources-results">{{ t.resources_label }} ({{ resource_total|floatformat:"0g" }})</a>{% endif %}
+        {% if monster_results %}<a href="#monsters-results">{{ mt.monsters_label }} ({{ monster_total|floatformat:"0g" }})</a>{% endif %}
+        {% if items_count %}<a href="#items-results">{{ t.results }} ({{ items_count|floatformat:"0g" }})</a>{% endif %}
     </div>
     {% endif %}
 
     {% if resource_results %}
-    <div class="encyclopedia-results-header big-text" id="resources-results">{{ t.resources_label }}: {{ resource_total }}</div>
+    <div class="encyclopedia-results-header big-text" id="resources-results">{{ t.resources_label }}: {{ resource_total|floatformat:"0g" }}</div>
     <div class="encyclopedia-resource-hits">
         {% for res in resource_results|slice:":12" %}
         <a class="encyclopedia-resource-hit" href="{{ res.url }}">
@@ -210,7 +210,7 @@
     {% endif %}
 
     {% if monster_results %}
-    <div class="encyclopedia-results-header big-text" id="monsters-results">{{ mt.monsters_label }}: {{ monster_total }}</div>
+    <div class="encyclopedia-results-header big-text" id="monsters-results">{{ mt.monsters_label }}: {{ monster_total|floatformat:"0g" }}</div>
     <div class="encyclopedia-resource-hits">
         {% for mon in monster_results|slice:":12" %}
         <a class="encyclopedia-resource-hit" href="{{ mon.url }}">{% if mon.image_url %}<img src="{{ mon.image_url }}" alt="" width="24" height="24" loading="lazy" decoding="async" onerror="this.style.display='none'">{% endif %}<span>{{ mon.name }}</span></a>
@@ -229,7 +229,7 @@
     {% endif %}
 
     {% ad_unit 'content_top' %}
-    <div class="encyclopedia-results-header big-text" id="items-results">{{ t.results }}: {{ items_count }}</div>
+    <div class="encyclopedia-results-header big-text" id="items-results">{{ t.results }}: {{ items_count|floatformat:"0g" }}</div>
 
     {% if items_page.object_list %}
     <div class="encyclopedia-grid">

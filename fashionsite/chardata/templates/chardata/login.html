@@ -121,7 +121,7 @@
             <br>
             <div style="width: 400px;"><span class="big-text" style="font-size: 12px;">{% trans "Remember to never use your Dofus login and password on any external websites (which includes this one)" %}</span></div>
             <br><br><br>
-            <form id="register-form" action="{% game_url 'register' %}{% if page_before %}?next={{ page_before|urlencode }}{% endif %}" method="post">
+            <form id="register-form" action="{% game_url 'register' %}{% if next_page %}?next={{ next_page|urlencode }}{% endif %}" method="post">
             {% csrf_token %}
             <table>
             <tr>

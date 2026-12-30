@@ -258,17 +258,15 @@ def _builds_in_use():
 
 
 def overview(period, version):
-    builds = _for_version(_builds_in_use(), version)
-    comments = _for_version(BuildComment.objects.filter(deleted=False), version,
-                            'build__game_version')
-    votes = _for_version(BuildVote.objects.all(), version, 'build__game_version')
+    shown = counted_versions() if not version else [version]
+    builds = _builds_in_use().filter(game_version__in=shown)
+    comments = BuildComment.objects.filter(deleted=False, build__game_version__in=shown)
+    votes = BuildVote.objects.filter(build__game_version__in=shown)
 
     accounts = _by_bucket(_within(User.objects.all(), 'date_joined', period),
                           'date_joined', period)
-    shown = counted_versions() if not version else [version]
     buckets = defaultdict(Counter)
     for slug, created in (_within(builds, 'created_time', period)
-                          .filter(game_version__in=shown)
                           .values_list('game_version', 'created_time')):
         if created is not None:
             buckets[slug][period.bucket_of(timezone.localtime(created).date())] += 1
@@ -370,9 +368,9 @@ def _levels(shown):
 
 
 def community(period, version):
-    comments = _for_version(BuildComment.objects.filter(deleted=False), version,
-                            'build__game_version')
-    votes = _for_version(BuildVote.objects.all(), version, 'build__game_version')
+    shown = [version] if version else counted_versions()
+    comments = BuildComment.objects.filter(deleted=False, build__game_version__in=shown)
+    votes = BuildVote.objects.filter(build__game_version__in=shown)
     shared = _for_version(Char.objects.filter(link_shared=True, deleted=False,
                                               game_version__in=counted_versions()), version)
 

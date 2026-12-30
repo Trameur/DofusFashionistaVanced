@@ -269,6 +269,7 @@
     var failed = document.getElementById('wakfu-share-error');
     var card = document.getElementById('build_card_panel');
     var opener = document.getElementById('build_card_toggle');
+    var comments = document.getElementById('comments');
     function post(url, shared) {
         share.disabled = unshare.disabled = true;
         $.post(url, {csrfmiddlewaretoken: '{{ csrf_token }}'}).always(function() {
@@ -276,7 +277,7 @@
         }).done(function(text) {
             failed.hidden = true;
             field.value = shared ? text : '';
-            line.hidden = !shared;
+            line.hidden = comments.hidden = !shared;
             share.hidden = shared;
             unshare.hidden = opener.hidden = !shared;
             card.dataset.link = field.value;

@@ -88,9 +88,7 @@ def client_skins(raw_dir, wanted):
 
 
 def place_of(vector, picture):
-    """(left, top) of an exported picture in the units of the preview, or None.
-
-    A glow or a blur widens the picture alone, by as many whole units on each side."""
+    """(left, top) of an exported picture in the units of the preview, or None; a glow or a blur widens the picture alone, on both sides."""
     place, size = PLACE.search(vector), SIZE.search(vector)
     if place is None or size is None or max(float(size.group(1)), float(size.group(2))) > LARGEST:
         return None
@@ -107,8 +105,7 @@ def exported(args, kind, source, folder, *options):
 
 
 def pieces_of(vectors, pictures):
-    """Piece name -> (image, bounds) of one skin: the vector file says where the piece
-    goes, the picture keeps the blends and colour effects the vector file loses."""
+    """Piece name -> (image, bounds) of one skin: places come from the vector file, which loses the blends and colours the picture keeps."""
     pieces = {}
     for sprite in sorted(Path(vectors).iterdir()):
         name, vector, drawn = PIECE.match(sprite.name), sprite / '1.svg', Path(pictures) / sprite.name / '1.png'

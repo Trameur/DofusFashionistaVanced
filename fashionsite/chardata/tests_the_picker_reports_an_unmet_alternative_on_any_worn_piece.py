@@ -17,9 +17,9 @@ class PickerConditionTests(TestCase):
         set_current_game_version('dofus2')
         self.addCleanup(set_current_game_version, 'dofus3')
         result = ModelResult({})
-        ring = SimpleNamespace(item_added=True, localized_name='Storm loop',
+        ring = SimpleNamespace(id=2, slot='ring1', item_added=True, localized_name='Storm loop',
                                or_conditions=((('ap', True, 11),), (('mp', True, 5),)))
-        hat = SimpleNamespace(item_added=True, type=3)
+        hat = SimpleNamespace(id=1, slot='hat', item_added=True, type=3, transcendence_rune=None)
         result.item_list = [hat, ring]
         with patch.object(item_exchange, 'get_solution', return_value=result), \
                 patch.object(item_exchange, 'get_min_stats_digested_by_key', return_value={}), \

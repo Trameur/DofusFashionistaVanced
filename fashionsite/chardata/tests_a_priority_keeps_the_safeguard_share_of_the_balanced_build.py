@@ -592,8 +592,8 @@ class AGuardedSolveAsksForTheBalancedBuildFirstTests(_BuildMixin, TestCase):
         self.assertEqual(totals['ap'], facts['floors']['ap'])
         self.assertGreater(facts['balanced'], 0)
         self.assertAlmostEqual(facts['balanced'], facts['kept'])
-        self.assertIn('Best turn: %d, against %d for the balanced build.'
-                      % (round(facts['kept']), round(facts['balanced'])), self.page(char))
+        self.assertIn('Best turn: {:,}, against {:,} for the balanced build.'
+                      .format(round(facts['kept']), round(facts['balanced'])), self.page(char))
 
     def test_when_no_set_passes_the_floor_the_priority_solves_without_it_and_says_so(self):
         def rule(model_input):
@@ -665,9 +665,9 @@ class ASetBehindTheBalancedOneOnBothCountsIsNamedTests(_BuildMixin, TestCase):
         facts = self.facts(char)
         self.assertLess(facts['kept'], facts['balanced'])
         self.assertEqual((2000.0, 1500.0), (facts['other_balanced'], facts['other_kept']))
-        self.assertIn('This set trails the balanced build on both counts: best turn 1500 '
-                      'against 2000, effective HP %d against %d.'
-                      % (round(facts['kept']), round(facts['balanced'])), self.page(char))
+        self.assertIn('This set trails the balanced build on both counts: best turn 1,500 '
+                      'against 2,000, effective HP {:,} against {:,}.'
+                      .format(round(facts['kept']), round(facts['balanced'])), self.page(char))
 
     def test_more_damage_for_less_effective_hp_is_the_trade_asked_for(self):
         char = self.build({'str'}, 'damage')
@@ -866,22 +866,22 @@ class TheBuildPageShowsWhatTheSafeguardKeptTests(_BuildMixin, TestCase):
         self.stored(char)
         page = self.page(char)
         self.assertIn('Safeguard: effective HP at least 90% of the balanced build '
-                      '(4212 of 4680).', page)
+                      '(4,212 of 4,680).', page)
         self.assertLess(page.index('Mode: General (all content) · Priority: Damage'),
                         page.index('Safeguard: effective HP'))
 
     def test_a_turn_below_the_share_says_how_far_it_fell(self):
         char = self.build({'str'}, 'defense')
         self.stored(char, kind='turn', percent=20, balanced=2000.0, kept=1500.0)
-        self.assertIn('Safeguard: best turn at 75% of the balanced build (1500 of 2000), '
+        self.assertIn('Safeguard: best turn at 75% of the balanced build (1,500 of 2,000), '
                       'short of the 80% aimed for.', self.page(char))
 
     def test_a_defense_set_behind_on_both_counts_names_the_turn_first(self):
         char = self.build({'str'}, 'defense')
         self.stored(char, kind='turn', balanced=2000.0, kept=1900.0, other_balanced=5000.0,
                     other_kept=4900.0)
-        self.assertIn('This set trails the balanced build on both counts: best turn 1900 '
-                      'against 2000, effective HP 4900 against 5000.', self.page(char))
+        self.assertIn('This set trails the balanced build on both counts: best turn 1,900 '
+                      'against 2,000, effective HP 4,900 against 5,000.', self.page(char))
 
     def test_the_time_counts_both_solves_and_quotes_the_limit_this_one_had(self):
         char = self.build({'str'}, 'damage')
@@ -902,13 +902,13 @@ class TheBuildPageShowsWhatTheSafeguardKeptTests(_BuildMixin, TestCase):
         char = self.build({'str'}, 'damage')
         self.stored(char)
         expected = {'fr': 'Garde-fou : au moins 90 % des PV effectifs du build équilibré '
-                          '(4212 sur 4680).',
+                          '(4\xa0212 sur 4\xa0680).',
                     'es': 'Margen de seguridad: al menos el 90% de los PdV efectivos del build '
-                          'equilibrado (4212 de 4680).',
+                          'equilibrado (4\xa0212 de 4\xa0680).',
                     'pt': 'Margem de segurança: pelo menos 90% dos PV efetivos do build '
-                          'equilibrado (4212 de 4680).',
+                          'equilibrado (4.212 de 4.680).',
                     'de': 'Sicherheitsmarge: mindestens 90 % der effektiven LP des '
-                          'ausgewogenen Builds (4212 von 4680).'}
+                          'ausgewogenen Builds (4.212 von 4.680).'}
         for language, sentence in expected.items():
             with self.subTest(language=language):
                 self.assertIn(sentence, self.page(char, '/' + language))
@@ -947,7 +947,7 @@ class TheBuildPageNamesEveryGuardedStatTests(_BuildMixin, TestCase):
 
     def test_every_guarded_stat_held_and_the_effective_hp_are_named(self):
         page = self.with_floors(self.build({'str'}, 'damage'))
-        self.assertIn(KEPT % 90 + ' Effective HP: 4212, against 4680 for the balanced build.',
+        self.assertIn(KEPT % 90 + ' Effective HP: 4,212, against 4,680 for the balanced build.',
                       page)
         self.assertNotIn('Safeguard: effective HP at least', page)
 
@@ -958,13 +958,13 @@ class TheBuildPageNamesEveryGuardedStatTests(_BuildMixin, TestCase):
 
     def test_effective_hp_below_its_floor_says_how_far_it_fell(self):
         page = self.with_floors(self.build({'str'}, 'damage'), kept=4000.0)
-        self.assertIn('Effective HP at 85% of the balanced build (4000 of 4680), short of the '
+        self.assertIn('Effective HP at 85% of the balanced build (4,000 of 4,680), short of the '
                       '90% aimed for.', page)
 
     def test_a_turn_priority_names_the_best_turn_it_kept(self):
         page = self.with_floors(self.build({'str'}, 'defense'), kind='turn', percent=20,
                                 balanced=2000.0, kept=1500.0)
-        self.assertIn(KEPT % 80 + ' Best turn: 1500, against 2000 for the balanced build.',
+        self.assertIn(KEPT % 80 + ' Best turn: 1,500, against 2,000 for the balanced build.',
                       page)
 
     def test_a_turn_that_could_not_be_read_leaves_only_the_stats(self):
@@ -984,20 +984,20 @@ class TheBuildPageNamesEveryGuardedStatTests(_BuildMixin, TestCase):
         self.stored(char, floors=self.FLOORS, short=[])
         expected = {'fr': 'Garde-fou : les PA, les PM, la PO et chaque autre stat ayant un poids '
                           'que la priorité ne vise pas ont gardé au moins 90 % de leur valeur '
-                          'dans le build équilibré. PV effectifs : 4212, contre 4680 pour le '
+                          'dans le build équilibré. PV effectifs : 4\u00a0212, contre 4\u00a0680 pour le '
                           'build équilibré.',
                     'es': 'Margen de seguridad: los PA, los PM, el alcance y cualquier otra '
                           'característica con peso que la prioridad no busca conservaron al '
                           'menos el 90% de su valor en el build equilibrado. PdV efectivos: '
-                          '4212, frente a 4680 del build equilibrado.',
+                          '4\u00a0212, frente a 4\u00a0680 del build equilibrado.',
                     'pt': 'Margem de segurança: os PA, os PM, o alcance e qualquer outra stat '
                           'com peso que a prioridade não busca mantiveram pelo menos 90% do seu '
-                          'valor no build equilibrado. PV efetivos: 4212, contra 4680 do build '
+                          'valor no build equilibrado. PV efetivos: 4.212, contra 4.680 do build '
                           'equilibrado.',
                     'de': 'Sicherheitsmarge: AP, BP, Reichweite und jeder andere gewichtete '
                           'Stat, auf den die Priorität nicht abzielt, haben mindestens 90 % '
-                          'ihres Werts im ausgewogenen Build behalten. Effektive LP: 4212, '
-                          'gegenüber 4680 beim ausgewogenen Build.'}
+                          'ihres Werts im ausgewogenen Build behalten. Effektive LP: 4.212, '
+                          'gegenüber 4.680 beim ausgewogenen Build.'}
         for language, sentence in expected.items():
             with self.subTest(language=language):
                 self.assertIn(sentence, self.page(char, '/' + language))

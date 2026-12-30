@@ -234,8 +234,11 @@ html.fm-light .build-tag-remove:hover {
     margin-top: 6px;
 }
 .comment-error {
-    color: #c33;
+    color: #b82c2c;
     font-size: 0.9em;
+}
+html.fm-dark .comment-error {
+    color: #ff8a80;
 }
 .comment-login-prompt {
     font-size: 0.95em;
@@ -281,6 +284,14 @@ html.fm-light .comment-meta {
     text-decoration: none;
     margin-left: 6px;
 }
+@media (max-width: 700px) {
+    .comment-delete,
+    .comment-report {
+        display: inline-block;
+        min-width: 24px;
+        line-height: 24px;
+    }
+}
 .comment-delete:hover,
 .comment-report:hover {
     opacity: 1;
@@ -303,11 +314,14 @@ html.fm-light .comment-meta {
     position: relative;
     max-width: 420px;
     width: calc(100% - 32px);
-    background: var(--card-bg, #fff);
+    background: var(--fm-surface, #fff);
     color: inherit;
     padding: 18px 20px;
     border-radius: 4px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+html.fm-dark .report-modal-content {
+    background: var(--fm-surface, #1c1c1c);
 }
 .report-modal-title {
     margin: 0 0 8px;
@@ -421,14 +435,54 @@ html.fm-enhanced .sol-stat-add-row > input[type="number"] {
         width: 54px !important;
         padding: 9px 3px !important;
     }
-
-    html.fm-enhanced .sol-stat-edit-row > span:not(.save-feedback) {
-        font-size: 0.86em;
-    }
 }
 
-@media (max-width: 380px) {
-    html.fm-enhanced .sol-stat-edit-row > img {
-        display: none;
+@media (max-width: 759px) {
+    html:not(.fm-modern, .fm-enhanced) .sol-stat-edit-row,
+    html.fm-enhanced .sol-stat-edit-row {
+        flex-wrap: wrap;
+        position: relative;
+        row-gap: 2px !important;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .sol-stat-edit-row > span:not(.save-feedback),
+    html.fm-enhanced .sol-stat-edit-row > span:not(.save-feedback) {
+        order: 1;
+        flex: 1 1 0 !important;
+        min-width: min-content;
+        font-size: 13px;
+        line-height: 1.15;
+        overflow-wrap: normal;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .sol-stat-edit-row > input[type="number"],
+    html.fm-enhanced .sol-stat-edit-row > input[type="number"] {
+        order: 2;
+        min-height: 34px;
+        margin: 0 34px 0 auto;
+        box-sizing: border-box;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .sol-stat-edit-row > button,
+    html.fm-enhanced .sol-stat-edit-row > button {
+        order: 3;
+        width: 32px;
+        min-height: 34px;
+        margin-left: -36px;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .sol-stat-edit-row > .save-feedback,
+    html.fm-enhanced .sol-stat-edit-row > .save-feedback {
+        position: absolute;
+        right: 40px;
+        bottom: 8px;
+        pointer-events: none;
+    }
+
+    html:not(.fm-modern, .fm-enhanced) .sol-stat-add-row > :is(select, input, button),
+    html.fm-enhanced .sol-stat-add-row > :is(select, input, button) {
+        min-width: 32px;
+        min-height: 34px;
+        box-sizing: border-box;
     }
 }

@@ -70,7 +70,7 @@ html.fm-modern .wakfu-description {
 }
 @media (min-width: 981px) {
     .encyclopedia-filter-grid {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(max(175px, (100% - 60px) / 6), 1fr));
     }
     .encyclopedia-filter-grid > :first-child {
         grid-column: span 2;

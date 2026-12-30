@@ -179,7 +179,7 @@ class ThePanelSendsNothingWithTheFormTests(_Versioned, TestCase):
 
 
 class TheFieldsTheScriptReadsAreInTheFormTests(_Versioned, TestCase):
-    """The script reads the form, so a field it reads that left the form would leave the preview wrong with every other test green."""
+    """A field missing from the form leaves the preview wrong with every other test green."""
 
     FIELD_IDS = ('select-char-class', 'input-char-level', 'play-mode', 'guard-percent')
     TEMPORIX_ONLY = ('temporix-cb',)

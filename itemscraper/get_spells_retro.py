@@ -390,7 +390,7 @@ def _moved_states(level_arr, effect_id):
 
 
 def add_caster_states(entries, spells):
-    """Give each entry, per rank, the caster states it needs, forbids, gives and takes among those its class puts on."""
+    """Gives each entry, per rank, the caster states it needs, forbids, gives and takes, among those its class puts on."""
     ranks_of = _ranks_of(spells)
     tracked = _tracked_states(ranks_of)
     for entry in entries:
@@ -462,7 +462,7 @@ def _casting_of(casting_levels):
 
 
 def _heal_of(rows):
-    """((min, max), lasts turns or not) of the one heal of an effect list, None when it has none or draws it."""
+    """((min, max), whether it lasts turns) of the one heal of an effect list, None when there is none or it is drawn."""
     heals = [row for row in rows or [] if isinstance(row, list) and row and row[-1] == HEAL_EFFECT]
     if len(heals) != 1 or heals[0][CHANCE_SLOT]:
         return None
@@ -470,8 +470,7 @@ def _heal_of(rows):
 
 
 def heals_of(levels, spell_id=None):
-    """{rank index: (normal, critical)} of a spell's heal, and whether it lasts turns.
-    With two heals in one list the lang does not say who gets which, so such a spell gives none."""
+    """({rank index: (normal, critical)}, lasts turns) of a spell's heal; none with two heals, as no lang says who gets which."""
     if any(sum(1 for row in rows or [] if isinstance(row, list) and row and row[-1] == HEAL_EFFECT) > 1
            for level in levels for rows in level[-2:]):
         return {}, False
@@ -710,7 +709,7 @@ def weapon_mastery_ids(spells_root):
 
 
 def weapon_masteries(spells_root):
-    """One shared entry per weapon mastery: its percent, turns, cost and cooldown per rank, and the weapon type it asks for."""
+    """One shared entry per weapon mastery: percent, turns, cost and cooldown per rank, and its weapon type."""
     out = []
     for spell_id in weapon_mastery_ids(spells_root):
         spell = spells_root[str(spell_id)]
@@ -753,7 +752,7 @@ def common_spell_ids(spells_root, taught):
 
 
 def with_special_spells(classes_root, taught):
-    """The class records with, after their own spells, the special ones a scroll teaches that class alone."""
+    """The class records with, after their own spells, the ones a scroll teaches that class alone."""
     out = dict(classes_root)
     for spell_id, criterion in sorted(taught.items()):
         class_id = criterion.partition(CLASS_CRITERION)[2]
@@ -806,7 +805,7 @@ def build(spells_root, classes_root):
 
 
 def build_spell_names(by_class, names_by_lang):
-    """{french_name: {lang: localized_name}}; Spell.name carries the French name."""
+    """{french_name: {lang: localized_name}}; Spell.name is the French name."""
     out = {}
     for spells in by_class.values():
         for s in spells:

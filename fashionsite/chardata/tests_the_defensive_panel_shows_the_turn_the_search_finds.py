@@ -151,7 +151,7 @@ class ARetroProtectionHasAValueAndNoTotalTest(SimpleTestCase):
     def test_an_eniripsa_total_is_hp_restored_and_never_names_shields(self):
         panel, shown = self._shown('Eniripsa')
         self.assertGreater(panel['total'], 0)
-        self.assertIn('%d HP restored<' % panel['total'], shown)
+        self.assertIn('{:,} HP restored<'.format(panel['total']), shown)
         self.assertNotIn('shielded', shown)
         self.assertNotIn('shields: 0', shown)
         self.assertIn('Critical failure is not counted', shown)

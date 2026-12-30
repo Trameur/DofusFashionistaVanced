@@ -1,6 +1,8 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
 """What a monster's spells hit for: the game's own dice, and those dice with a grade's characteristics."""
 
+from django.utils.formats import number_format
+
 from fashionistapulp.combat.target_masks import reaches_a_player, why_it_misses_a_player
 from fashionistapulp.dofus_constants import raised_by_percent
 
@@ -43,7 +45,7 @@ def attack_stats(cursor, monster_id, columns=ATTACK_STATS):
 
 
 def _rows_by_spell_grade(cursor, spell_ids):
-    from chardata.attackers import TRIGGER, when_it_lands
+    from chardata.attackers import TRIGGER, distances, when_it_lands
     rows = {}
     zones = {}
     for (spell_id, grade, kind, element, low, high, mask, chance, triggers, delay,
@@ -61,6 +63,7 @@ def _rows_by_spell_grade(cursor, spell_ids):
             continue
         sure = not chance and not why_it_misses_a_player(mask) and when_it_lands(triggers, delay) != TRIGGER
         landed = zones.setdefault((spell_id, grade, hit), set())
+        zone = zone if distances(zone)[0] else 'aimed cell'
         if hit not in hits or sure and zone in landed:
             hits.append(hit)
         if sure:
@@ -69,7 +72,7 @@ def _rows_by_spell_grade(cursor, spell_ids):
 
 
 def _span(low, high):
-    return '%d' % low if low == high else '%d-%d' % (low, high)
+    return '-'.join(number_format(value, 0, force_grouping=True) for value in sorted({low, high}))
 
 
 def per_grade(values):

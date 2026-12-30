@@ -112,9 +112,7 @@
         }
     }
     
-    // Characteristic points only pay for the range (scrolled, scrolled+points]:
-    // scrolls are free stat but still sit on the curve, so a stat scrolled high
-    // makes the next point land in an expensive tier.
+    // Points pay for (scrolled, scrolled+points]: scrolls are free but still move the stat up the cost curve.
     function usedPointsOnTier(tierTop, tierBottom, multiplier, scrolled, total){
         var started = Math.max(tierBottom, scrolled);
         var stopped = Math.min(tierTop, total);
@@ -126,9 +124,7 @@
         }
     }
 
-    // Retro/Touch: scrolled points consume the cheap cost tiers (old rule).
-    // Since Dofus 2.48 scrolls are tracked separately: on modern versions the
-    // cost curve only counts invested points.
+    // Retro and Touch: scrolled points use up the cheap cost tiers. Elsewhere only invested points count.
     var scrollsPushCurve = {{ scrolls_push_curve|yesno:"true,false" }};
 
     var softcapsForStat = {};

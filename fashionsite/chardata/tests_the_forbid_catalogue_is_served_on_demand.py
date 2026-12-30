@@ -24,7 +24,7 @@ from fashionistapulp.structure import get_structure, invalidate_structure, set_c
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
-DETAILS_PAGE_CEILING = 240000
+DETAILS_PAGE_CEILING = 245000
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, 'templates', 'chardata', 'exclusions.html')
 ROBOTS = os.path.join(HERE, 'templates', 'chardata', 'robots.txt')

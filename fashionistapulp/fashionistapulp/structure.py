@@ -36,7 +36,7 @@ from .dofus_stat import Stat
 from .exo_options import forgeable_type
 from .fashion_util import normalize_name, strip_accents
 from .fashionista_config import (get_items_db_path, load_items_db_from_dump)
-from .game_versions import get_game_version
+from .game_versions import get_game_version, main_game
 from .given_spells import item_card_lines, set_card_lines
 from .item import Item
 from .item_ids import GELANO_DEPLOYED_IDS, GELANO_IDS, PET_VARIANT_ID_BASE
@@ -55,7 +55,7 @@ from .wakfu_criteria import StateCondition
 from . import weapon_forge
 from .weapon import Weapon, WeaponType
 from django.templatetags.i18n import language
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, pgettext
 
 
 
@@ -1811,10 +1811,11 @@ class Structure:
 
     def get_adv_mins(self):
         adv_min_fields = []
+        power = pgettext('retro', 'Power') if main_game(self.game_version) == 'retro' else _('Power')
         pow_str = {}
         pow_str['key'] = 'powstr'
         pow_str['name'] = 'Power + Strength'
-        pow_str['local_name'] = ('%s + %s' % (_('Power'), _('Strength')))
+        pow_str['local_name'] = ('%s + %s' % (power, _('Strength')))
         pow_str['stats'] = []
         pow_str['stats'].append('Strength')
         pow_str['stats'].append('Power')
@@ -1822,7 +1823,7 @@ class Structure:
         pow_int = {}
         pow_int['key'] = 'powint'
         pow_int['name'] = 'Power + Intelligence'
-        pow_int['local_name'] = ('%s + %s' % (_('Power'), _('Intelligence')))
+        pow_int['local_name'] = ('%s + %s' % (power, _('Intelligence')))
         pow_int['stats'] = []
         pow_int['stats'].append('Intelligence')
         pow_int['stats'].append('Power')
@@ -1830,7 +1831,7 @@ class Structure:
         pow_cha = {}
         pow_cha['key'] = 'powcha'
         pow_cha['name'] = 'Power + Chance'
-        pow_cha['local_name'] = ('%s + %s' % (_('Power'), _('Chance')))
+        pow_cha['local_name'] = ('%s + %s' % (power, _('Chance')))
         pow_cha['stats'] = []
         pow_cha['stats'].append('Chance')
         pow_cha['stats'].append('Power')
@@ -1838,7 +1839,7 @@ class Structure:
         pow_agi = {}
         pow_agi['key'] = 'powagi'
         pow_agi['name'] = 'Power + Agility'
-        pow_agi['local_name'] = ('%s + %s' % (_('Power'), _('Agility')))
+        pow_agi['local_name'] = ('%s + %s' % (power, _('Agility')))
         pow_agi['stats'] = []
         pow_agi['stats'].append('Agility')
         pow_agi['stats'].append('Power')

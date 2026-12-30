@@ -47,6 +47,7 @@ from django.views.decorators.cache import cache_control, never_cache
 from django.views.decorators.http import require_GET
 from django.views.decorators.vary import vary_on_headers
 from static_s3.templatetags.static_s3 import static
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 from fashionistapulp.game_versions import main_game
@@ -1190,10 +1191,12 @@ def _protection_amount(kind, amount, level, stats, game_version):
     from chardata.defense_turn import percent_of_level
     if kind == 'shield_percent_level':
         points = percent_of_level(level, amount, game_version)
-        return ngettext('%(counter)s shield point', '%(counter)s shield points', points) % {'counter': points}
+        return ngettext('%(counter)s shield point', '%(counter)s shield points', points) % {
+            'counter': number_format(points, force_grouping=True)}
     if kind == 'heal_percent_max_hp':
         points = max(int(stats.get('hp', 0) or 0), 0) * amount // 100
-        return ngettext('%(counter)s HP restored', '%(counter)s HP restored', points) % {'counter': points}
+        return ngettext('%(counter)s HP restored', '%(counter)s HP restored', points) % {
+            'counter': number_format(points, force_grouping=True)}
     if kind == 'received_multiplier':
         amount -= 100
     elif kind.endswith('_lost'):
@@ -1489,7 +1492,6 @@ def _taken_line(taken, stacks, language, percent=None):
     if percent in (taken.percent, taken.critical):
         return template.replace('#1', str(int(round(value))))
     from django.utils import translation
-    from django.utils.formats import number_format
     with translation.override(lang):
         return template.replace('#1', number_format('%.1f' % value, 1))
 
@@ -1602,7 +1604,7 @@ def _without_buffs_note(stats, spells, order, ap, standing, game_version,
     montre = _burst_total(stats, restants, ordre, standing, game_version, target)
     if shown_total is not None and montre >= shown_total:
         return ''
-    return str(_WITHOUT_BUFFS_NOTE) % {'damage': montre}
+    return str(_WITHOUT_BUFFS_NOTE) % {'damage': number_format(montre, force_grouping=True)}
 
 
 def _reach(level_req, char_level):

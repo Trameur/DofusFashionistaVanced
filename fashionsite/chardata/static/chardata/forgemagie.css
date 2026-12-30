@@ -151,11 +151,11 @@
     font-style: italic;
 }
 .fm-ok {
-    color: #2e7d32;
+    color: #2f6b2a;
     font-weight: 700;
 }
 .fm-bad {
-    color: #d64d42;
+    color: #a8281f;
     font-weight: 700;
 }
 .fm-warn {
@@ -255,18 +255,18 @@
     overflow-y: auto;
     line-height: 1.45;
 }
-.fm-sim-history .fm-sim-h-sc { color: #2e7d32; font-weight: 700; }
-.fm-sim-history .fm-sim-h-sn { color: #b26a00; font-weight: 700; }
-.fm-sim-history .fm-sim-h-ec { color: #d64d42; font-weight: 700; }
+.fm-sim-history .fm-sim-h-sc { color: #2f6b2a; font-weight: 700; }
+.fm-sim-history .fm-sim-h-sn { color: #8a4e00; font-weight: 700; }
+.fm-sim-history .fm-sim-h-ec { color: #a8281f; font-weight: 700; }
 .fm-sim-done {
     font-size: 1.1em;
 }
 .fm-sim-stop {
     margin: 8px 0;
     padding: 8px 10px;
-    border: 2px solid #d64d42;
+    border: 2px solid #a8281f;
     border-radius: 8px;
-    color: #d64d42;
+    color: #a8281f;
     font-weight: 800;
 }
 .fm-sim-profit {
@@ -305,7 +305,7 @@
     margin: 2px 0;
 }
 .fm-rune-price-line input {
-    width: 90px;
+    width: 124px;
     box-sizing: border-box;
     padding: 2px 4px;
 }
@@ -332,7 +332,7 @@
 /* A line the item did not roll: the hunting rune writes one, and it reads in
    the same colour as the over/exo weight above. */
 .fm-exo-line td {
-    color: #b26a00;
+    color: #8a4e00;
     font-weight: 600;
 }
 html.fm-dark .fm-exo-line td,
@@ -340,6 +340,30 @@ html.fm-dark .fm-warn,
 html.fm-dark .fm-sim-history .fm-sim-h-sn {
     color: #e0a458;
 }
+html.fm-dark .fm-ok,
+html.fm-dark .fm-sim-history .fm-sim-h-sc {
+    color: #8bcb79;
+}
+html.fm-dark .fm-bad,
+html.fm-dark .fm-sim-history .fm-sim-h-ec {
+    color: #ff8f86;
+}
+html.fm-dark .fm-sim-stop {
+    border-color: #ff8f86;
+    color: #ff8f86;
+}
+.fm-quality-label span[style*="142"] { color: #6a1b86 !important; }
+.fm-quality-label span[style*="201"] { color: #6b5100 !important; }
+.fm-quality-label span[style*="46"] { color: #2f6b2a !important; }
+.fm-quality-label span[style*="124"] { color: #3f6d12 !important; }
+.fm-quality-label span[style*="178"] { color: #8a4e00 !important; }
+.fm-quality-label span[style*="214"] { color: #a8281f !important; }
+html.fm-dark .fm-quality-label span[style*="142"] { color: #e0a3f2 !important; }
+html.fm-dark .fm-quality-label span[style*="201"] { color: #e6c24a !important; }
+html.fm-dark .fm-quality-label span[style*="46"] { color: #8bcb79 !important; }
+html.fm-dark .fm-quality-label span[style*="124"] { color: #a5d66a !important; }
+html.fm-dark .fm-quality-label span[style*="178"] { color: #e0a458 !important; }
+html.fm-dark .fm-quality-label span[style*="214"] { color: #ff8f86 !important; }
 
 
 .fm-unsaved.brown-box {
@@ -377,3 +401,7 @@ html.fm-dark .fm-sim-history .fm-sim-h-sn {
     align-items: center;
     min-height: 44px;
 }
+
+.fm-sim-controls { position: relative; }
+.fm-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:is(.fm-modern, .fm-enhanced) .fm-page button:disabled { opacity: .5; cursor: not-allowed; }

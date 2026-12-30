@@ -7,10 +7,15 @@
 
 """Link and profanity filtering for user-submitted text."""
 
+import contextlib
+import pathlib
 import re
+import sqlite3
 import unicodedata
 
 from django.utils.translation import gettext_lazy as _
+
+from fashionistapulp.fashionista_config import get_items_db_path
 
 
 ALLOWED_HOSTS = {
@@ -25,6 +30,10 @@ _URL_RE = re.compile(
     re.IGNORECASE,
 )
 
+# A full stop with no space before the next sentence, not an address
+_SENTENCE_BREAK = re.compile(r'(?!www\.)[^\W\d_]+\.(?!(?:Com|Net|Org|Info|Gg|Io|Ru|Me|Tv|Xyz|Shop|Site|Top|App)$)'
+                             r'[A-Z][a-z]+')
+
 # Use lowercase ASCII entries and avoid class names and stat terms.
 _PROFANITY_WORDS = {
     'putain', 'pute', 'putes', 'merde', 'merdique', 'connard', 'connards',
@@ -34,10 +43,10 @@ _PROFANITY_WORDS = {
     'batards', 'cul', 'couille', 'couilles', 'fiotte', 'fiottes',
     'fuck', 'fucking', 'fucker', 'fuckers', 'shit', 'shitty', 'bitch',
     'bitches', 'asshole', 'assholes', 'cunt', 'cunts', 'dick', 'dicks',
-    'whore', 'whores', 'slut', 'sluts', 'retard', 'retards', 'retarded',
+    'whore', 'whores', 'slut', 'sluts', 'retarded',
     'mierda', 'mierdas', 'joder', 'puta', 'putas', 'puto', 'putos', 'cabron',
     'cabrones', 'cabrona', 'cabronas', 'gilipollas', 'polla', 'pollas',
-    'cono', 'conos', 'maricon', 'maricones', 'marica', 'maricas', 'mariconazo',
+    'maricon', 'maricones', 'marica', 'maricas', 'mariconazo',
     'pendejo', 'pendejos', 'pendeja', 'pendejas', 'culero', 'culeros',
     'chinga', 'chingar', 'chingada', 'chingadera', 'chingate', 'pinche',
     'verga', 'vergas', 'mamon', 'mamones', 'imbecil', 'imbeciles',
@@ -52,6 +61,11 @@ _PROFANITY_WORDS = {
     'kike', 'spic', 'chink', 'gook',
 }
 
+# Without their accent these are everyday words
+_ACCENTED_PROFANITY = re.compile(r'\bcoños?\b', re.IGNORECASE)
+
+_NAME_TABLES = ('item_names', 'item_recipe_ingredient_names', 'set_names', 'monster_names')
+
 
 def _normalize(text):
     folded = unicodedata.normalize('NFKD', text)
@@ -62,6 +76,8 @@ def _normalize(text):
 def _extract_hosts(content):
     hosts = []
     for match in _URL_RE.finditer(content):
+        if _SENTENCE_BREAK.fullmatch(match.group(0)):
+            continue
         url = match.group(0).lower()
         url_no_scheme = re.sub(r'^https?://', '', url)
         host = url_no_scheme.split('/', 1)[0]
@@ -79,11 +95,30 @@ def check_profanity(content):
     for word in _PROFANITY_WORDS:
         if re.search(r'\b' + re.escape(word) + r'\b', text):
             return True
-    return False
+    return bool(_ACCENTED_PROFANITY.search(unicodedata.normalize('NFC', content)))
 
 
-def validate_comment(content):
-    """Return (is_clean, error_message)."""
+def _without_game_names(content, game_version):
+    """The text less the item, set and monster names of this game that would be refused."""
+    names = set()
+    try:
+        uri = pathlib.Path(get_items_db_path(game_version)).resolve().as_uri() + '?mode=ro'
+        with contextlib.closing(sqlite3.connect(uri, uri=True)) as db:
+            for table in _NAME_TABLES:
+                names.update(name for name, in db.execute('SELECT name FROM %s' % table) if name)
+    except sqlite3.Error:
+        return content
+    folded = content.lower()
+    for name in sorted(names, key=len, reverse=True):
+        if name.lower() in folded and (check_links(name) or check_profanity(name)):
+            content = re.sub(r'(?<!\w)%s(?!\w)' % re.escape(name), ' ', content, flags=re.IGNORECASE)
+    return content
+
+
+def validate_comment(content, game_version=None):
+    """Return (is_clean, error_message). The names the game itself uses are never refused."""
+    if game_version and (check_links(content) or check_profanity(content)):
+        content = _without_game_names(content, game_version)
     bad_hosts = check_links(content)
     if bad_hosts:
         return False, _("Please remove external links. Only dofusfashionista.gg links are allowed.")

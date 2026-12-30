@@ -29,6 +29,7 @@ from django.core.validators import validate_email
 from django.db import DatabaseError
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
+from django.utils import translation
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -108,14 +109,15 @@ def _send_email_change_link(request, new_address):
         reverse('confirm_email_change',
                 args=(_email_change_token(request.user, new_address),)))
     try:
-        send_mail(_('Confirm your new email address for The Dofus Fashionista'),
-                  _('Please click the link below to use this address for the account {username} '
-                    'on The Dofus Fashionista. The link works for one day.\n'
-                    '{link}\n\n'
-                    'If you did not ask for this, just ignore this email.').format(
-                        username=request.user.username, link=link),
-                  _get_from_email(),
-                  [new_address])
+        with user_preferences.in_email_language(request.user):
+            send_mail(_('Confirm your new email address for The Dofus Fashionista'),
+                      _('Please click the link below to use this address for the account {username} '
+                        'on The Dofus Fashionista. The link works for one day.\n'
+                        '{link}\n\n'
+                        'If you did not ask for this, just ignore this email.').format(
+                            username=request.user.username, link=link),
+                      _get_from_email(),
+                      [new_address])
     except (OSError, ValueError) as error:
         logger.error('Email change link could not be sent: %s', type(error).__name__)
         return _('The confirmation email could not be sent. Try again later.')
@@ -125,13 +127,14 @@ def _send_email_change_link(request, new_address):
              'to change your email address.') % {'address': new_address}
 
 
-def _tell_the_former_address(former_address):
+def _tell_the_former_address(user, former_address):
     try:
-        send_mail(_('Your email address was changed on The Dofus Fashionista'),
-                  _('The email address of your account on The Dofus Fashionista has '
-                    'just been changed. If this was not you, reply to this email.'),
-                  _get_from_email(),
-                  [former_address])
+        with user_preferences.in_email_language(user):
+            send_mail(_('Your email address was changed on The Dofus Fashionista'),
+                      _('The email address of your account on The Dofus Fashionista has '
+                        'just been changed. If this was not you, reply to this email.'),
+                      _get_from_email(),
+                      [former_address])
     except (OSError, ValueError) as error:
         logger.error('Email change notice could not be sent: %s', type(error).__name__)
 
@@ -184,7 +187,7 @@ def confirm_email_change(request, token):
         note_hit(_applied_key(user), EMAIL_CHANGE_MAX_AGE)
         _start_deletion_hold(user)
     if former_address:
-        _tell_the_former_address(former_address)
+        _tell_the_former_address(user, former_address)
     return _email_change_outcome('ok')
 
 
@@ -265,17 +268,18 @@ def _send_deletion_link(request, user):
     link = request.build_absolute_uri(
         reverse('confirm_account_deletion', args=(_deletion_token(user),)))
     try:
-        send_mail(_('Confirm the deletion of your account on The Dofus Fashionista'),
-                  _('You asked to delete the account {account} on The Dofus Fashionista. '
-                    'Your builds, comments, votes and settings would be removed for good.\n'
-                    'To go on, open the link below and press the button on that page. '
-                    'The link works for one hour.\n'
-                    '{link}\n\n'
-                    'If you did not ask for this, ignore this email: nothing changes '
-                    'without that button. Someone else may be signed in to your '
-                    'account.').format(account=_deletion_name(user), link=link),
-                  _get_from_email(),
-                  [user.email])
+        with user_preferences.in_email_language(user):
+            send_mail(_('Confirm the deletion of your account on The Dofus Fashionista'),
+                      _('You asked to delete the account {account} on The Dofus Fashionista. '
+                        'Your builds, comments, votes and settings would be removed for good.\n'
+                        'To go on, open the link below and press the button on that page. '
+                        'The link works for one hour.\n'
+                        '{link}\n\n'
+                        'If you did not ask for this, ignore this email: nothing changes '
+                        'without that button. Someone else may be signed in to your '
+                        'account.').format(account=_deletion_name(user), link=link),
+                      _get_from_email(),
+                      [user.email])
     except (OSError, ValueError) as error:
         # The text of the error can hold the address
         logger.error('Account deletion link could not be sent: %s', type(error).__name__)
@@ -285,17 +289,18 @@ def _send_deletion_link(request, user):
     return 'sent'
 
 
-def _tell_the_deleted_address(address, account):
+def _tell_the_deleted_address(address, account, language):
     if not address:
         return
     try:
-        send_mail(_('Your account on The Dofus Fashionista was deleted'),
-                  _('The account {account} on The Dofus Fashionista and its builds have '
-                    'been deleted. It cannot be restored. If this was not you, reply to '
-                    'this email.').format(account=account),
-                  _get_from_email(),
-                  [address],
-                  connection=get_connection(timeout=DELETION_MAIL_TIMEOUT))
+        with translation.override(language):
+            send_mail(_('Your account on The Dofus Fashionista was deleted'),
+                      _('The account {account} on The Dofus Fashionista and its builds have '
+                        'been deleted. It cannot be restored. If this was not you, reply to '
+                        'this email.').format(account=account),
+                      _get_from_email(),
+                      [address],
+                      connection=get_connection(timeout=DELETION_MAIL_TIMEOUT))
     except Exception as error:
         # Whatever fails here, the purge after it must still run
         logger.error('Account deletion notice could not be sent: %s', type(error).__name__)
@@ -372,6 +377,7 @@ def confirm_account_deletion(request, token):
                              'box_missing': request.method == 'POST'})
     # Read before the row goes: the lazy user would look it up again and find nobody
     signed_in_as_it = request.user.is_authenticated and request.user.pk == user.pk
+    language = user_preferences.email_language(user) or translation.get_language()
 
     def check_locked(locked):
         if not constant_time_compare(current, _account_fingerprint(locked)):
@@ -397,7 +403,7 @@ def confirm_account_deletion(request, token):
         forget_the_names(removed.username, removed.alias, removed.address)
     except DatabaseError as error:
         logger.error('Counters of a deleted account were kept: %s', type(error).__name__)
-    _tell_the_deleted_address(removed.address, account)
+    _tell_the_deleted_address(removed.address, account, language)
     purge_detached_builds(removed.build_ids)
     return _deletion_outcome('deleted')
 

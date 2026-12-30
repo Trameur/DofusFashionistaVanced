@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Read Dofus Retro lang SWFs that build game data as ActionScript 2 globals.
-
-Usage:
-    from retro_swf_parser import parse_lang_swf
-    globals_ = parse_lang_swf(open('items_fr_xxx.swf','rb').read())
-    items = globals_['I']['u']
-"""
+"""Read Dofus Retro lang SWFs: parse_lang_swf(bytes)['I']['u'] holds the items of an items file."""
 
 from __future__ import annotations
 

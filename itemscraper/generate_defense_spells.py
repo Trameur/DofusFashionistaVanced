@@ -160,10 +160,9 @@ WHILE_HURT = re.compile(r"^\*?V(\d+)$")
 GIVES_AP = frozenset((gds.GIVES_AP_EFFECT_ID, 120))
 LOSES_AP = 168
 SETS_A_COOLDOWN = 1045
-# Run on an enemy by one of these, every heal and shield a spell masks C is on its caster's own card: Cleaver, Tribute
+# Run on an enemy by one of these, a heal or shield masked C lands on the first caster, as its card shows
 KEEPS_THE_CASTER = frozenset((1160, 2960))
-# The target casts the spell: 13274 grade 2 takes off its C the very state 3717 the 2792 row running it asks of the
-# target, and 13558 asks of its C the missing state 256 the 792 row running it asks of the Tree
+# The target casts the spell these run, so its C is that target: 13274 grade 2 and 13558 rely on it
 CAST_BY_THE_TARGET = frozenset((792, 2792))
 STATS_NO_HEAL_READS = frozenset(("vit", "pshdam"))
 CASTER_IN_THE_ZONE = frozenset("ac")
@@ -174,16 +173,16 @@ CRITERION_TOKENS = re.compile(r"HS[=!]\d+|[&|()]|[^&|()]+")
 CRITERION_STATE = re.compile(r"^HS([=!])(\d+)$")
 ELEMENT_STATS = {"neut": "str", "earth": "str", "fire": "int", "water": "cha", "air": "agi"}
 INTERNAL_NAME = re.compile(r"^\[!\]")
-# 2.73 Flamethrower "applies the Fire state", and its one row that does asks this of the caster
+# Asked of the caster by the one row of 2.73 Flamethrower that applies the Fire state its card tells
 PLAYED_BY_A_CHARACTER = "*h"
-# Dofus 3 3.8.4.9 adds "imp" to 60 rows the Beta writes without it, and no file says what it asks
+# On rows the Beta writes without it, and no file says what it asks
 UNEXPLAINED_TOKENS = frozenset(("imp",))
 MAX_DEPTH = 8
-# Ecaflip: a hand of four cards and the cast that plays it are five casts, which leave no AP to heal with
+# Ecaflip's hand of four cards and the cast that plays it are five casts, which leave no AP to heal with
 MOST_CASTS_FOLLOWED = 4
 # Ecaflip, All or Nothing: gives back any of the sixteen cards on the table
 MOST_STATES_PUT = 6
-# Run by 23801, and in no file of 2.73.3.14
+# Run by 23801, and in no file of the client
 ABSENT_SPELLS = {"dofus2": frozenset((30610,))}
 ABSENT_CLASSES = {"dofus2": frozenset(("Bellaphone",))}
 
@@ -258,7 +257,6 @@ def raised_stat(effect: Mapping[str, Any], kind: Optional[str]) -> Optional[str]
 
 
 def spells_run(spells: Mapping[int, Any], first: Sequence[Mapping[str, Any]]) -> Dict[int, Any]:
-    """{id: spell} of these spells and of every spell their rows run."""
     out: Dict[int, Any] = {}
     waiting = list(first)
     while waiting:
@@ -275,7 +273,7 @@ def spells_run(spells: Mapping[int, Any], first: Sequence[Mapping[str, Any]]) ->
 
 
 class Sources(object):
-    """Which spells of a class give each state, which shields, boosts and AP effect 406 can take off with their spell, and whose base heals are raised."""
+    """Which spells of a class give each state, which shields and boosts effect 406 can take off, and whose base heals are raised."""
 
     def __init__(self, spells, kinds, first):
         self.givers: Dict[int, Set[int]] = {}
@@ -362,7 +360,7 @@ def _shape_of(zone: Mapping[str, Any]) -> str:
 
 def lands(effect: Mapping[str, Any], target: str, held: Mapping[str, Set[int]], sure: bool
           ) -> Dict[str, Tuple[Optional[str], Blocked]]:
-    """{fighter the row lands on: (why it does not, or None, the states that stop it)} for a cast aimed at target."""
+    """{fighter: (why the row does not land on it, or None, the states that stop it)} for a cast aimed at target."""
     tokens = _tokens(effect.get("target_mask"))
     sides = {token for token in tokens if len(token) == 1 and token in SIDE_LETTERS}
     tests = [token for token in tokens if token not in sides]
@@ -436,7 +434,7 @@ def while_hurt(effect: Mapping[str, Any], kind: Optional[str]) -> Mapping[str, A
 
 
 def gone_at_the_next_hit(level, key, number, target, sure) -> bool:
-    """Whether a row of this level takes the caster's shield off at the first hit it suffers: 2945, or 406 naming the level's own spell, on D alone."""
+    """Whether a row of this level takes the caster's shield off at the first hit: 2945, or 406 naming its own spell, on D alone."""
     for effect in level.get(key) or []:
         codes = set(str(effect.get("triggers") or "").split("|"))
         if ("D" in codes and "I" not in codes and not gds._client_only(effect)
@@ -480,7 +478,7 @@ def base_heals_of(number) -> str:
 
 
 def boost_of(effect, stat, level, source) -> Dict[str, Any]:
-    """The generated boost of one row raising the AP, or a stat a heal, a steal or a critical reads."""
+    """The generated boost of a row raising the AP, or a stat a heal, a steal or a critical reads."""
     dice = effect.get("dice") or {}
     low = dice.get("min") or 0
     boost = {"stat": stat, "min": low, "max": dice.get("max") or low, "by": source}
@@ -559,7 +557,7 @@ class Walk(object):
         return self
 
     def _land_what_the_card_shows(self, amount, times):
-        """Lands the one heal or shield the card shows with no condition, when only states of the caster hold its row back and every row so held is the card's at some grade."""
+        """Lands the one heal or shield the card shows without condition, when only caster states hold back rows the card has."""
         rows = [row for row in self.rows if (row["effect_id"], row["min"]) == amount]
         times -= sum(1 for row in rows if row.get("apart") in (None, "ally"))
         if any(row.get("apart") == "state" and row["kind"] in TURN_KINDS
@@ -594,7 +592,7 @@ class Walk(object):
         return cards
 
     def _visit(self, level, key, target, carried, barred, sure, seen, cards, source, by_a_summon):
-        # A level's rows all read the states standing when it starts: Rage 13745 climbs one step a cast
+        # A level's rows all read the states standing when it starts, or Rage 13745 climbs several steps a cast
         before = {fighter: set(states) for fighter, states in self.held.items()}
         brief = gone_at_the_next_hit(level, key, source, target, sure)
         for effect in level.get(key) or []:
@@ -698,7 +696,7 @@ def _both(left, right):
 
 
 def criterion_states(criterion: Any) -> Optional[List[Tuple[FrozenSet[int], FrozenSet[int]]]]:
-    """[(needed states, forbidden states)], any one of which opens a level's criterion, None when a part is no state test."""
+    """[(needed states, forbidden states)], any one of which opens the level; None when a part is no state test."""
     tokens = CRITERION_TOKENS.findall(str(criterion or "").replace(" ", ""))
     if not tokens:
         return [(frozenset(), frozenset())]
@@ -770,7 +768,6 @@ class Cast(object):
 
 
 def stats_read(casts: Sequence[Cast]) -> Set[str]:
-    """The stats a heal, a steal or a critical of these casts reads."""
     stats: Set[str] = set()
     for cast in casts:
         for rows, _walk in cast.at().values():
@@ -798,7 +795,7 @@ ROW, RAISE, AP, STRIP, GIVE, TAKE, RUN, LOCK = "row", "raise", "ap", "strip", "g
 
 
 class Scripts(object):
-    """What the casts of a class land and move now, each row with the states it asks of the caster and of the enemy."""
+    """What the casts of a class land and move, each row with the states it asks of the caster and of the enemy."""
 
     def __init__(self, spells, kinds, sources, stats):
         self.spells = spells
@@ -917,7 +914,7 @@ class Scripts(object):
                                 number))
 
     def one_at_a_time(self) -> List[List[int]]:
-        """The groups of caster states of which no more than one ever stands: each part that moves them leaves at most one."""
+        """The groups of caster states of which at most one ever stands."""
         def own_moves(part, group):
             return [found for found in self.parts[part] if found[2] in (GIVE, TAKE) and found[3][0] == "self"
                     and group & set((found[3][1],) if found[2] == GIVE else found[3][1])]
@@ -957,7 +954,7 @@ class Scripts(object):
                 yield from self._ops_run(found[3])
 
     def drop_whole_hands(self, first: Sequence[int]) -> Set[int]:
-        """Leaves out the runs of a cast that can put more than MOST_STATES_PUT of the states the rows ask for, and gives the first parts of such casts."""
+        """Leaves out the runs that can put more than MOST_STATES_PUT read states, and returns the first parts of such casts."""
         rows = {state for part in first for path, _row in self._rows_asking(part) for state in path}
         dropped, left_out = set(), set()
         for part in first:
@@ -981,7 +978,7 @@ class Scripts(object):
                 yield from self._rows_asking(arg, asked)
 
     def _reached(self, casts, stands, most=None):
-        """({(fighter, state)} these casts put from these ones, {id(op)} they land), within so many casts, no state ever in the way."""
+        """({(fighter, state)} put, {id(op)} landed) by so many of these casts from these states, no state ever in the way."""
         landed: Set[int] = set()
 
         def opened(opens):
@@ -1019,13 +1016,12 @@ class Scripts(object):
                 for state in needs if ("self", state) not in stands}
 
     def boosts_reached(self, casts) -> Set[int]:
-        """The spells whose boosts some order of casts lands, however long."""
         _stands, landed = self._reached(casts, {("self", state) for state in self.begun_in(casts)})
         return {found[3]["by"] for part in self.parts for found in part
                 if found[2] == RAISE and id(found) in landed}
 
     def drop_late_steps(self, casts: Sequence[Tuple[Optional[List[Any]], List[int]]]) -> Set[int]:
-        """Leaves out the moves, the boosts and the AP no turn reaches within MOST_CASTS_FOLLOWED casts, and gives the first parts of the casts that lose a step a longer turn reaches."""
+        """Leaves out the steps no turn reaches within MOST_CASTS_FOLLOWED casts, and returns the first parts of the casts cut."""
         begun = {("self", state) for state in self.begun_in(casts)}
         _stands, landed = self._reached(casts, begun, MOST_CASTS_FOLLOWED)
         late = self._reached(casts, begun)[1] - landed
@@ -1035,7 +1031,7 @@ class Scripts(object):
         return short
 
     def trim(self, assumable: Set[int], always: Set[int]):
-        """Drops what asks for a state nothing can give, then every move of a state no row that counts hangs on."""
+        """Drops what asks for a state nothing can give, then every move of a state no counted row hangs on."""
         while True:
             stands = self.moved(GIVE) | {("self", state) for state in assumable}
             before = sum(map(len, self.parts))
@@ -1084,7 +1080,7 @@ class Scripts(object):
                 yield from self.rows_of(arg)
 
     def written(self, first: Sequence[int]):
-        """({part: its place}, the parts these lead to as the files keep them, the same ones written once)."""
+        """({part: its place}, the parts these lead to as the files keep them, equal ones written once)."""
         places: Dict[int, int] = {}
         found: Dict[str, int] = {}
         out: List[List[Any]] = []
@@ -1154,7 +1150,7 @@ def left_aside(spells, kinds, sources, stats, cast) -> Tuple[Set[Any], Set[Any]]
 
 def first_grade_when_one_level_opens_them(levels: Sequence[Mapping[str, Any]]
                                           ) -> Sequence[Mapping[str, Any]]:
-    """The grades a build can pick, the ones one level opens together being the fight's, as the damage tables keep them."""
+    """The grades a build can pick, as the damage tables keep them: grades one level opens together are the fight's."""
     return levels[:1] if len({level.get("min_player_level") for level in levels}) == 1 else levels
 
 
@@ -1163,7 +1159,7 @@ def counted(rows: Sequence[Mapping[str, Any]]) -> List[Mapping[str, Any]]:
 
 
 def shown_on_the_caster(level: Mapping[str, Any], kinds: Mapping[str, str]) -> bool:
-    """Whether the client's own card shows a heal or shield landing on the caster at once, with no test."""
+    """Whether the client's card shows a heal or shield landing on the caster at once, with no test."""
     reach = level.get("range") or {}
     for effect in level.get("effects") or []:
         tokens = set(_tokens(effect.get("target_mask")))
@@ -1374,7 +1370,7 @@ def state_names(data: Path, tag: str) -> Dict[int, str]:
 
 
 def _mark_client_only(all_spells, raw_levels) -> None:
-    """The 2.73 rows the client only shows, and the zones its spells.json leaves out."""
+    """Marks the 2.73 rows the client only shows, and the zones its spells.json leaves out."""
     rows = [effect for level in raw_levels for key in ("effects", "criticalEffect")
             for effect in level.get(key) or []]
     gds.CLIENT_ONLY_EFFECTS = gds._client_only_effects(rows)

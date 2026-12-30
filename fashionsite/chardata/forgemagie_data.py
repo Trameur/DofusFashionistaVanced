@@ -16,10 +16,16 @@
 
 """Smithmagic (forgemagie) rune data per game version."""
 
+import math
+
 from fashionistapulp.game_versions import main_game
+from fashionistapulp.transcendence import load_malus_weights
 
 # Max over/exo weight on one stat, every version
 OVER_WEIGHT_CAP = 101
+
+# A malus on these gets one point back, like the exo of the solver, so its points keep their full weight
+FULL_WEIGHT_MALUSES = ('ap', 'mp', 'range')
 
 # Beyond this extra weight per line, only a critical success adds a point.
 _ONE_PERCENT_OVER_WEIGHT = {
@@ -140,6 +146,8 @@ _DOFUS2_STATS.update({
     'waterres': _stat(2, 'Ré Eau', [('', 1), ('Pa', 3)]),
     'airres': _stat(2, 'Ré Air', [('', 1), ('Pa', 3)]),
     'crires': _stat(2, 'Ré Cri', [('', 1), ('Pa', 3)]),
+    'pshdam': _stat(5, 'Do Pou', [('', 1), ('Pa', 3), ('Ra', 9)]),
+    'pshres': _stat(2, 'Ré Pou', [('', 1), ('Pa', 3), ('Ra', 9)]),
     'respermee': _stat(15, 'Ré Per Mé', [('', 1)]),
     'resperran': _stat(15, 'Ré Per Di', [('', 1)]),
 })
@@ -237,6 +245,23 @@ def get_fm_stats(game_version):
 
 def get_fm_stat(game_version, stat_key):
     return get_fm_stats(game_version).get(stat_key)
+
+
+def get_malus_weight(game_version, stat_key):
+    """The weight of one malus point, but for the last one, from -1 to 0, which weighs a full point."""
+    full = get_fm_stat(game_version, stat_key)['density']
+    if stat_key in FULL_WEIGHT_MALUSES:
+        return full
+    return load_malus_weights(game_version).get(stat_key, full)
+
+
+def get_malus_ceiling(game_version, stat_key, best_roll):
+    """The highest value smithmagic gives a malus line."""
+    full = get_fm_stat(game_version, stat_key)['density']
+    point = get_malus_weight(game_version, stat_key)
+    if (-best_roll - 1) * point + full <= OVER_WEIGHT_CAP + 0.001:
+        return 0
+    return min(-1, best_roll + int(math.floor((OVER_WEIGHT_CAP + 0.001) / point)))
 
 
 def get_no_stat_runes(game_version):

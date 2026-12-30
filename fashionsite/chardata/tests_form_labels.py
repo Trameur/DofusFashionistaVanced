@@ -9,7 +9,7 @@ PAGES = ('/', '/encyclopedia/', '/encyclopedia/sets/',
          '/login_page/', '/contact/', '/forgemagie/', '/smartbuild/')
 NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36')
-# these types are named differently: a button by its value, a checkbox by trailing text, a hidden field by nobody
+# a button is named by its value, a checkbox by trailing text, a hidden field by nobody
 SANS_OBJET = "type=['\"](hidden|submit|button|checkbox|radio|image|reset)['\"]"
 # avoids \b on purpose: through a heredoc it becomes a backspace and the pattern silently matches nothing
 CHAMP = '<(?:input|select|textarea)[ >][^>]*>?'
@@ -47,8 +47,6 @@ def champs_sans_nom(html):
 
 
 class EveryFormFieldSaysWhatItIsTests(TestCase):
-    """The labels were there. They just did not name the field."""
-
     def _html(self, chemin):
         reponse = self.client.get(chemin, HTTP_ACCEPT_LANGUAGE='en',
                                   HTTP_USER_AGENT=NAVIGATEUR)

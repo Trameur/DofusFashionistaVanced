@@ -101,11 +101,11 @@ class WakfuInventoryTests(ResultPageCase):
         self.assertIn('Only items from Pandora and locked pieces', self.text())
         self.assertEqual(free.key, self.keep_to('').key)
 
-    def test_the_folder_of_somebody_else_limits_nothing(self):
+    def test_the_folder_of_somebody_else_falls_back_to_my_empty_inventory(self):
         other = get_user_model().objects.create_user('other', password='x')
         theirs = InventoryFolder.objects.create(user=other, game_version='wakfu', name='Theirs')
-        free = wakfu_search.Search(self.char).key
-        self.assertEqual(free, self.keep_to(theirs.id).key)
+        empty = self.keep_to(self.folder.id).key
+        self.assertEqual(empty, self.keep_to(theirs.id).key)
 
     def test_a_copy_of_a_build_kept_to_a_folder_is_free_for_the_one_who_copies(self):
         self.keep_to(self.folder.id)

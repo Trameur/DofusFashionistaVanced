@@ -72,7 +72,7 @@ def _moderation(week_ago):
     reports_by_comment = defaultdict(list)
     if pending_comment_ids:
         for rep in (CommentReport.objects
-                    .filter(comment_id__in=pending_comment_ids)
+                    .filter(comment_id__in=pending_comment_ids, processed=False)
                     .select_related('user', 'user__useralias')):
             reports_by_comment[rep.comment_id].append(rep)
 
@@ -111,7 +111,8 @@ def _moderation(week_ago):
         'shared_builds': Char.objects.filter(link_shared=True, deleted=False).count(),
         'comments_visible': BuildComment.objects.filter(deleted=False).count(),
         'comments_deleted': BuildComment.objects.filter(deleted=True).count(),
-        'comments_new_7d': BuildComment.objects.filter(created_time__gte=week_ago).count(),
+        'comments_new_7d': BuildComment.objects.filter(
+            deleted=False, created_time__gte=week_ago).count(),
         'reports_pending': len(pending_comment_ids),
     }
     return {'stats': stats, 'reported_comments': reported,
@@ -538,6 +539,7 @@ def admin_comment_action(request):
     elif action == 'restore':
         comment.deleted = False
         comment.save(update_fields=['deleted'])
+        CommentReport.objects.filter(comment=comment, processed=False).update(processed=True)
     elif action == 'dismiss_reports':
         CommentReport.objects.filter(comment=comment, processed=False).update(processed=True)
     else:

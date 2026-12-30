@@ -190,6 +190,14 @@ def _is_broken(row):
     return row['holds'] < row['asked']
 
 
+def end_of_the_only_missed_limit(rows, proven):
+    """The row of the one limit a proven closest set breaks, its holds being as far as that limit can go with every other one kept, None otherwise."""
+    missed = [row for row in rows if _is_broken(row) or not row['met']]
+    if not proven or len(missed) != 1 or missed[0]['met'] or missed[0]['holds'] <= 0:
+        return None
+    return missed[0]
+
+
 def limits_within_reach(char, rows):
     """The build's stored minimums and maximums with each one the rows break moved to what they hold, None when they break none or cannot read one."""
     stored = dict(get_min_stats(char))
@@ -323,6 +331,8 @@ def failure_context(request, char):
                        all_met=all(row['met'] for row in rows + maximums),
                        lower_mark=lower_mark,
                        raises_a_maximum=any(_is_broken(row) for row in maximums),
+                       only_missed=end_of_the_only_missed_limit(
+                           rows + maximums, entry.get('closest_proven') is True),
                        closest_proven=entry.get('closest_proven') is True,
                        closest_seconds=entry.get('closest_seconds'))
     elif entry.get('state') == 'locks':

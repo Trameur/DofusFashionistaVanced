@@ -1,5 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""Best turn of heals and shields on the caster itself: HP restored and shield points apart, the HP up to the max HP."""
+"""Best turn of heals and shields on the caster itself, HP restored and shield points counted apart."""
 
 import functools
 import hashlib
@@ -30,15 +30,15 @@ SHIELDS = frozenset(('shield', 'shield_percent_level', 'shield_percent_hp'))
 STEAL = 'steal'
 READ_STATS = ('str', 'int', 'cha', 'agi', 'heals', 'finalheals', 'ch', 'pow', 'dam', 'cridam', 'perspedam',
               'final', 'negfinal', 'neutdam', 'earthdam', 'firedam', 'waterdam', 'airdam')
-# Casts whose states are few enough to try every set of them for the most a cast can land
+# Up to this many states, every set of them is tried for the most a cast can land
 MOST_STATES_TRIED = 6
-# Sets of states few enough to look at every one the casts can leave standing
+# Up to this many sets of states, each one the casts can leave standing is looked at
 MOST_STANDINGS = 100
 # Under this many points two turns are worth the same
 LEAST_GAIN = 1e-6
-# A heal and a steal grow with each of these as much or more when the others stand: ((roll + base) * stat + heals) * final
+# A heal or a steal grows at least as much with each of these when the others stand: ((roll + base) * stat + heals) * final
 EVEN_STATS = ('heals', 'finalheals', 'base_heals', 'pow', 'dam')
-# Casts that can raise a boost, over which it is counted on each of them and not once
+# Above this many casts raising a boost, it is counted on each of them and not once
 MOST_RAISERS = 3
 # Points the rounding of one row can hide
 ROUNDING = 3.0
@@ -66,7 +66,7 @@ def _generated(game_version):
 
 
 def rows_key(game_version):
-    """A short hash of this version's generated rows, for what is kept from them."""
+    """A short hash of this version's generated rows, to key what is computed from them."""
     return _generated(game_version).get('key')
 
 
@@ -83,22 +83,21 @@ def _shields(key, game_version):
 
 
 def has_shields(game_version):
-    """Whether a class spell of this version gives shield points."""
     return _shields(rows_key(game_version), game_version)
 
 
 def state_name(state, game_version):
-    """The name this version's client gives a caster state, English but on Retro, None for one it keeps to itself."""
+    """The client's name of a caster state, English but on Retro, None for an internal one."""
     return _generated(game_version)['states'].get(str(state))
 
 
 def incurable_states(game_version):
-    """The caster states this version's client flags as stopping heals, among those the class spells give."""
+    """The caster states that stop heals, among those the class spells give."""
     return frozenset(_generated(game_version)['incurable_states'])
 
 
 def heal_rounding(game_version):
-    """How heal_stages of the version's combat record rounds the final heals stage: 'integer', 'float32' or 'none', None for a version without a sourced rule."""
+    """How the version rounds the final heals stage: 'integer', 'float32' or 'none'; None without a sourced rule."""
     if game_version not in VERSIONS:
         return None
     if main_game(game_version) == 'dofus2':
@@ -107,7 +106,7 @@ def heal_rounding(game_version):
 
 
 def heal_of_roll(roll, stats, element, game_version):
-    """HP one roll of an elemental heal gives, by heal_stages of the version's combat record."""
+    """HP one roll of an elemental heal gives, by the version's heal_stages."""
     if element == 'best':
         element = ATTRIBUTE_TO_ELEMENT[get_best_element(stats)]
     stat = max(int(stats.get(DAMAGE_TYPE_TO_MAIN_STAT[element], 0) or 0), 0)
@@ -121,7 +120,7 @@ def heal_of_roll(roll, stats, element, game_version):
 
 
 def percent_of_level(level, percent, game_version):
-    """Shield points of a % of the caster's level, by shield_rules of the version's combat record."""
+    """Shield points of a % of the caster's level, by the version's shield_rules."""
     if main_game(game_version) == 'dofus2':
         return (level * percent + 50) // 100
     if main_game(game_version) == 'touch':
@@ -130,7 +129,7 @@ def percent_of_level(level, percent, game_version):
 
 
 def percent_of_hp(hp, percent, game_version):
-    """Shield points of a % of the caster's max HP, by shield_rules of the version's combat record."""
+    """Shield points of a % of the caster's max HP, by the version's shield_rules."""
     if main_game(game_version) == 'dofus2':
         return hp * percent // 100
     return round(hp * percent / 100.0)
@@ -143,7 +142,7 @@ def _bare(game_version):
 
 
 def heal_of_steal(roll, stats, element, critical, share, game_version):
-    """HP one roll of a steal gives back on a target without resistance, by steal_heal_share of the version's combat record."""
+    """HP one roll of a steal gives back on a target without resistance, by the version's steal_heal_share."""
     if main_game(game_version) == 'touch':
         bare = dict(stats, perspedam=0)
         hit = row_value([BaseDamage(roll, roll, element, steals=True)], bare, critical, True, 1.0)
@@ -160,7 +159,7 @@ def heal_of_steal(roll, stats, element, critical, share, game_version):
 
 
 def row_worth(row, stats, level, game_version, critical=False, share=None, base_damage=0):
-    """(mean HP restored, mean shield points) of one row, before any cap by missing life; a worn item's base damage raises a steal's roll."""
+    """(mean HP restored, mean shield points) of one row, before any cap by missing life."""
     kind = row['kind']
     hp = max(int(stats.get('hp', 0) or 0), 0)
     if kind == 'heal':
@@ -277,7 +276,7 @@ class Aim(object):
         return self._views[key]
 
     def everything(self, face, wanted, own=True):
-        """({(side, state)} asked of what stands before the cast, or with own=False of what it gives itself as well, row or boost) for each one a face can land, as often as its parts run."""
+        """({(side, state)} asked, row or boost) for each one a face can land; own=False also asks what the cast gives itself."""
         given = set()
 
         def found(part, asked):
@@ -293,7 +292,7 @@ class Aim(object):
         return list(found(self.roots[face], NOTHING))
 
     def most_ap(self):
-        """No less AP than a cast here gives back, whatever stands."""
+        """An upper bound of the AP a cast here gives back, whatever stands."""
         return max([0] + [sum(gain if wanted == 'ap' else gain['min'] if gain['stat'] == 'ap' else 0
                               for wanted in ('ap', 'raise') for _asked, gain in self.everything(0, wanted))])
 
@@ -316,7 +315,7 @@ class Aim(object):
 
 
 class Standing(NamedTuple):
-    """What the casts so far leave: the caster's states, the enemy's, the ones the turn began in until a cast needs one, the ones removed, the HP healed, what each spell put on the caster, and the spells they lock for the turn."""
+    """What the casts so far leave: states, HP healed, what each spell put on the caster, and spells locked for the turn."""
     known: FrozenSet = NOTHING
     marks: FrozenSet = NOTHING
     assumed: FrozenSet = NOTHING
@@ -373,11 +372,11 @@ class Tally(object):
         return len(NOTHING.union(*(row.get('by_card') or () for row, _anew in view.faces[0])) - held.lost)
 
     def at_rest(self, held):
-        """What a turn is worth if it stops here: nothing a turn that began in a state no cast needed can claim."""
+        """What a turn is worth if it stops here: nothing when it began in a state no cast needed."""
         return float('-inf') if held.assumed else 0.0
 
     def opening(self, spell, held):
-        """The states this cast needs, the ones a cast gave before the assumed ones, None when it cannot be cast."""
+        """The states this cast needs, those a cast gave before the assumed ones; None when it cannot be cast."""
         found = None
         if spell.spell_id in held.locked:
             return None
@@ -439,7 +438,7 @@ class Tally(object):
         return found
 
     def bound(self, spells, casts):
-        """Prepares hope(): the most each cast lands after the most boosts these numbers of casts leave room for."""
+        """Prepares hope(): the most each cast lands under the most boosts these casts leave room for."""
         met = self._met(spells)
         free, self._asking, self._each, raised = self._boosts_within(spells, casts, met)
         self._givers = [place for place, found in enumerate(raised) if found]
@@ -471,7 +470,6 @@ class Tally(object):
         self._asked = frozenset(state for state, _times in self._asking.values())
         asked = self._asked.union(*(asked for _place, asked in self._opens))
         self._items = [(cost, points, gives & asked) for cost, points, gives in self._items]
-        # The casts the bound can count
         self._worthy = [place for place, (cost, points, gives) in enumerate(self._items)
                         if points or gives or cost < 0 or place in dict(self._opens)
                         or any(raises for _points, raises in self._ways[place])]
@@ -481,7 +479,7 @@ class Tally(object):
         self._hopes = {}
 
     def hope(self, left, casts, held):
-        """No fewer points than these casts can land with this much AP: whole casts by points per AP, the last one in part."""
+        """An upper bound of what these casts land with this much AP: whole casts by points per AP, the last in part."""
         opens = [(place, asked) for place, asked in self._opens if casts[place]]
         raised = tuple(pair for pair in held.boosts if pair[0] in self._worth) if self._worth else ()
         raising = any(casts[place] for place in self._givers)
@@ -496,7 +494,7 @@ class Tally(object):
         return found
 
     def steps(self, spells, known, marks):
-        """[(place, no fewer points than one cast lands before the boosts counted apart, the ones it raises, no less AP than it gives back, the states and marks after)] of the casts these let through."""
+        """[(place, bound of one cast's points, boosts raised, bound of its AP back, states and marks after)] of the open casts."""
         out = []
         for place, spell in enumerate(spells):
             if not any(needs <= known and not forbids & known for needs, forbids in spell.opens or ()):
@@ -539,12 +537,12 @@ class Tally(object):
                              boosts=tuple(pair for pair in held.boosts if pair[0][2] in stats))
 
     def _gain(self, boost, casts, times=1):
-        """The points a boost standing this often is worth to these casts, one counted once as often as it can stand."""
+        """The points a boost standing this often is worth to these casts."""
         times = self._asking[boost][1] if boost in self._asking else times
         return times * sum(gain * casts[place] for place, gain in self._worth[boost])
 
     def _gained_by(self, raised, casts):
-        """({state: the points the boosts still to come that ask for it are worth to these casts}, [(points for the turn, the most each cast lands)] with the boosts counted on casts, each a bound)."""
+        """({state: bound of what coming boosts asking for it are worth}, [(points for the turn, most per cast)]) for these casts."""
         key = raised, tuple(casts[place] for place in self._raised_for)
         if key not in self._gains:
             worth, full = {}, dict(raised)
@@ -562,7 +560,7 @@ class Tally(object):
         return self._gains[key]
 
     def _filled(self, left, casts, stands, raised, crowded, raising):
-        """The bound when these crowded casts are the ones still cast, their AP kept, each state they or a boost still to come ask counted once."""
+        """The bound when these crowded casts are the ones still cast, each state asked for counted once."""
         worth, ways = self._gained_by(raised, casts)
         return min(shared + self._packed(left, casts, stands, worth if raising else (), crowded, most)
                    for shared, most in ways)
@@ -630,7 +628,7 @@ class Tally(object):
         return met
 
     def _boosts_within(self, spells, casts, met):
-        """({boost: the most times it can stand}, {boost: (the state it is counted once on, times)}, {boost counted on each cast that raises it: times}, [the (2, boost) each cast raises])."""
+        """({boost: most times it stands}, {boost: (state counted once on, times)}, {boost counted per raise: times}, [boosts per cast])."""
         boosts, stack, asks, raised = {}, {}, {}, [set() for _spell in spells]
         fixed = not any(row.get('element') == 'best' for spell in spells for aim in spell.defence.values()
                         for row in aim.rows)
@@ -678,7 +676,7 @@ class Tally(object):
             more(faces) - fewer(faces) for faces in gates.values())
 
     def _lands(self, spell, met):
-        """([(faces, the boosts raised)] one cast can land whatever stands, {state: the faces of the rows that ask for it, when too many are read to try them all})."""
+        """([(faces, boosts raised)] landed whatever stands, {state: faces of the rows asking for it, when too many to try})."""
         ways, gates = [([[], None], ())], {}
         for aim in spell.defence.values():
             if met is not None:
@@ -751,7 +749,7 @@ class Tally(object):
         return tuple(sorted(standing.items()))
 
     def options(self, spell, held):
-        """[(points, AP given back, what stands after)] of one cast, the aims that leave the same states and AP as one."""
+        """[(points, AP given back, what stands after)] of one cast, aims with the same states and AP merged."""
         best = {}
         for hp, shield, gained, aim, after in self.outcomes(spell, held):
             guesses = self.guessed(spell.defence[aim].at(held.known, held.marks), held) if aim else 0
@@ -773,12 +771,12 @@ def _ap_in(boosts):
 
 
 def _most_ap(castable):
-    """No less AP than one cast gives its caster back."""
+    """An upper bound of the AP one cast gives its caster back."""
     return int(max([0] + [aim.most_ap() for aim in castable.defence.values()]))
 
 
 def _needs(castable, incurable):
-    """(the caster states, the marks, the stats) this cast reads, with the AP when it raises or strips some and 'heal' when it heals."""
+    """(caster states, marks, stats) this cast reads, with 'heal' when it heals and the AP when it moves some."""
     aims = castable.defence.values()
     stats = _stats_read([castable]) - {'ap'}
     stats |= {'ap' for aim in aims for _mine, _theirs, op, arg in aim.ops
@@ -796,7 +794,7 @@ def _gives(castable):
 
 
 def _hopes(castable, wanted, unwanted):
-    """({(side, state)} whose standing can help this cast, {(side, state)} whose absence can, whether it moves one that helps)."""
+    """({(side, state)} that can help this cast, {(side, state)} that can hinder it, whether it moves one that helps)."""
     helps = {(0, state) for needs, _forbids in castable.opens for state in needs}
     hurts = {(0, state) for _needs, forbids in castable.opens for state in forbids}
 
@@ -853,7 +851,7 @@ def _stats_read(castables):
 
 
 def _useful(castables, incurable):
-    """The casts landing a heal or shield on the caster, giving back more AP than they cost or a stat they read, or moving a state that can help one of these."""
+    """The casts that can add to the turn: a heal, a shield, AP or a read stat, or a state one of these needs."""
     stats = _stats_read(castables)
     for castable in castables:
         for aim in castable.defence.values():
@@ -912,14 +910,14 @@ def _class_casts(char_class, char_level, game_version, crit=False, levels=None, 
         castable.taken = None
         castable.state_view = castable.face_target_state = castable.push_target_state = None
         castable.counter_views = castable.counter_moves = None
-        # The damage tables give a boost to the caster whoever its mask names: the rows carry the caster's own
+        # The damage tables give the caster boosts meant for others: the rows carry the caster's own
         castable.buffs = []
         castable.recasts = None
     return out
 
 
 def _left_by(castables, ap):
-    """[[what stands once the turn is over], ...] for the turns of one cast, then for those of two."""
+    """[[what stands after the turn], ...] for the turns of one cast, then for those of two."""
     def cast(castable, known, marks, brief, room, locked):
         if castable.spell_id not in locked and cast_cost(castable, 0) <= room and any(needs <= known and not forbids & known
                                                   for needs, forbids in castable.opens):
@@ -939,7 +937,7 @@ def _left_by(castables, ap):
 
 
 def turn_starts(castables, ap):
-    """What the turn before leaves standing for each state a cast needs: what every shortest way to it leaves, one or two casts; a state no cast gives from nothing is taken alone."""
+    """What the shortest turns before leave for each state a cast needs; a state no cast gives is taken alone."""
     needed = {needs for castable in castables for needs, _forbids in castable.opens} - {NOTHING}
     begun = frozenset().union(*(castable.begins_in for castable in castables))
     turns = _left_by(castables, ap) if needed else []
@@ -955,7 +953,7 @@ def turn_starts(castables, ap):
 
 def listed_apart(char_class, char_level, game_version, stats, levels=None, counted=frozenset(),
                  steals=False):
-    """(rows kept out of the total with the group they are listed in, {reason: rows only a summon or an enemy gets})."""
+    """(rows kept out of the total with their group, {reason: rows only a summon or an enemy gets})."""
     listed, left_out = [], {}
     for entry in defense_rows(game_version).get(char_class, []):
         if char_level < entry['levels'][0]:
@@ -985,7 +983,7 @@ def listed_apart(char_class, char_level, game_version, stats, levels=None, count
 
 
 def _search(tally, spells, ap, game_version):
-    """(points, names) of the best order of casts: branch and bound on what the tally counts, each guess taken off; the same turns with the casts that land nothing never running out bound it."""
+    """(points, names) of the best order of casts, by branch and bound; casts that land nothing never run out in the bound."""
     costs = [cast_cost(spell, 0) for spell in spells]
     nets = [cost - back for cost, back in zip(costs, tally.most_ap)]
     grows = [bool(getattr(spell, 'cost_growth', 0)) for spell in spells]
@@ -1024,7 +1022,7 @@ def _search(tally, spells, ap, game_version):
 
     @functools.lru_cache(maxsize=None)
     def steps(known, marks):
-        """The steps of the tally, of the casts that never run out the cheapest of those alike."""
+        """The steps of the tally, only the cheapest of alike casts that never run out."""
         out, alike = [], {}
         for place, *step in tally.steps(spells, known, marks):
             if not endless[place] or lockable[place]:
@@ -1036,7 +1034,7 @@ def _search(tally, spells, ap, game_version):
 
     @functools.lru_cache(maxsize=None)
     def ahead(left, casts, known, marks):
-        """No fewer points than these casts land when some never run out: each boost is counted as it is raised, on every cast still open, and forgotten."""
+        """An upper bound when some casts never run out: a boost counts as it is raised, on every cast still open."""
         top = 0.0
         if checkpoint():
             return top
@@ -1053,7 +1051,7 @@ def _search(tally, spells, ap, game_version):
         return top
 
     def options_at(place, held):
-        """The options of the tally that change something, with what stands once no cast is locked, none when the cast is not allowed."""
+        """The options of the tally that change something, none when the cast is not allowed."""
         if not tally.allows(spells[place], held):
             return []
         return [(points, gained, stands, stands._replace(locked=NOTHING) if stands.locked else stands)
@@ -1078,7 +1076,7 @@ def _search(tally, spells, ap, game_version):
             after = without(place, casts, loose)
             for points, gained, stands, unlocked in found:
                 if loose and endless[place]:
-                    # Where a cheaper one of the casts that never run out already leads
+                    # A cheaper one of the casts that never run out already leads there
                     if reached.get((points, stands), -1) >= room + gained:
                         continue
                     reached[points, stands] = room + gained
@@ -1141,7 +1139,7 @@ def _search(tally, spells, ap, game_version):
 
 
 def _played(tally, names, by_name, ap):
-    """(points with each guess taken off, ((cast, castable, what stood), ...)) of the casts in this order at their best aims and start, None when one cannot be cast or paid."""
+    """(points, ((cast, castable, what stood), ...)) of the casts in this order, None when one cannot be cast or paid."""
     castables = [by_name[name] for name in names]
     costs = [cast_cost(castable, names[:place].count(castable.name)) for place, castable in enumerate(castables)]
 
@@ -1173,7 +1171,7 @@ def _played(tally, names, by_name, ap):
 
 
 def _assumed(tally, turn, game_version):
-    """The caster states the turn takes for granted, name None for one the client keeps to itself: the turn before left them, or the client's card implies them."""
+    """The caster states the turn takes for granted, name None for one internal to the client."""
     out = {}
 
     def take(states, spell, why):
@@ -1201,7 +1199,7 @@ def _rows_counted(turn):
 
 
 def _not_counted(char_class, char_level, game_version, levels):
-    """{why: the spells whose steps the total leaves out}: random draws, AP given back on a test nothing here answers, and what the generator cut."""
+    """{why: spells whose steps the total leaves out}: random draws, unanswerable tests and what the generator cut."""
     out = {'by_chance': [], 'ap_on_condition': []}
     for entry in defense_rows(game_version).get(char_class, []):
         if char_level < entry['levels'][0]:
@@ -1216,7 +1214,7 @@ def _not_counted(char_class, char_level, game_version, levels):
 
 
 def _rules_and_steal_share(game_version):
-    """(combat rules, share of the damage a steal heals), None for a version without rows or a sourced rule, the share None where it is not known."""
+    """(combat rules, steal share or None), None for a version without rows or a sourced rule."""
     rules = combat_rules.load_rules(game_version) if defense_rows(game_version) else None
     if rules is None or combat_rules.UNKNOWN in (rules.field('heal_stages'), rules.field('shield_rules')):
         return None
@@ -1231,7 +1229,7 @@ def may_assume_states(char_class, char_level, game_version):
 
 
 def turn_before_the_search(stats, char_class, char_level, game_version):
-    """best_defensive_turn without its casts: the rows listed apart, a few of which the search may still count."""
+    """best_defensive_turn without its casts: the rows listed apart, some of which the search may still count."""
     found = _rules_and_steal_share(game_version)
     if found is None:
         return None
@@ -1244,7 +1242,7 @@ def turn_before_the_search(stats, char_class, char_level, game_version):
 
 def best_defensive_turn(stats, char_class, char_level, game_version, ap, crit=False, levels=None,
                         modifiers=None, standing=None):
-    """The turn of most HP restored plus shield points on the caster, None for a version without rows or a sourced rule."""
+    """The turn of most HP restored plus shield points, None for a version without rows or a sourced rule."""
     found = _rules_and_steal_share(game_version)
     if found is None:
         return None
@@ -1256,7 +1254,7 @@ def best_defensive_turn(stats, char_class, char_level, game_version, ap, crit=Fa
     tally = Tally(spells, stats, char_level, game_version, share, starts, standing)
     by_name = {castable.name: castable for castable in spells}
 
-    # The turn found with no cap is the best one when the cap takes nothing from it
+    # A turn found with no cap stays the best one when the cap takes nothing from it
     points, turn, names = float('-inf'), (), []
     for tally.capped in (False, True):
         total, order = _search(tally, spells, ap, game_version)

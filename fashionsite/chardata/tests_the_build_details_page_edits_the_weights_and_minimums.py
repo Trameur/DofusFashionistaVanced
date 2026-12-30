@@ -12,7 +12,7 @@ from django.test import TestCase
 from chardata.char_blobs import read_char_blob
 from chardata.min_stats import MAXIMUMS_KEY, get_min_stats, get_min_stats_by_key
 from chardata.models import Char
-from chardata.presets import (ELEMENT_BOXES, GUARD_DEFAULT_PERCENT, PLAY_MODE_BY_KEY,
+from chardata.presets import (ELEMENT_BOXES, GUARD_DEFAULT_PERCENT, PERCENT_RESIST_KEYS, PLAY_MODE_BY_KEY,
                               _standard_weights, apply_edit_choices, apply_setup_choices,
                               balanced_weights, default_build_weights, guard_plan,
                               option_column_modes, setup_boxes, solved_aspects, stored_choices)
@@ -464,6 +464,22 @@ class TheRecomputeIsAskedForTests(_EditWeights):
                 self.save(char, [('keep_choices', '1')], boxes=boxes)
                 self.assertEqual(boxes, set(get_char_aspects(self.reload(char))))
                 self.assertEqual(before, self.base(char))
+
+    def test_a_weight_lower_than_the_priority_push_survives_an_element_box_change(self):
+        for version in VERSIONS:
+            with self.subTest(version=version):
+                char = self.prioritized(version, 'defense')
+                boxes = set(get_char_aspects(char))
+                plain = _standard_weights(char, boxes)
+                pushed = _standard_weights(char, solved_aspects(boxes, 'defense'))
+                key = max(PERCENT_RESIST_KEYS, key=lambda name: pushed.get(name, 0) - plain.get(name, 0))
+                self.assertGreater(pushed[key] - plain.get(key, 0), 4)
+                weights = dict(get_stats_weights(char, persist=False), **{key: 3})
+                char.stats_weight = pickle.dumps(weights)
+                char.save()
+                offered = (setup_boxes(version) - set(inert_aspects(version))) & set(ELEMENT_BOXES)
+                self.save(char, [('keep_choices', '1')], boxes=boxes | {sorted(offered - boxes)[0]})
+                self.assertEqual(3, self.stored(char)[0][key])
 
     def test_a_reset_kept_with_a_priority_change_stores_the_posted_weights(self):
         for version in VERSIONS:

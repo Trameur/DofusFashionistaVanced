@@ -60,9 +60,9 @@ class TheOwnerSeesItTests(_AvecUnBuild):
         ligne = self._ligne('/solution/%d/' % char.id)
         texte = _texte(ligne)
         self.assertIn(gettext('Best turn'), texte)
-        chiffres = re.findall(r'\d+', texte)
+        chiffres = re.findall(r'\d[\d,]*', texte)
         self.assertTrue(chiffres, texte)
-        self.assertGreater(int(chiffres[-1]), 0)
+        self.assertGreater(int(chiffres[-1].replace(',', '')), 0)
 
     def test_the_number_is_the_one_the_spells_page_shows(self):
         from chardata.solution import get_solution
@@ -72,7 +72,7 @@ class TheOwnerSeesItTests(_AvecUnBuild):
         set_current_game_version('dofus3')
         attendu = _best_combo(char, get_solution(char), 'dofus3')['total']
         ligne = self._ligne('/solution/%d/' % char.id)
-        self.assertIn(str(attendu), _texte(ligne))
+        self.assertIn('{:,}'.format(attendu), _texte(ligne))
 
     def test_it_leads_to_the_spells_page(self):
         char = self._build()

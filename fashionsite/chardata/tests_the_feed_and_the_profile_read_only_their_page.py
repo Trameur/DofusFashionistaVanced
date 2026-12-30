@@ -6,6 +6,8 @@ from django.test.utils import CaptureQueriesContext
 
 from chardata.models import BuildVote, Char, UserAlias, UserFollow
 
+HAS_A_SET = 'NOT ("chardata_char"."minimal_solution" = X\'\')'
+
 
 class TheFeedAndTheProfileReadOnlyTheirPageTests(TestCase):
 
@@ -29,7 +31,7 @@ class TheFeedAndTheProfileReadOnlyTheirPageTests(TestCase):
             page = self.client.get(path)
         self.assertEqual(
             [row['sql'] for row in queries
-             if 'minimal_solution' in row['sql'] or 'LEFT OUTER JOIN "chardata_buildvote"' in row['sql']],
+             if 'minimal_solution' in row['sql'].replace(HAS_A_SET, '') or 'LEFT OUTER JOIN "chardata_buildvote"' in row['sql']],
             [])
         return [(b['char'].name, b['like_count'], b['favorite_count'])
                 for b in page.context['builds']]

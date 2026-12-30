@@ -3909,14 +3909,8 @@ msgid "How does the site choose a weapon?"
 msgstr "¿Cómo hace el programa para elegir el arma?"
 
 #: .\chardata\templates\chardata\faq.html:79
-msgid ""
-"If you don’t lock a weapon, the site will disregard the weapon damages and "
-"treat it like any other item, so you don’t always get an option that hits "
-"well. You will usually get a weapon with good attributes to your build, "
-"which tend to hit the element you chose. It is common to get AP weapons that "
-"aren’t really for hitting with. Forbid them and run again to see the next "
-"better option. "
-msgstr "Si no aseguras algún arma, el sitio no toma en consideración los daños del arma, sino que la trata como cualquier otro objeto, por eso no siempre conseguirás una opción que cause buenos daños. Generalmente te sugeriremos un arma con buenos bonus para tus requerimientos, lo cual tiende a relacionarse con un daño al elemento que has escogido. Es común que obtengas armas de PA que no pegan muy bien. Te aconsejamos prohibirlas, confeccionar un nuevo set y esperar una mejor opción. "
+msgid "On Dofus 3, if your build plays an element and you don’t lock a weapon, the site looks at what the hits of each weapon would add to your best turn. If there is time left, it searches again with that in mind. On the other versions of Dofus, a weapon is judged on its stats only, like any other item, so you may get an AP weapon that isn’t really for hitting with. If you don’t like the weapon you get, forbid it and run again to see the next best option."
+msgstr "En Dofus 3, si tu build juega un elemento y no aseguras un arma, el sitio mira lo que los golpes de cada arma añadirían a tu mejor turno. Si queda tiempo, vuelve a buscar teniéndolo en cuenta. En las demás versiones de Dofus, un arma se juzga solo por sus características, como cualquier otro objeto, así que te puede tocar un arma de PA que no está hecha para pegar. Si no te gusta el arma que sale, prohíbela y confecciona un nuevo set para ver la siguiente mejor opción."
 
 #: .\chardata\templates\chardata\faq.html:82
 msgid "Why can I focus on vitality and resists? Doesn't every char need them?"
@@ -7347,7 +7341,7 @@ msgstr "Mejor elemento"
 
 #: .\chardata\translation_util.py:53
 msgid "project"
-msgstr "build"
+msgstr "tu build"
 
 #: .\chardata\translation_util.py:54
 msgid "Sum of all % Resists except neutral"
@@ -7725,6 +7719,14 @@ msgstr "Estás sin conexión"
 msgid "Dofus Fashionista needs a connection to optimize builds. Reconnect and try again."
 msgstr "Dofus Fashionista necesita conexión para optimizar tus builds. Vuelve a conectarte e inténtalo de nuevo."
 
+#: chardata/templates/chardata/nomessage.html
+msgid "Our email service is not answering. Go back and send your message again later."
+msgstr "Nuestro servicio de correo no responde. Vuelve atrás y envía tu mensaje de nuevo más tarde."
+
+#: chardata/templates/chardata/nomessage.html
+msgid "You have sent several messages in the last hour. Your text is kept: go back and send it again later."
+msgstr "Has enviado varios mensajes en la última hora. Tu texto se conserva: vuelve atrás y envíalo de nuevo más tarde."
+
 #: .\chardata\templates\chardata\nomessage.html:15
 msgid "Please check that the subject and the message are filled in, and that the captcha is done, then try again."
 msgstr "Comprueba que el asunto y el mensaje están rellenados y que el captcha está resuelto, y vuelve a intentarlo."
@@ -8073,6 +8075,11 @@ msgstr "Los archivos del juego no dan la Potencia ni los bonus de daños de este
 #: chardata/duels.py
 msgid "No spell of this grade hits you directly."
 msgstr "Ningún hechizo de este grado te golpea directamente."
+
+#: chardata/duels.py
+#, python-format
+msgid "Damage over several turns is counted for one turn only: %(spells)s."
+msgstr "Los daños durante varios turnos solo se cuentan por un turno: %(spells)s."
 
 #: chardata/duels.py
 msgid "Its strongest turn at average rolls, with every cooldown over and every hit on you. Its summons, buffs, heals and states are not counted."
@@ -10351,6 +10358,16 @@ msgid "Each missed limit becomes what this set reaches. Your other settings stay
 msgstr "Cada límite no respetado pasa a ser lo que alcanza este set. Tus demás ajustes no cambian."
 
 #: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The highest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr "%(name)s: el máximo posible es %(value)s, sin cambiar tus demás ajustes."
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The lowest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr "%(name)s: el mínimo posible es %(value)s, sin cambiar tus demás ajustes."
+
+#: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
 msgstr "Conservar este set"
 
@@ -10489,8 +10506,8 @@ msgid "No item of this version gives these characteristics. Empty a box to remov
 msgstr "Ningún objeto de esta versión da estas características. Vacía una casilla para quitar su mínimo."
 
 #: chardata/templates/chardata/weights_minimums_row.html
-msgid "Sum of the elemental damages: 1 Damage adds 1 to each element"
-msgstr "Suma de los daños elementales: 1 Daño añade 1 a cada elemento"
+msgid "1 Damage adds 1 to each element: sum of their weights once you edit one"
+msgstr "1 Daño añade 1 a cada elemento: suma de sus pesos en cuanto cambias uno"
 
 #: chardata/templates/chardata/weights_minimums_row.html
 #, python-format
@@ -10751,6 +10768,9 @@ msgstr "Exo %(stat)s"
 #: chardata/templates/chardata/faq.html
 msgid "On Dofus Retro, every forgeable piece can take one exo, so the build page marks the piece where the optimizer counted each one. Move it to a cheaper piece if you like: any forgeable piece works."
 msgstr "En Dofus Retro, cada pieza forjamagueable puede llevar un exo, así que la página del build marca la pieza donde el optimizador contó cada uno. Muévelo a una pieza más barata si quieres: cualquier pieza forjamagueable sirve."
+
+msgid "A piece carries one exo only, AP, MP or Range. Remove the one it has first."
+msgstr "Una pieza solo lleva un exo: PA, PM o Alcance. Quita primero el que ya tiene."
 
 #: chardata/weapon_forge_text.py
 #, python-format
@@ -11373,6 +11393,10 @@ msgstr "Invocación"
 msgctxt "one"
 msgid "Summons"
 msgstr "Invocación"
+
+msgctxt "one"
+msgid "Critical Hits"
+msgstr "Golpe Crítico"
 
 msgctxt "one"
 msgid "Heals"
@@ -13393,8 +13417,11 @@ msgstr "Dominios"
 msgid "Other characteristics"
 msgstr "Otras características"
 
-msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Undo the change and the set you had comes back as it was."
-msgstr "Pieza cambiada. Las runas, las sublimaciones, los puntos de características y los pasivos se han elegido de nuevo en torno a ella. Deshaz el cambio y tu set de antes vuelve tal cual."
+msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Put the previous piece back and the set you had comes back as it was."
+msgstr "Pieza cambiada. Las runas, las sublimaciones, los puntos de características y los pasivos se han elegido de nuevo en torno a ella. Vuelve a poner la pieza anterior y tu set de antes vuelve tal cual."
+
+msgid "Piece added. Runes, sublimations, aptitudes and passives were chosen again around it. Take it off and the set you had comes back as it was."
+msgstr "Pieza añadida. Las runas, las sublimaciones, los puntos de características y los pasivos se han elegido de nuevo en torno a ella. Quítala y tu set de antes vuelve tal cual."
 
 msgid "Piece taken off. Runes, sublimations, aptitudes and passives were chosen again without it. Put it back and the set you had comes back as it was."
 msgstr "Pieza quitada. Las runas, las sublimaciones, los puntos de características y los pasivos se han elegido de nuevo sin ella. Vuelve a ponerla y tu set de antes vuelve tal cual."
@@ -13460,6 +13487,10 @@ msgstr "Pieza bloqueada: las próximas búsquedas la conservan."
 
 msgid "Nothing was changed: this piece cannot be locked together with the ones you locked before. Unlock one of them first."
 msgstr "No se ha cambiado nada: esta pieza no se puede bloquear junto con las que ya bloqueaste. Desbloquea antes una de ellas."
+
+#, python-format
+msgid "%(piece)s is only worn with %(other)s: you cannot lock the first and forbid the second."
+msgstr "%(piece)s solo se lleva con %(other)s: no puedes bloquear la primera y prohibir la segunda."
 
 msgid "Nothing was changed: this character cannot wear this piece as it is."
 msgstr "No ha cambiado nada: este personaje no puede llevar esta pieza tal como está."

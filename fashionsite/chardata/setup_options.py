@@ -429,7 +429,7 @@ def edit_options_context(request, char):
               ['prysmaradite', list(_edit_option_keys('prysmaradite', available))],
               ['trophies', list(_edit_option_keys('trophies', available))],
               ['shields', list(_option_keys('shields', available))]]
-    if folders:
+    if folders or state['inventory_mode'] == 'only':
         groups.append(['inventory', [INVENTORY_FIELD, FOLDER_FIELD]])
     table = {'groups': [group for group in groups if group[1]],
              'base': values,

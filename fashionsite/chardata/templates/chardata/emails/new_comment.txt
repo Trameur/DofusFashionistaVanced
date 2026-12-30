@@ -1,4 +1,4 @@
-{% load i18n %}{% blocktrans %}Hi,
+{% load i18n %}{% autoescape off %}{% blocktrans %}Hi,
 
 {{ commenter_name }} just commented on your build "{{ build_name }}":
 
@@ -9,4 +9,4 @@ View the comment here:
 
 {{ site_name }}
 
-You can disable these notifications in your account settings.{% endblocktrans %}
+You can disable these notifications in your account settings.{% endblocktrans %}{% endautoescape %}

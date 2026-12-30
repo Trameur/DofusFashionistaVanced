@@ -7,7 +7,6 @@
 
     var OPEN = 'st-open';
     var MARGIN = 8;
-    // The same info icon the sidebar uses, so the popups match the pages.
     var MARK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none"'
              + ' stroke="currentColor" stroke-width="1.8" stroke-linecap="round"'
              + ' stroke-linejoin="round"><circle cx="12" cy="12" r="9"/>'
@@ -24,8 +23,7 @@
         }
     }
 
-    // The switch popup clips what leaves it, so the panel has to stay inside
-    // that box and not merely inside the screen.
+    // The switch popup clips what leaves it: the panel stays inside that box, not only the screen.
     function room(tip) {
         var box = {left: 0, right: window.innerWidth};
         var node = tip.parentElement;
@@ -60,16 +58,14 @@
             rect = panel.getBoundingClientRect();
         }
         if (rect.left < box.left + MARGIN) {
-            // On a phone the panel is wider than the room on either side of the
-            // mark, so neither edge fits: pin it to the margin instead.
+            // Neither edge fits: pin it to the margin.
             panel.style.left =
                 (box.left + MARGIN - tip.getBoundingClientRect().left) + 'px';
             panel.style.right = 'auto';
         }
     }
 
-    // The pinned offset is measured in pixels, so anything that moves the mark
-    // afterwards leaves the panel behind.
+    // The pinned offset is in pixels, so anything that moves the mark leaves the panel behind.
     function placeOpen() {
         var open = document.querySelectorAll('.spell-tip.' + OPEN);
         for (var i = 0; i < open.length; i++) {
@@ -121,8 +117,7 @@
             .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // The item popups build their lines as an HTML string instead of going
-    // through a template, and that string is not escaped for them.
+    // The item popups insert this as HTML, so it is escaped here.
     window.spellTipHtml = function (statLine) {
         var tip = statLine && statLine.spell_tip;
         if (!tip || !tip.description) {
@@ -139,25 +134,30 @@
              + '<span class="spell-tip-text">' + esc(tip.description) + '</span>'
              + '</span></span>';
     };
-    // The stats panel builds its lines the same way on the solution page and
-    // on the comparison page.
+
+    window.groupedFigure = function (value) {
+        var language = ((document.documentElement || {}).lang || 'en').slice(0, 2);
+        var mark = {en: ',', de: '.', pt: '.'}[language] || '\u00a0';
+        return String(value).replace(/^([+-]?)(\d+)/, function (whole, sign, digits) {
+            return sign + digits.replace(/\B(?=(\d{3})+$)/g, mark);
+        });
+    };
+
     window.statTipPanelHtml = function (name, lines) {
         var html = '<span class="spell-tip-panel" role="tooltip">'
                  + '<b class="spell-tip-name">' + esc(name) + '</b>';
         for (var i = 0; i < lines.length; i++) {
             var value = lines[i].value;
             html += '<span class="stat-tip-row"><span>' + esc(lines[i].label)
-                 + '</span><span>' + (value > 0 && !lines[i].total ? '+' : '') + value
+                 + '</span><span>' + (value > 0 && !lines[i].total ? '+' : '')
+                 + window.groupedFigure(value)
                  + '</span></span>';
         }
         return html + '</span>';
     };
 
-    // A tooltip nothing points at is announced to nobody: role="tooltip" alone
-    // puts no text in front of a screen reader. Give each panel an id and name
-    // it from its trigger. Ids are handed out here rather than in the template
-    // so the three include sites and the panels the comparison page builds at
-    // runtime all get one, and no two collide.
+    // Screen readers skip a role="tooltip" no trigger points at. The ids are given here because
+    // the comparison page builds panels at runtime.
     var panelCount = 0;
     window.linkSpellTipPanels = function (root) {
         var scope = root || document;

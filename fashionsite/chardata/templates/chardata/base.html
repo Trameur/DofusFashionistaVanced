@@ -95,20 +95,12 @@
     <script {% if ad_auto %}data-ad-client="{{ ad_client }}" {% endif %}async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
     <script src="https://fundingchoicesmessages.google.com/i/{{ ad_publisher }}?ers=1"></script>
     <script>
-    // Units below the fold ship as an empty div and are built here, a screen
-    // and a half before the reader reaches them, so the page loads with only
-    // the units it actually shows and the fill never moves text under an eye.
-    // The <ins> cannot exist earlier: push() takes the first element it has
-    // not processed, in document order, so a waiting unit would answer for
-    // the one above it. A rail is display:none until the gutter is wide
-    // enough, never intersects, and so is never asked to fill.
+    // Units below the fold are built just before the reader reaches them. The <ins> cannot exist earlier:
+    // push() takes the first element not processed, so a waiting unit would answer for the one above it.
     (function () {
         function build(box) {
             if (box.dataset.fmAdBuilt) { return true; }
-            // Google sizes the ad from the width of the box it is given, and
-            // answers a zero-width one with an error instead of an ad. A box
-            // with no width is either not laid out yet or not shown at this
-            // screen size, so leave it alone and look again next time.
+            // Google answers a box without width with an error: look again once it is laid out.
             if (!box.getBoundingClientRect().width) { return false; }
             box.dataset.fmAdBuilt = '1';
             var ins = document.createElement('ins');
@@ -134,9 +126,7 @@
             }
             var seen = new IntersectionObserver(function (entries) {
                 entries.forEach(function (entry) {
-                    // Keep watching a box that was not ready: a rail becomes
-                    // real when the window is widened, and nothing else would
-                    // bring it back.
+                    // Keep watching a box that was not ready: a rail gets its width when the window is widened.
                     if (entry.isIntersecting && build(entry.target)) {
                         seen.unobserve(entry.target);
                     }
@@ -146,8 +136,7 @@
                 seen.observe(box);
             });
         }
-        // A page that builds its own list in script (the spells page) calls
-        // this again once its units are in the document.
+        // For a page that builds its units in script, such as the spells page.
         window.fmAdScan = start;
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', start);
@@ -270,7 +259,7 @@
                   <a href="{% game_url 'inventory' %}">{% trans "Inventory" %}</a>{% endif %}
                   <a href="{% game_url 'forgemagie' %}">{% trans "Smithmagic" %}</a>
                   <a href="{% game_url 'encyclopedia' %}">{% trans "Encyclopedia" %}</a>
-                  <a href="{% url 'guides' %}">{% trans "Guides & tips" %}</a>
+                  <a href="{% game_url 'guides' %}">{% trans "Guides & tips" %}</a>
                   <a href="{% game_url 'faq' %}">{% trans "FAQ" %}</a>
                   <a href="{% game_url 'about' %}">{% trans "Help & About" %}</a>
                   {% if is_super_user or user.is_superuser %}<a class="fm-topnav-admin" href="{% url 'admin_tools' %}">Admin tools</a>{% endif %}
@@ -327,7 +316,7 @@
           <div class="mini-menu">
               <div><a class="menu_link menu_link_top" href="{% game_url 'home' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>{% trans "Home" %}</a></div>
               <div><a class="menu_link menu_link_middle"  href="{% game_url 'about' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span>{% trans "Help & About" %}</a></div>
-              <div><a class="menu_link menu_link_middle"  href="{% if current_game_version == 'wakfu' %}{% game_url 'guides' %}{% else %}{% url 'guides' %}{% endif %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg></span>{% trans "Guides & tips" %}</a></div>
+              <div><a class="menu_link menu_link_middle"  href="{% game_url 'guides' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg></span>{% trans "Guides & tips" %}</a></div>
               <div><a class="menu_link menu_link_bottom"  href="{% game_url 'faq' %}"><span class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 0 1 5.4 1c0 1.8-2.6 2.4-2.6 4"/><path d="M12 17h.01"/></svg></span>{% trans "FAQ" %}</a></div>
           </div>
           {% if is_super_user or user.is_superuser %}
@@ -465,6 +454,17 @@
             var vsel=q('.version-selector',vers);if(vsel){var fade=function(){if(vopen)return;var m=vsel.scrollWidth-vsel.clientWidth-1;vsel.classList.toggle('fm-vs-less',vsel.scrollLeft>1);vsel.classList.toggle('fm-vs-more',vsel.scrollLeft<m);};var on=q('.version-link.active',vsel);if(on&&vsel.scrollWidth>vsel.clientWidth){vsel.scrollLeft+=on.getBoundingClientRect().left-vsel.getBoundingClientRect().left-(vsel.clientWidth-on.offsetWidth)/2;}fade();vsel.addEventListener('scroll',fade,{passive:true});window.addEventListener('resize',fade);window.addEventListener('load',fade);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fade);}
             hc.classList.add('fm-moved');
           }
+          if(hc&&!modern&&!h.classList.contains('fm-enhanced')){
+            var wideHead=window.matchMedia('(min-width:901px)'),stacked=Array.prototype.slice.call(hc.children),basket=q('#compare-cart',hc);
+            var orderHead=function(){
+              var held=hc.contains(document.activeElement)?document.activeElement:null,row=stacked.slice();
+              if(wideHead.matches){row=row.reverse().filter(function(n){return n!==basket;});if(basket)row.unshift(basket);}
+              row.forEach(function(n){move(n,hc);});
+              hc.classList.toggle('fm-head-row',wideHead.matches);
+              if(held)held.focus({preventScroll:true});
+            };
+            orderHead();wideHead.addEventListener('change',orderHead);
+          }
           vsel=vsel||q('.version-selector');
           if(vsel){
             var vfine=window.matchMedia('(hover:hover) and (pointer:fine)'),vgroups=vsel.querySelectorAll('.version-game[data-menu]');
@@ -530,6 +530,18 @@
             for(var k=0;k<kids.length;k++){var c=kids[k];
               if(c.nodeType===3&&c.nodeValue.replace(/[\s\u00b7]/g,'')){var sp=document.createElement('span');sp.className='fm-login-txt';lg.insertBefore(sp,c);sp.appendChild(c);k++;}}
             if(alias){alias.title=alias.textContent.trim();var tn=q('.fm-topnav');if(tn)tn.classList.add('fm-nav-user');}
+            var acts=lg.querySelectorAll('.fm-login-settings a,form button');for(var n=0;n<acts.length;n++)acts[n].title=acts[n].textContent.trim();
+          }
+          var seek=q('.nav-search',end);
+          if(nav0&&vers&&seek){
+            var wide=window.matchMedia('(min-width:1280px)'),steps=['fm-nav-tight','fm-nav-tighter','fm-nav-tightest'];
+            var fit=function(){
+              nav0.classList.remove(steps[0],steps[1],steps[2]);
+              for(var s=0;wide.matches&&s<steps.length&&seek.getBoundingClientRect().left-vers.getBoundingClientRect().right<4;s++)nav0.classList.add(steps[s]);
+            };
+            fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);
+            if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+            var cart=q('#compare-cart',end);if(cart&&window.ResizeObserver)new ResizeObserver(fit).observe(cart);
           }
           if(nav0&&inner&&burger&&vers&&links0){
             nav0.classList.add('fm-nav-js');
@@ -593,11 +605,11 @@
                 {# changelog.js hides the mark once the reader opened this key #}
                 <a href="javascript:void(0)" onclick="openChangelog()" id="changelog-link" data-changelog-latest="{{ changelog_latest }}">{% trans "Changelog" %}<span class="changelog-new" id="changelog-new" hidden>&nbsp;({% trans "new entries" %})</span></a> &middot;
                 <a href="{% game_url 'about' %}">{% trans "Help & About" %}</a> &middot;
-                <a href="{% if current_game_version == 'wakfu' %}{% game_url 'guides' %}{% else %}{% url 'guides' %}{% endif %}">{% trans "Guides & tips" %}</a> &middot;
+                <a href="{% game_url 'guides' %}">{% trans "Guides & tips" %}</a> &middot;
                 <a href="{% game_url 'contact' %}">{% trans "Contact us" %}</a> &middot;
                 <a href="{% game_url 'support' %}">{% trans "Support the project" %}</a> &middot;
                 <a href="{% game_url 'license_page' %}">{% trans "Copyright and License information" %}</a> &middot;
-                <a href="{% url 'privacy' %}">{% trans "Privacy Policy" %}</a>
+                <a href="{% game_url 'privacy' %}">{% trans "Privacy Policy" %}</a>
                 <br><br> <!-- Adds space between general links and Discord links -->
             
                 <!-- Discord Invite Buttons -->
@@ -766,9 +778,7 @@
  
     function chooseLanguage(language){
         $("#language-input").val(language);
-        // Pages that carry their language in the url publish where the same
-        // page lives in each of the others. Without it Django comes back to
-        // the url we are on, whose slug names the language we are leaving.
+        // The same page in the other language: Django would come back to this url, whose slug names the old one.
         var next = $("#flag-" + language).data("next") || "";
         $("#language-next").val(next);
         $("#language-selector").submit();
@@ -842,10 +852,7 @@
     }
     
     function setFlags() {
-        // The flags carry an href now, so a crawler and a reader without
-        // javascript both reach the other language. With javascript the click
-        // has to post the form instead of following the link: the cookie set
-        // by /i18n/setlang/ is what makes the choice outlive this page.
+        // Post the form and do not follow the href: the cookie set by /i18n/setlang/ makes the choice last.
         $("#flag-en").click(function(e) {
             e.preventDefault();
             chooseLanguage('en');

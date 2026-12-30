@@ -113,8 +113,7 @@ class ModelResultMinimal():
     def from_item_id_list(cls, item_id_list, input_, stats):
         structure = get_structure()
         
-        # Determine locked slots that were honored. They might not have been if
-        # the locked item is now removed, for example.
+        # A locked item removed since is not honored
         locked_slots = {}
         item_id_list_left = list(item_id_list)
         for locked_slot, locked_id in input_['locked_equips'].items():
@@ -178,7 +177,7 @@ class ModelResultMinimal():
         return minimal
 
     def place_additions(self, dracorunes, picks, exos, locks):
-        """Places what place_dracorunes and place_transcendences take, each addition of locks {option: {slot: value}} on its own slot when every other still finds one."""
+        """Places what place_dracorunes and place_transcendences take, a lock of {option: {slot: value}} on its own slot when the others still fit."""
         pinned = {name: found if isinstance(found, dict) else {} for name, found in locks.items()}
         pins, last_first = {}, False
         if any(pinned.values()):
@@ -192,7 +191,7 @@ class ModelResultMinimal():
             self.place_transcendences(picks, exos, pins)
 
     def place_dracorunes(self, runes, locked=None, last_first=False):
-        """runes is [(item id, variant key)] per copy: each takes the slot locked {slot: variant key} gives it, else the next slot of its item, or the last one with last_first."""
+        """runes is [(item id, variant key)] per copy: each takes the slot locked {slot: key} gives, else the next of its item, the last with last_first."""
         placed = {}
         slots = slots_for(get_current_game_version())
         left = sorted(runes, key=repr)
@@ -214,7 +213,7 @@ class ModelResultMinimal():
         self.dracorunes = placed or None
 
     def place_transcendences(self, picks, exos=None, locks=None):
-        """picks is [(ids of the worn members that fit, rune id, stat key)]: each rune takes its own slot holding one of those ids, whose Dracorune leaves the stat alone; exos is [(ids, stat key)], each exo taking its own slot too; an addition of locks keeps its slot; returns the picks and exos left unplaced."""
+        """picks [(worn ids that fit, rune id, stat key)] and exos [(ids, stat key)] each take their own slot; returns those left unplaced."""
         owner, entries, unplaced, _kept = self._matched(picks, exos, locks or {})
         for pick in unplaced:
             logger.error('No worn piece can take the %s on %s',
@@ -350,7 +349,7 @@ def _readable_transcendence_runes():
 
 
 def _transcendence_in_slot(slot, item, wanted, runes, dracorune_key):
-    """The saved rune when the slot still holds its item, the version still has the rune and the slot's Dracorune leaves its stat alone, else None."""
+    """The saved rune when its slot holds the item, the version has the rune and the slot's Dracorune leaves its stat alone, else None."""
     if wanted is None:
         return None
     try:
@@ -613,7 +612,7 @@ class ModelResult():
         return shown - ({'mp'} if self.wears_the_exo_gelano() else set())
 
     def exo_holders(self):
-        """{stat key: the worn piece its one exo point is on}: the exo Gelano, a placed exo, then a piece without a malus first."""
+        """{stat key: the worn piece holding its one exo point}: the exo Gelano, a placed exo, then a piece without a malus first."""
         ranked = {}
         for result_item in self.item_list:
             if not result_item.item_added:
@@ -642,7 +641,7 @@ class ModelResult():
                 or (key not in by_option and holders[key] is result_item)}
 
     def shown_overrides(self, stat_overrides):
-        """stat_overrides {item id: {stat id: value}} without the exo points typed_exos leaves out or a placed exo already gives, the others one point above the piece's own value."""
+        """stat_overrides without the exo points typed_exos leaves out or a placed exo gives, the others one point above the piece's own value."""
         shown = {item_id: dict(rolls) for item_id, rolls in stat_overrides.items()}
         kept = {(result_item.id, key) for result_item in self.item_list if result_item.item_added
                 for key in self.typed_exos(result_item)
@@ -760,10 +759,10 @@ class ModelResult():
                     self.stat_caps[stat_key] = {'cap': cap, 'over': max(total - cap, 0)}
         return self.stats_total
         
-    def place_item(self, item, slot, stat_overrides=None, dracorune=None):
+    def place_item(self, item, slot, stat_overrides=None, dracorune=None, transcendence=None):
         """Wears item in slot and leaves the sets and the stats as they were, see switch_item."""
         result_item = ModelResultItem(self._worn(item, stat_overrides),
-                                      stat_overrides, dracorune)
+                                      stat_overrides, dracorune, transcendence)
         result_item.set_slot(slot)
         to_remove = None
         for candidate_item in self.item_list:
@@ -776,9 +775,9 @@ class ModelResult():
         self.item_list.append(result_item)
         return result_item
 
-    def switch_item(self, item, slot, stat_overrides=None, dracorune=None):
-        """Wears item in slot; dracorune is (variant key, runes data) to wear it draconized."""
-        result_item = self.place_item(item, slot, stat_overrides, dracorune)
+    def switch_item(self, item, slot, stat_overrides=None, dracorune=None, transcendence=None):
+        """Wears item in slot with the chosen additions."""
+        result_item = self.place_item(item, slot, stat_overrides, dracorune, transcendence)
         s = get_structure()
         type_name = SLOT_NAME_TO_TYPE.get(slot)
         setless_ring = type_name == 'Ring' and item is not None and not item.set
@@ -794,34 +793,6 @@ class ModelResult():
                 violations.append(vio)
         return violations
     
-#     def _get_item_shield_violation(self, item_result):
-#         violations = []
-# 
-#         if not item_result.item_added:
-#             return violations
-#         
-#         violates = False
-#         if item_result.type == 'Weapon':
-#             shield = self.items['Shield'][0]
-#             if shield.item_added:
-#                 if not item_result.is_one_handed:
-#                     violates = True
-#                     
-#         if item_result.type == 'Shield':
-#             weapon = self.items['Weapon'][0]
-#             if weapon.item_added:
-#                 if not weapon.is_one_handed:
-#                     violates = True
-#         
-#         if violates:
-#             violation = Violation()
-#             violation.item_name = item_result.localized_name
-#             violation.stat_name = _("Can't equip a two handed weapon and a shield.")
-#             violation.condition_type = 'shield'
-#             violation.is_red = True
-#             violation.cant_equip = False
-#             violations.append(violation)
-#         return violations
     def _create_removed_item_violation(self, item):    
         violation = Violation()
         violation.item_name = item.localized_name
@@ -996,28 +967,6 @@ class ModelResult():
 
         return violations
     
-#     def _get_shield_violation(self):
-#         violations = []
-# 
-#         weapon_two_handed = False
-#         has_shield = False
-#         for item in self.item_list:
-#             if item.item_added:
-#                 if item.type == 'Shield':
-#                     has_shield = True
-#                 elif item.type == 'Weapon':
-#                     if not item.is_one_handed:
-#                         weapon_two_handed = True
-#         if weapon_two_handed and has_shield:
-#             violation = Violation()
-#             violation.item_name = item.localized_name
-#             violation.stat_name = _("Can't equip a two handed weapon and a shield.")
-#             violation.condition_type = 'shield'
-#             violation.is_red = True
-#             violation.cant_equip = False
-#             violations.append(violation)
-#         return violations
-    
     def check_if_set_is_light(self, cap=2):
         if any(item_set.number_of_items > 3 for item_set in self.sets):
             return False
@@ -1122,10 +1071,6 @@ class ModelResult():
             violations.extend(self.wearer.violations_on(item, worn_ids))
         item_type_id = get_structure().get_type_id_by_name(item.type)
         violations.extend(self._get_repeat_violations(item_type_id, of=item))
-#        shield = self._get_item_shield_violation(item)
-#         for vio in shield:
-#             if vio.item_name == item.name:
-#                 violations.append(vio)
         return violations
     
     def calculate_stats(self):

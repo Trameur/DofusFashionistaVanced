@@ -38,6 +38,7 @@
 .inv-section-title {
     margin: 0 0 8px;
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 .inv-folder-link {
     display: flex;
@@ -177,6 +178,10 @@ html.fm-light .inv-stat-under {
     gap: 6px;
     flex-wrap: wrap;
 }
+.inv-page .inv-card-actions a.button-thin {
+    font-size: 13.3333px;
+    text-decoration: none;
+}
 .inv-editor-row {
     display: flex;
     align-items: center;
@@ -297,8 +302,31 @@ html.fm-light .inv-stat-under {
 .inv-folder-delete {
     margin-top: 8px;
 }
+.inv-folder-tools {
+    display: grid;
+    margin-top: 8px;
+}
+.inv-folder-tools > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+.inv-folder-tools:not(.inv-renaming) > .inv-folder-rename,
+.inv-folder-tools.inv-renaming > .inv-folder-closed {
+    visibility: hidden;
+}
+.inv-notice, .wk-notice {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
 .inv-entry-buttons {
     margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
 }
 .inv-ocr-controls.inv-ocr-controls-spaced {
     margin-top: 8px;

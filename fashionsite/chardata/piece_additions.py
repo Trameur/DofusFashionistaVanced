@@ -150,7 +150,7 @@ def offered_kinds(version):
 
 
 def valid_bans(bans, version):
-    """Return {item ID: sorted kinds} for known items and supported bans."""
+    """Return {current item ID: sorted kinds} for known items and supported bans."""
     if not bans or not isinstance(bans, dict):
         return {}
     offered = offered_kinds(version)
@@ -161,9 +161,10 @@ def valid_bans(bans, version):
                 or not isinstance(kinds, (list, tuple))
                 or structure.get_item_by_id(item_id) is None):
             continue
-        kept = sorted({kind for kind in kinds if isinstance(kind, str) and kind in offered})
+        item_id = structure.current_item_id(item_id)
+        kept = {kind for kind in kinds if isinstance(kind, str) and kind in offered}
         if kept:
-            found[item_id] = kept
+            found[item_id] = sorted(kept.union(found.get(item_id, ())))
     return found
 
 
@@ -291,7 +292,8 @@ def bar_addition(char, item_id, kind, barred):
     """Set or clear an item ban. Return whether the item exists and the version supports the kind."""
     if kind not in offered_kinds(char.game_version) or get_structure(char.game_version).get_item_by_id(item_id) is None:
         return False
-    bans = stored(char, ADDITION_BANS)
+    item_id = get_structure(char.game_version).current_item_id(item_id)
+    bans = valid_bans(stored(char, ADDITION_BANS), char.game_version)
     kinds = set(bans.get(item_id) or ())
     if barred:
         kinds.add(kind)
@@ -307,7 +309,7 @@ def bar_addition(char, item_id, kind, barred):
 
 
 def lift_bar(char, item_id, kind):
-    bans = stored(char, ADDITION_BANS)
+    bans = valid_bans(stored(char, ADDITION_BANS), char.game_version)
     kinds = [other for other in bans.get(item_id) or () if other != kind]
     if kinds == list(bans.get(item_id) or ()):
         return

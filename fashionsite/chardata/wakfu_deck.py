@@ -5,12 +5,7 @@
 # License as published by the Free Software Foundation; either
 # version 3 of the License, or (at your option) any later version.
 
-"""The spells a player puts in the deck of a Wakfu build: 12 active and 6 passive slots.
-
-The deck lives in Char.options under its own key, beside the choices of
-wakfu_build_options, so neither write touches the other. The slot levels and the passives
-come from the client, through the generated block of wakfu_sublimations.
-"""
+"""The spells in the deck of a Wakfu build, 12 active and 6 passive slots, under their own key of Char.options so no other write touches them."""
 
 import collections
 

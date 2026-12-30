@@ -22,10 +22,10 @@
                     {% endif %}
                     {% if link_shared and is_owner or link_shared and not user.is_authenticated %}
                     <span><span class="fm-st fm-st-like" aria-hidden="true"></span>
-                        {{ like_count|unlocalize }}
+                        {{ like_count|floatformat:"0g" }}
                         {% blocktrans count n=like_count context "counter" %}Like{% plural %}Likes{% endblocktrans %}</span>
                     <span><span class="fm-st fm-st-fav" aria-hidden="true"></span>
-                        {{ favorite_count|unlocalize }}
+                        {{ favorite_count|floatformat:"0g" }}
                         {% blocktrans count n=favorite_count context "counter" %}Favorite{% plural %}Favorites{% endblocktrans %}</span>
                     {% endif %}
                 </div>
@@ -120,7 +120,8 @@
                         class="button-generic{% if user_liked %} button-voted{% endif %}"
                         aria-pressed="{{ user_liked|yesno:"true,false" }}">
                     <span class="fm-st fm-st-like" aria-hidden="true"></span> {% trans "Like" %}
-                    <span>(<span data-wt-count>{{ like_count|unlocalize }}</span>)</span></button>
+                    <span>(<span data-wt-count>{{ like_count|floatformat:"0g" }}</span>)</span>
+                </button>
             </form>
             <form method="post" action="{% game_url 'vote_build' build_id %}"
                   data-wt-vote="favorite">{% csrf_token %}
@@ -128,7 +129,7 @@
                         class="button-generic{% if user_favorited %} button-voted{% endif %}"
                         aria-pressed="{{ user_favorited|yesno:"true,false" }}">
                     <span class="fm-st fm-st-fav" aria-hidden="true"></span> {% trans "Favorite" %}
-                    <span>(<span data-wt-count>{{ favorite_count|unlocalize }}</span>)</span>
+                    <span>(<span data-wt-count>{{ favorite_count|floatformat:"0g" }}</span>)</span>
                 </button>
             </form>
             {% endif %}

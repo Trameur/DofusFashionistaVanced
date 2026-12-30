@@ -1,9 +1,4 @@
-"""Put back in an encyclopedia spell text what its page draws as an icon or leaves at level 0.
-
-The encyclopedia writes "On an [image]: 30% damage", so a harvested text loses who is meant,
-and it knows no character level, so "800% of level" reads "(+0)". The client's own text of the
-spell holds both. The client text alone is not enough: it lacks the names of linked spells.
-"""
+"""Put back in an encyclopedia spell text what its page draws as an icon or leaves at level 0, from the client's own text of the spell."""
 
 from __future__ import annotations
 

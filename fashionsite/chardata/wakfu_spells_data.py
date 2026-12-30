@@ -130,7 +130,8 @@ def _build_index(conn, language):
             continue
         name, description = texts.get(ident, (str(ident), ''))
         if ident in effects:
-            lines, critical = (text_lines(one) for one in effects[ident])
+            lines, critical = (text_lines(wakfu_game_text.decimals_marked(one or '', language))
+                               for one in effects[ident])
             if ident in unitless:
                 lines = _with_units(lines, _client_lines(conn, source, ident, 'NORMAL'))
         else:

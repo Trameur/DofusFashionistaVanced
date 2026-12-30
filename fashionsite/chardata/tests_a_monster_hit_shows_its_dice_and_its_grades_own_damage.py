@@ -9,6 +9,7 @@ from collections import defaultdict
 from unittest import mock
 
 from django.test import SimpleTestCase, TestCase
+from django.utils.translation import override
 
 from chardata import monster_damage
 from chardata.tests import itemscraper_module
@@ -149,6 +150,13 @@ class StoredDamageMatchesTheTextTests(SimpleTestCase):
 
 
 class HitWithCharacteristicsTests(SimpleTestCase):
+
+    def test_a_hit_of_thousands_is_grouped_as_the_page_language_groups_it(self):
+        with override('en'):
+            self.assertEqual(['1,500-2,000', '950', '12,000'],
+                             [monster_damage._span(*hit) for hit in ((1500, 2000), (950, 950), (12000, 12000))])
+        with override('de'):
+            self.assertEqual('1.500-2.000', monster_damage._span(1500, 2000))
 
     def test_power_adds_to_the_element_and_the_bonuses_come_after(self):
         self.assertEqual(13 * 10 + 7 + 3, monster_damage.hit_with(STATS, 1, 'damage', 13))

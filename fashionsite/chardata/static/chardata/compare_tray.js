@@ -53,13 +53,7 @@
     }
 
     function load() {
-        // An ABSENT versioned key means this reader predates the per-version
-        // split and their tray still lives under the old shared one. An EMPTY
-        // versioned key means they just emptied the tray. Branching on the
-        // parsed list being empty could not tell the two apart, so Clear, and
-        // removing the last build, wrote [] and then read the old list straight
-        // back on the next render. save() never writes the legacy key, so it
-        // never healed either: the tray could not be emptied at all.
+        // Only an absent versioned key falls back to the old shared one: an empty list is a cleared tray.
         var arr = stored(storageKey()) === null
             ? read(KEY).filter(function (build) {
                   return buildBase(build) === currentBase();
@@ -270,10 +264,7 @@
         }
     });
 
-    // Keep the cart in sync when builds are added from another tab. Both keys:
-    // storageKey() is the only one save() writes, so matching KEY alone made
-    // this listener dead the day the tray went per-version, and KEY still has
-    // to be watched for a tab whose tray has not been migrated yet.
+    // Another tab may write either key: the shared one is still read when a tray has not moved.
     window.addEventListener('storage', function (e) {
         if (e.key === storageKey() || e.key === KEY) {
             render();

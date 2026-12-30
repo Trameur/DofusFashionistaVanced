@@ -7,6 +7,7 @@
 
 """Comments on shared builds: posting, deletion, reporting."""
 
+import datetime
 import logging
 
 from django.conf import settings
@@ -15,11 +16,12 @@ from django.core.mail import send_mail
 from django.db import IntegrityError
 from django.http import JsonResponse
 from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.translation import gettext as _, override as translation_override
 from django.views.decorators.http import require_POST
 
 from chardata import user_preferences
-from chardata.build_name import display_name
+from chardata.build_name import display_name, is_placeholder
 from chardata.models import BuildComment, Char, CommentReport, UserAlias
 from chardata.moderation import validate_comment
 from chardata.rate_limit import hits, note_hit, take_hit
@@ -126,7 +128,8 @@ def _notify_build_owner(request, build, comment):
         }
 
         with translation_override(_author_language(owner)):
-            ctx['build_name'] = build.name or build.char_name or display_name(build)
+            named = None if is_placeholder(build.name) else build.name
+            ctx['build_name'] = named or build.char_name or display_name(build)
             subject = _('New comment on your build "%(build_name)s"') % {'build_name': ctx['build_name']}
             text_body = render_to_string('chardata/emails/new_comment.txt', ctx)
             html_body = render_to_string('chardata/emails/new_comment.html', ctx)
@@ -146,6 +149,13 @@ def _notify_build_owner(request, build, comment):
                          extra={'build_id': build.id, 'comment_id': comment.id})
 
 
+def _same_comment_just_posted(user, build, content):
+    since = timezone.now() - datetime.timedelta(seconds=COMMENT_WINDOW)
+    latest = (BuildComment.objects.filter(user=user, build=build, deleted=False, created_time__gte=since)
+              .order_by('-created_time', '-id').first())
+    return latest if latest is not None and latest.content == content else None
+
+
 @login_required
 @require_POST
 def post_comment(request, build_id):
@@ -153,15 +163,12 @@ def post_comment(request, build_id):
         return JsonResponse(
             {'error': _('You are posting comments too fast. Please try again in a few minutes.')},
             status=429)
-    content = (request.POST.get('content') or '').strip()
+    # A form sends each line break as two characters, the page counts one
+    content = (request.POST.get('content') or '').replace('\r\n', '\n').strip()
     if len(content) < MIN_CONTENT_LENGTH:
         return JsonResponse({'error': _('Comment is empty')}, status=400)
     if len(content) > MAX_CONTENT_LENGTH:
         return JsonResponse({'error': _('Comment is too long')}, status=400)
-
-    is_clean, error_message = validate_comment(content)
-    if not is_clean:
-        return JsonResponse({'error': str(error_message)}, status=400)
 
     try:
         build = Char.objects.select_related('owner', 'owner__useralias').get(
@@ -171,9 +178,16 @@ def post_comment(request, build_id):
     if not is_served(build.game_version):
         return JsonResponse({'error': _('Build not found')}, status=404)
 
-    comment = BuildComment.objects.create(user=request.user, build=build, content=content)
-    note_hit('comment-user:%s' % request.user.id, COMMENT_WINDOW)
-    _notify_build_owner(request, build, comment)
+    is_clean, error_message = validate_comment(content, build.game_version)
+    if not is_clean:
+        return JsonResponse({'error': str(error_message)}, status=400)
+
+    # Sent again after an answer that never came back
+    comment = _same_comment_just_posted(request.user, build, content)
+    if comment is None:
+        comment = BuildComment.objects.create(user=request.user, build=build, content=content)
+        note_hit('comment-user:%s' % request.user.id, COMMENT_WINDOW)
+        _notify_build_owner(request, build, comment)
 
     return JsonResponse({'success': True, 'comment': _serialize_comment(
         comment, request.user, shows_badge(request.user))})
@@ -230,9 +244,9 @@ def report_comment(request, comment_id):
         comment.content[:200],
     )
 
-    # Auto-hide once enough distinct users have reported it.
+    # Auto-hide once enough distinct users have reported it since the last review.
     distinct_reports = (CommentReport.objects
-                        .filter(comment=comment)
+                        .filter(comment=comment, processed=False)
                         .values_list('user_id', flat=True)
                         .distinct()
                         .count())

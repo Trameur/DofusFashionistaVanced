@@ -51,6 +51,7 @@ class LastSwapsTests(TestCase):
         self.patch(swaps, 'get_structure', return_value=structure)
         self.patch(swaps, 'borrow_model', return_value=self.model)
         self.patch(swaps, 'return_model')
+        self.split = self.patch(swaps, 'best_split', side_effect=lambda char, stats, one: (stats, one))
         self.patch(swaps, 'get_min_stats_digested_by_key', return_value={})
         self.patch(swaps, 'reasons_the_build_cannot_wear', return_value=[])
         self.minimums = self.patch(swaps, 'minimum_rows', return_value=[])
@@ -111,6 +112,14 @@ class LastSwapsTests(TestCase):
         self.assertEqual({2: 37}, prices.item_terms)
         self.assertEqual(((7, 2),), prices.crit_hinges)
         self.assertEqual(((2, 1), (4, 3)), prices.range_hinges)
+
+    def test_a_confirmed_set_is_read_and_kept_with_its_points_at_their_best_split(self):
+        moved = _set(2, 25)
+        self.split.side_effect = lambda char, stats, one: (moved.stats, moved)
+        stats, result = self.improve()
+        self.split.assert_called_once_with(self.char, self.confirmed.stats, self.confirmed)
+        self.assertIs(result, moved)
+        self.assertEqual({'str': 25}, stats)
 
     def test_the_score_must_rise_and_the_turn_ap_and_mp_must_hold_after_confirmation(self):
         for change in (dict(score=1000), dict(score=999), dict(ap=10), dict(mp=5),
@@ -204,6 +213,17 @@ class LastSwapsTests(TestCase):
         self.worn.rules = SOLVER_RULES_REVISION - 1
         self.assertIs(self.first, swaps.improve(self.char, self.input, self.first.stats, self.first,
                                                 400, self.worker, 'settings', 0)[1])
+
+    def test_the_worn_set_is_compared_with_its_points_at_their_best_split(self):
+        self.worn_after_a_pass()
+        moved = _set(2, 25)
+        moved.swapped = True
+        self.split.side_effect = lambda char, stats, one: (moved.stats, moved)
+        stats, result = swaps.improve(self.char, self.input, self.first.stats, self.first,
+                                      400, self.worker, 'settings', 0)
+        self.assertIs(result, moved)
+        self.assertEqual({'str': 25}, stats)
+        self.assertIs(self.worn, self.split.call_args.args[2])
 
     def test_a_worn_set_an_earlier_pass_left_goes_once_a_ban_the_owned_items_or_the_forge_changed(self):
         self.worn_after_a_pass()

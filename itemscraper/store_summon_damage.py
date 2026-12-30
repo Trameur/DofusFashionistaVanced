@@ -168,8 +168,7 @@ class Summon:
         return any(needed <= self.states and not forbidden & self.states for needed, forbidden in sides)
 
     def steps(self, level, caster=ITSELF, on=ENEMY, trigger=NOW, seen=frozenset()):
-        """What one cast does, in order: ('hit', caster, element, low, high), ('power', amount), ('dies',) and
-        ('life', label) for a hit that reads a life."""
+        """What one cast does, in order: ('hit', caster, element, low, high), ('power', amount), ('dies',) or ('life', label)."""
         where = '%s, %s of monster %s' % (self.where, self.reader.name(self.reader.spells[level['spellId']]),
                                           self.monster['id'])
         rows = [row for row in _unwrap_array(level['effects']) if not _is_client_only(row)]
@@ -331,8 +330,7 @@ class Summon:
                 yield (asked, ('raise', effect_id))
 
     def highest(self):
-        """The most an unsettled summon can land: each attack in the state that makes it hit the hardest, or the hits
-        of its own spell when it has no turn. None when a life or an effect that raises its hits decides."""
+        """The most an unsettled summon can land, each attack in its hardest state; None when a life or a raising effect decides."""
         if self.grade['actionPoints']:
             levels = list(self.attack_levels())
         else:

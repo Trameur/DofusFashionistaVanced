@@ -117,7 +117,7 @@ class TheAmountsAreThoseOfTheBuildTests(SimpleTestCase):
             for level in (50, 200):
                 with self.subTest(version=version, level=level):
                     points = percent_of_level(level, first['amount'], version)
-                    self.assertIn(': %d shield points' % points, _by_turn(
+                    self.assertIn(': {:,} shield points'.format(points), _by_turn(
                         [_piece(_item_of(version, spell_id))], level, version=version)['worn'][0]['lines'][0])
 
     def test_a_heal_of_max_hp_follows_the_hp(self):

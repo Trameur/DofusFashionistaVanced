@@ -214,7 +214,7 @@ def block_context(char, classic_caps=False):
     from chardata.smart_build import WakfuChoicesMissing
     sections = edit_sections(char, classic_caps)
     default_keys = {row['key'] for section in sections for row in section['rows']
-                    if row['weight'] and not row['aggregate']}
+                    if (row['weight'] or row['derived']) and not row['aggregate']}
     try:
         defaults = default_build_weights(char)
     except WakfuChoicesMissing:

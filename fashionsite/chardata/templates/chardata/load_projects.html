@@ -155,6 +155,8 @@ function none(e) {
     updateButtonStates();
 }
 
+{% if error_msg %}history.replaceState(null, '', "{% game_url 'load_projects' %}");{% endif %}
+
 function confirmDelete() {
     if (confirm("{% trans 'Are you sure you want to delete?' %}")) {
         deleteProj();
@@ -295,12 +297,12 @@ $(document).ready(function() {
                     + (publier ? '/getsharinglink/' : '/hidesharinglink/');
                 bouton.disabled = true;
                 $.post(route + cell.getAttribute('data-visibility-build') + '/',
-                       {csrfmiddlewaretoken: '{{ csrf_token }}'})
-                    .done(function () {
+                       {csrfmiddlewaretoken: '{{ csrf_token }}', gallery: 1})
+                    .done(function (answer) {
                         cell.setAttribute('data-visibility-state',
                                           publier ? 'public' : 'private');
                         etat.textContent = publier
-                            ? (cell.getAttribute('data-publish-refusal') || '{{ msg_in_gallery|escapejs }}')
+                            ? (cell.getAttribute('data-publish-refusal') || answer.refusal || '{{ msg_in_gallery|escapejs }}')
                             : '{{ msg_private|escapejs }}';
                         bouton.textContent = publier
                             ? '{{ msg_make_private|escapejs }}'

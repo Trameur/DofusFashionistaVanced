@@ -434,6 +434,9 @@ html.fm-enhanced .wakfu-hero .fm-sol-actions .button-generic:not(.wakfu-main-act
     color: var(--fm-text) !important;
     box-shadow: none !important;
 }
+html.fm-enhanced .wakfu-hero .fm-sol-actions .button-generic:focus-visible {
+    box-shadow: var(--fm-ring) !important;
+}
 html:not(.fm-modern, .fm-enhanced) .wakfu-gear a.wakfu-gear-action,
 html.fm-enhanced .wakfu-gear a.wakfu-gear-action {
     color: inherit;
@@ -642,6 +645,9 @@ html.fm-modern .wakfu-gear-off {
     align-items: flex-start;
     gap: 10px;
     min-width: 0;
+}
+.wakfu-tool-group > form {
+    max-width: 100%;
 }
 .wakfu-solution .wakfu-tool-group h3,
 .wakfu-solution .wakfu-tool-group h4 {

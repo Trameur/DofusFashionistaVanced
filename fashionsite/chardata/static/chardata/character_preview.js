@@ -465,8 +465,7 @@
             s * rx / ppu, -s * ry / ppu, -s * ux / ppu, s * uy / ppu,
             s * (rx * ox + ux * oy + tx) + this.origin[0],
             -s * (ry * ox + uy * oy + ty) + this.origin[1]);
-        // Skins come from one sheet and carry their spot on it; a mount piece
-        // is still its own file and has none.
+        // Skins carry their spot on one sheet; a mount piece is its own file and has none.
         var sx = bounds.sx || 0, sy = bounds.sy || 0;
         if (rgb) {
             this.ctx.drawImage(this.tinted(img, rgb, sx, sy, bounds.w, bounds.h), 0, 0);

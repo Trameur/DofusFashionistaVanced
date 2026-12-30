@@ -157,7 +157,7 @@
     {% include "chardata/turn_reach_option.html" with reach=options_dict.turn_reach distance=options_dict.turn_distance reaches=turn_reaches bounds=turn_distance_bounds distance_offered=version_options.turn_distance %}
     {% endif %}
 
-    {% if inventory_folders %}
+    {% if inventory_folders or inventory_mode == 'only' %}
     <div class='big-text' align="center">
         <br>
         <div class="brown-box" align="center">

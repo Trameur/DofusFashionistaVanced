@@ -1,6 +1,5 @@
 var changelogLoaded = false;
 
-// The entries are fetched on first open, they used to sit in every page.
 function loadChangelog() {
     if (changelogLoaded) {
         return;
@@ -14,12 +13,7 @@ function loadChangelog() {
         .catch(function () { changelogLoaded = false; });
 }
 
-// The footer link carries the key of the newest entry (the title of the one
-// on top, the same in every language). The browser keeps the key it last
-// opened the changelog on; while the two differ, the link shows a mark.
-// A reader who has never opened it sees the mark too: what is there is new
-// to them. localStorage can be unavailable (private windows, blocked site
-// data): the mark then shows every time, which is the harmless side.
+// The link shows a mark while its newest entry is unread; without localStorage it always shows.
 var CHANGELOG_SEEN_KEY = 'changelog_seen';
 
 function changelogLatestKey() {

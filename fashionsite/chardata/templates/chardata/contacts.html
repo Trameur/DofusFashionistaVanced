@@ -61,7 +61,7 @@
                 <label for="name">{% trans "Name" %}{% if LANGUAGE_CODE == 'fr' %}&nbsp;{% endif %}:</label> <span style="font-size: 11px; vertical-align: top;">({% trans "optional" %})</span>
             </td>
             <td style="vertical-align: top;">
-                <input type="text" name="name" class="pretty-input" value="{% if useralias %}{{useralias}}{% else %}{{ user.get_full_name }}{% endif %}" id="name" style="width:250px;" />
+                <input type="text" name="name" class="pretty-input" value="{% if useralias %}{{useralias}}{% else %}{{ user.get_full_name }}{% endif %}" id="name" maxlength="100" style="width:250px;" />
             </td>
             </tr>
             <tr>
@@ -69,7 +69,7 @@
                 <label for="Email">{% trans "Email" %}:</label> <span style="font-size: 11px; vertical-align: top;">({% trans "optional" %})</span>
             </td>
             <td style="vertical-align: top;">
-                <input type="text" name="email" class="pretty-input" value="{{ known_email }}" id="Email" style="width:250px;" />
+                <input type="text" name="email" class="pretty-input" value="{{ known_email }}" id="Email" maxlength="254" style="width:250px;" />
             </td>
             </tr>
             </table>
@@ -82,7 +82,7 @@
                 <br><label id="id_subject" for="subject">{% trans "Subject" %}:</label>
             </td>
             <td>
-                <br><input name="topic" value="" class="pretty-input" autocomplete="off" required="required" id="subject" style="width:300px;" /><br>
+                <br><input name="topic" value="" class="pretty-input" autocomplete="off" required="required" id="subject" maxlength="200" style="width:300px;" /><br>
             </td>
             </tr>
             </table>
@@ -120,9 +120,25 @@
 </tr>
 </table> 
 <script>
-    function onSubmit(token) {
-      document.getElementById("theform").submit();
+    var contactFields = ['topic', 'message', 'name', 'email'];
+    function keepContactDraft() {
+      var form = document.getElementById("theform"), draft = {};
+      contactFields.forEach(function(name) { draft[name] = form.elements[name].value; });
+      try { sessionStorage.setItem('contact_draft', JSON.stringify(draft)); } catch (e) {}
     }
+    function restoreContactDraft() {
+      var form = document.getElementById("theform"), draft = null;
+      try { draft = JSON.parse(sessionStorage.getItem('contact_draft')); } catch (e) {}
+      if (!draft || form.elements.topic.value || form.elements.message.value) return;
+      contactFields.forEach(function(name) { form.elements[name].value = draft[name] || ''; });
+    }
+    function onSubmit(token) {
+      var form = document.getElementById("theform");
+      form.requestSubmit();
+      if (!form.checkValidity()) grecaptcha.reset();
+    }
+    document.getElementById("theform").addEventListener('submit', keepContactDraft);
+    restoreContactDraft();
   </script>       
 {% if not debug_mode %}
 <script src='https://www.google.com/recaptcha/api.js?hl={{language}}'></script>       

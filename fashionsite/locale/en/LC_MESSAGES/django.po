@@ -3628,13 +3628,7 @@ msgid "How does the site choose a weapon?"
 msgstr ""
 
 #: .\chardata\templates\chardata\faq.html:79
-msgid ""
-"If you don’t lock a weapon, the site will disregard the weapon damages and "
-"treat it like any other item, so you don’t always get an option that hits "
-"well. You will usually get a weapon with good attributes to your build, "
-"which tend to hit the element you chose. It is common to get AP weapons that "
-"aren’t really for hitting with. Forbid them and run again to see the next "
-"better option. "
+msgid "On Dofus 3, if your build plays an element and you don’t lock a weapon, the site looks at what the hits of each weapon would add to your best turn. If there is time left, it searches again with that in mind. On the other versions of Dofus, a weapon is judged on its stats only, like any other item, so you may get an AP weapon that isn’t really for hitting with. If you don’t like the weapon you get, forbid it and run again to see the next best option."
 msgstr ""
 
 #: .\chardata\templates\chardata\faq.html:82
@@ -6613,7 +6607,7 @@ msgstr "Best element"
 
 #: .\chardata\translation_util.py:53
 msgid "project"
-msgstr "build"
+msgstr "your build"
 
 #: .\chardata\translation_util.py:54
 msgid "Sum of all % Resists except neutral"
@@ -6949,6 +6943,14 @@ msgstr ""
 
 #: .\fashionsite\urls.py:129
 msgid "Dofus Fashionista needs a connection to optimize builds. Reconnect and try again."
+msgstr ""
+
+#: chardata/templates/chardata/nomessage.html
+msgid "Our email service is not answering. Go back and send your message again later."
+msgstr ""
+
+#: chardata/templates/chardata/nomessage.html
+msgid "You have sent several messages in the last hour. Your text is kept: go back and send it again later."
 msgstr ""
 
 #: .\chardata\templates\chardata\nomessage.html:15
@@ -7373,6 +7375,11 @@ msgstr ""
 
 #: chardata/duels.py
 msgid "No spell of this grade hits you directly."
+msgstr ""
+
+#: chardata/duels.py
+#, python-format
+msgid "Damage over several turns is counted for one turn only: %(spells)s."
 msgstr ""
 
 #: chardata/duels.py
@@ -9396,6 +9403,16 @@ msgid "Reached"
 msgstr ""
 
 #: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The highest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr ""
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The lowest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr ""
+
+#: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
 msgstr ""
 
@@ -9534,7 +9551,7 @@ msgid "No item of this version gives these characteristics. Empty a box to remov
 msgstr ""
 
 #: chardata/templates/chardata/weights_minimums_row.html
-msgid "Sum of the elemental damages: 1 Damage adds 1 to each element"
+msgid "1 Damage adds 1 to each element: sum of their weights once you edit one"
 msgstr ""
 
 #: chardata/templates/chardata/weights_minimums_row.html
@@ -10390,6 +10407,10 @@ msgstr "Summon"
 msgctxt "one"
 msgid "Summons"
 msgstr "Summon"
+
+msgctxt "one"
+msgid "Critical Hits"
+msgstr "Critical Hit"
 
 msgctxt "one"
 msgid "Heals"
@@ -12414,8 +12435,11 @@ msgstr ""
 msgid "Other characteristics"
 msgstr ""
 
-msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Undo the change and the set you had comes back as it was."
-msgstr "Piece changed. Runes, sublimations, characteristic points and passives were chosen again around it. Undo the change and the set you had comes back as it was."
+msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Put the previous piece back and the set you had comes back as it was."
+msgstr "Piece changed. Runes, sublimations, characteristic points and passives were chosen again around it. Put the previous piece back and the set you had comes back as it was."
+
+msgid "Piece added. Runes, sublimations, aptitudes and passives were chosen again around it. Take it off and the set you had comes back as it was."
+msgstr "Piece added. Runes, sublimations, characteristic points and passives were chosen again around it. Take it off and the set you had comes back as it was."
 
 msgid "Piece taken off. Runes, sublimations, aptitudes and passives were chosen again without it. Put it back and the set you had comes back as it was."
 msgstr "Piece taken off. Runes, sublimations, characteristic points and passives were chosen again without it. Put it back and the set you had comes back as it was."
@@ -12477,6 +12501,10 @@ msgid "This result comes from a Standard search, because the longer one you aske
 msgstr ""
 
 msgid "Piece locked: the next searches keep it."
+msgstr ""
+
+#, python-format
+msgid "%(piece)s is only worn with %(other)s: you cannot lock the first and forbid the second."
 msgstr ""
 
 msgid "Nothing was changed: this character cannot wear this piece as it is."

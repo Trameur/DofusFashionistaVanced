@@ -1668,17 +1668,6 @@ class Model:
             picks.append((ids, rune_id, stat))
         return picks
 
-    #def add_objective_term(self, stat_name, weight):
-    #    for item in self.items_list:
-    #        for stat_id, value in item.stats:
-    #            if self.structure.get_stat_name_by_id(stat_id) == stat_name:
-    #                self.problem.add_to_of('x', item.id, value * weight)
-    #    
-    #    for item_set in self.sets_list:
-    #        for num_items, stat_id, value in item_set.bonus:
-    #            if self.structure.get_stat_name_by_id(stat_id) == stat_name:
-    #                self.problem.add_to_of('ss', '%d_%d' % (set.id, num_items + 1), value * weight)
-    
     def create_constraints(self):
         self.create_type_constraints()
         self.create_presence_constraints()
@@ -1797,16 +1786,6 @@ class Model:
             locked = locked_count.get(type_name, 0)
             constraint.changeRHS(max(0, max_slots - locked))
 
-#     def create_two_handed_constraints(self):
-#         one_handed_items = []
-#         for item in self.items_list:
-#             if item.is_one_handed:
-#                 one_handed_items.append(item)
-#         for item in self.items_list:
-#             if self.structure.get_type_name_by_id(item.type) == 'Shield':
-#                 restriction = self.problem.restriction_lt_eq(0, [(-1, 'p', item_entry.id) for item_entry in one_handed_items] + [(1, 'p', item.id)])
-#                 self.restrictions.two_handed_constraints[item.id] = restriction
-    
     def create_presence_constraints(self):
         for item in self.items_list:
             restriction1 = self.problem.restriction_lt_eq(0, [(1, 'p', item.id),
@@ -1896,6 +1875,32 @@ class Model:
             cap = point_caps.get(key)
             restriction.changeRHS(NO_POINT_CAP if cap is None else max(0, cap))
     
+    def _left_out_by_an_option(self, item, options):
+        """Whether a box of the options turns the piece's whole family off."""
+        return bool(
+            (not options.get('shields', True) and item.type == self.structure.get_type_id_by_name('Shield'))
+            or (not options.get('trophies', True) and 'Trophy' in item.flags)
+            or (options['dofus'] == 'lightset'
+                and item.type == self.structure.get_type_id_by_name('Dofus')
+                and (item.weird_conditions['light_set']
+                     or item.weird_conditions.get('sets_equipped')))
+            or (options['dofus'] == False
+                and item.type == self.structure.get_type_id_by_name('Dofus'))
+            or (options['dofus'] == 'cawwot'
+                and item.type == self.structure.get_type_id_by_name('Dofus'))
+                and item.id != self.structure.get_item_by_name('Cawwot Dofus').id
+            or ((not options['dragoturkey'])
+                and item.type == self.structure.get_type_id_by_name('Pet'))
+                and 'Dragoturkey' in item.name
+            or ((not options['seemyool'])
+                and item.type == self.structure.get_type_id_by_name('Pet'))
+                and 'Seemyool' in item.name
+            or ((not options['rhineetle'])
+                and item.type == self.structure.get_type_id_by_name('Pet'))
+                and 'Rhineetle' in item.name
+            or ((not options['prysmaradite'])
+                and item.weird_conditions['prysmaradite']))
+
     def modify_forbidden_items_constraints(self, forbidden_equips, options,
                                            char_class=None, gender=None,
                                            char_name=None):
@@ -1934,29 +1939,8 @@ class Model:
 
         for item in self.items_list:
             restriction = self.restrictions.forbidden_items_constraints.get(item.id, None)
-            if ((item.id in new_forbid_list)
-                or (not options.get('shields', True) and item.type == self.structure.get_type_id_by_name('Shield'))
-                or (not options.get('trophies', True) and 'Trophy' in item.flags)
-                or (options['dofus'] == 'lightset'
-                    and item.type == self.structure.get_type_id_by_name('Dofus')
-                    and (item.weird_conditions['light_set']
-                         or item.weird_conditions.get('sets_equipped')))
-                or (options['dofus'] == False 
-                    and item.type == self.structure.get_type_id_by_name('Dofus'))
-                or (options['dofus'] == 'cawwot' 
-                    and item.type == self.structure.get_type_id_by_name('Dofus'))
-                    and item.id != self.structure.get_item_by_name('Cawwot Dofus').id
-                or ((not options['dragoturkey'])
-                    and item.type == self.structure.get_type_id_by_name('Pet'))
-                    and 'Dragoturkey' in item.name
-                or ((not options['seemyool'])
-                    and item.type == self.structure.get_type_id_by_name('Pet'))
-                    and 'Seemyool' in item.name
-                or ((not options['rhineetle'])
-                    and item.type == self.structure.get_type_id_by_name('Pet'))
-                    and 'Rhineetle' in item.name
-                or ((not options['prysmaradite'])
-                    and item.weird_conditions['prysmaradite'])
+            if (item.id in new_forbid_list
+                or (item.id not in locked and self._left_out_by_an_option(item, options))
                 or item.id in temporix_only
                 or item.id in not_worn_unless_locked):
                 restriction.changeRHS(0)
@@ -3307,9 +3291,6 @@ class Model:
             for i in range(0,6):
                 sanitized_id = str(stat.id).replace(' ', '_').replace('-', '_')
                 stats[stat.key] += int(lp_vars['stat_point_statpoint_%d_%s' % (i, sanitized_id)])
-                #print '%s: tier %d - %d' % (stat.name, i, lp_vars['stat_point_statpoint_%d_%s' % (i, sanitized_id)])
-                #if i < 5:                
-                #    print 'y %s: tier %d - %d' % (stat.name, i, lp_vars['stat_point_max_statpointmax_%d_%s' % (i, sanitized_id)])
         return stats
         
     def get_result_minimal(self):

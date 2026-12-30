@@ -23,7 +23,7 @@ class RealModeFocusRestoreSource(SimpleTestCase):
     def test_both_inputs_are_tagged_with_their_row_and_field(self):
         self.assertIn("nowInput.dataset.fmField = 'value'", self.body)
         self.assertIn("targetInput.dataset.fmField = 'target'", self.body)
-        self.assertEqual(len(re.findall(r'\.dataset\.fmRow = rowIndex', self.body)), 2)
+        self.assertEqual(len(re.findall(r'(?:nowInput|targetInput)\.dataset\.fmRow = rowIndex', self.body)), 2)
 
     def test_the_active_input_is_read_before_the_rows_are_emptied(self):
         read = self.body.index('document.activeElement')

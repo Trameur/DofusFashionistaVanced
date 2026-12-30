@@ -259,6 +259,7 @@ class Command(BaseCommand):
         yield ('/inventory/folder/add/', {'name': 'x' * 400})
         yield ('/inventory/folder/add/', {})
         for folder_id in ('abc', '-1', '0', '99999999', ''):
+            yield ('/inventory/folder/rename/', {'folder_id': folder_id, 'name': 'sweep'})
             yield ('/inventory/folder/delete/', {'folder_id': folder_id})
             yield ('/inventory/add/', {'folder_id': folder_id, 'item_id': '1'})
         for item_id in ('abc', '-1', '99999999', ''):

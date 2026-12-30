@@ -63,9 +63,9 @@ class TheBlocksUnderTheGridTests(TestCase):
         before = page[:page.index(marker)]
         self.assertIn("classList.contains('fm-modern'))return;", before[before.rindex('<script>'):])
 
-    def test_the_stat_cells_keep_a_plain_number_in_the_classic_design(self):
+    def test_the_stat_cells_group_their_thousands_in_every_design(self):
         page = self._response().content.decode('utf-8')
-        self.assertIn("var FM_GROUP_DIGITS = document.documentElement.classList.contains('fm-modern');", page)
+        self.assertIn('(window.groupedFigure || String)(Math.round(Number(value)))', page)
 
 
 class TheCriteriaFiguresAreGroupedTests(SimpleTestCase):

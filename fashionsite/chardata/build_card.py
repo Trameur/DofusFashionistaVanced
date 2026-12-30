@@ -13,6 +13,7 @@ from functools import lru_cache
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.utils import translation
+from django.utils.formats import number_format
 from PIL import Image, ImageDraw, ImageFont
 from unidecode import unidecode
 
@@ -189,16 +190,8 @@ def _paste(card, path, x, y, size):
 
 
 def number(value):
-    """Digits grouped by thin spaces, the same in every language."""
-    value = int(round(value or 0))
-    sign = '-' if value < 0 else ''
-    digits = str(abs(value))
-    groups = []
-    while len(digits) > 3:
-        groups.insert(0, digits[-3:])
-        digits = digits[:-3]
-    groups.insert(0, digits)
-    return sign + '\u202f'.join(groups)
+    """Digits grouped as the pages group them, in the active language."""
+    return number_format(int(round(value or 0)), 0, force_grouping=True)
 
 
 # Facts

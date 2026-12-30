@@ -103,7 +103,7 @@
                         {% trans "lvl" %} {{ fb.level|unlocalize }}</div>
                     <div class="fm-x fm-fb-meta">{{ fb.class_label }}
                         {% trans "lvl" %} {{ fb.level|unlocalize }}</div>
-                    <div class="fm-x fm-fb-counts"><span><b class="fm-num">{{ fb.like_count }}</b> <i>{% blocktrans count n=fb.like_count context "counter" %}Like{% plural %}Likes{% endblocktrans %}</i></span><span><b class="fm-num">{{ fb.favorite_count }}</b> <i>{% blocktrans count n=fb.favorite_count context "counter" %}Favorite{% plural %}Favorites{% endblocktrans %}</i></span><span><b class="fm-num">{{ fb.view_count }}</b> <i>{% blocktrans count n=fb.view_count %}view{% plural %}views{% endblocktrans %}</i></span></div>
+                    <div class="fm-x fm-fb-counts"><span><b class="fm-num">{{ fb.like_count|floatformat:"0g" }}</b> <i>{% blocktrans count n=fb.like_count context "counter" %}Like{% plural %}Likes{% endblocktrans %}</i></span><span><b class="fm-num">{{ fb.favorite_count|floatformat:"0g" }}</b> <i>{% blocktrans count n=fb.favorite_count context "counter" %}Favorite{% plural %}Favorites{% endblocktrans %}</i></span><span><b class="fm-num">{{ fb.view_count|floatformat:"0g" }}</b> <i>{% blocktrans count n=fb.view_count %}view{% plural %}views{% endblocktrans %}</i></span></div>
                     <div class="featured-build-author{% if not fb.owner %} fm-anon{% endif %}">{% trans "by" %} {{ fb.creator }}</div>
                 </div>
             </a>

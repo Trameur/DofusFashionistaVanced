@@ -15,7 +15,7 @@ from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db import connection, transaction
+from django.db import IntegrityError, OperationalError, connection, transaction
 from django.db.models import F, Q
 from django.db.models.functions import Least
 from django.http import JsonResponse
@@ -50,6 +50,8 @@ MAX_STOCK_ROWS_PER_VERSION = 5000
 # WorkshopStock.ingredient_ankama_id is a signed 32-bit column in production
 MAX_ANKAMA_ID = 2_147_483_647
 MAX_CARDS_PER_VERSION = 500
+CARD_TRIES = 3
+MYSQL_DEADLOCK = 1213
 # The undo button shows for 10 s; a little cache slack covers the round trip
 UNDO_WINDOW_SECONDS = 20
 
@@ -150,7 +152,7 @@ def _ingredients_payload(recipe, language):
         meta = ngettext(
             '%(kinds)s ingredient · %(total)s total',
             '%(kinds)s ingredients · %(total)s total',
-            kinds) % {'kinds': kinds, 'total': total}
+            kinds) % {'kinds': kinds, 'total': number_format(total, force_grouping=True)}
     return {
         'ingredients': recipe['ingredients'],
         'ingredient_kinds': kinds,
@@ -379,19 +381,33 @@ def _increment_worn_quantity(card, worn):
             return added
 
 
+def _get_or_make_card(user, item_id, game_version, quantity):
+    """(card, whether it is new); tried again when another request's card goes before it is read, or on a deadlock."""
+    for tries_left in reversed(range(CARD_TRIES)):
+        try:
+            return WorkshopItem.objects.get_or_create(
+                user=user, item_id=item_id, game_version=game_version,
+                defaults={'quantity': quantity})
+        except IntegrityError:
+            if not tries_left:
+                raise
+        except OperationalError as error:
+            if not tries_left or connection.in_atomic_block or error.args[:1] != (MYSQL_DEADLOCK,):
+                raise
+
+
 def _add_card(user, item_id, game_version, quantity):
-    """(quantity on the card, whether it is new); a card crafted away or removed meanwhile is made again."""
-    while True:
-        card, created = WorkshopItem.objects.get_or_create(
-            user=user, item_id=item_id, game_version=game_version,
-            defaults={'quantity': quantity})
+    """(copies added, copies held, whether the card is new); a card crafted away or removed meanwhile is made again."""
+    for _attempt in range(CARD_TRIES):
+        card, created = _get_or_make_card(user, item_id, game_version, quantity)
         if created:
-            return quantity, True
+            return quantity, quantity, True
         with transaction.atomic():
-            _increment_quantity(card, quantity)
+            added = _increment_worn_quantity(card, quantity)
             held = WorkshopItem.objects.filter(pk=card.pk).values_list('quantity', flat=True).first()
         if held is not None:
-            return held, False
+            return added, held, False
+    return 0, 0, False
 
 
 @login_required
@@ -414,7 +430,9 @@ def add_to_workshop(request):
     if not already and _card_count(request.user, game_version) >= MAX_CARDS_PER_VERSION:
         return _workshop_full_response()
 
-    quantity, created = _add_card(request.user, item_id, game_version, quantity_delta)
+    _added, quantity, created = _add_card(request.user, item_id, game_version, quantity_delta)
+    if not quantity:
+        return JsonResponse({'error': _('Item not found')}, status=404)
     total = WorkshopItem.objects.filter(user=request.user, game_version=game_version).count()
     return JsonResponse({'success': True, 'created': created,
                          'quantity': quantity, 'workshop_count': total})
@@ -665,14 +683,13 @@ def add_solution_to_workshop(request, char_id):
         elif count >= MAX_CARDS_PER_VERSION:
             limited = True
             continue
-        obj, created = WorkshopItem.objects.get_or_create(
-            user=request.user, item_id=item_id, game_version=game_version,
-            defaults={'quantity': worn})
-        if created:
-            count += 1
-            added += worn
-        elif mode == 'increment':
-            added += _increment_worn_quantity(obj, worn)
+        if mode == 'increment':
+            grown, _held, created = _add_card(request.user, item_id, game_version, worn)
+        else:
+            _card, created = _get_or_make_card(request.user, item_id, game_version, worn)
+            grown = worn if created else 0
+        count += created
+        added += grown
 
     response = {'success': True, 'added': added, 'mode': mode}
     if limited:
@@ -721,9 +738,7 @@ def workshop_add_set(request, set_id):
         if count >= MAX_CARDS_PER_VERSION:
             limited = True
             break
-        _card, created = WorkshopItem.objects.get_or_create(
-            user=request.user, item_id=item_id, game_version=game_version,
-            defaults={'quantity': 1})
+        _card, created = _get_or_make_card(request.user, item_id, game_version, 1)
         if created:
             count += 1
             added += 1

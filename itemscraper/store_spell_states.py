@@ -50,18 +50,15 @@ SOURCE = {
 _STATE_TOKEN = re.compile(r'\*?([eE])(\d+)')
 
 
-# The client gates a row on a state through the target mask: '*E5282' means the
-# state is present, '*e5282' that it is absent.
+# In a target mask '*E5282' means the state is present, '*e5282' that it is absent
 _MASK_STATE = re.compile(r'\*([Ee])(\d+)')
 
-# The rows that move a target. Their gate matters as much as a damage row's:
-# the Steamer's Torrent pushes at High Tide and attracts at Low, and a page that
-# cannot name the Tide cannot say which.
+# The rows that move a target: a state can turn a push into a pull, so their gate is named too
 _MOVEMENT_EFFECT_IDS = {5, 6, 1021, 1103, 4002}
 
 
 def state_ids_in_use(spells_path):
-    """Every state id a damage row or a movement row of the archive is gated on."""
+    """Every state id that gates a damage or movement row of the archive."""
     with open(spells_path, encoding='utf-8') as handle:
         spells = json.load(handle)
     found = set()
@@ -88,7 +85,7 @@ _COUNTER_TOKEN = re.compile(r'\*Ct(\d+)[=<>]')
 
 
 def counter_names_in_use(spells_path):
-    """{'Ct<id>': {lang: name}} for every caster counter a damage row of the archive is gated on."""
+    """{'Ct<id>': {lang: name}} for every caster counter that gates a damage row of the archive."""
     with open(spells_path, encoding='utf-8') as handle:
         spells = json.load(handle)
     wanted = set()
@@ -119,9 +116,7 @@ def read_states(tag, wanted):
         with open(os.path.join(root, name), encoding='utf-8') as handle:
             return json.load(handle)
 
-    # Dofus 3 dumps are Unity-serialised, the Dofus 2 one a plain list, and
-    # they file their strings under different keys. Nothing else differs: the
-    # field names survived the port.
+    # Dofus 3 dumps are Unity-serialised, the Dofus 2 one is a plain list
     raw_states = load('spell_states.json')
     if isinstance(raw_states, list):
         records = [{'data': row} for row in raw_states]

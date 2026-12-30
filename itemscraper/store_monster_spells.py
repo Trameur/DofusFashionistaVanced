@@ -310,6 +310,7 @@ _PLAIN_HIT = re.compile(r'#1#2 \(?(?:%s) (damage|steal)\)?' % '|'.join(
     + list(BEST_ELEMENT_DESCRIPTION_TOKENS)), re.IGNORECASE)
 _HEALS = re.compile(r'\bheal(?:s|ing)?\b')
 BEST_ELEMENT = -1
+KILLS_THE_TARGET = 141
 NORMAL_ONLY, CRITICAL_ONLY, BOTH = 0, 1, 2
 
 
@@ -456,6 +457,14 @@ def damage_rows(level, kinds, effects, monsters):
     return rows + [(CRITICAL_ONLY, hit) for hit in critical]
 
 
+def critical_spares(level, kinds):
+    """Whether the grade can crit and its critical effects neither hit nor kill."""
+    critical = [effect_id_of(row) for row in _unwrap_array(level.get('criticalEffect'))
+                if not _is_client_only(row)]
+    return bool(level.get('criticalHitProbability') and critical) and not any(
+        kinds.get(effect_id) or effect_id == KILLS_THE_TARGET for effect_id in critical)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--game-version', default='dofus3', choices=sorted(DB_FILES))
@@ -515,6 +524,7 @@ def main():
             critical_chance INTEGER,
             states_criterion TEXT,
             relays_damage INTEGER NOT NULL,
+            critical_spares INTEGER NOT NULL,
             PRIMARY KEY (spell_ankama_id, grade)
         )""")
     cursor.execute("""
@@ -619,12 +629,13 @@ def main():
             if not level:
                 continue
             cursor.execute(
-                'INSERT OR REPLACE INTO monster_spell_levels VALUES (%s)' % ', '.join('?' * 12),
+                'INSERT OR REPLACE INTO monster_spell_levels VALUES (%s)' % ', '.join('?' * 13),
                 (spell_id, level.get('grade'), level.get('apCost'),
                  level.get('minRange'), level.get('range'), level['maxCastPerTurn'],
                  level['maxCastPerTarget'], level['minCastInterval'], level['initialCooldown'],
                  level['criticalHitProbability'], level['statesCriterion'] or None,
-                 int(relays_damage(level, kinds, runs, spells, levels))))
+                 int(relays_damage(level, kinds, runs, spells, levels)),
+                 int(critical_spares(level, kinds))))
             priced += 1
             for position, (critical, hit) in enumerate(
                     damage_rows(level, kinds, effects, monster_names['en'])):

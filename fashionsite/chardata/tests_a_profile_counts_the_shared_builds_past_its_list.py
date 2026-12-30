@@ -10,7 +10,7 @@ class ProfileTotalTests(_Doors):
     def test_the_total_counts_public_builds_of_the_version_read(self):
         Char.objects.bulk_create([
             Char(name='Paper', char_class='Iop', level=200, owner=self.owner, link_shared=True,
-                 game_version='dofus3') for _ in range(PROFILE_BUILDS_PAGE_SIZE)])
+                 game_version='dofus3', minimal_solution=b'x') for _ in range(PROFILE_BUILDS_PAGE_SIZE)])
         for fields in ({'link_shared': False}, {'link_shared': True, 'deleted': True},
                        {'link_shared': True, 'game_version': 'retro'}):
             Char.objects.create(name='Apart', char_class='Iop', level=200, owner=self.owner, **fields)

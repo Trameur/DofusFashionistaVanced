@@ -3,6 +3,7 @@
 
 import logging
 
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _, gettext_lazy as _lazy
 
 from chardata.fight_turns import MAX_TURNS, TURNS_NOTE
@@ -21,8 +22,12 @@ def turns_taken(builds, game_version, target):
     return taken
 
 
+def _figure(value):
+    return number_format(value, 0, force_grouping=True)
+
+
 def _defense_cell(panel):
-    return {'value': panel['total'], 'text': str(panel['total']), 'details': []} if panel else None
+    return {'value': panel['total'], 'text': _figure(panel['total']), 'details': []} if panel else None
 
 
 def _later(turn):
@@ -36,8 +41,8 @@ def _damage_cell(turn):
     if turn['hp_share'] is not None:
         details.append(_('%(share)s%% of HP') % {'share': turn['hp_share']})
     if _later(turn):
-        details.append(_('+%(damage)s on a later turn') % {'damage': _later(turn)})
-    return {'value': turn['total'], 'text': str(turn['total']), 'details': details, 'later': _later(turn)}
+        details.append(_('+%(damage)s on a later turn') % {'damage': _figure(_later(turn))})
+    return {'value': turn['total'], 'text': _figure(turn['total']), 'details': details, 'later': _later(turn)}
 
 
 def _turns_cell(count):
@@ -59,7 +64,7 @@ def _diff(cells, more_is_better):
 def difference(first, second, more_is_better=True, later=(0, 0)):
     """{'text', 'better'} of the second value against the first; when the damage landing later on either side changes it, 'whole' says the difference in all, and better is None if the two do not agree."""
     gain = second - first
-    found = {'text': str(gain), 'better': (gain > 0) == more_is_better if gain else None}
+    found = {'text': _figure(gain), 'better': (gain > 0) == more_is_better if gain else None}
     whole = gain + later[1] - later[0]
     if whole != gain:
         found['whole'] = _in_all(whole)
@@ -69,7 +74,7 @@ def difference(first, second, more_is_better=True, later=(0, 0)):
 
 
 def _in_all(whole):
-    return _('%(difference)s in all') % {'difference': '%+d' % whole if whole else '0'}
+    return _('%(difference)s in all') % {'difference': ('+' if whole > 0 else '') + _figure(whole)}
 
 
 def blank_difference(later):

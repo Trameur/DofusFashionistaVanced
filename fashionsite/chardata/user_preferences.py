@@ -2,6 +2,8 @@
 """Account settings stored on the UserAlias row."""
 import json
 
+from django.utils import translation
+
 from chardata.models import UserAlias
 from fashionistapulp.game_versions import GAME_VERSIONS
 
@@ -98,6 +100,11 @@ def set_flag(user, key, on):
 def email_language(user):
     """The language the account picked for its emails, '' to follow the site's."""
     return read(user).get(EMAIL_LANGUAGE, '')
+
+
+def in_email_language(user):
+    """Writes a mail in the language the account picked, else in the one of the page."""
+    return translation.override(email_language(user) or translation.get_language())
 
 
 def set_email_language(user, language):

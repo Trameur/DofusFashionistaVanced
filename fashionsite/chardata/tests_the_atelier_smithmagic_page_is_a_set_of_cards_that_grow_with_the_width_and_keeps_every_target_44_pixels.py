@@ -111,7 +111,7 @@ class TheSmithmagicTablesScrollInsideTheirCardOnAPhoneTests(SimpleTestCase):
         self.assertIsNone(value([ROOT, BOX, WRAPPER], TABLE, 'table-layout', 901))
         self.assertIsNone(value([ROOT, BOX, WRAPPER], TABLE, 'min-width', 1280))
         self.assertEqual('auto', value([ROOT, BOX, WRAPPER], TABLE, 'table-layout', 375))
-        self.assertEqual('fixed', value([ROOT, BOX, WRAPPER], TABLE, 'table-layout', 375, CLASSIC_LIVE))
+        self.assertEqual('auto', value([ROOT, BOX, WRAPPER], TABLE, 'table-layout', 375, CLASSIC_LIVE))
 
     def test_the_cells_do_not_wrap_except_the_rune_column(self):
         self.assertEqual('nowrap', value([ROOT, BOX, WRAPPER, TABLE], ('td', {}), 'white-space', 375))

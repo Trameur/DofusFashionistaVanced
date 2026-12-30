@@ -4,6 +4,7 @@
         return;
     }
     var hideTimer = null;
+    var filling = false;
 
     function clearMessages() {
         clearTimeout(hideTimer);
@@ -96,6 +97,7 @@
 
     function fillScores() {
         var waiting = list.querySelector('[data-score-url]');
+        filling = !!waiting;
         if (!waiting) {
             return;
         }
@@ -147,5 +149,10 @@
             closeRename(event.target.form.parentNode, true);
         }
     });
+    window.fillHistoryScores = function () {
+        if (!filling) {
+            fillScores();
+        }
+    };
     fillScores();
 })();

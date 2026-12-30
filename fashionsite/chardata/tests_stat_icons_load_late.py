@@ -48,7 +48,7 @@ class TheStatIconsLoadLate(TestCase):
         self.assertNotIn('375x812', self.page())
 
     def test_the_gear_is_not_deferred(self):
-        """The other half: equipment starts below the fold on a phone too, but it must never be deferred."""
+        """Equipment starts below the fold on a phone, and still loads at once."""
         images = ITEM_IMAGE.findall(self.page())
         self.assertGreaterEqual(
             len(images), 10,

@@ -229,12 +229,12 @@ class TheItemSourceIsStoredOnlyForTheOwnFolderTests(_Creations):
         self.assertEqual(('mixed', folder.id),
                          (options.get('inventory_mode'), options.get('inventory_folder')))
 
-    def test_a_folder_of_another_player_falls_back_to_the_encyclopedia(self):
+    def test_a_folder_of_another_player_falls_back_to_the_owners_inventory(self):
         other = User.objects.create_user('setup-more-other', 'other@test.local', 'pw-other-5')
         folder = InventoryFolder.objects.create(user=other, name='theirs', game_version='dofus3')
         options = self.stored(self.create('dofus3', markers('inventory') + [
             ('inventory_mode', 'only'), ('inventory_folder', str(folder.id))]))['options']
-        self.assertEqual(('all', None),
+        self.assertEqual(('only', None),
                          (options.get('inventory_mode'), options.get('inventory_folder')))
 
     def test_without_the_marker_the_folder_is_not_stored(self):

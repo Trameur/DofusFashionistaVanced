@@ -8,6 +8,8 @@ from unittest import mock
 from django.contrib.auth.models import User
 from django.core.cache import caches
 from django.test import Client, RequestFactory, TestCase
+from django.utils import translation
+from django.utils.formats import number_format
 
 from chardata import solution_scores
 from chardata.coaching_view import create_build
@@ -172,7 +174,7 @@ class ThePageTests(_AnIop):
         solution = get_solution(self.char)
         self.assertEqual(self.weights_alone(solution) + 3238, response.context['build_score'])
         self.assertEqual(['of which 3,238 from weapon hits'], TILE.findall(page))
-        self.assertEqual(['of which 3238 from weapon hits'], CLASSIC.findall(page))
+        self.assertEqual(['of which 3,238 from weapon hits'], CLASSIC.findall(page))
         self.assertIn('Weapon hits count for what they add to the best turn.', page)
 
     def test_the_line_speaks_french(self):
@@ -290,8 +292,10 @@ class TheHistoryTests(_AnIop):
                 answer, = self.fill(self.page(language)[1])
                 shown, page = self.page(language)
                 entry, = (entry for entry in shown.context['generation_history'] if entry['id'] == self.other.id)
-                self.assertIn('<strong class="fm-classic-only">%d</strong>' % entry['score'], answer)
-                self.assertIn('%+d' % entry['score_delta'], answer)
+                with translation.override(language.strip('/') or 'en'):
+                    figure = number_format(entry['score'], 0, force_grouping=True)
+                self.assertIn('<strong>%s</strong>' % figure, answer)
+                self.assertIn(entry['score_delta_text'], answer)
                 self.assertIn(('vs current', 'vs actuel')[bool(language)], answer)
                 self.assertEqual(''.join(answer.split()) in ''.join(page.split()), True)
                 self.assertEqual([], PENDING.findall(page))

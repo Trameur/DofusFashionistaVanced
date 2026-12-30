@@ -67,7 +67,8 @@ class ABuildReadsItsOwnersFolderTests(_WithAFolder):
                 folder = self.folder(user, version)
                 self.own(folder, {'vit': 11})
                 self.use(folder, 'only')
-                self.assertEqual(('all', None), get_inventory_solver_settings(self.char))
+                mode, folder = get_inventory_solver_settings(self.char)
+                self.assertEqual(('only', None), (mode, folder.id))
                 self.assertEqual({}, get_effective_stat_overrides(self.char))
 
     def test_the_options_page_stores_the_folder_of_its_owner_only(self):

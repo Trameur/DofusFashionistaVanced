@@ -59,11 +59,7 @@ class ShortBuild(WakfuBuild):
                 + [(-1, SHORT, key)])
 
     def _missed_life(self, required):
-        """A column for the life missed once the percent of life counts.
-
-        With W the life asked and L the life reached, it is 2 * (W - sqrt(W * L)): it falls as L
-        rises, and is W - L near W. The square root of raw life times percent is concave, so its
-        tangents hold it without a whole number column."""
+        """A column for the life missed once the percent of life counts: 2 * (W - sqrt(W * L)), W the life asked and L the life reached."""
         raw, percent = self.fight_total_expr('hp'), self.fight_total_expr(wakfu_defense.LIFE_PERCENT)
         shift = wakfu_defense.raw_life(self.level, {}) - self._base.get('hp', (0, 0))[0]
         wanted, beside = required + shift, raw.low + shift

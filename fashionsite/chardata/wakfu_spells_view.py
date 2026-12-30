@@ -15,6 +15,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponseRedirect, QueryDict
 from django.urls import reverse
 from django.utils import translation
+from django.utils.formats import get_format
 from django.utils.translation import gettext, gettext_lazy as _, ngettext, pgettext_lazy
 
 from chardata import (wakfu_build_options, wakfu_builds, wakfu_counted, wakfu_deck, wakfu_enchant,
@@ -515,7 +516,7 @@ def _stat_name(key, idx):
 
 
 def _stat_text(key, value, idx):
-    number = '%+g' % round(value, 2)
+    number = ('%+g' % round(value, 2)).replace('.', get_format('DECIMAL_SEPARATOR'))
     return '%s%s %s' % (number, '%' if key in PERCENT_STATS else '', _stat_name(key, idx))
 
 

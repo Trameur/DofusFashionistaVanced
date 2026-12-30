@@ -8,7 +8,7 @@
             {% include "chardata/compare_difference.html" with diff=best_turn_difference %}
         {% elif char_id in best_turn_waiting and not fight_refused %}...{% if char_id in best_turn_may_land_later %}<span class="compare-best-turn-later">{% blocktrans with damage=999 %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}
         {% else %}
-            {% with value=best_turn_by_char|get_item:char_id later=best_turn_later_by_char|get_item:char_id %}{% if value is None %}-{% else %}{{ value }}{% if later %}<span class="compare-best-turn-later">{% blocktrans with damage=later %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}{% endif %}{% endwith %}
+            {% with value=best_turn_by_char|get_item:char_id later=best_turn_later_by_char|get_item:char_id %}{% if value is None %}-{% else %}{{ value|floatformat:"0g" }}{% if later %}<span class="compare-best-turn-later">{% blocktrans with damage=later|floatformat:"0g" %}+{{ damage }} on a later turn{% endblocktrans %}</span>{% endif %}{% endif %}{% endwith %}
         {% endif %}
     </td>
     {% endfor %}

@@ -298,11 +298,11 @@
                     <div class="build-compact-stats">
                         {% if build.stats_in_fight %}<div class="build-compact-stat">{% trans "Fight" %}</div>{% endif %}
                         {% for stat in build.compact_stats %}
-                        <div class="build-compact-stat"{% if stat.label %} title="{{ stat.label }}: {{ stat.value }}"{% endif %}>
+                        <div class="build-compact-stat"{% if stat.label %} title="{{ stat.label }}: {% if build.stats_in_fight %}{{ stat.value }}{% else %}{{ stat.value|floatformat:"-1g" }}{% endif %}"{% endif %}>
                             {% if stat.icon_url %}
                             <img src="{{ stat.icon_url }}" alt="{{ stat.label }}" width="16" height="16" loading="lazy" decoding="async">
                             {% endif %}{% if stat.worded %}{{ stat.label }}{% endif %}
-                            <span class="build-compact-stat-value">{{ stat.value }}</span>
+                            <span class="build-compact-stat-value">{% if build.stats_in_fight %}{{ stat.value }}{% else %}{{ stat.value|floatformat:"-1g" }}{% endif %}</span>
                         </div>
                         {% endfor %}
                     </div>
@@ -350,26 +350,26 @@
                     
                     <div class="build-stats">
                         <div class="stat-item">
-                            <div class="stat-value">{{ build.view_count }}</div>
+                            <div class="stat-value">{{ build.view_count|floatformat:"0g" }}</div>
                             <div class="stat-label">{% trans "Views" %}</div>
                         </div>
                         <div class="stat-item">
-                            <div class="stat-value" id="like-count-{{ build.char.id }}">{{ build.like_count }}</div>
+                            <div class="stat-value" id="like-count-{{ build.char.id }}">{{ build.like_count|floatformat:"0g" }}</div>
                             <div class="stat-label">{% trans "Likes" %}</div>
                         </div>
                         <div class="stat-item">
-                            <div class="stat-value" id="favorite-count-{{ build.char.id }}">{{ build.favorite_count }}</div>
+                            <div class="stat-value" id="favorite-count-{{ build.char.id }}">{{ build.favorite_count|floatformat:"0g" }}</div>
                             <div class="stat-label">{% trans "Favorites" %}</div>
                         </div>
                         {% if build.comment_count > 0 %}
                             <div class="stat-item">
-                                <div class="stat-value">{{ build.comment_count }}</div>
+                                <div class="stat-value">{{ build.comment_count|floatformat:"0g" }}</div>
                                 <div class="stat-label">{% blocktrans count n=build.comment_count context "counter" %}Comment{% plural %}Comments{% endblocktrans %}</div>
                             </div>
                         {% endif %}
                         {% if build.public_score > 0 %}
                             <div class="stat-item">
-                                <div class="stat-value">{{ build.public_score|floatformat:0 }}</div>
+                                <div class="stat-value">{{ build.public_score|floatformat:"0g" }}</div>
                                 <div class="stat-label">{% trans "Public score" %}</div>
                             </div>
                         {% endif %}
@@ -487,7 +487,6 @@ function createCheckbox(aspect, label) {
 }
 
 {% if not roles %}$(document).ready(function() {
-    // Create checkboxes in columns
     $.each(aspectLayout, function(columnIndex, column) {
         $.each(column, function(i, aspect) {
             var box = createCheckbox(aspect, aspectToName[aspect]);
@@ -495,28 +494,23 @@ function createCheckbox(aspect, label) {
         });
     });
     
-    // Setup Omni checkbox behavior
     var omniCheckbox = $("#check_omni");
     var elementCheckboxes = $("#check_str, #check_int, #check_cha, #check_agi");
     
     omniCheckbox.change(function() {
         if ($(this).prop('checked')) {
-            // When Omni is checked, check all elements for visual feedback
             elementCheckboxes.prop('checked', true);
         } else {
-            // When Omni is unchecked, uncheck all elements
             elementCheckboxes.prop('checked', false);
         }
     });
     
     elementCheckboxes.change(function() {
-        // If any element is unchecked, uncheck Omni
         if (elementCheckboxes.filter(":checked").length < 4) {
             omniCheckbox.prop('checked', false);
         }
     });
     
-    // Setup crit/noncrit mutual exclusion
     var checkboxCrit = $("#check_crit");
     var checkboxNoncrit = $("#check_noncrit");
     checkboxCrit.change(function() {
@@ -530,7 +524,6 @@ function createCheckbox(aspect, label) {
         }
     });
     
-    // Limit to 2 aspects from the Focus columns
     var aspectElements = $();
     $.each(aspectLayout[2].concat(aspectLayout[3]), function(i, aspect) {
         if (aspect != "balanced") {
@@ -549,7 +542,6 @@ function createCheckbox(aspect, label) {
     aspectElements.change(function() {
         if ($(this).prop('checked')) {
             balancedElement.prop('checked', false);
-            // Limit to 2 selections
             if (aspectElements.filter(":checked").length > 2) {
                 $(this).prop('checked', false);
                 alert('{% trans "You can select up to 2 focus aspects only." %}');
@@ -558,12 +550,10 @@ function createCheckbox(aspect, label) {
     });
 });{% endif %}
 
-// Vote function
 function vote(buildId, voteType, button) {
     var isActive = $(button).hasClass('active');
     var action = isActive ? 'remove' : 'add';
     
-    // Disable button during request
     $(button).prop('disabled', true);
     
     $.ajax({
@@ -576,12 +566,10 @@ function vote(buildId, voteType, button) {
         },
         success: function(response) {
             if (response.success) {
-                // Toggle active class
                 $(button).toggleClass('active').attr('aria-pressed', String(!isActive));
                 
-                // Update counts
-                $('#like-count-' + buildId).text(response.like_count);
-                $('#favorite-count-' + buildId).text(response.favorite_count);
+                $('#like-count-' + buildId).text((window.groupedFigure || String)(response.like_count));
+                $('#favorite-count-' + buildId).text((window.groupedFigure || String)(response.favorite_count));
             }
         },
         error: function(xhr) {

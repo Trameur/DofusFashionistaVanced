@@ -73,7 +73,7 @@ class EachLanguageUsesItsOwnRuleTests(TestCase):
                     self.assertNotEqual(vus['en'], vus[langue])
 
 
-class TheBannerCarriesTheIntegerBesideTheFormattedNumberTests(TestCase):
+class TheBannerCarriesTheIntegerThePluralNeedsTests(TestCase):
 
     def _stats(self):
         from django.core.cache import cache
@@ -84,11 +84,9 @@ class TheBannerCarriesTheIntegerBesideTheFormattedNumberTests(TestCase):
     def test_the_counters_publish_the_integer_the_plural_needs(self):
         stats = self._stats()
         self.assertIsInstance(stats['stat_users_n'], int)
-        self.assertIsInstance(stats['stat_users'], str)
         for entree in stats['stat_per_version']:
             for champ in ('characters', 'solver_runs', 'shared_builds'):
                 self.assertIsInstance(entree['%s_n' % champ], int, champ)
-                self.assertIsInstance(entree[champ], str, champ)
 
     def test_the_banner_uses_the_plural_form_for_each_counter(self):
         import os

@@ -4,6 +4,7 @@
     <label for="wakfu-piece-source">{% trans "Pieces the search may use" %}</label>
     <select id="wakfu-piece-source" name="folder">
         <option value="">{% trans "Every piece of the game" %}</option>
+        {% if whole_inventory %}<option value="only" selected>{% trans "Only items from my inventory" %}</option>{% endif %}
         {% for folder in inventory_folders %}
         <option value="{{ folder.id|unlocalize }}"{% if folder.id == inventory_folder %} selected{% endif %}>{% blocktrans with name=folder.name %}Only items from {{ name }} and locked pieces{% endblocktrans %}</option>
         {% endfor %}

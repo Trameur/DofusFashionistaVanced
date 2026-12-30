@@ -34,13 +34,10 @@ CONFIG_URL = touch_channels.config_url('login')
 FALLBACK_DATA_URL = touch_channels.fallback_data_url('login')
 UA = "Dofus/2 CFNetwork"
 
-# effect id -> (field holding the cast spell id, placeholder in the description).
-# Effect 722's spell ids (Dofushu, Cog of Infinity) are in no backend spell,
-# so it has no entry here.
+# effect id -> (field of the cast spell id, placeholder). Effect 722 casts spells no backend table has.
 CAST_SPELL_EFFECTS = {2822: ('diceNum', '#1')}
 
-# Modifiers on one named spell (the class Emblems, a few weapons): spell id in
-# diceNum, amount in value.
+# Modifiers on one named spell: spell id in diceNum, amount in value
 SPELL_MODIFIER_EFFECTS = set(range(281, 292))
 
 # Equip condition "Pt=<spell level id>": the spell must be at that rank

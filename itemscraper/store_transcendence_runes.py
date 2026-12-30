@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Build a versioned transcendence rune table from client data.
+"""Build a versioned transcendence rune table, with the smithmagic weight of a malus point, from client data.
 
     python itemscraper/store_transcendence_runes.py --game-version beta --tag 3.8.2.3
     python itemscraper/store_transcendence_runes.py path/to/raw/3.7.14.18 --game-version dofus3
@@ -106,6 +106,23 @@ def _density(effect_id, effects):
     return int(rate) if rate.is_integer() else rate
 
 
+def malus_weights(folder):
+    """Return {stat key: smithmagic weight of one point of its malus}."""
+    folder = Path(folder)
+    effects = _load_datacenter_table(folder / 'effects.json')
+    english = _translations(folder).get('en', {})
+    weights = {}
+    for effect_id, effect in sorted(effects.items()):
+        text = english.get(str(effect.get('descriptionId'))) or ''
+        if not text.startswith('-') or not effect.get('oppositeId'):
+            continue
+        key = stat_key(effect['oppositeId'], effects, english)
+        weight = abs(_density(effect_id, effects) or 0)
+        if key and weight:
+            weights[key] = weight
+    return dict(sorted(weights.items()))
+
+
 def _rank(names):
     match = re.match(r'Rune (\S+) ', names.get(NAME_LANGUAGE, ''))
     label = match.group(1) if match else None
@@ -178,7 +195,8 @@ def build(folder, tag):
                            % (skipped, total, folder))
     if not runes:
         return None
-    return {'source_tag': tag, 'count': len(runes), 'runes': runes}
+    return {'source_tag': tag, 'count': len(runes), 'malus_weights': malus_weights(folder),
+            'runes': runes}
 
 
 def _is_rune_table(path):

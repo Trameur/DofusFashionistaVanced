@@ -28,7 +28,8 @@ class SmithmagicInventoryTests(TestCase):
 var remove, session, sent = [], transWanted, transSuggested, searchInput = {}, t = {};
 var workbench = {style: {}}, config = {inventoryUpdateUrl: 'update'};
 function element() {
-    return {dataset: {}, style: {}, appendChild() {}, addEventListener(event, fn) { this[event] = fn; }};
+    return {dataset: {}, style: {}, appendChild() {}, setAttribute() {}, focus() {},
+        addEventListener(event, fn) { this[event] = fn; }};
 }
 var rowsBody = element();
 document.getElementById = element;
@@ -45,6 +46,8 @@ function hideSearchResults() {}
 function initSimForItem() {}
 function loadInventoryFolders() {}
 function dracoRefresh() {}
+function dropSessionTarget() {}
+var exoSelect = element();
 function refreshExoOptions() {}
 function recompute() {}
 """ + program + """
@@ -61,13 +64,21 @@ invWidgets[0].update.click();
 selectItem(ring, {power: 17, locked: 2, step: 1, odd: 3}, 44);
 session = {rows: [{key: 'power', value: 25}, {key: 'step', value: 0}, {key: 'luck', value: 4}]};
 invWidgets[1].update.click();
+selectItem(ring, {power: 17, step: 1}, 45);
+rows[0].current = 0;
+rows[2].current = 0;
+invWidgets[0].update.click();
+session = {rows: [{key: 'power', value: 0, max: 30}, {key: 'step', value: 0, max: 0}]};
+invWidgets[1].update.click();
 return sent;
 """)
         self.assertEqual([[42, {'power': 17, 'locked': 2, 'step': 1}],
                           [42, {'power': 21, 'locked': 2, 'step': 2}],
                           [42, {'power': 21, 'locked': 2}],
                           [43, {'power': 0}],
-                          [44, {'locked': 2, 'power': 25, 'luck': 4, 'odd': 3}]], result)
+                          [44, {'locked': 2, 'power': 25, 'luck': 4, 'odd': 3}],
+                          [45, {'power': 0}],
+                          [45, {'power': 0}]], result)
 
     def test_the_twenty_newest_matches_can_all_be_older_than_three_hundred_other_items(self):
         user = User.objects.create_user('mist-reader')
@@ -84,7 +95,8 @@ return sent;
         with (patch.object(forgemagie_view, 'get_structure') as structure,
               patch.object(forgemagie_view, '_item_payload') as payload):
             structure.return_value.get_item_by_id.side_effect = lambda i: SimpleNamespace(
-                id=i, or_name='Mist' if i <= 21 else 'Cloud')
+                id=i, type=1, or_name='Mist' if i <= 21 else 'Cloud')
+            structure.return_value.get_type_name_by_id.return_value = 'Ring'
             structure.return_value.get_item_name_in_language.return_value = 'Ring'
             payload.side_effect = lambda db, item, lang, name: {'id': item.id}
             items = json.loads(forgemagie_view.forgemagie_items(request).content)['items']

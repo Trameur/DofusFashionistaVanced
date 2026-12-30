@@ -14,6 +14,7 @@ from chardata.dracorune_locks import KEY as DRACORUNE_LOCKS
 from chardata.min_stats import get_min_stats_digested_by_key
 from chardata.own_value import (_solution_of, beats, own_values, priced_input, swap_values,
                                 weights_input)
+from chardata.point_split import best_split
 from chardata.range_hinges import range_hinges
 from chardata.solution_scores import project_build_score
 from chardata.weapon_terms import weapon_hit_terms
@@ -231,6 +232,8 @@ def _next(char, current, before, model_input, model, minimums, left):
         if found is None:
             continue
         left()
+        found = best_split(char, found.stats, found)[1]
+        left()
         solution = _legal(char, found, item, minimums)
         if solution is not None:
             reading = _read(char, solution, left, before)
@@ -301,6 +304,8 @@ def improve(char, model_input, stats, first, deadline, worker=None, settings=Non
         if before is None:
             return best
         if worn is not None:
+            worn = best_split(char, worn.stats, worn)[1]
+            left()
             reading = _read(char, _solution_of(char, worn), left, before)
             if _better(before, reading) and _worth_more(char, worn, first, model_input, left):
                 before = reading

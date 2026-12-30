@@ -8,7 +8,8 @@ from django.test import SimpleTestCase
 from chardata.tests_the_setup_script_sends_the_form_and_shows_only_the_last_change import run_script
 
 INVENTORY = """
-var unsaved = [], addUrl = '/add/', mustReload = false, reloads = 0, shown = [];
+var unsaved = [], addUrl = '/add/', mustReload = false, reading = null, reloads = 0, shown = [];
+document.querySelectorAll = function() { return []; };
 var window = {location: {reload: function() { reloads++; }}};
 var setTimeout = function(work) { work(); };
 function showUnsaved() { shown.push(unsaved.map(function(change) { return change.reason; })); }
@@ -46,14 +47,14 @@ class ACorrectedRollReplacesTheRefusedOneTests(SimpleTestCase):
 
     def test_the_inventory_reloads_with_the_new_card(self):
         self.assertEqual([[['refused'], []], 1], run_script(
-            self, INVENTORY + _functions('chardata/inventory.html', 'settle', 'save') + """
+            self, INVENTORY + _functions('chardata/inventory.html', 'settle', 'reloadOnceSaved', 'save') + """
             await add('7', 99);
             await add('7', 5);
             return [shown, reloads];"""))
 
     def test_the_inventory_keeps_the_refusal_of_another_item(self):
         self.assertEqual([['refused'], ['refused']], run_script(
-            self, INVENTORY + _functions('chardata/inventory.html', 'settle', 'save') + """
+            self, INVENTORY + _functions('chardata/inventory.html', 'settle', 'reloadOnceSaved', 'save') + """
             await add('7', 99);
             await add('8', 5);
             return shown;"""))

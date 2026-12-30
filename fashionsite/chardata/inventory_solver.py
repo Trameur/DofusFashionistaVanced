@@ -10,6 +10,8 @@
 import copy
 from collections import Counter
 
+from django.utils.translation import gettext
+
 from chardata.build_import import _can_be_worn_twice
 from chardata.char_blobs import read_char_blob
 
@@ -22,13 +24,27 @@ def get_inventory_mode(options):
     mode = options.get('inventory_mode')
     if mode not in ('all', 'mixed', 'only'):
         mode = 'only' if options.get('inventory_folder') else 'all'
-    if not options.get('inventory_folder'):
+    if mode == 'mixed' and not options.get('inventory_folder'):
         mode = 'all'
     return mode
 
 
+class _WholeInventory:
+    """Every folder of the build's owner read as one, where a missing folder leaves a search."""
+    id = None
+
+    def __init__(self, char):
+        from chardata.models import InventoryItem
+        self.items = InventoryItem.objects.filter(
+            folder__user_id=char.owner_id, folder__game_version=char.game_version)
+
+    @property
+    def name(self):
+        return gettext('My Inventory')
+
+
 def get_inventory_solver_settings(char):
-    """('all'|'mixed'|'only', folder); the folder must match the owner and game version."""
+    """('all'|'mixed'|'only', folder); the folder must match the owner and game version, 'only' without one reads the owner's whole inventory."""
     if hasattr(char, '_solution_inventory'):
         return char._solution_inventory
     options = read_char_blob(char.options, {}, 'options', char)
@@ -40,7 +56,7 @@ def get_inventory_solver_settings(char):
         id=options.get('inventory_folder'), user_id=char.owner_id,
         game_version=char.game_version).first()
     if folder is None:
-        return 'all', None
+        return ('only', _WholeInventory(char)) if mode == 'only' else ('all', None)
     return mode, folder
 
 

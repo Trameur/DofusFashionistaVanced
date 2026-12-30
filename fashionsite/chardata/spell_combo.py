@@ -735,7 +735,7 @@ def assumed_states_relied_on(castable, last):
 
 
 def raised_by_assumed_states(stats, spells, char_level, game_version, reach):
-    """The stats with what the spells the casts are counted under lend the caster at this reach, the same stats when they lend nothing; the Touch client adds % melee or % ranged to % spell and % weapon damage."""
+    """The stats with what the spells the casts are counted under lend the caster at this reach, the same stats when they lend nothing."""
     if main_game(game_version) != 'touch':
         return stats
     boosts = touch_spell_module(game_version).TOUCH_ASSUMED_STATE_BOOSTS
@@ -1047,7 +1047,7 @@ def _reach_factor(stats):
 
 
 def _dealt_split(stats, is_spell, multiplier, rules, received=0, weapon_received=0):
-    """(stats the rolls read, % factors of stage R, % factors after the last stage, factor on the rolls) of the caster's dealt multipliers under this record; received is the % the target resists at the turn's reach, weapon_received the % it resists on a weapon."""
+    """(stats the rolls read, % factors of stage R, % factors after the last stage, factor on the rolls); received and weapon_received are resisted %."""
     dealt = []
     after = []
     bare = stats
@@ -1204,7 +1204,7 @@ def boostable_stats(game_version):
 
 
 def read_boosts(game_version, posted):
-    """{stat: whole points} of the posted ally boosts: only stats the version's buffs raise and the damage reads, whole numbers within the bounds, zeros dropped."""
+    """{stat: whole points} of the posted ally boosts the version raises and the damage reads, within the bounds, zeros dropped."""
     if not isinstance(posted, dict) or not posted:
         return {}
     allowed = boostable_stats(game_version)
@@ -1503,7 +1503,7 @@ def turn_tables(game_version, char_class):
 
 
 def starting_values(game_version, char_class):
-    """The values a turn can be asked to start from, the default one first: % of life left, every other Suffering level at its lowest, or Rage, the beast form last, or Sober then Drunk."""
+    """The values a turn can start from, the default first: % of life left, Suffering levels, or Rage with the beast form last, or Sober then Drunk."""
     gauge = caster_gauge(game_version, char_class)
     if gauge is None:
         return []
@@ -3906,7 +3906,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
     grown_sets = {}
 
     def ceiling(ap_left, combo, waiting=(), reach=None):
-        """No turn lands more with this AP once the casts of combo stand and these marks wait: the best of the sets they can grow into, a fed counter held to its reach."""
+        """No turn lands more with this AP once the casts of combo stand and these marks wait; a fed counter is held to its reach."""
         found = reachable.get((ap_left, combo, waiting, reach))
         if found is None:
             sets = grown_sets.get((combo, reach))
@@ -4119,7 +4119,7 @@ def _search_best_turn(stats, spells, ap, crit=False, standing=None, game_version
 
 def same_turn(stats, spells, ap, order, standing=None, game_version=None, pushback=False,
               caster_level=0, target=None, target_states=None, struck=None):
-    """The casts of an order best_turn found, [(spell name, damage)] as it counts them on this target, None when it cannot replay them; struck, a list, receives the outcomes of each."""
+    """[(spell name, damage)] of an order best_turn found, None when it cannot be replayed; struck, a list, receives the outcomes of each."""
     if not order:
         return []
     settle_buffs(spells, stats)

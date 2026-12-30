@@ -267,7 +267,7 @@ class TheClosestSetIsShownWithItsShortfallTests(_BuildMixin, TestCase):
         parser.feed(self.page(char))
         by_name = {row[0]: row[1:] for row in parser.rows}
         reached = int(round(totals['vit']))
-        self.assertEqual([str(ASKED_VITALITY), str(reached), str(ASKED_VITALITY - reached),
+        self.assertEqual([f'{ASKED_VITALITY:,}', f'{reached:,}', f'{ASKED_VITALITY - reached:,}',
                           str(100 * reached // ASKED_VITALITY)], by_name['Vitality'])
         met = sum(1 for row in parser.rows if row[3] == '0')
         self.assertEqual('%d of %d minimums reached' % (met, len(parser.rows)),
@@ -361,8 +361,8 @@ class KeepingTheClosestSetStoresItTests(_BuildMixin, TestCase):
         self.keep(char)
         page = self.client.get('/solution/%d/' % char.pk).content.decode('utf-8')
         self.assertIn('Closest set to your minimums: it does not meet all of them.', page)
-        self.assertRegex(page, r'solver-why-goal solver-why-goal-missed">Vitality \d+ / %d<'
-                         % ASKED_VITALITY)
+        self.assertRegex(page, r'solver-why-goal solver-why-goal-missed">Vitality [\d,]+ / %s<'
+                         % f'{ASKED_VITALITY:,}')
         self.assertNotIn('Proven optimum.', page)
         self.assertNotIn('Best set found in', page)
 
@@ -373,7 +373,7 @@ class KeepingTheClosestSetStoresItTests(_BuildMixin, TestCase):
         self.solve_to_failure(char, elastic)
         self.keep(char)
         page = self.client.get('/solution/%d/' % char.pk).content.decode('utf-8')
-        self.assertRegex(page, r'solver-why-goal-missed">[^<]*\+[^<]* \d+ / 50000<')
+        self.assertRegex(page, r'solver-why-goal-missed">[^<]*\+[^<]* [\d,]+ / 50,000<')
 
     def test_a_stale_set_is_not_kept(self):
         char = self.build()
@@ -577,8 +577,8 @@ class ARealSolveFindsTheClosestSetTests(_BuildMixin, TestCase):
         parser = _Rows()
         parser.feed(self.page(char))
         vitality = {row[0]: row for row in parser.rows}['Vitality']
-        self.assertEqual(str(ASKED_VITALITY), vitality[1])
-        self.assertGreater(int(vitality[2]), 1000)
+        self.assertEqual(f'{ASKED_VITALITY:,}', vitality[1])
+        self.assertGreater(int(vitality[2].replace(',', '')), 1000)
         self.assertNotEqual('0', vitality[3])
 
 

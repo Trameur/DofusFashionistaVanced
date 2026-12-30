@@ -302,6 +302,32 @@ html.fm-modern .fm-topnav .login #logged_user_alias{ display:inline-block; max-w
   html.fm-modern .fm-topnav.fm-nav-user .login #logged_user_alias{ max-width:9em; }
 }
 
+@media (min-width:1280px){
+  html.fm-modern .fm-topnav.fm-nav-tight .fm-topnav-end .fm-design-label{ display:none; }
+  html.fm-modern .fm-topnav.fm-nav-tight .fm-design-toggle{ flex:0 0 auto; min-width:36px; justify-content:center; }
+  html.fm-modern .fm-topnav.fm-nav-tight .fm-design-toggle span[aria-hidden]{ display:inline-flex; }
+  html.fm-modern .fm-topnav.fm-nav-user.fm-nav-tight .login{ gap:4px; font-size:0; }
+  html.fm-modern .fm-topnav.fm-nav-user.fm-nav-tight .login > b{ display:none; }
+  html.fm-modern .fm-topnav.fm-nav-user.fm-nav-tight .login #logged_user_alias{ font-size:13px; }
+  html.fm-modern .fm-topnav.fm-nav-tight .login .fm-login-settings a,
+  html.fm-modern .fm-topnav.fm-nav-tight .login form button{
+    display:inline-flex; align-items:center; justify-content:center; width:26px; height:32px; min-height:0; font-size:0 !important; vertical-align:middle;
+  }
+  html.fm-modern .fm-topnav.fm-nav-tight .login .fm-login-settings a::before,
+  html.fm-modern .fm-topnav.fm-nav-tight .login form button::before{ content:""; width:18px; height:18px; background:currentColor; }
+  html.fm-modern .fm-topnav.fm-nav-tight .login .fm-login-settings a::before{
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9'/%3E%3C/svg%3E") center/18px no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM12 3v2.6M12 18.4V21M3 12h2.6M18.4 12H21M5.6 5.6l1.9 1.9M16.5 16.5l1.9 1.9M18.4 5.6l-1.9 1.9M7.5 16.5l-1.9 1.9'/%3E%3C/svg%3E") center/18px no-repeat;
+  }
+  html.fm-modern .fm-topnav.fm-nav-tight .login form button::before{
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H5v16h5M14 8l4 4-4 4M18 12H9'/%3E%3C/svg%3E") center/18px no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H5v16h5M14 8l4 4-4 4M18 12H9'/%3E%3C/svg%3E") center/18px no-repeat;
+  }
+  html.fm-modern .fm-topnav.fm-nav-tight.fm-nav-tighter .nav-search{ min-width:88px; }
+  html.fm-modern .fm-topnav.fm-nav-tight.fm-nav-tightest .nav-search{ min-width:56px; }
+  html.fm-modern .fm-topnav.fm-nav-user.fm-nav-tightest .login #logged_user_alias{ max-width:2.5em; }
+}
+
 @media (max-width:767px){
   html.fm-modern .fm-topnav-in{ gap:8px 12px; }
   html.fm-modern .fm-topnav-brand{ position:relative;

@@ -765,6 +765,7 @@ html.fm-modern .fm-btn-sm{ min-height:34px; font-size:13px !important; padding:0
 html.fm-modern .filter-button[style*="inline-block"]{ display:inline-flex !important; }
 html.fm-modern #button-save-and-tailor img{ filter:brightness(0); opacity:.7; }
 html.fm-modern .rerun-button:active, html.fm-modern .button-generic:active, html.fm-modern .submit-button:active{ transform:none; }
+html.fm-modern .button-generic:disabled{ opacity:.5; cursor:default; }
 @media (max-width:760px),(pointer:coarse){
   html.fm-modern :where(.button-generic,.button-generic-foreground,.submit-button,.rerun-button,input[type="submit"],button.button-generic,.filter-button,.fm-btn-pri,.fm-pill){ min-height:44px; }
   html.fm-modern :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="hidden"],[type="button"],[type="submit"],[type="file"]),select,textarea){ min-height:44px; box-sizing:border-box; }

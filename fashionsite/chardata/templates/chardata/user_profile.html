@@ -92,7 +92,7 @@
             <div>
                 <h2 class="profile-name" aria-level="1">{{ profile_display_name }}{% if supporter_since %} {% include "chardata/supporter_badge.html" %}{% endif %}</h2>
                 <div class="profile-meta">
-                    {{ follower_count }} {% blocktrans count n=follower_count context "counter" %}follower{% plural %}followers{% endblocktrans %}
+                    <span id="followers" role="status">{{ followers }}</span>
                     · {{ following_count }} {% blocktrans count n=following_count context "counter" %}following{% plural %}following{% endblocktrans %}
                     {% if supporter_since %}· {% blocktrans with date=supporter_since|date:"F Y" %}Supporter since {{ date }}{% endblocktrans %}{% endif %}
                 </div>
@@ -110,15 +110,15 @@
 
         <div class="profile-stats">
             <div class="profile-stat">
-                <span class="fm-st fm-st-like" aria-hidden="true"></span> <span class="profile-stat-value">{{ total_likes_received }}</span>
+                <span class="fm-st fm-st-like" aria-hidden="true"></span> <span class="profile-stat-value">{{ total_likes_received|floatformat:"0g" }}</span>
                 {% blocktrans count n=total_likes_received %}like received{% plural %}likes received{% endblocktrans %}
             </div>
             <div class="profile-stat">
-                <span class="fm-st fm-st-fav" aria-hidden="true"></span> <span class="profile-stat-value">{{ total_favorites_received }}</span>
+                <span class="fm-st fm-st-fav" aria-hidden="true"></span> <span class="profile-stat-value">{{ total_favorites_received|floatformat:"0g" }}</span>
                 {% blocktrans count n=total_favorites_received %}favorite received{% plural %}favorites received{% endblocktrans %}
             </div>
             <div class="profile-stat">
-                <span class="fm-st fm-st-view" aria-hidden="true"></span> <span class="profile-stat-value">{{ total_views }}</span>
+                <span class="fm-st fm-st-view" aria-hidden="true"></span> <span class="profile-stat-value">{{ total_views|floatformat:"0g" }}</span>
                 {% blocktrans count n=total_views %}view{% plural %}views{% endblocktrans %}
             </div>
             <div class="profile-stat">
@@ -137,12 +137,16 @@
                 </div>
                 <div class="profile-build-meta">
                     {{ b.char.char_class|class_in_game:b.char.game_version }} · {% trans "lvl" %} {{ b.char|build_level }}
-                    · <span class="fm-st fm-st-like" aria-hidden="true"></span> {{ b.like_count }} · <span class="fm-st fm-st-fav" aria-hidden="true"></span> {{ b.favorite_count }} · <span class="fm-st fm-st-view" aria-hidden="true"></span> {{ b.view_count }}
+                    · <span class="fm-st fm-st-like" aria-hidden="true"></span> {{ b.like_count|floatformat:"0g" }} · <span class="fm-st fm-st-fav" aria-hidden="true"></span> {{ b.favorite_count|floatformat:"0g" }} · <span class="fm-st fm-st-view" aria-hidden="true"></span> {{ b.view_count|floatformat:"0g" }}
                 </div>
             </a>
             {% endfor %}
         {% else %}
+            {% for version in elsewhere %}
+            <p><a href="{{ version.url }}">{{ version.name }}</a> · {{ version.builds }}</p>
+            {% empty %}
             <p class="profile-empty">{% trans "No shared builds yet." %}</p>
+            {% endfor %}
         {% endif %}
     </div>
 
@@ -160,6 +164,7 @@
                 success: function(resp) {
                     if (resp.success) {
                         $btn.data('following', !following);
+                        $('#followers').text(resp.followers);
                         $btn.text(following ? "{% trans 'Follow' %}" : "{% trans 'Unfollow' %}");
                     }
                 },

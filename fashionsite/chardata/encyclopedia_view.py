@@ -17,7 +17,7 @@ from chardata.context_processors import ACTIVE_GAME_VERSIONS, listed_game_versio
 from chardata.encyclopedia_filters import (
     FILTER_KEYS as _FILTER_KEYS, FILTER_PREFIX as _FILTER_PREFIX, MAX_ORDER_ROWS, MAX_STAT_ROWS,
     is_filter_key as _is_filter, parse_order_rows, parse_stat_rows)
-from chardata.monster_damage import add_damage_lines, per_grade
+from chardata.monster_damage import ABSENT, add_damage_lines, per_grade
 from chardata.pagination import pagination_items
 from chardata.retired_sets import retired_set_name
 from chardata.image_store import get_image_url, _static_exists, list_static_dir
@@ -47,7 +47,7 @@ from chardata.stat_range import format_stat_range, get_stat_range
 from chardata.version_content import (canonical_page_version,
                                       canonical_version as canonical_version_of)
 from chardata.weapon_header import format_weapon_header, format_weapon_hit
-from chardata.translation_util import (localized_stat_name, stat_label_for_count,
+from chardata.translation_util import (localized_stat_name, stat_label_for_count, value_with_label,
                                        LOCALIZED_ELEMENTS, LOCALIZED_WEAPON_TYPES)
 from chardata.wear_conditions import a_new_build_can_wear, condition_texts
 from static_s3.templatetags.static_s3 import static
@@ -589,11 +589,9 @@ def _get_pet_feedable_bonuses(structure, grouped_variants, language,
                 continue
             rounded_value = int(round(stat_value))
             bonuses.append({
-                'text': '%d%s%s' % (
+                'text': value_with_label(
                     rounded_value,
-                    '' if stat.name.startswith('%') else ' ',
-                    _localized_stat(stat.name, language, structure.game_version),
-                ),
+                    _localized_stat(stat.name, language, structure.game_version)),
                 'icon_url': _get_stat_icon_url(stat.key),
             })
     return bonuses
@@ -789,12 +787,10 @@ def _get_stat_lines(structure, item, language):
             continue
         rounded_value = int(round(stat_value))
         stat_lines.append({
-            'text': '%s%s%s' % (
+            'text': value_with_label(
                 _stat_amount_text(item, stat_id, rounded_value),
-                '' if stat.name.startswith('%') else ' ',
                 _counted_stat(stat.name, language, structure.game_version,
-                              _stat_count(item, stat_id, stat_value)),
-            ),
+                              _stat_count(item, stat_id, stat_value))),
             'negative': stat_value < 0,
             'icon_url': _get_stat_icon_url(stat.key),
         })
@@ -2518,7 +2514,7 @@ def encyclopedia_most_used(request):
             'char_id': 0,
             't': t_ui,
             'slots': slots,
-            'builds_counted': '{:,}'.format(couverture).replace(',', ' '),
+            'builds_counted': number_format(couverture, force_grouping=True),
             'computed_on': _popularity_computed_on(),
             'headline': tete,
             'canonical_url': 'https://dofusfashionista.gg%s' % request.path,
@@ -2596,7 +2592,7 @@ def encyclopedia_sets(request):
         })
 
     def set_sort_key(entry):
-        name_key = ((entry['name'] or '').lower(),)
+        name_key = (_normalized_text(entry['name']),)
         if sort_key == 'level':
             # Top item level is the tier, sets without levels go last
             return (entry['level_max'] is None, entry['level_max'] or 0,
@@ -3779,7 +3775,7 @@ def encyclopedia_monsters(request):
         monsters.append(entry.copy())
 
     def monster_sort_key(entry):
-        name_key = ((entry['name'] or '').lower(), entry['id'])
+        name_key = (_normalized_text(entry['name']), entry['id'])
         if sort_key == 'total_drops':
             return (-entry['total_drops'],) + name_key
         if sort_key == 'resource_drops':
@@ -4055,9 +4051,13 @@ def _monster_spells(cursor, monster_ankama_id, language, monster_grades=None,
             describe = by_grade[(spell_id, 1)].get
         else:
             describe = lambda _grade, text=fallback: text
-        cast_at = [levels.get((spell_id, spell_grades[grade - 1])
-                              if 0 < grade <= len(spell_grades) else None,
-                              (ap_cost, range_min, range_max)) for grade in monster_grades or ()]
+        cast_at = []
+        for grade in monster_grades or ():
+            spell_grade = spell_grades[grade - 1] if 0 < grade <= len(spell_grades) else 0
+            cast_at.append(levels.get((spell_id, spell_grade), (ap_cost, range_min, range_max))
+                           if spell_grade or not spell_grades else None)
+        ap_costs = ['%d' % (level[0] or 0) if level else ABSENT for level in cast_at]
+        ranges = ['%s-%s' % level[1:] if level else ABSENT for level in cast_at]
         spells.append({
             'id': spell_id,
             'name': name,
@@ -4069,8 +4069,10 @@ def _monster_spells(cursor, monster_ankama_id, language, monster_grades=None,
             'range_max': range_max,
             'has_range': range_max is not None,
             'spell_grades': spell_grades,
-            'ap_costs': per_grade(['%d' % (level[0] or 0) for level in cast_at]),
-            'ranges': per_grade(['%s-%s' % level[1:] for level in cast_at]),
+            'ap_costs': per_grade(ap_costs),
+            'ranges': per_grade(ranges),
+            'first_ap_cost': ap_costs[0] if ap_costs else ap_cost,
+            'first_range': ranges[0] if ranges else '%s-%s' % (range_min, range_max),
         })
     return spells
 

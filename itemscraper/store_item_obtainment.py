@@ -24,8 +24,7 @@ try:
 except ModuleNotFoundError:
     fashionista_config = importlib.import_module('fashionistapulp.fashionistapulp.fashionista_config')
 
-# Resolved against the repo holding this script: the global config points at
-# one fixed checkout, which breaks worktrees.
+# The repo holding this script: the global config points at one fixed checkout, which breaks worktrees
 
 try:
     game_versions = importlib.import_module('fashionistapulp.game_versions')
@@ -50,8 +49,7 @@ def get_items_dump_path(game_version='dofus3'):
 
 LANGUAGES = ['en', 'fr', 'es', 'pt', 'de']
 
-# Where each game version keeps its scraped all_*.json files, relative to the
-# itemscraper directory. dofus3 / touch use the top-level files.
+# Where each version keeps its scraped all_*.json files; dofus3 and touch use the top-level ones
 VERSION_DATA_SUBDIR = {
     'beta': 'beta',
     'dofus2': 'dofus2',
@@ -353,7 +351,7 @@ def _store_item_data(cursor, item_id, language, entry, ingredient_name_map):
         names = ingredient_name_map.get((ingredient_subtype, int(ingredient_id)))
         if not names:
             continue
-        # The tag marks a language the upstream could not translate; the sanitiser is wired into no pipeline, so cleaning happens where the row is written
+        # The tag marks a language the upstream could not translate, and no pipeline cleans it later
         translated_name = clean_display_name(
             names.get(language) or names.get('en'))
         if not translated_name:

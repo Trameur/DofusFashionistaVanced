@@ -47,9 +47,9 @@ class ADecimalTakesTheMarkOfThePageTests(SimpleTestCase):
         self.assertEqual(['0,25', '3'], self.in_node(script, 'fr'))
 
     def test_the_rating_of_a_weapon(self):
-        hit = function(('static', 'chardata', 'solution_popup.js'), 'createWeaponHitDescription')
-        script = hit + """
-            var string, transRatingString, d;
+        popup = ('static', 'chardata', 'solution_popup.js')
+        script = function(popup, 'popupFigure') + function(popup, 'createWeaponHitDescription') + """
+            var window = {}, string, transRatingString, d;
             function gettext(text) { return text; }
             function interpolate(text) { return text; }
             function popupRowKey() { return 'x'; }

@@ -12,6 +12,8 @@ from unittest import mock
 
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.utils import translation
+from django.utils.formats import number_format
 from PIL import Image
 
 from chardata import build_card
@@ -104,10 +106,16 @@ class TheCardDrawingTests(SimpleTestCase):
         self.assertEqual([], build_card.build_elements('Leecher/PP'))
         self.assertEqual([], build_card.build_elements(''))
 
-    def test_numbers_group_their_thousands_the_same_way_in_every_language(self):
-        self.assertEqual('12\u202f345', build_card.number(12345))
-        self.assertEqual('-1\u202f000', build_card.number(-1000))
-        self.assertEqual('999', build_card.number(999))
+    def test_numbers_group_their_thousands_as_the_pages_of_each_language(self):
+        for language in ('en', 'fr', 'de', 'es', 'pt'):
+            with self.subTest(language=language), translation.override(language):
+                for value in (999, -1000, 1234, 12345, 1234567):
+                    self.assertEqual(number_format(value, 0, force_grouping=True),
+                                     build_card.number(value))
+        with translation.override('en'):
+            self.assertEqual('12,345', build_card.number(12345))
+        with translation.override('de'):
+            self.assertEqual('12.345', build_card.number(12345))
 
     def test_the_card_colours_are_the_atelier_dark_tokens(self):
         from django.contrib.staticfiles import finders

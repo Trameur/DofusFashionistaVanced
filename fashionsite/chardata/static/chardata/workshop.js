@@ -266,10 +266,14 @@
     var cfg = window.WORKSHOP_CONFIG || {};
     var i18n = cfg.i18n || {};
     var quantityFormatter = new Intl.NumberFormat((document.documentElement || {}).lang || 'en',
-        {useGrouping: true});
+        {useGrouping: 'always'});
 
     function formatQuantity(quantity) {
-        return quantity < 1000 ? String(quantity) : quantityFormatter.format(quantity);
+        if (quantity < 1000) {
+            return String(quantity);
+        }
+        var shown = quantityFormatter.format(quantity);
+        return quantityFormatter.resolvedOptions().locale.indexOf('es') === 0 ? shown.replace(/\./g, '\u00a0') : shown;
     }
 
     function jsonData(id) {
@@ -1786,9 +1790,7 @@
                 multipliers[itemId] = resp.quantity;
                 mergeStockResult(resp.stock);
                 var card = cardsById[itemId];
-                // A craft that emptied the card deletes it server-side, so
-                // undo recreates it under a new id: repoint every control
-                // still carrying the old one, or they 404 on the next action.
+                // The server deletes a card a craft emptied, and undo recreates it under a new id.
                 var newId = resp.workshop_item_id != null
                     ? String(resp.workshop_item_id) : workshopId;
                 if (card) {

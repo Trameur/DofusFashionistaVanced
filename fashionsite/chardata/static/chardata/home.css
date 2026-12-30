@@ -170,6 +170,11 @@
     gap: 6px;
 }
 
+@media (min-width: 901px) {
+    html:not(.fm-modern, .fm-enhanced) .space.header-controls.fm-head-row { display: flex; justify-content: flex-end; align-items: flex-start; }
+    html:not(.fm-modern, .fm-enhanced) .space.header-controls.fm-head-row > .compare-cart { margin-right: auto; }
+}
+
 .version-game {
     display: inline-flex;
     border-radius: 5px;

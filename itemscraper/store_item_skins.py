@@ -145,9 +145,7 @@ def main():
     try:
         add_column(conn)
         clear_skins(conn)
-        # An item gated behind alternative conditions is flattened into one row
-        # per condition, "(#1)" and "(#2)", sharing its ankama id: they are the
-        # same piece, so every one of its rows takes the skin.
+        # An item with alternative conditions has a row per condition, "(#1)" and "(#2)": all take the skin
         known = {}
         for ankama_id, item_id, type_name, item_name in conn.execute("""
             SELECT i.ankama_id, i.id, t.name, i.name FROM items i

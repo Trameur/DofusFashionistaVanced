@@ -36,8 +36,7 @@ DELTA = 28
 ORIENTATIONS = ('0', '1', '2', '5', '6')
 PIXELS_PER_UNIT = 4.0
 
-# Flag bitfield over 0x30: bit 0 = a symbol id follows, bit 2 = four bytes of
-# colour before the matrix. So a record is 36 or 40 bytes.
+# Over 0x30: bit 0 = a symbol id follows, bit 2 = four bytes of colour before the matrix
 FLAG_BASE = 0x30
 FLAG_SYMBOL = 0x01
 FLAG_COLOUR = 0x04
@@ -154,9 +153,7 @@ class Bone:
         raise ValueError('%s is not a bone' % path)
 
     def _offsets(self, animation):
-        """The block offsets. The header counts the TABLE first, the frames
-        last, and the two differ: reading `frames` entries walks past the
-        table into the first block."""
+        """The header counts the table first and the frames last: only the table count bounds the offsets."""
         raw = self.animations[animation]
         table, _records, _unused, frames = struct.unpack_from('<4H', raw, 0)
         table = min(table, max(0, (len(raw) - 8) // 4))
@@ -173,7 +170,7 @@ class Bone:
         return raw, offsets[index], end
 
     def _walk(self, raw, start, end):
-        """Read the block record by record. None if it does not add up."""
+        """Reads the block record by record, None if it does not add up."""
         out, pos = [], start
         while pos + HEADER <= end:
             order, flag, _symbol, node = struct.unpack_from('<4H', raw, pos)
@@ -191,7 +188,7 @@ class Bone:
         return out if pos == end else None
 
     def _scan(self, raw, start, end):
-        """Fallback for a block the walk cannot read: hunt for what fits."""
+        """Fallback for a block the walk cannot read: hunts for what fits."""
         out, pos = [], start
         while pos + RECORD <= end:
             order, flag, _symbol, node = struct.unpack_from('<4H', raw, pos)
@@ -206,8 +203,7 @@ class Bone:
         return out
 
     def key_frame(self, animation):
-        """Frame 0, in paint order. The `order` field is not that order: it
-        swaps around every record without a symbol."""
+        """Frame 0, in paint order, which its `order` field does not give."""
         raw, start, end = self._bounds(animation, 0)
         return self._walk(raw, start, end) or self._scan(raw, start, end)
 

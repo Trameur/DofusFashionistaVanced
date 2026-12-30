@@ -5,8 +5,7 @@ $.ajaxSetup({
 
 function inclusionsUpdateLine(item_id, slot) {
     var field = $("#item-id-" + slot).val(item_id);
-    // apiBase ('' on dofus3, '/retro' etc.) keeps the lookup on the current
-    // game version; without it the line shows the dofus3 item's name/level/image.
+    // apiBase ('' on dofus3, '/retro' etc.) keeps the lookup on the current game version.
     $.post(apiBase + "/getitemdetails/",
            {item: item_id},
            function(data) {

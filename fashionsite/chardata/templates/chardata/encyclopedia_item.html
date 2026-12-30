@@ -324,9 +324,9 @@
     {# Counted over all calculated builds; the share needs enough comparable builds #}
         <p class="encyclopedia-popularity">
             {% if item_popularity.share %}
-            {% blocktrans count n=item_popularity.builds with part=item_popularity.share %}Worn in {{ n }} build, {{ part }} of those that could equip it.{% plural %}Worn in {{ n }} builds, {{ part }} of those that could equip it.{% endblocktrans %}
+            {% blocktrans count counter=item_popularity.builds with n=item_popularity.builds|floatformat:"0g" part=item_popularity.share %}Worn in {{ n }} build, {{ part }} of those that could equip it.{% plural %}Worn in {{ n }} builds, {{ part }} of those that could equip it.{% endblocktrans %}
             {% else %}
-            {% blocktrans count n=item_popularity.builds %}Worn in {{ n }} build.{% plural %}Worn in {{ n }} builds.{% endblocktrans %}
+            {% blocktrans count counter=item_popularity.builds with n=item_popularity.builds|floatformat:"0g" %}Worn in {{ n }} build.{% plural %}Worn in {{ n }} builds.{% endblocktrans %}
             {% endif %}
         </p>
         {% endif %}

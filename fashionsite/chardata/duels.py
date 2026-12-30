@@ -27,6 +27,7 @@ NEEDS_STATE_NOTE = _lazy('Left out, this grade does not start the fight in the s
 NOT_COUNTED_NOTE = _lazy('Not counted for this grade: %(hits)s.')
 OUT_OF_REACH_NOTE = _lazy('Counted without %(stat)s, since these spells cannot hit you from that '
                           'distance: %(spells)s.')
+ONE_TURN_NOTE = _lazy('Damage over several turns is counted for one turn only: %(spells)s.')
 UNCOUNTED_HITS = {
     attackers.SHARES: _lazy('hits read on HP, AP or MP'),
     attackers.RELAYS: _lazy('hits through a glyph, a trap or another spell'),
@@ -168,6 +169,9 @@ def monster_turn_on(build, monster, game_version, protected=(), reach=MIXED):
                 'name': spell.name, 'damage': int(round(mean * times)),
                 'label': str(_CONDITIONAL_LABELS[when] if waits else _DELAYED_LABELS[when])})
     notes = [str(STRONGEST_NOTE if turn.casts else NO_HIT_NOTE)]
+    lasting = [cast.spell.name for cast, _times in turn.casts if attackers.repeating(cast)]
+    if lasting:
+        notes.append(str(ONE_TURN_NOTE) % {'spells': ', '.join(dict.fromkeys(lasting))})
     if turn.needs_state:
         notes.append(str(NEEDS_STATE_NOTE) % {'spells': ', '.join(dict.fromkeys(turn.needs_state))})
     if turn.uncounted:

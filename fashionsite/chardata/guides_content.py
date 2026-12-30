@@ -31,7 +31,6 @@ logger = logging.getLogger(__name__)
 GUIDES = {
     'which-element-for-my-class': ELEMENT_GUIDE,
     'what-to-wear-at-each-level': LEVEL_GUIDE,
-    # ------------------------------------------------------------------ #
     # No lock or dodge in Retro
     'lock-and-dodge': {
         'published': '2026-08-22',
@@ -445,7 +444,6 @@ GUIDES = {
             },
         },
     },
-    # ------------------------------------------------------------------ #
     # PvP resistance is on Retro gear, mostly shields
     'pvp-resistance': {
         'published': '2026-08-20',
@@ -858,7 +856,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'vitality-and-hp': {
         'published': '2026-07-22',
         'i18n': {
@@ -965,7 +962,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'prospecting-and-drops': {
         'published': '2026-07-22',
         'i18n': {
@@ -1072,7 +1068,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'set-bonuses': {
         'published': '2026-07-22',
         'i18n': {
@@ -1194,20 +1189,20 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'ap-mp-range-caps': {
         'published': '2026-07-22',
         'i18n': {
             'en': {
                 'title': 'AP, MP and range: the caps that shape every build',
-                'desc': "Modern Dofus caps you at 12 AP, 6 MP and 6 range, but Retro doesn't. What the limits are, why exos count once, and how to build around them.",
-                'lead': "Modern Dofus hard-caps your AP, MP and range; Dofus Retro doesn't. Here's what the limits actually are, and how to build around them.",
+                'desc': "Modern Dofus caps you at 12 AP, 6 MP and 6 range, but not Retro or TemporiX. What the limits are, why exos count once, and how to build around them.",
+                'lead': "Modern Dofus hard-caps your AP, MP and range. Dofus Retro and the TemporiX servers of Dofus Touch don't. Here's what the limits actually are, and how to build around them.",
                 'body': '''
 <h2>Why these three stats rule everything</h2>
 <p>AP (action points), MP (movement points) and range decide what your character can physically do on a turn. One more AP is often a whole extra spell; one more MP is the difference between reaching the enemy and eating a wasted turn; range lets you hit before you get hit. That's why every build fights over them, and why gear that gives them is expensive.</p>
 
 <h2>The modern caps: 12 AP, 6 MP, 6 range</h2>
 <p>In modern Dofus (Dofus 3, the beta, Dofus 2 and Touch) a character is hard-capped at <strong>12 AP, 6 MP and 6 range</strong>, no matter how much gear you pile on. Anything above that simply is not counted: the item still equips, the extra points just do nothing. Ankama added this "PA/PM/PO limitation" back in Dofus 2 to stop stat inflation, and every modern version inherited it. You start with 3 MP and 6 AP, 7 from level 100, so in practice you are shopping for +5 or +6 AP, +3 MP and up to +6 range from your equipment.</p>
+<p>One exception: the <strong>TemporiX</strong> servers of Dofus Touch have no AP, MP or range cap. Tick TemporiX mode on your Touch build and the optimizer drops these three limits too.</p>
 
 <h2>Exotic bonuses only count once</h2>
 <p>Overmaging an item with an "exotic" AP, MP or range bonus (one the item never had) is powerful, but the game counts only <strong>one</strong> exo AP, one exo MP and one exo range across your whole set. You can put a +1 AP exo on three different items; only one of them counts. Plan around a single exo per stat, not a stack.</p>
@@ -1223,14 +1218,15 @@ GUIDES = {
             },
             'fr': {
                 'title': 'PA, PM et portée : les plafonds qui façonnent chaque build',
-                'desc': "Le Dofus moderne te plafonne à 12 PA, 6 PM et 6 de portée, pas le Retro. Les limites réelles, pourquoi les exos comptent une fois, et comment faire avec.",
-                'lead': "Le Dofus moderne plafonne dur tes PA, PM et portée ; le Retro non. Voilà ce que valent vraiment les limites, et comment construire autour.",
+                'desc': "Le Dofus moderne te plafonne à 12 PA, 6 PM et 6 de portée, pas Retro ni TemporiX. Les limites réelles, pourquoi les exos comptent une fois, comment faire avec.",
+                'lead': "Le Dofus moderne plafonne dur tes PA, PM et portée. Dofus Retro et les serveurs TemporiX de Dofus Touch, non. Voilà ce que valent vraiment les limites, et comment construire autour.",
                 'body': '''
 <h2>Pourquoi ces trois stats commandent tout</h2>
 <p>Les PA (points d'action), les PM (points de mouvement) et la portée décident de ce que ton perso peut physiquement faire dans un tour. Un PA de plus, c'est souvent un sort entier en rab ; un PM de plus, c'est atteindre l'ennemi au lieu de perdre ton tour ; la portée te laisse taper avant de te faire taper. C'est pour ça que tous les builds se les arrachent, et que le stuff qui en donne coûte cher.</p>
 
 <h2>Les plafonds modernes : 12 PA, 6 PM, 6 de portée</h2>
 <p>Sur le Dofus moderne (Dofus 3, la bêta, Dofus 2 et Touch), un personnage est plafonné dur à <strong>12 PA, 6 PM et 6 de portée</strong>, peu importe la montagne de stuff que tu empiles. Tout ce qui dépasse n'est tout simplement pas compté : l'objet s'équipe quand même, les points en trop ne servent à rien. Ankama a ajouté cette "limitation PA/PM/PO" dès Dofus 2 pour stopper l'inflation des stats, et toutes les versions modernes en ont hérité. Tu démarres avec 3 PM et 6 PA, 7 à partir du niveau 100, donc en vrai tu cherches +5 ou +6 PA, +3 PM et jusqu'à +6 de portée sur ton équipement.</p>
+<p>Une exception : les serveurs <strong>TemporiX</strong> de Dofus Touch n'ont aucun plafond de PA, de PM ni de portée. Coche le mode TemporiX sur ton build Touch et l'optimiseur retire lui aussi ces trois limites.</p>
 
 <h2>Les bonus exotiques ne comptent qu'une fois</h2>
 <p>Sur-forger un objet avec un bonus "exotique" de PA, PM ou portée (un bonus que l'objet n'avait pas à l'origine), c'est puissant, mais le jeu ne compte qu'<strong>un seul</strong> PA exo, un seul PM exo et une seule portée exo sur tout ton équipement. Tu peux mettre un exo +1 PA sur trois objets différents ; un seul comptera. Prévois un exo unique par stat, pas une pile.</p>
@@ -1246,14 +1242,15 @@ GUIDES = {
             },
             'es': {
                 'title': 'PA, PM y alcance: los topes que moldean cada build',
-                'desc': "El Dofus moderno te limita a 12 PA, 6 PM y 6 de alcance, el Retro no. Qué valen los límites, por qué los exo cuentan una vez, y cómo construir con eso.",
-                'lead': "El Dofus moderno limita a fondo tus PA, PM y alcance; el Dofus Retro no. Esto es lo que valen de verdad los límites, y cómo construir con ellos.",
+                'desc': "El Dofus moderno te limita a 12 PA, 6 PM y 6 de alcance, no Retro ni TemporiX. Qué valen los límites, por qué los exo cuentan una vez, y cómo construir con eso.",
+                'lead': "El Dofus moderno limita a fondo tus PA, PM y alcance. Dofus Retro y los servidores TemporiX de Dofus Touch no. Esto es lo que valen de verdad los límites, y cómo construir con ellos.",
                 'body': '''
 <h2>Por qué estas tres características mandan sobre todo</h2>
 <p>Los PA (puntos de acción), los PM (puntos de movimiento) y el alcance deciden lo que tu personaje puede hacer físicamente en un turno. Un PA más suele ser un hechizo entero extra; un PM más es llegar al enemigo en vez de perder el turno; el alcance te deja pegar antes de que te peguen. Por eso todos los builds se pelean por ellos, y el equipo que los da cuesta caro.</p>
 
 <h2>Los topes modernos: 12 PA, 6 PM, 6 de alcance</h2>
 <p>En el Dofus moderno (Dofus 3, la beta, Dofus 2 y Touch) un personaje está limitado a <strong>12 PA, 6 PM y 6 de alcance</strong>, por mucho equipo que amontones. Todo lo que pase de ahí simplemente no se cuenta: el objeto se equipa igual, los puntos de más no hacen nada. Ankama añadió esta "limitación PA/PM/PO" ya en Dofus 2 para frenar la inflación de características, y todas las versiones modernas la heredaron. Empiezas con 3 PM y 6 PA, 7 a partir del nivel 100, así que en realidad buscas +5 o +6 PA, +3 PM y hasta +6 de alcance en tu equipo.</p>
+<p>Una excepción: los servidores <strong>TemporiX</strong> de Dofus Touch no tienen tope de PA, PM ni alcance. Marca el modo TemporiX en tu build de Touch y el optimizador también quita estos tres límites.</p>
 
 <h2>Los bonus exóticos cuentan solo una vez</h2>
 <p>Sobreforjar un objeto con un bonus "exótico" de PA, PM o alcance (uno que el objeto no tenía de origen) es potente, pero el juego cuenta solo <strong>un</strong> PA exótico, un PM exótico y un alcance exótico en todo tu equipo. Puedes poner un exo de +1 PA en tres objetos distintos; solo contará uno. Planifica un único exo por característica, no una pila.</p>
@@ -1269,14 +1266,15 @@ GUIDES = {
             },
             'pt': {
                 'title': 'PA, PM e alcance: os limites que moldam cada build',
-                'desc': "O Dofus moderno te limita a 12 PA, 6 PM e 6 de alcance, mas o Retro não. O que valem os limites, por que os exo contam uma vez, e como construir com isso.",
-                'lead': "O Dofus moderno limita a fundo seus PA, PM e alcance; o Dofus Retro não. Aqui está o que os limites valem de verdade, e como construir em torno deles.",
+                'desc': "O Dofus moderno te limita a 12 PA, 6 PM e 6 de alcance, não Retro nem TemporiX. O que valem os limites, por que os exo contam uma vez, como construir com isso.",
+                'lead': "O Dofus moderno limita a fundo seus PA, PM e alcance. O Dofus Retro e os servidores TemporiX do Dofus Touch não. Aqui está o que os limites valem de verdade, e como construir em torno deles.",
                 'body': '''
 <h2>Por que essas três estatísticas mandam em tudo</h2>
 <p>Os PA (pontos de ação), os PM (pontos de movimento) e o alcance decidem o que seu personagem consegue fazer fisicamente num turno. Um PA a mais costuma ser um feitiço inteiro extra; um PM a mais é alcançar o inimigo em vez de perder o turno; o alcance deixa você bater antes de apanhar. É por isso que todo build briga por eles, e o equipamento que os dá custa caro.</p>
 
 <h2>Os limites modernos: 12 PA, 6 PM, 6 de alcance</h2>
 <p>No Dofus moderno (Dofus 3, o beta, Dofus 2 e Touch) um personagem é limitado a <strong>12 PA, 6 PM e 6 de alcance</strong>, não importa quanto equipamento você empilhe. Tudo acima disso simplesmente não é contado: o item ainda equipa, os pontos a mais não fazem nada. A Ankama adicionou essa "limitação PA/PM/PO" já no Dofus 2 para frear a inflação de estatísticas, e todas as versões modernas herdaram. Você começa com 3 PM e 6 PA, 7 a partir do nível 100, então na prática você procura +5 ou +6 PA, +3 PM e até +6 de alcance no seu equipamento.</p>
+<p>Uma exceção: os servidores <strong>TemporiX</strong> do Dofus Touch não têm limite de PA, PM nem alcance. Marque o modo TemporiX no seu build de Touch e o otimizador também tira esses três limites.</p>
 
 <h2>Os bônus exóticos contam só uma vez</h2>
 <p>Sobreforjar um item com um bônus "exótico" de PA, PM ou alcance (um que o item não tinha de origem) é forte, mas o jogo conta só <strong>um</strong> PA exótico, um PM exótico e um alcance exótico em todo o seu equipamento. Você pode colocar um exo de +1 PA em três itens diferentes; só um vai contar. Planeje um único exo por estatística, não uma pilha.</p>
@@ -1292,14 +1290,15 @@ GUIDES = {
             },
             'de': {
                 'title': 'AP, BP und Reichweite: die Grenzen, die jeden Build prägen',
-                'desc': "Das moderne Dofus deckelt dich bei 12 AP, 6 BP und 6 Reichweite, Retro nicht. Was die Grenzen bedeuten und wie du sinnvoll drumherum baust.",
-                'lead': "Das moderne Dofus deckelt deine AP, BP und Reichweite hart; Dofus Retro nicht. Hier steht, was die Grenzen wirklich bedeuten und wie du drumherum baust.",
+                'desc': "Das moderne Dofus deckelt dich bei 12 AP, 6 BP und 6 Reichweite, Retro und TemporiX nicht. Was die Grenzen bedeuten und wie du sinnvoll drumherum baust.",
+                'lead': "Das moderne Dofus deckelt deine AP, BP und Reichweite hart. Dofus Retro und die TemporiX-Server von Dofus Touch nicht. Hier steht, was die Grenzen wirklich bedeuten und wie du drumherum baust.",
                 'body': '''
 <h2>Warum diese drei Werte über alles bestimmen</h2>
 <p>AP (Aktionspunkte), BP (Bewegungspunkte) und Reichweite entscheiden, was deine Figur in einer Runde überhaupt tun kann. Ein AP mehr ist oft ein ganzer zusätzlicher Zauber; ein BP mehr heißt, den Gegner zu erreichen, statt die Runde zu verlieren; Reichweite lässt dich treffen, bevor du getroffen wirst. Deshalb kämpft jeder Build um sie, und Ausrüstung, die sie gibt, ist teuer.</p>
 
 <h2>Die modernen Grenzen: 12 AP, 6 BP, 6 Reichweite</h2>
 <p>Im modernen Dofus (Dofus 3, die Beta, Dofus 2 und Touch) ist eine Figur hart bei <strong>12 AP, 6 BP und 6 Reichweite</strong> gedeckelt, egal wie viel Ausrüstung du stapelst. Alles darüber wird schlicht nicht gezählt: der Gegenstand lässt sich trotzdem anlegen, die überschüssigen Punkte bringen nichts. Ankama hat diese Begrenzung von AP, BP und Reichweite schon in Dofus 2 eingeführt, um die Werte-Inflation zu bremsen, und jede moderne Version hat sie geerbt. Du startest mit 3 BP und 6 AP, ab Stufe 100 mit 7, suchst also in Wahrheit +5 oder +6 AP, +3 BP und bis zu +6 Reichweite auf deiner Ausrüstung.</p>
+<p>Eine Ausnahme: Die <strong>TemporiX</strong>-Server von Dofus Touch haben keine Obergrenze für AP, BP und Reichweite. Aktiviere den TemporiX-Modus in deinem Touch-Build, dann hebt auch der Optimierer diese drei Grenzen auf.</p>
 
 <h2>Exotische Boni zählen nur einmal</h2>
 <p>Einen Gegenstand mit einem „exotischen“ AP-, BP- oder Reichweiten-Bonus zu übermagen (einen, den der Gegenstand nie hatte), ist stark, aber das Spiel zählt über deine gesamte Ausrüstung nur <strong>einen</strong> Exo-AP, einen Exo-BP und eine Exo-Reichweite. Du kannst drei verschiedenen Gegenständen einen Exo mit +1 AP geben; nur einer zählt. Plane mit einem einzigen Exo pro Wert, nicht mit einem Stapel.</p>
@@ -1316,7 +1315,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'getting-started': {
         'published': '2026-06-30',
         'i18n': {
@@ -1468,7 +1466,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'how-it-works': {
         'published': '2026-06-30',
         'i18n': {
@@ -1730,7 +1727,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'stats-explained': {
         'published': '2026-06-30',
         'i18n': {
@@ -1867,7 +1863,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'versions-explained': {
         'published': '2026-06-30',
         'i18n': {
@@ -2034,7 +2029,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     # Retro has no Kolossium, alliances or prisms
     'game-modes': {
         'published': '2026-07-01',
@@ -2277,7 +2271,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'reading-an-item': {
         'published': '2026-07-01',
         'i18n': {
@@ -2399,7 +2392,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'mono-vs-multi-element': {
         'published': '2026-07-01',
         'i18n': {
@@ -2536,7 +2528,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'gearing-up': {
         'published': '2026-07-01',
         'i18n': {
@@ -2658,7 +2649,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'comparing-builds': {
         'published': '2026-07-01',
         'i18n': {
@@ -3232,7 +3222,6 @@ GUIDES = {
             },
         },
     },
-    # ------------------------------------------------------------------ #
     'choosing-your-class': {
         'published': '2026-07-10',
         'i18n': {
@@ -3353,7 +3342,6 @@ GUIDES = {
             },
         },
     },
-    # ------------------------------------------------------------------ #
     'beginner-mistakes': {
         'published': '2026-07-22',
         'i18n': {
@@ -3519,7 +3507,6 @@ GUIDES = {
             },
         },
     },
-    # ------------------------------------------------------------------ #
     'scrolls-and-characteristics': {
         'published': '2026-07-22',
         'i18n': {
@@ -3655,7 +3642,6 @@ GUIDES = {
             },
         },
     },
-    # ------------------------------------------------------------------ #
     'resistance-explained': {
         'published': '2026-07-22',
         'i18n': {
@@ -3762,7 +3748,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'monster-weaknesses': {
         'published': '2026-07-23',
         'i18n': {
@@ -3874,7 +3859,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     # Retro dofus slots take only Dofus, no trophies or prysmaradites
     'dofus-and-trophies': {
         'published': '2026-08-11',
@@ -4022,7 +4006,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     # No transcendence runes on Touch and Retro
     'transcendence-runes': {
         'published': '2026-08-12',
@@ -4444,7 +4427,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     # Retro has no AP/MP/range limitation, so no 12 AP turn cap
     'best-turn-damage': {
         'published': '2026-08-12',
@@ -4460,7 +4442,7 @@ GUIDES = {
 <p>The panel takes your AP for the turn and tries every combination of your damage spells, up to eight casts deep, keeping the one that deals the most. It is a real search, not a rule of thumb: it will happily find that casting a cheap spell three times beats casting your signature spell once.</p>
 
 <h2>The AP it starts from</h2>
-<p>A character begins a turn with <strong>6 AP</strong>, 7 from level 100, and your gear adds to that. The total is capped at <strong>12</strong>, so once your build is there the panel has nothing more to spend, no matter what else you stack. If your combo needs a breakpoint, lock the AP rather than weighting it: see <a href="/guides/ap-mp-range-caps/">the caps guide</a>.</p>
+<p>A character begins a turn with <strong>6 AP</strong>, 7 from level 100, and your gear adds to that. The total is capped at <strong>12</strong>, so once your build is there the panel has nothing more to spend, no matter what else you stack. Only the TemporiX servers of Dofus Touch lift that cap. If your combo needs a breakpoint, lock the AP rather than weighting it: see <a href="/guides/ap-mp-range-caps/">the caps guide</a>.</p>
 
 <h2>The limits it respects</h2>
 <p>Each spell carries its own cast cost and its own limits, and the search honours all of them: how many times per turn it can be cast, how many times on the same target, and whether it goes on cooldown. A spell capped at two casts per turn is never counted three times, which is exactly the mistake a mental estimate makes.</p>
@@ -4480,7 +4462,7 @@ GUIDES = {
 <p>Le panneau prend tes PA du tour et essaie toutes les combinaisons de tes sorts de dégâts, jusqu'à huit lancers de profondeur, en gardant celle qui tape le plus fort. C'est une vraie recherche, pas une estimation à la louche : elle trouvera sans problème qu'enchaîner trois fois un petit sort bat un lancer de ton sort signature.</p>
 
 <h2>Les PA de départ</h2>
-<p>Un personnage commence son tour avec <strong>6 PA</strong>, 7 à partir du niveau 100, et ton stuff s'ajoute. Le total est plafonné à <strong>12</strong> : dès que ton build y est, le panneau n'a plus rien de plus à dépenser, quoi que tu empiles derrière. Si ton combo a besoin d'un palier, verrouille les PA au lieu de les pondérer, voir <a href="/guides/ap-mp-range-caps/">le guide des plafonds</a>.</p>
+<p>Un personnage commence son tour avec <strong>6 PA</strong>, 7 à partir du niveau 100, et ton stuff s'ajoute. Le total est plafonné à <strong>12</strong> : dès que ton build y est, le panneau n'a plus rien de plus à dépenser, quoi que tu empiles derrière. Seuls les serveurs TemporiX de Dofus Touch lèvent ce plafond. Si ton combo a besoin d'un palier, verrouille les PA au lieu de les pondérer, voir <a href="/guides/ap-mp-range-caps/">le guide des plafonds</a>.</p>
 
 <h2>Les limites respectées</h2>
 <p>Chaque sort porte son coût et ses propres limites, et la recherche les respecte toutes : combien de fois par tour, combien de fois sur la même cible, et s'il part en relance. Un sort limité à deux lancers par tour n'est jamais compté trois fois, ce qui est précisément l'erreur que fait une estimation de tête.</p>
@@ -4500,7 +4482,7 @@ GUIDES = {
 <p>El panel toma tus PA del turno y prueba todas las combinaciones de tus hechizos de daño, hasta ocho lanzamientos de profundidad, y se queda con la que más pega. Es una búsqueda de verdad, no una regla aproximada: encontrará sin problema que encadenar tres veces un hechizo barato supera un lanzamiento de tu hechizo estrella.</p>
 
 <h2>Los PA de los que parte</h2>
-<p>Un personaje empieza el turno con <strong>6 PA</strong>, 7 a partir del nivel 100, y tu equipo se suma. El total está limitado a <strong>12</strong>: en cuanto tu build llega ahí, el panel ya no tiene más que gastar, apiles lo que apiles. Si tu combo necesita un umbral, bloquea los PA en vez de ponderarlos, mira <a href="/guides/ap-mp-range-caps/">la guía de límites</a>.</p>
+<p>Un personaje empieza el turno con <strong>6 PA</strong>, 7 a partir del nivel 100, y tu equipo se suma. El total está limitado a <strong>12</strong>: en cuanto tu build llega ahí, el panel ya no tiene más que gastar, apiles lo que apiles. Solo los servidores TemporiX de Dofus Touch quitan ese tope. Si tu combo necesita un umbral, bloquea los PA en vez de ponderarlos, mira <a href="/guides/ap-mp-range-caps/">la guía de límites</a>.</p>
 
 <h2>Los límites que respeta</h2>
 <p>Cada hechizo lleva su coste y sus propios límites, y la búsqueda los respeta todos: cuántas veces por turno, cuántas sobre el mismo objetivo y si entra en reutilización. Un hechizo limitado a dos lanzamientos por turno nunca se cuenta tres veces, que es justo el error que comete un cálculo mental.</p>
@@ -4520,7 +4502,7 @@ GUIDES = {
 <p>O painel pega os seus PA do turno e testa todas as combinações dos seus feitiços de dano, até oito lançamentos de profundidade, ficando com a que bate mais forte. É uma busca de verdade, não uma regra de bolso: ela descobre sem problemas que encadear três vezes um feitiço barato supera um lançamento do seu feitiço principal.</p>
 
 <h2>Os PA de que ele parte</h2>
-<p>Um personagem começa o turno com <strong>6 PA</strong>, 7 a partir do nível 100, e o seu equipamento se soma. O total é limitado a <strong>12</strong>: assim que o seu build chega lá, o painel não tem mais nada para gastar, não importa o que você empilhe. Se o seu combo precisa de um patamar, trave os PA em vez de ponderá-los, veja <a href="/guides/ap-mp-range-caps/">o guia dos limites</a>.</p>
+<p>Um personagem começa o turno com <strong>6 PA</strong>, 7 a partir do nível 100, e o seu equipamento se soma. O total é limitado a <strong>12</strong>: assim que o seu build chega lá, o painel não tem mais nada para gastar, não importa o que você empilhe. Só os servidores TemporiX do Dofus Touch tiram esse limite. Se o seu combo precisa de um patamar, trave os PA em vez de ponderá-los, veja <a href="/guides/ap-mp-range-caps/">o guia dos limites</a>.</p>
 
 <h2>Os limites que ele respeita</h2>
 <p>Cada feitiço tem o seu custo e os seus limites, e a busca respeita todos: quantas vezes por turno, quantas sobre o mesmo alvo e se entra em recarga. Um feitiço limitado a dois lançamentos por turno nunca é contado três vezes, que é justamente o erro de uma conta de cabeça.</p>
@@ -4540,7 +4522,7 @@ GUIDES = {
 <p>Das Panel nimmt deine AP für die Runde und probiert alle Kombinationen deiner Schadenszauber durch, bis zu acht Einsätze tief, und behält die stärkste. Das ist eine echte Suche, keine Faustregel: Sie findet ohne Weiteres, dass ein billiger Zauber dreimal gewirkt mehr bringt als ein einziger Einsatz deines Paradezaubers.</p>
 
 <h2>Die AP, von denen sie ausgeht</h2>
-<p>Eine Figur startet die Runde mit <strong>6 AP</strong>, ab Stufe 100 mit 7, deine Ausrüstung kommt dazu. Die Summe ist auf <strong>12</strong> gedeckelt: Sobald dein Build dort ist, hat das Panel nichts mehr zu verteilen, egal was du sonst stapelst. Braucht deine Kombo eine Schwelle, lege die AP fest, statt sie zu gewichten, siehe <a href="/guides/ap-mp-range-caps/">den Guide zu den Obergrenzen</a>.</p>
+<p>Eine Figur startet die Runde mit <strong>6 AP</strong>, ab Stufe 100 mit 7, deine Ausrüstung kommt dazu. Die Summe ist auf <strong>12</strong> gedeckelt: Sobald dein Build dort ist, hat das Panel nichts mehr zu verteilen, egal was du sonst stapelst. Nur die TemporiX-Server von Dofus Touch heben diese Grenze auf. Braucht deine Kombo eine Schwelle, lege die AP fest, statt sie zu gewichten, siehe <a href="/guides/ap-mp-range-caps/">den Guide zu den Obergrenzen</a>.</p>
 
 <h2>Die Grenzen, die sie einhält</h2>
 <p>Jeder Zauber hat seine Kosten und seine eigenen Grenzen, und die Suche hält sie alle ein: wie oft pro Runde, wie oft auf dasselbe Ziel, und ob er auf Abklingzeit geht. Ein Zauber mit höchstens zwei Einsätzen pro Runde wird nie dreimal gezählt, und genau das ist der Fehler einer Kopfrechnung.</p>
@@ -4744,7 +4726,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'inventory-and-your-own-rolls': {
         'published': '2026-08-12',
         'i18n': {
@@ -4768,10 +4749,10 @@ GUIDES = {
 </ul>
 
 <h2>Two details worth knowing</h2>
-<p>An item you locked stays allowed even in the restricted mode, so a piece you are set on is never dropped just because you have not entered it. If you have several copies, the rolls come from the last one you added with saved rolls.</p>
+<p>An item you locked stays allowed even in the restricted mode, so a piece you are set on is never dropped just because you have not entered it. If you have several copies, the last one you added counts. If it has no saved rolls, the encyclopedia values are used.</p>
 
 <h2>What it cannot do</h2>
-<p>It only knows what you type in. There is no game connection and no import, so an inventory is worth exactly the care you put into it. The upside is that the solution you get back is displayed with the same rolls it was optimized with, so what you read is what the solver actually used.</p>
+<p>It only knows what you put in it. You can add an item by hand, from pasted text or from a screenshot, and correct the values before saving. There is no connection to the game, so an inventory is worth exactly the care you put into it. The upside is that the solution you get back is displayed with the same rolls it was optimized with, so what you read is what the solver actually used.</p>
 
 <p><em>Start a folder on the <a href="/inventory/">inventory page</a>, then pick a mode in your build options. New here? <a href="/setup/">Solve a build first.</a></em></p>
 ''',
@@ -4796,10 +4777,10 @@ GUIDES = {
 </ul>
 
 <h2>Deux détails à connaître</h2>
-<p>Un objet que tu as verrouillé reste autorisé même en mode restreint : une pièce sur laquelle tu es décidé n'est jamais écartée parce que tu ne l'as pas saisie. Si tu as plusieurs exemplaires, on prend les jets du dernier que tu as ajouté avec des jets enregistrés.</p>
+<p>Un objet que tu as verrouillé reste autorisé même en mode restreint : une pièce sur laquelle tu es décidé n'est jamais écartée parce que tu ne l'as pas saisie. Si tu as plusieurs exemplaires, c'est le dernier ajouté qui compte. S'il n'a pas de jets enregistrés, on prend les valeurs de l'encyclopédie.</p>
 
 <h2>Ce qu'il ne sait pas faire</h2>
-<p>Il ne connaît que ce que tu tapes. Il n'y a aucune connexion au jeu et aucun import : un inventaire vaut exactement le soin que tu y mets. En échange, la solution qu'on te rend est affichée avec les jets qui ont servi à l'optimiser, donc ce que tu lis est bien ce que le solveur a utilisé.</p>
+<p>Il ne connaît que ce que tu y mets. Tu peux ajouter un objet à la main, depuis un texte collé ou depuis une capture d'écran, et corriger les valeurs avant d'enregistrer. Il n'y a aucune connexion au jeu : un inventaire vaut exactement le soin que tu y mets. En échange, la solution qu'on te rend est affichée avec les jets qui ont servi à l'optimiser, donc ce que tu lis est bien ce que le solveur a utilisé.</p>
 
 <p><em>Crée un dossier sur la <a href="/inventory/">page inventaire</a>, puis choisis un mode dans les options de ton build. Tu débutes ? <a href="/setup/">Calcule d'abord un build.</a></em></p>
 ''',
@@ -4824,10 +4805,10 @@ GUIDES = {
 </ul>
 
 <h2>Dos detalles que conviene saber</h2>
-<p>Un objeto que has asegurado sigue permitido incluso en el modo restringido: una pieza que tienes decidida nunca se descarta por no haberla introducido. Si tienes varias copias con tiradas guardadas, se usan las tiradas de la última que añadiste.</p>
+<p>Un objeto que has asegurado sigue permitido incluso en el modo restringido: una pieza que tienes decidida nunca se descarta por no haberla introducido. Si tienes varias copias, cuenta la última que añadiste. Si no tiene tiradas guardadas, se usan los valores de la enciclopedia.</p>
 
 <h2>Qué no puede hacer</h2>
-<p>Solo sabe lo que escribes. No hay conexión con el juego ni importación: un inventario vale exactamente el cuidado que le pongas. A cambio, la solución que recibes se muestra con las mismas tiradas con las que se optimizó, así que lo que lees es lo que el solver usó.</p>
+<p>Solo sabe lo que metes en él. Puedes añadir un objeto a mano, desde un texto pegado o desde una captura de pantalla, y corregir los valores antes de guardar. No hay conexión con el juego: un inventario vale exactamente el cuidado que le pongas. A cambio, la solución que recibes se muestra con las mismas tiradas con las que se optimizó, así que lo que lees es lo que el solver usó.</p>
 
 <p><em>Crea una carpeta en la <a href="/inventory/">página de inventario</a> y luego elige un modo en las opciones del build. ¿Empiezas ahora? <a href="/setup/">Calcula antes un build.</a></em></p>
 ''',
@@ -4852,10 +4833,10 @@ GUIDES = {
 </ul>
 
 <h2>Dois detalhes a saber</h2>
-<p>Um item que você travou continua permitido mesmo no modo restrito: uma peça que você já decidiu nunca é posta de lado só porque não foi cadastrada. Se você tem várias cópias com valores salvos, valem os valores da última que você adicionou.</p>
+<p>Um item que você travou continua permitido mesmo no modo restrito: uma peça que você já decidiu nunca é posta de lado só porque não foi cadastrada. Se você tem várias cópias, conta a última que você adicionou. Se ela não tem valores salvos, valem os valores da enciclopédia.</p>
 
 <h2>O que ele não consegue fazer</h2>
-<p>Ele só sabe o que você escreve. Não há ligação com o jogo nem importação: um inventário vale exatamente o cuidado que você der a ele. Em troca, a solução que você recebe é mostrada com os mesmos valores com que foi otimizada, então o que você lê é o que o solver usou.</p>
+<p>Ele só sabe o que você coloca nele. Você pode adicionar um item à mão, a partir de um texto colado ou de uma captura de tela, e corrigir os valores antes de salvar. Não há ligação com o jogo: um inventário vale exatamente o cuidado que você der a ele. Em troca, a solução que você recebe é mostrada com os mesmos valores com que foi otimizada, então o que você lê é o que o solver usou.</p>
 
 <p><em>Crie uma pasta na <a href="/inventory/">página do inventário</a> e escolha depois um modo nas opções do build. Está começando? <a href="/setup/">Calcule primeiro um build.</a></em></p>
 ''',
@@ -4880,10 +4861,10 @@ GUIDES = {
 </ul>
 
 <h2>Zwei Details, die man kennen sollte</h2>
-<p>Ein Item, das du festgelegt hast, bleibt auch im eingeschränkten Modus erlaubt: Ein Teil, auf das du dich festgelegt hast, fliegt nie raus, nur weil du es nicht eingetragen hast. Hast du mehrere Exemplare mit gespeicherten Werten, zählen die Werte des zuletzt hinzugefügten.</p>
+<p>Ein Item, das du festgelegt hast, bleibt auch im eingeschränkten Modus erlaubt: Ein Teil, auf das du dich festgelegt hast, fliegt nie raus, nur weil du es nicht eingetragen hast. Hast du mehrere Exemplare, zählt das zuletzt hinzugefügte. Hat es keine gespeicherten Werte, gelten die Werte der Enzyklopädie.</p>
 
 <h2>Was es nicht kann</h2>
-<p>Es kennt nur, was du einträgst. Es gibt keine Verbindung zum Spiel und keinen Import: Ein Inventar ist genau so viel wert wie die Sorgfalt, die du hineinsteckst. Dafür wird die Lösung mit denselben Werten angezeigt, mit denen sie optimiert wurde, du liest also genau das, womit der Solver gerechnet hat.</p>
+<p>Es kennt nur, was du hineinlegst. Du kannst ein Item von Hand, aus eingefügtem Text oder aus einem Screenshot hinzufügen und die Werte vor dem Speichern korrigieren. Es gibt keine Verbindung zum Spiel: Ein Inventar ist genau so viel wert wie die Sorgfalt, die du hineinsteckst. Dafür wird die Lösung mit denselben Werten angezeigt, mit denen sie optimiert wurde, du liest also genau das, womit der Solver gerechnet hat.</p>
 
 <p><em>Leg einen Ordner auf der <a href="/inventory/">Inventarseite</a> an und wähl dann einen Modus in den Build-Optionen. Neu hier? <a href="/setup/">Rechne zuerst einen Build.</a></em></p>
 ''',
@@ -4891,7 +4872,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     # Touch and Retro fed pets are their own items; Dragoturkeys share their slot
     'pets-mounts-and-shields': {
         'published': '2026-08-16',
@@ -5251,7 +5231,6 @@ GUIDES = {
         },
     },
 
-    # ------------------------------------------------------------------ #
     'gearing-a-healer': {
         'published': '2026-08-17',
         'i18n': {
@@ -5540,7 +5519,6 @@ def _lang(code):
 
 
 def ordered_slugs():
-    """Every guide slug, ORDER first."""
     return ORDER + [slug for slug in GUIDES if slug not in ORDER]
 
 
@@ -5581,7 +5559,7 @@ def _name_own_version(text, game_version, named):
 
 
 def _reading(guide, game_version, named):
-    """The page's fields in every language, its own version named as another, without its links' prefix."""
+    """The page's fields in every language, its own version named as another."""
     for lang in ('en', 'fr', 'es', 'pt', 'de'):
         block = _guide_block(guide, lang, game_version)
         for field in ('title', 'desc', 'lead', 'body'):
@@ -5591,7 +5569,7 @@ def _reading(guide, game_version, named):
 
 
 def guide_canonical_version(slug, game_version='dofus3'):
-    """The first version whose page reads like this one, dofus3 first; a beta the live game caught up with reads as live."""
+    """The first version whose page reads like this one, dofus3 first."""
     game_version = indexed_version(game_version)
     guide = GUIDES.get(slug)
     if guide is None:
@@ -5618,7 +5596,7 @@ _NAMED_DESC = {'en': '%s: %s', 'fr': '%s : %s', 'es': '%s: %s', 'pt': '%s: %s', 
 
 
 def head_title_and_desc(key, language_code, game_version='dofus3', canonical_version=None):
-    """(title, desc) of the page head, the version named where a self-canonical page reads like another version's."""
+    """(title, desc) of the page head, naming the version when a self-canonical page reads like another one."""
     guide = GUIDES[key]
     lang = _lang(language_code)
 
@@ -5645,7 +5623,7 @@ def head_title_and_desc(key, language_code, game_version='dofus3', canonical_ver
 
 
 def results_title(title, game_version='dofus3'):
-    """The title for a results page: one too long gives up what follows its colon and names its version."""
+    """The title for a results page: one too long loses what follows its colon and names its version."""
     lead, colon, _tail = title.partition(': ')
     if len(title) <= TITLE_LIMIT or not colon:
         return title
@@ -5657,7 +5635,7 @@ def results_title(title, game_version='dofus3'):
 
 
 def list_guides(language_code, game_version='dofus3'):
-    """Return [{slug, title, desc}] in display order for a language/version."""
+    """[{slug, title, desc}] in display order for a language and version."""
     lang = _lang(language_code)
     out = []
     for key in ordered_slugs():
@@ -5672,7 +5650,6 @@ def list_guides(language_code, game_version='dofus3'):
     return out
 
 
-# One URL slug per guide and language, the English one is the guide key
 _SLUG_INDEX = None
 
 
@@ -5689,7 +5666,7 @@ def _slug_index():
 
 
 def resolve_slug(slug):
-    """(guide key, language) for a URL slug, or (None, None) if unknown."""
+    """(guide key, language) for a URL slug, or (None, None)."""
     return _slug_index().get(slug, (None, None))
 
 
@@ -5699,7 +5676,6 @@ def slug_for(key, language_code):
 
 
 def alternate_slugs(key):
-    """{language: slug} for every language a guide is published in."""
     return dict(GUIDE_SLUGS.get(key, {}))
 
 
@@ -5716,7 +5692,7 @@ _SPELL_COUNTS = {}
 
 
 def _usable_spell_count(char_class, game_version):
-    """Spells the best turn panel can cast at level 200, counted again when the version's spell table changes."""
+    """Spells the best turn panel can cast at level 200."""
     from chardata import spell_combo
     from fashionistapulp.structure import (get_current_game_version,
                                            set_current_game_version)
@@ -5741,7 +5717,7 @@ _DIFFERING_COUNT = {}
 
 
 def _differing_spell_names():
-    """Spell names Dofus 3 and Dofus 2 do not share, over the classes both have, counted again when either spell table changes."""
+    """Spell names Dofus 3 and Dofus 2 do not share, over the classes both have."""
     from chardata.spell_buffs import get_damage_spells_for_version
     from chardata.version_compat import filter_classes_for_version
     from fashionistapulp.dofus_constants import CHARACTER_CLASSES
@@ -5770,7 +5746,7 @@ def _differing_spell_names():
     return count
 
 
-# [[count:lock]], [[top:dodge:dofus]] and the like for the page's version, [[top:lock:nopet:touch]] for another one
+# [[count:lock]], [[top:dodge:dofus]] for the page's version, [[top:lock:nopet:touch]] for another one
 _CATALOGUE = re.compile(
     r'\[\[(version|count|pieces|top|top-names|lines|name|level|trophy-condition)(?::([^\]]*))?\]\]')
 _IF_CARRIED = re.compile(r'\[\[if:(\d+)(?::(lines|nolines))?\]\](.*?)\[\[/if\]\]', re.S)
@@ -5857,7 +5833,7 @@ def _count(game_version, spec):
 
 
 def _pieces(game_version, group, type_name=None):
-    """'pvp', 'maxed-pets' entries a feeding table gave, or 'fed-pets', the pets behind them."""
+    """'pvp', 'maxed-pets' (entries of a feeding table) or 'fed-pets' (the pets behind them)."""
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
     if group == 'pvp':
@@ -5877,7 +5853,7 @@ def _in_scope(where, scope):
 
 
 def _top(game_version, spec, scope):
-    """(size, pieces) of the biggest line, '-dodge' for the biggest loss; scope 'nopet' is all but pets."""
+    """(size, pieces) of the biggest line, or loss for '-dodge'; scope 'nopet' leaves pets out."""
     loss = spec.startswith('-')
     lines = [(item, abs(value))
              for item, where, value in _stat_lines(game_version, spec.lstrip('-'))
@@ -5904,7 +5880,7 @@ _HAS_TROPHIES = weakref.WeakKeyDictionary()
 
 
 def _slot_catalogue(game_version):
-    """(version, structure) the Dofus slot tokens read; a version without trophies reads the default version's."""
+    """(version, structure) of the Dofus slot tokens; the default version's when this one has no trophies."""
     from fashionistapulp.game_versions import DEFAULT_VERSION
     from fashionistapulp.structure import get_structure
     structure = get_structure(game_version)
@@ -5918,7 +5894,7 @@ def _slot_catalogue(game_version):
 
 
 def _slot_item(game_version, ankama_id):
-    """(version, structure, item), item None when that catalogue's Dofus slot has no such piece."""
+    """(version, structure, item), item None when that catalogue's Dofus slot lacks the piece."""
     version, structure = _slot_catalogue(game_version)
     item = structure.get_item_by_ankama_id(ankama_id)
     if (item is None or item.removed
@@ -5964,7 +5940,7 @@ def _item_level(game_version, ankama_id):
 
 
 def _trophy_condition(game_version, language):
-    """The set condition some trophies carry; a version without trophies reads the default version's."""
+    """The set condition some trophies carry; the default version's when this one has no trophies."""
     _version, structure = _slot_catalogue(game_version)
     items = structure.get_available_items_list()
     caps = set()
@@ -6010,7 +5986,7 @@ def _fill_catalogue_numbers(text, game_version, language):
 
 
 def _keep_carried_passages(text, game_version):
-    """[[if:ID]]...[[/if]] stays where the Dofus slot holds that piece; [[if:ID:lines]] also needs a line on it, [[if:ID:nolines]] none."""
+    """Keeps [[if:ID]]...[[/if]] when the Dofus slot holds the piece, [[if:ID:lines]] or [[if:ID:nolines]] by its lines."""
     def keep(match):
         try:
             item = _slot_item(game_version, int(match.group(1)))[2]
@@ -6062,7 +6038,7 @@ def _keep_monster_passages(text, game_version):
 
 
 def _fill_readable_versions(text, language):
-    """The version count and lists the page's tokens ask for, and the passages for versions readers can reach."""
+    """Fills the version count, lists and passages with the versions readers can reach."""
     lang = _lang(language)
     reachable = readable_versions.readable_keys()
     text = _IF_READABLE.sub(lambda match: match.group(2) if match.group(1) in reachable else '', text)
@@ -6081,7 +6057,7 @@ def _fill_readable_versions(text, language):
 
 
 def _fill_measured_numbers(body, game_version, language='en'):
-    """Replace the guide tokens with what the version's data says today."""
+    """Fills the guide tokens from the version's data."""
     if '[[' not in body:
         return body
     body = _fill_readable_versions(body, language)
@@ -6108,7 +6084,7 @@ def _fill_measured_numbers(body, game_version, language='en'):
 
 
 def _localize_body_links(body, game_version, language_code='en'):
-    """Point the English guide links of a body at the page's language."""
+    """Points the English guide links of a body at the page's language."""
     lang = _lang(language_code)
     for key in ordered_slugs():
         target = slug_for(key, lang)
@@ -6151,7 +6127,6 @@ def get_guide(slug, language_code, game_version='dofus3'):
 
 
 def iter_content_blocks():
-    """Yield (slug, group or None, lang, block) for every localized block."""
     for slug, guide in GUIDES.items():
         if 'i18n_by_group' in guide:
             for group, by_lang in guide['i18n_by_group'].items():

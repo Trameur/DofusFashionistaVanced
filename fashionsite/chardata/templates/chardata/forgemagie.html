@@ -16,6 +16,7 @@
 
 {% block main %}
 <div class="fm-page text tools-atelier" id="fm-page" data-user="{{ request.user.id|unlocalize }}">
+    {% trans "The site did not answer correctly." as unsaved_network %}
     {% if user.is_authenticated %}
     <div class="fm-unsaved brown-box" id="fm-unsaved" role="alert" hidden>
         <p class="fm-unsaved-what" id="fm-unsaved-what"></p>
@@ -26,7 +27,6 @@
         </div>
     </div>
     {% trans "Not saved: {names}" as unsaved_what %}
-    {% trans "The site did not answer correctly." as unsaved_network %}
     {% trans "Your session has ended. Log in again, then try again." as unsaved_session %}
     {% trans "The site refused this change." as unsaved_refused %}
     {% endif %}
@@ -81,7 +81,7 @@
             </div>
             <div class="fm-quality" id="fm-quality" style="display:none;"></div>
             <div class="fm-exo-row">
-                <label for="fm-exo-select">{{ t.wb_add_exo }}:</label>
+                <label for="fm-exo-select">{{ t.wb_add_exo }}</label>
                 <select class="pretty-input" id="fm-exo-select"></select>
                 <button type="button" class="button-thin" id="fm-exo-add">{{ t.wb_add }}</button>
             </div>
@@ -91,7 +91,7 @@
             <div id="fm-draco" style="display:none;">
                 <div class="fm-section-title fm-section-title-spaced" id="fm-draco-preview-label">{{ draco_t.title }}</div>
                 <div class="fm-exo-row">
-                    <label for="fm-draco-select">{{ draco_t.pick }}:</label>
+                    <label for="fm-draco-select">{{ draco_t.pick }}</label>
                     <select class="pretty-input" id="fm-draco-select"><option value="">{{ draco_t.none }}</option></select>
                 </div>
                 <div class="small-explain" id="fm-draco-nothing" style="display:none;">{{ draco_t.nothing_moves }}</div>
@@ -108,11 +108,12 @@
             {% if user.is_authenticated %}
             <form id="fm-csrf" style="display:none;">{% csrf_token %}</form>
             <div class="fm-exo-row" id="fm-inv-row">
-                <span>{{ t.inv_save }}:</span>
+                <span>{{ t.inv_save }}</span>
                 <button type="button" class="button-thin" id="fm-inv-update"
                         style="display:none;">{{ t.inv_update }}</button>
-                <select class="pretty-input" id="fm-inv-folder"></select>
+                <select class="pretty-input" id="fm-inv-folder" aria-label="{{ t.inv_save }}"></select>
                 <input class="pretty-input fm-new-folder-input" id="fm-inv-new-name" type="text" maxlength="50"
+                       aria-label="{{ t.inv_new_folder }}"
                        placeholder="{{ t.inv_new_folder }}" style="display:none;">
                 <button type="button" class="button-thin" id="fm-inv-save">{{ t.wb_add }}</button>
                 <span class="fm-ok" id="fm-inv-feedback" style="display:none;">{{ t.inv_saved }}</span>
@@ -133,7 +134,7 @@
 
         <div id="fm-sim-panel" style="display:none;">
             <div class="fm-sim-mode" id="fm-sim-mode">
-                <span>{{ t.sim_mode_label }}:</span>
+                <span>{{ t.sim_mode_label }}</span>
                 <button type="button" class="button-thin fm-sim-mode-btn" id="fm-sim-mode-sim">{{ t.sim_mode_sim }}</button>
                 <button type="button" class="button-thin fm-sim-mode-btn" id="fm-sim-mode-real">{{ t.sim_mode_real }}</button>
                 <div class="small-explain fm-sim-mode-hint" id="fm-sim-mode-hint"></div>
@@ -158,12 +159,13 @@
             <div class="fm-sim-controls">
                 <div class="fm-sim-suggestion" id="fm-sim-suggestion"></div>
                 <div class="fm-exo-row">
-                    <label for="fm-sim-rune-select">{{ t.sim_rune_label }}:</label>
+                    <label for="fm-sim-rune-select">{{ t.sim_rune_label }}</label>
                     <select class="pretty-input" id="fm-sim-rune-select"></select>
                     <span id="fm-sim-chance" class="small-explain"></span>
                 </div>
                 <div class="fm-exo-row" id="fm-sim-throw-row">
                     <button type="button" class="button-generic" id="fm-sim-throw">{{ t.sim_throw }}</button>
+                    <span class="fm-said" id="fm-sim-said" role="status"></span>
                 </div>
                 <div class="fm-exo-row">
                     <span class="small-explain" id="fm-sim-record-hint">{{ t.sim_record_hint }}</span>
@@ -198,11 +200,12 @@
 
             {% if user.is_authenticated %}
             <div class="fm-exo-row" id="fm-sim-inv-row">
-                <span>{{ t.inv_save_smithed }}:</span>
+                <span>{{ t.inv_save_smithed }}</span>
                 <button type="button" class="button-thin" id="fm-sim-inv-update"
                         style="display:none;">{{ t.inv_update }}</button>
-                <select class="pretty-input" id="fm-sim-inv-folder"></select>
+                <select class="pretty-input" id="fm-sim-inv-folder" aria-label="{{ t.inv_save_smithed }}"></select>
                 <input class="pretty-input fm-new-folder-input" id="fm-sim-inv-new-name" type="text" maxlength="50"
+                       aria-label="{{ t.inv_new_folder }}"
                        placeholder="{{ t.inv_new_folder }}" style="display:none;">
                 <button type="button" class="button-thin" id="fm-sim-inv-save">{{ t.wb_add }}</button>
                 <span class="fm-ok" id="fm-sim-inv-feedback" style="display:none;">{{ t.inv_saved }}</span>
@@ -312,7 +315,7 @@
                             {% endfor %}
                             {% endif %}
                         </td>
-                        <td>{% if not row.no_rune %}+{{ row.max_over }}{% else %}<span class="fm-muted">-</span>{% endif %}</td>
+                        <td>{% if not row.no_rune %}+{{ row.max_over|floatformat:"0g" }}{% else %}<span class="fm-muted">-</span>{% endif %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -451,6 +454,7 @@
                         }
                     }
                 }
+                noStatRunes().forEach(function(rune) { runeNameCache[rune.key] = rune.name; });
             }
             return runeNameCache[key] || key;
         }
@@ -468,13 +472,18 @@
                 if (entry.max > 0) {
                     perfect += entry.max * info.density;
                 }
-                if (entry.value > 0) {
+                if (isMalus(entry)) {
+                    current += entry.value < entry.max
+                        ? -weightBetween(entry, entry.value, entry.max)
+                        : weightBetween(entry, entry.max, entry.value);
+                } else if (entry.value > 0) {
                     current += entry.value * info.density;
                 }
             });
             if (perfect <= 0) {
                 return null;
             }
+            current = Math.max(0, current);
             var percent = current / perfect * 100;
             var label;
             var color;
@@ -567,7 +576,7 @@
                     return;
                 }
                 var maximum = Math.ceil(left / tiers[index].bonus);
-                for (var count = 0; count <= maximum; count++) {
+                for (var count = Math.max(0, maximum - 12); count <= maximum; count++) {
                     counts[index] = count;
                     walk(index + 1, left - count * tiers[index].bonus);
                 }
@@ -629,20 +638,25 @@
             fetch(url, {
                 headers: {'X-Requested-With': 'XMLHttpRequest'}
             }).then(function(response) {
+                if (!response.ok) {
+                    throw new Error(response.status);
+                }
                 return response.json();
             }).then(function(data) {
                 if (request === searchNumber) renderSearchResults(data.items || []);
             }).catch(function() {
-                if (request === searchNumber) renderSearchResults([]);
+                if (request === searchNumber) {
+                    renderSearchResults([], '{{ unsaved_network|escapejs }}');
+                }
             });
         }
 
-        function renderSearchResults(items) {
+        function renderSearchResults(items, failure) {
             searchResults.innerHTML = '';
             if (!items.length) {
                 var empty = document.createElement('div');
                 empty.className = 'fm-search-result fm-muted';
-                empty.textContent = t.search_no_results;
+                empty.textContent = failure || t.search_no_results;
                 searchResults.appendChild(empty);
             }
             items.forEach(function(item) {
@@ -710,7 +724,7 @@
             Object.keys(trans).forEach(function(k) {
                 trans[k].runes.forEach(function(r) {
                     if (r.id === transSuggested) {
-                        hint.textContent = (config.transSuggested || '') + ': ' + r.name +
+                        hint.textContent = t.label.replace('%s', config.transSuggested || '') + ' ' + r.name +
                             ' (+' + r.bonus + ' ' + trans[k].label + ')';
                         hint.style.display = 'block';
                     }
@@ -730,7 +744,7 @@
 
             rows = item.stats.map(function(stat) {
                 var info = statInfo(stat.key);
-                var editable = !!info && info.tiers.length > 0 && stat.value > 0;
+                var editable = !!info && info.tiers.length > 0 && stat.value !== 0;
                 return {
                     key: stat.key,
                     name: stat.name,
@@ -748,9 +762,9 @@
             // extra keys become already-present exo lines.
             if (currentRolls) {
                 rows.forEach(function(row) {
-                    if (row.editable && currentRolls[row.key] !== undefined) {
+                    if (currentRolls[row.key] !== undefined) {
                         row.current = currentRolls[row.key];
-                        if (row.current > row.target) {
+                        if (!row.editable || row.current > row.target) {
                             row.target = row.current;
                         }
                     }
@@ -791,12 +805,31 @@
             dracoRefresh();
         }
 
-        function makeNumberInput(value, onChange) {
+        function isMalus(row) {
+            return !row.exo && row.max < 0;
+        }
+
+        // Weight of the points from low to high; the last point of a malus,
+        // the one that reaches 0, weighs as much as a point of the stat.
+        function weightBetween(row, low, high) {
+            var info = statInfo(row.key);
+            if (!isMalus(row)) {
+                return (high - low) * info.density;
+            }
+            return (high - low) * info.malus
+                   + (low < 0 && high >= 0 ? info.density - info.malus : 0);
+        }
+
+        function makeNumberInput(value, label, onChange, most) {
             var input = document.createElement('input');
             input.type = 'number';
+            input.setAttribute('aria-label', label);
             input.className = 'pretty-input fm-input';
             input.value = value;
             input.addEventListener('input', function() {
+                if (most !== undefined && parseInt(input.value, 10) > most) {
+                    input.value = most;
+                }
                 onChange(parseInt(input.value, 10));
                 recompute();
             });
@@ -830,20 +863,20 @@
 
                 if (row.editable || row.exo) {
                     var currentTd = document.createElement('td');
-                    currentTd.appendChild(makeNumberInput(row.current || 0, function(value) {
+                    currentTd.appendChild(makeNumberInput(row.current || 0, row.name + ', ' + t.wb_current, function(value) {
                         row.current = isNaN(value) ? 0 : value;
-                    }));
+                    }, isMalus(row) ? 0 : undefined));
                     tr.appendChild(currentTd);
 
                     var targetTd = document.createElement('td');
-                    targetTd.appendChild(makeNumberInput(row.target, function(value) {
+                    targetTd.appendChild(makeNumberInput(row.target, row.name + ', ' + t.wb_target, function(value) {
                         row.target = isNaN(value) ? 0 : value;
                         syncSessionTarget(row.key, row.target);
                     }));
                     tr.appendChild(targetTd);
 
                     var densityTd = document.createElement('td');
-                    densityTd.textContent = formatWeight(info.density);
+                    densityTd.textContent = formatWeight(isMalus(row) ? info.malus : info.density);
                     tr.appendChild(densityTd);
 
                     var missingTd = document.createElement('td');
@@ -868,10 +901,13 @@
                         removeButton.type = 'button';
                         removeButton.className = 'button-thin fm-remove-btn';
                         removeButton.textContent = t.wb_remove;
+                        removeButton.setAttribute('aria-label', t.wb_remove + ' ' + row.name);
                         removeButton.onclick = function() {
                             delete savedRolls[row.key];
                             rows.splice(index, 1);
+                            dropSessionTarget(row.key);
                             renderRows();
+                            exoSelect.focus();
                         };
                         removeTd.appendChild(removeButton);
                     }
@@ -880,7 +916,8 @@
                     var lockedTd = document.createElement('td');
                     lockedTd.colSpan = 8;
                     lockedTd.className = 'fm-muted';
-                    lockedTd.textContent = row.max + ' (' + t.wb_not_mageable + ')';
+                    lockedTd.textContent = row.current + ' (' +
+                        (isMalus(row) && !(info && info.tiers.length) ? t.wb_no_rune : t.wb_not_mageable) + ')';
                     tr.appendChild(lockedTd);
                 }
 
@@ -917,8 +954,8 @@
             }
             var totalSink = 0;
             var totalNeeded = 0;
-            var capProblemStat = null;
-            var hasOnePercentExo = false;
+            var capProblem = null;
+            var onePercentNames = [];
 
             rows.forEach(function(row, index) {
                 if (!row.editable && !row.exo) {
@@ -930,18 +967,18 @@
                     return;
                 }
                 var current = row.current || 0;
-                var missing = Math.max(0, row.max - current) * info.density;
+                var missing = isMalus(row) ? 0 : Math.max(0, row.max - current) * info.density;
                 var delta = Math.max(0, row.target - current);
-                var needed = delta * info.density;
-                var overWeight = Math.max(0, row.target - (row.exo ? 0 : row.max)) * info.density;
+                var needed = delta > 0 ? weightBetween(row, current, row.target) : 0;
+                var overWeight = overWeightAt(row, row.target);
 
                 totalSink += missing;
                 totalNeeded += needed;
-                if (row.target > lineCeiling(row) + 0.001 && !capProblemStat) {
-                    capProblemStat = info.name;
+                if (delta > 0 && row.target > lineCeiling(row) + 0.001 && !capProblem) {
+                    capProblem = capText(row);
                 }
-                if (isOnePercentTarget(row)) {
-                    hasOnePercentExo = true;
+                if (delta > 0 && isOnePercentTarget(row)) {
+                    onePercentNames.push(row.name);
                 }
 
                 var plan = delta > 0 ? runePlan(info, delta) : [];
@@ -967,7 +1004,7 @@
             ].forEach(function(entry) {
                 var line = document.createElement('div');
                 var label = document.createElement('span');
-                label.textContent = entry[0] + ': ';
+                label.textContent = entry[0] + ' ';
                 var value = document.createElement('span');
                 value.textContent = entry[1];
                 if (entry[2]) {
@@ -980,9 +1017,9 @@
 
             verdictDiv.innerHTML = '';
             var verdictLine = document.createElement('div');
-            if (capProblemStat) {
+            if (capProblem) {
                 verdictLine.className = 'fm-bad';
-                verdictLine.textContent = t.verdict_cap.replace('%s', capProblemStat);
+                verdictLine.textContent = capProblem;
             } else if (balance >= 0) {
                 verdictLine.className = 'fm-ok';
                 verdictLine.textContent = t.verdict_ok;
@@ -991,10 +1028,10 @@
                 verdictLine.textContent = t.verdict_over.replace('%s', formatWeight(-balance));
             }
             verdictDiv.appendChild(verdictLine);
-            if (hasOnePercentExo) {
+            if (onePercentNames.length) {
                 var exoLine = document.createElement('div');
                 exoLine.className = 'fm-bad';
-                exoLine.textContent = t.exo_one_percent;
+                exoLine.textContent = t.exo_one_percent.replace('%s', onePercentNames.join(', '));
                 verdictDiv.appendChild(exoLine);
             }
 
@@ -1150,6 +1187,11 @@
                 exo: true
             });
             renderRows();
+            if (session && !session.locked) {
+                session.rows[findOrCreateSessionRow(key)].target = info.tiers[0].bonus;
+                saveSession();
+                renderSession();
+            }
         });
 
         /* ---------------- Maging session simulator ---------------- */
@@ -1209,6 +1251,47 @@
             } catch (err) { /* ignore */ }
         }
 
+        function renameSessionRows() {
+            session.rows.forEach(function(row) {
+                var info = statInfo(row.key);
+                if (info) {
+                    row.name = info.name;
+                    row.icon = info.icon;
+                }
+            });
+        }
+
+        function sessionRow(row) {
+            return {
+                key: row.key,
+                name: row.name,
+                icon: row.icon,
+                max: row.exo ? 0 : row.max,
+                min: row.exo ? 0 : (row.min || Math.min(0, row.max)),
+                start: row.current || 0,
+                value: row.current || 0,
+                target: row.target,
+                exo: !!row.exo
+            };
+        }
+
+        function addMissingMalusRows() {
+            rows.forEach(function(row) {
+                var known = session.rows.filter(function(line) { return line.key === row.key; })[0];
+                if (!row.editable || !isMalus(row) || (known && !known.exo)) {
+                    return;
+                }
+                var added = sessionRow(row);
+                if (known) {
+                    added.value = Math.min(0, row.max + known.value);
+                    added.target = Math.min(0, row.max + known.target);
+                    session.rows[session.rows.indexOf(known)] = added;
+                } else {
+                    session.rows.push(added);
+                }
+            });
+        }
+
         function initSimForItem() {
             simBox.style.display = 'block';
             undoStack = [];
@@ -1217,6 +1300,8 @@
                 session = saved;
                 session.runePrices = session.runePrices || {};
                 session.mode = session.mode === 'real' ? 'real' : 'sim';
+                renameSessionRows();
+                addMissingMalusRows();
                 simPanel.style.display = 'block';
                 renderSession();
             } else {
@@ -1228,22 +1313,11 @@
         }
 
         function startSession() {
+            var earlier = session;
             session = {
                 rows: rows.filter(function(row) {
                     return row.editable || row.exo;
-                }).map(function(row) {
-                    return {
-                        key: row.key,
-                        name: row.name,
-                        icon: row.icon,
-                        max: row.exo ? 0 : row.max,
-                        min: row.exo ? 0 : (row.min || 0),
-                        start: row.current || 0,
-                        value: row.current || 0,
-                        target: row.target,
-                        exo: !!row.exo
-                    };
-                }),
+                }).map(sessionRow),
                 sink: 0,
                 throws: 0,
                 noStat: {},
@@ -1256,7 +1330,7 @@
                 transRune: null,
                 mode: session && session.mode === 'real' ? 'real' : 'sim'
             };
-            undoStack = [];
+            undoStack = earlier ? [{session: JSON.stringify(earlier), whole: true}] : undoStack;
             saveSession();
             simPanel.style.display = 'block';
             renderSession();
@@ -1270,9 +1344,11 @@
             var real = !!session && session.mode === 'real';
             if (simModeSimBtn) {
                 simModeSimBtn.classList.toggle('fm-active', !real);
+                simModeSimBtn.setAttribute('aria-pressed', real ? 'false' : 'true');
             }
             if (simModeRealBtn) {
                 simModeRealBtn.classList.toggle('fm-active', real);
+                simModeRealBtn.setAttribute('aria-pressed', real ? 'true' : 'false');
             }
             if (simModeHint) {
                 simModeHint.textContent =
@@ -1295,11 +1371,46 @@
             renderSession();
         }
 
-        function pushUndo() {
-            undoStack.push(JSON.stringify(session));
+        function pushUndo(target) {
+            undoStack.push({session: JSON.stringify(session), target: !!target});
             if (undoStack.length > 100) {
                 undoStack.shift();
             }
+        }
+
+        function undoLast() {
+            var step = undoStack.pop();
+            var before = JSON.parse(step.session);
+            if (session && !step.whole) {
+                ['runePrices', 'itemCost', 'salePrice', 'mode'].forEach(function(field) {
+                    before[field] = session[field];
+                });
+                if (!step.target) {
+                    keepTargets(before);
+                }
+            }
+            session = before;
+        }
+
+        function keepTargets(before) {
+            var known = {};
+            before.rows.forEach(function(row) { known[row.key] = row; });
+            session.rows.forEach(function(row) {
+                if (known[row.key]) {
+                    known[row.key].target = row.target;
+                    known[row.key].sacrifice = row.sacrifice;
+                } else if (row.target > 0) {
+                    row.value = 0;
+                    before.rows.push(row);
+                }
+                delete known[row.key];
+            });
+            before.rows = before.rows.filter(function(row) {
+                if (known[row.key]) {
+                    row.target = 0;
+                }
+                return !known[row.key] || !row.exo || row.value > 0;
+            });
         }
 
         // Keep an ongoing session in step with target edits made in the
@@ -1317,6 +1428,20 @@
                     return;
                 }
             }
+        }
+
+        function dropSessionTarget(key) {
+            if (!session) {
+                return;
+            }
+            session.rows = session.rows.filter(function(row) {
+                if (row.key === key) {
+                    row.target = 0;
+                }
+                return row.key !== key || !row.exo || row.value > 0;
+            });
+            saveSession();
+            renderSession();
         }
 
         function findOrCreateSessionRow(key) {
@@ -1339,18 +1464,22 @@
             return session.rows.length - 1;
         }
 
+        function landedValue(row, tier) {
+            var value = row.value + tier.bonus;
+            return isMalus(row) ? Math.max(row.value, Math.min(0, value)) : value;
+        }
+
         // Weight past the stat's best roll (all of it for an exo line).
         function overWeightAt(row, value) {
-            var info = statInfo(row.key);
-            if (!info) {
+            if (!statInfo(row.key)) {
                 return 0;
             }
             var maxRoll = row.exo ? 0 : row.max;
-            return Math.max(0, value - maxRoll) * info.density;
+            return value > maxRoll ? weightBetween(row, maxRoll, value) : 0;
         }
 
         function overWeightAfter(row, tier) {
-            return overWeightAt(row, row.value + tier.bonus);
+            return overWeightAt(row, landedValue(row, tier));
         }
 
         // Past 30 weight over the item's own roll a point only lands on a
@@ -1361,7 +1490,7 @@
         }
 
         function isOnePercentTarget(row) {
-            return row.target > 0
+            return (row.target > 0 || isMalus(row))
                    && overWeightAt(row, row.target)
                       >= config.onePercentOverWeight - 0.001;
         }
@@ -1377,19 +1506,28 @@
             if (!info) {
                 return Infinity;
             }
-            var capValue = Math.floor((config.overCap + 0.001) / info.density);
+            var cap = config.overCap + 0.001;
             var maxRoll = row.exo ? 0 : row.max;
             // A malus can be cancelled but never turned into a bonus (Ankama
-            // dev post, 1.27), so its line stops at 0. Without this the cap
-            // below let a -30 agility line be targeted at +101.
+            // dev post, 1.27), so its line stops at 0, or at the cap past its
+            // best roll when that comes first.
             if (maxRoll < 0) {
-                return 0;
+                return weightBetween(row, maxRoll, 0) <= cap
+                    ? 0 : Math.min(-1, maxRoll + Math.floor(cap / info.malus));
             }
-            return Math.max(maxRoll, capValue);
+            return Math.max(maxRoll, Math.floor(cap / info.density));
         }
 
         function wouldExceedCap(row, tier) {
-            return row.value + tier.bonus > lineCeiling(row) + 0.001;
+            var landed = landedValue(row, tier);
+            return landed > lineCeiling(row) + 0.001 || (isMalus(row) && landed <= row.value);
+        }
+
+        function capText(row) {
+            var name = statInfo(row.key).name;
+            return isMalus(row)
+                ? t.verdict_malus.replace('%s', name).replace('%d', lineCeiling(row))
+                : t.verdict_cap.replace('%s', name);
         }
 
         // ---- Smithmagic odds model (community estimates; tunable) ----
@@ -1445,6 +1583,15 @@
         // with no natural roll are inherently hard.
         function passFactorFill(row, tier) {
             var maxRoll = row.exo ? 0 : row.max;
+            if (isMalus(row)) {
+                var landed = landedValue(row, tier);
+                var worst = Math.min(row.min || 0, maxRoll);
+                if (landed > maxRoll) {
+                    return Math.max(0.1, 0.6 - 0.5 * (landed - maxRoll) / -maxRoll);
+                }
+                return worst < maxRoll
+                    ? Math.min(1, 1 - 0.4 * (landed - worst) / (maxRoll - worst)) : 0.6;
+            }
             if (maxRoll <= 0) {
                 return 0.30;
             }
@@ -1569,16 +1716,19 @@
                 if (payers.length) {
                     var index = pickLossLine(payers, softIndex);
                     var row = session.rows[index];
-                    var points = Math.min(row.value, pointsAboveMin(index, weight));
+                    var points = pointsAboveMin(index, weight);
+                    if (!isMalus(row)) {
+                        points = Math.min(row.value, points);
+                    }
+                    weight = round2(weight - weightBetween(row, row.value - points, row.value));
                     row.value -= points;
-                    noteLoss(lost, row.name, points);
-                    weight = round2(weight - points * statInfo(row.key).density);
+                    noteLoss(lost, row, points);
                     continue;
                 }
                 // Too little left for a point: overshoot, bank the surplus.
                 var spare = pool.filter(function(index) {
                     var line = session.rows[index];
-                    return line.value > (line.exo ? 0 : (line.min || 0));
+                    return line.value > lossFloor(line);
                 });
                 if (spare.length) {
                     overshootLoss(lightest(spare), weight, lost);
@@ -1594,9 +1744,10 @@
                     var brokenRow = session.rows[broken];
                     var taken = Math.min(brokenRow.value,
                                          pointsThatFit(broken, weight));
+                    weight = round2(weight - weightBetween(
+                        brokenRow, brokenRow.value - taken, brokenRow.value));
                     brokenRow.value -= taken;
-                    noteLoss(lost, brokenRow.name, taken);
-                    weight = round2(weight - taken * statInfo(brokenRow.key).density);
+                    noteLoss(lost, brokenRow, taken);
                     continue;
                 }
                 overshootLoss(lightest(pool), weight, lost);
@@ -1605,30 +1756,52 @@
         }
 
         // One line eaten twice in the same loss reads as one entry.
-        function noteLoss(lost, name, points) {
-            var seen = lost.filter(function(entry) { return entry.name === name; })[0];
+        function noteLoss(lost, row, points) {
+            var seen = lost.filter(function(entry) { return entry.key === row.key; })[0];
             if (seen) {
                 seen.points += points;
                 return;
             }
-            lost.push({name: name, points: points});
+            lost.push({key: row.key, name: row.name, points: points});
         }
 
         function overshootLoss(index, weight, lost) {
             var row = session.rows[index];
-            var density = statInfo(row.key).density;
+            var density = lastPointWeight(index);
             row.value -= 1;
-            noteLoss(lost, row.name, 1);
+            noteLoss(lost, row, 1);
+            if (isMalus(row) && row.value < row.max) {
+                return;
+            }
             session.sink = round2(Math.min(config.overCap,
                                            session.sink + (density - weight)));
         }
 
+        function lossFloor(row) {
+            if (isMalus(row)) {
+                return row.value > row.max ? row.max : Math.min(row.min || 0, row.max);
+            }
+            return row.exo ? 0 : (row.min || 0);
+        }
+
+        // A malus pays for what is past its best roll; within its natural
+        // range it only gives way once no other line has anything left.
         function lossPool(excludeIndex) {
             var exoLines = [];
             var overLines = [];
             var normalLines = [];
+            var malusLines = [];
             session.rows.forEach(function(row, index) {
-                if (index === excludeIndex || row.value <= 0 || !statInfo(row.key)) {
+                if (index === excludeIndex || !statInfo(row.key)) {
+                    return;
+                }
+                if (isMalus(row) && row.value <= row.max) {
+                    if (row.value > lossFloor(row)) {
+                        malusLines.push(index);
+                    }
+                    return;
+                }
+                if (row.value <= 0 && !isMalus(row)) {
                     return;
                 }
                 if (row.exo) {
@@ -1640,18 +1813,29 @@
                 }
             });
             return exoLines.length ? exoLines
-                 : (overLines.length ? overLines : normalLines);
+                 : (overLines.length ? overLines
+                 : (normalLines.length ? normalLines : malusLines));
+        }
+
+        function lastPointWeight(index) {
+            var row = session.rows[index];
+            return weightBetween(row, row.value - 1, row.value);
         }
 
         function pointsThatFit(index, weight) {
-            return Math.floor((weight + 0.001) / statInfo(session.rows[index].key).density);
+            var row = session.rows[index];
+            var last = lastPointWeight(index);
+            if (!isMalus(row)) {
+                return Math.floor((weight + 0.001) / last);
+            }
+            return weight + 0.001 < last
+                ? 0 : 1 + Math.floor((weight - last + 0.001) / statInfo(row.key).malus);
         }
 
         function pointsAboveMin(index, weight) {
             var row = session.rows[index];
-            var floor = row.exo ? 0 : (row.min || 0);
             return Math.max(0, Math.min(pointsThatFit(index, weight),
-                                        row.value - floor));
+                                        row.value - lossFloor(row)));
         }
 
         // Any line the rune reaches can take the loss, not the heaviest one
@@ -1673,8 +1857,7 @@
 
         function lightest(pool) {
             return pool.reduce(function(best, index) {
-                return statInfo(session.rows[index].key).density
-                       < statInfo(session.rows[best].key).density ? index : best;
+                return lastPointWeight(index) < lastPointWeight(best) ? index : best;
             }, pool[0]);
         }
 
@@ -1685,8 +1868,8 @@
                 return pool;
             }
             var reachable = pool.filter(function(index) {
-                var info = statInfo(session.rows[index].key);
-                return info && info.density <= runeWeight;
+                return statInfo(session.rows[index].key)
+                       && lastPointWeight(index) <= runeWeight;
             });
             return reachable.length ? reachable : pool;
         }
@@ -1701,10 +1884,10 @@
             if (noStat && session.noStat && session.noStat[key]) {
                 return;
             }
-            var rowIndex = noStat ? -1 : findOrCreateSessionRow(key);
-            if (!noStat && wouldExceedCap(session.rows[rowIndex], tier)) {
-                simChanceSpan.textContent =
-                    t.verdict_cap.replace('%s', statInfo(key).name);
+            var line = session.rows.filter(function(row) { return row.key === key; })[0]
+                    || {key: key, value: 0, max: 0, exo: true};
+            if (!noStat && wouldExceedCap(line, tier)) {
+                simChanceSpan.textContent = capText(line);
                 simChanceSpan.className = 'fm-bad';
                 return;
             }
@@ -1715,6 +1898,7 @@
             }
             simChanceSpan.className = 'small-explain';
             pushUndo();
+            var rowIndex = noStat ? -1 : findOrCreateSessionRow(key);
             // A rune with no line behaves like one thrown on an empty stat:
             // there is no accumulated weight on it to fight against.
             var row = noStat ? {key: key, value: 0, max: 0, exo: false}
@@ -1735,13 +1919,13 @@
                 if (noStat) {
                     markNoStat(key);
                 } else {
-                    row.value += tier.bonus;
+                    row.value = landedValue(row, tier);
                 }
             } else if (outcome === 'sn') {
                 if (noStat) {
                     markNoStat(key);
                 } else {
-                    row.value += tier.bonus;
+                    row.value = landedValue(row, tier);
                 }
                 if (!realMode) {
                     applyLoss(tier.weight, rowIndex, lost, tier.weight);
@@ -1766,6 +1950,7 @@
             }
             saveSession();
             renderSession();
+            sayThrow(session.history[0]);
         }
 
         function markNoStat(key) {
@@ -1780,10 +1965,15 @@
             var best = null;
             config.statOrder.forEach(function(key) {
                 var info = statInfo(key);
-                if (!info || !info.tiers.length) {
+                var row = session.rows.filter(function(line) { return line.key === key; })[0]
+                        || {key: key, value: 0, max: 0, exo: true};
+                if (!info || !info.tiers.length || row.sacrifice) {
                     return;
                 }
                 info.tiers.forEach(function(tier) {
+                    if (wouldExceedCap(row, tier)) {
+                        return;
+                    }
                     if (!best || tier.weight < best.tier.weight ||
                             (tier.weight === best.tier.weight &&
                              tier.bonus < best.tier.bonus)) {
@@ -1844,32 +2034,45 @@
             }
             var maxRoll = row.exo ? 0 : row.max;
             function passAt(value, tier) {
-                var probe = {key: row.key, value: value, max: row.max,
-                             min: row.min, exo: row.exo};
-                var c = chancesFor(probe, tier, (value - row.value) * info.density);
+                var c = chancesFor(probeAt(value), tier, weightBetween(row, row.value, value));
                 return c.sc + c.sn;
             }
             function wastesSink(value, tier) {
-                return value + tier.bonus > maxRoll
+                return landedValue(probeAt(value), tier) > maxRoll
                        && tier.weight > session.sink + 0.001;
             }
-            var memo = {};
-            function plan(value) {
-                if (value >= row.target - 0.001) {
-                    return {odds: 1, tier: null};
-                }
-                if (memo[value]) {
-                    return memo[value];
-                }
-                memo[value] = {odds: 0, tier: null};
-                var best = {odds: 0, tier: null};
+            // The values the runes can reach, planned from the target down.
+            var goal = Math.min(row.target, row.value + 20000);
+            var plans = {};
+            var values = [row.value];
+            plans[row.value] = {odds: 0, tier: null};
+            function probeAt(value) {
+                return {key: row.key, value: value, max: row.max,
+                        min: row.min, exo: row.exo};
+            }
+            function eachLanding(value, visit) {
+                var probe = probeAt(value);
                 legal.forEach(function(tier) {
-                    var probe = {key: row.key, value: value, max: row.max,
-                                 min: row.min, exo: row.exo};
-                    if (wouldExceedCap(probe, tier)) {
-                        return;
+                    if (!wouldExceedCap(probe, tier)) {
+                        visit(tier, landedValue(probe, tier));
                     }
-                    var odds = passAt(value, tier) * plan(value + tier.bonus).odds;
+                });
+            }
+            function follow(tier, landed) {
+                if (landed < goal - 0.001 && !plans[landed]) {
+                    plans[landed] = {odds: 0, tier: null};
+                    values.push(landed);
+                }
+            }
+            for (var i = 0; i < values.length; i++) {
+                eachLanding(values[i], follow);
+            }
+            values.sort(function(a, b) { return b - a; });
+            values.forEach(function(value) {
+                var best = plans[value];
+                eachLanding(value, function(tier, landed) {
+                    var after = landed < goal - 0.001 ? plans[landed].odds : 1;
+                    var odds = passAt(value, tier) * after;
                     if (odds > best.odds + 0.0001) {
                         best = {odds: odds, tier: tier};
                         return;
@@ -1889,10 +2092,9 @@
                         best = {odds: odds, tier: tier};
                     }
                 });
-                memo[value] = best;
-                return best;
-            }
-            var chosen = plan(row.value).tier;
+                plans[value] = best;
+            });
+            var chosen = plans[row.value].tier;
             if (!chosen) {
                 // Nothing reaches the target: throw whatever lands best now.
                 chosen = legal.slice().sort(function(a, b) {
@@ -1912,6 +2114,10 @@
                     heavy: info.density >= 51 || isOnePercentThrow(row, chosen)};
         }
 
+        function sacrificeLeft(row) {
+            return Math.max(0, row.value - (isMalus(row) ? row.max : 0));
+        }
+
         function suggestThrow() {
             if (!session || session.locked) {
                 return null;
@@ -1919,7 +2125,7 @@
             // Sacrifice is now explicit (a per-line choice), never inferred from
             // a lowered target: the target is a minimum the player wants to keep.
             for (var i = 0; i < session.rows.length; i++) {
-                if (session.rows[i].sacrifice && session.rows[i].value > 0) {
+                if (session.rows[i].sacrifice && sacrificeLeft(session.rows[i]) > 0) {
                     return smallestRune();
                 }
             }
@@ -1960,6 +2166,7 @@
         }
 
         function refreshRuneSelect(preferred) {
+            var chosen = preferred ? '' : simRuneSelect.value;
             simRuneSelect.innerHTML = '';
             config.statOrder.forEach(function(key) {
                 var info = statInfo(key);
@@ -2000,6 +2207,11 @@
                 });
                 simRuneSelect.appendChild(other);
             }
+            Array.prototype.forEach.call(simRuneSelect.options, function(option) {
+                if (chosen && option.value === chosen) {
+                    option.selected = true;
+                }
+            });
             updateChanceDisplay();
         }
 
@@ -2023,7 +2235,7 @@
             if (parts[0] === 'nostat') {
                 var rune = noStatRune(parts[1]);
                 return rune ? {key: rune.key, noStat: true,
-                               tier: {name: rune.name, bonus: 0,
+                               tier: {key: rune.key, name: rune.name, bonus: 0,
                                       weight: rune.weight}}
                             : null;
             }
@@ -2055,8 +2267,7 @@
             var row = rowIndex !== -1 ? session.rows[rowIndex]
                     : {key: selected.key, value: 0, max: 0, exo: true};
             if (wouldExceedCap(row, selected.tier)) {
-                simChanceSpan.textContent =
-                    t.verdict_cap.replace('%s', statInfo(selected.key).name);
+                simChanceSpan.textContent = capText(row);
                 simChanceSpan.className = 'fm-bad';
                 return;
             }
@@ -2070,14 +2281,14 @@
             function code(label) {
                 return (label || '').split(' - ')[0];
             }
-            simChanceSpan.textContent = t.sim_chance + ': ~' + passPercent + '%'
+            simChanceSpan.textContent = t.sim_chance + ' ~' + passPercent + '%'
                 + ' (' + code(t.sim_sc) + ' ' + Math.round(chances.sc * 100) + '%'
                 + ' · ' + code(t.sim_sn) + ' ' + Math.round(chances.sn * 100) + '%'
                 + ' · ' + code(t.sim_ec) + ' ' + Math.round(chances.ec * 100) + '%)';
         }
 
         function formatKamas(value) {
-            return Math.round(value).toLocaleString(document.documentElement.lang || undefined);
+            return (window.groupedFigure || String)(Math.round(value));
         }
 
         function renderProfit() {
@@ -2098,14 +2309,14 @@
                 [t.sim_total_cost, formatKamas(totalCost), '']
             ].forEach(function(entry) {
                 var line = document.createElement('div');
-                line.textContent = entry[0] + ': ' + entry[1];
+                line.textContent = entry[0] + ' ' + entry[1];
                 profitLinesDiv.appendChild(line);
             });
             if (session.salePrice || session.salePrice === 0) {
                 var profit = session.salePrice - totalCost;
                 var line = document.createElement('div');
                 var label = document.createElement('span');
-                label.textContent = t.sim_profit + ': ';
+                label.textContent = t.sim_profit + ' ';
                 var value = document.createElement('span');
                 value.textContent = (profit >= 0 ? '+' : '') + formatKamas(profit);
                 value.className = profit >= 0 ? 'fm-ok' : 'fm-bad';
@@ -2165,7 +2376,18 @@
                     }
                 }
                 if (session && !session.locked && blocked === null) {
-                    opt.onclick = function() { applyTranscendence(r, entry.label); };
+                    opt.tabIndex = 0;
+                    opt.setAttribute('role', 'button');
+                    opt.onclick = function() {
+                        applyTranscendence(r, entry.label);
+                        simUndoBtn.focus();
+                    };
+                    opt.onkeydown = function(event) {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            opt.onclick();
+                        }
+                    };
                 } else {
                     if (!suggested || (session && session.locked)) {
                         opt.style.opacity = '0.5';
@@ -2199,7 +2421,7 @@
             var current = 0;
             session.rows.forEach(function(row) {
                 if (row.key === rune.stat_key) {
-                    current = row.value;
+                    current = isMalus(row) ? 0 : row.value;
                 }
             });
             var statWeight = info ? current * info.density : 0;
@@ -2239,7 +2461,7 @@
                     target: 0, exo: true});
                 idx = session.rows.length - 1;
             }
-            session.rows[idx].value += rune.bonus;
+            session.rows[idx].value = landedValue(session.rows[idx], rune);
             session.locked = true;
             // The id as well: the session outlives a language change, so a stored name could come back in another language.
             session.transRune = {id: rune.id, name: rune.name,
@@ -2326,24 +2548,28 @@
             simMeters.innerHTML = '';
             var sinkMeter = document.createElement('div');
             var sinkLabel = document.createElement('span');
-            sinkLabel.textContent = t.sim_sink + ': ';
+            sinkLabel.textContent = t.sim_sink + ' ';
             var sinkInput = document.createElement('input');
             sinkInput.type = 'number';
             sinkInput.step = '0.25';
             sinkInput.min = '0';
+            sinkInput.setAttribute('aria-label', t.sim_sink);
             sinkInput.className = 'pretty-input fm-input';
             sinkInput.value = session.sink;
             sinkInput.addEventListener('change', function() {
                 var value = parseFloat(sinkInput.value);
                 session.sink = isNaN(value) || value < 0 ? 0 : round2(value);
                 saveSession();
+                renderStop();
+                renderSuggestion();
+                updateChanceDisplay();
             });
             sinkMeter.appendChild(sinkLabel);
             sinkMeter.appendChild(sinkInput);
             simMeters.appendChild(sinkMeter);
 
             var throwsMeter = document.createElement('div');
-            throwsMeter.textContent = t.sim_throws + ': ';
+            throwsMeter.textContent = t.sim_throws + ' ';
             var throwsValue = document.createElement('span');
             throwsValue.className = 'fm-sim-meter-value';
             throwsValue.textContent = session.throws;
@@ -2361,7 +2587,7 @@
                     return sum + entry.predicted;
                 }, 0) / counted.length;
                 var measured = document.createElement('div');
-                measured.textContent = t.sim_criticals + ': ';
+                measured.textContent = t.sim_criticals + ' ';
                 var measuredValue = document.createElement('span');
                 measuredValue.className = 'fm-sim-meter-value';
                 measuredValue.textContent =
@@ -2377,18 +2603,7 @@
                     return {key: row.key, value: row.value, max: row.max};
                 }));
 
-            // Empty sink while over/exo weight sits on the item: every next
-            // failure eats placed stats, so shout STOP.
-            var placedOverWeight = 0;
-            session.rows.forEach(function(row) {
-                var info = statInfo(row.key);
-                if (info) {
-                    placedOverWeight +=
-                        Math.max(0, row.value - (row.exo ? 0 : row.max)) * info.density;
-                }
-            });
-            document.getElementById('fm-sim-stop').style.display =
-                (session.sink < 1 && placedOverWeight > 0) ? 'block' : 'none';
+            renderStop();
 
             var focusedField = document.activeElement;
             var refocus = null;
@@ -2397,20 +2612,12 @@
                 refocus = {row: focusedField.dataset.fmRow, field: focusedField.dataset.fmField};
             }
             simRowsBody.innerHTML = '';
-            var anyTarget = false;
-            var allReached = true;
             session.rows.forEach(function(row, rowIndex) {
                 // The target is a MINIMUM (floor): the suggestion only ever
                 // raises a stat toward it. Sacrifice is a separate, explicit
                 // per-line choice (row.sacrifice).
                 var remaining = Math.max(0, row.target - row.value);
                 var reached = remaining <= 0;
-                if (row.target > row.start || row.sacrifice) {
-                    anyTarget = true;
-                }
-                if (!reached || (row.sacrifice && row.value > 0)) {
-                    allReached = false;
-                }
                 var tr = document.createElement('tr');
 
                 var statTd = document.createElement('td');
@@ -2437,10 +2644,11 @@
                     nowInput.dataset.fmRow = rowIndex;
                     nowInput.dataset.fmField = 'value';
                     nowInput.value = row.value;
+                    nowInput.setAttribute('aria-label', row.name + ', ' + t.sim_now);
                     nowInput.addEventListener('change', function() {
                         var parsed = parseInt(nowInput.value, 10);
                         pushUndo();
-                        row.value = isNaN(parsed) ? 0 : parsed;
+                        row.value = isNaN(parsed) ? 0 : (isMalus(row) ? Math.min(0, parsed) : parsed);
                         saveSession();
                         setTimeout(renderSession, 0);
                     });
@@ -2463,9 +2671,10 @@
                     targetInput.dataset.fmRow = rowIndex;
                     targetInput.dataset.fmField = 'target';
                     targetInput.value = row.target;
+                    targetInput.setAttribute('aria-label', row.name + ', ' + t.sim_target);
                     targetInput.addEventListener('change', function() {
                         var parsed = parseInt(targetInput.value, 10);
-                        pushUndo();
+                        pushUndo(true);
                         row.target = isNaN(parsed) ? 0 : parsed;
                         saveSession();
                         setTimeout(renderSession, 0);
@@ -2473,16 +2682,20 @@
                     targetTd.appendChild(targetInput);
                 } else {
                     var targetText = document.createElement('span');
-                    targetText.textContent = row.target > 0 ? row.target : '-';
+                    targetText.textContent = row.target > 0 || isMalus(row) ? row.target : '-';
                     targetTd.appendChild(targetText);
                 }
-                if (row.value > 0) {
+                if (sacrificeLeft(row) > 0) {
                     var sacBtn = document.createElement('button');
                     sacBtn.type = 'button';
                     sacBtn.className = 'button-thin fm-sac-btn'
                         + (row.sacrifice ? ' fm-active' : '');
                     sacBtn.innerHTML = '<span class="fm-ico fm-ico-cut" aria-hidden="true"></span>';
                     sacBtn.title = t.sim_sacrifice;
+                    sacBtn.setAttribute('aria-label', row.name + ', ' + t.sim_sacrifice);
+                    sacBtn.setAttribute('aria-pressed', row.sacrifice ? 'true' : 'false');
+                    sacBtn.dataset.fmRow = rowIndex;
+                    sacBtn.dataset.fmField = 'sacrifice';
                     sacBtn.onclick = function() {
                         row.sacrifice = !row.sacrifice;
                         saveSession();
@@ -2493,8 +2706,8 @@
                 tr.appendChild(targetTd);
 
                 var remainingTd = document.createElement('td');
-                if (row.sacrifice && row.value > 0) {
-                    remainingTd.innerHTML = row.value + ' <span class="fm-ico fm-ico-cut" aria-hidden="true"></span>';
+                if (row.sacrifice && sacrificeLeft(row) > 0) {
+                    remainingTd.innerHTML = sacrificeLeft(row) + ' <span class="fm-ico fm-ico-cut" aria-hidden="true"></span>';
                     remainingTd.className = 'fm-warn';
                 } else if (reached) {
                     remainingTd.innerHTML = '<span class="fm-ico fm-ico-check" aria-hidden="true"></span>';
@@ -2508,7 +2721,7 @@
             });
 
             if (refocus) {
-                var refocused = simRowsBody.querySelector('input[data-fm-row="'
+                var refocused = simRowsBody.querySelector('[data-fm-row="'
                     + refocus.row + '"][data-fm-field="' + refocus.field + '"]');
                 if (refocused) {
                     refocused.focus();
@@ -2534,58 +2747,11 @@
                 simRowsBody.appendChild(line);
             });
 
-            var suggestion = suggestThrow();
-            simSuggestionDiv.innerHTML = '';
-            if (session.locked) {
-                // Transcended: smithmagic is locked, no further suggestions.
-            } else if (!anyTarget) {
-                simSuggestionDiv.textContent = '{{ t.sim_no_target|escapejs }}';
-            } else if (allReached) {
-                var done = document.createElement('span');
-                done.className = 'fm-ok fm-sim-done';
-                done.textContent = t.sim_done;
-                simSuggestionDiv.appendChild(done);
-                // Goals met but sink remains: it can still buy free stats.
-                var bonus = session.sink >= 1 ? suggestImprovement(0) : null;
-                if (bonus) {
-                    var bonusLine = document.createElement('div');
-                    bonusLine.className = 'small-explain';
-                    bonusLine.textContent =
-                        t.sim_improve_done.replace('%s', bonus.tier.name);
-                    simSuggestionDiv.appendChild(bonusLine);
-                    suggestion = bonus;
-                }
-            } else if (suggestion && suggestion.improvement) {
-                simSuggestionDiv.textContent =
-                    t.sim_suggested + ': ' + suggestion.tier.name +
-                    ' (' + suggestion.name + '), ' + t.sim_improve;
-            } else if (suggestion && suggestion.sacrifice) {
-                simSuggestionDiv.textContent =
-                    t.sim_suggested + ': ' + suggestion.tier.name +
-                    ', ' + t.sim_sacrifice;
-            } else if (suggestion) {
-                simSuggestionDiv.textContent =
-                    t.sim_suggested + ': ' + suggestion.tier.name +
-                    ' (' + suggestion.name + ')';
-                // Placing over/exo weight with an empty sink: nudge toward
-                // sacrificing an expendable stat first.
-                var suggestedRow = null;
-                session.rows.forEach(function(row) {
-                    if (row.key === suggestion.key) {
-                        suggestedRow = row;
-                    }
-                });
-                if (suggestedRow &&
-                        overWeightAfter(suggestedRow, suggestion.tier) > 0 &&
-                        session.sink < suggestion.tier.weight) {
-                    var hint = document.createElement('div');
-                    hint.className = 'small-explain fm-warn';
-                    hint.textContent = t.sim_sacrifice_hint;
-                    simSuggestionDiv.appendChild(hint);
-                }
-            }
-            refreshRuneSelect(suggestion);
+            refreshRuneSelect(renderSuggestion());
             if (simThrowBtn) { simThrowBtn.disabled = !!session.locked; }
+            ['sc', 'sn', 'ec'].forEach(function(outcome) {
+                document.getElementById('fm-sim-record-' + outcome).disabled = !!session.locked;
+            });
             if (simRuneSelect) { simRuneSelect.disabled = !!session.locked; }
             renderTranscendence();
 
@@ -2607,6 +2773,7 @@
                     priceInput.min = '0';
                     priceInput.className = 'pretty-input';
                     priceInput.placeholder = t.sim_unit_price;
+                    priceInput.setAttribute('aria-label', runeNameOf(name) + ', ' + t.sim_unit_price);
                     var price = session.runePrices[name];
                     priceInput.value = (price || price === 0) ? price : '';
                     priceInput.addEventListener('input', function() {
@@ -2637,16 +2804,96 @@
                 badge.className = 'fm-sim-h-' + entry.outcome;
                 badge.textContent = '[' + entry.outcome.toUpperCase() + '] ';
                 line.appendChild(badge);
-                var text = runeNameOf(entry.rune);
-                if (entry.lost && entry.lost.length) {
-                    text += ': ' + entry.lost.map(function(loss) {
-                        return '-' + loss.points + ' ' + loss.name;
-                    }).join(', ');
-                }
-                text += ' (' + t.sim_sink_gain + ' ' + formatWeight(entry.sink) + ')';
-                line.appendChild(document.createTextNode(text));
+                line.appendChild(document.createTextNode(historyText(entry)));
                 simHistoryDiv.appendChild(line);
             });
+        }
+
+        function historyText(entry) {
+            var text = runeNameOf(entry.rune);
+            if (entry.lost && entry.lost.length) {
+                text = t.label.replace('%s', text) + ' ' + entry.lost.map(function(loss) {
+                    return '-' + loss.points + ' ' + (statInfo(loss.key) || loss).name;
+                }).join(', ');
+            }
+            return text + ' (' + t.sim_sink_gain + ' ' + formatWeight(entry.sink) + ')';
+        }
+
+        function sayThrow(entry) {
+            var said = document.getElementById('fm-sim-said');
+            var text = t['sim_' + entry.outcome] + ', ' + historyText(entry);
+            said.textContent = said.textContent === text ? text + '\u00a0' : text;
+        }
+
+        function renderStop() {
+            // Empty sink while over/exo weight sits on the item: every next
+            // failure eats placed stats, so shout STOP.
+            var placedOverWeight = 0;
+            session.rows.forEach(function(row) {
+                placedOverWeight += overWeightAt(row, row.value);
+            });
+            document.getElementById('fm-sim-stop').style.display =
+                (!session.locked && session.sink < 1 && placedOverWeight > 0) ? 'block' : 'none';
+        }
+
+        function renderSuggestion() {
+            var anyTarget = session.rows.some(function(row) {
+                return row.target > row.start || row.target > row.value || row.sacrifice;
+            });
+            var allReached = session.rows.every(function(row) {
+                return row.target <= row.value && !(row.sacrifice && sacrificeLeft(row) > 0);
+            });
+            var suggestion = suggestThrow();
+            simSuggestionDiv.innerHTML = '';
+            if (session.locked) {
+                // Transcended: smithmagic is locked, no further suggestions.
+            } else if (!anyTarget) {
+                simSuggestionDiv.textContent = '{{ t.sim_no_target|escapejs }}';
+            } else if (allReached) {
+                var done = document.createElement('span');
+                done.className = 'fm-ok fm-sim-done';
+                done.textContent = t.sim_done;
+                simSuggestionDiv.appendChild(done);
+                // Goals met but sink remains: it can still buy free stats.
+                var bonus = session.sink >= 1 ? suggestImprovement(0) : null;
+                if (bonus) {
+                    var bonusLine = document.createElement('div');
+                    bonusLine.className = 'small-explain';
+                    bonusLine.textContent =
+                        t.sim_improve_done.replace('%s', bonus.tier.name);
+                    simSuggestionDiv.appendChild(bonusLine);
+                    suggestion = bonus;
+                }
+            } else if (suggestion && suggestion.improvement) {
+                simSuggestionDiv.textContent =
+                    t.sim_suggested + ' ' + suggestion.tier.name +
+                    ' (' + suggestion.name + '), ' + t.sim_improve;
+            } else if (suggestion && suggestion.sacrifice) {
+                simSuggestionDiv.textContent =
+                    t.sim_suggested + ' ' + suggestion.tier.name +
+                    ', ' + t.sim_sacrifice;
+            } else if (suggestion) {
+                simSuggestionDiv.textContent =
+                    t.sim_suggested + ' ' + suggestion.tier.name +
+                    ' (' + suggestion.name + ')';
+                // Placing over/exo weight with an empty sink: nudge toward
+                // sacrificing an expendable stat first.
+                var suggestedRow = null;
+                session.rows.forEach(function(row) {
+                    if (row.key === suggestion.key) {
+                        suggestedRow = row;
+                    }
+                });
+                if (suggestedRow &&
+                        overWeightAfter(suggestedRow, suggestion.tier) > 0 &&
+                        session.sink < suggestion.tier.weight) {
+                    var hint = document.createElement('div');
+                    hint.className = 'small-explain fm-warn';
+                    hint.textContent = t.sim_sacrifice_hint;
+                    simSuggestionDiv.appendChild(hint);
+                }
+            }
+            return suggestion;
         }
 
         simStartBtn.addEventListener('click', function() {
@@ -2658,19 +2905,21 @@
 
         simResetBtn.addEventListener('click', function() {
             clearSavedSession();
+            undoStack = session ? [{session: JSON.stringify(session), whole: true}] : [];
             session = null;
-            undoStack = [];
             simPanel.style.display = 'none';
             simResetBtn.style.display = 'none';
-            simUndoBtn.style.display = 'none';
+            simUndoBtn.style.display = undoStack.length ? 'inline-block' : 'none';
+            simUndoBtn.focus();
         });
 
         simUndoBtn.addEventListener('click', function() {
             if (!undoStack.length) {
                 return;
             }
-            session = JSON.parse(undoStack.pop());
+            undoLast();
             saveSession();
+            simPanel.style.display = 'block';
             renderSession();
         });
 
@@ -2706,6 +2955,12 @@
 
         simRuneSelect.addEventListener('change', updateChanceDisplay);
 
+        window.addEventListener('storage', function(event) {
+            if (currentItem && event.key === storageKey()) {
+                initSimForItem();
+            }
+        });
+
         /* ---------------- Save to inventory (logged-in users) ---------------- */
 
         var invFoldersLoaded = false;
@@ -2731,7 +2986,7 @@
                         if (!row.editable || row.current === savedRolls[row.key]) {
                             return;
                         }
-                        if (row.current > 0) {
+                        if (row.current > 0 || (row.current === 0 && row.max > 0) || isMalus(row)) {
                             stats[row.key] = row.current;
                         } else {
                             delete stats[row.key];
@@ -2757,7 +3012,7 @@
                         }
                     });
                     session.rows.forEach(function(row) {
-                        if (row.value > 0) {
+                        if (row.value > 0 || row.max > 0 || isMalus(row)) {
                             stats[row.key] = row.value;
                         }
                     });

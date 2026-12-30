@@ -23,8 +23,6 @@ NAVIGATEUR = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
 
 
 class ATranslationSetAgreesWithItselfTests(TestCase):
-    """One page, one set, and every member of the set says the same thing."""
-
     def _html(self, chemin):
         reponse = self.client.get(chemin, HTTP_ACCEPT_LANGUAGE='en',
                                   HTTP_USER_AGENT=NAVIGATEUR)

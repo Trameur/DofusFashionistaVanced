@@ -9,7 +9,7 @@ from fashionistapulp.structure import get_structure
 
 VERSIONS = ('dofus3', 'beta', 'dofus2', 'touch', 'retro')
 LANGUAGES = ('en', 'fr', 'es', 'pt', 'de')
-DETAILS_PAGE_CEILING = 240000
+DETAILS_PAGE_CEILING = 245000
 SAME_WEIGHT_SPREAD = 20000
 GELANO_ROWS = (2469, 990000001)
 

@@ -16,6 +16,7 @@ from django.http import JsonResponse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from chardata.middleware import account_vanished
 from chardata.models import BuildTag, Char
 from chardata.served_versions import is_served
 
@@ -67,7 +68,9 @@ def add_tag(request, char_id):
         return JsonResponse({'error': _('Invalid tag')}, status=400)
     try:
         tag = BuildTag.objects.create(char=char, name=key, display_name=display)
-    except IntegrityError:
+    except IntegrityError as error:
+        if account_vanished(request, error):
+            raise
         return JsonResponse({'error': _('Tag already on this build')}, status=400)
     return JsonResponse({'success': True, 'tag': _serialize(tag)})
 

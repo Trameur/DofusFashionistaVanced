@@ -50,7 +50,7 @@ def _unrounded():
 
 
 def _numbers(text):
-    return [int(digits) for digits in re.findall(r'\d+', text)]
+    return [int(digits.replace(',', '')) for digits in re.findall(r'\d+(?:,\d{3})*', text)]
 
 
 class AUniformResistanceScalesTheTurnTests(SimpleTestCase):

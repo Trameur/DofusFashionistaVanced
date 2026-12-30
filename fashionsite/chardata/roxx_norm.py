@@ -1,9 +1,5 @@
 # Copyright (C) 2026 The Dofus Fashionista, LGPL (see COPYING.LESSER)
-"""RoxxSolver V1 stuff token: the build link DofusBook and roxxsolver.com read.
-
-encode(norm) and decode(token) work on plain norm fields; the helpers below
-translate them to our classes, stat keys, slots and characteristic points.
-"""
+"""RoxxSolver V1 stuff token, the build link DofusBook and roxxsolver.com read: encode(norm) and decode(token) work on plain norm fields."""
 
 import base64
 import binascii

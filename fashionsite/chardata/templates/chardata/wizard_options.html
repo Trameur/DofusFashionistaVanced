@@ -85,7 +85,7 @@
     <div class="small-explain">{% trans "For the TemporiX servers: shiny hats, capes, amulets, rings, belts, boots and Dofus that monsters drop (each value times 1.5, rounded up, maluses included), the Shield of Infinity at rank 1000, and no AP, MP, Range or summon limit. Forbid the pieces you do not have, as on any build." %}</div>
 </div>
 {% endif %}
-{% if inventory_folders %}
+{% if inventory_folders or inventory_mode == 'only' %}
 <br><br>
 <div class="wizard-div min-stat-name" align="center">
     {% include "chardata/inventory_source.html" %}

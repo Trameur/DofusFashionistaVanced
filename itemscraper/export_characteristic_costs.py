@@ -25,8 +25,7 @@ sys.path.insert(0, os.path.join(_ROOT, 'fashionistapulp'))
 
 OUT_NAME = 'characteristic_costs.json'
 
-# The model stores six upper bounds, one per cost tier, in this order. A tier
-# that does not exist has zero width; None means it runs on forever.
+# The model's six upper bounds, one per cost tier: zero width for a missing tier, None for an endless one
 TIERS = (0.5, 1, 2, 3, 4, 5)
 
 STAT_BY_FIELD = {
@@ -38,7 +37,7 @@ STAT_BY_FIELD = {
     'statsPointsForWisdom': 'wis',
 }
 
-# 1.29 characteristic ids: the Iop's cheap stat is b10, the Feca's is b15.
+# 1.29 characteristic ids
 STAT_BY_RETRO_KEY = {'b10': 'str', 'b11': 'vit', 'b12': 'wis',
                      'b13': 'cha', 'b14': 'agi', 'b15': 'int'}
 
@@ -48,16 +47,11 @@ RETRO_CLASS_BY_ID = {
     11: 'Sacrier', 12: 'Pandawa',
 }
 
-# Every class shares one table here, so it is stored once.
 SHARED = '*'
 
 
 def bounds(rows):
-    """The game's [cost, floor] rows as the six upper bounds the model wants.
-
-    A three wide row is [gain, cost, floor]: the Sacrier's vitality, one
-    capital point for two, the model's 0.5 tier.
-    """
+    """Six upper bounds from [cost, floor] rows, or [gain, cost, floor] where one point gives several."""
     by_cost = {}
     for row in rows:
         if len(row) == 3:
@@ -88,10 +82,7 @@ def _unity_rows(field):
 
 
 def from_breeds(path):
-    """A modern or Dofus 2 breeds.json -> {stat: bounds}, one shared table.
-
-    Rows come as [floor, cost] here, the other way round from Retro.
-    """
+    """{stat: bounds} of a breeds.json, one shared table; its rows are [floor, cost], unlike Retro's."""
     with open(path, encoding='utf-8') as fh:
         data = json.load(fh)
     if isinstance(data, dict) and 'references' in data:
@@ -116,7 +107,7 @@ def from_breeds(path):
 
 
 def from_retro(path):
-    """Retro charges each class differently, so every class is written out."""
+    """{class: {stat: bounds}}: Retro charges each class differently."""
     with open(path, encoding='utf-8') as fh:
         classes = json.load(fh)['G']
     tables = {}

@@ -47,7 +47,7 @@ class ARepeatedHitTests(SimpleTestCase):
                 conn.close()
             found = 0
             for spell, times in ((DRYING_OUT, 2), (SYRUPY_MUD, 2), (LILGREY, 1), (DINGOBALL, 1),
-                                 (INTERLUDE, 1), (HYRKULEAN_BLOW, 1)):
+                                 (INTERLUDE, 2), (HYRKULEAN_BLOW, 1)):
                 if (spell, 1) not in rows:
                     continue
                 found += 1

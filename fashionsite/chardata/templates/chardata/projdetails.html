@@ -694,7 +694,10 @@ function setupCheckboxes() {
     var checkboxOmni = $("#check_omni");
     var checkboxesElement = $("#check_str").add("#check_int").add("#check_cha").add("#check_agi");
     checkboxOmni.change(function() {
-        checkboxesElement.prop('checked', checkboxOmni.prop('checked'));
+        var all = checkboxOmni.prop('checked');
+        if (all || !checkboxesElement.not(':checked').length) {
+            checkboxesElement.prop('checked', all);
+        }
     });
     checkboxesElement.change(function() {
         if (!$(this).prop('checked')) {
@@ -946,7 +949,7 @@ $(document).ready(function() {
         });
     }
     
-    // Without a character name this field was a space and a level; the class name takes its place.
+    // Without a character name, the class name takes its place.
     function proposedProjectName() {
         var perso = $("#input-char-name").val() || "";
         var classe = $("#select-char-class option:selected").text() || "";

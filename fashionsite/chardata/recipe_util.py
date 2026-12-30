@@ -10,7 +10,7 @@
 import logging
 import sqlite3
 
-from chardata.encyclopedia_view import _ingredient_icon_url, _recipe_lookups
+from chardata.encyclopedia_view import _ingredient_icon_url, _normalized_text, _recipe_lookups
 from chardata.item_sources import get_source_ankama_ids
 from chardata.official_site import get_item_link, get_resource_link
 from fashionistapulp.fashionista_config import get_items_db_path
@@ -130,7 +130,7 @@ def aggregate_ingredients(item_quantities, language, game_version='dofus3',
             conn.close()
 
     ingredients = sorted((totals[key] for key in order),
-                         key=lambda entry: (entry['name'] or '').lower())
+                         key=lambda entry: _normalized_text(entry['name']))
     return {
         'ingredients': ingredients,
         'items_with_recipe': items_with_recipe,
@@ -250,7 +250,7 @@ def workshop_breakdown(item_quantities, language, game_version='dofus3',
         items[item_id] = item_rows
 
     resources = sorted((totals[key] for key in order),
-                       key=lambda entry: (entry['name'] or '').lower())
+                       key=lambda entry: _normalized_text(entry['name']))
     return {
         'items': items,
         'resources': resources,

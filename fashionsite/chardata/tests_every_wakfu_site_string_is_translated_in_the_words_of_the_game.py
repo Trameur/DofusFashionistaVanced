@@ -245,7 +245,7 @@ class EveryWakfuSiteStringIsTranslatedInTheWordsOfTheGameTests(SimpleTestCase):
     def test_a_figure_takes_the_marks_of_the_readers_language(self):
         for language, thousands, decimals in (
                 ('en', '12,345', '1,234.5'), ('fr', '12\u202f345', '1\u202f234,5'),
-                ('es', '12.345', '1.234,5'), ('pt', '12.345', '1.234,5'),
+                ('es', '12\xa0345', '1\xa0234,5'), ('pt', '12.345', '1.234,5'),
                 ('de', '12.345', '1.234,5')):
             with translation.override(language):
                 self.assertEqual([thousands, decimals, '-461', ''],

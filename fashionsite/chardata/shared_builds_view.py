@@ -43,7 +43,8 @@ from chardata.version_compat import class_exists_in_version
 from chardata.pagination import pagination_items
 from chardata.proof import stated_proof
 from chardata.solution import gap_percent
-from chardata.url_language import SITE_URL, split_language_prefix
+from chardata.url_language import (SITE_URL, hreflang_alternates, prefixed_page_alternates,
+                                   split_language_prefix)
 from chardata.util import read_solution_stats, safe_int, set_response, version_reverse
 from chardata.encoded_char_id import encode_char_id
 from chardata.model_wrappers import (char_build_label, class_label,
@@ -970,6 +971,11 @@ def _gallery(request, forced_class=None, forced_levels=None):
         from chardata.wakfu_build_options import top_level
         params['roles'] = [{'key': preset, 'label': role_label(preset)} for preset in PRESETS]
         params['top_level'] = top_level(get_structure(game_version))
+    if request.GET:
+        query = '?' + request.GET.urlencode()
+        params['alternate_urls'] = {language: url + query for language, url
+                                    in prefixed_page_alternates(request).items()}
+        params['hreflang_urls'] = hreflang_alternates(request, canonical_url)
     if noindex or not complete:
         params['noindex'] = True
         params['hreflang_urls'] = {}

@@ -2072,7 +2072,7 @@ msgstr "Build-Navigation"
 
 #: .\chardata\templates\chardata\base.html:370
 msgid "Item, set"
-msgstr "Gegenstand, Set"
+msgstr "Suchen"
 
 #: .\chardata\templates\chardata\home.html:60
 msgid "Give your class, your level and what you are after: a mathematical solver goes through every item you allow and builds the best set it can find, usually in a few seconds."
@@ -3934,21 +3934,8 @@ msgid "How does the site choose a weapon?"
 msgstr "Wie wählt die Website eine Waffe aus?"
 
 #: .\chardata\templates\chardata\faq.html:79
-msgid ""
-"If you don’t lock a weapon, the site will disregard the weapon damages and "
-"treat it like any other item, so you don’t always get an option that hits "
-"well. You will usually get a weapon with good attributes to your build, "
-"which tend to hit the element you chose. It is common to get AP weapons that "
-"aren’t really for hitting with. Forbid them and run again to see the next "
-"better option. "
-msgstr ""
-"Wenn du eine Waffe nicht sperrst, ignoriert die Website den Waffenschaden "
-"und behandelt sie wie jeden anderen Gegenstand, sodass du nicht immer eine "
-"Option erhältst, die gut trifft. Normalerweise erhältst du eine Waffe mit "
-"guten Werten für deinen Build, die meist auch im gewählten Element "
-"zuschlägt. Oft bekommst du AP-Waffen, die nicht wirklich zum Zuschlagen "
-"gedacht sind. Verbiete sie und lass die Suche erneut laufen, um die "
-"nächstbessere Option zu sehen."
+msgid "On Dofus 3, if your build plays an element and you don’t lock a weapon, the site looks at what the hits of each weapon would add to your best turn. If there is time left, it searches again with that in mind. On the other versions of Dofus, a weapon is judged on its stats only, like any other item, so you may get an AP weapon that isn’t really for hitting with. If you don’t like the weapon you get, forbid it and run again to see the next best option."
+msgstr "In Dofus 3 schaut die Website, wenn dein Build ein Element spielt und du keine Waffe sperrst, was die Treffer jeder Waffe zu deiner besten Runde beitragen würden. Bleibt noch Zeit, sucht sie damit noch einmal. In den anderen Versionen von Dofus zählt eine Waffe nur mit ihren Werten, wie jeder andere Gegenstand. Du kannst also eine AP-Waffe bekommen, die nicht wirklich zum Zuschlagen gedacht ist. Gefällt dir die Waffe nicht, verbiete sie und lass die Suche erneut laufen, um die nächstbeste Option zu sehen."
 
 #: .\chardata\templates\chardata\faq.html:82
 msgid "Why can I focus on vitality and resists? Doesn't every char need them?"
@@ -6940,7 +6927,7 @@ msgstr "Gegenstand hinzufügen"
 
 #: .\chardata\templates\chardata\workshop.html:44
 msgid "Type an item name (example: Gelano)"
-msgstr "Gegenstandsname (Beispiel: Gelano)"
+msgstr "Gegenstand (z. B. Gelano)"
 
 #: .\chardata\templates\chardata\workshop.html:49
 msgid "Filter by status"
@@ -7405,7 +7392,7 @@ msgstr "Bestes Element"
 
 #: .\chardata\translation_util.py:53
 msgid "project"
-msgstr "Build"
+msgstr "deinem Build"
 
 #: .\chardata\translation_util.py:54
 msgid "Sum of all % Resists except neutral"
@@ -7785,6 +7772,14 @@ msgstr "Du bist offline"
 msgid "Dofus Fashionista needs a connection to optimize builds. Reconnect and try again."
 msgstr "Dofus Fashionista braucht eine Verbindung, um deine Ausrüstung zu optimieren. Stell die Verbindung wieder her und versuch es erneut."
 
+#: chardata/templates/chardata/nomessage.html
+msgid "Our email service is not answering. Go back and send your message again later."
+msgstr "Unser E-Mail-Dienst antwortet nicht. Geh zurück und schick deine Nachricht später noch einmal ab."
+
+#: chardata/templates/chardata/nomessage.html
+msgid "You have sent several messages in the last hour. Your text is kept: go back and send it again later."
+msgstr "Du hast in der letzten Stunde mehrere Nachrichten geschickt. Dein Text bleibt erhalten: Geh zurück und schick ihn später noch einmal ab."
+
 #: .\chardata\templates\chardata\nomessage.html:15
 msgid "Please check that the subject and the message are filled in, and that the captcha is done, then try again."
 msgstr "Prüfe, ob Betreff und Nachricht ausgefüllt sind und das Captcha gelöst ist, und versuch es dann erneut."
@@ -8133,6 +8128,11 @@ msgstr "Die Spieldateien nennen weder die Schlagkraft noch die Schadensboni dies
 #: chardata/duels.py
 msgid "No spell of this grade hits you directly."
 msgstr "Kein Zauber dieses Grades trifft dich direkt."
+
+#: chardata/duels.py
+#, python-format
+msgid "Damage over several turns is counted for one turn only: %(spells)s."
+msgstr "Schaden über mehrere Runden zählt nur für eine Runde: %(spells)s."
 
 #: chardata/duels.py
 msgid "Its strongest turn at average rolls, with every cooldown over and every hit on you. Its summons, buffs, heals and states are not counted."
@@ -10413,6 +10413,16 @@ msgid "Each missed limit becomes what this set reaches. Your other settings stay
 msgstr "Jede verfehlte Grenze wird auf das gesetzt, was dieses Set erreicht. Deine anderen Einstellungen bleiben gleich."
 
 #: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The highest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr "%(name)s: Höchstens %(value)s sind möglich, ohne deine anderen Einstellungen zu ändern."
+
+#: chardata/templates/chardata/infeasible.html
+#, python-format
+msgid "The lowest %(name)s possible is %(value)s, with your other settings unchanged."
+msgstr "%(name)s: Mindestens %(value)s sind unvermeidbar, ohne deine anderen Einstellungen zu ändern."
+
+#: chardata/templates/chardata/infeasible.html
 msgid "Keep this set"
 msgstr "Dieses Set behalten"
 
@@ -10551,8 +10561,8 @@ msgid "No item of this version gives these characteristics. Empty a box to remov
 msgstr "Kein Gegenstand dieser Version gibt diese Eigenschaften. Ein geleertes Feld entfernt seinen Mindestwert."
 
 #: chardata/templates/chardata/weights_minimums_row.html
-msgid "Sum of the elemental damages: 1 Damage adds 1 to each element"
-msgstr "Summe der Elementarschäden: 1 Schaden fügt jedem Element 1 hinzu"
+msgid "1 Damage adds 1 to each element: sum of their weights once you edit one"
+msgstr "1 Schaden fügt jedem Element 1 hinzu: Summe ihrer Gewichte, sobald du eines änderst"
 
 #: chardata/templates/chardata/weights_minimums_row.html
 #, python-format
@@ -10813,6 +10823,9 @@ msgstr "Exo %(stat)s"
 #: chardata/templates/chardata/faq.html
 msgid "On Dofus Retro, every forgeable piece can take one exo, so the build page marks the piece where the optimizer counted each one. Move it to a cheaper piece if you like: any forgeable piece works."
 msgstr "In Dofus Retro kann jedes schmiedbare Teil ein Exo bekommen, deshalb markiert die Build-Seite das Teil, auf dem der Optimierer jedes gezählt hat. Verschieb es ruhig auf ein günstigeres Teil: Jedes schmiedbare Teil geht."
+
+msgid "A piece carries one exo only, AP, MP or Range. Remove the one it has first."
+msgstr "Ein Teil trägt nur ein Exo: AP, BP oder Reichweite. Entferne zuerst das vorhandene."
 
 #: chardata/weapon_forge_text.py
 #, python-format
@@ -11435,6 +11448,10 @@ msgstr "Beschwörung"
 msgctxt "one"
 msgid "Summons"
 msgstr "Beschwörung"
+
+msgctxt "one"
+msgid "Critical Hits"
+msgstr "Kritischer Treffer"
 
 msgctxt "one"
 msgid "Heals"
@@ -13455,8 +13472,11 @@ msgstr "Mastery"
 msgid "Other characteristics"
 msgstr "Weitere Eigenschaften"
 
-msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Undo the change and the set you had comes back as it was."
-msgstr "Teil gewechselt. Runen, Sublimationen, Eigenschaftspunkte und passive Zauber wurden passend dazu neu gewählt. Mach die Änderung rückgängig, und dein voriges Set ist wieder da, wie es war."
+msgid "Piece changed. Runes, sublimations, aptitudes and passives were chosen again around it. Put the previous piece back and the set you had comes back as it was."
+msgstr "Teil gewechselt. Runen, Sublimationen, Eigenschaftspunkte und passive Zauber wurden passend dazu neu gewählt. Leg das vorige Teil wieder an, und dein voriges Set ist wieder da, wie es war."
+
+msgid "Piece added. Runes, sublimations, aptitudes and passives were chosen again around it. Take it off and the set you had comes back as it was."
+msgstr "Teil hinzugefügt. Runen, Sublimationen, Eigenschaftspunkte und passive Zauber wurden passend dazu neu gewählt. Leg es wieder ab, und dein voriges Set ist wieder da, wie es war."
 
 msgid "Piece taken off. Runes, sublimations, aptitudes and passives were chosen again without it. Put it back and the set you had comes back as it was."
 msgstr "Teil abgelegt. Runen, Sublimationen, Eigenschaftspunkte und passive Zauber wurden ohne es neu gewählt. Leg es wieder an, und dein voriges Set ist wieder da, wie es war."
@@ -13522,6 +13542,10 @@ msgstr "Teil festgelegt: Die nächsten Suchen behalten es."
 
 msgid "Nothing was changed: this piece cannot be locked together with the ones you locked before. Unlock one of them first."
 msgstr "Nichts wurde geändert: Dieses Teil lässt sich nicht zusammen mit den schon festgelegten festlegen. Gib zuerst eines davon frei."
+
+#, python-format
+msgid "%(piece)s is only worn with %(other)s: you cannot lock the first and forbid the second."
+msgstr "%(piece)s wird nur zusammen mit %(other)s getragen: Du kannst nicht das erste Teil festlegen und das zweite verbieten."
 
 msgid "Nothing was changed: this character cannot wear this piece as it is."
 msgstr "Nichts wurde geändert: Dieser Charakter kann dieses Teil so nicht tragen."

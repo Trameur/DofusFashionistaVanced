@@ -49,11 +49,10 @@ class APasswordChangeWalk(TestCase):
                          'a refused change altered the password anyway')
 
     def test_guessing_is_throttled(self):
-        """The counters exist because nothing else limited the guessing."""
         answers = [self.change('wrong-%d' % i, NEW) for i in range(15)]
         self.assertIn('too-many', answers,
                       'an unlimited number of passwords can be tried here')
 
     def test_the_throttle_does_not_shut_out_the_owner_first(self):
-        """The half that keeps the other honest: a limit set to zero would pass the test above too."""
+        """A limit of zero would pass the test above."""
         self.assertEqual('ok', self.change(OLD, NEW))

@@ -3,7 +3,7 @@
 import math
 import weakref
 
-from chardata.forgemagie_data import OVER_WEIGHT_CAP, get_fm_stat
+from chardata.forgemagie_data import OVER_WEIGHT_CAP, get_fm_stat, get_malus_ceiling
 from fashionistapulp import dracorune_terms, dracorunes
 from fashionistapulp.model import readable_runes
 
@@ -51,7 +51,10 @@ def smithmagic_limits(structure, item, keys):
     for key in keys:
         over = _over(version, key)
         if over is not None:
-            limits[key] = max(listed.get(key, 0) + over, moved.get(key, 0))
+            best = listed.get(key, 0)
+            limits[key] = max(best + over, moved.get(key, 0))
+            if best < 0:
+                limits[key] = max(limits[key], get_malus_ceiling(version, key, best))
     return limits
 
 

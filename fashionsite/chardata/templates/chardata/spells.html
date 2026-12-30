@@ -96,7 +96,7 @@
         <span class="best-combo-busy" aria-hidden="true"></span>
         <div class="best-combo-head" aria-live="polite" aria-atomic="true">
             <span class="best-combo-title">{% trans "Best combo this turn" %}</span>
-            <span class="best-combo-total">{% if not best_combo.waiting %}{{ best_combo.total }} {% trans "damage" %}{% endif %}</span>
+            <span class="best-combo-total">{% if not best_combo.waiting %}{{ best_combo.total|floatformat:"0g" }} {% trans "damage" %}{% endif %}</span>
             {% if target_version %}<span class="best-combo-raw" hidden></span>{% endif %}
         </div>
         {% if target_version %}
@@ -201,8 +201,8 @@
                     <span class="best-combo-name">{{ cast.name }}</span>
                     {% if cast.limit_mark %}<span class="best-combo-limit-mark" title="{{ cast.limit_title }}">{{ cast.limit_mark }}</span>{% endif %}
                     <span class="best-combo-ap">{% blocktrans with ap=cast.ap %}{{ ap }} AP{% endblocktrans %}</span>
-                    <span class="best-combo-damage">{{ cast.damage }}{% if cast.late %} <span class="best-combo-late" title="{{ cast.late_title }}">(+{{ cast.late }})</span>{% endif %}</span>
-                    <span class="best-combo-running">{{ cast.running }}</span>
+                    <span class="best-combo-damage">{{ cast.damage|floatformat:"0g" }}{% if cast.late %} <span class="best-combo-late" title="{{ cast.late_title }}">(+{{ cast.late|floatformat:"0g" }})</span>{% endif %}</span>
+                    <span class="best-combo-running">{{ cast.running|floatformat:"0g" }}</span>
                 </div>
                 {% if cast.note %}<div class="best-combo-cast-note">{{ cast.note }}</div>{% endif %}
                 {% for item_note in cast.item_notes %}<div class="best-combo-cast-note">{{ item_note }}</div>{% endfor %}
@@ -218,7 +218,7 @@
                 {% for extra in best_combo.later %}
                 <li>
                     <span class="best-combo-name">{{ extra.name }}</span>
-                    <span class="best-combo-damage">+{{ extra.damage }}</span>
+                    <span class="best-combo-damage">+{{ extra.damage|floatformat:"0g" }}</span>
                     <span class="best-combo-conditional-label">{{ extra.label }}</span>
                 </li>
                 {% endfor %}
@@ -230,7 +230,7 @@
                 {% for extra in best_combo.conditional %}
                 <li>
                     <span class="best-combo-name">{{ extra.name }}</span>
-                    {% if extra.damage is not None %}<span class="best-combo-damage">+{{ extra.damage }}</span>{% endif %}
+                    {% if extra.damage is not None %}<span class="best-combo-damage">+{{ extra.damage|floatformat:"0g" }}</span>{% endif %}
                     <span class="best-combo-conditional-label">{{ extra.label }}</span>
                 </li>
                 {% endfor %}
@@ -385,9 +385,7 @@
     </table>
   
 <script>
-    // The cards are built here, not by the template, so the unit that stands
-    // between them is built here too. base.html turns the placeholder into a
-    // real unit once the reader comes near it.
+    // The ad unit stands between cards built here; base.html fills the placeholder.
     var FEED_AD = {% if ads_enabled and ad_slots.list_inline %}{
         client: "{{ ad_client }}",
         slot: "{{ ad_slots.list_inline }}",
@@ -410,8 +408,6 @@
     }
     var spellDigests = {{digests_json | safe}};
     var charStats = {{char_stats_json | safe}};
-    // The hit types that move or drain instead of hurting, straight from the
-    // damage formula so the two can never disagree.
     var NON_DAMAGE_ELEMENTS = {};
     $.each({{non_elemental_hits_json | safe}}, function(i, element) {
         NON_DAMAGE_ELEMENTS[element] = true;
@@ -432,13 +428,11 @@
     var chaFilter = false;
     var strFilter = false;
     var othersFilter = false;
-    // The three families a spell can belong to. A spell that hurts and buffs
-    // shows as long as one of its families is on.
+    // A spell shows as long as one of its families is on.
     var hideDamageFamily = false;
     var hideBuffFamily = false;
     var hideUtilityFamily = false;
-    // Retro states a critical rate as the X of 1/X, everywhere else it is a
-    // percentage.
+    // Retro states a critical rate as the X of 1/X, not a percentage.
     var CRIT_IS_FRACTION = {{ crit_is_fraction|yesno:"true,false" }};
     var HEAL_ROUNDING = "{{ heal_rounding }}";
     // Same floor as spell_combo.crit_chance
@@ -471,8 +465,7 @@
         }
         var found = false;
         $.each(rows[0], function(i, hit) {
-            // A base of 0 still prints a damage line: the flat damage of the
-            // gear lands on it, which is the whole point of a Dofus effect.
+            // A base of 0 still prints a damage line: the gear's flat damage lands on it.
             if (hit.element.indexOf('buff') === -1
                     && !NON_DAMAGE_ELEMENTS[hit.element]) {
                 found = true;
@@ -797,8 +790,6 @@
 
             inner_title_cell.append(spell.level);
         }
-        // What the cast costs and how often the game allows it, filled in with
-        // the rank the reader picked.
         if (spell.reference) {
             var meta = $("<div class='spell-meta'></div>");
             inner_title_cell.append(meta);
@@ -843,13 +834,11 @@
             line_variant.append(variant_cell);
             table.append(line_variant);
         }
-        // A spell that neither hurts nor buffs has no damage table at all.
         if (!spell.non_crit_dams && !spell.crit_dams && !hasHpShare(spell)) {
             header.append(createDots(spell));
             return table;
         }
 
-        // Which block is which: the two used to be told apart by a bare line.
         var line_normal_label = $("<tr class='normal-hit-line'><td "
             + "class='hit-block-label'>{% trans 'Normal hit' %}</td></tr>");
         table.append(line_normal_label);
@@ -1091,10 +1080,8 @@
         return shouldHideScalingBuff(spell, damageHit.element);
     }
     
-    // A row the spell does not have at this level is stored as 0 to 0, and the
-    // formula still hands it the flat damage bonus: max(0 + dam, 0). Friendship
-    // Word printed twelve such lines. The row keeps its place in finalDamage,
-    // because the aggregates index into it.
+    // A row the spell lacks at this level is stored as 0 to 0, and the formula would still add flat damage.
+    // It keeps its place in finalDamage: the aggregates index into it.
     function isPaddingHit(rawHit) {
         return rawHit && !rawHit.min_dam && !rawHit.max_dam;
     }
@@ -1184,10 +1171,8 @@
         if (spell.aggregates != null){
             aggregates = aggregatesWithRowsThatAlwaysLand(spell, isCrit, rank);
             
-            //itera nas tuplas do aggregate
             for (var i = 0; i < aggregates.length; i++) {
                 
-                //itera dentro do segundo vetor de cada tupla
                 var damageInstances = [];
                 var instanceRows = [];
                 for (var j = 0; j < aggregates[i][1].length; j++) {
@@ -1290,12 +1275,12 @@
                                       damageHit.element +
                                       "'>"
                         if (damageHit.steals && !allSteals) {
-                            string_min += " {% trans 'steals' %} ";
-                            string_max += " {% trans 'steals' %} ";
+                            string_min += "{% trans 'steals' %} ";
+                            string_max += "{% trans 'steals' %} ";
                         }
-                        string_min += damageHit.min_dam;
+                        string_min += figure(damageHit.min_dam);
                         string_min += "</span>";
-                        string_max += damageHit.max_dam;
+                        string_max += figure(damageHit.max_dam);
                         string_max += "</span>";
                         
                         if (j === damageInstances.length - 1){
@@ -1313,7 +1298,7 @@
                     } else if (allSteals) {
                         str += "<span>{% trans 'Steals' %}</span> ";
                     }
-                    str += "<span class='main'>" + total_min + "</span>";
+                    str += "<span class='main'>" + figure(total_min) + "</span>";
                     str += "</span>";
                     cell2.append(str);
                     cell2.append(string_min);
@@ -1327,7 +1312,7 @@
                         var cell4 = $("<td align='center'></td>");
                         table.append(line4);
                         line4.append(cell4);
-                        cell4.append("<span class='mixed main'>" + total_max + "</span>");
+                        cell4.append("<span class='mixed main'>" + figure(total_max) + "</span>");
                         cell4.append(string_max);
                     }
                 }
@@ -1424,10 +1409,10 @@
         str += "<span class='" + element + "'>";
         var format = getTextFormatForHit(element, heals, steals);
         str += format[0];
-        str += "<span class='main'>" + minDam + "</span>";
+        str += "<span class='main'>" + figure(minDam) + "</span>";
         if (minDam != maxDam){
             str += "<span class='small-text'> - </span>";
-            str += "<span class='" + element + " main'>" + maxDam + "</span>";
+            str += "<span class='" + element + " main'>" + figure(maxDam) + "</span>";
         }
         str += format[1];
         str += "</span>";
@@ -1479,7 +1464,7 @@
         var str = "";
         str += "<span class='" + element + "'>";
         str += format[0];
-        str += "<span class='main'>" + value + "</span>";
+        str += "<span class='main'>" + figure(value) + "</span>";
         str += format[1];
         if (extraText) {
             str += " <span class='small-text'>" + extraText + "</span>";
@@ -1492,18 +1477,7 @@
         return value !== undefined && value !== null && value !== 0;
     }
     
-    // The Power suffix, as THIS version writes it.
-    //
-    // "% {% trans 'Power' %}" is a percentage OF the stat, and it was left
-    // alone on 2026-08-27 because Retro and Touch carried zero rows using it,
-    // against 105 on Dofus 3. Reading the characteristic buffs of the Retro
-    // spells the same day made that measurement false: Retro now has a
-    // buff_pow row, and it was showing "Puissance" to a reader whose game
-    // calls it "% de dommages".
-    //
-    // Where the version renames Power, its own label replaces the whole
-    // construct rather than being pasted after a "%": Retro's name already
-    // carries the percent, and "+100% % de dommages" is what pasting gives.
+    // Where the version renames Power, its label carries the percent and replaces the whole "% Power".
     {% percent_of_stat_name "Power" as power_suffix %}
     var POWER_SUFFIX = "{{ power_suffix|escapejs }}";
 
@@ -1724,10 +1698,7 @@
         }
     }
     
-    // The two faces of a spell pair share one slot in the spellbook, so only
-    // one of them can be up. The turn engine already refuses to cast both, and
-    // the "buff everything" button already picks one; a hand-set buff was the
-    // one way left to have both standing at once.
+    // The two faces of a spell pair share one slot in the spellbook, so only one can be up.
     function linkedPartner(spell) {
         if (spell.variant_slot != null) {
             return spellDigests.find(function(other) {
@@ -1922,9 +1893,6 @@
                 if (canBeTicked(spell)) {
                     recalculateBuffsForSpell(spell);
                 }
-                // Every rank change moves the turn, not just a buff's: the
-                // panel used to sit still while the damage table under it
-                // changed.
                 recalculateDamages();
             });
         });
@@ -1967,10 +1935,6 @@
     var onTargetCells = {};
     var onTargetStale = false;
 
-    // The panel is worked out server side, so that the cast order, the AP
-    // budget and the per-turn limits stay in one place instead of being
-    // reimplemented here and drifting from it. Ticking a buff used to change
-    // every damage line on the page except this one.
     function byCanonicalName(bySpellName) {
         var out = {};
         $.each(spellDigests, function(i, spell) {
@@ -1981,15 +1945,12 @@
         return out;
     }
 
-    // "Fully boosted" walks every buff spell in turn, and each step used to
-    // fire its own server search, so one click cost as many turn searches as
-    // the class has buffs. Let the burst settle and ask once.
+    // "Fully boosted" ticks every buff in turn: the burst settles and asks once.
     function refreshBestCombo() {
         if (comboTimer) {
             clearTimeout(comboTimer);
         }
-        // The search can take a couple of seconds, so say so from the first
-        // click rather than leaving a stale total sitting there.
+        // Said from the first click, so no stale total sits there.
         setComboBusy(true);
         comboTimer = setTimeout(sendBestCombo, 120);
     }
@@ -2010,10 +1971,7 @@
         showOnTargetLines();
     }
 
-    // The rank of each spell counts as much as the buffs: the server reads
-    // the highest one the level allows unless the page says otherwise. Both
-    // travel under the name the data carries, not the translated one the page
-    // shows.
+    // The server reads the highest rank the level allows unless told otherwise. Names go as the data has them, untranslated.
     function comboPayload() {
         var payload = {buff_state: JSON.stringify(byCanonicalName(buffState)),
                 spell_levels: JSON.stringify(byCanonicalName(spellLevel)),
@@ -2042,9 +2000,7 @@
                + (payload.start || '');
     }
 
-    // The page opens on the state the panel was rendered for, so the first
-    // pass has nothing to ask: a turn search is not cheap enough to spend on
-    // an answer already on screen.
+    // The page opens on the state the panel was rendered for: no search to ask.
     function markComboRendered() {
         if (comboTimer) {
             clearTimeout(comboTimer);
@@ -2111,7 +2067,7 @@
                     forgetTarget(data.target_refused_note || '');
                 }
                 panel.find('.best-combo-total')
-                     .text(combo.total + ' ' + panel.data('damage-label'));
+                     .text(figure(combo.total) + ' ' + panel.data('damage-label'));
                 var list = panel.find('.best-combo-casts').empty();
                 $.each(combo.casts, function(i, cast) {
                     var item = $("<li></li>");
@@ -2131,13 +2087,13 @@
                     $("<span class='best-combo-ap'></span>")
                         .text(panel.data('ap-label').replace('__ap__', cast.ap))
                         .appendTo(line);
-                    var damage = $("<span class='best-combo-damage'></span>").text(cast.damage)
+                    var damage = $("<span class='best-combo-damage'></span>").text(figure(cast.damage))
                         .appendTo(line);
                     if (cast.late) {
                         damage.append(' ').append($("<span class='best-combo-late'></span>")
-                            .text('(+' + cast.late + ')').attr('title', cast.late_title || ''));
+                            .text('(+' + figure(cast.late) + ')').attr('title', cast.late_title || ''));
                     }
-                    $("<span class='best-combo-running'></span>").text(cast.running).appendTo(line);
+                    $("<span class='best-combo-running'></span>").text(figure(cast.running)).appendTo(line);
                     // The note comes translated from the server, like the block labels below.
                     if (cast.note) {
                         $("<div class='best-combo-cast-note'></div>")
@@ -2168,7 +2124,7 @@
                     $("<span class='best-combo-name'></span>")
                         .text(extra.name).appendTo(line);
                     $("<span class='best-combo-damage'></span>")
-                        .text('+' + extra.damage).appendTo(line);
+                        .text('+' + figure(extra.damage)).appendTo(line);
                     $("<span class='best-combo-conditional-label'></span>")
                         .text(extra.label).appendTo(line);
                     lateList.append(line);
@@ -2183,7 +2139,7 @@
                     var line = $("<li></li>");
                     $("<span class='best-combo-name'></span>").text(extra.name).appendTo(line);
                     if (extra.damage !== null && extra.damage !== undefined) {
-                        $("<span class='best-combo-damage'></span>").text('+' + extra.damage).appendTo(line);
+                        $("<span class='best-combo-damage'></span>").text('+' + figure(extra.damage)).appendTo(line);
                     }
                     $("<span class='best-combo-conditional-label'></span>")
                         .text(extra.label).appendTo(line);
@@ -2218,6 +2174,12 @@
     }
 
     var TARGET_TOKEN = /^(m[1-9][0-9]{0,9}\.[1-9][0-9]{0,2}|c(?:0|-?[1-9][0-9]{0,2})(?:\.(?:0|-?[1-9][0-9]{0,2})){4}_(?:0|-?[1-9][0-9]{0,3})(?:\.(?:0|-?[1-9][0-9]{0,3})){4}_(?:0|-?[1-9][0-9]{0,3})_(?:0|-?[1-9][0-9]{0,3})_(?:0|[1-9][0-9]{0,7})_[mp]|b([1-9][0-9]{0,9}|s[A-Za-z0-9._-]{1,64}))$/;
+
+    var GROUP_MARK = '{{ 1000|floatformat:"0g"|slice:"1:-3"|escapejs }}';
+
+    function figure(value) {
+        return String(value).replace(/\B(?=(\d{3})+$)/g, GROUP_MARK);
+    }
 
     function fillText(template, values) {
         var text = String(template || '');
@@ -2395,11 +2357,11 @@
             showTheirTurn(null);
             if (combo) {
                 panel.find('.best-combo-total')
-                     .text(combo.total + ' ' + panel.data('damage-label'));
+                     .text(figure(combo.total) + ' ' + panel.data('damage-label'));
             }
             return;
         }
-        var hp = info.hp === null || info.hp === undefined ? '?' : info.hp;
+        var hp = info.hp === null || info.hp === undefined ? '?' : figure(info.hp);
         var isBuild = info.kind === 'build';
         var isCustom = info.kind === 'custom';
         var showsCounted = isBuild || (isCustom && info.player);
@@ -2410,19 +2372,19 @@
         var headline;
         if (isBuild) {
             headline = fillText(panel.data('headline-build'), {
-                damage: combo.total, name: info.name, level: info.level, hp: hp});
+                damage: figure(combo.total), name: info.name, level: info.level, hp: hp});
         } else if (isCustom) {
             headline = info.hp === null || info.hp === undefined
-                ? fillText(panel.data('headline-custom'), {damage: combo.total, name: info.name})
+                ? fillText(panel.data('headline-custom'), {damage: figure(combo.total), name: info.name})
                 : fillText(panel.data('headline-custom-hp'), {
-                    damage: combo.total, name: info.name, hp: info.hp});
+                    damage: figure(combo.total), name: info.name, hp: hp});
         } else {
             headline = fillText(panel.data('headline'), {
-                damage: combo.total, name: info.name, grade: info.grade, hp: hp});
+                damage: figure(combo.total), name: info.name, grade: info.grade, hp: hp});
         }
         panel.find('.best-combo-total').text(headline);
         panel.find('.best-combo-raw').removeAttr('hidden')
-             .text(fillText(panel.data('raw'), {damage: combo.raw_total}));
+             .text(fillText(panel.data('raw'), {damage: figure(combo.raw_total)}));
         var resists = summary.find('.best-combo-resists').empty();
         var capped = false;
         $.each(info.resistances || [], function(i, entry) {
@@ -2511,7 +2473,7 @@
         }
         block.find('.best-combo-their-total')
              .text(their.total === null ? their.name
-                   : fillText(panel.data('their-total'), {name: their.name, total: their.total}));
+                   : fillText(panel.data('their-total'), {name: their.name, total: figure(their.total)}));
         var share = block.find('.best-combo-their-share');
         if (their.hp_share === null || their.hp_share === undefined) {
             share.attr('hidden', 'hidden').text('');
@@ -2534,12 +2496,12 @@
             }
             $("<span class='best-combo-ap'></span>")
                 .text(panel.data('ap-label').replace('__ap__', cast.ap)).appendTo(line);
-            var damage = $("<span class='best-combo-damage'></span>").text(cast.damage).appendTo(line);
+            var damage = $("<span class='best-combo-damage'></span>").text(figure(cast.damage)).appendTo(line);
             if (cast.late) {
                 damage.append(' ').append($("<span class='best-combo-late'></span>")
-                    .text('(+' + cast.late + ')').attr('title', cast.late_title || ''));
+                    .text('(+' + figure(cast.late) + ')').attr('title', cast.late_title || ''));
             }
-            $("<span class='best-combo-running'></span>").text(cast.running).appendTo(line);
+            $("<span class='best-combo-running'></span>").text(figure(cast.running)).appendTo(line);
             var item = $("<li></li>").append(line).appendTo(list);
             if (cast.note) {
                 $("<div class='best-combo-cast-note'></div>").text(cast.note)
@@ -2553,7 +2515,7 @@
             $.each(rows, function(j, extra) {
                 var line = $("<li></li>").appendTo(places);
                 $("<span class='best-combo-name'></span>").text(extra.name).appendTo(line);
-                $("<span class='best-combo-damage'></span>").text('+' + extra.damage).appendTo(line);
+                $("<span class='best-combo-damage'></span>").text('+' + figure(extra.damage)).appendTo(line);
                 $("<span class='best-combo-conditional-label'></span>").text(extra.label).appendTo(line);
             });
         });
@@ -2862,7 +2824,7 @@
                 var button = $("<button type='button' class='best-combo-picker-option best-combo-picker-grade'></button>")
                     .text(fillText(panel.data('grade-option'), {
                         grade: entry.grade, level: entry.level,
-                        hp: entry.hp === null || entry.hp === undefined ? '?' : entry.hp}))
+                        hp: entry.hp === null || entry.hp === undefined ? '?' : figure(entry.hp)}))
                     .on('click', function() {
                         chooseGrade(entry.target);
                     });
@@ -3079,9 +3041,7 @@
         refreshBestCombo();
     }
     
-    // Ticking a buff redraws every card, and a unit rebuilt on each tick would
-    // ask Google for a fresh ad the reader never asked to see. The nodes are
-    // created once and moved back into the columns after each redraw.
+    // Ticking a buff redraws every card: ad nodes are created once and moved back, or each tick would ask for a new ad.
     var feedAdNodes = [];
     var feedAdsCreated = false;
 
@@ -3131,9 +3091,7 @@
                 }
                 cell.append(new_cell);
                 placed++;
-                // The shortest column is where the reader's eye lands next, so
-                // a unit dropped there reads as one more card rather than as a
-                // banner cutting across the list.
+                // In the shortest column, a unit reads as one more card and not as a banner across the list.
                 if (FEED_AD && placed % FEED_AD.every === 0
                         && i < spellDigests.length - 2) {
                     var node = takeFeedAd(ads);
@@ -3189,8 +3147,7 @@
     
     
     function reloadSpells(){
-        // Out of the columns before they are emptied, or a filled unit would
-        // be destroyed and the next redraw would ask for a fresh one.
+        // Out of the columns before they are emptied, which would destroy a filled unit.
         detachFeedAds();
         $("#spells0").empty();
         $("#spells1").empty();

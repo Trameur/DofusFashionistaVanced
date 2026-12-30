@@ -197,8 +197,7 @@ RACE_TO_BUILD_PROFILE = {
         'endgame_mins': (11, 6), # Min AP and MP for level 200.
         'meleeness': 0.5, # Importance of melee attacks (0.0-1.0)
         'neutdam': 0.1, # Neutral damage w. as a fraction of earth damage w.
-        'range_importance': 1.0, # Percentage of range required, relative to a highly range
-                                 # dependent build.
+        'range_importance': 1.0, # Share of the range asked, relative to a build that depends on range
         'apred_importance': 0.0, # Percentage of importance of AP Reduction.
         'mpred_importance': 0.0, # Percentage of importance of MP Reduction.
         'lock_importance': 0.4, # Percentage of importance of Lock.
@@ -215,7 +214,7 @@ RACE_TO_BUILD_PROFILE = {
         'firedam': 0.0, # Importance of fire damage as multiple of Intelligence.
         'waterdam': 0.0, # Importance of water damage as multiple of Chance.
         'airdam': 0.0, # Importance of air damage as multiple of Agility.
-        'cridam': 0.45, # Importance of Critical Damage for 1/2 crit chars relative to Damage.
+        'cridam': 0.45, # For a 1/2 crit character, relative to Damage
         'fireres': 0.0, # Increase % of Linear Fire Resist
         '%fireres': 0.0, # Increase % of % Fire Resist
     },
@@ -1022,12 +1021,6 @@ def _set_minimums(char, aspects):
 
     # Options
     options = get_options(char)
-    # TODO: Implement soft mode and hard mode. In soft mode, avoid switching options.
-    # if level == 200:
-    #    options['ap_exo'] = (level == 200)
-    #    options['mp_exo'] = True if level == 200 else 'gelano' if level >= 120 else False
-    #    options['turq_dofus'] = (level >= 190)
-    #options['shields'] = ('duel' in aspects)
     if is_mule or is_leech:
         # Prysmaradites are combat only, Cawwot is the wisdom Dofus
         if is_leech:

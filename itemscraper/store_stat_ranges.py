@@ -73,16 +73,13 @@ def store(game_version, input_dir):
         cursor.execute('UPDATE stats_of_item SET min_value = NULL, max_value = NULL')
 
         ranges = _ranges_from_source(input_dir, _stat_index())
-        # An item with OR conditions is split into several rows sharing one
-        # ankama_id, and they all roll the same range.
+        # An item with OR conditions has several rows for one ankama_id, all with the same range
         by_item = {}
         for item_id, ankama_id in cursor.execute(
                 'SELECT id, ankama_id FROM items WHERE ankama_id IS NOT NULL'):
             by_item.setdefault(ankama_id, []).append(item_id)
 
-        # Retro synthesises pet variants that share one ankama_id but roll
-        # different stats ("Bow Meow (+80 Vitality)"), so a range only goes on a
-        # row whose stored value actually sits inside it.
+        # Retro pet variants share an ankama_id but roll other stats: the stored value must sit inside the range
         stored = {}
         for item_id, stat_id, value in cursor.execute(
                 'SELECT item, stat, value FROM stats_of_item'):

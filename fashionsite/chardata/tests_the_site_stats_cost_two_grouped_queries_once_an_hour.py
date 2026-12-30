@@ -14,11 +14,11 @@ from chardata.context_processors import ACTIVE_GAME_VERSIONS, site_stats as cont
 from chardata.models import Char, SiteSetting, SolutionCounter
 
 
-def _char(owner, version, shared=False, deleted=False):
+def _char(owner, version, shared=False, deleted=False, equipment=b'x'):
     return Char.objects.create(
         name='p', char_name='c', char_class='Iop', char_build='', level=200,
         minimum_stats=b'', minimum_crits=b'', stats_weight=b'', options=b'',
-        inclusions=b'', exclusions=b'', owner=owner, game_version=version,
+        inclusions=b'', exclusions=b'', minimal_solution=equipment, owner=owner, game_version=version,
         link_shared=shared, deleted=deleted)
 
 
@@ -27,7 +27,8 @@ def _per_version_reference():
     out = {}
     for slug, label in ACTIVE_GAME_VERSIONS:
         characters = Char.objects.filter(game_version=slug).count()
-        shared = Char.objects.filter(link_shared=True, deleted=False, game_version=slug).count()
+        shared = Char.objects.filter(link_shared=True, deleted=False, game_version=slug).exclude(
+            minimal_solution=b'').count()
         runs = (SolutionCounter.objects.filter(game_version=slug)
                 .aggregate(t=Sum('get_count'))['t']) or 0
         if characters or shared or runs:
@@ -46,6 +47,7 @@ class TheSiteStatsTests(TestCase):
         for shared, deleted in ((True, False), (True, True), (False, False), (True, False)):
             _char(owner, self.first, shared, deleted)
         _char(owner, self.second, True)
+        _char(owner, self.second, True, equipment=b'')
         for i, (version, count) in enumerate(((self.first, 1200), (self.first, 34),
                                                (self.second, 7), (self.runs_only, 3))):
             SolutionCounter.objects.create(input_hash=i + 1, get_count=count, game_version=version)
@@ -63,16 +65,18 @@ class TheSiteStatsTests(TestCase):
         self.assertEqual(_per_version_reference(), got)
         self.assertEqual(2, stats['stat_users_n'])
         first = stats['stat_per_version'][0]
-        self.assertEqual(('4', '2', '1,234'),
-                         (first['characters'], first['shared_builds'], first['solver_runs']))
+        self.assertEqual((4, 2, 1234),
+                         (first['characters_n'], first['shared_builds_n'], first['solver_runs_n']))
+        self.assertEqual((2, 1), tuple(stats['stat_per_version'][1][field]
+                                       for field in ('characters_n', 'shared_builds_n')))
 
     def test_the_versions_keep_the_switcher_order(self):
         labels = [v['label'] for v in context(None)['stat_per_version']]
         order = [label for _, label in ACTIVE_GAME_VERSIONS]
         self.assertEqual(sorted(labels, key=order.index), labels)
 
-    def test_computing_takes_three_queries_whatever_the_number_of_versions(self):
-        with self.assertNumQueries(3):
+    def test_computing_takes_four_queries_whatever_the_number_of_versions(self):
+        with self.assertNumQueries(4):
             site_stats.compute()
 
     def test_a_page_reads_one_row_and_counts_nothing_when_the_row_is_fresh(self):

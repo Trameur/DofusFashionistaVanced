@@ -20,8 +20,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import HttpResponseRedirect
 from django.conf import settings
-from django.urls import reverse
 from chardata.models import ContactForm
+from chardata.rate_limit import note_hit, take_hit
 from django.core.mail import send_mail
 from smtplib import SMTPException
 from chardata.util import (recaptcha_ok, set_response,
@@ -46,8 +46,21 @@ MAX_NAME = 100
 MAX_EMAIL = 254
 MAX_MESSAGE = 10000  # Matches the contact form textarea limit.
 
+MAIL_FAILED_PARAM = 'mail_failed'
+TOO_MANY_PARAM = 'too_many'
+
+MESSAGE_WINDOW = 3600
+MESSAGES_PER_WINDOW = 5
+
 NO_NAME = '(no name given)'
 NO_ADDRESS = '(no address given)'
+
+
+def _sender_key(request):
+    if request.user.is_authenticated:
+        return 'contact-user:%s' % request.user.id
+    from chardata.fashionista_build_view import _caller
+    return 'contact-address:%s' % _caller(request)
 
 
 def send_email(request):
@@ -55,7 +68,8 @@ def send_email(request):
         return HttpResponseRedirect(version_reverse(request, 'contact'))
 
     subject = request.POST.get('topic', '').strip()
-    message = request.POST.get('message', '').strip()
+    # A form sends each line break as two characters, the page counts one
+    message = request.POST.get('message', '').replace('\r\n', '\n').strip()
     from_email = request.POST.get('email', '').strip()
     name = request.POST.get('name', '').strip()
 
@@ -74,7 +88,11 @@ def send_email(request):
             reply_to = '%s (not a usable address)' % from_email
 
     if not settings.DEBUG and not recaptcha_ok(request):
-        return HttpResponseRedirect(reverse('nomessage'))
+        return HttpResponseRedirect(version_reverse(request, 'nomessage'))
+
+    sender = _sender_key(request)
+    if not take_hit(sender, MESSAGE_WINDOW, MESSAGES_PER_WINDOW):
+        return HttpResponseRedirect(version_reverse(request, 'nomessage') + '?%s=1' % TOO_MANY_PARAM)
 
     try:
         send_mail(
@@ -85,7 +103,8 @@ def send_email(request):
         )
     except (ValueError, SMTPException, OSError) as e:
         logger.error('Contact form email send failed: %s', e)
-        return HttpResponseRedirect(version_reverse(request, 'nomessage'))
+        note_hit(sender, MESSAGE_WINDOW, -1)
+        return HttpResponseRedirect(version_reverse(request, 'nomessage') + '?%s=1' % MAIL_FAILED_PARAM)
 
     return HttpResponseRedirect(version_reverse(request, 'thankyou'))
         
@@ -96,4 +115,5 @@ def thankyou(request):
 def nomessage(request):
     return set_response(request,
                         'chardata/nomessage.html',
-                        {})
+                        {'mail_failed': MAIL_FAILED_PARAM in request.GET,
+                         'too_many': TOO_MANY_PARAM in request.GET})

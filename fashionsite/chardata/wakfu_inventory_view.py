@@ -58,15 +58,17 @@ def piece_source(request, char_id):
     """Keeps the searches of a build to a folder of owned items, or to none."""
     char = get_char_or_raise(request, char_id)
     folder = None
-    if request.user.is_authenticated and char.owner_id == request.user.id:
+    asked = request.POST.get('folder')
+    owned = request.user.is_authenticated and char.owner_id == request.user.id
+    if owned:
         folder = InventoryFolder.objects.filter(
-            id=safe_int(request.POST.get('folder'), None), user=request.user,
+            id=safe_int(asked, None), user=request.user,
             game_version=data.GAME_VERSION).first()
 
     def change(options):
         for name in ('inventory_mode', 'inventory_folder'):
             options.pop(name, None)
-        if folder:
-            options.update(inventory_mode='only', inventory_folder=folder.id)
+        if owned and asked:
+            options.update(inventory_mode='only', inventory_folder=folder.id if folder else None)
     wakfu_build_options.write_options(char, change)
     return HttpResponseRedirect(reverse('wakfu:solution', args=(char.id,)))

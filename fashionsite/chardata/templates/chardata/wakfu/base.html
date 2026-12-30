@@ -22,8 +22,8 @@
     <div class="fm-topnav-menu">
         <a class="fm-topnav-home" href="{% game_url 'home' %}">{% trans "Home" %}</a>
         <a href="{% game_url 'spell_classes' %}">{% trans "Spells" %}</a>
-        <a href="{% game_url 'workshop' %}">{% trans "Workshop" %}</a>
-        <a href="{% game_url 'inventory' %}">{% trans "Inventory" %}</a>
+        {% if user.is_authenticated %}<a href="{% game_url 'workshop' %}">{% trans "Workshop" %}</a>
+        <a href="{% game_url 'inventory' %}">{% trans "Inventory" %}</a>{% endif %}
         {% if experiments.COMPARE_SETS %}<a
            href="{% game_url 'choose_compare_sets' %}">{% trans "Compare" %}</a>{% endif %}
         <a href="{% game_url 'text_build_import' %}">{% trans "Import a build" %}</a>

@@ -179,9 +179,9 @@ class ThePageShowsTheLinesTests(_ABuild):
             self.assertTrue(entry['score_pending'])
             self.assertIsNone(entry['score_lines'])
             html = self.client.get(entry['score_url']).json()['html']
-        rows = re.findall(r'<span class="stat-tip-row"><span>([^<]*)</span><span>\+?<span class="fm-classic-only">(-?\d+)</span>',
+        rows = re.findall(r'<span class="stat-tip-row"><span>([^<]*)</span><span>\+?(-?[\d,]+)<',
                           html)
         self.assertEqual(1, len(PANEL.findall(html)))
-        shown = re.search(r'<strong class="fm-classic-only">(\d+)</strong>', html).group(1)
-        self.assertEqual(int(shown), sum(int(value) for _label, value in rows))
+        shown = re.search(r'<strong>([\d,]+)</strong>', html).group(1)
+        self.assertEqual(int(shown.replace(',', '')), sum(int(value.replace(',', '')) for _label, value in rows))
         self.assertIn(('Weapon hits', '500'), rows)
