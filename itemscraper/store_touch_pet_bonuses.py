@@ -22,7 +22,7 @@ BONUSES_PATH = os.path.join(CURRENT_DIRECTORY, 'touch_pet_bonuses.json')
 REGISTRY_PATH = os.path.join(CURRENT_DIRECTORY, 'touch_pet_variant_ids.json')
 # Reserved id range for generated variants; real Touch ids stay below ~101M.
 VARIANT_ID_BASE = 200_000_000
-# 200000000 to 200000228 are old counter ids, retired (Gelano included)
+# 200000000 to 200000228 are retired counter ids.
 FIRST_FREE_VARIANT_ID = 200_000_229
 VARIANT_ID_CEILING = 990_000_000
 NON_EN_LANGUAGES = ['fr', 'es', 'pt', 'de']
@@ -46,7 +46,6 @@ STAT_SLOTS = {
 
 
 def variant_id(ankama_id, stat_name):
-    """Stable id of this pet fed toward this stat."""
     variant = VARIANT_ID_BASE + ankama_id * 100 + STAT_SLOTS[stat_name]
     if not FIRST_FREE_VARIANT_ID <= variant < VARIANT_ID_CEILING:
         raise ValueError('pet %d gives variant id %d, outside [%d, %d)'
@@ -160,7 +159,6 @@ def _variant_name(base_name, stat_label, value, is_percent):
 
 
 def _best_lines(pet_name, entries):
-    """[(stat, value)], one per stat, at its highest value."""
     best = {}
     for stat_name, value in entries:
         value = int(value)
@@ -172,7 +170,6 @@ def _best_lines(pet_name, entries):
 
 
 def _drop_own_legacy_rows(cursor, registry):
-    """Remove the aliases a previous run wrote, if no other item holds them."""
     if not _table_exists(cursor, 'legacy_item_ids'):
         cursor.execute("""CREATE TABLE legacy_item_ids
              (old_id INTEGER PRIMARY KEY, item INTEGER,
@@ -208,14 +205,13 @@ def main(channel=touch_channels.DEFAULT_CHANNEL, counts_path=None):
     pet_type = cursor.execute("SELECT id FROM item_types WHERE name = 'Pet'").fetchone()[0]
     stat_id_by_name = {name: sid for sid, name in cursor.execute("SELECT id, name FROM stats")}
 
-    # No item_drops yet on a fresh rebuild: this step runs before drops/store
+    # item_drops is absent on a fresh rebuild: this step runs before drops are stored.
     has_drops = cursor.execute(
         "SELECT 1 FROM sqlite_master WHERE type = 'table'"
         " AND name = 'item_drops'").fetchone() is not None
 
     _drop_own_legacy_rows(cursor, registry)
 
-    # Drop the variants of a previous run.
     cursor.execute("DELETE FROM stats_of_item WHERE item >= ?", (VARIANT_ID_BASE,))
     cursor.execute("DELETE FROM item_names WHERE item >= ?", (VARIANT_ID_BASE,))
     cursor.execute("DELETE FROM items WHERE id >= ?", (VARIANT_ID_BASE,))
@@ -261,7 +257,7 @@ def main(channel=touch_channels.DEFAULT_CHANNEL, counts_path=None):
                 if stat_id is None or stat_name not in STAT_SLOTS:
                     print('  ! unknown stat %r for %s, skipping' % (stat_name, pet_name))
                     continue
-                # Some pets already carry the maxed bonus (Sirocco 160 agi)
+                # Some pets already carry the maxed bonus.
                 if (stat_id, value) in base_stats:
                     continue
                 is_percent = stat_name.strip().startswith('%')
@@ -288,7 +284,6 @@ def main(channel=touch_channels.DEFAULT_CHANNEL, counts_path=None):
                         "INSERT INTO item_names(item, language, name) VALUES (?, ?, ?)",
                         (new_id, lang,
                          _variant_name(base, _label(stat_name, lang), value, is_percent)))
-                # Copy the pet's descriptions, pods and drops
                 cursor.execute(
                     "INSERT OR REPLACE INTO item_descriptions(item, language, description)"
                     " SELECT ?, language, description FROM item_descriptions"

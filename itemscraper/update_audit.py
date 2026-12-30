@@ -178,7 +178,7 @@ def missing_backups(manifest, source, names):
 
 
 def reserve_room(destination, outputs):
-    """Hold the disk space a restore needs, given back when it starts, so an import that fills the disk can be undone."""
+    """Holds the disk space a restore needs, so an import that fills the disk can be undone."""
     saved = sum(path.stat().st_size for path in destination.rglob('*') if path.is_file())
     largest = max((outputs[name][0] for name in copied_outputs(outputs)), default=0)
     room = destination / ROOM
@@ -207,7 +207,6 @@ def drop_sidecars(path):
 
 
 def set_sidecars_aside(path):
-    """Move a database's journal files out of the way; [(aside, original)]."""
     moved = []
     try:
         for suffix in SIDECARS:
@@ -265,7 +264,6 @@ def restore_pass(names, manifest, source):
 
 
 def restore_runtime(manifest, source, only=None, wait=None):
-    """Put the backed up files back; returns the names it could not restore."""
     release_room(source)
     names = manifest_names(manifest) if only is None else set(only)
     missing = missing_backups(manifest, source, names)
@@ -379,7 +377,6 @@ def read_record(path):
 
 
 def restore_tracked(destination):
-    """Put back the tracked data files a version changed; returns (unrestored, kept)."""
     record = read_record(destination / 'tracked.json')
     if record is None:
         return [], []
@@ -692,7 +689,7 @@ def wakfu_mirror_counts():
 
 
 def wakfu_spread_census(folder):
-    """wakfu_spread_lines of a build folder, in a child process so get_items_wakfu keeps its own import layout."""
+    """A child process, so get_items_wakfu keeps its own import layout."""
     code = ('import json, sys; sys.path.append(sys.argv[2]); import update_audit; '
             'print(json.dumps(update_audit.wakfu_spread_lines(*(json.loads(open(sys.argv[1] + "/" + name, '
             'encoding="utf-8").read()) for name in ("items.json", "actions.json")))))')
@@ -731,7 +728,7 @@ def wakfu_spread_lines(items, actions):
 
 
 def wakfu_spread_stats_kept(before, after):
-    """True when each stat the old spread lines carried is still read on as many lines, 3% aside, from no new action."""
+    """Each old spread stat must still be read on as many lines, 3% aside, from no new action."""
     old = before.get('mirror', {}).get(WAKFU_SPREAD_STATS) or {}
     new = after.get('mirror', {}).get(WAKFU_SPREAD_STATS) or {}
     keys = old.get('spread') or ()
@@ -749,7 +746,6 @@ def archive_tag(version):
 
 
 def criteria_source(version, connection, tables):
-    """Per condition table, the pieces whose criteria in the archive's items.json carry its kinds."""
     tag = archive_tag(version)
     if version not in item_criteria.KINDS or not tag:
         return {}

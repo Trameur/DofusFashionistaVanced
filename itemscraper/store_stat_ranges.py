@@ -28,7 +28,6 @@ STAT_NAME_TO_KEY = None  # filled from get_equipments3 so the ids match exactly
 
 
 def _stat_index():
-    """stat name -> stats_of_item.stat id, the same mapping the dump uses."""
     import importlib.util
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'get_equipments3.py')
     source = open(path, encoding='utf-8').read()
@@ -41,7 +40,6 @@ def _stat_index():
 
 
 def _ranges_from_source(input_dir, stat_index):
-    """(ankama_id, stat_id) -> (low, high) for every stat that really is a range."""
     path = os.path.join(input_dir, 'transformed_equipment.json')
     with open(path, encoding='utf-8') as fh:
         items = json.load(fh)

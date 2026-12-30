@@ -4,6 +4,7 @@
 {% load i18n %}
 {% load readable_version_tags %}
 {% load version_url %}
+{% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-gallery.css" %}">{% endblock %}
 
 {% block title %}{% trans "The Dofus Fashionista" %}: {% trans "Frequently Asked Questions" %}{% endblock %}
 {# Version-prefixed copies are duplicates -> canonical to the global page. #}

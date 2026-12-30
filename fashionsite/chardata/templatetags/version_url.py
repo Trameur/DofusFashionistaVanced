@@ -4,8 +4,10 @@ from django.urls import reverse, NoReverseMatch
 from django.utils import translation
 
 from chardata.url_language import is_routed
+from chardata.util_views import js_catalogue_version
 
 register = template.Library()
+register.simple_tag(js_catalogue_version)
 
 
 def _hub_or_home(prefix, version_prefix, hub):

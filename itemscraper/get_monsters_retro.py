@@ -25,7 +25,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.append(str(Path(__file__).resolve().parent))
 import retro_release  # noqa: E402
 
-# Solomonk serves French, English and Spanish. Ankama supplies Portuguese and German.
+# Solomonk serves fr, en and es; Ankama supplies pt and de.
 LANGUAGES: Sequence[str] = ("fr", "en", "es")
 DEFAULT_OUTPUT = Path("itemscraper/transformed_drops_retro.json")
 MAIN_DROPS = Path(__file__).resolve().parent / "transformed_drops_retro.json"
@@ -83,7 +83,6 @@ def _http_get_json(url: str, retries: int = 3, timeout: int = 30) -> Dict[str, A
 
 
 def _parse_drops(card_html: str) -> List[Tuple[int, float]]:
-    """Return [(item Ankama ID, rate)] from the regular drops block."""
     start = card_html.find('data-collapse-target="bestiaryCollapseDrops"')
     if start == -1:
         return []  # Some monsters and class summons have no drops.
@@ -102,7 +101,6 @@ def _parse_drops(card_html: str) -> List[Tuple[int, float]]:
 
 
 def _parse_cards(page_html: str) -> List[Tuple[int, str, List[Tuple[int, float]]]]:
-    """Return [(monster ID, name, [(item ID, rate), ...])] for one page."""
     titles = list(TITLE_RE.finditer(page_html))
     cards: List[Tuple[int, str, List[Tuple[int, float]]]] = []
     for i, match in enumerate(titles):
@@ -118,7 +116,6 @@ def _parse_cards(page_html: str) -> List[Tuple[int, str, List[Tuple[int, float]]
 
 def _fetch_language(lang: str, delay: float, max_pages: int,
                     ) -> Dict[int, Dict[str, Any]]:
-    """Return {monster ID: {"name": name, "drops": [(item ID, rate)]}} for one language."""
     monsters: Dict[int, Dict[str, Any]] = {}
     offset = 0
     pages_done = 0
@@ -165,7 +162,7 @@ def _ankama_lang_root(release: str = retro_release.MAIN) -> str:
 
 
 def _ankama_manifest(lang: str, root: str) -> Dict[str, str]:
-    """Map categories to versions from versions_<lang>.txt."""
+    """versions_<lang>.txt maps each lang category to its version."""
     request = Request("%s/versions_%s.txt" % (root, lang),
                       headers={"User-Agent": USER_AGENT})
     with urlopen(request, timeout=60) as response:
@@ -181,7 +178,6 @@ def _ankama_manifest(lang: str, root: str) -> Dict[str, str]:
 def ankama_monster_names(languages: Sequence[str] = ANKAMA_LANGUAGES,
                          delay: float = 0.2, root: str | None = None
                          ) -> Dict[int, Dict[str, str]]:
-    """Return {monster Ankama ID: {language: name}} from the Ankama lang files."""
     try:
         from retro_swf_parser import parse_lang_swf
     except ImportError:
@@ -290,7 +286,7 @@ def build_drops_index(languages: Sequence[str] = LANGUAGES,
 
 
 def as2_number(value: Any) -> Any:
-    """Decode a lang number stored as an AS2 double with its two words swapped."""
+    """A lang number can be an AS2 double with its two words swapped."""
     if not isinstance(value, float):
         return value
     low, high = struct.unpack("<II", struct.pack("<d", value))
@@ -302,7 +298,6 @@ LANG_FAILURES = (OSError, ValueError, IndexError, struct.error, zlib.error, http
 
 def lang_drops(root: str, lang: str = "fr"
                ) -> Tuple[str | None, Dict[Tuple[int, int], Dict[str, Any]] | None]:
-    """Return (version, {(item ID, monster ID): entry}), or (None, None) without the lang."""
     try:
         from retro_swf_parser import parse_lang_swf
     except ImportError:
@@ -331,7 +326,7 @@ def lang_drops(root: str, lang: str = "fr"
 
 
 def drop_rate(entry: Dict[str, Any]) -> float:
-    """Return the last numeric grade rate on Solomonk's scale."""
+    """'t' lists the grade rates, divided by 'sr' when set; the last one is on Solomonk's scale."""
     rates = [rate for rate in entry.get("t") or [] if isinstance(rate, (int, float))]
     if not rates:
         return 0.0
@@ -349,7 +344,6 @@ def merge_release_drops(main_index: Dict[str, Any],
                         main_lang: Dict[Tuple[int, int], Dict[str, Any]] | None,
                         lang: Dict[Tuple[int, int], Dict[str, Any]] | None,
                         names_of) -> Tuple[Dict[str, Any], Dict[str, int]]:
-    """Return (drops index, counts), with changed rates from the release lang."""
     counts = {"read": 0, "reused": 0, "reused_unlisted": 0, "removed": 0,
               "zero_rate": 0, "left_out_as_main": 0, "reused_other_fields": 0}
     rows: Dict[Tuple[int, int], Dict[str, Any]] = {}
@@ -401,7 +395,6 @@ def merge_release_drops(main_index: Dict[str, Any],
 
 
 def build_release_drops(release: str, main_drops: Path) -> Tuple[Dict[str, Any], Dict[str, int]]:
-    """Return (drops index, counts) for a release other than main."""
     main_index = json.loads(main_drops.read_text(encoding="utf-8"))
     root = _ankama_lang_root(release)
     try:
@@ -447,7 +440,6 @@ def build_release_drops(release: str, main_drops: Path) -> Tuple[Dict[str, Any],
 
 def take_lang_rates(index: Dict[str, Any], lang: Dict[Tuple[int, int], Dict[str, Any]]
                     ) -> List[Tuple[int, int, float, float]]:
-    """Return changed rates as [(item ID, monster ID, old rate, new rate)]."""
     changed = []
     for item_id, monsters in index.items():
         for row in monsters:
@@ -478,7 +470,6 @@ def correct_from_main_lang(index: Dict[str, Any]) -> None:
 
 def client_drops(current: Dict[str, Any], lang: Dict[Tuple[int, int], Dict[str, Any]],
                  names: Dict[int, Dict[str, str]]) -> Tuple[Dict[str, Any], List[Tuple[int, int]]]:
-    """Return (drops index, item and monster pairs kept from the current index)."""
     by_item: Dict[int, List[Dict[str, Any]]] = {}
     for (item_id, monster_id), entry in lang.items():
         if drop_rate(entry) > 0:

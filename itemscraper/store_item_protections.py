@@ -37,7 +37,6 @@ FROM_A_HIT = frozenset(("received_multiplier", "heal_percent_suffered"))
 
 
 def _runs(effect):
-    """(spell id, grade) the row runs, or None."""
     if defense.wording_of(effect) == "#1" or effect.get("effect_id") in defense.gds.PLACED_BY_EFFECT:
         dice = effect.get("dice") or {}
         return dice.get("min"), dice.get("max")
@@ -45,7 +44,6 @@ def _runs(effect):
 
 
 def rows_of(spells, spell_id, grade=FIRST_GRADE):
-    """Every effect row of the spell at this grade and of the grades and spells it runs."""
     waiting, seen = [(spell_id, grade)], set()
     while waiting:
         number, grade = waiting.pop()
@@ -62,7 +60,6 @@ def rows_of(spells, spell_id, grade=FIRST_GRADE):
 
 
 def _kind_of(effect, kinds, spells):
-    """The defensive kind of a row, whoever it lands on, or None."""
     wording = defense.wording_of(effect)
     if wording in ITEM_WORDINGS:
         return ITEM_WORDINGS[wording]
@@ -73,7 +70,6 @@ def _kind_of(effect, kinds, spells):
 
 
 def protection_of(effect, kinds, spells):
-    """The kind of the protection a row gives the wearer of the item, or None."""
     kind = _kind_of(effect, kinds, spells)
     if kind is None:
         return None
@@ -88,7 +84,6 @@ def protection_of(effect, kinds, spells):
 
 
 def protections(spells, spell_ids, kinds):
-    """{spell id: the kinds of protection it gives}, the spells that give none left out."""
     found = {}
     for spell_id in sorted(spell_ids):
         if spell_id not in spells:
@@ -104,7 +99,7 @@ def _triggers(effect):
 
 
 def turns_of(effect, start, on_a_hit, first_cast):
-    """The turns of the fight on which a row acts whatever happens, once its spell is cast on turn start, () when the fight decides."""
+    """() when the fight decides."""
     if effect.get("random") or effect.get("target_mask") not in ON_THE_WEARER:
         return ()
     start += effect.get("delay") or 0

@@ -6034,10 +6034,10 @@ msgstr "+%(damage)s en un turno posterior"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
-msgid "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
-msgid_plural "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
-msgstr[0] "daño medio sobre un objetivo, %(used)s PA de %(available)s. Los hechizos devolvieron %(back)s PA"
-msgstr[1] "daño medio sobre un objetivo, %(used)s PA de %(available)s. Los hechizos devolvieron %(back)s PA"
+msgid "average damage on one target, %(used)s AP spent, with %(available)s at the start and %(back)s given back by spells"
+msgid_plural "average damage on one target, %(used)s AP spent, with %(available)s at the start and %(back)s given back by spells"
+msgstr[0] "daño medio sobre un objetivo, %(used)s PA gastados, con %(available)s al empezar y %(back)s devuelto por los hechizos"
+msgstr[1] "daño medio sobre un objetivo, %(used)s PA gastados, con %(available)s al empezar y %(back)s devueltos por los hechizos"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
@@ -6441,10 +6441,10 @@ msgstr "%(ap)s PA"
 
 #: chardata/templates/chardata/spells.html
 #, python-format
-msgid "%(used)s of %(available)s AP used, %(back)s given back by spells."
-msgid_plural "%(used)s of %(available)s AP used, %(back)s given back by spells."
-msgstr[0] "%(used)s PA usados de %(available)s. Los hechizos devolvieron %(back)s PA."
-msgstr[1] "%(used)s PA usados de %(available)s. Los hechizos devolvieron %(back)s PA."
+msgid "%(used)s AP spent, with %(available)s at the start and %(back)s given back by spells."
+msgid_plural "%(used)s AP spent, with %(available)s at the start and %(back)s given back by spells."
+msgstr[0] "%(used)s PA gastados, con %(available)s al empezar y %(back)s devuelto por los hechizos."
+msgstr[1] "%(used)s PA gastados, con %(available)s al empezar y %(back)s devueltos por los hechizos."
 
 #: .\chardata\templates\chardata\spells.html:46
 #, python-format
@@ -9390,13 +9390,13 @@ msgstr "lanzado con %(counter)s, valor dejado por los hechizos anteriores"
 
 #: chardata/spells_view.py
 #, python-format
-msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
-msgstr "devuelve %(ap)s PA al lanzador, al estar el objetivo en la belaura"
+msgid "costs %(cost)s AP and gives the caster %(ap)s AP back, the target standing in the Bellaura"
+msgstr "cuesta %(cost)s PA y devuelve %(ap)s PA al lanzador, al estar el objetivo en la belaura"
 
 #: chardata/spells_view.py
 #, python-format
-msgid "gives the caster %(ap)s AP"
-msgstr "da %(ap)s PA al lanzador"
+msgid "costs %(cost)s AP and gives the caster %(ap)s AP"
+msgstr "cuesta %(cost)s PA y da %(ap)s PA al lanzador"
 
 #: chardata/spells_view.py
 #, python-format

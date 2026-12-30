@@ -56,7 +56,6 @@ def _human_size(num: int) -> str:
 
 
 def _download(url: str, dest: Path) -> None:
-    """Through a .tmp file, renamed once complete."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     partial = dest.with_name(dest.name + ".tmp")
     try:
@@ -72,7 +71,7 @@ def _download_to(url: str, dest: Path, label: str) -> None:
         r.raise_for_status()
         total = int(r.headers.get("Content-Length", 0))
         downloaded = 0
-        chunk_size = 1024 * 1024  # 1 MB
+        chunk_size = 1024 * 1024
         with open(dest, "wb") as fh:
             for chunk in r.iter_content(chunk_size=chunk_size):
                 if not chunk:

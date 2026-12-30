@@ -42,7 +42,7 @@ def hex_colours(raw):
 
 
 def parse_breed_look(raw):
-    """Parse {1|6245||50} as (bones, body skin, scale), or return None."""
+    """{1|6245||50} reads as bones, body skin and scale."""
     fields = (raw or '').strip('{}').split('|')
     if len(fields) < 4 or not fields[0].isdigit() or not fields[1].isdigit():
         return None
@@ -50,7 +50,7 @@ def parse_breed_look(raw):
 
 
 def breed_looks(breeds, heads):
-    """Return looks keyed by "<breed>-<gender>"."""
+    """Looks are keyed by "<breed>-<gender>"."""
     looks = {}
     for breed_id, breed in breeds.items():
         for gender, field in ((0, 'maleLook'), (1, 'femaleLook')):

@@ -22,7 +22,6 @@ CORRECTIONS_PATH = os.path.join(
 
 
 def apply_corrections(conn, corrections):
-    """Apply {ankama_id: fix} entries and return the change count."""
     cursor = conn.cursor()
     stat_ids = {key: sid for sid, key in
                 cursor.execute('SELECT id, key FROM stats')}

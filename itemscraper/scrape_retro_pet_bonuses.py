@@ -44,8 +44,7 @@ FOOD_STATS = {
     'renvois': 'Reflects',
 }
 
-# Manual bonuses (keyed by English items_retro.db name) that win over the
-# scrape; dofux omits a "Nourriture" block for some quest-reward pets.
+# Keyed by English items_retro.db name. dofux has no "Nourriture" block for some quest-reward pets.
 OVERRIDES = {
     'Nomoon': [['Prospecting', 80]],
     'Bworky': [['Pods', 1000]],
@@ -58,7 +57,7 @@ OVERRIDES = {
 }
 
 PET_TYPE = 18
-# The characteristics the items lang gives the best value of, by its own code
+# The items lang gives each characteristic's best value under its own code.
 CLIENT_STATS = {
     'c10': 'Strength', 'c11': 'Vitality', 'c12': 'Wisdom', 'c13': 'Chance', 'c14': 'Agility', 'c15': 'Intelligence',
     'c17': 'Power', 'c80': 'Damage', 'c44': 'Initiative', 'c48': 'Prospecting', 'c49': 'Heals', 'c50': 'Reflects',
@@ -85,7 +84,6 @@ def _strip_tags(html):
 
 
 def _parse_dofux(html):
-    """{normalized FR pet name: [[stat, max], ...]} from the dofux familier page."""
     pets = {}
     names = list(_NAME_RE.finditer(html))
     for index, match in enumerate(names):
@@ -182,7 +180,6 @@ def _fetch_solomonk_pets():
 
 
 def release_paths(release=retro_release.MAIN):
-    """(raw folder, output file) of a release; the beta writes into its work folder."""
     if retro_release.is_beta(release):
         return (str(retro_release.raw_dir(release)),
                 str(retro_release.work_dir(release) / os.path.basename(OUT_PATH)))
@@ -190,7 +187,6 @@ def release_paths(release=retro_release.MAIN):
 
 
 def release_db_path(release=retro_release.MAIN):
-    """The items database of a release, main's while the beta has none registered."""
     try:
         return get_items_db_path(retro_release.version_key(release))
     except KeyError:
@@ -205,7 +201,7 @@ def _lang_names(lang, raw_dir=RAW_DIR):
 
 
 def _db_feedable_en_names(db_path=None):
-    """EN names of pets with no characteristic stats (so candidates for variants)."""
+    """A feedable pet is one with no characteristic stats."""
     conn = sqlite3.connect(db_path or get_items_db_path('retro'))
     cursor = conn.cursor()
     pet_type = cursor.execute("SELECT id FROM item_types WHERE name = 'Pet'").fetchone()[0]
@@ -217,7 +213,6 @@ def _db_feedable_en_names(db_path=None):
 
 
 def client_bonuses(items, en_by_id, feedable, current):
-    """Bonuses of each feedable pet from the items lang, names kept as the current file has them."""
     found = {}
     for key, item in items.items():
         name = en_by_id.get(int(key))
@@ -280,7 +275,6 @@ def main(argv=None):
                      if isinstance(v, dict) and v.get('n')}
     en_by_id = {int(k): v.get('n') for k, v in en_items.items() if isinstance(v, dict)}
 
-    # Map scraped FR names -> EN names via ankama id.
     scraped_en = {}
     unmatched = []
     for fr_norm, bonuses in by_fr.items():
@@ -291,7 +285,7 @@ def main(argv=None):
         else:
             unmatched.append(fr_norm)
 
-    # Solomonk (live 1.48, id-keyed) overrides dofux.
+    # Solomonk is keyed by ankama id and overrides dofux.
     print('Fetching the Solomonk pets listing ...')
     solomonk = _fetch_solomonk_pets()
     solomonk_named = 0
@@ -303,14 +297,12 @@ def main(argv=None):
     print('Parsed bonuses for %d pets from Solomonk (%d matched to the db).'
           % (len(solomonk), solomonk_named))
 
-    # Every DB-feedable pet gets a key, so the file is a complete checklist.
     result = {}
     for en_name in _db_feedable_en_names(db_path):
         result[en_name] = scraped_en.get(en_name, [])
     for en_name, bonuses in scraped_en.items():
         result.setdefault(en_name, bonuses)
 
-    # Manual overrides win (and add any pet not otherwise present).
     result.update(OVERRIDES)
 
     result = dict(sorted(result.items()))

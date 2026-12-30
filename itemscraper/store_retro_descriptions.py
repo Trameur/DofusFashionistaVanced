@@ -49,7 +49,6 @@ def main():
     cursor = conn.cursor()
     _ensure_tables(cursor)
 
-    # Resolve once: the same ankama id is written in up to five languages.
     known = {}
     for ankama_id, in conn.execute(
             'SELECT ankama_id FROM items WHERE ankama_id IS NOT NULL'):
@@ -85,7 +84,6 @@ def main():
 
 
 def use_release(release):
-    """Read the lang files of a release and write the database of its version."""
     global GAME_VERSION, RAW_DIR
     GAME_VERSION = retro_release.version_key(release)
     RAW_DIR = str(retro_release.raw_dir(release))

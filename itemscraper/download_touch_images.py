@@ -66,7 +66,6 @@ def _item_name(item, item_id, names_en):
 
 
 def icon_pairs(raw):
-    """The set of (name, iconId) of every item in a raw folder, empty when it has no Items_fr.json."""
     raw = Path(raw)
     fr_path = raw / 'Items_fr.json'
     if not fr_path.exists():

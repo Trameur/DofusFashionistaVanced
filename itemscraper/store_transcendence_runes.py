@@ -107,7 +107,6 @@ def _density(effect_id, effects):
 
 
 def malus_weights(folder):
-    """Return {stat key: smithmagic weight of one point of its malus}."""
     folder = Path(folder)
     effects = _load_datacenter_table(folder / 'effects.json')
     english = _translations(folder).get('en', {})
@@ -188,7 +187,6 @@ def read_runes(folder):
 
 
 def build(folder, tag):
-    """Return the rune table, or None when the dump has no rune."""
     runes, total, skipped = scan(folder)
     if skipped:
         raise RuntimeError('%d of %d transcendence runes in %s could not be read, nothing written'
@@ -209,7 +207,6 @@ def _is_rune_table(path):
 
 
 def write(folder, tag, version, output_folder=None):
-    """Return the output path, or None when the dump has no rune."""
     if version in ('', '.', '..') or os.path.basename(version) != version:
         raise ValueError('not a version name: %r' % version)
     table = build(folder, tag)

@@ -24,7 +24,7 @@ try:
 except ModuleNotFoundError:
     fashionista_config = importlib.import_module('fashionistapulp.fashionistapulp.fashionista_config')
 
-# The repo holding this script: the global config points at one fixed checkout, which breaks worktrees
+# The global config points at one fixed checkout, which breaks worktrees.
 
 try:
     game_versions = importlib.import_module('fashionistapulp.game_versions')
@@ -67,7 +67,6 @@ NAME_SOURCE_CATEGORIES = [
 
 
 def _find_base_dir(base_dir=None, game_version='dofus3'):
-    """Resolve the directory containing all_*_<lang>.json files."""
     subdir = VERSION_DATA_SUBDIR.get(game_version)
     candidates = []
     if base_dir:
@@ -257,7 +256,6 @@ def _extract_entries(payload):
 
 
 def _load_name_maps(base_dir):
-    # maps[(subtype, ankama_id)][lang] = name
     maps = {}
     for lang in LANGUAGES:
         for category in NAME_SOURCE_CATEGORIES:
@@ -282,7 +280,7 @@ def _resolve_item_ids(cursor, ankama_id, ankama_type):
     if rows:
         return [row[0] for row in rows]
 
-    # Backward compatibility for older rows that do not have ankama_type populated.
+    # Older rows may not have ankama_type populated.
     cursor.execute(
         "SELECT id FROM items WHERE ankama_id = ? ORDER BY dofustouch ASC",
         (ankama_id,),
@@ -291,7 +289,6 @@ def _resolve_item_ids(cursor, ankama_id, ankama_type):
 
 
 def _resolve_item_id(cursor, ankama_id, ankama_type):
-    """The first of those rows."""
     rows = _resolve_item_ids(cursor, ankama_id, ankama_type)
     return rows[0] if rows else None
 
@@ -351,7 +348,7 @@ def _store_item_data(cursor, item_id, language, entry, ingredient_name_map):
         names = ingredient_name_map.get((ingredient_subtype, int(ingredient_id)))
         if not names:
             continue
-        # The tag marks a language the upstream could not translate, and no pipeline cleans it later
+        # The tag marks an untranslated language and nothing later cleans it.
         translated_name = clean_display_name(
             names.get(language) or names.get('en'))
         if not translated_name:

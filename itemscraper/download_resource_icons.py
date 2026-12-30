@@ -121,20 +121,18 @@ def touch_assets_url(channel=touch_channels.DEFAULT_CHANNEL):
 
 
 def touch_items(channel=touch_channels.DEFAULT_CHANNEL):
-    """The Items table of a channel's raw folder."""
     path = os.path.join(touch_channels.raw_dir(channel), 'Items_fr.json')
     with open(path, encoding='utf-8') as fh:
         return json.load(fh)
 
 
 def touch_icon_paths(channel=touch_channels.DEFAULT_CHANNEL):
-    """ankama id -> the icon path under the Touch assets, which a client update does not move."""
+    """A client update does not move the Touch icon paths."""
     return {int(item_id): TOUCH_ICON_PATH % item['iconId']
             for item_id, item in touch_items(channel).items() if item.get('iconId')}
 
 
 def icons_that_differ_from_login(channel):
-    """ankama id -> icon path for the rows of a channel whose (name, iconId) are not the login ones."""
     login = touch_items(touch_channels.DEFAULT_CHANNEL)
     changed = {}
     for item_id, item in touch_items(channel).items():
@@ -147,7 +145,6 @@ def icons_that_differ_from_login(channel):
 
 
 def rows_same_as_login(channel):
-    """The ankama ids of a channel's rows whose (name, iconId) are the login ones, which keep the login icon."""
     login = touch_items(touch_channels.DEFAULT_CHANNEL)
     return {int(item_id) for item_id, item in touch_items(channel).items()
             if item.get('iconId') and item_id in login
@@ -160,7 +157,6 @@ def touch_icon_urls(channel=touch_channels.DEFAULT_CHANNEL):
 
 
 def read_sources(path):
-    """ankama id -> the source its icon was written from; empty when nothing was recorded."""
     try:
         with open(path, encoding='utf-8') as fh:
             return {int(key): source for key, source in json.load(fh).items()}
@@ -187,7 +183,6 @@ def http_fetch():
 
 
 def folder_fetch(folder):
-    """The icon of a url read in img/item of our own client extraction, absent when it is not there."""
     def fetch(url):
         icon = MIRROR_ICON_ID.search(url)
         single = os.path.join(folder, '%s.png' % icon.group(1)) if icon else ''
@@ -204,7 +199,7 @@ def icon_picture(content):
 
 
 def same_picture(path, picture):
-    """Equal pixels whatever the encoding; colour under full transparency does not count."""
+    """Colour under full transparency does not count."""
     try:
         with Image.open(path) as stored:
             stored = stored.convert('RGBA').convert('RGBa')
@@ -215,7 +210,6 @@ def same_picture(path, picture):
 
 
 def sync_icons(ids, urls, targets_root, sources, fetch, force=False, keys=None):
-    """Fetch each icon whose recorded source changed or whose file is missing; write it where the picture differs."""
     keys = keys or urls
     counts = {'written': 0, 'same': 0, 'kept': 0, 'absent': 0, 'failed': 0}
     record = dict(sources)
@@ -250,7 +244,7 @@ def sync_icons(ids, urls, targets_root, sources, fetch, force=False, keys=None):
 
 
 def retro_icon_keys(raw_dir=None):
-    """ankama id -> (type, gfx), the client clip address of each icon."""
+    """The client clip of each icon is addressed by (type, gfx)."""
     path = os.path.join(raw_dir or os.path.join(CURRENT_DIR, 'retro_raw'), 'items_fr.json')
     with open(path, encoding='utf-8') as fh:
         items = json.load(fh)['I']['u']
@@ -261,7 +255,7 @@ def retro_icon_keys(raw_dir=None):
 
 
 def run_retro(force, release='main'):
-    """Render the retro ingredient icons from the client SWFs; needs java + ffdec."""
+    """Needs java and ffdec."""
     from concurrent.futures import ThreadPoolExecutor
     from download_retro_monster_artworks import (
         download_manifest, load_fragment, find_tool, clip_differs)

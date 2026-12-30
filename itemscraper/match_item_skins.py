@@ -62,7 +62,6 @@ def silhouette(crop, angle=0):
 
 
 def features(image, angles=(0,)):
-    """(silhouettes, colour histogram). (None, None) if the image is blank."""
     arr = np.asarray(image.convert('RGBA')).astype(np.int16)
     solid = arr[..., 3] > 40
     if not solid.any():

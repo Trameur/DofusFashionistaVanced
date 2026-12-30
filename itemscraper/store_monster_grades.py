@@ -124,7 +124,6 @@ def _has(grade, key):
 
 
 def grade_fields(monster_id, grade):
-    """{column: key} of the one schema whose keys the grade carries."""
     matches = []
     for fields in SCHEMAS.values():
         fields = dict(COMMON_FIELDS, **fields)
@@ -155,14 +154,12 @@ def summoner_shares(grade, fields):
 
 
 def share_label(template):
-    """An effect text as a share label: no value, no sign, singular."""
     text = re.sub(r'\s+', ' ', _LABEL_NOISE.sub('', _agree(template, False))).strip()
     text = re.sub(r'^de ', '', text)
     return text[:1].upper() + text[1:]
 
 
 def share_labels(effects, texts):
-    """[(client field, language, label)] from each SHARED_STATS effect's own text."""
     rows = []
     for key, characteristic, effect_id in SHARED_STATS:
         effect = effects[effect_id]
@@ -178,7 +175,6 @@ def share_labels(effects, texts):
 
 
 def grade_row(monster_id, grade):
-    """The monster_grades row of one dump grade, or None for an empty grade."""
     fields = grade_fields(monster_id, grade)
     values = {column: _value(grade, key) for column, key in fields.items()}
     values['summoner_shares'] = summoner_shares(grade, fields)
@@ -202,7 +198,6 @@ def dump_grades(monster):
 
 
 def build_rows(monsters, known_ids):
-    """(rows sorted by monster and grade, empty grades dropped, unnamed monsters)."""
     rows = []
     empty = unnamed = 0
     for monster_id, monster in monsters.items():

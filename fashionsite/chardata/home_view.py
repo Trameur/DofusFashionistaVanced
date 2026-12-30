@@ -80,7 +80,7 @@ def quick_start_classes(game_version):
     ordered = sorted(offered, key=lambda key: (CLASS_TO_BREED.get(key, len(CLASS_TO_BREED) + 1), key))
     return [{'key': key,
              'label': LOCALIZED_CHARACTER_CLASSES.get(key, key),
-             'figure': (static('chardata/designs/wizard/%s/myWizard%s1.png' % (key, key))
+             'figure': (static('chardata/designs/wizard/%s/myWizard%s1.webp' % (key, key))
                         if key in _CLASS_AVATAR_DIRS else None),
              'initials': key[:2]}
             for key in ordered]

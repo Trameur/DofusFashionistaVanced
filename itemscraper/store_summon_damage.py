@@ -57,7 +57,7 @@ def stop(where, why):
 
 
 def scaling_rule(texts):
-    """The % of its own characteristics a summon gains per level of its summoner, as the game states it."""
+    """The % of its own characteristics a summon gains per level of its summoner."""
     found = {match.groups() for match in map(SCALING_TEXT.search, texts.values()) if match}
     if len(found) != 1:
         stop('summon levels', '%d texts state what a summon gains per level' % len(found))
@@ -70,8 +70,6 @@ def scaling_rule(texts):
 
 
 class Reader:
-    """One raw folder, read for what its class summons land."""
-
     def __init__(self, raw_dir):
         self.monsters, self.spells, self.levels, self.effects, self.breeds, self.variants = (
             _table(str(raw_dir / ('%s.json' % name)))
@@ -92,7 +90,6 @@ class Reader:
         return strip_display_markup(self.texts.get(str(record.get('nameId'))) or '')
 
     def class_spells(self):
-        """{spell id: breed id}, the variants included."""
         spells = {}
         for breed_id, breed in self.breeds.items():
             spells.update(dict.fromkeys(_unwrap_array(breed.get('breedSpellsId')), breed_id))
@@ -114,7 +111,7 @@ class Reader:
 
 
 def holds(mask, who, caster, states, monster_id):
-    """Whether a row's mask takes `who`, every fighter at full life and in the states {fighter: states} gives."""
+    """Every fighter is taken at full life and in the states given."""
     tokens = mask_tokens(mask)
     if not LETTERS[who] & set(tokens) and not (who == caster and 'C' in tokens):
         return False
@@ -140,8 +137,6 @@ def holds(mask, who, caster, states, monster_id):
 
 
 class Summon:
-    """One monster at one grade, as a class spell brings it."""
-
     def __init__(self, reader, monster, grade, where):
         self.reader, self.monster, self.grade, self.where = reader, monster, grade, where
         self.start = reader.levels.get(grade.get('startingSpellId'))
@@ -251,7 +246,6 @@ class Summon:
                    for level in [level for _spell_id, level in self.attack_levels()] + [self.start] * bool(self.start))
 
     def _tested_states(self):
-        """The states a hit or the criterion of an attack asks about, in every spell the attacks run."""
         tested, seen = set(), set()
         waiting = [level for _spell_id, level in self.attack_levels()]
         for level in waiting:
@@ -272,7 +266,6 @@ class Summon:
         return tested
 
     def _cast(self, spell_id, level):
-        """One castable attack, None when it lands nothing and raises nothing."""
         steps, rows, dies = list(self.steps(level)), [], False
         if ('dies',) in steps and self.start:
             steps += self.steps(self.start, trigger=DEATH)
@@ -298,7 +291,6 @@ class Summon:
         return cast if rows else None
 
     def _hits_whatever_the_states(self, level, caster=ITSELF, on=ENEMY, gates=(), seen=frozenset()):
-        """(what its path asks, step) for each hit a spell could land, and each effect that could raise one."""
         where = '%s, spell %s' % (self.where, level['spellId'])
         for row in _unwrap_array(level['effects']):
             if _is_client_only(row):
@@ -330,7 +322,7 @@ class Summon:
                 yield (asked, ('raise', effect_id))
 
     def highest(self):
-        """The most an unsettled summon can land, each attack in its hardest state; None when a life or a raising effect decides."""
+        """None when a life or a raising effect decides."""
         if self.grade['actionPoints']:
             levels = list(self.attack_levels())
         else:
@@ -367,7 +359,6 @@ class Summon:
                 'casts': casts}
 
     def record(self):
-        """What the data file holds of it, None when it never hits nor pushes."""
         grade = self.grade
         out = {'monster': self.monster['id'], 'monster_name': self.reader.name(self.monster)}
         opened = [(spell_id, level) for spell_id, level in self.attack_levels() if self.opened(level)]
@@ -392,7 +383,6 @@ class Summon:
 
 
 def summon_of_a_rank(reader, spell_id, rank):
-    """What the summon of one rank of a class spell lands, None when the spell summons nothing that hits."""
     where = '%s (%s)' % (reader.name(reader.spells[spell_id]), spell_id)
     records = []
     for row in _unwrap_array(rank['effects']):

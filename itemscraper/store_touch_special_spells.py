@@ -100,7 +100,6 @@ def store_spell_rank_conditions(cursor, conditions):
 
 
 def special_spell_lines(items, spells, effects):
-    """{item ankama id: {lang: [lines]}} of the cast-spell and spell-modifier effects."""
     lines_by_item = {}
     for ankama_id, it in items.items():
         if not isinstance(it, dict):

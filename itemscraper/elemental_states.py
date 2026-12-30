@@ -37,8 +37,6 @@ def _on_the_target(effect: Mapping[str, Any]) -> bool:
 
 
 class _States:
-    """The states of a class, read from the spell that combines them."""
-
     def __init__(self, combiner: int, by_id, class_name: str) -> None:
         self.by_id = by_id
         self.combiner = combiner
@@ -61,7 +59,7 @@ class _States:
         raise SystemExit("spell %s: %s" % (number, why))
 
     def _combination(self, number: int) -> Dict[str, Any]:
-        """What a combination gives its caster and leaves on its target; it takes every state off first."""
+        """A combination takes every state off first."""
         spell = self.by_id[number]
         level = spell["levels"][0]
         rows = _now(level)
@@ -82,7 +80,6 @@ class _States:
                          for language in LANGUAGES}}
 
     def _read_raises(self, number: int, rows) -> None:
-        """The base damage each combination adds to a spell, through the state its caster starts with."""
         found: Dict[int, Dict[str, int]] = {}
 
         def walk(level, depth):
@@ -103,14 +100,12 @@ class _States:
             self.fails(number, "it does not raise the spells the others raise")
 
     def _starts_with(self, state: int) -> bool:
-        """Whether a spell the class starts every fight with puts this state on its caster for good."""
         return any(row.get("effect_id") == GIVES_STATE and row["value"] == state and row.get("duration") == -1
                    for spell in self.by_id.values()
                    if spell.get("type_name_en") == "%s Starting Spells" % self.class_name
                    for level in spell.get("levels") or [] for row in _now(level) if _on_the_caster(row))
 
     def cast(self, level: Mapping[str, Any], key: str, start: Optional[int]) -> Tuple[Optional[int], List[int]]:
-        """(the state left, the combinations made) by one cast on a target in this state."""
         standing = {start} - {None}
         made: List[int] = []
 

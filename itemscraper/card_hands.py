@@ -17,8 +17,6 @@ LARGEST_HAND = 10
 
 
 class _Deck:
-    """The cards, read from the rows of the spell that draws them at random."""
-
     def __init__(self, spell: Mapping[str, Any], by_id) -> None:
         self.by_id = by_id
         self.label = "spell %s" % spell["ankama_id"]
@@ -61,7 +59,7 @@ class _Deck:
         raise SystemExit("%s: %s" % (self.label, why))
 
     def _room(self) -> int:
-        """How many cards it takes for the state no card is drawn in."""
+        """The hand size at which no more card is drawn."""
         states: Set[int] = set()
         counting = {_value(effect) for card in self.cards for effect in _now(self.by_id[card]["levels"][0])
                     if _run(effect, self.by_id) is not None
@@ -81,7 +79,7 @@ class _Deck:
         self.fails("its hand is never full")
 
     def _played_together(self, shared: Sequence[int], own: Mapping[int, FrozenSet[int]]) -> List[int]:
-        """The shared states naming a suit: a card raises the spell of its own suit alone."""
+        """A card raises the spell of its own suit alone."""
         out = []
         for state in sorted(shared):
             cards = [card for card in own if state in own[card]]
@@ -92,12 +90,10 @@ class _Deck:
         return out
 
     def dispelled(self, level: Optional[Mapping[str, Any]]) -> Set[int]:
-        """The cards this level takes out of the hand."""
         return {row["value"] for row in _now(level) if row.get("effect_id") == DISPELS_A_SPELL
                 and _on_the_caster(row) and row["value"] in self.cards}
 
     def empties(self, level: Optional[Mapping[str, Any]], depth: int = 3) -> bool:
-        """Whether the level surely takes every card out, itself or through one it runs."""
         if self.dispelled(level) == set(self.cards):
             return True
         return depth > 0 and any(
@@ -105,7 +101,6 @@ class _Deck:
             if _run(effect, self.by_id) is not None and _mask(effect) == ["C"])
 
     def may_draw(self, level: Optional[Mapping[str, Any]], depth: int = 3) -> bool:
-        """Whether the level can put a card in the hand, whatever it asks."""
         return any(_value(effect) in self.cards or depth > 0 and self.may_draw(_run(effect, self.by_id), depth - 1)
                    for effect in _now(level) if _run(effect, self.by_id) is not None)
 
@@ -131,7 +126,7 @@ class _Deck:
         return found
 
     def moves(self, spell: Mapping[str, Any], level: Mapping[str, Any]) -> Dict[str, Any]:
-        """What a cast of this rank does to the hand, the effects of the card in the order they run."""
+        """The card effects are taken in the order they run."""
         out: Dict[str, Any] = {}
         for effect in _now(level):
             run = _run(effect, self.by_id)

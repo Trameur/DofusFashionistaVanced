@@ -49,7 +49,6 @@ CREATE_TABLE = """
 
 
 def read_dump(dump_dir):
-    """({subarea id: {language: name}}, {monster id: [subarea id]}) from a datacenter dump."""
     missing = [name for name in FILES if not os.path.isfile(os.path.join(dump_dir, name))]
     if missing:
         raise SystemExit('%s lacks %s' % (dump_dir, ', '.join(missing)))
@@ -68,7 +67,7 @@ def read_dump(dump_dir):
 
 
 def build_rows(subarea_names, monster_subareas, known_ids):
-    """(rows, unresolved): the table rows in game order and the (monster, subarea) pairs the dump does not name."""
+    """Rows are in game order."""
     rows = []
     unresolved = []
     for monster_id, subarea_ids in sorted(monster_subareas.items()):
@@ -88,7 +87,6 @@ def build_rows(subarea_names, monster_subareas, known_ids):
 
 
 def check_rows(rows):
-    """Refuse a table too small to be the real one."""
     if len(rows) < MIN_ROWS:
         raise ValueError('only %d monster_subareas rows, expected at least %d'
                          % (len(rows), MIN_ROWS))

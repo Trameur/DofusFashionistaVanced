@@ -45,7 +45,6 @@ def _load_table(name, lang, raw_dir=None):
 
 
 def _load_recipes(raw_dir=None):
-    """crafted ankama id -> [(quantity, ingredient ankama id), ...]."""
     recipes = {}
     for record in _load_table('Recipes', 'fr', raw_dir).values():
         if not isinstance(record, dict):
@@ -66,7 +65,7 @@ def _load_recipes(raw_dir=None):
 
 
 def _in_login_order(recipes, channel):
-    """The recipes of another channel with the ingredient order of login wherever the same ingredients are listed, since the server lists them in no meaningful order."""
+    """The server lists ingredients in no meaningful order, so other channels take login's order."""
     if channel == touch_channels.DEFAULT_CHANNEL:
         return recipes
     login = _load_recipes(touch_channels.raw_dir(touch_channels.DEFAULT_CHANNEL))
@@ -75,7 +74,6 @@ def _in_login_order(recipes, channel):
 
 
 def _load_ingredient_names():
-    """ankama id -> {lang: name}, from every language's Items table."""
     names = {}
     for lang in LANGUAGES:
         path = os.path.join(RAW_DIR, 'Items_%s.json' % lang)
@@ -96,7 +94,6 @@ def _equipment_ankama_ids(cursor):
 
 
 def _load_descriptions():
-    """ankama id -> {lang: description}, from each language's Items table."""
     descs = {}
     for lang in LANGUAGES:
         path = os.path.join(RAW_DIR, 'Items_%s.json' % lang)
@@ -109,8 +106,7 @@ def _load_descriptions():
 
 
 def _store_descriptions(cursor):
-    """Fill item_descriptions (localized) and item_extra_info.pods (item weight)
-    from the items' descriptionId / realWeight."""
+    """Pods come from the items' realWeight."""
     descriptions = _load_descriptions()
     weights = {int(k): v.get('realWeight')
                for k, v in _load_table('Items', 'fr').items()

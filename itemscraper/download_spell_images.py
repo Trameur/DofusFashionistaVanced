@@ -178,11 +178,10 @@ def iter_spell_members(tar: tarfile.TarFile) -> Iterable[Tuple[tarfile.TarInfo, 
 
 def normalize_filename(member_name: str) -> str:
     name = Path(member_name).name  # e.g. sort_14218-96.png
-    stem = Path(name).stem         # sort_14218-96
+    stem = Path(name).stem
     icon_part, _, _size = stem.rpartition("-")
     if not icon_part:
         icon_part = stem
-    # strip prefix like "sort_"
     _, _, icon_id = icon_part.rpartition("_")
     if not icon_id.isdigit():
         icon_id = icon_part
@@ -288,7 +287,6 @@ def load_damage_spell_names(constants_path: Path) -> Set[str]:
 
 
 def load_class_spell_ids(game_version: str) -> Dict[str, Set[int]]:
-    """{English name: spell ids} for every class spell the version's page lists."""
     path = (Path("fashionsite") / "chardata" / "spell_reference"
             / ("%s.json" % game_version))
     if not path.exists():
@@ -305,7 +303,6 @@ def load_class_spell_ids(game_version: str) -> Dict[str, Set[int]]:
 
 
 def load_given_spell_ids(game_version: str) -> Dict[str, Set[int]]:
-    """{English name: spell ids} for the spells a worn item or set gives."""
     path = (Path("fashionistapulp") / "fashionistapulp" / "given_spell_tables"
             / ("%s.json" % game_version))
     if not path.exists():
@@ -319,7 +316,6 @@ def load_given_spell_ids(game_version: str) -> Dict[str, Set[int]]:
 
 
 def load_class_spell_names(game_version: str) -> Set[str]:
-    """Every class spell the version has, including those of worn items and sets."""
     return {name.casefold() for name in (*load_class_spell_ids(game_version),
                                          *load_given_spell_ids(game_version))}
 
@@ -395,7 +391,7 @@ def sanitize_spell_name(name: str, fallback: str) -> str:
 
 
 def same_picture(first: Path, second: Path) -> bool:
-    """Equal pixels, whatever the encoding; colour under full transparency does not count."""
+    """Colour under full transparency does not count."""
     if first.read_bytes() == second.read_bytes():
         return True
     from PIL import Image
@@ -456,7 +452,6 @@ CONSTANTS_BY_VERSION = {
 
 
 def names_the_pages_can_ask_for() -> Set[str]:
-    """Every spell name any version's pages can put an icon behind."""
     names: Set[str] = set()
     for version in SHARED_ICON_VERSIONS:
         names |= load_class_spell_names(version)
@@ -472,7 +467,6 @@ def names_the_pages_can_ask_for() -> Set[str]:
 
 def prune_stale_icons(destination_dir: Path, expected_files: Set[str],
                       protected: Set[str] | None = None) -> int:
-    """Delete icons no page can ask for."""
     removed = 0
     if not destination_dir.exists():
         return removed

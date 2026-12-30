@@ -32,9 +32,7 @@ NUMBERED = re.compile(r'^(?P<base>.+) (?P<n>\d+)$')
 
 
 def find_or_groups(cursor):
-    """ankama_id -> {item id: branch number}, for the groups that really are
-    the branches of one item: several rows on the same ankama_id, all named
-    "<same base> <n>" with n running 1..len."""
+    """{ankama_id: {item id: branch number}}: an OR group is several rows on one ankama_id, all named "<base> <n>" with n running from 1."""
     rows = cursor.execute(
         "SELECT id, ankama_id, name FROM items WHERE ankama_id IS NOT NULL "
         "ORDER BY id").fetchall()

@@ -39,7 +39,7 @@ import retro_release  # noqa: E402
 GAME_VERSION = 'retro'
 LANGUAGES = ['en', 'fr', 'es', 'pt', 'de']
 RAW_DIR = os.path.join(CURRENT_DIRECTORY, 'retro_raw')
-# crafts (the recipe structure) is language-independent; we only need it once.
+# The crafts structure is the same in every language.
 CRAFTS_LANG = 'fr'
 
 
@@ -48,7 +48,6 @@ def _raw_json_path(category, lang):
 
 
 def _ensure_raw(category, lang):
-    """Return parsed lang globals for (category, lang), downloading if absent."""
     path = _raw_json_path(category, lang)
     if not os.path.exists(path):
         root = lang_root(GAME_VERSION)
@@ -71,7 +70,6 @@ def _load_recipes():
             parsed = ast.literal_eval(ingredients) if isinstance(ingredients, str) else ingredients
         except (ValueError, SyntaxError):
             continue
-        # Normalise to [(quantity, ingredient_ankama_id), ...].
         pairs = []
         for entry in parsed or []:
             if isinstance(entry, (list, tuple)) and len(entry) == 2:
@@ -83,7 +81,6 @@ def _load_recipes():
 
 
 def _load_ingredient_names():
-    """ankama_id -> {lang: name}, from each language's items lang file."""
     names = {}
     for lang in LANGUAGES:
         items = _ensure_raw('items', lang)
@@ -159,7 +156,6 @@ def main():
 
 
 def use_release(release):
-    """Read the lang files of a release and write the database of its version."""
     global GAME_VERSION, RAW_DIR
     GAME_VERSION = retro_release.version_key(release)
     RAW_DIR = str(retro_release.raw_dir(release))

@@ -38,7 +38,7 @@ CHUNK = 1 << 20
 
 
 def given_rows(effects):
-    """[(spell id, grade)] of the rows of an item or of one set bonus that give a spell; the client leaves the grade of a set row at 0."""
+    """The client leaves the grade of a set row at 0."""
     found = []
     for effect in effects:
         if effect_id_of(effect) == GIVES_A_SPELL and effect.get('value'):
@@ -47,7 +47,7 @@ def given_rows(effects):
 
 
 def read_sources(items, item_sets, site_items, site_sets):
-    """({item id: [(spell id, grade)]}, {set id: {pieces: [(spell id, grade)]}}) for the items and sets the site holds; items and item_sets are (records, references) of the client tables."""
+    """items and item_sets are (records, references) of the client tables."""
     records, refs = items
     by_item = {}
     for item_id in sorted(site_items):
@@ -65,7 +65,6 @@ def read_sources(items, item_sets, site_items, site_sets):
 
 
 def _hits_now(effect):
-    """Whether a damage row lands on an enemy with the cast."""
     mask = str(effect.get('target_mask') or '')
     if _state_requirement(mask) or _target_states_in(mask, 'E') or _target_states_in(mask, 'e'):
         return False
@@ -74,7 +73,7 @@ def _hits_now(effect):
 
 
 def read_grade(spell, grade):
-    """The cast line and the rows of one grade; 'unread' names what the rows hold that this reading cannot count."""
+    """'unread' names what the rows hold that this reading cannot count."""
     level = next((one for one in spell.get('levels') or [] if int(one.get('grade') or 0) == grade), None)
     if level is None:
         return None
@@ -111,7 +110,6 @@ def read_grade(spell, grade):
 
 
 def spells_by_id(path, wanted):
-    """{spell id: record} of the wanted spells, read one record at a time from the transformed spells."""
     decoder = json.JSONDecoder()
     found = {}
     with open(path, encoding='utf-8') as handle:
@@ -141,7 +139,7 @@ def spells_by_id(path, wanted):
 
 
 def effect_label(raw_dir):
-    """{language: the client's own words for effect 722}."""
+    """The client's own words for effect 722."""
     effects, _refs = _records(_read(os.path.join(raw_dir, 'effects.json')), 'effects.json')
     text_id = str(effects[GIVES_A_SPELL]['descriptionId'])
     label = {}
@@ -155,7 +153,7 @@ def effect_label(raw_dir):
 
 
 def build(by_item, by_set, spells, label, client_version):
-    """The stored table. A spell the transformed spells do not hold stops the run; a source naming a grade its spell does not have is left out and told."""
+    """A spell the transformed spells lack stops the run; a grade its spell lacks is left out and told."""
     grades = {}
 
     def keys(source, rows):

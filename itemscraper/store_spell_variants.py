@@ -43,7 +43,6 @@ def _rows(payload):
 
 
 def read_variants(tag):
-    """{spell id: variant id} for one datacenter dump."""
     path = os.path.join(RAW_ROOT, tag, 'spell_variants.json')
     if not os.path.exists(path):
         raise SystemExit('no spell_variants.json at %s' % path)

@@ -35,7 +35,6 @@ TITLE = re.compile(r'<title>(.*?)</title>', re.S)
 
 
 def set_name(reader, language, set_id, retry=True):
-    """The set's name in one language, or None when the page is not there."""
     url = 'https://www.wakfu.com/%s/%d' % (PATHS[language], set_id)
     page = read_page(reader, url, timeout=45, retry=retry)
     if page is None:

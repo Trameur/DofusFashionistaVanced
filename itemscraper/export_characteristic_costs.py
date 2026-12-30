@@ -51,7 +51,7 @@ SHARED = '*'
 
 
 def bounds(rows):
-    """Six upper bounds from [cost, floor] rows, or [gain, cost, floor] where one point gives several."""
+    """[cost, floor] rows, or [gain, cost, floor] where one point gives several."""
     by_cost = {}
     for row in rows:
         if len(row) == 3:
@@ -82,7 +82,7 @@ def _unity_rows(field):
 
 
 def from_breeds(path):
-    """{stat: bounds} of a breeds.json, one shared table; its rows are [floor, cost], unlike Retro's."""
+    """breeds.json rows are [floor, cost], unlike Retro's."""
     with open(path, encoding='utf-8') as fh:
         data = json.load(fh)
     if isinstance(data, dict) and 'references' in data:
@@ -107,7 +107,7 @@ def from_breeds(path):
 
 
 def from_retro(path):
-    """{class: {stat: bounds}}: Retro charges each class differently."""
+    """Retro charges each class differently."""
     with open(path, encoding='utf-8') as fh:
         classes = json.load(fh)['G']
     tables = {}

@@ -43,7 +43,6 @@ def _on_white(image):
 
 
 def mean_abs_diff(local_path, source_bytes, size, thumbnail):
-    """Return the mean pixel difference after resizing the source and compositing on white."""
     local = Image.open(local_path).convert('RGBA')
     remote = Image.open(io.BytesIO(source_bytes)).convert('RGBA')
     if thumbnail:

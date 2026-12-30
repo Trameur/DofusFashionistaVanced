@@ -24,8 +24,6 @@ START: Held = (frozenset(), frozenset(), ())
 
 
 class _Landing(object):
-    """Resolve one cast from a set of active states."""
-
     def __init__(self, parts, part, held: Held, tracked: Set[int]):
         self.parts = parts
         self.sides = {"self": set(held[0]), "enemy": set(held[1])}
@@ -77,7 +75,6 @@ def _casts_allowed(level: Mapping[str, Any]) -> Optional[int]:
 
 
 def _ap_paths(parts, part, path=frozenset()):
-    """Yield (signed state requirements, operation, argument) for each AP effect."""
     for mine, theirs, op, arg in parts[part]:
         asked = path | {("self", state) for state in mine} | {("enemy", state) for state in theirs}
         if op == gd.RUN:
@@ -87,7 +84,6 @@ def _ap_paths(parts, part, path=frozenset()):
 
 
 def _waits_on_a_trigger(spells, spell) -> bool:
-    """Check for AP given to the caster side by a triggered effect."""
     for number, found in gd.spells_run(spells, [spell]).items():
         for effect in found["levels"][-1].get("effects") or []:
             if (effect.get("effect_id") in gd.GIVES_AP and not gd.gds._client_only(effect)
@@ -98,7 +94,6 @@ def _waits_on_a_trigger(spells, spell) -> bool:
 
 
 def _behind_a_trigger(spells, spell) -> bool:
-    """Check for AP given to the caster side down a triggered spell chain."""
     read = set()
     waiting = [(spell.get("ankama_id"), level, False) for level in (spell.get("levels") or [])[-1:]]
     while waiting:
@@ -121,7 +116,6 @@ def _behind_a_trigger(spells, spell) -> bool:
 
 
 def _child_run(effect) -> Tuple[Any, Any]:
-    """Return (spell ID, grade) for the spell cast or placed by an effect."""
     dice = effect.get("dice") or {}
     child = dice.get("min")
     return (gd.gds.BOMB_SPELLS.get(child) if effect.get("effect_id") == gd.gds.BOMB_EFFECT_ID else child,
@@ -173,7 +167,7 @@ def _lost_later(spells, level, aim, seen) -> int:
 
 
 def _merged_states(tables: Mapping[Any, Sequence[Any]], count: int) -> List[int]:
-    """Return a group ID for each state. The starting state is in group 0."""
+    """The starting state is in group 0."""
     groups = [0] * count
     while True:
         seen: Dict[Any, int] = {}
@@ -188,8 +182,6 @@ def _merged_states(tables: Mapping[Any, Sequence[Any]], count: int) -> List[int]
 
 
 class ClassReader(object):
-    """Read AP refunds for each cast and state of a class."""
-
     def __init__(self, spells, kinds, class_spells, hits: Set[int], buffs: Mapping[int, Set[str]],
                  needs_hold: bool = False, late_runs: bool = False):
         self.needs_hold = needs_hold
@@ -350,7 +342,6 @@ class ClassReader(object):
                 any(found[2] for found in known))
 
     def table(self) -> Optional[Dict[str, Any]]:
-        """Return {states, steps, spells}, or None if no cast gives AP back."""
         states: Dict[Any, int] = {START: 0}
         order: List[Any] = [START]
         found: Dict[Any, List[Any]] = {key: [] for key in self.casts}
@@ -413,7 +404,6 @@ class ClassReader(object):
                 + ["AP of %d" % number for number, _gains in held[2]])
 
     def named(self) -> List[Dict[str, Any]]:
-        """Return spell IDs, names and reasons their AP is excluded."""
         out = []
         for spell in self.class_spells:
             why = self.not_counted.get(spell["ankama_id"], set()) | (
@@ -424,7 +414,6 @@ class ClassReader(object):
         return out
 
     def leaving_unknown(self) -> List[Dict[str, Any]]:
-        """Return spell IDs, names and affected states grouped by cause."""
         return [{"spell_id": spell["ankama_id"], "name": gd.gds.pick_name(spell),
                  "states": {why: sorted(states) for why, states in self.unsettled[spell["ankama_id"]].items()}}
                 for spell in self.class_spells if spell["ankama_id"] in self.unsettled]
@@ -433,7 +422,6 @@ class ClassReader(object):
 def read(class_data: Mapping[str, Any], all_spells: Sequence[Mapping[str, Any]], game_version: str,
          spells_by_class: Mapping[str, Sequence[Any]], dofus2_rows: Iterable[Mapping[str, Any]] = (),
          needs_hold: bool = False, late_runs: bool = False) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
-    """Return three maps by class: AP tables, excluded gains and uncertain states."""
     gd.gds.CLIENT_ONLY_EFFECTS = frozenset()
     if dofus2_rows:
         gd._mark_client_only(all_spells, [{"effects": dofus2_rows}])

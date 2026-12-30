@@ -48,12 +48,11 @@ def _items_of(payload):
 
 @lru_cache(maxsize=4096)
 def _names_it(name):
-    """The name as a whole word."""
     return re.compile(r'(?<!\w)%s(?!\w)' % re.escape(name))
 
 
 def _clean(text):
-    """A description worth showing, or None. "[!]" tags an untranslated one."""
+    """The "[!]" tag marks an untranslated description."""
     text = (text or '').strip()
     if not text or text.startswith('[!]'):
         return None
@@ -61,7 +60,6 @@ def _clean(text):
 
 
 def _datacenter_spells(raw_dir):
-    """{spell id: {lang: (name, description)}} from a Dofus 3 style archive."""
     from get_spells import _load_datacenter_table, _load_translations
     from pathlib import Path
     root = Path(raw_dir)
@@ -82,7 +80,7 @@ def _datacenter_spells(raw_dir):
 
 
 def _dofus2_spells(raw_dir):
-    """Same, for the 2.73 archive: a flat spell list and a 'texts' map."""
+    """The 2.73 archive: a flat spell list and a 'texts' map."""
     spells = _load(os.path.join(raw_dir, 'spells.json'))
     if isinstance(spells, dict):
         spells = spells.get('spells') or list(spells.values())
@@ -107,7 +105,6 @@ def _dofus2_spells(raw_dir):
 
 
 def _dofusdude_tooltips(game_version, spells_by_id):
-    """{item ankama id: {lang: {spell name: description}}}"""
     directory = os.path.join(CURRENT_DIRECTORY, EQUIPMENT_DIR[game_version])
     tooltips = {}
     for lang in LANGUAGES:
@@ -186,7 +183,6 @@ TOUCH_TRIGGER_TAILS = {
 
 
 def touch_spell_effects(spell, spell_levels, effects, monster_names, text_lang):
-    """Text for a Touch spell with no description, from its first grade, or None."""
     from store_monster_spells import _SUMMON_EFFECTS, render_effect
     level_ids = spell.get('spellLevels') or []
     level = spell_levels.get(str(level_ids[0])) if level_ids else None
@@ -283,7 +279,7 @@ def collect(game_version, tag=None, raw_dir=None):
 
 
 def _archive_tag(game_version):
-    """The archive this version is on. Beta and Dofus 3 share raw/."""
+    """Beta and Dofus 3 share raw/."""
     import fashionista_version
     return {'dofus3': fashionista_version.FASHIONISTA_VERSION,
             'beta': fashionista_version.FASHIONISTA_BETA_VERSION,

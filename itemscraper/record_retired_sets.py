@@ -7,7 +7,6 @@ RETIRED_SETS_FILE = 'retired_sets.json'
 
 
 def merge_retired_sets(previous_sets, new_sets, recorded, removed_in):
-    """The recorded rows plus the sets that left, minus any set the game brought back, sorted by id."""
     live = {s['ankama_id'] for s in new_sets}
     kept = {r['ankama_id']: r for r in recorded if r['ankama_id'] not in live}
     for old in previous_sets:
@@ -23,7 +22,6 @@ def merge_retired_sets(previous_sets, new_sets, recorded, removed_in):
 
 
 def record_retired_sets(previous_sets, new_sets, path, removed_in):
-    """Update the record at path and return the ids added by this run."""
     if not new_sets:
         return []
     path = Path(path)
@@ -38,7 +36,6 @@ def record_retired_sets(previous_sets, new_sets, path, removed_in):
 
 
 def main(argv=None):
-    """Command line entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--old', required=True)
     parser.add_argument('--new', required=True)

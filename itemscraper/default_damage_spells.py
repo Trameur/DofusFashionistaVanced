@@ -6,8 +6,6 @@ from typing import Optional, Sequence
 
 @dataclass(frozen=True)
 class ItemEffect:
-    """An effect as described on the item card."""
-
     #: When set, only one elemental line takes effect.
     element_alternatives: bool = False
     stacks: int = 0

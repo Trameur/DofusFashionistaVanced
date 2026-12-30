@@ -121,7 +121,6 @@ def iter_files(manifest):
 
 
 def iter_entries(manifest):
-    """(fragment, name, size, hash) for every file in one pass, cheaper than find_file for many files."""
     for fragment in _root(manifest).tables(0):
         fragment_name = fragment.string(0)
         for entry in fragment.tables(1):
@@ -175,7 +174,6 @@ def fetch_file(entry, timeout=180, game='dofus'):
 
 
 def _runs(entry):
-    """[(bundle, [(offset, size, chunk hash)])]: distinct chunks in adjacent runs, one range request each."""
     by_bundle = collections.defaultdict(set)
     for chunk in entry['chunks']:
         bundle_hash, offset, size = entry['placement'][chunk['hash']]
@@ -204,7 +202,7 @@ def _read_exactly(resp, size):
 
 
 def fetch_file_to(entry, path, timeout=180, game='dofus'):
-    """Write a chunked file to `path`, checking every chunk and the whole file against their sha1."""
+    """Every chunk and the whole file are checked against their sha1."""
     part = str(path) + '.part'
     offsets = collections.defaultdict(list)
     for chunk in entry['chunks']:
@@ -240,7 +238,7 @@ def fetch_file_to(entry, path, timeout=180, game='dofus'):
 
 
 def inside(folder, name):
-    """The path of name in folder; a name that leads anywhere else is refused."""
+    """A name that leads outside the folder is refused."""
     path = Path(os.path.abspath(os.path.join(folder, name)))
     if path.parent != Path(os.path.abspath(folder)):
         raise ValueError('%r is not a file name of %s' % (name, folder))

@@ -32,7 +32,7 @@ ALL_LANGS = ['fr', 'en', 'es', 'pt', 'de']
 
 
 def served_languages(lang: str = 'fr', channel: str = touch_channels.DEFAULT_CHANNEL) -> set:
-    """Languages Touch serves; a dropped one is answered in English, an empty set means unreadable."""
+    """A dropped language is answered in English; an empty set means unreadable."""
     try:
         resp = requests.get(f"{touch_channels.config_url(channel)}?lang={lang}",
                             headers={'User-Agent': USER_AGENT}, timeout=30)
@@ -46,7 +46,6 @@ def served_languages(lang: str = 'fr', channel: str = touch_channels.DEFAULT_CHA
 
 
 def resolve_data_url(lang: str = 'fr', channel: str = touch_channels.DEFAULT_CHANNEL) -> str:
-    """Read the channel's client Config to get the current dataUrl (proxy host)."""
     try:
         resp = requests.get(f"{touch_channels.config_url(channel)}?lang={lang}",
                             headers={'User-Agent': USER_AGENT}, timeout=30)
@@ -100,7 +99,6 @@ def main(argv=None):
     data_url = args.data_url.rstrip('/') if args.data_url else resolve_data_url(args.lang, args.channel)
     print(f"Dofus Touch data proxy ({args.channel}): {data_url}")
 
-    # Primary language: every requested table.
     failures = 0
     for cls in args.classes:
         try:

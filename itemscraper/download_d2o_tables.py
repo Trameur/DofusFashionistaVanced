@@ -32,7 +32,6 @@ RAW_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw')
 
 
 def _snake(name):
-    """SpellLevels -> spell_levels, so the file sits with the mirror's own."""
     return re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
 
 

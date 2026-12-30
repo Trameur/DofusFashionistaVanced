@@ -28,7 +28,6 @@ EVERYONE, BREED, BREED_AND_GENDER, HEAD = range(4)
 
 
 def read_rules(path):
-    """Skin number -> its lists of rules."""
     import UnityPy
     UnityPy.config.FALLBACK_UNITY_VERSION = '2022.3.0f1'
     for obj in UnityPy.load(path).objects:
@@ -43,7 +42,6 @@ def read_rules(path):
 
 
 def hidden_families(lists, breed, gender, head):
-    """Family -> the directions it is hidden in, for one class."""
     found = {(rule['slotRuleType'], rule['slotRuleInfo'] if rule['slotRuleType'] else 0): rule
              for rule in lists}
     closest = next((found[key] for key in (

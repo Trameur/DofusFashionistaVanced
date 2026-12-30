@@ -8,7 +8,7 @@ import zlib
 
 
 def _decode_str(raw: bytes) -> str:
-    """Retro lang strings use UTF-8 with a Latin-1 fallback."""
+    """Retro lang strings are UTF-8 with a Latin-1 fallback."""
     try:
         return raw.decode('utf-8')
     except UnicodeDecodeError:
@@ -24,7 +24,7 @@ def _decompress(swf: bytes) -> bytes:
 
 
 def _iter_doaction_blocks(body: bytes):
-    """Yield payloads for DoAction (tag 12) and DoInitAction (tag 59)."""
+    """DoAction (tag 12) and DoInitAction (tag 59) payloads."""
     nbits = body[0] >> 3
     pos = ((5 + 4 * nbits + 7) // 8) + 4  # skip RECT + frameRate(2) + frameCount(2)
     n = len(body)
@@ -153,7 +153,6 @@ class _AS2Machine:
 
 
 def parse_lang_swf(swf_bytes: bytes) -> dict:
-    """Return the global variables built by a Retro lang SWF."""
     body = _decompress(swf_bytes)
     machine = _AS2Machine()
     for block in _iter_doaction_blocks(body):

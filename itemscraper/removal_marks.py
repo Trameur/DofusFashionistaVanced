@@ -43,7 +43,7 @@ STACK_LABEL = "Stack %d"
 
 
 def _cells(zone: Mapping[str, Any]) -> Set[Any]:
-    """Return cells relative to (0, 0) using client SpellZoneShape codes."""
+    """shape is a client SpellZoneShape code."""
     shape, size, inner = zone.get("shape"), zone.get("param1") or 0, zone.get("param2") or 0
     inside = {
         80: lambda line, square, axis, diagonal: line == 0,
@@ -66,7 +66,7 @@ def _covers(zone: Mapping[str, Any], trap_zone: Mapping[str, Any]) -> bool:
 
 
 def _zone_of(situation: str) -> Optional[Dict[str, int]]:
-    """Return the row zone, or None when the Dofus 2 data omits it."""
+    """The Dofus 2 data can omit the zone."""
     parts = situation.split("|")[1]
     if not parts:
         return None
@@ -75,7 +75,6 @@ def _zone_of(situation: str) -> Optional[Dict[str, int]]:
 
 
 def trap_hits(spell: Mapping[str, Any], rows: Sequence[int]) -> List[int]:
-    """Return damage row IDs that can hit the enemy triggering the trap."""
     blocks = [block for block in (spell.get("damage_templates") or {}).get("placed") or []
               if block.get("effect_id") == PLACES_A_TRAP and block.get("waits") == TRAP]
     placed = [(block, row) for block in blocks for row in block.get("normal") or []]
@@ -132,7 +131,6 @@ def _triggered(level: Mapping[str, Any], states: Set[int], by_id, elements, crit
 
 
 def _mark(level: Mapping[str, Any], trigger: str, by_id, elements) -> Optional[Dict[str, Any]]:
-    """Return normal and critical hits and a hit count, or None if there is no mark."""
     placed = [(effect["dice"]["min"], arm) for effect in _now(level) if _mask(effect) == ["A"] and _run(effect, by_id)
               for arm in _run(effect, by_id).get("effects") or []
               if _mask(arm) == ["A"] and _run(arm, by_id)]
@@ -167,7 +165,6 @@ def _shown(level: Mapping[str, Any], mark: Mapping[str, Any], elements) -> bool:
 
 
 def _child(effect: Mapping[str, Any], by_id) -> Optional[Mapping[str, Any]]:
-    """Return the spell level an effect casts, or None if unresolved."""
     if effect.get("effect_id") not in CAST_EFFECT_IDS:
         return None
     grade = (effect.get("dice") or {}).get("max")
@@ -176,7 +173,6 @@ def _child(effect: Mapping[str, Any], by_id) -> Optional[Mapping[str, Any]]:
 
 
 def _reached(level: Mapping[str, Any], by_id, depth: int = 0) -> List[Mapping[str, Any]]:
-    """Return non-preview rows from this level and its immediate cast chains."""
     rows = [effect for effect in level.get("effects") or [] if not (effect.get("flags") or 0) & CLIENT_ONLY_FLAG]
     if depth > CHILD_DEPTH:
         return rows
@@ -188,7 +184,7 @@ def _reached(level: Mapping[str, Any], by_id, depth: int = 0) -> List[Mapping[st
 
 
 def _card(level: Mapping[str, Any]) -> Set[Any]:
-    """Read hits previewed by client-only rows or an unused monster mask."""
+    """The card shows hits through client-only rows or a monster mask nothing uses."""
     return {(effect.get("effect_id"), (effect.get("dice") or {}).get("min"), (effect.get("dice") or {}).get("max"))
             for effect in level.get("effects") or []
             if (effect.get("flags") or 0) & CLIENT_ONLY_FLAG or NO_SUCH_MONSTER in _mask(effect)}
@@ -203,7 +199,6 @@ def _hits_run(child: Mapping[str, Any], by_id) -> Set[Any]:
 
 
 def _state_mark(spell: Mapping[str, Any], by_id) -> Optional[int]:
-    """Return the target state ID whose removal fires the preview hit, or None."""
     found = set()
     for level in spell["levels"]:
         rows = _reached(level, by_id)
@@ -226,7 +221,6 @@ def _state_mark(spell: Mapping[str, Any], by_id) -> Optional[int]:
 
 
 def _rider(spell: Mapping[str, Any], by_id) -> Optional[str]:
-    """Return the trigger label for the mark carrying this hit, or None."""
     found = set()
     for level in spell["levels"]:
         card = _card(level)
@@ -245,7 +239,6 @@ def _rider(spell: Mapping[str, Any], by_id) -> Optional[str]:
 
 
 def _removes(level: Mapping[str, Any], effect_id: int, value: Optional[int] = None) -> int:
-    """Count guaranteed removal attempts on a single enemy."""
     found = []
     for rows in (level, _critical(level)):
         found.append(sum(1 for effect in _now(rows) if effect.get("effect_id") == effect_id
@@ -256,7 +249,6 @@ def _removes(level: Mapping[str, Any], effect_id: int, value: Optional[int] = No
 
 
 def _run_on_the_caster(level: Mapping[str, Any], by_id, held=(), depth: int = 0) -> List[Any]:
-    """Return (spell ID, required caster states) pairs from immediate casts."""
     out = []
     for effect in _now(level):
         mask = _mask(effect)
@@ -271,7 +263,6 @@ def _run_on_the_caster(level: Mapping[str, Any], by_id, held=(), depth: int = 0)
 
 
 def _stacking(counter: Mapping[str, Any], reader: int) -> Optional[Any]:
-    """Return (effect ID, value, stack cap), or None without a matching effect."""
     rows = [effect for level in counter.get("levels") or [] for effect in level.get("effects") or []
             if effect.get("effect_id") in (RAISES_BASE_DAMAGE, LOWERS_AP_COST) and _mask(effect)[:1] == ["C"]
             and (effect.get("dice") or {}).get("min") == reader and effect.get("duration")
@@ -294,7 +285,6 @@ def _resets(spell: Mapping[str, Any], counter: int) -> bool:
 
 
 def _givers(all_spells: Sequence[Mapping[str, Any]]) -> Dict[int, Set[str]]:
-    """Map caster state IDs to the spell names that grant them."""
     out: Dict[int, Set[str]] = {}
     for spell in all_spells:
         for level in spell.get("levels") or []:
@@ -306,7 +296,6 @@ def _givers(all_spells: Sequence[Mapping[str, Any]]) -> Dict[int, Set[str]]:
 
 def _read_counter(reader: Mapping[str, Any], counter: int, kind: Any, stacks: Mapping[int, List[List[int]]]
                   ) -> Dict[str, Any]:
-    """Return the stack effects on damage or AP cost and the reset on cast."""
     effect_id, value, cap = kind
     reader_id = reader["ankama_id"]
     out: Dict[str, Any] = {"id": counter, "start": 0, "fed": True}
@@ -328,7 +317,6 @@ def _read_counter(reader: Mapping[str, Any], counter: int, kind: Any, stacks: Ma
 
 def _trap_counters(marks: Dict[int, Dict[str, Any]], known: Set[Any], by_id, stacks, givers
                    ) -> Dict[int, Dict[str, Any]]:
-    """Map spells to their trap counters and record the steps on each placed mark."""
     read_on: Dict[int, Dict[str, Any]] = {}
     for spell_id, mark in marks.items():
         if not mark.get("placed"):
@@ -369,8 +357,6 @@ def read(books: Mapping[str, Set[Any]], all_spells: Sequence[Mapping[str, Any]],
          known_by_class: Mapping[str, Set[Any]], waiting: Mapping[int, Mapping[int, str]],
          elements: Mapping[int, str], casting, placed: Optional[Mapping[int, List[int]]] = None,
          stacks: Optional[Mapping[int, List[List[int]]]] = None) -> Dict[str, Dict[str, Any]]:
-    """Return class entries with marks and optional counters keyed by spell ID.
-    Each entry also has counts by trigger, spell and rank, plus extra casts."""
     if game_version not in MARK_VERSIONS:
         return {}
     by_id = {spell.get("ankama_id"): spell for spell in all_spells}

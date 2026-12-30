@@ -46,7 +46,6 @@ def has_tag(value):
 
 
 def text_columns(cursor, table):
-    """Return the names of text columns and columns without a declared type."""
     columns = []
     for row in cursor.execute('PRAGMA table_info("%s")' % table):
         name, declared = row[1], (row[2] or '').upper()
@@ -56,14 +55,13 @@ def text_columns(cursor, table):
 
 
 class _PlainDataUnpickler(pickle.Unpickler):
-    """Read plain pickled data with class lookup disabled."""
+    """Class lookup is disabled: plain data only."""
 
     def find_class(self, module, name):
         raise pickle.UnpicklingError('%s.%s is not plain data' % (module, name))
 
 
 def read_pickled(blob):
-    """Return the decoded value, or None if it cannot be read."""
     if isinstance(blob, str):
         blob = blob.encode()
     try:
@@ -73,7 +71,6 @@ def read_pickled(blob):
 
 
 def clean_pickled(value):
-    """Clean a list of lines or a {spell name: tooltip} mapping."""
     if isinstance(value, list):
         return [clean_display_name(line) if isinstance(line, str) else line for line in value]
     if isinstance(value, dict):
@@ -97,7 +94,6 @@ def cleaner_for(column):
 
 
 def tagged_rows(conn):
-    """Return (table, column, rowid, value) entries that need cleaning."""
     cursor = conn.cursor()
     tables = [row[0] for row in cursor.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -124,7 +120,6 @@ def tagged_rows(conn):
 
 
 def strip_tag_everywhere(conn):
-    """Strip tags from stored display strings and return the update count."""
     cursor = conn.cursor()
     stripped = 0
     for table, column, rowid, value in tagged_rows(conn):

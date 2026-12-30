@@ -146,7 +146,7 @@ class ThePanelSaysTheApACastGaveBackTests(SimpleTestCase):
                 with translation.override(language), self.subTest(game_version=game_version,
                                                                    language=language):
                     note = _with_ap_back_note('', castable, _gain(castable))
-                    self.assertIn('%d %s' % (_gain(castable), unit), note)
+                    self.assertRegex(note, r'\b%d %s\b.*\b%d\b' % (castable.cost, unit, _gain(castable)))
                     self.assertIn('Bellaura', note)
 
     def test_a_cast_that_gives_nothing_back_keeps_its_note(self):

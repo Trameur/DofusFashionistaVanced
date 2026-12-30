@@ -22,7 +22,6 @@ _BULLETS = ('-', wakfu_game_text.BULLET.strip())
 
 
 def client_text(conn, source, spell, kind):
-    """The client's text of a spell, icon words and numbers of the level marked."""
     effects = [wakfu_game_text._effect(conn, row[0]) for row in conn.execute(
         'SELECT s.effect FROM client_spell_effects s JOIN effects e ON e.id = s.effect'
         ' WHERE s.spell = ? AND e.normal_or_critical = ? ORDER BY s.position',
@@ -32,7 +31,7 @@ def client_text(conn, source, spell, kind):
 
 
 def synonyms_of(conn, source, spell):
-    """{icon word: lower case words it repeats} for a spell: its class is the caster."""
+    """The spell's class is the caster."""
     row = conn.execute('SELECT breed FROM client_spells WHERE id = ?', (spell,)).fetchone()
     name = source.breed_name(row[0]) if row else None
     return {source.label('fighter'): _FIGHTERS,
@@ -40,7 +39,6 @@ def synonyms_of(conn, source, spell):
 
 
 def shown_text(conn, source, spell, kind, text):
-    """(the text a page shows, what found no place) for one harvested text of a spell."""
     if not text:
         return text, []
     shown, left = completed(text, client_text(conn, source, spell, kind),
@@ -80,7 +78,6 @@ def _neighbour(word, token):
 
 
 def _places(held, plain):
-    """({client token: text token}, {text token: number of the level})."""
     place, numbers = {}, {}
     for kind, low, high, start, end in difflib.SequenceMatcher(
             None, [_key(token[0]) for token in held], [_key(token[0]) for token in plain],
@@ -98,7 +95,6 @@ def _places(held, plain):
 
 
 def completed(text, client, synonyms, spaced_colon):
-    """(text with icon words and level numbers, what found no place)."""
     held, told = _tokens(text), _tokens(client)
     plain = [token for token in told if token[0][0] != WORD]
     place, numbers = _places(held, plain)

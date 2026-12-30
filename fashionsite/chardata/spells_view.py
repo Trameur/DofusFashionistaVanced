@@ -660,6 +660,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
         late_shown = int(round(held))
         castable = by_name[name]
         cast, counted_at = as_cast[index]
+        cost = cast_cost(cast, earlier.get(name, 0))
         hp_notes = []
         if getattr(cast, 'hp_share', None):
             odds = 0
@@ -683,7 +684,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                              castable.weapon.name))
         casts.append({'name': shown_name,
                       'image_url': image_url,
-                      'ap': cast_cost(cast, earlier.get(name, 0)),
+                      'ap': cost,
                       'damage': shown - before - late_shown,
                       'late': late_shown,
                       'late_title': (str(_COUNTED_LATE_NOTE) % {'when': ', '.join(
@@ -700,7 +701,7 @@ def _best_combo(char, solution, game_version, buff_state=None, levels=None,
                                   set_off[index], by_name, language, game_version),
                               castable, gauged and gauged[index:index + 2],
                               index + 1 == len(order), language, game_version),
-                              castable, counted_at, game_version), cast, given_back[index]),
+                              castable, counted_at, game_version), cast, given_back[index], cost),
                           castable, index + 1 == len(order), language, game_version),
                           castable, earlier.get(name, 0)), begun.get(index), language, game_version),
                           castable, index + 1 == len(order), game_version),
@@ -1401,13 +1402,14 @@ def _start_choice(game_version, char_class, start, language):
                         for value in values]}
 
 
-def _with_ap_back_note(note, castable, gain=None):
+def _with_ap_back_note(note, castable, gain=None, cost=None):
     from chardata.spell_combo import ap_back
     gain = ap_back(castable) if gain is None else gain
     if not gain:
         return note
     by_card = (castable.spell.casting or {}).get('ap_gain')
-    added = str(_CAST_NOTES['ap back' if by_card else 'ap given']) % {'ap': gain}
+    added = str(_CAST_NOTES['ap back' if by_card else 'ap given']) % {
+        'ap': gain, 'cost': castable.cost if cost is None else cost}
     lost = getattr(castable, 'ap_lost_next_turn', 0)
     if lost:
         added = '%s; %s' % (added, str(_CAST_NOTES['ap lost']) % {'ap': lost})
@@ -2371,8 +2373,9 @@ _CAST_NOTES = {
     'delayed': _lazy('no damage now, its own lands later and is counted apart'),
     'group': _lazy('counted on %(group)s'),
     'counter': _lazy('cast at %(counter)s, as the casts before it left it'),
-    'ap back': _lazy('gives the caster %(ap)s AP back, the target standing in the Bellaura'),
-    'ap given': _lazy('gives the caster %(ap)s AP'),
+    'ap back': _lazy('costs %(cost)s AP and gives the caster %(ap)s AP back, '
+                     'the target standing in the Bellaura'),
+    'ap given': _lazy('costs %(cost)s AP and gives the caster %(ap)s AP'),
     'ap lost': _lazy('takes %(ap)s AP from the caster on the next turn'),
     'assumed state': _lazy('counted with %(spell)s already cast'),
     'first turn': _lazy('can only be cast from turn %(turn)s of the fight on'),

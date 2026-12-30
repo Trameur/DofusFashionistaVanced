@@ -152,7 +152,12 @@ class EveryPageLinksTheSheetsItNeedsTests(TestCase):
         self.assertEqual(['modern-core.css', 'modern-encyclopedia.css'], self.links('/encyclopedia/'))
 
     def test_a_page_that_names_no_sheet_gets_the_rest(self):
-        self.assertEqual(['modern-core.css', 'modern-rest.css'], self.links('/faq/'))
+        self.assertEqual(['modern-core.css', 'modern-rest.css'], self.links('/privacy/'))
+
+    def test_the_guides_the_faq_and_the_about_page_link_the_small_content_sheet(self):
+        for path in ('/guides/', '/guides/getting-started/', '/faq/', '/about/'):
+            with self.subTest(path=path):
+                self.assertEqual(['modern-core.css', 'modern-gallery.css'], self.links(path))
 
     def test_the_solution_page_links_the_shell_and_the_solution_sheet(self):
         with io.open(os.path.join(TEMPLATES, 'chardata', 'solution.html'), encoding='utf-8') as handle:
@@ -187,6 +192,8 @@ class ASkippedSheetStylesNothingThePageUsesTests(SimpleTestCase):
         pages = [('home.html', shell), ('solution.html', shell | tokens(read_sheet('solution'))),
                  ('shared_builds.html', shell | tokens(read_sheet('gallery'))),
                  ('compare_sets.html', shell | tokens(read_sheet('compare')))]
+        pages += [(name, shell | tokens(read_sheet('gallery')))
+                  for name in ('guides.html', 'guide.html', 'faq.html', 'about.html')]
         pages += [(name, shell | tokens(read_sheet('encyclopedia')))
                   for name in sorted(os.listdir(os.path.join(TEMPLATES, 'chardata')))
                   if re.match(r'encyclopedia[\w]*\.html$', name)]

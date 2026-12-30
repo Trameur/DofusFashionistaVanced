@@ -49,7 +49,7 @@ class Skin:
 
 
 def rasterise(skin, name, size=(360, 460), scale=4.0, offset=(0.0, 0.0), tint=None):
-    """Draw one part into an RGBA image. y is flipped: game space is y up."""
+    """y is flipped: game space is y up."""
     pos, uv, _col, faces = skin.geometry(name)
     if not len(pos):
         return None

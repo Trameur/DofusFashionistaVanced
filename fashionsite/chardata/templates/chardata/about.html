@@ -3,6 +3,7 @@
 {% load static_s3 %}
 {% load i18n %}
 {% load version_url %}
+{% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-gallery.css" %}">{% endblock %}
 
 {% block title %}{% trans "The Dofus Fashionista" %}: {% trans "About" %}{% endblock %}
 {% block meta_description %}{% trans "What The Dofus Fashionista is, how it works out a set from your class, level and goals, where the site comes from, and its public API." %}{% endblock %}

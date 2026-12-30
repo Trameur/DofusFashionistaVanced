@@ -200,6 +200,9 @@
         draw();
         setInterval(draw, 1000);
         poll();
+        if (window.startMarquee) {
+            window.startMarquee();
+        }
     }
 
     if (document.readyState === 'loading') {

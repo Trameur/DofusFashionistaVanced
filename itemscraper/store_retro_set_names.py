@@ -23,7 +23,6 @@ RAW_DIR = os.path.join(CURRENT_DIRECTORY, 'retro_raw')
 
 
 def _ensure_itemsets(lang):
-    """Return {set ID string: name} for a language."""
     path = os.path.join(RAW_DIR, 'itemsets_%s.json' % lang)
     if not os.path.exists(path):
         versions = fetch_manifest(lang)

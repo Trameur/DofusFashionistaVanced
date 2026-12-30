@@ -19,19 +19,16 @@ import cytrus_cdn
 BONE_DIR = 'Dofus_Data/StreamingAssets/Content/Characters/Bones'
 # Ankama breed ids. 19 is unused, Forgelance is 20, Bellaphone 21.
 BREEDS = list(range(1, 19)) + [20, 21]
-# The seated upper body a mounted character wears. riderbonesdataroot lists four
-# candidates; this is the only one declaring every carried slot the mounts use,
-# so it is the only one that fits all of them.
+# The seated upper body of a mounted character. Of riderbonesdataroot's four candidates,
+# only this one declares every carried slot the mounts use.
 RIDER_BONE = 9582
 
 
 def player_stems(pose):
-    """One skeleton per class, and the one they share."""
     return ['1-%d-%s' % (breed, pose) for breed in BREEDS] + ['1-static']
 
 
 def mount_bones(game_version):
-    """The skeletons the stored mounts ride on. A handful covers all of them."""
     import sqlite3
     from store_item_obtainment import get_items_db_path
     conn = sqlite3.connect(get_items_db_path(game_version))

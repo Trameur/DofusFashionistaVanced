@@ -45,7 +45,7 @@ DEFAULT_TAG = {
     'dofus2': fashionista_version.FASHIONISTA_DOFUS2_VERSION,
 }
 
-# The beginner's book is the Dofus 1 text: these servers give Enutrofs 100, not 120
+# Stale Dofus 1 text: these servers give Enutrofs 100, not 120.
 STALE_TEXTS = {'dofus3': {'1080288'}, 'beta': {'1080288'},
                'dofus2': {'1080288'}}
 
@@ -74,7 +74,6 @@ def _load(path):
 
 
 def _retro_raw(version):
-    """The lang folder of a Retro key, None for a key of another game."""
     release = retro_release.release_of(version)
     return str(retro_release.raw_dir(release)) if release else None
 
@@ -93,7 +92,6 @@ def source_path(version, tag=None):
 
 
 def texts(version, tag=None):
-    """[(source, text)] of every text the version's file holds, bar the stale ones."""
     path = source_path(version, tag)
     data = _load(path)
     name = os.path.basename(path)
@@ -110,7 +108,6 @@ def texts(version, tag=None):
 
 
 def class_names(version, tag=None):
-    """{lowercase French class name: site class name}."""
     if _retro_raw(version):
         path = os.path.join(_retro_raw(version), 'classes_fr.json')
         named = {int(key): entry.get('sn')
@@ -143,7 +140,6 @@ def _class_of(phrase, names):
 
 
 def extract(version, tag=None):
-    """(table, notes): what the version's texts state, and what could not be kept."""
     found = {}
     notes = []
     names = None

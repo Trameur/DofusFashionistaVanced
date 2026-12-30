@@ -46,7 +46,7 @@ def product(outer, inner):
 
 
 def tint_of(child, placement):
-    """The colours of one placed child as a 4 by 5 matrix: its filters, then its transform."""
+    """A 4 by 5 colour matrix: the filters, then the transform."""
     values = placement['colors'][child['colors'][0]]
     tint = np.hstack([np.diag(values[:4]), 255 * np.array(values[4:], float).reshape(4, 1)])
     for effect in (child.get('filters') or [[]])[0]:
@@ -86,7 +86,6 @@ def tinted(image, tint):
 
 
 def laid(under, over, mix):
-    """`over` on `under`, with the colours mixed where the game asks for it."""
     if mix in MIXES:
         below, above = (np.asarray(image).astype(float) / 255 for image in (under, over))
         shared = below[..., 3:]
@@ -96,7 +95,7 @@ def laid(under, over, mix):
 
 
 def draw(placement, atlas, symbol_id):
-    """(image, bounds) of a symbol in the preview's own units, or (None, None)."""
+    """Bounds are in the preview's own units."""
     found = list(shapes(placement, symbol_id))
     if not found:
         return None, None
@@ -131,8 +130,7 @@ def draw(placement, atlas, symbol_id):
 
 
 def write_skin(pieces, folder, emptied=()):
-    """One skin the way the preview reads it, from its (image, bounds) by name and the
-    nodes it leaves without a drawing, where nothing shows."""
+    """emptied names the nodes a skin leaves without a drawing, where nothing shows."""
     sheet, places = pack_atlas({name: image for name, (image, _) in pieces.items()})
     manifest = {name: dict(bounds, sx=places[name][0], sy=places[name][1])
                 for name, (_, bounds) in pieces.items()}
@@ -144,7 +142,6 @@ def write_skin(pieces, folder, emptied=()):
 
 
 def bake(placement, atlas, folder):
-    """Write the worn pieces of one skin. Returns their names."""
     pieces, emptied = {}, []
     for symbol_id, symbol in placement['symbols'].items():
         name = symbol.get('className') or ''
@@ -161,7 +158,6 @@ def bake(placement, atlas, folder):
 
 
 def own_skins(decisions):
-    """The Touch numbers the pieces of the decision file wear."""
     named = (OWN.match(str(entry['skin'])) for entry in decisions.get('touch', {}).values())
     return sorted({int(found.group(1)) for found in named if found})
 

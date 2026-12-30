@@ -29,7 +29,6 @@ class Unread(ValueError):
 
 
 def at_turn(text, turn):
-    """Replace turn tests with True or False for the given turn."""
     def answer(found):
         _open, step, compare, number = found.groups()
         value = turn % int(step) if step else turn

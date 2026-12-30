@@ -64,7 +64,6 @@ class ClientEffectRows(object):
                 self.items[item_id] = rows
 
     def cast_by(self, row):
-        """The (spell, grade) the row casts or places, None for a row that acts by itself."""
         if row['actionId'] == GIVES_A_SPELL:
             return self.level_key.get(row['value'])
         if row['actionId'] == BOMB:

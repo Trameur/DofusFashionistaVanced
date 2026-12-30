@@ -49,7 +49,6 @@ BATCH = 120
 
 
 def flash_of(data):
-    """(piece names, Flash file) of one packed skin."""
     if not data or data[0] != SKIN_HEADER:
         raise ValueError('not a packed skin')
     count, = struct.unpack_from('>I', data, 6)
@@ -62,7 +61,6 @@ def flash_of(data):
 
 
 def client_file(raw_dir, name):
-    """The path of a file of the client, fetched once and kept beside the dump."""
     path = raw_dir.joinpath(*PurePosixPath(name).parts)
     if not path.exists():
         entry = cytrus_cdn.find_file(_client_manifest(raw_dir), name)
@@ -74,7 +72,7 @@ def client_file(raw_dir, name):
 
 
 def client_skins(raw_dir, wanted):
-    """Number -> packed skin, from the chain of archives the client reads."""
+    """Skins are spread over the chain of archives the client reads."""
     found, name = {}, CLIENT_ARCHIVE
     while name:
         packed, properties, entries = read_d2p(client_file(raw_dir, name))
@@ -88,7 +86,7 @@ def client_skins(raw_dir, wanted):
 
 
 def place_of(vector, picture):
-    """(left, top) of an exported picture in the units of the preview, or None; a glow or a blur widens the picture alone, on both sides."""
+    """In preview units; a glow or a blur widens the exported picture alone, on both sides."""
     place, size = PLACE.search(vector), SIZE.search(vector)
     if place is None or size is None or max(float(size.group(1)), float(size.group(2))) > LARGEST:
         return None
@@ -99,13 +97,12 @@ def place_of(vector, picture):
 
 
 def exported(args, kind, source, folder, *options):
-    """Every sprite of the Flash files of `source`, as `kind` files under `folder`."""
     subprocess.run([args.java, '-Xmx3g', '-jar', args.ffdec_jar, *options, '-format', 'sprite:' + kind,
                     '-export', 'sprite', str(folder), str(source)], capture_output=True, timeout=1800)
 
 
 def pieces_of(vectors, pictures):
-    """Piece name -> (image, bounds) of one skin: places come from the vector file, which loses the blends and colours the picture keeps."""
+    """Places come from the vector file; only the picture keeps the blends and colours."""
     pieces = {}
     for sprite in sorted(Path(vectors).iterdir()):
         name, vector, drawn = PIECE.match(sprite.name), sprite / '1.svg', Path(pictures) / sprite.name / '1.png'
@@ -124,7 +121,6 @@ def pieces_of(vectors, pictures):
 
 
 def emptied_by(names, pictures):
-    """The nodes a skin names without drawing anything: nothing shows there."""
     drawn = set()
     for sprite in Path(pictures).iterdir():
         if (sprite / '1.png').exists():

@@ -52,7 +52,6 @@ def kind_of(parameters):
 
 
 def state_of(definition):
-    """(state, level) of a scroll's one equip effect."""
     effects = [one['effect']['definition'] for one in definition['equipEffects']]
     given = [one['params'] for one in effects if one['actionId'] == STATE_ACTION]
     if len(given) != 1:

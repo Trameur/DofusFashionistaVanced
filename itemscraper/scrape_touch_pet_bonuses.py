@@ -54,9 +54,9 @@ OVERRIDES = {
     'Dhrellthat': [['Agility', 110]],
     'Grauler': [['Power', 50], ['Wisdom', 90]],
     'Jumbow Meow': [['Wisdom', 220]],
-    'Khin-Tohoun': [['MP', 1], ['Vitality', 125]],  # 1.75.3: pages 404 in fr and en, still in Items
-    'Kwyness': [['AP', 1]],  # 1.75.2: pages 404 in fr and en, still in Items
-    'Madreggon': [['Power', 75]],  # 1.75.2: pages 404 in fr and en, still in Items
+    'Khin-Tohoun': [['MP', 1], ['Vitality', 125]],  # Pages answer 404 in fr and en, still in Items.
+    'Kwyness': [['AP', 1]],  # Pages answer 404 in fr and en, still in Items.
+    'Madreggon': [['Power', 75]],  # Pages answer 404 in fr and en, still in Items.
     'Mandrog': [['Pushback Resist', 65]],
     'Mastostroke': [['Intelligence', 110]],
     'Mechadrhell': [['Critical Resist', 66]],
@@ -134,8 +134,7 @@ def _words(text):
 
 
 def _page_lines(html):
-    # Case-insensitive and attribute-tolerant: CodeQL (py/bad-tag-filter)
-    # rightly notes <SCRIPT> or </script foo> would slip through otherwise.
+    # Case-insensitive and attribute-tolerant, so <SCRIPT> or </script foo> cannot slip through.
     text = re.sub(r'<script\b[\s\S]*?</script[^>]*>', '', html,
                   flags=re.IGNORECASE)
     text = re.sub(r'<[^>]+>', '\n', text)
@@ -143,7 +142,6 @@ def _page_lines(html):
 
 
 def _french_line(line):
-    """(stat, value) for one line of a French block, or (None, None)."""
     m = _PCT_RESIST_RE.match(line)
     if m:
         return '%% %s Resist' % ELEMENTS[_norm(m.group(2))], int(m.group(1))
@@ -163,7 +161,6 @@ def _french_line(line):
 
 
 def _english_line(line):
-    """(stat, value) for one line of an English block, or (None, None)."""
     m = _EN_PCT_RESIST_RE.match(line)
     if m:
         return '%% %s Resist' % ENGLISH_ELEMENTS[_norm(m.group(2))], int(m.group(1))
@@ -251,7 +248,6 @@ def pets_in_db(cursor):
 
 
 def _best(lines):
-    """{stat: highest value}: one variant per pet and stat, at its cap."""
     best = {}
     for stat, value in lines:
         best[stat] = max(int(value), best.get(stat, int(value)))
@@ -287,7 +283,6 @@ def changed_values(previous, current):
 
 
 def explain_refusal(previous, current, lost):
-    """The lines a human needs to decide on a refused write."""
     gone = sorted(set(previous) - set(current))
     lines = []
     if gone:

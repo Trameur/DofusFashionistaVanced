@@ -22,8 +22,7 @@ BACKEND_UA = "Dofus/2 CFNetwork"
 WEB_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
           "(KHTML, like Gecko) Chrome/120 Safari/537.36")
 
-# Touch encyclopedia effect label -> internal stat name (STAT_NAME_TO_KEY). Covers
-# the labels seen across all mounts plus the obvious others in case Ankama adds them.
+# Touch encyclopedia effect label -> internal stat name (STAT_NAME_TO_KEY).
 STAT_MAP = {
     'Vitality': 'Vitality', 'Wisdom': 'Wisdom', 'Strength': 'Strength',
     'Intelligence': 'Intelligence', 'Chance': 'Chance', 'Agility': 'Agility',
@@ -53,7 +52,6 @@ def resolve_data_url(channel: str = touch_channels.DEFAULT_CHANNEL) -> str:
 
 
 def reuse_login_mounts(dest: Path) -> int:
-    """Copy the login channel's mounts.json into dest, returning how many rows it holds, 0 when it has none."""
     source = Path(touch_channels.raw_dir(touch_channels.DEFAULT_CHANNEL)) / 'mounts.json'
     if not source.exists():
         return 0
@@ -169,7 +167,6 @@ def main(argv=None):
             unpublished.append(mid)
             time.sleep(args.delay)
             continue
-        # collect labels we couldn't map, to surface gaps
         for raw in re.findall(r'<div class="ak-title">(.*?)</div>', html, re.S):
             if '<' in raw or ':' in raw:
                 continue

@@ -67,6 +67,7 @@ window.addEventListener('pageshow', function(event) {
         return;
     }
     clearInterval(solveProgressTimer);
+    clearInterval(marqueeTimer);
     $('.loading').hide();
     $('.maincontent').show();
 });
@@ -74,39 +75,43 @@ window.addEventListener('pageshow', function(event) {
 var language = '{{ language | safe }}';
 var game = '{{ current_game_version|default:""|escapejs }}';
 var marquee = $('div.marquee');
+var marqueeTimer = null;
 
-marquee.each(function() {
-    var mar = $(this);
-    var indent = mar.width();
-    var width = mar.width();
+function startMarquee() {
+    clearInterval(marqueeTimer);
+    marquee.each(function() {
+        var mar = $(this);
+        var indent = mar.width();
+        var width = mar.width();
     
-    $(".marquee-text").text(getRandomSentence(language, game));
-    var textWidth = $(".marquee-text").width();
-    var middle = Math.floor(width/2 - textWidth/2);
-    var i = 0;
-    mar.marquee = function() {
-        mar.css('text-indent',indent);
-        if (indent < -1 * textWidth) {
-            indent = mar.width();
+        $(".marquee-text").text(getRandomSentence(language, game));
+        var textWidth = $(".marquee-text").width();
+        var middle = Math.floor(width/2 - textWidth/2);
+        var i = 0;
+        mar.marquee = function() {
             mar.css('text-indent',indent);
-            $(".marquee-text").text(getRandomSentence(language, game));
-            textWidth = $(".marquee-text").width();
-            Math.floor(middle = width/2 - textWidth/2);
-            i = 0;
-        }
-        var velocity = 15;
-        
-        if (indent === middle && i < 100) {
-            i++;
-        } else {
-            if (indent > middle && indent - velocity < middle){
-                indent = middle;
-            } else {
-                indent -= velocity;
+            if (indent < -1 * textWidth) {
+                indent = mar.width();
+                mar.css('text-indent',indent);
+                $(".marquee-text").text(getRandomSentence(language, game));
+                textWidth = $(".marquee-text").width();
+                Math.floor(middle = width/2 - textWidth/2);
+                i = 0;
             }
-        }
+            var velocity = 15;
         
-    };
-    mar.data('interval',setInterval(mar.marquee,1000/60));
-});
+            if (indent === middle && i < 100) {
+                i++;
+            } else {
+                if (indent > middle && indent - velocity < middle){
+                    indent = middle;
+                } else {
+                    indent -= velocity;
+                }
+            }
+        
+        };
+        marqueeTimer = setInterval(mar.marquee, 1000/60);
+    });
+}
 </script>

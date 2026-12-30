@@ -25,7 +25,7 @@ MARKUP = re.compile(r"<[^>]*>")
 
 RUNS_A_SPELL = "#1"
 GIVES_STATE, REMOVES_STATE = 950, 951
-# A spell run on the fighter a row lands on, the caster of the first one not being kept
+# A spell run on the fighter a row lands on; the caster of the first one is not kept.
 RUNS_ON_THE_FIGHTER = 792
 AP_WORDINGS = {111: "#1 to #2 ap", 120: "+#1 to #2 ap", 168: "-#1 to #2 ap"}
 KEEPS_THE_CASTER = frozenset((1160, 2160))
@@ -213,7 +213,6 @@ def level_row(raw, grade, metadata, runs) -> Dict[str, Any]:
 
 def check_signs(tables: Mapping[Tuple[str, str], Mapping[str, Any]], kinds: Mapping[str, str],
                 plain: Callable[[Optional[str]], str], used: Set[int]) -> None:
-    """Stops when an effect the spells use reads as a kind that SIGNS does not give its (category, characteristic)."""
     for number in sorted(used):
         record = tables["Effects", "en"][str(number)]
         kind = kinds.get(plain(record.get("descriptionId")))
@@ -225,7 +224,6 @@ def check_signs(tables: Mapping[Tuple[str, str], Mapping[str, Any]], kinds: Mapp
 
 def transformed(tables: Mapping[Tuple[str, str], Mapping[str, Any]],
                 plain: Callable[[Optional[str]], str]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
-    """({class: its spells}, every spell) of the raw tables."""
     metadata = {int(number): metadata_of(record, plain)
                 for number, record in tables["Effects", "en"].items()}
     runs = {number for number, found in metadata.items()
@@ -253,7 +251,7 @@ def transformed(tables: Mapping[Tuple[str, str], Mapping[str, Any]],
 
 
 def incurable_states(tables: Mapping[Tuple[str, str], Mapping[str, Any]]) -> FrozenSet[int]:
-    """The states Touch names unhealable: its state table has no flag for it."""
+    """Touch's state table has no unhealable flag, so the name tells."""
     found = frozenset(int(state) for state, record in tables["SpellStates", "fr"].items()
                       if INCURABLE_NAME in (record.get("nameId") or "").lower())
     if not found:
@@ -271,7 +269,7 @@ def ap_back(game_version: str, tables: Mapping[Tuple[str, str], Mapping[str, Any
             bombs: Mapping[str, Mapping[str, Any]], by_class: Mapping[str, Sequence[Mapping[str, Any]]],
             taken_by_class: Optional[Mapping[str, Sequence[Mapping[str, Any]]]] = None
             ) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
-    """gds.build_ap_back_map of a Touch version, by_class being its decoded damage spells, taken_by_class its debuffs raising damage."""
+    """by_class is its decoded damage spells, taken_by_class its debuffs raising damage."""
     try:
         from . import generate_defense_spells as gd
     except ImportError:
@@ -309,7 +307,6 @@ def ap_back(game_version: str, tables: Mapping[Tuple[str, str], Mapping[str, Any
 
 def read_tables(game_version: str, folder: Optional[Path] = None
                 ) -> Dict[Tuple[str, str], Mapping[str, Any]]:
-    """The tables of a Touch version, from a folder of saved ones or from its channel."""
     if folder is not None:
         return {(table, lang): json.loads((folder / ("%s_%s.json" % (table, lang))).read_text("utf-8"))
                 for table, lang in TABLES}

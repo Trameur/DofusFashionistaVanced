@@ -50,15 +50,14 @@ SOURCE = {
 _STATE_TOKEN = re.compile(r'\*?([eE])(\d+)')
 
 
-# In a target mask '*E5282' means the state is present, '*e5282' that it is absent
+# In a target mask, '*E5282' means the state is present and '*e5282' that it is absent.
 _MASK_STATE = re.compile(r'\*([Ee])(\d+)')
 
-# The rows that move a target: a state can turn a push into a pull, so their gate is named too
+# A state can turn a push into a pull, so the gates of movement rows are named too.
 _MOVEMENT_EFFECT_IDS = {5, 6, 1021, 1103, 4002}
 
 
 def state_ids_in_use(spells_path):
-    """Every state id that gates a damage or movement row of the archive."""
     with open(spells_path, encoding='utf-8') as handle:
         spells = json.load(handle)
     found = set()
@@ -85,7 +84,7 @@ _COUNTER_TOKEN = re.compile(r'\*Ct(\d+)[=<>]')
 
 
 def counter_names_in_use(spells_path):
-    """{'Ct<id>': {lang: name}} for every caster counter that gates a damage row of the archive."""
+    """Counter keys are 'Ct<spell id>'."""
     with open(spells_path, encoding='utf-8') as handle:
         spells = json.load(handle)
     wanted = set()
@@ -109,7 +108,6 @@ def counter_names_in_use(spells_path):
 
 
 def read_states(tag, wanted):
-    """id -> {lang: name}, from the datacenter dump and the lang files."""
     root = os.path.join(CURRENT_DIRECTORY, 'raw', tag)
 
     def load(name):

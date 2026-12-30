@@ -55,7 +55,7 @@ SIGNS = {
 
 
 class Effects(object):
-    """The effects table and the two lists the client keeps beside it: what hits and what heals."""
+    """The client keeps the hit and heal lists beside the effects table."""
 
     def __init__(self, table: Mapping[str, Any]):
         self.records = {int(number): record for number, record in table["E"].items()}
@@ -73,7 +73,6 @@ class Effects(object):
 
 
 def names_somebody_else(spell_id: int, text: str) -> List[str]:
-    """The words of a description that keep its caster out, none when it names the caster as well."""
     lowered = text.lower()
     quote = THE_CASTER_TOO.get(spell_id)
     if quote is not None:
@@ -86,7 +85,6 @@ def names_somebody_else(spell_id: int, text: str) -> List[str]:
 
 def who_it_reaches(number: int, beside: Sequence[int], effects: Effects, others: Sequence[str],
                    least_range: int) -> str:
-    """The target mask of one row, from the rows cast with it and the spell's description."""
     sign = (effects.records.get(number) or {}).get("o")
     if number in effects.heals:
         if least_range:
@@ -151,7 +149,7 @@ def criterion_of(level: Sequence[Any]) -> str:
 
 def level_row(level: Sequence[Any], rank: int, asked: int, effects: Effects, others: Sequence[str]
               ) -> Dict[str, Any]:
-    """One rank of a spell; its zones are written one after the other, the normal rows first."""
+    """A rank writes its zones one after the other, the normal rows first."""
     normal, critical = level[NORMAL_ROWS] or [], level[CRITICAL_ROWS] or []
     zones = [level[ZONES][place:place + 2] for place in range(0, len(level[ZONES]), 2)]
     if len(zones) != len(normal) + len(critical):
@@ -183,7 +181,6 @@ def spell_of(number: int, raw: Mapping[str, Any], effects: Effects) -> Dict[str,
 
 
 def transformed(tables: Mapping[str, Mapping[str, Any]]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
-    """({class: its spells}, every spell they are or place) of the lang files."""
     effects, raws = Effects(tables["effects"]), tables["spells"]["S"]
     listed = {name: (tables["classes"]["G"].get(str(breed)) or {}).get("s") or []
               for breed, name in get_spells_retro.CLASS_ID_TO_NAME.items()}
@@ -203,7 +200,6 @@ def transformed(tables: Mapping[str, Mapping[str, Any]]) -> Tuple[Dict[str, Any]
 
 def check_signs(tables: Mapping[str, Mapping[str, Any]], spells: Sequence[Mapping[str, Any]],
                 kind_of: Callable[[Mapping[str, Any]], Optional[str]]) -> None:
-    """Stops when an effect the spells use reads as a kind that SIGNS does not give its (sign, characteristic)."""
     effects = Effects(tables["effects"])
     for row in (row for spell in spells for level in spell["levels"]
                 for key in ("effects", "critical_effects") for row in level[key]):
@@ -219,7 +215,7 @@ def state_names(tables: Mapping[str, Mapping[str, Any]]) -> Dict[int, str]:
 
 
 def incurable_states(tables: Mapping[str, Mapping[str, Any]]) -> FrozenSet[int]:
-    """The states Retro names unhealable: its state table has no flag for it."""
+    """Retro's state table has no unhealable flag, so the name tells."""
     found = frozenset(state for state, name in state_names(tables).items() if INCURABLE_NAME in name.lower())
     if not found:
         raise SystemExit("no Retro state is named %s" % INCURABLE_NAME)
@@ -227,7 +223,7 @@ def incurable_states(tables: Mapping[str, Mapping[str, Any]]) -> FrozenSet[int]:
 
 
 def read_tables(folder: Path) -> Dict[str, Mapping[str, Any]]:
-    """The French lang files of a release, the only language every one of them is read in, each class with its special spell."""
+    """The French lang files, the only language all of them are read in."""
     tables = {table: json.loads((folder / ("%s_fr.json" % table)).read_text("utf-8")) for table in TABLES}
     taught = get_spells_retro.read_taught_spells(tables["spells"]["S"], folder)
     tables["classes"] = {"G": get_spells_retro.with_special_spells(tables["classes"]["G"], taught)}

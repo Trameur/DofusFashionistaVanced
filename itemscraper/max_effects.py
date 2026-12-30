@@ -22,7 +22,6 @@ _warned = set()
 
 
 def read_keywords(raw_dir):
-    """{characteristic id: keyword} of the client's characteristics.json, or None without that file."""
     path = os.path.join(raw_dir, CHARACTERISTICS_FILE)
     if not os.path.isfile(path):
         return None
@@ -37,7 +36,6 @@ def read_keywords(raw_dir):
 
 
 def load_cap_stats(raw_dir):
-    """(stat name by characteristic id, keyword by id) from raw_dir's characteristics.json, else the fallback table."""
     keywords = read_keywords(raw_dir) if raw_dir else None
     if keywords is None:
         if raw_dir:
@@ -53,7 +51,6 @@ def load_cap_stats(raw_dir):
 
 
 def max_caps(effects, stat_by_id=None, keyword_by_id=None):
-    """[(stat name, max value)] of the "Max." rows among transformed [first, second, name] effects."""
     if stat_by_id is None:
         stat_by_id = FALLBACK_STAT_NAME_BY_ID
     caps = []

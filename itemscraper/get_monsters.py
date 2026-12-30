@@ -32,7 +32,6 @@ def _unwrap_array(value: Any) -> List[Any]:
 
 
 def _load_datacenter_table(path: Path) -> Dict[int, Dict[str, Any]]:
-    """Return the monster table as {ID: record}."""
     data = _load_json(path)
     if isinstance(data, list):  # Dofus 2 and Touch store records in a list.
         return {int(r["id"]): r for r in data

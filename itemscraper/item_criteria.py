@@ -34,7 +34,7 @@ DATE = 'date'
 MAP = 'map'
 SUBAREA = 'subarea'
 INVENTORY = 'inventory'
-# Other pieces worn: the only such piece has no stats
+# Conditions on the other pieces worn.
 WORN_WITH = 'worn_with'
 UNKNOWN = 'unknown'
 
@@ -189,7 +189,7 @@ def _tokens(criteria):
 
 
 def parse(criteria):
-    """criteria -> ('and' | 'or', [nodes]) or an atom (code, operator, value); None when empty."""
+    """('and' | 'or', [nodes]) or an atom (code, operator, value); None when empty."""
     text = str(criteria or '').strip()
     if not text or text == 'null':
         return None
@@ -232,7 +232,6 @@ def parse(criteria):
 
 
 def read(criteria, item_id):
-    """parse(), or None with a warning line: the census test then names the piece."""
     try:
         tree = parse(criteria)
         if mixed_class_stat_alternative(tree):
@@ -266,7 +265,6 @@ def mixed_class_stat_alternative(tree):
 
 
 def holds(tree, truth):
-    """Whether the criteria hold when truth(atom) says which atoms do."""
     if tree is None:
         return True
     if _is_atom(tree):
@@ -276,7 +274,6 @@ def holds(tree, truth):
 
 
 def kinds(version, tree):
-    """{(code, operator): kind or None} of every atom, None for a kind the version does not list."""
     table = KINDS[version]
     return {(code, operator): table.get((code, operator))
             for code, operator, _value in atoms(tree)}
@@ -292,7 +289,6 @@ def _class_holds(atom, class_id):
 
 
 def allowed_classes(tree, class_names):
-    """Names of the classes that can meet the criteria, or None when every class can."""
     allowed = []
     for class_id, name in sorted(class_names.items()):
         if holds(tree, lambda atom: (_class_holds(atom, class_id)
@@ -304,7 +300,7 @@ def allowed_classes(tree, class_names):
 
 
 def is_unusable(tree):
-    """Whether an unusable-item condition (BI) makes the criteria impossible to meet."""
+    """BI marks an unusable item."""
     return not holds(tree, lambda atom: atom[0] != 'BI')
 
 
@@ -317,7 +313,7 @@ def _sex_holds(atom, sex):
 
 
 def allowed_sexes(tree):
-    """The sexes (the game's PS flag: 0 male, 1 female) that can meet the criteria, or None when both can."""
+    """PS is the game's sex flag: 0 male, 1 female."""
     allowed = [sex for sex in (0, 1)
                if holds(tree, lambda atom: (_sex_holds(atom, sex)
                                             if atom[0] == 'PS' else True))]
@@ -325,12 +321,11 @@ def allowed_sexes(tree):
 
 
 def name_fits(char_name, wanted):
-    """PN~: the character's name, whatever its case."""
+    """PN~ compares the name whatever its case."""
     return (char_name or '').strip().lower() == wanted.lower()
 
 
 def allowed_names(tree):
-    """The character names that can meet the criteria, as the data writes them, or None when any name can."""
     names = sorted({atom[2] for atom in atoms(tree) if atom[0] == 'PN'})
     if not names:
         return None
@@ -353,7 +348,6 @@ def _top_level(tree):
 
 
 def level_bounds(tree):
-    """(lowest, highest) character level the top-level PL parts allow, None when open."""
     lowest = highest = None
     for node in _top_level(tree):
         if not _is_atom(node) or node[0] != 'PL':
@@ -367,20 +361,20 @@ def level_bounds(tree):
 
 
 def not_worn_with(tree):
-    """Ankama ids of the pieces this one cannot be worn with (PO with operator X)."""
+    """PO with operator X: Ankama ids of the pieces this one cannot be worn with."""
     return [int(node[2]) for node in _top_level(tree)
             if _is_atom(node) and node[0] == 'PO' and node[1] == 'X'
             and node[2].isdigit()]
 
 
 def set_bonus_caps(tree):
-    """['Set bonus < 3'] for a top-level Pk part."""
+    """Pk is the number of set bonuses."""
     return ['Set bonus < %s' % node[2] for node in _top_level(tree)
             if _is_atom(node) and node[0] == 'Pk' and node[1] == '<']
 
 
 def sets_equipped_caps(tree):
-    """['Sets equipped < 2'] for a top-level pk part."""
+    """pk is the number of sets equipped."""
     return ['Sets equipped < %s' % node[2] for node in _top_level(tree)
             if _is_atom(node) and node[0] == 'pk' and node[1] == '<']
 
@@ -391,7 +385,6 @@ def _stat_gate(atom):
 
 
 def _only_stats(tree):
-    """The criteria with every non-stat atom taken as met: True, or a tree of stat atoms."""
     if _is_atom(tree):
         return tree if (tree[0] in STAT_CODES and tree[2].lstrip('-').isdigit()) else True
     kept = []
@@ -410,13 +403,11 @@ def _only_stats(tree):
 
 
 def stat_tree(tree):
-    """The tree of the criteria's stat atoms, None when they ask for no stat."""
     reduced = None if tree is None else _only_stats(tree)
     return None if reduced is True else reduced
 
 
 def _branches(tree):
-    """A stat tree as OR of AND branches, each a list of atoms."""
     if _is_atom(tree):
         return [[tree]]
     if tree[0] == 'or':
@@ -428,12 +419,11 @@ def _branches(tree):
 
 
 def or_branch_count(tree):
-    """How many OR branches the whole criteria tree has, 0 for none."""
     return 0 if tree is None else len(_branches(tree))
 
 
 def stat_conditions(tree):
-    """['Strength > 20', 'MP < 6 | AP < 12', ...]: parts ANDed, the OR parts in one string."""
+    """Parts are ANDed; the OR parts share one string."""
     if tree is None:
         return []
     reduced = _only_stats(tree)
@@ -459,7 +449,7 @@ def stat_conditions(tree):
 
 
 def load_raw_items_criteria(path):
-    """{ankama id: criteria} from a dofusdude items.json, the Dofus 2 list or the Dofus 3 Unity export."""
+    """A dofusdude items.json is a list in Dofus 2 and a Unity export in Dofus 3."""
     data = json.loads(Path(path).read_text(encoding='utf-8'))
     out = {}
     if isinstance(data, dict):
@@ -475,7 +465,6 @@ def load_raw_items_criteria(path):
 
 
 def load_raw_class_names(raw_dir):
-    """{breed id: English short name} from a dofusdude dump's breeds.json and en.json."""
     raw_dir = Path(raw_dir)
     breeds = json.loads((raw_dir / 'breeds.json').read_text(encoding='utf-8'))
     language = json.loads((raw_dir / 'en.json').read_text(encoding='utf-8'))
@@ -496,7 +485,6 @@ def load_raw_class_names(raw_dir):
 
 
 def describe(tree, class_names, version):
-    """The fields the dump writes for one piece, from its criteria."""
     out = {}
     classes = allowed_classes(tree, class_names)
     if classes is not None:

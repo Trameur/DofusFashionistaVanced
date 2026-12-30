@@ -110,7 +110,6 @@ def spawn_subareas(subarea_ids, map_ids, map_subarea):
 
 
 def unplaced_spawn_maps(spawns, maps_fr):
-    """Return (monster ID, map ID) pairs that the French maps file gives no subarea."""
     map_subarea = map_subareas(maps_fr)
     return [(monster_id, map_id) for monster_id in sorted(spawns)
             for map_id in sorted(set(spawns[monster_id]['m']))
@@ -141,7 +140,6 @@ def display_name(subarea_id, maps, language):
 
 
 def build_rows(spawns, maps, languages):
-    """Return (rows, unresolved, mapless, in_french) for the monsters with spawn data."""
     maps_fr = maps['fr']
     map_subarea = map_subareas(maps_fr)
     with_a_map = subareas_with_a_map(maps_fr)
@@ -185,7 +183,7 @@ def check_rows(rows):
 
 
 def broken_names(rows):
-    """Return names with U+FFFD, C1 controls or double-encoded text."""
+    """Names with U+FFFD, C1 controls or double-encoded text are broken."""
     broken = set()
     for row in rows:
         name = row[3]

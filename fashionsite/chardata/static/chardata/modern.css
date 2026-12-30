@@ -1408,15 +1408,16 @@ html.fm-modern .fm-sol-card-title, html.fm-modern .solver-why-title{
 html.fm-modern .fm-sol-turn-total{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px .2em; font-size:54px; line-height:1; font-weight:700; color:var(--fm-goldtext); }
 html.fm-modern .fm-sol-turn-later{ line-height:1.2; font-size:16px; font-weight:400; color:var(--fm-muted); }
 html.fm-modern .fm-sol-turn-sub{ margin:8px 0 16px; color:var(--fm-muted); font-size:14px; text-align:left; }
-html.fm-modern .fm-sol-casts{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:8px; }
-html.fm-modern .fm-sol-cast{ display:grid; grid-template-columns:26px 44px minmax(0,1fr) auto; align-items:center; gap:10px; }
+html.fm-modern .fm-sol-casts{ list-style:none; margin:0 0 14px; padding:0; display:grid; grid-template-columns:26px 44px minmax(0,1fr) auto auto; gap:8px 10px; }
+html.fm-modern .fm-sol-cast{ display:grid; grid-column:1 / -1; grid-template-columns:26px 44px minmax(0,1fr) auto auto; grid-template-columns:subgrid; align-items:center; gap:10px; }
 html.fm-modern .fm-sol-cast-n{ width:24px; height:24px; border-radius:50%; border:1.5px solid var(--fm-btnline); display:grid; place-items:center; font-size:13px; color:var(--fm-head); }
 html.fm-modern .fm-sol-cast-img{
   width:44px; height:44px; object-fit:contain; border-radius:5px; background:var(--fm-cell);
   box-shadow:inset 0 0 0 1px var(--fm-border), inset 0 0 8px var(--fm-icshade);
 }
 html.fm-modern .fm-sol-cast-name{ font-size:14px; color:var(--fm-text); min-width:0; overflow-wrap:anywhere; }
-html.fm-modern .fm-sol-cast-dmg{ font-size:14px; color:var(--fm-muted); }
+html.fm-modern .fm-sol-cast-ap, html.fm-modern .fm-sol-cast-dmg{ font-size:14px; color:var(--fm-muted); text-align:right; }
+html.fm-modern .fm-sol-cast-ap{ white-space:nowrap; }
 html.fm-modern .fm-sol-cast-note{ display:block; margin-top:2px; font-size:12.5px; line-height:1.35; color:var(--fm-muted); }
 html.fm-modern .fm-sol-note{ margin:0 0 14px; font-size:12.5px; line-height:1.45; color:var(--fm-muted); text-align:left; }
 html.fm-modern .fm-sol-turn-link, html.fm-modern .fm-sol-crit-actions .button-generic{ width:100%; }

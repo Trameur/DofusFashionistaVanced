@@ -45,7 +45,7 @@ def _plain(value):
 
 
 def read_table(blob):
-    """The records of a .d2o file, a missing number being null and a whole one losing its point."""
+    """A missing number is null and a whole one loses its point."""
     handle, path = tempfile.mkstemp(suffix='.d2o')
     try:
         with os.fdopen(handle, 'wb') as table:
@@ -56,7 +56,6 @@ def read_table(blob):
 
 
 def read_texts(blob):
-    """{text id: text} of a .d2i file."""
     def string(offset):
         length = struct.unpack_from('>H', blob, offset)[0]
         return blob[offset + 2:offset + 2 + length].decode('utf-8')
@@ -102,7 +101,6 @@ def _save_icons(folder, fetch, name=ITEM_ICONS):
 
 
 def client_files():
-    """The names, in the client, of the files extract() starts from."""
     return (['data/common/%s.d2o' % table for table in TABLES]
             + ['data/i18n/i18n_%s.d2i' % lang for lang in LANGUAGES] + [ITEM_ICONS, MONSTER_ICONS])
 

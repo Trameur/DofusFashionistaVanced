@@ -40,7 +40,6 @@ def read(raw_dir, name):
 
 
 def titles(node):
-    """One name per language, English standing in for German."""
     body = node or {}
     out = {language: body[language] for language in LANGUAGES
            if body.get(language)}
@@ -51,7 +50,6 @@ def titles(node):
 
 
 def every_name(raw_dir):
-    """{ankama id: {language: name}} for everything a recipe can mention."""
     names = {}
     for name, nested in (('items.json', True), ('jobsItems.json', False)):
         for row in read(raw_dir, name):
@@ -69,7 +67,7 @@ def every_name(raw_dir):
 
 
 def chosen_recipes(raw_dir, counts):
-    """{product ankama id: recipe} keeping the lowest recipe id per product."""
+    """The lowest recipe id per product is kept."""
     recipes = {row['id']: row for row in read(raw_dir, 'recipes.json')}
     best = {}
     for row in read(raw_dir, 'recipeResults.json'):

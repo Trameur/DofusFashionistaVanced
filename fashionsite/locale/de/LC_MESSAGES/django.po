@@ -6082,8 +6082,8 @@ msgstr "+%(damage)s in einer späteren Runde"
 
 #: chardata/templates/chardata/solution.html
 #, python-format
-msgid "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
-msgid_plural "average damage on one target, %(used)s AP out of %(available)s, %(back)s given back by spells"
+msgid "average damage on one target, %(used)s AP spent, with %(available)s at the start and %(back)s given back by spells"
+msgid_plural "average damage on one target, %(used)s AP spent, with %(available)s at the start and %(back)s given back by spells"
 msgstr[0] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten"
 msgstr[1] "durchschnittlicher Schaden auf ein Ziel, %(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten"
 
@@ -6485,8 +6485,8 @@ msgstr "%(ap)s AP"
 
 #: chardata/templates/chardata/spells.html
 #, python-format
-msgid "%(used)s of %(available)s AP used, %(back)s given back by spells."
-msgid_plural "%(used)s of %(available)s AP used, %(back)s given back by spells."
+msgid "%(used)s AP spent, with %(available)s at the start and %(back)s given back by spells."
+msgid_plural "%(used)s AP spent, with %(available)s at the start and %(back)s given back by spells."
 msgstr[0] "%(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten."
 msgstr[1] "%(used)s AP verbraucht, %(available)s AP zu Rundenbeginn, %(back)s AP durch Zauber zurückerhalten."
 
@@ -9445,13 +9445,13 @@ msgstr "gewirkt bei %(counter)s, dem Wert, den die Zauber davor hinterlassen hab
 
 #: chardata/spells_view.py
 #, python-format
-msgid "gives the caster %(ap)s AP back, the target standing in the Bellaura"
-msgstr "gibt dem Zaubernden %(ap)s AP zurück, da das Ziel in der Bellaura steht"
+msgid "costs %(cost)s AP and gives the caster %(ap)s AP back, the target standing in the Bellaura"
+msgstr "kostet %(cost)s AP und gibt dem Zaubernden %(ap)s AP zurück, da das Ziel in der Bellaura steht"
 
 #: chardata/spells_view.py
 #, python-format
-msgid "gives the caster %(ap)s AP"
-msgstr "gibt dem Zaubernden %(ap)s AP"
+msgid "costs %(cost)s AP and gives the caster %(ap)s AP"
+msgstr "kostet %(cost)s AP und gibt dem Zaubernden %(ap)s AP"
 
 #: chardata/spells_view.py
 #, python-format

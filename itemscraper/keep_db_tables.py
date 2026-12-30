@@ -30,7 +30,6 @@ def tables(conn, schema='main'):
 
 
 def keep_missing_tables(previous, current):
-    """Copies into current every table of previous that current lacks, with its indexes; returns their names."""
     conn = sqlite3.connect(current)
     try:
         conn.execute('ATTACH DATABASE ? AS previous', (previous,))
@@ -52,7 +51,6 @@ def keep_missing_tables(previous, current):
 
 
 def keep_retired_items(previous, current, pet_base=None):
-    """Copies into current, hidden, every item of previous whose id current lacks, with its rows; returns their ids."""
     if not os.path.exists(previous):
         return []
     conn = sqlite3.connect(current)

@@ -34,16 +34,14 @@ BONUSES_PATH = os.path.join(CURRENT_DIRECTORY, 'retro_pet_bonuses.json')
 # Synthetic id range for the generated variants; real retro ids are < 100000.
 VARIANT_ID_BASE = 10_000_000
 NON_EN_LANGUAGES = ['fr', 'es', 'pt', 'de']
-# A variant is its pet: same description, weight, recipe and drops
+# A variant shares its pet's description, weight, recipe and drops.
 SHARED_TABLES = ('item_descriptions', 'item_extra_info', 'item_recipes', 'item_craft_jobs', 'item_drops')
 
-# Localized labels for the stats used by pets.
 STAT_LABELS = {
     'Strength': {'fr': 'Force', 'es': 'Fuerza', 'pt': 'Força', 'de': 'Stärke'},
     'Intelligence': {'fr': 'Intelligence', 'es': 'Inteligencia', 'pt': 'Inteligência', 'de': 'Intelligenz'},
     'Chance': {'fr': 'Chance', 'es': 'Suerte', 'pt': 'Sorte', 'de': 'Glück'},
-    # the German client says Flinkheit, not Agilitaet, and the site says it
-    # everywhere else; a generated item name is a surface like any other
+    # German says Flinkheit for Agility, not Agilitaet.
     'Agility': {'fr': 'Agilité', 'es': 'Agilidad', 'pt': 'Agilidade', 'de': 'Flinkheit'},
     'Vitality': {'fr': 'Vitalité', 'es': 'Vitalidad', 'pt': 'Vitalidade', 'de': 'Vitalität'},
     'Wisdom': {'fr': 'Sagesse', 'es': 'Sabiduría', 'pt': 'Sabedoria', 'de': 'Weisheit'},
@@ -66,7 +64,7 @@ def _label(stat_name, lang):
     labels = STAT_LABELS.get(stat_name)
     if labels and lang in labels:
         return labels[lang]
-    # Drop a leading "% ": the formatter adds the sign for percentage stats.
+    # The formatter adds the % sign itself.
     return stat_name[2:] if stat_name.startswith('% ') else stat_name
 
 
@@ -75,7 +73,6 @@ def _variant_name(base_name, stat_label, value, is_percent):
 
 
 def _shared_columns(cursor):
-    """{table: its columns besides item} for the tables this database already has."""
     return {table: ', '.join(row[1] for row in cursor.execute('PRAGMA table_info(%s)' % table).fetchall()
                              if row[1] != 'item')
             for table in SHARED_TABLES if _table_exists(cursor, table)}
@@ -179,7 +176,6 @@ def main(release=retro_release.MAIN):
 
 
 def unnamed_feedable_pets(cursor, pet_type, bonuses):
-    """English names of the pets with no stat of their own that the bonuses file does not name."""
     rows = cursor.execute(
         """SELECT name FROM items i WHERE type = ? AND id < ? AND NOT EXISTS
                (SELECT 1 FROM stats_of_item s WHERE s.item = i.id)""", (pet_type, VARIANT_ID_BASE))

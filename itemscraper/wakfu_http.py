@@ -17,7 +17,7 @@ RETRY_CODES = frozenset((403, 408, 429, 500, 502, 503, 504))
 
 
 def opener():
-    """Opener with a cookie jar, the site redirects in a loop without one."""
+    """The site redirects in a loop without a cookie jar."""
     jar = http.cookiejar.CookieJar()
     built = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     built.addheaders = [('User-Agent', BROWSER)]
@@ -25,7 +25,6 @@ def opener():
 
 
 def retry_wait(error, used, waits=RETRY_WAITS, codes=RETRY_CODES):
-    """Seconds to wait before retrying, None when the error is final or its waits ran out."""
     if isinstance(error, urllib.error.HTTPError):
         if error.code not in codes:
             return None
@@ -45,7 +44,6 @@ def retry_wait(error, used, waits=RETRY_WAITS, codes=RETRY_CODES):
 
 
 def read_page(reader, url, timeout=60, waits=RETRY_WAITS, retry=True):
-    """The page as text, None on a 404; transient failures are retried, then raised."""
     used = {}
     while True:
         try:

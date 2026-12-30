@@ -59,7 +59,6 @@ def mutual_best(candidates):
 
 
 def backed_by_order(candidates):
-    """Ankama ids whose top pick is unsure but sits on the curve."""
     pool = sorted({skin for row in candidates.values() for skin, _score in row['top']})
     pairs = anchors(candidates)
     anchor_ids = [a for a, _s in pairs]

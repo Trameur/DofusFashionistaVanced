@@ -72,7 +72,6 @@ def _items(folder):
 
 
 def _translations(folder):
-    """Return {language: {text ID: text}} for the available translations."""
     languages = [lang for lang in LANGUAGES
                  if (Path(folder) / ('%s.json' % lang)).exists()]
     return _load_translations(Path(folder), languages)
@@ -85,7 +84,6 @@ def _texts(text_id, translations):
 
 
 def _rune(item_id, effects):
-    """Return the item's rune record, or None when no rune can be read."""
     by_action = {effect.get('actionId', effect.get('effectId')): effect
                  for effect in effects}
     if ELEMENT_RUNE in by_action:
@@ -126,7 +124,6 @@ def read_runes(folder):
 
 
 def smithmagic_types(folder):
-    """Return site smithmagic types, or None if the source tables are missing."""
     paths = [Path(folder) / name
              for name in ('skills.json', 'item_types.json', 'en.json')]
     if not all(path.exists() for path in paths):
@@ -172,7 +169,6 @@ def _is_rune_table(path):
 
 
 def write(folder, tag, version, output_folder=None):
-    """Return the output path, or None when the dump has no rune."""
     if version in ('', '.', '..') or os.path.basename(version) != version:
         raise ValueError('not a version name: %r' % version)
     table = build(folder, tag)

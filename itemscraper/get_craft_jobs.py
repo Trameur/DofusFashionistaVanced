@@ -24,7 +24,7 @@ DEFAULT_OUTPUT = Path("itemscraper/transformed_craft_jobs.json")
 
 
 def _load_recipes(path: Path):
-    """Return recipe records from a Unity RefIds export or a plain list."""
+    """A Unity RefIds export or a plain list."""
     data = _load_json(path)
     if isinstance(data, list):
         return [r for r in data if isinstance(r, dict)]

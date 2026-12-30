@@ -37,7 +37,7 @@ def _table(raw_dir, name, field='id'):
 
 
 def effect_name(template):
-    """What an effect is called once its numbers are out: '-#1{{~1~2 to -}}#2% Critical' is '% Critical'."""
+    """'-#1{{~1~2 to -}}#2% Critical' is named '% Critical'."""
     name = item_effect_texts.agree(NUMBERS.sub('', template), False)
     name = SLOT.sub('', MARKUP.sub('', name))
     return ' '.join(name.split()).removeprefix('+').strip()
@@ -48,7 +48,7 @@ def is_listed(template):
 
 
 def effect_numbers(effect, taken):
-    """(minimum, maximum, unused): unused is -1 without a maximum, -2 without any number."""
+    """unused is -1 without a maximum, -2 without any number."""
     low, high = effect.get('diceNum', 0), effect.get('diceSide', 0)
     if not low and high and effect.get('value'):
         low, high = high, 0
@@ -62,7 +62,6 @@ def effect_numbers(effect, taken):
 
 
 def sentence(template, numbers, plural):
-    """An effect's line, its numbers in and its words agreed with them."""
     low, high = numbers.get(1), numbers.get(2)
     text = RANGE.sub(lambda match: match.group(1) + '#2' if high else '', template)
     text = item_effect_texts.agree(text, plural)
@@ -94,7 +93,7 @@ class Release:
         return self.names(self.spells.get(spell_id, {}).get(field))
 
     def effect(self, effect):
-        """One effect line, or None for the ones the client leaves out of the item sheet."""
+        """None for the lines the client leaves out of the item sheet."""
         action = item_effect_texts._effect_id(effect)
         kind = self.effects.get(action, {})
         templates = self.names(kind.get('descriptionId'))
@@ -126,7 +125,7 @@ class Release:
         return [row for row in rows if row]
 
     def conditions(self, tree):
-        """The characteristics the criteria ask for; get_equipments2 reads the rest from the criteria."""
+        """Only characteristic conditions; get_equipments2 reads the rest from the criteria."""
         if tree is None or tree is True:
             return None
         if tree[0] in ('and', 'or'):
@@ -160,7 +159,7 @@ class Release:
         }
 
     def mounts(self, raw_dir):
-        """The mounts of Dofus 2 with their bonuses at level 100, the high end of a range that starts at level 0."""
+        """Dofus 2 mount bonuses are those at level 100, the high end of a range that starts at level 0."""
         mounts, refs = _table(raw_dir, 'mounts.json')
         families, _ = _table(raw_dir, 'mount_family.json')
         return [{'ankama_id': mount['id'], 'name': self.names(mount['nameId']),
@@ -197,7 +196,6 @@ def _recipe(recipe, path):
 
 
 def map_release(raw_dir):
-    """{file name: rows} of MAPPED_ITEMS, MAPPED_SETS and MAPPED_RECIPES.json, plus MAPPED_MOUNTS.json on Dofus 2."""
     release = Release(raw_dir)
     unlisted = {type_id for type_id, item_type in release.item_types.items()
                 if item_type['categoryId'] == UNLISTED_CATEGORY}

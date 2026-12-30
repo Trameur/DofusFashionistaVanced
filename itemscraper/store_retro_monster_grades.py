@@ -93,7 +93,6 @@ def collect(html, stats):
 
 
 def read_lang_grades(lang_path):
-    """Return {monster ID: {grade: fields}} from the monsters lang file."""
     lang_grades = {}
     if not os.path.exists(lang_path):
         print('WARNING: %s missing (run download_retro_langs.py with '
@@ -124,7 +123,6 @@ def read_lang_grades(lang_path):
 
 
 def release_grade_rows(main_rows, lang_grades, known_ids):
-    """Return (rows, counts) after applying release lang fields to main rows."""
     rows, counts = [], {'reused': 0, 'lang_changed': 0, 'no_main_row': 0}
     by_monster = {}
     for row in main_rows:
@@ -177,7 +175,7 @@ CREATE TABLE monster_grades (
 
 
 def client_grade_rows(lang_grades, current_rows, known_ids):
-    """Return (grade rows, monster IDs kept from the database when no lang grade has level and HP)."""
+    """Monsters with no lang grade holding level and HP keep their database rows."""
     current = {}
     for row in current_rows:
         current.setdefault(row[0], []).append(tuple(row))
@@ -208,7 +206,6 @@ def stored_grade_rows(db_path):
 
 
 def store_client_grades(previous=None):
-    """Store main grades from the lang, reusing stored rows for monsters without a complete grade."""
     lang_grades = read_lang_grades(os.path.join(CURRENT_DIR, 'retro_raw', 'monsters_fr.json'))
     current_rows = stored_grade_rows(previous or DB_PATH)
     if not current_rows:
@@ -233,7 +230,6 @@ def store_client_grades(previous=None):
 
 
 def store_release_grades(release):
-    """Store release grades by applying the release lang to main rows."""
     key = retro_release.version_key(release)
     db_path = str(retro_release.db_path(release))
     lang_grades = read_lang_grades(str(retro_release.raw_dir(release) / 'monsters_fr.json'))

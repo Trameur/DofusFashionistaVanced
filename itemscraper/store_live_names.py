@@ -27,7 +27,7 @@ INGREDIENTS = 'item_recipe_ingredient_names'
 
 
 def _owned_names(conn, names, column, owner):
-    """Return {Ankama ID: (row ID, {language: name})} for unique items or sets, excluding pet variants."""
+    """Unique items or sets only, pet variants left out."""
     found, rows_of = {}, {}
     for row_id, ankama_id, name in conn.execute(
             'SELECT id, ankama_id, name FROM %s WHERE id < ?' % owner, (VARIANT_ID_BASE,)):
@@ -49,7 +49,7 @@ def _ingredient_names(conn):
 
 
 def translated_since(beta, live):
-    """Return (row, language, live name) for beta entries that still use the matching French name."""
+    """Beta entries still using the French name take the live one."""
     out = []
     for key, (row, names) in beta.items():
         _live_row, live_names = live.get(key, (None, {}))
@@ -63,7 +63,6 @@ def translated_since(beta, live):
 
 
 def store_live_names(beta, live):
-    """Return the number of updated beta names by kind."""
     written = {}
     for label, names, column, owner in OWNED:
         found = translated_since(_owned_names(beta, names, column, owner),

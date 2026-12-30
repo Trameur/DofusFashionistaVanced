@@ -61,7 +61,6 @@ LOCAL_ICON_SCALES = {'128': '2x', '64': '1x'}
 
 
 def local_icon(item, folder):
-    """Return bytes from a doduda image export, or None."""
     for url in (item.get('image_url'), item.get('image_url_fallback')):
         match = _SIZED_ICON.search(url or '')
         if not match:

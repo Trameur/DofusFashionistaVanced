@@ -609,7 +609,7 @@ class ThePanelSaysTheApACastGivesTests(SimpleTestCase):
             with translation.override(language):
                 notes[language] = _with_ap_back_note('', castable, 5)
                 with self.subTest(language=language):
-                    self.assertRegex(notes[language], r'5 (AP|PA).*3 (AP|PA)')
+                    self.assertRegex(notes[language], r'2 (AP|PA)\b.*\b5\b.*3 (AP|PA)')
                     self.assertNotIn('ellaura', notes[language])
         self.assertEqual(len(notes), len(set(notes.values())))
 
@@ -637,14 +637,14 @@ class TheSpellsPageFooterAddsUpItsCastsTests(SimpleTestCase):
     def test_a_turn_with_ap_given_back_adds_up_the_casts_and_says_what_the_spells_gave(self):
         combo = {'ap_used': 17, 'ap_available': 12, 'ap_given_back': 5}
         with translation.override('fr'):
-            self.assertEqual('17 PA utilisés sur 12, dont 5 rendus par les sorts.', self._footer(combo))
-            self.assertEqual('17 PA utilisés sur 12, dont 5 rendus par les sorts.', self._script_text(combo))
+            self.assertEqual('17 PA dépensés, avec 12 au départ et 5 rendus par les sorts.', self._footer(combo))
+            self.assertEqual('17 PA dépensés, avec 12 au départ et 5 rendus par les sorts.', self._script_text(combo))
 
     def test_one_ap_given_back_is_said_in_the_singular(self):
         combo = {'ap_used': 13, 'ap_available': 12, 'ap_given_back': 1}
         with translation.override('fr'):
-            self.assertEqual('13 PA utilisés sur 12, dont 1 rendu par les sorts.', self._footer(combo))
-            self.assertEqual('13 PA utilisés sur 12, dont 1 rendu par les sorts.', self._script_text(combo))
+            self.assertEqual('13 PA dépensés, avec 12 au départ et 1 rendu par les sorts.', self._footer(combo))
+            self.assertEqual('13 PA dépensés, avec 12 au départ et 1 rendu par les sorts.', self._script_text(combo))
 
     def test_a_turn_without_ap_given_back_keeps_its_sentence(self):
         combo = {'ap_used': 12, 'ap_available': 12, 'ap_given_back': 0}

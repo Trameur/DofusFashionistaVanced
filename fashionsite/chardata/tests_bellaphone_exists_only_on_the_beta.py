@@ -64,7 +64,7 @@ class BellaphoneIsListedOnTheBetaAloneTests(SimpleTestCase):
         from chardata.home_view import quick_start_classes
         beta = {entry['key']: entry for entry in quick_start_classes('beta')}
         self.assertIn('Bellaphone', beta)
-        self.assertIn('designs/wizard/Bellaphone/myWizardBellaphone1.png', beta['Bellaphone']['figure'])
+        self.assertIn('designs/wizard/Bellaphone/myWizardBellaphone1.webp', beta['Bellaphone']['figure'])
         for version in OTHER_VERSIONS:
             with self.subTest(version=version):
                 self.assertNotIn('Bellaphone', [e['key'] for e in quick_start_classes(version)])

@@ -85,7 +85,6 @@ def monster_ids(db_paths):
 
 
 def image_urls(session):
-    """Map monster IDs to DofusDB artwork URLs."""
     urls = {}
     skip = 0
     while True:
@@ -102,7 +101,6 @@ def image_urls(session):
 
 
 def client_pictures(folder):
-    """Map monster IDs to existing artwork paths in a client export."""
     with open(os.path.join(folder, 'monsters.json'), encoding='utf-8') as fh:
         rows = [row['data'] for row in json.load(fh)['references']['RefIds'] if row.get('data')]
     paths = {row['id']: os.path.join(folder, 'img', 'monster', '2x', '%d.png' % row['gfxId']) for row in rows}
@@ -119,7 +117,7 @@ def _is_dofus2_placeholder(path):
 
 
 def dofus2_client_pictures(folder):
-    """Map monster IDs to artwork paths: the Dofus 2 client names its pictures by monster ID."""
+    """The Dofus 2 client names its pictures by monster ID."""
     pictures = os.path.join(folder, 'img', 'monster')
     paths = {int(name[:-4]): os.path.join(pictures, name) for name in os.listdir(pictures)
              if name.endswith('.png') and name[:-4].isdigit()}

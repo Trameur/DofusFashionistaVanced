@@ -170,7 +170,6 @@ class Bone:
         return raw, offsets[index], end
 
     def _walk(self, raw, start, end):
-        """Reads the block record by record, None if it does not add up."""
         out, pos = [], start
         while pos + HEADER <= end:
             order, flag, _symbol, node = struct.unpack_from('<4H', raw, pos)
@@ -188,7 +187,6 @@ class Bone:
         return out if pos == end else None
 
     def _scan(self, raw, start, end):
-        """Fallback for a block the walk cannot read: hunts for what fits."""
         out, pos = [], start
         while pos + RECORD <= end:
             order, flag, _symbol, node = struct.unpack_from('<4H', raw, pos)
@@ -203,7 +201,7 @@ class Bone:
         return out
 
     def key_frame(self, animation):
-        """Frame 0, in paint order, which its `order` field does not give."""
+        """Frame 0 is in paint order, which its `order` field does not give."""
         raw, start, end = self._bounds(animation, 0)
         return self._walk(raw, start, end) or self._scan(raw, start, end)
 

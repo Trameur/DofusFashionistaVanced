@@ -208,7 +208,7 @@ def _mul(m1, m2):
 
 
 def _paths_of(el, defs, depth=0):
-    """Yield paths through <use> references. Sprite defs hold references to other defs."""
+    """Sprite defs hold <use> references to other defs."""
     if depth > 8:
         return
     tag = el.tag.rsplit('}', 1)[-1]
@@ -384,7 +384,7 @@ def _export_assets(swf_path):
 
 
 def render_static_sprite(swf_path, webp_name, dirs, java, ffdec_jar):
-    """Render the standing pose, exported as staticR or staticL in the sprite SWF."""
+    """The standing pose is exported as staticR or staticL in the sprite SWF."""
     names = _export_assets(swf_path)
     char_id = names.get('staticR') or names.get('staticL')
     if not char_id:
@@ -422,7 +422,6 @@ def find_tool(explicit, env_var, candidates):
 
 
 def lang_gfx_ids(lang_path):
-    """Map monster Ankama IDs to gfxId values from a lang file."""
     with open(lang_path, encoding='utf-8') as fh:
         lang = json.load(fh)
     return {int(mid): m.get('g') for mid, m in lang['M'].items()
@@ -430,7 +429,6 @@ def lang_gfx_ids(lang_path):
 
 
 def monster_gfx_ids(lang_path=LANG_MONSTERS, db_path=DB_PATH, also=()):
-    """Map encyclopedia monster Ankama IDs to gfxId values."""
     gfx_of = lang_gfx_ids(lang_path)
     con = sqlite3.connect(db_path)
     known = [row[0] for row in con.execute(
@@ -441,7 +439,6 @@ def monster_gfx_ids(lang_path=LANG_MONSTERS, db_path=DB_PATH, also=()):
 
 
 def changed_since_main(wanted, main_gfx, files, main_files):
-    """Map beta monster IDs to gfx IDs where the gfx ID or clip hash differs from main."""
     changed = {}
     for mid, gfx in wanted.items():
         artwork = '%s%d.swf' % (ARTWORK_PREFIX, gfx)

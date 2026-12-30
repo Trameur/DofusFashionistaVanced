@@ -35,7 +35,6 @@ LANGUAGES = ('en', 'es', 'pt', 'de')
 
 
 def decode_tier(tier_string):
-    """One itemsets tier string -> ({stat name: value}, [raw parts with no stat])."""
     stats = {}
     unmapped = []
     for part in (tier_string or '').split(','):
@@ -51,7 +50,6 @@ def decode_tier(tier_string):
 
 
 def decode_sets(sets_root, items_root):
-    """itemsets IS -> (retro_set_bonuses.json entries, [(set id, pieces, raw part)])."""
     entries = []
     unmapped = []
     for sid in sorted(sets_root, key=int):
@@ -78,7 +76,6 @@ def decode_sets(sets_root, items_root):
 
 
 def lost_sets(previous, entries):
-    """Set ids that had bonus lines in the previous file and decode to none now."""
     now = {e['ankama_id']: any(e['bonus']) for e in entries}
     return sorted(e['ankama_id'] for e in previous
                   if any(e.get('bonus', [])) and e['ankama_id'] in now
@@ -86,7 +83,6 @@ def lost_sets(previous, entries):
 
 
 def other_language_mismatches(fr_root, roots_by_lang):
-    """{language: set ids whose raw bonuses differ from French} for languages that carry them."""
     out = {}
     for lang, root in roots_by_lang.items():
         if not any(isinstance(sd, dict) and sd.get('b') for sd in root.values()):
@@ -99,7 +95,6 @@ def other_language_mismatches(fr_root, roots_by_lang):
 
 
 def cross_check(entries, records):
-    """Lines where a community snapshot differs -> [(set, pieces, stat, ours, theirs)]."""
     ours = {e['ankama_id']: {n + 1: {line['type']: int(line['value']) for line in tier}
                              for n, tier in enumerate(e['bonus']) if tier}
             for e in entries}
@@ -118,14 +113,12 @@ def cross_check(entries, records):
 
 
 def _read_root(path, key):
-    """One lang JSON file -> its root object, or None when the file is absent."""
     if not path.exists():
         return None
     return json.loads(path.read_text(encoding='utf-8')).get(key)
 
 
 def main(argv=None):
-    """Decode the French itemsets bonuses, write them, report the cross-checks."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--raw-dir', type=Path, default=RAW_DIR)
     parser.add_argument('--out', type=Path, default=OUT_PATH)

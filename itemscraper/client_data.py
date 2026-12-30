@@ -112,7 +112,7 @@ def _double_fields(serialized):
 
 
 def read_table(blob):
-    """The table of a data bundle, in the layout every script under itemscraper reads."""
+    """The table of a data bundle, in the layout every itemscraper script reads."""
     roots = [obj for obj in load(blob).objects if obj.type.name == 'MonoBehaviour']
     if len(roots) != 1:
         raise ValueError('a data bundle holds one table, this one %d' % len(roots))
@@ -148,7 +148,7 @@ def _string(blob, offset):
 
 
 def read_texts(blob):
-    """{text id: text} of a language file: a version byte, a language, the index, then the strings."""
+    """A language file is a version byte, a language, the index, then the strings."""
     if blob[0] != 2:
         raise ValueError('language file of format %d, only 2 is known' % blob[0])
     count = struct.unpack_from('<I', blob, 3)[0]
@@ -157,14 +157,12 @@ def read_texts(blob):
 
 
 def texts_text(texts):
-    """The language file every script reads: plain spaces for the unbreakable ones, no control character."""
     entries = {str(text_id): UNPRINTED.sub('', texts[text_id].replace('\xa0', ' '))
                for text_id in sorted(texts, key=str)}
     return _escaped(json.dumps({'entries': entries}, ensure_ascii=False, indent=2))
 
 
 def read_icons(blob):
-    """(name, png) for each picture of an icon bundle."""
     for path, obj in load(blob).container.items():
         if obj.type.name != 'Texture2D':
             continue
@@ -209,13 +207,11 @@ def _sources(icons):
 
 
 def client_files():
-    """The names, in the client, of every file extract() reads."""
     return [client_file for _name, client_file, _save_as in _sources(True)]
 
 
 def extract(game_version, version, out, icons=True, download_manifest=cytrus_cdn.download_manifest,
             fetch_file=cytrus_cdn.fetch_file):
-    """The names written in `out`, the unchanged ones left alone."""
     unity()
     stamp_path = out / STAMP
     stamp = json.loads(stamp_path.read_text(encoding='utf-8')) if stamp_path.is_file() else {}

@@ -35,7 +35,7 @@ CREATE_TABLE = """
 
 
 def parse_look(look):
-    """(bone, colour hexes in slot order, scale) from a {bone|skins|colours|scale} look, or None."""
+    """A look is {bone|skins|colours|scale}."""
     if not look or not look.startswith('{') or not look.endswith('}'):
         return None
     fields = look[1:-1].split('|')
@@ -63,13 +63,11 @@ def parse_look(look):
 
 
 def name_key(labels, name_id):
-    """The cleaned lowercase name in each language, in LANGUAGES order."""
     return tuple((clean_display_name(labels[language].get(str(name_id))) or '').strip().lower()
                  for language in LANGUAGES)
 
 
 def read_dump(dump_dir):
-    """({mount id: (name key, look)}, {item id: name key}) from one dump folder."""
     missing = [name for name in FILES if not os.path.isfile(os.path.join(dump_dir, name))]
     if missing:
         raise SystemExit('%s lacks %s' % (dump_dir, ', '.join(missing)))
@@ -121,7 +119,6 @@ def build_rows(mounts, item_names, our_items):
 
 
 def check_rows(rows):
-    """Refuse to replace the table with fewer than MIN_ROWS rows."""
     if len(rows) < MIN_ROWS:
         raise ValueError('only %d mount looks, fewer than %d: table left as it was' % (len(rows), MIN_ROWS))
 

@@ -16,7 +16,6 @@ INTEGER = re.compile(r'[+-]?\d+')
 
 
 def agree(text, plural):
-    """Resolve the agreement markers, keeping the form the count calls for."""
     def one(match):
         parts = [part for part in match.group(1).split('~') if part]
         slots = [(part[0], part[1:]) for part in parts]
@@ -118,7 +117,6 @@ def _mentions(pattern, line):
 
 
 def agreement_pattern(template):
-    """The template as a regex whose agreement markers are groups, or None."""
     if not template or OPTIONAL.search(template) or not AGREEMENT.search(template):
         return None
     if re.search(r'\{\{(?!~)', template):
@@ -197,7 +195,6 @@ class EffectTexts:
         return self._agreements[language]
 
     def agree_with_count(self, line, language):
-        """The line with its agreement markers in the form its number calls for."""
         rebuilt = set()
         for pattern, markers in self._agreement_patterns(language):
             match = pattern.fullmatch(line)
@@ -215,7 +212,6 @@ class EffectTexts:
 
 
 def load(raw_dir, languages, spell_ids=()):
-    """The effect templates and the numbers of the linked spells, or None and the files missing or unreadable."""
     names = ['effects.json', 'spells.json', 'spell_levels.json'] + [
         '%s.json' % language for language in languages]
     missing = [name for name in names if not os.path.isfile(os.path.join(raw_dir, name))]

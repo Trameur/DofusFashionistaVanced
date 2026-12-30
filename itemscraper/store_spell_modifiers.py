@@ -94,7 +94,7 @@ def _template_pattern(template):
 
 
 def archive_tag(game_version, tag=None):
-    """The raw/<tag> archive read; None for retro_raw and touch_raw, which carry no version."""
+    """retro_raw and touch_raw carry no version."""
     if game_version not in EQUIPMENT_DIR:
         return None
     if tag:
@@ -106,7 +106,6 @@ def archive_tag(game_version, tag=None):
 
 
 def _dofusdude_rows(game_version, tag):
-    """({ankama id: [[spell, effect, value]]}, {effect id: template}, misses)"""
     from pathlib import Path
     from get_spells import _load_datacenter_table, _load_translations
     root = Path(CURRENT_DIRECTORY) / 'raw' / tag

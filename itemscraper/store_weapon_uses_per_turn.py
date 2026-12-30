@@ -66,9 +66,8 @@ def store_uses_per_turn(game_version='dofus3'):
     try:
         cursor = conn.cursor()
         columns = [row[1] for row in cursor.execute('PRAGMA table_info(items)')]
-        # One ankama id can be several internal rows (alternative conditions are
-        # flattened into "(#1)" and "(#2)"), and Touch and Retro reuse ids across
-        # kinds, so only equipment rows are eligible.
+        # One ankama id can be several rows (alternative conditions become "(#1)" and "(#2)"),
+        # and Touch and Retro reuse ids across kinds.
         query = ("SELECT id, ankama_id FROM items WHERE ankama_id IS NOT NULL"
                  + (" AND ankama_type = 'equipment'"
                     if 'ankama_type' in columns else '')

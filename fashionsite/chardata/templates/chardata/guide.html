@@ -4,6 +4,7 @@
 {% load ads %}
 {% load static_s3 %}
 {% load version_url %}
+{% block modern_page_css %}<link rel="stylesheet" type="text/css" href="{% static "chardata/modern-gallery.css" %}">{% endblock %}
 
 {% block title %}{% capture as subject %}{{ results_title }}{% endcapture %}{% head_title subject %}{% endblock %}
 {% block meta_description %}{{ head_desc }}{% endblock %}

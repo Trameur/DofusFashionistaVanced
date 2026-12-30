@@ -53,7 +53,6 @@ def _ascii(text):
 
 
 def _line_to_stat(line):
-    """Return (stat name, value) for a Solomonk bonus, or (None, None)."""
     flat = _ascii(line).strip()
     number = re.search(r'-?\d+', flat)
     if not number:
@@ -86,7 +85,6 @@ def _line_to_stat(line):
 
 
 def fetch_solomonk_records(report_unmapped=True):
-    """Return Solomonk set records in the same format as fetch_api_records."""
     page = requests.get(SOLOMONK_URL, headers=HEADERS, timeout=120).text
     pieces = {(int(set_id), int(index)): int(count)
               for set_id, index, count in _SOLOMONK_TAB.findall(page)}
@@ -119,7 +117,7 @@ def fetch_solomonk_records(report_unmapped=True):
 
 
 def _code_to_stat(code, value):
-    """Return (stat name, value), parsing bonus phrases such as "+100 en vie"."""
+    """Bonuses can be phrases such as "+100 en vie"."""
     if code in STAT_CODE:
         return STAT_CODE[code], value
     text = unicodedata.normalize('NFKD', code).encode('ascii', 'ignore').decode().lower()
@@ -140,8 +138,7 @@ def _code_to_stat(code, value):
 
 
 def fetch_api_records(report_unmapped=True):
-    """Return records with ankama_id, name, source, and tiers keyed by piece count strings.
-    Each tier maps stat names to values."""
+    """tiers are keyed by piece count strings; each maps stat names to values."""
     data = requests.get(API_URL, headers=HEADERS, timeout=60).json()
     records = []
     dropped = {}
@@ -169,7 +166,7 @@ def fetch_api_records(report_unmapped=True):
 
 
 def fetch_records(report_unmapped=True):
-    """Return one record per set, preferring Solomonk over Dofus Retro Tools."""
+    """Solomonk is preferred over Dofus Retro Tools."""
     solomonk = fetch_solomonk_records(report_unmapped)
     api = fetch_api_records(report_unmapped)
     merged = {record['ankama_id']: record for record in api}

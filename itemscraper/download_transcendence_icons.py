@@ -45,7 +45,6 @@ def _read(path):
 
 
 def source_urls(version):
-    """Return {item ID: image URL} from the version's resources file."""
     items = _read(os.path.join(WORK_FOLDER[version], 'all_resources_en.json'))
     if isinstance(items, dict):
         items = items.get('items', [])
@@ -60,7 +59,6 @@ def source_urls(version):
 
 def missing_icons(version, icon_folder=ICON_FOLDER, table_folder=DEFAULT_FOLDER,
                   replace=False):
-    """Return (item ID, icon ID) pairs for icons to fetch."""
     table = _read(os.path.join(table_folder, '%s.json' % version))
     return [(rune['id'], rune['icon_id']) for rune in table['runes']
             if replace or not os.path.isfile(

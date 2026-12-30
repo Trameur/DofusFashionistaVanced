@@ -13,7 +13,6 @@ LINE_PREFIX = 'Kept the larger image: '
 
 
 def size_of(source):
-    """Return (width, height) in pixels, or None for unreadable images."""
     if isinstance(source, (bytes, bytearray)):
         source = io.BytesIO(source)
     try:
@@ -28,7 +27,6 @@ def report_line(path, old, new):
 
 
 def allowed(path, new_size):
-    """Report and reject an update if either stored dimension would shrink."""
     if new_size is None or not os.path.isfile(path):
         return True
     old = size_of(path)

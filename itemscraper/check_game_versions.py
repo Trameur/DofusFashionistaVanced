@@ -57,19 +57,16 @@ def retro_lang_root(manifest=None, release='retro'):
 
 
 def stamp_order(text):
-    """Return the leading dotted version as a tuple of integers."""
     match = re.match(r'\d+(?:\.\d+)*', text or '')
     return tuple(int(part) for part in match.group(0).split('.')) if match else ()
 
 
 def static_data_id(root):
-    """Return the numeric static-data folder ID, or zero when absent."""
     match = re.search(r'/static-data/(\d+)/', root or '')
     return int(match.group(1)) if match else 0
 
 
 def retro_beta_live():
-    """Return (build, lang root, lang versions) for the Retro beta."""
     raw = cytrus_cdn.get_version('retrobeta')
     manifest = cytrus_cdn.download_manifest('retrobeta', version=raw)
     root = retro_lang_root(manifest, 'retrobeta')
@@ -77,7 +74,6 @@ def retro_beta_live():
 
 
 def retro_lang_versions(root=None):
-    """Map each watched lang category to its version."""
     import fashionista_version as ours
     from download_retro_langs import fetch_manifest
     live = fetch_manifest('fr', root)
@@ -98,7 +94,6 @@ RETRO_ASSET_FAMILIES = (
 
 
 def retro_asset_entries(version=None, manifest=None):
-    """Map each watched Retro clip path to a "hash size" string."""
     if manifest is None:
         manifest = cytrus_cdn.download_manifest('retro', version=version)
     out = {}
@@ -126,7 +121,6 @@ def retro_asset_family(name):
 
 
 def retro_asset_diff(previous, current):
-    """Map each family to its added, removed and changed paths."""
     report = {}
     for name in set(previous) | set(current):
         family = retro_asset_family(name)
@@ -213,7 +207,7 @@ def patch_key(patch):
 
 
 class _MainListLinks(HTMLParser):
-    """Collect (href, text) pairs in <main>. Hotfixes appear in <aside>."""
+    """Hotfixes appear in <aside>, so only the links in <main> count."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -242,7 +236,6 @@ class _MainListLinks(HTMLParser):
 
 
 def newest_update(html):
-    """Return (patch, href) for the highest "MAJ x.y" entry, or None."""
     parser = _MainListLinks()
     parser.feed(html)
     parser.close()
@@ -276,7 +269,6 @@ def read_update_list(key):
 
 
 def our_patches():
-    """Map each game to (label patch, latest PATCH_TIMELINE patch)."""
     import fashionista_version as ours
     labels = {'dofus3': ours.FASHIONISTA_VERSION,
               'retro': ours.FASHIONISTA_RETRO_VERSION,
@@ -286,7 +278,6 @@ def our_patches():
 
 
 def updates_behind(newest, ours=None):
-    """Map each outdated game to (newest patch, label patch, started patch)."""
     ours = our_patches() if ours is None else ours
     behind = {}
     for key, patch in newest.items():
@@ -297,7 +288,6 @@ def updates_behind(newest, ours=None):
 
 
 def report_updates(newest, where=None):
-    """Print one line per update list and return the (name, patch) pairs behind it."""
     ours = our_patches()
     behind = updates_behind(newest, ours)
     flagged = []
