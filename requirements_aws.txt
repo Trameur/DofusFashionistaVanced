@@ -42,7 +42,7 @@ python-dateutil==4.0.0
 python3-openid==3.2.0
 requests-oauthlib==2.0.0
 requests==2.34.2
-s3transfer==0.19.4
+s3transfer==0.19.5
 six==1.17.0
 social-auth-app-django==8.3.0
 social-auth-core==7.4.0
