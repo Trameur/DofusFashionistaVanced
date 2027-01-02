@@ -10,12 +10,12 @@
     "build:android": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.0",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/ios": "^9.2.0"
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^9.2.0"
+    "@capacitor/cli": "^9.2.1"
   },
   "overrides": {
     "uuid": "^11.1.1"
